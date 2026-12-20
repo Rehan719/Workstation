@@ -45230,10 +45230,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1914",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.7)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.7)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "P6.7 built: clause 1 boards (religious_domain/community/boards.py, hold H64), clause 2 events (events.py, hold H65), clause 3 Ask a Scholar by people (scholar_questions.py, H14 built and sited, scholar_review's one queue kind scholar-answer:); routes api/qep_community.py; pages components/qep/Boards.tsx, Events.tsx, AskAScholar.tsx. Guards test_w1914_, test_w1915_ and test_g51_ (integration_tests/test_g51_community.py), blinds seen red (G51) Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2828",
@@ -46453,8 +46458,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1914",
       "note": "",
       "slot_source": "G48: the assist's caller is G51's board post (P6.7 cl 1), which registers the post kind",
       "tier": 3,
@@ -46463,7 +46468,12 @@
         "file": "agentic_core/religious_domain/moderation_assist.py",
         "by": "W1902",
         "on": "2026-12-18"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "community/boards.py's post and reply writers give an adult's words to moderation_assist.consider (kind board_post, registered in moderation.KINDS with takedown true and the author its subject); the board's reader asks moderation.is_taken_down for every post; test_x11_'s census allows boards.py as the one caller (changed on purpose) and still finds one model call; test_w1914_an_adults_post_ drives the flag, and a blind that skips the assist went red Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2890",
@@ -46556,9 +46566,9 @@
       "slot": "P6.7",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G51 (2026-12-19): the report control is drawn on each post and each event (components/qep/CommunityLinks.tsx ReportControl, rendered in Community.test.tsx with a blind); child mode's tell-someone button and the translator's page remain, so the row stays open (tier 2: no later round names its file).",
       "slot_source": "the report control's place is G51's posts (P6.7 cl 1)",
-      "tier": 3,
+      "tier": 2,
       "batched_into": {
         "round": "W1914",
         "file": "agentic_core/api/qep_moderation.py",
@@ -46915,9 +46925,9 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.5",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W1914",
+      "note": "G51's landing, on the Owner's ruling of 20 Dec (build them now): every extras route takes the circle viewed (circle_id, or circle in a body; else the educator's circle holding the learner or assignment named, else the first); another educator's id is 404 and nothing is written. Guard test_fu2906_ (test_g51_community.py), red without the fix.",
       "slot_source": "P6.5 clause 2 (more circles) extended to M44's parts",
       "tier": 3,
       "batched_into": {
@@ -46925,7 +46935,10 @@
         "file": "agentic_core/religious_domain/circle_extras/pinned.py",
         "by": "W1909",
         "on": "2026-12-19"
-      }
+      },
+      "closed_on": "2026-12-20",
+      "because": "built",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2907",
@@ -46939,9 +46952,9 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.5",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W1914",
+      "note": "G51's landing, on the Owner's ruling of 20 Dec: the circle page's picker (qep-circle-pick) among the educator's own circles as the server lists them, held for the session only (sessionStorage), a choice not listed dropped; the teaching, coursework, board, total and events panels name it. Guard test_fu2907_ and CirclePicker.test.tsx, red without the picker.",
       "slot_source": "P6.5 clause 2's page",
       "tier": 3,
       "batched_into": {
@@ -46949,7 +46962,10 @@
         "file": "apps/workstation-superapp/src/components/qep/CirclePanel.tsx",
         "by": "W1909",
         "on": "2026-12-19"
-      }
+      },
+      "closed_on": "2026-12-20",
+      "because": "built",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2908",
@@ -47269,6 +47285,106 @@
       "closed_by": null,
       "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2931",
+      "title": "An Ask a Scholar answer is released by the scholar who wrote it: the Owner rules whether a second scholar must approve it",
+      "why": "G51 (W1915, P6.7 clause 3) puts each answer a rostered scholar writes to the scholar review's versioned gate (scholar-answer:<question>:v<n>) and shows it, under the scholar's name, only once that same scholar releases the exact version at /decide from their own account with the text's fingerprint (scholar_questions.decision_problem refuses any other scholar). The item says 'answers published under the answering scholar's name through the gate'; it does not say whether a second scholar reviews a scholar's own answer, and while one scholar may be rostered a second-scholar rule would hold every answer. ACCEPT: the Owner rules; if a second scholar is required, decision_problem refuses the answer's own scholar and the guard drives both.",
+      "source": "G51 (merged round, 2026-12-19: W1914, W1915; P6.7)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/religious_domain/community/scholar_questions.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W1915",
+      "note": "OWNER RULING (the Owner's standing ruling \"go with the recommendation\", applied 2026-12-19 in G51 review 2): an Ask a Scholar answer is released by the scholar who wrote it, through the scholar review's gate, from their own account and on the exact version shown (the text's fingerprint); no second scholar's approval is required. The item says 'answers published under the answering scholar's name through the gate', the answer is the scholar's own statement under their own name, and a second-scholar rule would hold every answer while one scholar may be rostered. The surface keeps saying no scholar is verified, and H14 stays held until the Owner's dated release. (Recorded 2026-12-19.)",
+      "slot_source": "a ruling on who approves religious content is the Owner's",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G51 review 2: the Owner's standing ruling applied (see note); built so in G51. scholar_questions.decision_problem refuses a release by any scholar but the answer's own, scholar_review.decide refuses one from code (ASK_FROM_CODE) and tajwid_seen one without the fingerprint (ASK_NOT_SEEN); an answer is shown under the scholar's name only once released. Guarded by test_w1915_ask_a_scholar_ (integration_tests/test_g51_community.py), blinds B12-B14 seen red Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2932",
+      "title": "The community's terms of use and privacy notice links point to a statement that they are not yet published",
+      "why": "G51 (P6.7 ACCEPT: 'the terms of use and privacy notice are linked from every posting surface; nothing claims a legal duty is met') links both from every posting surface to GET /api/v1/qep/community/legal, which says each is not yet published (consent.signed_off: no Owner's sign-off of the platform's Privacy Policy and Terms of Use is recorded) and claims no legal duty met. No published document exists for the link to open. ACCEPT: once the Owner publishes both and records the sign-off, community.legal links the published documents and the page's rendered test reads them.",
+      "source": "G51 (merged round, 2026-12-19: W1914, W1915; P6.7)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/religious_domain/community/__init__.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "G51 review 2: kept with the Owner (not ruled under the standing ruling): publishing the Terms of Use and the Privacy Notice needs a professional's drafting (a solicitor; the data protection wording) and the Owner's own sign-off as the publisher. Recommended: have both drafted and reviewed before H64 and H65 are released, publish them and record the sign-off (consent.signed_off); until then every posting surface keeps saying they are not yet published and nothing is released.",
+      "slot_source": "publishing the terms and the privacy notice is the Owner's",
+      "tier": 3
+    },
+    {
+      "id": "FU-2933",
+      "title": "A ruling on a board is caught by a fixed list of words only",
+      "why": "G51 (P6.7 ACCEPT: 'a question asking for a ruling is routed to Ask a Scholar') refuses a post or reply whose words match boards.RULING (fatwa, ruling, halal, haram, permissible, makruh, wajib, 'is it allowed' and the like, in English and common transliterations) and names Ask a Scholar's route. A ruling asked in other words or another language is posted. No model reads posts to decide this (no machine decides). ACCEPT: a list a rostered scholar approved (its exact words at a versioned key), read by boards._ruling, with the guard driving a phrase from it and a blind.",
+      "source": "G51 (merged round, 2026-12-19: W1914, W1915; P6.7)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/religious_domain/community/boards.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.7 clause 1's ACCEPT (the ruling routed to Ask a Scholar)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2934",
+      "title": "An in-person event on a platform topic board gives its address to any adult who RSVPs: the Owner rules whether that is allowed at release",
+      "why": "G51 (W1915, P6.7 clause 2) shows an in-person address only to the organiser and to people whose RSVP says going, never in a list. On a circle's or an institution's board those are its own people; on a platform topic board (open to every adult the hold opens for) an RSVP is open to anyone on the platform, so at public release a stranger can learn where people meet by RSVPing. While held only the Owner's review accounts and the administrator can RSVP. ACCEPT: the Owner rules (in-person events on circle and institution boards only, or the organiser accepts each RSVP before the address is shown); the guard drives the ruling.",
+      "source": "G51 (merged round, 2026-12-19: W1914, W1915; P6.7)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/religious_domain/community/events.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W1915",
+      "note": "OWNER RULING (the Owner's standing ruling \"go with the recommendation\", applied 2026-12-19 in G51 review 2): an in-person event is organised only on a circle's or an institution's board, whose people are known to it; a platform topic board, open to every adult, takes online events only, so no stranger learns where people meet by RSVPing. On a circle's or an institution's board the address is shown, as built, only to the organiser and to people whose RSVP says going, never in a list. (Recorded 2026-12-19.)",
+      "slot_source": "a safety ruling before H65's release is the Owner's",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G51 review 2: the Owner's standing ruling applied (see note). events.organise refuses an in-person event on a topic board (422, IN_PERSON_ON_TOPIC, nothing written); an online one is taken there as before. Guarded by test_w1915_events_ (E4), which goes red without the refusal; test_g51_holds_'s erasure case organises its in-person event on a circle's board (changed on purpose) Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2935",
+      "title": "Posts shared with a person are served but no page lists them",
+      "why": "G51 (W1914) serves GET /api/v1/qep/community/shares/mine (posts shared with the caller, while they may still read each one's board) and the board page shares a post by an account's name, but no page lists the posts shared with the person. ACCEPT: the boards page lists them in light and dark, with a rendered test and a blind.",
+      "source": "G51 (merged round, 2026-12-19: W1914, W1915; P6.7)",
+      "found": "2026-12-19",
+      "files": [
+        "apps/workstation-superapp/src/components/qep/Boards.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.7 clause 1's in-platform sharing",
       "tier": 2
     }
   ],

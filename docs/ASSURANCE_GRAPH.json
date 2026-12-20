@@ -1580,7 +1580,7 @@
     "test_w1910_",
     "test_w1949_"
    ],
-   "open_rows": 3
+   "open_rows": 1
   },
   {
    "id": "P6.6",
@@ -1601,6 +1601,8 @@
    "phase": "P6",
    "done_by": null,
    "guards": [
+    "test_w1914_",
+    "test_w1915_",
     "test_w1949_"
    ],
    "open_rows": 3
@@ -4420,7 +4422,7 @@
   },
   {
    "id": "H14",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
@@ -4717,10 +4719,22 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H64",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
+  },
+  {
+   "id": "H65",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 63,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 65,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -4846,7 +4860,7 @@
   },
   {
    "id": "religion",
-   "routes": 187,
+   "routes": 206,
    "pages": 0
   },
   {
@@ -4871,7 +4885,7 @@
   }
  ],
  "census": {
-  "routes": 1214,
+  "routes": 1233,
   "pages": 73,
   "capability_kinds": {
    "check": 2,
@@ -4879,7 +4893,7 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 63,
+   "hold": 65,
    "layer": 7,
    "library": 594,
    "mcp_projection": 11,
@@ -4891,10 +4905,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1214,
-   "route_group": 142,
+   "route": 1233,
+   "route_group": 143,
    "step": 29,
-   "store": 268,
+   "store": 269,
    "volume": 1
   }
  },
@@ -4909,10 +4923,10 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 42,
+   "boundaries": 44,
    "census": "a value",
    "crosswalk_basis": "a value",
-   "partitions_planned": 14
+   "partitions_planned": 15
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",
@@ -4921,7 +4935,7 @@
   }
  },
  "retention": {
-  "rows": 268,
+  "rows": 269,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -4942,6 +4956,7 @@
    "org_g17",
    "org_g28",
    "outside_signin.json",
+   "qep_community.json",
    "qep_count_permissions.json",
    "qep_institutions.json",
    "qep_moderation.json",

@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 274,
-  "rendered_test_files": 384,
-  "testids_declared": 2592,
-  "testids_exercised": 1858,
+  "pages": 278,
+  "rendered_test_files": 386,
+  "testids_declared": 2596,
+  "testids_exercised": 1862,
   "testids_not_exercised": 734,
-  "testid_templates": 142,
-  "testid_templates_exercised": 88
+  "testid_templates": 144,
+  "testid_templates_exercised": 89
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -7032,6 +7032,16 @@
    "testids": 1,
    "testids_exercised": 1
   },
+  "apps/workstation-superapp/src/components/qep/AskAScholar.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
+  },
   "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.tsx": {
    "tests": 7,
    "seen": 6,
@@ -7058,9 +7068,9 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 2,
-   "rendered_tests": 2,
-   "testids": 35,
-   "testids_exercised": 26
+   "rendered_tests": 3,
+   "testids": 36,
+   "testids_exercised": 27
   },
   "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx": {
    "tests": 2,
@@ -7072,6 +7082,16 @@
    "testids": 21,
    "testids_exercised": 14
   },
+  "apps/workstation-superapp/src/components/qep/CommunityLinks.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 1,
+   "testids_exercised": 1
+  },
   "apps/workstation-superapp/src/components/qep/Competitions.tsx": {
    "tests": 3,
    "seen": 2,
@@ -7081,6 +7101,16 @@
    "rendered_tests": 3,
    "testids": 30,
    "testids_exercised": 12
+  },
+  "apps/workstation-superapp/src/components/qep/Events.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx": {
    "tests": 0,
@@ -13367,6 +13397,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx"
    ]
@@ -14822,6 +14853,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
     "apps/workstation-superapp/src/components/qep/Competitions.test.tsx",
     "apps/workstation-superapp/src/components/qep/LearningGoalSetting.test.tsx",
@@ -29197,6 +29229,15 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx"
    ]
   },
+  "event-address": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Events.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Community.test.tsx"
+   ]
+  },
   "event-basis": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
@@ -37173,6 +37214,15 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.ventures.test.tsx"
    ]
   },
+  "posting-links": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CommunityLinks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Community.test.tsx"
+   ]
+  },
   "posting-reversal": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.tsx"
@@ -38386,6 +38436,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-pick": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx"
    ]
   },
   "qep-circle-practise-again": {
@@ -41236,6 +41295,15 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
+   ]
+  },
+  "scholar-verified": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholar.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Community.test.tsx"
    ]
   },
   "science-abstract": {
@@ -44474,6 +44542,12 @@
    ],
    "exercised": true
   },
+  "answer-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholar.tsx"
+   ],
+   "exercised": true
+  },
   "appeal-": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
@@ -44719,6 +44793,12 @@
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx"
    ],
    "exercised": true
+  },
+  "event-place-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Events.tsx"
+   ],
+   "exercised": false
   },
   "fabric-kind-": {
    "pages": [

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { AskPerson } from '../AskPerson';   // G58 (FU-2703) - a delete asked by its words typed back
 import { NOTE_WORDS } from '../../lib/deleteWords';
-import { circleAsks, circleFoundNow, useCircleFound } from './circleFound';   // W2407 first-impression pass (D2)
+import { bodyWithCircle, circleAsks, circleFoundNow, useCircleFound, useViewedCircle, withCircle } from './circleFound';   // W2407 first-impression pass (D2)
 
 //  W1828 (merged round M44; P5.17 clause 4) - THE EDUCATOR'S NOTE PINNED TO A WORD, AND THE EDUCATOR'S ATTESTATION, on
 //  the Quran platform's studio beside the teaching circle (built, held from the public, ON for the Owner's review
@@ -34,7 +34,7 @@ export const CircleTeaching: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
   const [on, setOn] = useState('');
 
   const load = async () => {
-    try { setT(await apiJson<Teaching>('/api/v1/qep/circle/teaching')); setHeld(''); }
+    try { setT(await apiJson<Teaching>(withCircle('/api/v1/qep/circle/teaching'))); setHeld(''); }
     catch (e) {
       setT(null);
       //  no circle for this account (404) draws nothing; a hold or a refusal is said in the server's words
@@ -43,7 +43,8 @@ export const CircleTeaching: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
   };
   //  W2407 (D2) - asked once the circle's read is known, never for an account in no circle (circleFound.ts)
   const circle = useCircleFound();
-  useEffect(() => { if (signedIn && circleAsks(circleFoundNow())) void load(); }, [signedIn, circle]);
+  const picked = useViewedCircle();   // G51 (FU-2906, FU-2907) - the circle being viewed
+  useEffect(() => { if (signedIn && circleAsks(circleFoundNow())) void load(); }, [signedIn, circle, picked]);
 
   const act = async (url: string, method: 'POST' | 'DELETE', body?: unknown, done?: string) => {
     setMsg('');
@@ -69,7 +70,7 @@ export const CircleTeaching: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
           </select>
           <input data-testid="qep-word-note-word" type="number" min={1} aria-label="the word's number in the verse" value={word} onChange={e => setWord(e.target.value)} />
           <textarea data-testid="qep-word-note-text" aria-label="your note, in your own words" value={note} onChange={e => setNote(e.target.value)} />
-          <button data-testid="qep-word-note-pin" onClick={() => void act('/api/v1/qep/circle/word-notes', 'POST', { assignment, word: Number(word), note }, 'The note is pinned for that learner.')}>Pin the note to the word</button>
+          <button data-testid="qep-word-note-pin" onClick={() => void act('/api/v1/qep/circle/word-notes', 'POST', bodyWithCircle({ assignment, word: Number(word), note }), 'The note is pinned for that learner.')}>Pin the note to the word</button>
           <ul data-testid="qep-word-notes-pinned">
             {t.word_notes.map(n => (
               <li key={n.id} className="text-[10px] text-white">{n.learner} · {n.passage} · word {n.word} · {n.pinned_on}: <span className="text-slate-400">your words: {n.note}</span></li>
@@ -82,7 +83,7 @@ export const CircleTeaching: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
           </select>
           <textarea data-testid="qep-attest-text" aria-label="what you attest, in your own words" value={attested} onChange={e => setAttested(e.target.value)} />
           <input data-testid="qep-attest-on" aria-label="the day it was given (YYYY-MM-DD)" value={on} onChange={e => setOn(e.target.value)} />
-          <button data-testid="qep-attest-record" onClick={() => void act('/api/v1/qep/circle/attestations', 'POST', { learner, attested, on: on || null }, 'The attestation is kept under your name.')}>Record the attestation</button>
+          <button data-testid="qep-attest-record" onClick={() => void act('/api/v1/qep/circle/attestations', 'POST', bodyWithCircle({ learner, attested, on: on || null }), 'The attestation is kept under your name.')}>Record the attestation</button>
           <ul data-testid="qep-attestations-educator">
             {t.attestations.map(a => (
               <li key={a.id} data-testid="qep-attestation" className="text-[10px] text-white">

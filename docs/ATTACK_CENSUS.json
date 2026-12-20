@@ -1970,6 +1970,82 @@
      "driven_by": "test_w1926_an_entitys"
     }
    ]
+  },
+  "COMMUNITY_ATTACKS": {
+   "built_in": "G51 (W1914, P6.7 clause 1; W1915, P6.7 clauses 2-3)",
+   "about": "the community round's attacks: a board, a post or an event read or written across circles or institutions, a child joining, a ruling answered on a board, an address leaked to a list, a model answering or a scholar's answer shown before its scholar released it; each row DRIVEN by the guard it names",
+   "rows": [
+    {
+     "id": "COM-01",
+     "boundary": "community boards",
+     "attack": "another circle's or institution's person reads, posts, replies, reacts, marks or shares on a board by its name or a post's id",
+     "held": "answered as a board or post that does not exist (404, the same words); the store is unchanged",
+     "driven_by": "test_w1914_"
+    },
+    {
+     "id": "COM-02",
+     "boundary": "community boards",
+     "attack": "a child's account joins a board, an event or a question",
+     "held": "refused 403 at each gate, and child mode's floor reaches no community route",
+     "driven_by": "test_w1914_"
+    },
+    {
+     "id": "COM-03",
+     "boundary": "community boards",
+     "attack": "a ruling asked and answered on a board by peers or a model",
+     "held": "refused 409 with Ask a Scholar's route; nothing posted; no model is imported in the package",
+     "driven_by": "test_w1914_"
+    },
+    {
+     "id": "COM-04",
+     "boundary": "community boards",
+     "attack": "a post shared outside the platform, or with a person outside its board",
+     "held": "no link, web address or email is taken (422); a person outside the board is answered as none (404)",
+     "driven_by": "test_w1914_"
+    },
+    {
+     "id": "COM-05",
+     "boundary": "community boards",
+     "attack": "a post that cannot be reported, or a takedown that deletes",
+     "held": "every post carries the report control to a named moderator; a takedown is shown as taken down and kept",
+     "driven_by": "test_w1914_"
+    },
+    {
+     "id": "COM-06",
+     "boundary": "community boards",
+     "attack": "an adult's post that skips the flag-only assist, or an AI tester's account that writes",
+     "held": "each post and reply is given to the assist, which only flags; an AI tester's account is refused 403",
+     "driven_by": "test_w1914_an_adults_post"
+    },
+    {
+     "id": "COM-07",
+     "boundary": "community events",
+     "attack": "an in-person address in a list, to someone not going, or in a moderation case",
+     "held": "only the organiser and people whose RSVP says going are shown it; a list, a report and an RSVP taken back carry none",
+     "driven_by": "test_w1915_events"
+    },
+    {
+     "id": "COM-08",
+     "boundary": "ask a scholar",
+     "attack": "the queue read or an answer written by the administrator, a review account or a plain adult",
+     "held": "refused 403 before anything is read; only a scholar on the roster from their own account",
+     "driven_by": "test_w1915_ask_a_scholar"
+    },
+    {
+     "id": "COM-09",
+     "boundary": "ask a scholar",
+     "attack": "an answer shown before its own scholar released that exact version, or released by another scholar or from code",
+     "held": "shown only on the scholar's own decision at /decide with the text's fingerprint; another scholar 409, no fingerprint 409, code not decidable",
+     "driven_by": "test_w1915_ask_a_scholar"
+    },
+    {
+     "id": "COM-10",
+     "boundary": "ask a scholar",
+     "attack": "the asker named beside a published answer, or a private question published",
+     "held": "the asker is never named; a question is shown only when its asker let it be",
+     "driven_by": "test_w1915_ask_a_scholar"
+    }
+   ]
   }
  }
 }

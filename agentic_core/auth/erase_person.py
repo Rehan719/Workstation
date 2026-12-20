@@ -203,6 +203,12 @@ HOOKS = {
     "qep_count_permissions.json": ("the person's permission to be counted, and a teacher's consent to their "
                                    "circle in an institution's counts, taken out: in no count from then (G48, W1910)",
                                    "the account's name", "agentic_core.religious_domain.counts:erase_hook"),
+    #  merged round G51 (W1914, W1915; P6.7): boards, events and Ask a Scholar by people (held: H64, H65, H14)
+    "qep_community.json": ("the person's name replaced by \"an erased account\" on their posts, replies, reactions, "
+                           "shares, RSVPs, the events they organised and their questions and answers, and their own "
+                           "words taken out (an event's address with them, a scholar's answer's text in the scholar "
+                           "review too); nothing deleted (G51, W1914, W1915)", "the account's name",
+                           "agentic_core.religious_domain.community:erase_hook"),
     #  merged round G52 (W1916, W1917; P6.8): live teaching sessions and their MADE-UP records (held: H15, H28); a
     #  session the person taught is kept (cancelled, "an erased account"), never deleted
     "qep_teaching_sessions.json": ("the person taken out of every teaching session's learners; a session they taught "

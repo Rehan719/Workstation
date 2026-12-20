@@ -804,6 +804,22 @@
   {
    "glob": "agentic_core/owner_signing.py",
    "why": "how a record of the Owner's is verified against the pinned key (G58, FU-2710)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/community/__init__.py",
+   "why": "community: one store, the scopes (a board never crosses circles or institutions), no child joins, typed words labelled, nothing outside the platform (G51, P6.7)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/community/boards.py",
+   "why": "boards: scope on every read and write, a ruling routed to Ask a Scholar, every post reportable, the flag-only assist's one caller (G51, W1914, hold H64)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/community/events.py",
+   "why": "events: the organiser named, an in-person address shown only to those who RSVP and never in a list (G51, W1915, hold H65)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/community/scholar_questions.py",
+   "why": "Ask a Scholar by people: only rostered scholars answer, an answer shown only once its scholar releases that exact version through the gate, no model (G51, W1915, hold H14)"
   }
  ],
  "settings": [

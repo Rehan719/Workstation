@@ -137846,6 +137846,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  CHANGED ON PURPOSE (G48, W1910, 2026-12-18): counts read a tester's fields to leave the account out of every count
         "agentic_core/religious_domain/counts.py": "G48 (W1910, P6.5 cl 4) - an AI tester's or a tester-role account is "
                                                    "never counted; it reads to leave out",
+        #  CHANGED ON PURPOSE (G51, W1914, W1915, 2026-12-19): community refuses an AI tester's account any write
+        "agentic_core/religious_domain/community/__init__.py": "G51 (W1914, W1915, P6.7) - an AI tester's account writes "
+                                                               "nothing on a board, an event or a question; it reads to "
+                                                               "refuse",
         #  CHANGED ON PURPOSE (merged round G52, W1916): the teaching records mark each item the Owner's seed command
         #  makes "synthetic" (made-up recordings only); no account's tester field is read
         "agentic_core/religious_domain/teaching_sessions.py": "G52 (W1916) - each teaching record item the Owner's seed "
@@ -138634,7 +138638,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (2026-12-19, merged round G49: W1907, X4, FU-2075): H61 (badges for recorded facts), H62 (an
     #  adult's own opt-in streak) and H63 (a teacher's link to a child, on the Owner's vetting record; placeholders
     #  H90-H92 at the build); H11 (more circles) and H12 (the effort board) built and sited by the same round
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 64)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-20, merged round G51: W1914, W1915): H64 (community boards) and H65 (community events),
+    #  placeholders H90 and H91 at the build, built and held as gates; H14 (Ask a Scholar by people) built and sited (found
+    #  by their ids in test_g51_community.py's test_g51_)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 66)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -144176,7 +144183,12 @@ def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(c
             #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2190): ws_user_prefs_for_v1 (lib/userPrefs.ts): the
             #  account id the browser's preferences were written for, so a newcomer's stored ones win over someone
             #  else's; removed with them at each change of who is signed in
-            "ws_user_prefs_for_v1"} == keys, keys
+            "ws_user_prefs_for_v1",
+            #  CHANGED ON PURPOSE (2026-12-20, merged round G51's landing, FU-2907): qep.circle.viewed
+            #  (components/qep/circleFound.ts), in one tab's session storage: the id of the circle an educator with more
+            #  than one of their own picked to view; only an id the server listed as theirs, dropped when not; it names
+            #  no one
+            "qep.circle.viewed"} == keys, keys
     assert not any("not resolved" in k for k in keys)
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): outside sign-in (held, H10; off) binds its state to the
     #  starting browser by an httponly cookie of its own, a random value kept hashed, living ten minutes; it names no one
@@ -147101,6 +147113,40 @@ def _g48_w1719(kind, a_name, can):
     return _mo.appeal(a, did, f"w1719 {can}")["appeal"]["id"]
 
 
+def _g51_w1719(kind, a_name, can):
+    """G51 (W1914, W1915) - A's record of a kind, made as the modules keep them: a board of an institution A
+    administers (made by the Owner's command; B is not its member), A's post and A's in-person event on that board, and
+    A's question to a scholar. Returns its id."""
+    import uuid as _u
+    from agentic_core.religious_domain import community as _c51, institutions as _in51
+    board = "institution." + _in51.make(f"w1719 {can}", a_name, made_up=True)["id"]
+    if kind == "board":
+        return board
+    rid = f"{kind[0]}-{_u.uuid4().hex[:16]}"
+    a = {"author": a_name, "author_id": a_name + "-id"}
+    if kind == "post":
+        _c51.change(lambda d: d["posts"].append({"id": rid, "board": board, "parent": None, "kind": "question",
+                                                 "title": f"w1719 {can}", "text": f"w1719 {can}", "passages": [],
+                                                 **a, "author_role": "the institution's administrator",
+                                                 "on": "2026-12-19", "helpful": None}))
+    elif kind == "event":
+        _c51.change(lambda d: d["events"].append({"id": rid, "board": board, "title": f"w1719 {can}",
+                                                  "starts_at": "2026-12-28T18:00Z", "minutes": 60, "mode": "in_person",
+                                                  "address": f"w1719 {can}", "note": None, "organiser": a_name,
+                                                  "organiser_id": a_name + "-id", "organiser_role": "a member",
+                                                  "on": "2026-12-19", "cancelled_on": None}))
+    else:
+        _c51.change(lambda d: d["questions"].append({"id": rid, "text": f"w1719 {can}", "passages": [],
+                                                     "asker": a_name, "asker_id": a_name + "-id",
+                                                     "may_publish": False, "on": "2026-12-19"}))
+    return rid
+
+
+def _g51_w1719_store():
+    from agentic_core.religious_domain import community as _c51
+    return _c51._path()
+
+
 def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record(client, tmp_path,
                                                                                          monkeypatch):
     """W1719 (merged round M12; FU-1972; P4.1). No isolation census covered routes keyed on a record id, or the stores
@@ -147632,6 +147678,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         full["a"], full["b"])) if hid == _in46.HOLD_ID else _was46(hid, user))
     BODIES["/api/v1/qep/institutions/{institution_id}/members"] = {"account": full["b"]}
     BODIES["/api/v1/qep/institutions/{institution_id}/circles"] = {"circle_id": "c-w1719-none"}
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G51: W1914, W1915): boards (H64), events (H65) and Ask a Scholar
+    #  (H14) open for A and B only, as H55 does above
+    _was51 = _h1905.is_open
+    monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
+        full["a"], full["b"])) if hid in ("H64", "H65", "H14") else _was51(hid, user))
     #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): a teaching session made by the onboarded teacher's own
     #  call (its gate is the circle's and H15's), for A alone
     from agentic_core.auth import core as _core52
@@ -147917,6 +147968,14 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                                  lambda i: digest(_g48_w1719_store("moderation"))),
         "translation_proposal_id": (lambda: _g48_w1719("proposal", full["a"], can), None,
                                     lambda i: digest(_g48_w1719_store("translations"))),
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G51: W1914, W1915): a board of an institution A administers, A's
+        #  post and in-person event on it and A's question to a scholar, each acted on as B (not of that institution, no
+        #  scholar; holds H64, H65 and H14 open for A and B as H55 does above): answered as for no record; bytes unchanged
+        "board_id": (lambda: _g51_w1719("board", full["a"], can), None, lambda i: digest(_g51_w1719_store())),
+        "post_id": (lambda: _g51_w1719("post", full["a"], can), None, lambda i: digest(_g51_w1719_store())),
+        "community_event_id": (lambda: _g51_w1719("event", full["a"], can), None,
+                               lambda i: digest(_g51_w1719_store())),
+        "question_id": (lambda: _g51_w1719("question", full["a"], can), None, lambda i: digest(_g51_w1719_store())),
         #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): a live teaching session the circle's onboarded
         #  teacher schedules for A alone, read, joined, signalled and changed as B (a learner of the same circle, not in
         #  it); the sessions' store bytes held
@@ -173448,19 +173507,23 @@ def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_p
     r = client.post(S, content=b"x" * (ss.MOST_BYTES + 1), headers=LA)
     assert r.status_code == 413, r.text[:200]
 
-    #  L2 - a ruling question: no passage as its answer, "this needs a scholar", Ask a Scholar not built, nothing sent
+    #  L2 - a ruling question: no passage as its answer, "this needs a scholar", where Ask a Scholar is, nothing sent
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G51, W1915): Ask a Scholar by people is built (H14 built and sited),
+    #  so the answer names it (ASK_BUILT); H22 (the AI draft) is still not built
+    built_said = ss.NEEDS_SCHOLAR + ss.ASK_BUILT.format(which="Ask a Scholar, answered by people")
     for q in ("Is it haram to listen to music?", "patient in prayer: is it allowed"):
         r = client.post(S, json={"query": q}, headers=LA)
         got = r.json()
         assert r.status_code == 200 and got["passages"] == [] and got["matched"] == 0, json.dumps(got)[:300]
-        assert got["ruling"]["said"] == ss.NEEDS_SCHOLAR + ss.ASK_NOT_BUILT and got["ruling"]["sent"] is False
-        assert got["ruling"]["built"] is False and got["ruling"]["which"] == [], got["ruling"]
-        assert "Ask a Scholar is not built yet" in got["said"] and en[(2, 5)] not in r.text
+        assert got["ruling"]["said"] == built_said and got["ruling"]["sent"] is False
+        assert got["ruling"]["built"] is True and got["ruling"]["which"] == [
+            {"hold": "H14", "what": "Ask a Scholar, answered by people"}], got["ruling"]
+        assert "Ask a Scholar is where this question goes" in got["said"] and en[(2, 5)] not in r.text
         r = client.post(C, json={"question": q}, headers=LA)
         got = r.json()
-        assert r.status_code == 200 and got["ruling"]["said"] == got["said"] == ss.NEEDS_SCHOLAR + ss.ASK_NOT_BUILT
+        assert r.status_code == 200 and got["ruling"]["said"] == got["said"] == built_said
         assert got["appearance"] == ss.APPEARANCE, got
-    assert not _holds.row("H14")["built"] and not _holds.row("H22")["built"]
+    assert _holds.row("H14")["built"] and not _holds.row("H22")["built"]
 
     #  L3 and L5 - the companion: only its constants, its appearance fixed; nothing of a question said back
     allowed = {v for v in vars(ss).values() if isinstance(v, str)} | {x for row in ss.LINKS for x in row}
@@ -175126,15 +175189,17 @@ def test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_fa
           "  if (read.state === 'refused') {")
     assert "  const read = emptyWhenNotFound(asked);" in read("pages/children/CircleTotal.tsx")
     #  D2-D4, E, F (the Owner's own check of 2026-12-05)
-    order("components/qep/CirclePanel.tsx", "apiJson<Circle>('/api/v1/qep/circle')",
+    #  CHANGED ON PURPOSE (2026-12-20, merged round G51's landing, FU-2906 and FU-2907): the circle's read, its
+    #  teaching's and its total's and events' name the circle an educator picked (withCircle; as before when none is)
+    order("components/qep/CirclePanel.tsx", "apiJson<Circle>(withCircle('/api/v1/qep/circle'))",
           "      setCircleFound((c as { circle?: unknown } | null)?.circle ? 'in' : 'none');",
           "      setCircleFound(none ? 'none' : 'other');", "    setCircleFound('unread');", "    void load();")
     assert "  return f === 'in' || f === 'other';" in read("components/qep/circleFound.ts")
-    assert ("  useEffect(() => { if (signedIn && circleAsks(circleFoundNow())) void load(); }, [signedIn, circle]);"
+    assert ("  useEffect(() => { if (signedIn && circleAsks(circleFoundNow())) void load(); }, [signedIn, circle, picked]);"
             in read("components/qep/CircleTeaching.tsx"))
     order("components/qep/Competitions.tsx", "    if (circleAsks(circleFoundNow())) {",
-          "apiJson<Total>('/api/v1/qep/circle/total')", "apiJson<Events>('/api/v1/qep/circle/events')",
-          "  useEffect(() => { if (signedIn && circleFoundNow() !== 'unread') void load(); }, [signedIn, circle]);")
+          "apiJson<Total>(withCircle('/api/v1/qep/circle/total'))", "apiJson<Events>(withCircle('/api/v1/qep/circle/events'))",
+          "  useEffect(() => { if (signedIn && circleFoundNow() !== 'unread') void load(); }, [signedIn, circle, picked]);")
     studio = read("components/QEPStudio.tsx")
     assert studio.index("<CirclePanel ") < studio.index("<CircleTeaching ") < studio.index("<Competitions "), (
         "the circle's read is not first: the panels beside it would ask before it is known")
@@ -184604,6 +184669,14 @@ W3101R2_NAME_COMPARES_JUDGED = {
         (1, "a counted person is found by the account id first; the name must also match, so a renamed record is "
             "left out of a count, never let in"),
     ("agentic_core/religious_domain/counts.py", "run", "x.get('account') != name"): (2, _W3101R2_ERASE),  # G48 landing: the circle consent too
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G51): community's compares, each with the account id beside the name,
+    #  or a refusal of sharing a post with oneself
+    ("agentic_core/religious_domain/community/__init__.py", "_circle_role", "c.get('educator') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/community/__init__.py", "same", "entry.get(name_key) == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/community/boards.py", "run", "acct.get('username') == user.get('username')"):
+        (1, _W3101R2_SELF),
     #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): a teaching session's teacher and learners, each with
     #  the account id beside the name, and the erasure by the account's name
     ("agentic_core/religious_domain/teaching_sessions.py", "_role", "s.get('teacher') == user.get('username')"):
@@ -189889,6 +189962,10 @@ W2808_RELEASED_CALLERS = {
     "agentic_core/religious_domain/moderation.py": 1,
     "agentic_core/religious_domain/moderation_assist.py": 1,
     "agentic_core/religious_domain/translations.py": 1,
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G51): boards (H64), events (H65), Ask a Scholar (H14)
+    "agentic_core/religious_domain/community/boards.py": 1,
+    "agentic_core/religious_domain/community/events.py": 1,
+    "agentic_core/religious_domain/community/scholar_questions.py": 1,
     "agentic_core/auth/review_accounts.py": 1,
     #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): QEP's trust - its holds' release (H18, H20) and X13's
     #  rail (H25, which no release opens in this phase)

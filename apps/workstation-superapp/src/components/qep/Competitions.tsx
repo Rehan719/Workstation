@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
-import { circleAsks, circleFoundNow, useCircleFound } from './circleFound';   // W2407 first-impression pass (D2)
+import { bodyWithCircle, circleAsks, circleFoundNow, useCircleFound, useViewedCircle, withCircle } from './circleFound';   // W2407 first-impression pass (D2)
 
 //  W1829 (merged round M44; P5.17 clause 5) - COMPETITIONS, FIRST SLICE, on the Quran platform's studio (built, held
 //  from the public, ON for the Owner's review accounts). Everything drawn is the server's answer for the account signed
@@ -47,12 +47,13 @@ export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }
     //  circle (circleFound.ts); the challenge, the person's own, always
     if (!circleReads) { setTotal(null); setEvents(null); return; }
     if (circleAsks(circleFoundNow())) {
-      try { setTotal(await apiJson<Total>('/api/v1/qep/circle/total')); } catch { setTotal(null); }
-      try { setEvents(await apiJson<Events>('/api/v1/qep/circle/events')); } catch { setEvents(null); }
+      try { setTotal(await apiJson<Total>(withCircle('/api/v1/qep/circle/total'))); } catch { setTotal(null); }
+      try { setEvents(await apiJson<Events>(withCircle('/api/v1/qep/circle/events'))); } catch { setEvents(null); }
     } else { setTotal(null); setEvents(null); }
   };
   const circle = useCircleFound();
-  useEffect(() => { if (signedIn && circleFoundNow() !== 'unread') void load(); }, [signedIn, circle]);
+  const picked = useViewedCircle();   // G51 (FU-2906, FU-2907) - the circle being viewed
+  useEffect(() => { if (signedIn && circleFoundNow() !== 'unread') void load(); }, [signedIn, circle, picked]);
 
   const act = async (url: string, method: 'POST' | 'DELETE', body?: unknown, done?: string) => {
     setMsg('');
@@ -145,7 +146,7 @@ export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }
             <input data-testid="qep-event-title" aria-label="the event's title" value={title} onChange={e => setTitle(e.target.value)} />
             <textarea data-testid="qep-event-criteria" aria-label="the criteria, one per line: name | most" value={criteria} onChange={e => setCriteria(e.target.value)} />
             <input data-testid="qep-event-judges" aria-label="the judges' accounts, separated by commas" value={judges} onChange={e => setJudges(e.target.value)} />
-            <button data-testid="qep-event-make" onClick={() => void act('/api/v1/qep/circle/events', 'POST', { title, criteria: criteriaOf(criteria), judges: judges.split(',').map(x => x.trim()).filter(Boolean) }, 'The event is kept, held until a real marking scheme is read.')}>Keep the event</button>
+            <button data-testid="qep-event-make" onClick={() => void act('/api/v1/qep/circle/events', 'POST', bodyWithCircle({ title, criteria: criteriaOf(criteria), judges: judges.split(',').map(x => x.trim()).filter(Boolean) }), 'The event is kept, held until a real marking scheme is read.')}>Keep the event</button>
           </details>
         </section>
       )}

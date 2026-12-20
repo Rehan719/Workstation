@@ -29,6 +29,8 @@ import { MemoryPalace } from './immersive/MemoryPalace';   // W1918 (P6.9) - the
 import { QuranCompanion } from './QuranCompanion';   // W1911 (P6.6 cl 1-2) - the companion and the search (held, each under its own hold)
 import { Reflection } from './qep/Reflection';   // G50 (W1912, P6.6 cl 3-4) - prompts, private writing, the Fitrah aid (held, H51, H13)
 import { TeachingSession } from './qep/TeachingSession';   // G52 (W1916, W1917; P6.8) - live teaching sessions (held, H15)
+import { Boards } from './qep/Boards';   // G51 (W1914, W1915; P6.7 cl 1-2) - boards and their events (held, H64, H65)
+import { AskAScholar } from './qep/AskAScholar';   // G51 (W1915; P6.7 cl 3) - Ask a Scholar by people (held, H14)
 import { Worship } from './qep/Worship';   // G50 (W1913, P6.6 cl 5-6) - prayer times on the device, the deeds log, duas and ayat, guidance (held)
 import { markListening } from '../lib/listening';   // W1918 review 2 - the articulation view closes while the learner records
 const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);   // W1918 review 2 - one stable callback
@@ -338,6 +340,8 @@ export const QEPStudio: React.FC = () => {
       {/* M44 (W1828, W1829) - the circle's extras, held: the server's answer for this account */}
       <CircleTeaching signedIn={signedIn} />
       <TeachingSession signedIn={signedIn} />{/* G52 (P6.8) - live teaching sessions, held (H15): the server's answer */}
+      <Boards signedIn={signedIn} />{/* G51 (P6.7 cl 1-2) - boards and their events, held (H64, H65): the server's answer */}
+      <AskAScholar signedIn={signedIn} />{/* G51 (P6.7 cl 3) - Ask a Scholar by people, held (H14): the server's answer */}
       {/* W2702 - delivered for review: with sign-in off the panels are drawn and the server decides */}
       <Competitions signedIn={signedIn || authOff} circleReads={signedIn} />
       <LessonAuthoring signedIn={signedIn || authOff} />

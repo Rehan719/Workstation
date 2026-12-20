@@ -61,6 +61,16 @@ async def _body(request: Request, takes: Iterable[str]) -> Dict[str, Any]:
     return doc
 
 
+def _cid(b: Dict[str, Any]) -> Optional[str]:
+    """G51 (FU-2906) - the circle being viewed, named in a body ("circle"), or None (the educator's first)."""
+    c = b.get("circle")
+    if c is None:
+        return None
+    if not isinstance(c, str) or not c or len(c) > 64:
+        raise HTTPException(status_code=422, detail="Nothing was kept: a circle is named by its id.")
+    return c
+
+
 def _circle_who(user) -> dict:
     return _do(_gate.circle_caller, user if isinstance(user, dict) else None)
 
@@ -71,18 +81,18 @@ def _own_who(user) -> dict:
 
 # ── W1828: the note pinned to a word, and the attestation ─────────────────────────────────────────────────────────
 @router.get("/circle/teaching", dependencies=_ASKS)
-async def qep_circle_teaching(user: dict | None = Depends(get_current_user)):
+async def qep_circle_teaching(circle_id: str | None = None, user: dict | None = Depends(get_current_user)):
     """W1828 - the notes pinned to a word and the attestations: the educator's own, or the learner's own."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    return _do(_pinned.view, who)
+    return _do(_pinned.view, who, circle_id)
 
 
 @router.post("/circle/word-notes", dependencies=_ASKS)
 async def qep_circle_word_note(request: Request, user: dict | None = Depends(get_current_user)):
     """W1828 - the educator pins a note to a word (by its number) of a passage assigned to a learner of their circle."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    b = await _body(request, ("assignment", "word", "note"))
-    n = _do(_pinned.pin_word_note, who, b.get("assignment"), b.get("word"), b.get("note"))
+    b = await _body(request, ("assignment", "word", "note", "circle"))
+    n = _do(_pinned.pin_word_note, who, b.get("assignment"), b.get("word"), b.get("note"), _cid(b))
     return {"word_note": _pinned._note_for_educator(n), "basis": ("pinned for that learner only, in your own words, "
                                                                   "beside the word of the passage you assigned")}
 
@@ -100,8 +110,8 @@ async def qep_circle_word_note_delete(word_note_id: str, user: dict | None = Dep
 async def qep_circle_attest(request: Request, user: dict | None = Depends(get_current_user)):
     """W1828 - the educator records an attestation under their own name; its wording is held for a scholar."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    b = await _body(request, ("learner", "attested", "on"))
-    a = _do(_pinned.attest, who, b.get("learner"), b.get("attested"), b.get("on"))
+    b = await _body(request, ("learner", "attested", "on", "circle"))
+    a = _do(_pinned.attest, who, b.get("learner"), b.get("attested"), b.get("on"), _cid(b))
     return {"attestation": _pinned._attestation_for_educator(a, _pinned.wording_approved()),
             "basis": "kept under your own name, in your own words; the learner sees it only once its wording is reviewed"}
 
@@ -136,25 +146,25 @@ async def qep_challenge_stop(user: dict | None = Depends(get_current_user)):
 
 
 @router.get("/circle/total", dependencies=_ASKS)
-async def qep_circle_total(user: dict | None = Depends(get_current_user)):
+async def qep_circle_total(circle_id: str | None = None, user: dict | None = Depends(get_current_user)):
     """W1829 - the circle's shared total this week beside its earlier weeks: the circle's sum, never one learner's."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    return _do(_comp.shared_total, who)
+    return _do(_comp.shared_total, who, circle_id)
 
 
 @router.get("/circle/events", dependencies=_ASKS)
-async def qep_circle_events(user: dict | None = Depends(get_current_user)):
+async def qep_circle_events(circle_id: str | None = None, user: dict | None = Depends(get_current_user)):
     """W1829 - the judged events the caller organises, judges or may take part in."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    return _do(_comp.events_view, who)
+    return _do(_comp.events_view, who, circle_id)
 
 
 @router.post("/circle/events", dependencies=_ASKS)
 async def qep_circle_event_make(request: Request, user: dict | None = Depends(get_current_user)):
     """W1829 - the organiser (the circle's educator) writes the criteria and names human judges; held until opened."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    b = await _body(request, ("title", "criteria", "judges"))
-    e = _do(_comp.make_event, who, b.get("title"), b.get("criteria"), b.get("judges"))
+    b = await _body(request, ("title", "criteria", "judges", "circle"))
+    e = _do(_comp.make_event, who, b.get("title"), b.get("criteria"), b.get("judges"), _cid(b))
     return {"event": _do(_comp._event_shown, _ci._read(), e, who), "basis": _comp.SCHEME_HELD}
 
 
@@ -245,12 +255,12 @@ async def qep_circle_feedback(share_id: str, request: Request, user: dict | None
 
 
 @router.get("/circle/board", dependencies=_ASKS)
-async def qep_circle_board(user: dict | None = Depends(get_current_user)):
+async def qep_circle_board(circle_id: str | None = None, user: dict | None = Depends(get_current_user)):
     """W1909 (clause 3, hold H12; X3) - the caller's own circle's effort board: its educator's, or a learner's who
     chose to be on it; adults only, never a child."""
     from agentic_core.religious_domain.circle_extras import board as _board
     who = _do(_board.caller, user if isinstance(user, dict) else None)
-    return _do(_board.view, who)
+    return _do(_board.view, who, circle_id)
 
 
 @router.post("/circle/board", dependencies=_ASKS)

@@ -221,16 +221,21 @@
   {
    "id": "H14",
    "what": "Ask a Scholar by people",
-   "built_by": "P6.7 clause 3",
-   "built": false,
-   "site": null,
+   "built_by": "P6.7 clause 3; W1915 (merged round G51)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/community/scholar_questions.py",
+    "check": "holds.is_open(\"H14\", u)",
+    "asked_by": "agentic_core/api/qep_community.py (every route under /api/v1/qep/community/scholar, through scholar_questions.caller); the answers' release by agentic_core/api/scholar_review.py (POST /api/v1/scholar-review/decide, the key scholar-answer:<question>:v<n>)"
+   },
    "how": "gate",
    "opens_to_the_public_when": "a roster scholar",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "as built",
+   "review_note": "as built: a question is a signed-in adult's own words; only a scholar on the roster, from their own plain account (never the administrator's, a child's, a tester's or one of the Owner's review accounts), reads the queue and writes an answer; an answer is shown under the scholar's name only once that scholar releases its exact version through the scholar review's gate; before then one of the Owner's review accounts sees it marked 'draft, not approved by a scholar'; no model asks, answers or rewrites; the surface says no scholar is verified",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "built_part": "G51 (W1915, P6.7 clause 3): the question queue, the scholar's versioned answers (scholar-answer:<question>:v<n>, surface ask-a-scholar), their release by the answering scholar at /decide with the fingerprint of the text, and the published answers under the scholar's name with no asker named; no child joins (403 and child mode's floor)"
   },
   {
    "id": "H15",
@@ -1073,6 +1078,40 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "made-up children only: the Owner's command records a vetting (type, date, reference; never the certificate) and links a teacher only on one; nothing reads a link to give a teacher any view of a child (no circle holds a child)",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H64",
+   "what": "community boards: posts, replies, peer questions, reactions and sharing on the platform, each board scoped to a circle, an institution or a platform topic (P6.7 clause 1)",
+   "built_by": "P6.7 clause 1; W1914 (merged round G51)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/community/boards.py",
+    "check": "holds.is_open(\"H64\", u)",
+    "asked_by": "agentic_core/api/qep_community.py (every route under /api/v1/qep/community/boards, /posts and /shares, through boards.caller)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "moderators other than the Owner's own accounts on hold H58's roster with H58 released, the privacy notice and terms of use published saying what a post keeps, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "while held only the Owner's review accounts and the administrator read or post; a board's scope is asked on every read and write; no child's account joins; every post can be reported to a named moderator; no model answers; a ruling is asked of a scholar",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H65",
+   "what": "community events: online and in person, the organiser named, an RSVP, an in-person address shown only to those who RSVP (P6.7 clause 2)",
+   "built_by": "P6.7 clause 2; W1915 (merged round G51)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/community/events.py",
+    "check": "holds.is_open(\"H65\", u)",
+    "asked_by": "agentic_core/api/qep_community.py (every route under /api/v1/qep/community/events and a board's events, through events.caller)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the privacy notice saying what an event and an RSVP keep (an address among them), boards' release (H64), and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "while held only the Owner's review accounts and the administrator organise or RSVP; an address is shown only to the organiser and to people whose RSVP says going, never in a list; no child's account joins",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

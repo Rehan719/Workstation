@@ -15,7 +15,8 @@
   "ADMINISTRATION_ATTACKS": "G48 (W1902, X11, W1910, W1904)",
   "CURRICULUM_ATTACKS": "G49 (W1907, X4, W1909, FU-2075)",
   "DESCRIBE_ATTACKS": "G55 (W1923, W1925)",
-  "MONEY_ATTACKS": "G56 (W1921, W1926)"
+  "MONEY_ATTACKS": "G56 (W1921, W1926)",
+  "COMMUNITY_ATTACKS": "G51 (W1914, W1915)"
  },
  "crosswalk_basis": "mapping is not conformity: a heading names where a reader looks, not a claim met",
  "boundaries": [
@@ -1490,6 +1491,74 @@
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
+   ]
+  },
+  {
+   "id": "community boards",
+   "from": "a signed-in adult of a circle, an institution or the platform",
+   "to": "the community store (agentic_core/religious_domain/community)",
+   "crosses": "a board's name, a post's or reply's words and passage ids, a reaction, a share's recipient, an event's details and an RSVP",
+   "threats": [
+    "a board read or written across circles or institutions",
+    "a child joining",
+    "a ruling answered on a board",
+    "a post shared outside the platform",
+    "a post that cannot be reported",
+    "an address shown in a list or to someone not going"
+   ],
+   "controls": [
+    "agentic_core/religious_domain/community/boards.py (held: hold H64; the board's scope asked on every read and write; the report control; a ruling routed to Ask a Scholar)",
+    "agentic_core/religious_domain/community/events.py (held: hold H65; the board's scope asked on every read and write; the address only to the organiser and people going; in person only on a circle's or an institution's board)"
+   ],
+   "guards": [
+    "test_w1914_",
+    "test_w1915_events"
+   ],
+   "attack_census": {
+    "partition": "COMMUNITY_ATTACKS",
+    "built_in": "G51",
+    "legs": [
+     "COM-01",
+     "COM-02",
+     "COM-03",
+     "COM-04",
+     "COM-05",
+     "COM-06",
+     "COM-07"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization",
+    "API3 Broken Object Property Level Authorization"
+   ]
+  },
+  {
+   "id": "ask a scholar",
+   "from": "a signed-in adult asking, a rostered scholar answering",
+   "to": "the community store's questions and answers, and the scholar review's gate (agentic_core/api/scholar_review.py)",
+   "crosses": "a question's words and passage ids; an answer's version, its text and its fingerprint; a scholar's release",
+   "threats": [
+    "the queue read or an answer written by someone not a rostered scholar",
+    "an answer shown before its scholar released that exact version",
+    "the asker named"
+   ],
+   "controls": [
+    "agentic_core/religious_domain/community/scholar_questions.py (held: hold H14; the scholar's own plain account; the versioned key scholar-answer:<question>:v<n> released only by its scholar with the text's fingerprint)"
+   ],
+   "guards": [
+    "test_w1915_ask_a_scholar"
+   ],
+   "attack_census": {
+    "partition": "COMMUNITY_ATTACKS",
+    "built_in": "G51",
+    "legs": [
+     "COM-08",
+     "COM-09",
+     "COM-10"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API5 Broken Function Level Authorization"
    ]
   }
  ]

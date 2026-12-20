@@ -340,6 +340,23 @@ def _circle_of_educator(d: Dict[str, Any], user: dict, cid: Optional[str] = None
     return next((c for c in mine if c.get("id") == str(cid)), None)
 
 
+def _circle_viewed(d: Dict[str, Any], user: dict, cid: Optional[str] = None, learner: Optional[str] = None,
+                   assignment: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """G51 (FU-2906) - the circle an educator's extras act on: the one being viewed (CID, their own only: another's id
+    and an id that names nothing are None alike); none named, the educator's own circle that holds the learner or the
+    assignment named; else their first. Never a circle the educator does not lead."""
+    if cid is not None:
+        return _circle_of_educator(d, user, cid)
+    mine = circles_of_educator(d, user)
+    for c in mine:
+        if learner is not None and any(x.get("account") == learner for x in c.get("learners", [])):
+            return c
+        if assignment is not None and any(a.get("id") == assignment and a.get("circle") == c.get("id")
+                                          for a in d.get("assignments", [])):
+            return c
+    return mine[0] if mine else None
+
+
 def _circle_of_learner(d: Dict[str, Any], user: dict) -> Optional[Dict[str, Any]]:
     return next((c for c in d["circles"] if _open(c) and any(_same(x, user) for x in c.get("learners", []))), None)
 

@@ -17,7 +17,7 @@ here again before anything is read; an entry whose account is now a child's is l
 from __future__ import annotations
 
 import datetime as _dt
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from agentic_core.religious_domain import circle as _ci
 
@@ -96,11 +96,14 @@ def _still_adult_in(c: Dict[str, Any], entry: Dict[str, Any]) -> bool:
     return isinstance(acct, dict) and not _core.is_child_account(acct) and _ci._not_withdrawn(str(entry.get("learner")))
 
 
-def view(user: dict) -> Dict[str, Any]:
-    """The board of the caller's own circle: its educator's (their first circle), or a learner's who is on it."""
+def view(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
+    """The board of the caller's own circle: its educator's (the circle viewed, else their first: G51, FU-2906), or a
+    learner's who is on it."""
     d = _ci._read()
-    c = _ci._circle_of_educator(d, user)
+    c = _ci._circle_of_educator(d, user, cid)
     as_ = "educator"
+    if c is None and cid is not None and _ci.circles_of_educator(d, user):
+        raise _ci.Refusal(404, _ci.NOT_FOUND)
     if c is None:
         c, as_ = _ci._circle_of_learner(d, user), "learner"
         if c is None:

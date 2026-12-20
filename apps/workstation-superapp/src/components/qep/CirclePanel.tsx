@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { AskPerson } from '../AskPerson';   // G58 (FU-2703) - a delete asked by its words typed back
 import { NOTE_WORDS } from '../../lib/deleteWords';
-import { setCircleFound } from './circleFound';   // W2407 first-impression pass (D2): what this read found
+import { setCircleFound, setViewedCircle, useViewedCircle, viewedCircle, withCircle } from './circleFound';   // W2407 first-impression pass (D2): what this read found
 import { offerRecordingShare } from '../../lib/circleRecordingShare';   // G49 (FU-2140) - the take's share, where open
 import { CircleCoursework } from './CircleCoursework';   // G49 (W1909) - lessons, announcements, feedback; the board
 
@@ -20,7 +20,8 @@ type Share = { id: string; what: string; shared_on: string; until: string | null
   with?: string; from?: string };
 type Circle = { as: 'educator' | 'learner'; circle: any; facts?: Fact[]; assignments?: Fact[];
   shared_with_you?: Share[]; shares?: Share[]; facts_basis?: string; recording_said?: string; basis: string;
-  may_make_circle?: boolean; recording_open?: boolean; closed?: { on: string; said: string } };
+  may_make_circle?: boolean; recording_open?: boolean; closed?: { on: string; said: string };
+  circles?: { id: string; made_on: string; learners: number }[] };   // G51 (FU-2907) - the educator's own circles
 type Note = { id: string; passage: string; note: string; pinned_on: string };
 
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
@@ -39,14 +40,20 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
   const [notePassage, setNotePassage] = useState('');
   const [noteText, setNoteText] = useState('');
 
+  const picked = useViewedCircle();   // G51 (FU-2907) - the circle being viewed, held for this session
+
   const load = async () => {
     try {
-      const c = await apiJson<Circle>('/api/v1/qep/circle');
+      const c = await apiJson<Circle>(withCircle('/api/v1/qep/circle'));
+      //  a choice the server's answer does not list as the educator's own is dropped (a learner never picks)
+      const mine = c.as === 'educator' ? (c.circles ?? []).map(x => x.id) : [];
+      if (viewedCircle() && !mine.includes(viewedCircle()!)) { setViewedCircle(null); return; }
       setCircle(c); setHeld('');
       offerRecordingShare(c.as === 'learner' && c.recording_open === true);   // G49 (FU-2140) - the server's word
       setCircleFound((c as { circle?: unknown } | null)?.circle ? 'in' : 'none');
     }
     catch (e) {
+      if (viewedCircle() && e instanceof ApiError && e.status === 404) { setViewedCircle(null); return; }   // G51 (FU-2907)
       setCircle(null);
       offerRecordingShare(false);
       //  no circle for this account (404) draws nothing; a hold or a refusal is said in the server's words
@@ -62,7 +69,7 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
     setCircleFound('unread');   // W2407 (D2) - before the panels beside it would ask the circle
     void load();
     return () => { setCircleFound('other'); offerRecordingShare(false); };
-  }, [signedIn]);
+  }, [signedIn, picked]);
 
   const act = async (url: string, method: 'POST' | 'DELETE', body?: unknown, done?: string) => {
     setMsg('');
@@ -81,6 +88,15 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
         <section data-testid="qep-circle-educator" className="space-y-2">
           <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your circle</p>
           <p className="text-[10px] text-slate-400">{circle.basis}</p>
+          {(circle.circles?.length ?? 0) > 1 && (
+            //  G51 (FU-2907) - more than one circle of their own (H11): the educator picks which one this page shows
+            <label className="block text-[10px] text-slate-400">the circle shown
+              <select data-testid="qep-circle-pick" aria-label="the circle shown" value={circle.circle?.id ?? ''}
+                onChange={e => setViewedCircle(e.target.value || null)}>
+                {circle.circles!.map((x, i) => <option key={x.id} value={x.id}>{`circle ${i + 1} · made ${x.made_on} · ${x.learners} learner(s)`}</option>)}
+              </select>
+            </label>
+          )}
           {!circle.circle && circle.may_make_circle && (
             <button data-testid="qep-circle-make" onClick={() => void act('/api/v1/qep/circle', 'POST', {}, 'Your circle is made.')}>Make the circle</button>
           )}
@@ -89,7 +105,7 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
               {learners.map(x => <li key={x.account} className="text-[10px] text-white">{x.account} · added {x.added_on}</li>)}
             </ul>
             <input data-testid="qep-circle-add-account" aria-label="the learner's account" value={account} onChange={e => setAccount(e.target.value)} />
-            <button data-testid="qep-circle-add" onClick={() => void act('/api/v1/qep/circle/learners', 'POST', { account }, 'The learner is added.')}>Add a learner</button>
+            <button data-testid="qep-circle-add" onClick={() => void act('/api/v1/qep/circle/learners', 'POST', { account, ...(viewedCircle() ? { circle: viewedCircle() } : {}) }, 'The learner is added.')}>Add a learner</button>
             <select data-testid="qep-circle-assign-learner" aria-label="the learner" value={learner} onChange={e => setLearner(e.target.value)}>
               <option value="">choose a learner</option>
               {learners.map(x => <option key={x.account} value={x.account}>{x.account}</option>)}
@@ -119,7 +135,7 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
       )}
       {circle?.closed && <p data-testid="qep-circle-closed" className="text-[10px] text-slate-400">{circle.closed.said}</p>}
       {circle?.circle && (
-        <CircleCoursework learners={learners.map(x => x.account)}
+        <CircleCoursework key={circle.circle?.id ?? ''} learners={learners.map(x => x.account)}
           shares={(circle.shared_with_you ?? []).map(s => ({ id: s.id, from: s.from, what: s.what }))} />
       )}
       {circle?.as === 'learner' && circle.circle && (

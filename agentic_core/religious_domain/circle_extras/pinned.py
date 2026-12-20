@@ -68,13 +68,14 @@ def _no_tester(user: dict) -> None:
         raise _ci.Refusal(403, why)
 
 
-def _learner_of_the_circle(user: dict, learner: str) -> dict:
+def _learner_of_the_circle(user: dict, learner: str, cid: Optional[str] = None) -> dict:
     """The learner named, found in the caller's own circle first (anyone else is answered as before), then one both
     holds open for, an adult whose access stands and whose opt-in stands now."""
     d0 = _ci._read()
-    c0 = _ci._circle_of_educator(d0, user)
+    c0 = _ci._circle_viewed(d0, user, cid, learner=learner)        # G51 (FU-2906): the circle viewed, not the first
     if c0 is None:
-        raise _ci.Refusal(403, _ci.NOT_THE_EDUCATOR)
+        raise _ci.Refusal(404 if cid is not None and _ci.circles_of_educator(d0, user) else 403,
+                          _ci.NOT_FOUND if cid is not None and _ci.circles_of_educator(d0, user) else _ci.NOT_THE_EDUCATOR)
     if not any(x.get("account") == learner for x in c0["learners"]):
         raise _ci.Refusal(404, _ci.NOT_FOUND)
     target = _ci._a_learner_now(user, learner)
@@ -84,7 +85,7 @@ def _learner_of_the_circle(user: dict, learner: str) -> dict:
 
 
 # ── 1. the note pinned to a word ──────────────────────────────────────────────────────────────────────────────────
-def pin_word_note(user: dict, assignment: Any, word: Any, note: Any) -> Dict[str, Any]:
+def pin_word_note(user: dict, assignment: Any, word: Any, note: Any, cid: Optional[str] = None) -> Dict[str, Any]:
     _no_tester(user)
     t = _words(note, WORD_NOTE_CAP, NOTE_SAID)
     w = _int_in(word, 1, WORD_MOST)
@@ -92,16 +93,18 @@ def pin_word_note(user: dict, assignment: Any, word: Any, note: Any) -> Dict[str
         raise _ci.Refusal(422, WORD_SAID)
     aid = assignment if isinstance(assignment, str) else ""
     d0 = _ci._read()
-    c0 = _ci._circle_of_educator(d0, user)
-    if c0 is None:
+    if not _ci.circles_of_educator(d0, user):
         raise _ci.Refusal(403, _ci.NOT_THE_EDUCATOR)
+    c0 = _ci._circle_viewed(d0, user, cid, assignment=aid)         # G51 (FU-2906): the circle viewed, not the first
+    if c0 is None:
+        raise _ci.Refusal(404, _ci.NOT_FOUND)
     a0 = next((a for a in d0["assignments"] if a.get("id") == aid and a.get("circle") == c0["id"]), None)
     if a0 is None:
         raise _ci.Refusal(404, _ci.NOT_FOUND)
-    target = _learner_of_the_circle(user, str(a0.get("learner")))
+    target = _learner_of_the_circle(user, str(a0.get("learner")), c0["id"])
 
     def run(d):
-        c = _ci._circle_of_educator(d, user)
+        c = _ci._circle_of_educator(d, user, c0["id"])
         if c is None:
             raise _ci.Refusal(403, _ci.NOT_THE_EDUCATOR)
         a = next((a for a in d["assignments"] if a.get("id") == aid and a.get("circle") == c["id"]
@@ -179,15 +182,15 @@ def _day(on: Any) -> str:
     return day.isoformat()
 
 
-def attest(user: dict, learner: Any, attested: Any, on: Any = None) -> Dict[str, Any]:
+def attest(user: dict, learner: Any, attested: Any, on: Any = None, cid: Optional[str] = None) -> Dict[str, Any]:
     _no_tester(user)
     t = _words(attested, ATTESTED_CAP, ATTESTED_SAID)
     day = _day(on)
     name = learner if isinstance(learner, str) else ""
-    target = _learner_of_the_circle(user, name)
+    target = _learner_of_the_circle(user, name, cid)
 
     def run(d):
-        c = _ci._circle_of_educator(d, user)
+        c = _ci._circle_viewed(d, user, cid, learner=target["username"])     # G51 (FU-2906)
         if c is None:
             raise _ci.Refusal(403, _ci.NOT_THE_EDUCATOR)
         if not any(_ci._same(x, target) for x in c["learners"]):
@@ -213,14 +216,16 @@ def _attestation_for_learner(a: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ── the view ──────────────────────────────────────────────────────────────────────────────────────────────────────
-def view(user: dict) -> Dict[str, Any]:
+def view(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
     """An educator: the notes they pinned and the attestations they recorded for learners still in their circle whose
     opt-in stands, and the assignments a note may be pinned to. A learner: the notes pinned for them beside the
     passage, and an attestation only once its wording is approved. Anyone else: as for no circle (404)."""
     d = _ci._read()
     approved = wording_approved()
     if _ci._educator(d, user):
-        c = _ci._circle_of_educator(d, user)
+        c = _ci._circle_of_educator(d, user, cid)            # G51 (FU-2906): the circle viewed (named), else the first
+        if c is None and cid is not None and _ci.circles_of_educator(d, user):
+            raise _ci.Refusal(404, _ci.NOT_FOUND)
         if c is None:
             return {"as": "educator", "word_notes": [], "attestations": [], "assignments": [], "wording": WORDING,
                     "wording_reviewed": approved, "basis": "no circle is made yet"}

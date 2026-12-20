@@ -546,6 +546,10 @@ from agentic_core.api import qep_moderation as qep_moderation_api
 app.include_router(qep_moderation_api.router)
 app.include_router(qep_moderation_api.child_router)
 app.include_router(qep_moderation_api.translations_router)
+#  G51 (W1914, W1915; P6.7) - boards, events and Ask a Scholar by people (held: H64, H65, H14):
+#  agentic_core/api/qep_community.py
+from agentic_core.api import qep_community as qep_community_api
+app.include_router(qep_community_api.router)
 #  G52 (W1916, W1917; P6.8 clauses 1-3) - live teaching sessions on the shared live core, held (H15; inside H28)
 from agentic_core.api import qep_teaching as qep_teaching_api
 app.include_router(qep_teaching_api.router)

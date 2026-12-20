@@ -452,6 +452,26 @@
    ]
   },
   {
+   "what": "community boards: posts, replies, peer questions, reactions and sharing on the platform, each board scoped to a circle, an institution or a platform topic (P6.7 clause 1)",
+   "where": "/api/v1/qep/community/boards, /posts and /shares (agentic_core/api/qep_community.py; components/qep/Boards.tsx)",
+   "condition": "moderators other than the Owner's own accounts on hold H58's roster with H58 released, the privacy notice and terms of use published saying what a post keeps, and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H64"
+   ]
+  },
+  {
+   "what": "community events: online and in person, the organiser named, an RSVP, an in-person address shown only to those who RSVP (P6.7 clause 2)",
+   "where": "/api/v1/qep/community/events and a board's events (agentic_core/api/qep_community.py; components/qep/Events.tsx)",
+   "condition": "the privacy notice saying what an event and an RSVP keep (an address among them), boards' release (H64), and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H65"
+   ]
+  },
+  {
    "what": "a critical advisory open on the npm package tinypool",
    "kind": "supply_chain",
    "where": "docs/DEPENDENCY_AUDIT.json (npm entries: tinypool)",

@@ -12,7 +12,7 @@
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 15,
-  "platform_op": 125
+  "platform_op": 126
  },
  "unclassified": 0,
  "sites": [
@@ -705,7 +705,7 @@
    "function": "_reader",
    "kind": "everyone",
    "n": 1,
-   "line": 626,
+   "line": 631,
    "class": "platform_op",
    "why": "the scholars' review pack (the platform's teaching content), no business record"
   },
@@ -714,7 +714,7 @@
    "function": "scholar_review_add",
    "kind": "role_test",
    "n": 1,
-   "line": 710,
+   "line": 715,
    "class": "platform_op",
    "why": "the scholars' roster: the platform's administration"
   },
@@ -723,7 +723,7 @@
    "function": "scholar_review_retire",
    "kind": "role_test",
    "n": 1,
-   "line": 734,
+   "line": 739,
    "class": "platform_op",
    "why": "the scholars' roster: the platform's administration"
   },
@@ -732,7 +732,7 @@
    "function": "_refuse_not_a_scholars_account",
    "kind": "role_test",
    "n": 1,
-   "line": 800,
+   "line": 814,
    "class": "platform_op",
    "why": "which account kind may review: an account rule"
   },
@@ -741,7 +741,7 @@
    "function": "scholar_review_reflection_prompt",
    "kind": "role_test",
    "n": 1,
-   "line": 908,
+   "line": 922,
    "class": "platform_op",
    "why": "the platform's own review prompts"
   },
@@ -750,7 +750,7 @@
    "function": "scholar_review_tajwid_rule",
    "kind": "role_test",
    "n": 1,
-   "line": 1001,
+   "line": 1015,
    "class": "platform_op",
    "why": "the platform's own review rules"
   },
@@ -1003,7 +1003,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 1,
-   "line": 584,
+   "line": 588,
    "class": "listing_filtered",
    "why": "the genome router: a genome from a customer business's project or entity only under a grant (genome._reached, list_genomes)",
    "filtered_in": "agentic_core/organism/genome.py::list_genomes"
@@ -1013,7 +1013,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 2,
-   "line": 588,
+   "line": 592,
    "class": "platform_op",
    "why": "organism status: anonymous platform-wide aggregates naming no business; the per-entity routes (/selection/{vsb_id}) pass admin_reach"
   },
@@ -1022,7 +1022,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 3,
-   "line": 591,
+   "line": 595,
    "class": "platform_op",
    "why": "the permitted-use registers: the platform's own"
   },
@@ -1031,7 +1031,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 4,
-   "line": 594,
+   "line": 598,
    "class": "platform_op",
    "why": "the AI money ledger: the platform's own spend"
   },
@@ -1040,7 +1040,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 5,
-   "line": 640,
+   "line": 644,
    "class": "platform_op",
    "why": "sovereign evolution: proposals to change the platform itself"
   },
@@ -1049,7 +1049,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 6,
-   "line": 658,
+   "line": 662,
    "class": "platform_op",
    "why": "the review cell: reviews of the platform's own tools"
   },
@@ -1058,7 +1058,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 7,
-   "line": 685,
+   "line": 689,
    "class": "platform_op",
    "why": "the Board: governance records (the emergency-access queue names a grant and its entity id, never its records)"
   },
@@ -1067,7 +1067,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 8,
-   "line": 701,
+   "line": 705,
    "class": "platform_op",
    "why": "the heartbeat: the platform's rhythm"
   },
@@ -1076,7 +1076,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 9,
-   "line": 702,
+   "line": 706,
    "class": "platform_op",
    "why": "the job queue and the loop's stop: jobs carry a kind and lease, no business record (migration.step names no entity)"
   },
@@ -1085,7 +1085,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 10,
-   "line": 744,
+   "line": 748,
    "class": "platform_op",
    "why": "ATS's stop and mode: the platform's own"
   },
@@ -1094,7 +1094,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 11,
-   "line": 746,
+   "line": 750,
    "class": "platform_op",
    "why": "the release lists: the platform's own"
   },
@@ -1103,7 +1103,7 @@
    "function": "_vitals_for_listener",
    "kind": "role_test",
    "n": 1,
-   "line": 1268,
+   "line": 1272,
    "class": "platform_op",
    "why": "the socket count shown to an administrator: the platform's reading"
   },
@@ -1596,6 +1596,15 @@
    "why": "a configuration store repaired: the platform's own"
   },
   {
+   "file": "agentic_core/religious_domain/community/scholar_questions.py",
+   "function": "scholar_of",
+   "kind": "role_test",
+   "n": 1,
+   "line": 89,
+   "class": "platform_op",
+   "why": "Ask a Scholar (G51, W1915) refuses the administrator's account the scholars' queue and answers: religious content is a scholar's own account's, never an entity's record"
+  },
+  {
    "file": "agentic_core/religious_domain/counts.py",
    "function": "_never",
    "kind": "role_test",
@@ -1609,7 +1618,7 @@
    "function": "roster_add",
    "kind": "role_test",
    "n": 1,
-   "line": 329,
+   "line": 346,
    "class": "platform_op",
    "why": "moderation's roster (G48, W1902) admits the administrator (the Owner) while access is review-only: the Owner's command, never an entity's record"
   },

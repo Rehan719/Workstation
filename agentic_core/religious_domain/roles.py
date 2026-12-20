@@ -48,6 +48,11 @@ ROLES: Dict[str, str] = {
                       "whiteboard text), shown as theirs to that session's people only and labelled with the typist's role "
                       "and 'not verified' (it may be Arabic: G52 review 2, FU-2897): not scripture, a translation, a "
                       "commentary or approved teaching, never composed and never reviewed by a scholar"),
+    #  G51 (W1914, W1915) - a post, a reply, an event's note or a question typed by a person on a board or to a scholar
+    "member_words": ("the words a person typed on a board, in an event's note or in a question to a scholar, shown as "
+                     "theirs to the people of that board (or to the scholars) and labelled with the typist's role and "
+                     "'not verified' (it may be Arabic: FU-2897): not scripture, a translation, a commentary or "
+                     "approved teaching, never composed and never reviewed by a scholar"),
     "platform": ("this platform's own statement or computation (a status, a count, a comparison, a reason): not "
                  "scripture, a translation, a commentary or teaching"),
 }
@@ -325,6 +330,27 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/teaching/{{teaching_id}}/live/board": ("platform", {"items": "session_words"}),
     f"POST {_Q}/teaching/{{teaching_id}}/live/board": "platform",
     f"POST {_Q}/teaching/{{teaching_id}}/live/board/page": "platform",
+    #  G51 (W1914, W1915; P6.7) - api/qep_community.py: boards' posts and questions are people's words; an answer a
+    #  rostered scholar released through the gate is shown as approved in its exact words, with who released it
+    f"GET {_Q}/community/legal": "platform",
+    f"GET {_Q}/community/boards": "platform",
+    f"GET {_Q}/community/boards/{{board_id}}/posts": ("platform", {"posts": "member_words"}),
+    f"POST {_Q}/community/boards/{{board_id}}/posts": ("platform", {"post": "member_words"}),
+    f"POST {_Q}/community/posts/{{post_id}}/replies": ("platform", {"reply": "member_words"}),
+    f"POST {_Q}/community/posts/{{post_id}}/reactions": "platform",
+    f"POST {_Q}/community/posts/{{post_id}}/helpful": "platform",
+    f"POST {_Q}/community/posts/{{post_id}}/share": "platform",
+    f"GET {_Q}/community/shares/mine": ("platform", {"shares": "member_words"}),
+    f"GET {_Q}/community/events": "platform",
+    f"POST {_Q}/community/boards/{{board_id}}/events": "member_words",
+    f"GET {_Q}/community/events/{{community_event_id}}": "member_words",
+    f"POST {_Q}/community/events/{{community_event_id}}/rsvp": "member_words",
+    f"POST {_Q}/community/events/{{community_event_id}}/cancel": "member_words",
+    f"POST {_Q}/community/scholar/questions": ("platform", {"question": "member_words"}),
+    f"GET {_Q}/community/scholar/questions/mine": ("platform", {"questions": "member_words"}),
+    f"GET {_Q}/community/scholar/answers": ("platform", {"answers": "scholar_approved"}),
+    f"GET {_Q}/community/scholar/queue": ("platform", {"questions": "member_words"}),
+    f"POST {_Q}/community/scholar/questions/{{question_id}}/answer": "platform",
     # api/qep_analytics.py (mounted under /api)
     "GET /api/qep/analytics/overview": "platform",
     #  G48 (W1910, P6.5 clauses 4-5) - counts are the platform's own computation, naming no one

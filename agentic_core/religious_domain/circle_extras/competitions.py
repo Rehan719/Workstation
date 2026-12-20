@@ -155,16 +155,19 @@ def challenge_view(user: dict, facts: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 # ── 2. the circle's shared total ──────────────────────────────────────────────────────────────────────────────────
-def _the_callers_circle(d: Dict[str, Any], user: dict) -> Dict[str, Any]:
-    c = _ci._circle_of_educator(d, user) or _ci._circle_of_learner(d, user)
+def _the_callers_circle(d: Dict[str, Any], user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
+    #  G51 (FU-2906): an educator's, the circle viewed (named; another's id is as none), else their first
+    c = _ci._circle_of_educator(d, user, cid)
+    if c is None and (cid is None or not _ci.circles_of_educator(d, user)):
+        c = _ci._circle_of_learner(d, user)
     if c is None:
         raise _ci.Refusal(404, _ci.NO_CIRCLE)
     return c
 
 
-def shared_total(user: dict) -> Dict[str, Any]:
+def shared_total(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
     d = _ci._read()
-    c = _the_callers_circle(d, user)
+    c = _the_callers_circle(d, user, cid)
     names = {x["account"] for x in c["learners"] if _ci._not_withdrawn(x["account"])}
     if len(names) < MIN_LEARNERS:
         return {"shown": False, "said": TOTAL_NOT_SHOWN, "basis": TOTAL_BASIS}
@@ -237,7 +240,7 @@ def _criteria(raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def make_event(user: dict, title: Any, criteria: Any, judges: Any) -> Dict[str, Any]:
+def make_event(user: dict, title: Any, criteria: Any, judges: Any, cid: Optional[str] = None) -> Dict[str, Any]:
     why = _ci._a_tester(user)
     if why:
         raise _ci.Refusal(403, why)
@@ -248,8 +251,11 @@ def make_event(user: dict, title: Any, criteria: Any, judges: Any) -> Dict[str, 
     crit = _criteria(criteria)
     if not isinstance(judges, list) or not 1 <= len(judges) <= JUDGES_MOST or len(set(map(str, judges))) != len(judges):
         raise _ci.Refusal(422, EVENT_SAID)
-    if _ci._circle_of_educator(_ci._read(), user) is None:     # the caller's own circle first: anyone else as before
+    d0 = _ci._read()
+    if not _ci.circles_of_educator(d0, user):                  # the caller's own circle first: anyone else as before
         raise _ci.Refusal(403, _ci.NOT_THE_EDUCATOR)
+    if _ci._circle_of_educator(d0, user, cid) is None:         # G51 (FU-2906): the circle viewed, their own only
+        raise _ci.Refusal(404, _ci.NOT_FOUND)
     named = []
     for j in judges:
         acct = _account(j)
@@ -262,7 +268,7 @@ def make_event(user: dict, title: Any, criteria: Any, judges: Any) -> Dict[str, 
         named.append({"account": acct["username"], "account_id": acct["user_id"]})
 
     def run(d):
-        c = _ci._circle_of_educator(d, user)
+        c = _ci._circle_of_educator(d, user, cid)
         if c is None:
             raise _ci.Refusal(403, _ci.NOT_THE_EDUCATOR)
         if len([e for e in d["events"] if e.get("circle") == c["id"]]) >= EVENTS_CAP:
@@ -431,10 +437,13 @@ def _event_shown(d: Dict[str, Any], e: Dict[str, Any], user: dict, read: Optiona
     return out
 
 
-def events_view(user: dict) -> Dict[str, Any]:
+def events_view(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
     d = _ci._read()
     s = scheme_read()
-    seen = [_event_shown(d, e, user, s["read"]) for e in d["events"] if _sees(d, e, user)]
+    if cid is not None and _ci.circles_of_educator(d, user) and _ci._circle_of_educator(d, user, cid) is None:
+        raise _ci.Refusal(404, _ci.NOT_FOUND)               # G51 (FU-2906): a circle viewed is the educator's own
+    seen = [_event_shown(d, e, user, s["read"]) for e in d["events"] if _sees(d, e, user)
+            and (cid is None or e.get("circle") == str(cid) or not _is_organiser(e, user))]
     if not seen and _ci._circle_of_educator(d, user) is None and _ci._circle_of_learner(d, user) is None:
         raise _ci.Refusal(404, _ci.NO_CIRCLE)
     return {"events": seen, "scheme_read": s["read"], "scheme_said": SCHEME_HELD if not s["read"] else RANKS_NOBODY,
