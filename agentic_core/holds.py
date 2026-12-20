@@ -282,8 +282,15 @@ def release_gate() -> dict:
 #  record in it that is not exactly what the writer writes, names nothing (fail closed: the held sites answer 423 as
 #  today). B1 (the Owner's ruling of 11 Dec 2026, OD-V11): the lists are asked per hold (hold_release_refusals), not
 #  as one global gate. A religious delivery still needs the scholar list: the manifest never bypasses it.
+#  G58 (FU-2710, FU-2452) - and two more refusals, each additional only: every release of either kind carries the
+#  Owner's signature over its canonical fields by the one key pinned in docs/OWNER_SIGNING_KEY.json (owner_signing; a
+#  store holding one that does not verify names nothing, and while the pin is pending none verifies), and a manifest
+#  names nothing unless its commit and one of its configurations are the running build's (running_build).
 MANIFEST_KIND = "release-manifest"
 DOCUMENT_KIND = "external-document"
+#  G58 (FU-2710) - the kinds read here that carry the Owner's signature (the other kinds this reader serves - a held
+#  scholarly copy, an instrument's clearance - are unchanged; owner_records.SIGNED_KINDS names the same two)
+SIGNED_RECORD_KINDS = (MANIFEST_KIND, DOCUMENT_KIND)
 MANIFEST_STORE = "owner_release_manifests.json"
 DOCUMENT_STORE = "owner_external_documents.json"
 OWNER_BY = "the Owner's command on the machine (owner_records)"       # owner_records.BY, which reads it from here
@@ -406,20 +413,147 @@ def store_kept_by_the_owners_user(path) -> None:
     the Owner's word is taken at a terminal (rendering_fetch.typed_at_a_terminal, owner_records): on POSIX a store of the
     Owner's release records is read only when it is a regular file, not a link, owned by this process's uid (the
     platform's user, as docker exec runs the command), and writable by no group and no other user (the writer leaves it
-    0600). Anything else raises ValueError, and the caller names nothing (fail closed). Not a signature: a process
-    running as the platform's own user could still write the store (FU-2453). The regular file, not a link, is asked
-    on every platform; the owner and the mode are POSIX only (on Windows st_uid is 0 and os.chmod sets only the
-    read-only bit, so neither says who may write): a Windows ACL check is FU-2474's."""
+    0600). Anything else raises ValueError, and the caller names nothing (fail closed). The regular file, not a link, is
+    asked on every platform. G58 (FU-2474) - ON WINDOWS the store and its folder are asked who owns them and who may
+    write them (windows_store_refusal: the owner SID and the DACL, through ctypes, no new dependency): a store or folder
+    owned by another SID, or granting write to any SID but the owner's, SYSTEM's and the Administrators', is refused.
+    Not a signature on its own: the Owner's signature over each record (FU-2710, owner_signing) is asked beside it."""
     import stat as _stat
     st = os.lstat(path)
     if not _stat.S_ISREG(st.st_mode):
         raise ValueError("a store of the Owner's records that is not a regular file")
     if os.name != "posix":
+        for q in (os.path.dirname(os.path.abspath(str(path))), str(path)):
+            why = windows_store_refusal(q)
+            if why:
+                raise ValueError(why)
         return
     if st.st_uid != os.geteuid():
         raise ValueError(f"a store of the Owner's records owned by uid {st.st_uid}, not this process's uid")
     if st.st_mode & (_stat.S_IWGRP | _stat.S_IWOTH):
         raise ValueError("a store of the Owner's records that another user may write")
+
+
+#  G58 (FU-2474) - THE WINDOWS CHECK. Well-known SIDs that may write a store besides its owner: SYSTEM and the
+#  Administrators group. Any write right granted to another SID (Everyone, Users, Authenticated Users, another person)
+#  refuses the store. The rights read as a write: generic write/all, write data, append data, write attributes and
+#  extended attributes, delete, write the DACL, take ownership.
+WINDOWS_TRUSTED_SIDS = ("S-1-5-18", "S-1-5-32-544")
+WINDOWS_WRITE_MASK = (0x40000000 | 0x10000000 | 0x00000002 | 0x00000004 | 0x00000010 | 0x00000040 | 0x00000100
+                      | 0x00010000
+                      | 0x00040000 | 0x00080000)
+ACCESS_ALLOWED_ACE = 0
+INHERIT_ONLY_ACE = 0x08
+#  PR 488 review 1 - the access list's entry kinds: an allow entry (0) and an allow callback entry (9, a conditional
+#  allow NTFS honours; the same layout) are asked; a deny entry (1, 6, 10, 12) only takes access away and is passed;
+#  any other kind (an object or compound allow, 4, 5, 11) is refused, as one that may grant write. OWNER RIGHTS
+#  (S-1-3-4) names the file's owner, already asked: Python 3.12.4+ gives a folder made with mode 0o700 such an entry.
+WINDOWS_ALLOW_KINDS = (0, 9)
+WINDOWS_DENY_KINDS = (1, 6, 10, 12)
+WINDOWS_OWNER_RIGHTS = "S-1-3-4"
+
+
+def windows_security(path):
+    """(owner SID, this process's user SID, [(ace type, access mask, SID)]) of a file or folder on Windows, read with
+    GetNamedSecurityInfoW through ctypes. Raises OSError when it cannot be read (the caller refuses). PR 488 (Windows
+    leg): every call is declared (argtypes and restype), so a handle or pointer is never cut to 32 bits on 64-bit
+    Windows (GetCurrentProcess's pseudo-handle among them); an inherit-only entry (INHERIT_ONLY_ACE) grants nothing on
+    the file or folder itself and is left out."""
+    import ctypes
+    from ctypes import wintypes
+    adv = ctypes.WinDLL("advapi32", use_last_error=True)
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    P, PP = ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)
+    adv.GetNamedSecurityInfoW.argtypes = [wintypes.LPCWSTR, ctypes.c_int, wintypes.DWORD, PP, PP, PP, PP, PP]
+    adv.GetNamedSecurityInfoW.restype = wintypes.DWORD
+    adv.ConvertSidToStringSidW.argtypes = [P, ctypes.POINTER(wintypes.LPWSTR)]
+    adv.ConvertSidToStringSidW.restype = wintypes.BOOL
+    adv.GetAce.argtypes = [P, wintypes.DWORD, PP]
+    adv.GetAce.restype = wintypes.BOOL
+    adv.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)]
+    adv.OpenProcessToken.restype = wintypes.BOOL
+    adv.GetTokenInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, P, wintypes.DWORD,
+                                        ctypes.POINTER(wintypes.DWORD)]
+    adv.GetTokenInformation.restype = wintypes.BOOL
+    k32.GetCurrentProcess.argtypes = []
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    k32.LocalFree.argtypes = [P]
+    k32.LocalFree.restype = P
+    k32.CloseHandle.argtypes = [wintypes.HANDLE]
+    k32.CloseHandle.restype = wintypes.BOOL
+
+    def sid_text(psid) -> str:
+        out = wintypes.LPWSTR()
+        if not adv.ConvertSidToStringSidW(psid, ctypes.byref(out)):
+            raise OSError(f"a SID could not be read ({ctypes.get_last_error()})")
+        try:
+            return out.value
+        finally:
+            k32.LocalFree(ctypes.cast(out, P))
+    owner, dacl, sd = P(), P(), P()
+    rc = adv.GetNamedSecurityInfoW(str(path), 1, 0x1 | 0x4, ctypes.byref(owner), None, ctypes.byref(dacl), None,
+                                   ctypes.byref(sd))           # SE_FILE_OBJECT; OWNER and DACL
+    if rc != 0:
+        raise OSError(f"the store's security could not be read ({rc})")
+    try:
+        owner_sid = sid_text(owner)
+        aces = []
+        if not dacl.value:
+            raise OSError("the store has no access list (a NULL access list lets everyone write it)")
+        if True:
+            class ACL(ctypes.Structure):
+                _fields_ = [("rev", ctypes.c_ubyte), ("sbz1", ctypes.c_ubyte), ("size", ctypes.c_ushort),
+                            ("count", ctypes.c_ushort), ("sbz2", ctypes.c_ushort)]
+
+            class ACE(ctypes.Structure):
+                _fields_ = [("type", ctypes.c_ubyte), ("flags", ctypes.c_ubyte), ("size", ctypes.c_ushort),
+                            ("mask", wintypes.DWORD), ("sid_start", wintypes.DWORD)]
+            acl = ctypes.cast(dacl, ctypes.POINTER(ACL)).contents
+            for i in range(acl.count):
+                pace = P()
+                if not adv.GetAce(dacl, i, ctypes.byref(pace)):
+                    raise OSError(f"an entry of the store's access list could not be read ({ctypes.get_last_error()})")
+                ace = ctypes.cast(pace, ctypes.POINTER(ACE)).contents
+                if ace.flags & INHERIT_ONLY_ACE:
+                    continue                                    # applies to what is created inside, not to this
+                same_layout = ace.type in (0, 1, 9, 10)
+                aces.append((ace.type, ace.mask, sid_text(P(pace.value + ACE.sid_start.offset)) if same_layout else ""))
+        token = wintypes.HANDLE()
+        if not adv.OpenProcessToken(k32.GetCurrentProcess(), 0x0008, ctypes.byref(token)):     # TOKEN_QUERY
+            raise OSError(f"this process's user could not be read ({ctypes.get_last_error()})")
+        try:
+            size = wintypes.DWORD()
+            adv.GetTokenInformation(token, 1, None, 0, ctypes.byref(size))                      # TokenUser
+            buf = ctypes.create_string_buffer(size.value)
+            if not adv.GetTokenInformation(token, 1, ctypes.cast(buf, P), size, ctypes.byref(size)):
+                raise OSError(f"this process's user could not be read ({ctypes.get_last_error()})")
+            me = sid_text(ctypes.cast(buf, PP).contents)         # TOKEN_USER: SID_AND_ATTRIBUTES, its Sid first
+        finally:
+            k32.CloseHandle(token)
+        return owner_sid, me, aces
+    finally:
+        k32.LocalFree(sd)
+
+
+def windows_store_refusal(path, read=None):
+    """G58 (FU-2474) - why a store (or its folder) of the Owner's records is not read on Windows, or None: owned by
+    another SID than this process's user, SYSTEM or the Administrators (a file an elevated administrator's process
+    creates is owned by the Administrators group, PR 488's Windows leg; those SIDs are trusted to write it already), or
+    granting a write right to any SID but its owner's, this process's user's, SYSTEM's and the Administrators'. `read`
+    stands in for windows_security in the guard (it runs where Windows is not). The refusal names why a read failed."""
+    try:
+        owner, me, aces = (read or windows_security)(path)
+    except (OSError, AttributeError, ValueError) as why:
+        return f"a store of the Owner's records whose owner and access list could not be read ({why})"
+    if owner != me and owner not in WINDOWS_TRUSTED_SIDS:
+        return f"a store of the Owner's records owned by another Windows account ({owner})"
+    for kind, mask, sid in aces:
+        if kind in WINDOWS_DENY_KINDS:
+            continue
+        if kind not in WINDOWS_ALLOW_KINDS or (mask & WINDOWS_WRITE_MASK
+                                               and sid not in (owner, me, WINDOWS_OWNER_RIGHTS, *WINDOWS_TRUSTED_SIDS)):
+            return f"a store of the Owner's records that another Windows account may write ({sid or kind})"
+    return None
 
 
 def _owner_records(path, kind: str, fp: str, fields, spec: dict) -> list:
@@ -438,10 +572,19 @@ def _owner_records(path, kind: str, fp: str, fields, spec: dict) -> list:
         if not (isinstance(at, str) and len(at) == 20 and _is_day(at[:10]) and at[10] == "T" and at[-1] == "Z"):
             raise ValueError("a record's time is missing")
         if r.get("action") == "withdraw":
-            if set(r) != {"kind", "action", fp, "at", "by"} or r[fp] not in seen:
+            if set(r) - {"signature"} != {"kind", "action", fp, "at", "by"} or r[fp] not in seen:
                 raise ValueError("a withdrawal names no earlier release")
+            #  G58 (FU-2710) - a withdrawal only holds back, so it is read unsigned; one that carries a signature that
+            #  does not verify is not the Owner's, and the store names nothing
+            if kind in SIGNED_RECORD_KINDS and "signature" in r and not _signed(r):
+                raise ValueError("a withdrawal whose signature is not the Owner's key's")
         elif r.get("action") == "release":
-            body = {k: v for k, v in r.items() if k not in ("kind", "action", "at", "by", "attestations")}
+            #  G58 (FU-2710) - every release carries the Owner's signature over its canonical fields, by the pinned
+            #  key: unsigned, wrongly signed, signed by another key, or no key pinned yet - the store names nothing
+            if kind in SIGNED_RECORD_KINDS and not _signed(r):
+                raise ValueError("a release that does not carry the Owner's signature by the pinned key")
+            body = {k: v for k, v in r.items() if k not in ("kind", "action", "at", "by", "attestations",
+                                                            "signature")}
             if not _attested(spec, r.get("attestations"), at):
                 raise ValueError("a release whose attestations are not the Owner's yes to each condition")
             given = body.pop(fp, None) if fp != "digest" else body.get(fp)
@@ -453,6 +596,57 @@ def _owner_records(path, kind: str, fp: str, fields, spec: dict) -> list:
         else:
             raise ValueError("a record whose action is neither release nor withdraw")
     return rows_
+
+
+def _signed(record) -> bool:
+    """G58 (FU-2710) - whether a record carries the Owner's signature by the pinned key (agentic_core/owner_signing)."""
+    from agentic_core import owner_signing
+    return owner_signing.verify_record(record)
+
+
+#  G58 (FU-2452; P13.14, change-triggered requalification G12) - A MANIFEST NAMES NOTHING FOR ANOTHER BUILD. The
+#  manifest records the commit and the configuration fingerprints it was written for; the reader compares them with the
+#  running build: its commit (BUILD_COMMIT_SETTING, set when the image is built; else unknown)
+#  and its configuration's fingerprint (configuration_fingerprint: the protected switches and the environment, as this
+#  process reads them). A manifest whose commit is not the running one, or which names no fingerprint the running
+#  configuration has, names nothing: an additional refusal only, as every other condition of the manifest is.
+BUILD_COMMIT_SETTING = "WORKSTATION_BUILD_COMMIT"
+MANIFEST_OTHER_BUILD = ("The Owner's newest release manifest was written for another build (its commit or its "
+                        "configuration is not the running one's), so it names nothing: no hold is released until a "
+                        "manifest is recorded for this build.")
+
+
+def running_commit():
+    """The running build's commit (40 hex) as the image was built with it (BUILD_COMMIT_SETTING), or None when it is
+    not known: no manifest then names anything (fail closed)."""
+    v = (os.environ.get(BUILD_COMMIT_SETTING) or "").strip().lower()
+    return v if _is_hex(v, 40, 40) else None
+
+
+def configuration_fingerprint() -> str:
+    """The running configuration's fingerprint: sha256 of the protected switches (sandbox/contain.SWITCHES) and the
+    environment's name, each as this process reads it (stripped, lower case; unset is empty), as canonical JSON."""
+    import hashlib
+    from agentic_core.sandbox.contain import SWITCHES
+    state = {k: (os.environ.get(k) or "").strip().lower() for k in sorted(set(SWITCHES) | {"ENVIRONMENT"})}
+    canon = json.dumps(state, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return "cfg-" + hashlib.sha256(canon.encode("utf-8")).hexdigest()
+
+
+def running_build() -> dict:
+    """What a manifest must name to name anything: the running commit and the running configuration's fingerprint."""
+    return {"commit": running_commit(), "configuration": configuration_fingerprint()}
+
+
+def built_for_this(cur) -> bool:
+    """FU-2452 - whether a manifest was written for the running build: its commit the running one, and the running
+    configuration's fingerprint among its configurations. Unknown is False."""
+    try:
+        run = running_build()
+        return bool(isinstance(cur, dict) and run["commit"] and cur.get("commit") == run["commit"]
+                    and run["configuration"] in (cur.get("configurations") or []))
+    except Exception:                       # noqa: BLE001 - fail closed
+        return False
 
 
 def manifest_path():
@@ -518,6 +712,7 @@ def manifest_state() -> dict:
     except Exception:                       # noqa: BLE001 - a store not read whole names nothing
         return out
     out["readable"] = True
+    out["running"] = running_build()            # G58 (FU-2452) - what a manifest must name to name anything
     if cur is None:
         out["said"] = MANIFEST_NONE
         return out
@@ -535,9 +730,11 @@ def manifest_state() -> dict:
             for h in d["for"]:
                 suspended.setdefault(h, []).append(d["digest"])
     named = list(cur["holds"])
+    this_build = built_for_this(cur)            # G58 (FU-2452) - another build's manifest names nothing
     out.update(current={k: cur[k] for k in ("manifest_hash", "at", *MANIFEST_FIELDS)}, named=named,
-               suspended=suspended, allows=[h for h in named if h not in suspended],
-               said=MANIFEST_CURRENT.format(n=len(named), s=len(suspended)))
+               suspended=suspended, allows=[h for h in named if h not in suspended] if this_build else [],
+               this_build=this_build,
+               said=MANIFEST_CURRENT.format(n=len(named), s=len(suspended)) if this_build else MANIFEST_OTHER_BUILD)
     return out
 
 
@@ -547,7 +744,7 @@ def manifest_allows(hold_id: str) -> bool:
     try:
         st = manifest_state()
         return bool(st["readable"] and st["current"] and st["current"]["audience"] == AUDIENCE_PUBLIC
-                    and hold_id in st["allows"])
+                    and st.get("this_build") is True and hold_id in st["allows"])
     except Exception:                       # noqa: BLE001 - fail closed
         return False
 
@@ -662,6 +859,8 @@ def is_open(hold_id: str, user) -> bool:
         #  review 1: an account made by self-serve sign-up (marked so at signup) is the public's, whenever it was made
         return (religious_delivery(r) and not core.self_serve_signup_enabled()
                 and acct.get(core.SELF_SERVE_MARK) is not True)
+    if core.reviewer_access_refusal(_signed_in_account(user) or user):
+        return False                        # G58 (FU-2666) - a reviewer's access past its expiry opens nothing
     try:
         from agentic_core.auth import review_accounts
         review_accounts.record_use(user, hold_id, kind)

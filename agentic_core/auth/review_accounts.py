@@ -14,7 +14,9 @@ tree default changes. Run over SSH on the machine, inside the platform's contain
     sudo docker exec -it workstation python -m agentic_core.auth.review_accounts revoke-all
 
 make-adult takes --reviewer for a reviewer's adult account (role reviewer, so W1672's refusals hold: it never approves
-anything); make-child takes --age-band (one of AGE_BANDS) and makes the child of the guardian's kind; a child has no password
+anything), with --days N (1 to 90; 30 when not given) and --scope AREA, once per area (every area when not given): G58
+(FU-2666, the Owner's decision C18) - an outside reviewer's access expires and is scoped (auth/core.py
+reviewer_access_refusal), and a made-up child under a reviewer carries its guardian's access; make-child takes --age-band (one of AGE_BANDS) and makes the child of the guardian's kind; a child has no password
 (G47, FU-2838: it signs in only through its guardian's device session or a one-time code its guardian issues). An
 adult's password is read twice without being shown (getpass, at least set_password.MIN_LENGTH characters); a password on the command line
 is refused, and none is ever printed, logged or written anywhere but as its hash in the users store. The name is asked
@@ -74,7 +76,8 @@ CONSENT_HOW = ("attested at the Owner's command on the machine for a made-up chi
                "question 56); no real child's consent is taken here")
 REVOKE_ALL_WORDS = "revoke-all"
 CHILD_NO_PASSWORD = "none: a child signs in through its guardian's device session or the guardian's one-time code (G47)"
-USAGE = ("usage: python -m agentic_core.auth.review_accounts make-adult NAME [--reviewer] | make-child NAME --guardian "
+USAGE = ("usage: python -m agentic_core.auth.review_accounts make-adult NAME [--reviewer [--days N] [--scope AREA]...] "
+         "| make-child NAME --guardian "
          "ADULT [--age-band " + "|".join(AGE_BANDS) + "] | list | revoke-all (passwords are asked for, twice, and "
          "never taken from the command line)")
 
@@ -297,11 +300,16 @@ def record_use(user: dict, hold_id: str, kind: str) -> None:
 
 
 def make(name: str, *, mode: str, kind: str = OWNER_KIND, guardian: str | None = None, band: str = "8-10",
-         hashed: str):
+         hashed: str, days: int | None = None, scope: list | None = None):
     """Make one review account under the store's lock: the store read whole again, every check made, then one write
     and its log line. Returns (the account, None) or (None, why) with nothing written."""
     from fastapi import HTTPException
     from agentic_core.auth import core
+    if kind == REVIEWER_KIND and mode == ADULT:            # G58 (FU-2666) - checked before anything is written
+        try:
+            core.reviewer_access_record(days, scope)
+        except ValueError as exc:
+            return None, str(exc)
     try:
         with core._users_mutation():
             users, why = _whole(core._USER_STORE)
@@ -332,6 +340,11 @@ def make(name: str, *, mode: str, kind: str = OWNER_KIND, guardian: str | None =
                     "role": core.REVIEWER_ROLE if kind == REVIEWER_KIND else "user", **pw,
                     "created_at": _stamp(), "api_keys": [], "account_kind": kind, "review_made_by": COMMAND,
                     "review_mode": mode}
+            if kind == REVIEWER_KIND:            # G58 (FU-2666) - an outside reviewer's access expires and is scoped
+                if mode == CHILD:                # a made-up child under a reviewer carries its guardian's access
+                    acct[core.REVIEWER_ACCESS] = dict(g.get(core.REVIEWER_ACCESS) or {})
+                else:
+                    acct[core.REVIEWER_ACCESS] = core.reviewer_access_record(days, scope, by=BY)
             if child is not None:
                 acct["child"] = child
             log_event({"event": "made", "account": name, "account_id": acct["user_id"], "kind": kind, "mode": mode,
@@ -420,7 +433,7 @@ def main(argv=None) -> int:
         print(USAGE, file=sys.stderr)
         return 2
     cmd, rest = args[0], args[1:]
-    opts = {"--reviewer": False, "--guardian": None, "--age-band": "8-10"}
+    opts = {"--reviewer": False, "--guardian": None, "--age-band": "8-10", "--days": None, "--scope": []}
     named = []
     i = 0
     while i < len(rest):
@@ -430,14 +443,27 @@ def main(argv=None) -> int:
         elif a in ("--guardian", "--age-band") and cmd == "make-child" and i + 1 < len(rest):
             opts[a] = rest[i + 1]
             i += 1
+        elif a in ("--days", "--scope") and cmd == "make-adult" and i + 1 < len(rest):   # G58 (FU-2666)
+            if a == "--scope":
+                opts[a].append(rest[i + 1])
+            else:
+                opts[a] = rest[i + 1]
+            i += 1
         elif a.startswith("-"):
             print(USAGE, file=sys.stderr)
             return 2
         else:
             named.append(a)
         i += 1
+    days = None
+    if opts["--days"] is not None:
+        try:
+            days = int(opts["--days"])
+        except ValueError:
+            days = -1
     if (cmd in ("list", REVOKE_ALL_WORDS) and named) or (cmd.startswith("make-") and len(named) != 1) or (
-            cmd == "make-child" and not opts["--guardian"]):
+            cmd == "make-child" and not opts["--guardian"]) or (
+            (opts["--days"] is not None or opts["--scope"]) and not opts["--reviewer"]):
         print(USAGE, file=sys.stderr)
         return 2
     #  the store, read strictly, before core is imported: its import would make the first account from a tolerant read
@@ -495,7 +521,7 @@ def main(argv=None) -> int:
             return _refuse(why)
         hashed = core._pwd_ctx.hash(password)
     acct, why = make(name, mode=mode, kind=kind, guardian=opts["--guardian"], band=opts["--age-band"],
-                     hashed=hashed)
+                     hashed=hashed, days=days, scope=opts["--scope"] or None)
     if why:
         return _refuse(why)
     of_kind = f", of kind {acct['account_kind']}" if mode == CHILD else ""

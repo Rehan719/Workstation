@@ -85,6 +85,23 @@ def check_finding(f) -> dict:
     return f
 
 
+#  W1953 (P6.16 clause 6; merged round G53) - NEVER A RANK: no key of a result, a label or a competition's practice
+#  answer names a rank, a place, a position, a leaderboard, a percentile or a comparison between learners
+RANK_KEY = re.compile(r"rank|leader|place|position|percentil|compar|standing|podium|top_|_top|winner|better|best", re.I)
+
+
+def refuse_a_rank(doc, at: str = "") -> None:
+    """Refuse (OutOfScope) an answer with a key that ranks or compares learners, at any depth."""
+    if isinstance(doc, dict):
+        for k, v in doc.items():
+            if RANK_KEY.search(str(k)):
+                raise OutOfScope(f"an answer carries a key that ranks or compares learners ({at}{k})")
+            refuse_a_rank(v, f"{at}{k}.")
+    elif isinstance(doc, list):
+        for v in doc:
+            refuse_a_rank(v, at)
+
+
 def summary() -> dict:
     """What every result and the scope answer carry."""
     return {"scope_version": VERSION,

@@ -340,6 +340,23 @@ def _circle_of_educator(d: Dict[str, Any], user: dict, cid: Optional[str] = None
     return next((c for c in mine if c.get("id") == str(cid)), None)
 
 
+def _circle_viewed(d: Dict[str, Any], user: dict, cid: Optional[str] = None, learner: Optional[str] = None,
+                   assignment: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """G51 (FU-2906) - the circle an educator's extras act on: the one being viewed (CID, their own only: another's id
+    and an id that names nothing are None alike); none named, the educator's own circle that holds the learner or the
+    assignment named; else their first. Never a circle the educator does not lead."""
+    if cid is not None:
+        return _circle_of_educator(d, user, cid)
+    mine = circles_of_educator(d, user)
+    for c in mine:
+        if learner is not None and any(x.get("account") == learner for x in c.get("learners", [])):
+            return c
+        if assignment is not None and any(a.get("id") == assignment and a.get("circle") == c.get("id")
+                                          for a in d.get("assignments", [])):
+            return c
+    return mine[0] if mine else None
+
+
 def _circle_of_learner(d: Dict[str, Any], user: dict) -> Optional[Dict[str, Any]]:
     return next((c for c in d["circles"] if _open(c) and any(_same(x, user) for x in c.get("learners", []))), None)
 
@@ -656,9 +673,30 @@ def assign(user: dict, learner: str, passage: str, instruction: Optional[str]) -
 
 
 def learner_circle(d: Dict[str, Any], user: dict, learner: str) -> Optional[Dict[str, Any]]:
-    """G49 - the educator's own open circle that holds LEARNER (by account name), or None."""
-    return next((c for c in circles_of_educator(d, user)
-                 if any(x.get("account") == learner for x in c.get("learners") or [])), None)
+    """G49 - the educator's own open circle that holds LEARNER (by account name), or None. FU-2908: a learner the
+    educator may not reach (a child's account with no standing vetted link) is None, as not found."""
+    c = next((c for c in circles_of_educator(d, user)
+              if any(x.get("account") == learner for x in c.get("learners") or [])), None)
+    return c if c is not None and reaches(user, learner) else None
+
+
+def reaches(user: dict, learner: Any, learner_id: Any = None, users: Optional[Dict[str, Any]] = None) -> bool:
+    """FU-2908 (G53's landing) - the vetting record is the gate: may this teacher reach this learner's account? An
+    adult's account as before; a child's only on a standing vetted link (auth/teacher_vetting.reach_problem), read now."""
+    from agentic_core.auth import teacher_vetting as _tv
+    return _tv.reach_problem(user, learner, learner_id, users) is None
+
+
+def reached_names(user: dict, entries: List[Dict[str, Any]]) -> set:
+    """FU-2908 - the names of a circle's learners this teacher may reach now (whose opt-in stands), the accounts read
+    once."""
+    from agentic_core.auth import core as _core
+    try:
+        users = _core._load_users_strict()
+    except Exception:
+        users = None
+    return {x["account"] for x in entries if _not_withdrawn(x["account"])
+            and (users is not None and reaches(user, x["account"], x.get("account_id"), users))}
 
 
 def _own_assignment(d: Dict[str, Any], user: dict, aid: str) -> Dict[str, Any]:
@@ -905,12 +943,15 @@ def note_of(user: dict, nid: str) -> Dict[str, Any]:
     return _note_shown(n)
 
 
-def delete_note(user: dict, nid: str) -> Dict[str, Any]:
+def delete_note(user: dict, nid: str, confirm=None) -> Dict[str, Any]:
+    from agentic_core.api._irreversible import NOTE_WORDS, typed_back     # G58 (FU-2703)
+
     def run(d):
         n = next((n for n in d["notes"] if n.get("id") == str(nid) and _same(n, user, "learner", "learner_id")),
                  None)
         if n is None:
             raise Refusal(404, NOT_FOUND)
+        typed_back(confirm, NOTE_WORDS, f"'{NOTE_WORDS}'")
         d["notes"] = [x for x in d["notes"] if x is not n]
         return {"deleted": n["id"]}
     return _change(run)
@@ -942,13 +983,14 @@ def view(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
             return {"as": "educator", "circle": None, "may_make_circle": _may_make(d, user) is None,
                     **_more_said(d, user),
                     "basis": "you are the circle's educator, named by the Owner's own command; no circle is made yet"}
-        names = {x["account"] for x in c["learners"] if _not_withdrawn(x["account"])}
+        names = reached_names(user, c["learners"])          # FU-2908: the vetting record is the gate
         facts = [_facts(a) for a in d["assignments"] if a.get("circle") == c["id"] and a.get("learner") in names]
         shared = [_share_shown(s, False) for s in d["shares"] if s.get("circle") == c["id"]
                   and _same(s, user, "with", "with_id") and s.get("learner") in names and not _expired(s)]
         return {"as": "educator",
                 "circle": {"id": c["id"], "made_on": c["made_on"],
-                           "learners": [{"account": x["account"], "added_on": x["added_on"]} for x in c["learners"]]},
+                           "learners": [{"account": x["account"], "added_on": x["added_on"]} for x in c["learners"]
+                                        if reaches(user, x["account"], x.get("account_id"))]},
                 "facts": facts, "facts_basis": FACTS_BASIS, "shared_with_you": shared,
                 "may_make_circle": _may_make(d, user) is None, **_more_said(d, user),             # G49 (H11)
                 "basis": ("your own circle only: its learners, the facts of what you assigned them, and what each "

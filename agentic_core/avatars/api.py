@@ -783,7 +783,8 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
 
 
 @router.delete("/session/{session_id}")
-async def delete_session(session_id: str, user: dict | None = Depends(get_current_user)):
+async def delete_session(session_id: str, user: dict | None = Depends(get_current_user),
+                         confirm: Optional[str] = None):
     """Clears a session's conversation history and removes it from memory.
     §17.5 invariant 1 (W350) — owner-scoped: an anonymous caller could previously delete ANY
     user's conversation.
@@ -791,6 +792,9 @@ async def delete_session(session_id: str, user: dict | None = Depends(get_curren
     told a second person which ids are someone's sessions. Now both are answered alike, 404 "Session not found" (W324's
     rule, never 403), and nothing is deleted; the caller's own session is cleared as before."""
     _require_session_access(session_id, user)
+    #  G58 (FU-2703) - a conversation cleared cannot be brought back: CONVERSATION_WORDS typed back, after the check
+    from agentic_core.api._irreversible import CONVERSATION_WORDS, typed_back
+    typed_back(confirm, CONVERSATION_WORDS, f"'{CONVERSATION_WORDS}'")
     _sessions.pop(session_id, None)
     return {"cleared": True, "session_id": session_id}
 

@@ -20,7 +20,8 @@ THE FIGURES
   human_interventions     a person's moves, over incidents
   recurrences             recurrences recorded in a problem's watch, over problems that entered a watch
   remediation_failures    circuits the retry-storm breaker opened, over the actions' runs and circuits recorded
-  rollback_successes      not measured: no action records a rollback yet
+  rollback_successes      rollbacks that succeeded, over the rollbacks that ran (agentic_core/ops/run.py records each
+                          typed action's rollback, FU-2719); "not measured" while none has run
   alerts                  delivered alerts over generated alerts; each rule's false-alert rate as alerts.py states it
   owner_minutes           not measured: an approval record holds when it was filed and decided, not the minutes a
                           person spent
@@ -119,7 +120,7 @@ def compute() -> Dict[str, Any]:
         "human_interventions": _fig(person_moves, len(incs), f"{person_moves} move(s) by a person over {len(incs)} "
                                                              "incident(s)"),
         "recurrences": _fig(sum(len(p.get("recurrences") or []) for p in watched), len(watched)),
-        "rollback_successes": _fig(None, None, why="no action records a rollback yet"),
+        "rollback_successes": _rollbacks(),
         "owner_minutes": _fig(None, None, why=("an approval record holds when it was filed and decided, not the "
                                                "minutes a person spent")),
     }
@@ -156,6 +157,18 @@ def compute() -> Dict[str, Any]:
                     "\"not measured\"; made-up records, drills, rehearsals and review accounts' tickets are never "
                     "counted; no target figure is set anywhere")
     return out
+
+
+def _rollbacks() -> Dict[str, Any]:
+    """FU-2719 (merged round G59) - the typed actions' rollbacks from their record: succeeded over ran."""
+    try:
+        from agentic_core.ops import run
+        c = run.rollback_counts()
+    except Exception as exc:                            # noqa: BLE001 - an unread record is said
+        return _fig(None, None, why=f"the recovery runs record could not be read ({type(exc).__name__})")
+    if not c["ran"]:
+        return _fig(None, None, why="no typed action's rollback has run yet")
+    return _fig(c["succeeded"], c["ran"], f"{c['succeeded']} of {c['ran']} rollback(s) succeeded")
 
 
 def _tickets():

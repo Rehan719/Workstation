@@ -575,7 +575,11 @@ class NativeOrchestrator:
             # route to a SPECIFIC owned local model by name (floor fallback if it cannot serve)
             order = [f"ollama:{prefer.split(':', 1)[1]}", "native"]
         else:
-            order = _reorder_by_health(registry.select(prefer_external=prefer_external))
+            #  FU-2187 (merged round G59; P3.32) - the local runtime's model list is read OFF THE EVENT LOOP: select()
+            #  may read it (a blocking call, up to UP_CHECK_TIMEOUT_S while the runtime hangs), so it runs in a worker
+            #  thread and no other request waits on the up-check
+            order = _reorder_by_health(await asyncio.to_thread(
+                lambda: registry.select(prefer_external=prefer_external)))
             if not prefer_external:                # W1242 (OWNER RULING 2026-11-22) - no in-house model: external next
                 order = _external_before_floor(order)
             #  W1507 - the recorded health sorts what stands ahead of the floor by its record, which could put an
@@ -678,7 +682,7 @@ class NativeOrchestrator:
         if not models:
             # W276 — default orchestration draws on the ACTIVE estate (discovered minus retired)
             from agentic_core.ai.native.model_resource import active_local_models
-            lm = active_local_models()
+            lm = await asyncio.to_thread(active_local_models)         # FU-2187 - off the event loop
             models = ([f"ollama:{m}" for m in lm] + ["native"]) if lm else ["native"]
         models = [m for m in models if m][:5]
         _fire("cognitive", f"native.{agent}", f"ensemble across {len(models)} owned models", 0.6)
@@ -972,7 +976,7 @@ class NativeOrchestrator:
         model's plan (multiple roots, unknown/forward deps, <3 nodes) falls back deterministically."""
         import os as _os
         from agentic_core.ai.native.model_resource import ollama_up, external_allowed
-        can_plan = ollama_up() or (external_allowed() and
+        can_plan = await asyncio.to_thread(ollama_up) or (external_allowed() and   # FU-2187 - off the event loop
                                    (_os.getenv("ANTHROPIC_API_KEY") or _os.getenv("OPENAI_API_KEY")))
         if not can_plan:
             return self._plan_tree(goal), "deterministic_template"

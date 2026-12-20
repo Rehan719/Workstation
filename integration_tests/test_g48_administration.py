@@ -302,8 +302,10 @@ def test_x11_the_assist_only_flags_into_a_named_queue_on_the_local_model_and_nev
     assert "by_rule([\"religion\"]" in asrc
     for p in (ROOT / "agentic_core").rglob("*.py"):
         t = p.read_text(encoding="utf-8", errors="replace")
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G51, FU-2889): the board's post writer is the assist's one caller
         if p.name not in ("moderation.py", "moderation_assist.py"):
-            assert "moderation_assist" not in t or "consider" not in t or p.name == "qep_moderation.py", p
+            assert "moderation_assist" not in t or "consider" not in t or p.name == "qep_moderation.py" or (
+                p.as_posix().endswith("religious_domain/community/boards.py")), p
 
     seen = []
     answer = {"output": "FLAG: spam", "served_by": "local-model", "is_external": False}

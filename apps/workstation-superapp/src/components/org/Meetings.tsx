@@ -36,7 +36,10 @@ export const Meetings: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const [rows, setRows] = useState<MeetingRow[] | null>(null);
   const [refused, setRefused] = useState('');
   const [said, setSaid] = useState('');
-  const [open, setOpen] = useState('');
+  //  FU-2279 (G59) - a meeting named in the address (from its chat channel's header on the Messages page) opens
+  const [open, setOpen] = useState(() => {
+    try { return new URLSearchParams(window.location.search).get('meeting') || ''; } catch { return ''; }
+  });
   const [form, setForm] = useState({ title: '', starts_at: '', invitees: '', note_taker: '' });
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [item, setItem] = useState('');

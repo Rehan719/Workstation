@@ -156,8 +156,10 @@ def add(account_id: str, user: Any, part: str, entry: Dict[str, Any]) -> Dict[st
     return change_own(account_id, user, _add)
 
 
-def remove(account_id: str, user: Any, part: str, entry_id: str) -> None:
-    """Delete one of the adult's own entries by its id; an id that is not theirs is answered as none (404)."""
+def remove(account_id: str, user: Any, part: str, entry_id: str, confirm: Any = None) -> None:
+    """Delete one of the adult's own entries by its id; an id that is not theirs is answered as none (404). G58
+    (FU-2703): it cannot be undone, so ENTRY_WORDS are typed back, asked only once the entry is known to be theirs."""
+    from agentic_core.api._irreversible import ENTRY_WORDS, typed_back
     if not is_entry_id(entry_id):
         raise HTTPException(status_code=404, detail=NO_ENTRY)
     p = path_for(account_id)
@@ -168,6 +170,7 @@ def remove(account_id: str, user: Any, part: str, entry_id: str) -> None:
         kept = [e for e in doc[part] if not (isinstance(e, dict) and e.get("entry_id") == entry_id)]
         if len(kept) == len(doc[part]):
             raise HTTPException(status_code=404, detail=NO_ENTRY)
+        typed_back(confirm, ENTRY_WORDS, f"'{ENTRY_WORDS}'")
         doc[part] = kept
     change_own(account_id, user, _rm)
 
@@ -218,6 +221,34 @@ def erase_hook(name: str, acct: Any) -> int:
     if not isinstance(uid, str) or not uid:
         return 0
     return remove_all(uid)
+
+
+def replay_self_delete(name: str, account_id: str, at: str, scope: str = "") -> int:
+    """G58 (FU-2859) - the one erasure journal's self-service row "reflection_private": every entry of the account's
+    file written at or before AT (the delete's instant) taken out again, and the file removed when none is left. A
+    file that cannot be read whole raises (the replay stops and holds). Returns how many entries (or the file) it
+    took out."""
+    from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict, store_lock
+    p = path_for(account_id)
+    if not p.exists():
+        return 0
+    with store_lock(_lock()):
+        if not p.exists():
+            return 0
+        doc = read_json_strict(p, None, expect=dict)
+        if not _whole(doc, account_id):
+            raise StoreUnavailable(str(p), "not this account's whole file")
+        n = 0
+        for part in PARTS:
+            keep = [e for e in doc[part] if not (isinstance(e, dict) and str(e.get("written_at") or "") <= at)]
+            n += len(doc[part]) - len(keep)
+            doc[part] = keep
+        if not any(doc[part] for part in PARTS):
+            p.unlink()
+            return max(n, 1)
+        if n:
+            atomic_write_json(p, doc)
+    return n
 
 
 def files_of(account_id: str) -> List[str]:

@@ -552,6 +552,21 @@ class EconomicMetabolism:
             if splits.get("capital_fund", 0.0) > 0:
                 from agentic_core.api.capital_fund import contribute_from_cycle
                 capital_contribution = contribute_from_cycle(self.vsb_id, splits["capital_fund"])
+                #  G56 review 2 (W1921, P6.11 clause 4) - AN ENTITY OF QEP'S FORM NEVER JOINS THE SHARED FUND
+                #  (capital_fund.never_joins), so its capital_fund stage is not a distribution to the fund: the share
+                #  was posted above as one (Dr distribution_capital_fund / Cr cash) and then left the books for nowhere.
+                #  It is kept in the entity as its own endowment reserve (A.8: the endowment's retained share), in the
+                #  same cycle, and the answer says so.
+                from agentic_core.api.capital_fund import never_joins as _nj
+                if isinstance(capital_contribution, dict) and capital_contribution.get("contributed") is False \
+                        and _nj(self.vsb_id):
+                    _kept = round(float(splits["capital_fund"]), 2)
+                    self.ledger.post("reserve_fund", "distribution_capital_fund", _kept,
+                                     memo="kept as the entity's own endowment reserve: an entity of QEP's form "
+                                          "never pays into the shared Capital Fund (G56)",
+                                     source="cycle_capital_kept")
+                    capital_contribution["kept_in_entity_wst"] = _kept
+                    capital_contribution["kept_as"] = "reserve_fund (the entity's own endowment reserve)"
         except Exception as _cf_err:
             #  W814 (FU-877) - a contribution that could not be written is said, in the shape a refused one has; it
             #  read as None, the same as a cycle with no capital-fund share at all

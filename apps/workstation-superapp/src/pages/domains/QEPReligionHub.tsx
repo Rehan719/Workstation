@@ -5,6 +5,8 @@ import { QEPStudio } from '../../components/QEPStudio';
 import { Mic, MicOff, Play, CheckCircle2, AlertCircle, Sparkles, BookOpen, Trophy, Glasses, History, Activity, Brain } from 'lucide-react';
 import QEPIntelligence from '../../components/qep/QEPIntelligence';
 import QepDonorStatement from '../../components/QepDonorStatement';
+import QepBooks from '../../components/QepBooks';   // G56 (W1921) - QEP's own books as a trust (H18)
+import QepGovernance from '../../components/QepGovernance';   // G56 (W1921) - its governance, proposed (H20)
 import ScholarReviewPanel from '../../components/qep/ScholarReviewPanel';
 import { ArabicLabel, passageWords } from '../../components/qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
@@ -66,6 +68,11 @@ export const QEPReligionHub: React.FC = () => {
       {/* FU-467 — A.8's transparent donor view, on every tab */}
       <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
         <QepDonorStatement />
+      </div>
+      {/* G56 (W1921, P6.11) — QEP's own books as a trust: giving, the published books and the governance records (H18, H20) */}
+      <div className="p-6 rounded-2xl bg-surface border border-subtle space-y-4">
+        <QepBooks />
+        <QepGovernance />
       </div>
     </div>
   );

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { HearYourself } from '../../components/HearYourself';
 import { apiJson, errorMessage } from '../../lib/api';
+import { AskPerson } from '../../components/AskPerson';   // G58 (FU-2703)
+import { FEEDBACK_WORDS } from '../../lib/deleteWords';
 import { ChildrenToolScreen, Screened, useTool } from './ChildrenToolScreen';
 
 // W1814 (merged round M36; P5.21 clause 4, tool 7) - THE TAJWID COMPANION, its screen held behind the gate and hold H02.
@@ -30,6 +32,16 @@ export const TajwidCompanion: React.FC = () => {
   const [chosen, setChosen] = useState(0);
   const [draft, setDraft] = useState('');
   const [refusal, setRefusal] = useState('');
+  const [asking, setAsking] = useState(false);   // G58 (FU-2703) - removing the feedback is asked by its words
+  const removeAll = async () => {
+    setRefusal('');
+    try {
+      await apiJson(`${url}/feedback?confirm=${encodeURIComponent(FEEDBACK_WORDS)}`, { method: 'DELETE' });
+      await load();
+    } catch (e) {
+      setRefusal(errorMessage(e));
+    }
+  };
   const keep = async (rule: string | null) => {
     setRefusal('');
     try {
@@ -68,6 +80,20 @@ export const TajwidCompanion: React.FC = () => {
             {c.feedback.map((f, i) => <li key={i}>{f.on}: {f.text}</li>)}
           </ul>
           <p data-testid="companion-feedback-basis" className="text-[10px] text-slate-500">{c.feedback_basis}</p>
+          {c.feedback.length > 0 && !asking && (
+            <button type="button" data-testid="companion-feedback-remove" onClick={() => setAsking(true)}
+              className="text-xs text-slate-300 underline">Remove the feedback for this child</button>
+          )}
+          {asking && (
+            <AskPerson question="Remove your feedback for this child?" kind="confirmation"
+              options={[
+                { id: 'delete', label: 'Remove it', differs: 'every piece of your written feedback for this child is removed',
+                  undo: 'it cannot be undone: nothing of it is kept' },
+                { id: 'keep', label: 'Keep it', differs: 'nothing changes', undo: 'there is nothing to undo', recommended: true },
+              ]}
+              typeBack={{ optionId: 'delete', text: FEEDBACK_WORDS, label: `Type "${FEEDBACK_WORDS}" to remove it` }}
+              onChoose={id => { setAsking(false); if (id === 'delete') void removeAll(); }} />
+          )}
           <textarea aria-label={w[2]} value={draft} onChange={e => setDraft(e.target.value)} rows={3}
             data-testid="companion-feedback-draft"
             className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white" />

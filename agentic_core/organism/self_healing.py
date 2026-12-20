@@ -178,7 +178,7 @@ class SelfHealingSystem:
                 return False
             return False
 
-    def attempt_heal(self) -> dict:
+    def attempt_heal(self, endpoint: str | None = None) -> dict:
         """Proactive self-healing: actively probe circuits that have been OPEN past the recovery window
         (flip them to HALF_OPEN so the next call tests recovery) rather than only waiting passively for the
         next request to trigger it. Called autonomously on the circadian heartbeat — the immune→self-healing
@@ -194,6 +194,9 @@ class SelfHealingSystem:
         with self._lock:
             now = time.monotonic()
             for ep, c in self._circuits.items():
+                #  W2110 (P8.9, the typed action circuit.probe) - one endpoint only, when one is named
+                if endpoint is not None and ep != endpoint:
+                    continue
                 if c.state == "OPEN" and now - c.last_failure > self._recovery:
                     c.state = "HALF_OPEN"
                     c.probe_in_flight = False   # the next real call takes the probe slot

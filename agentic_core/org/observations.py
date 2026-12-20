@@ -134,6 +134,51 @@ def observe(vsb_id: str, here, today: str = "") -> Dict[str, Any]:
             "never": sorted(FORBIDDEN.values())}
 
 
+#  FU-2717 (merged round G59; P9.13, consolidated 4 Dec: the AI CEO's observations are scheduled through the one job
+#  store, P7.7) - THE JOB KIND organisation_observation (agentic_core/organism/jobs.py; its switch the Owner's, off by
+#  default) runs observe() for each entity, once a UK day, and STOPS WITH THE LOOP: the one suspension record is read
+#  before each entity, and a stop ends the run there. IT FILES NOTHING BY ITSELF: a proposal stays the owner's word
+#  (propose(), at the owner's route). Its result is counts by entity and kind (the job's own record), never a person.
+JOB_KIND = "organisation_observation"
+
+
+def _entities() -> List[str]:
+    from agentic_core.api import vsb as _vsb
+    return [p.stem for p in sorted(_vsb._VSB_STORE.glob("*.json"))]
+
+
+def scheduled(check: Any = None) -> str:
+    """The job's one run: observe() for each entity, the loop's stop read before each; nothing filed."""
+    import json as _json
+    from agentic_core.org import comms
+    out: Dict[str, Dict[str, Any]] = {}
+    for vid in _entities():
+        if _stopped():
+            from agentic_core.organism import jobs
+            raise jobs.JobStopped(STOPPED)
+        if check is not None:
+            check()
+        try:
+            got = observe(vid, comms.Here(vid))
+        except Exception as e:                          # noqa: BLE001 - an entity not read is said, never skipped
+            out[vid] = {"unread": type(e).__name__}
+            continue
+        out[vid] = {o["kind"]: o["count"] for o in got["observations"] if isinstance(o["count"], int)}
+    return _json.dumps({"observed": out, "filed": 0}, sort_keys=True)[:2000]
+
+
+def scheduled_due() -> bool:
+    """Once a UK day: no organisation_observation job ended done this UK day."""
+    from agentic_core.ops import alerts
+    from agentic_core.organism import jobs
+    today = alerts.uk_day(time.time())
+    for j in jobs.fold(jobs.read_rows()).values():
+        if j.get("kind") == JOB_KIND and j.get("state") == "done" and j.get("ended_at"):
+            if alerts.uk_day(jobs.instant(j["ended_at"]).timestamp()) == today:
+                return False
+    return True
+
+
 def propose(vsb_id: str, here, me: str, kind: str) -> Dict[str, Any]:
     """An observation filed as a commission of kind "organisation" for a person to decide; nothing else changes."""
     from agentic_core.api import commissions as cm

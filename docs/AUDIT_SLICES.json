@@ -3,12 +3,13 @@
  "slices": [
   {
    "id": "entities",
-   "holds": "an entity's record, its systems and its repository, a customer's migration mandate and its files (W3129, W3103; merged round G08), and an administrator's access grants to a customer business's records (W3104, P16.33)",
+   "holds": "an entity's record, its systems and its repository, a customer's migration mandate and its files (W3129, W3103; merged round G08), and an administrator's access grants to a customer business's records (W3104, P16.33), and an entity's own customers, its request queue and the ratings its customers gave (W1926, merged round G56)",
    "modules": [
     "agentic_core.api.vsb",
     "agentic_core.api.vbs_systems",
     "agentic_core.api.migrations",
-    "agentic_core.api.access_grants"
+    "agentic_core.api.access_grants",
+    "agentic_core.customers.api"
    ],
    "pages": [
     "./pages/enterprise"
@@ -39,12 +40,13 @@
   },
   {
    "id": "capital-pricing-payments",
-   "holds": "the capital fund, a price in WST and the payment rail's simulation, and the Owner's own sole-trader pack (a ledger and a self-employment summary)",
+   "holds": "the capital fund, a price in WST and the payment rail's simulation, and the Owner's own sole-trader pack (a ledger and a self-employment summary), and QEP's own books kept as a trust: its published books, its governance records, the Owner's spends a person approves and X13's real-money rail held (W1921, merged round G56)",
    "modules": [
     "agentic_core.api.capital_fund",
     "agentic_core.api.pricing",
     "agentic_core.api.v310.payments",
-    "agentic_core.api.sole_trader"
+    "agentic_core.api.sole_trader",
+    "agentic_core.economy.qep_trust"
    ],
    "pages": []
   },
@@ -144,7 +146,7 @@
   },
   {
    "id": "religion",
-   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips), and the circle's extras (the note pinned to a word, the attestation, the personal challenge, the shared total, the judged event), and recitation scoring (the stated scope, the on-machine pipeline), and a named author's lessons and their explanations (authoring, the published version, explanation requests), and the four tracks, the lesson player, the next lesson and the record of completion, and the study companion over the Qur'an's text (passages selected by the platform's own model, quoted by reference, the named rendering, explanations only from approved texts), and immersive learning (the articulation view of each letter and the learner's memory palace, W1918), and the search of the sourced text and the companion on the Quran pages (a string match over the fetched text, verbatim passages with their source; the companion that points to approved material and refuses rulings, W1911), and reflection and worship for adults (scholar-approved prompts, an adult's private writing, the Fitrah aid in the learner's own words, prayer times calculated on the device, the private deeds log, duas and ayat by topic from a licensed source, rights and relationships guidance as approved texts; G50)",
+   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips), and the circle's extras (the note pinned to a word, the attestation, the personal challenge, the shared total, the judged event), and recitation scoring (the stated scope, the on-machine pipeline, the one AI-generated label, the child's form behind the guardian's switch and X2's adult practice competitions, W1953), and a named author's lessons and their explanations (authoring, the published version, explanation requests), and the four tracks, the lesson player, the next lesson and the record of completion, and the study companion over the Qur'an's text (passages selected by the platform's own model, quoted by reference, the named rendering, explanations only from approved texts), and immersive learning (the articulation view of each letter and the learner's memory palace, W1918; the historical settings and the virtual mosque, their narrative sourced and scholar-reviewed, W1919), and the search of the sourced text and the companion on the Quran pages (a string match over the fetched text, verbatim passages with their source; the companion that points to approved material and refuses rulings, W1911), and reflection and worship for adults (scholar-approved prompts, an adult's private writing, the Fitrah aid in the learner's own words, prayer times calculated on the device, the private deeds log, duas and ayat by topic from a licensed source, rights and relationships guidance as approved texts; G50)",
    "modules": [
     "agentic_core.api.religion",
     "agentic_core.religious_domain.api",
@@ -158,10 +160,12 @@
     "agentic_core.religious_domain.immersive",
     "agentic_core.religious_domain.immersive.articulation",
     "agentic_core.religious_domain.immersive.palace",
+    "agentic_core.religious_domain.immersive.settings",
     "agentic_core.religious_domain.sourced_search",
     "agentic_core.religious_domain.reflection.routes",
     "agentic_core.api.qep_identity",
     "agentic_core.api.qep_moderation",
+    "agentic_core.api.qep_community",
     "agentic_core.integrations.lti_launch",
     "agentic_core.api.qep_teaching",
     "agentic_core.live.share_routes"
@@ -365,6 +369,7 @@
     "agentic_core.api.qep_admin",
     "agentic_core.api.appearance",
     "agentic_core.auth.outside_signin",
+    "agentic_core.auth.record_returns",
     "agentic_core.interop.agui.adapter",
     "agentic_core.api.a2ui"
    ],

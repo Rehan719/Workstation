@@ -17,6 +17,11 @@ import captured from './KeptQuestions.fixture.json';
 import KeptQuestions from './KeptQuestions';
 
 const C: any = captured;
+//  G58 (FU-2703) - a delete waits for its words typed back through AskPerson, and sends them
+function typeBackAndDelete(words: string) {
+  fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: words } });
+  fireEvent.click(screen.getByTestId('ask-choose-delete'));
+}
 type Answer = { status: number; body: any };
 
 function serve(gets: Answer[], deletes: Answer[] = []) {
@@ -49,9 +54,12 @@ describe('KeptQuestions, rendered against its routes\' own answers (made-up ques
     render(<KeptQuestions page="law" title="What is kept of your Law questions" />);
     await waitFor(() => expect(screen.getAllByTestId('kept-row')).toHaveLength(C.listed.body.rows.length));
     fireEvent.click(screen.getAllByTestId('kept-delete')[0]);
+    expect(asked.filter(a => a.startsWith('DELETE'))).toEqual([]);
+    expect((screen.getByTestId('ask-choose-delete') as HTMLButtonElement).disabled).toBe(true);
+    typeBackAndDelete('delete this question');
     await waitFor(() => expect(screen.getByTestId('kept-done').textContent).toBe(C.deleted.body.said));
     await waitFor(() => expect(screen.getAllByTestId('kept-row')).toHaveLength(C.after.body.rows.length));
-    expect(asked).toContain(`DELETE /api/v1/law/kept/${C.listed.body.rows[0].id}`);
+    expect(asked).toContain(`DELETE /api/v1/law/kept/${C.listed.body.rows[0].id}?confirm=delete%20this%20question`);
   });
 
   it('a refused delete is said in the server\'s words, and the list stays', async () => {
@@ -59,6 +67,7 @@ describe('KeptQuestions, rendered against its routes\' own answers (made-up ques
     render(<KeptQuestions page="law" title="What is kept of your Law questions" />);
     await waitFor(() => expect(screen.getAllByTestId('kept-row')).toHaveLength(C.listed.body.rows.length));
     fireEvent.click(screen.getAllByTestId('kept-delete')[0]);
+    typeBackAndDelete('delete this question');
     await waitFor(() => expect(screen.getByTestId('kept-act-failed').textContent)
       .toBe(`Failed (HTTP 404): ${C.refused.body.detail}`));
     expect(screen.getAllByTestId('kept-row')).toHaveLength(C.listed.body.rows.length);
@@ -81,13 +90,15 @@ describe('KeptQuestions, rendered against its routes\' own answers (made-up ques
     expect(C.signed_out.body.rows).toEqual([]);
   });
 
-  it('asks for "Delete all of them" to be confirmed before it deletes', async () => {
+  it('asks for "Delete all of them" by its words typed back before it deletes (G58, FU-2703)', async () => {
     const asked = serve([C.listed, C.after], [C.deleted]);
     render(<KeptQuestions page="law" title="What is kept of your Law questions" />);
     await waitFor(() => expect(screen.getAllByTestId('kept-row')).toHaveLength(C.listed.body.rows.length));
     fireEvent.click(screen.getByTestId('kept-delete-all'));
     expect(asked.filter(a => a.startsWith('DELETE'))).toEqual([]);
-    fireEvent.click(screen.getByTestId('kept-confirm-all'));
-    await waitFor(() => expect(asked).toContain('DELETE /api/v1/law/kept'));
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: 'yes' } });
+    expect((screen.getByTestId('ask-choose-delete') as HTMLButtonElement).disabled).toBe(true);
+    typeBackAndDelete('delete my questions');
+    await waitFor(() => expect(asked).toContain('DELETE /api/v1/law/kept?confirm=delete%20my%20questions'));
   });
 });

@@ -241,4 +241,11 @@ def governance_panel(viewer: Any) -> Dict[str, Any]:
         for it in items:
             counts[k][it["state"]] = counts[k].get(it["state"], 0) + 1
     return {"held": False, "rows": srv, "grants": gs, "agreements": ags, "counts": counts,
-            "calls": "not recorded: the stdio server keeps no record of calls (FU-2871)"}
+            "calls": _calls_shown()}
+
+
+def _calls_shown() -> Dict[str, Any]:
+    """G58 (FU-2871) - the stdio server's record of its calls: the last entries (when, the grant's id, read or call, the
+    projection's word, the outcome word) and the counts by outcome. Ids, counts and words only."""
+    from agentic_core.mcp import calls
+    return calls.last()

@@ -114,6 +114,19 @@ the sites, which is why the assessors never reach the repository (launch-check) 
 this command: an agent that sees `new`'s terminal knows the seed, and that commitment must be burned. The review-cell holdout (W2803) is an Owner-custodied case file in the review set's schema, sealed the same way
 and fed through the agent-run door's own run (the reviewer's run_on_set); it prints counts only and writes nothing;
 the Care reviewer's second calibration run (FU-1831) stays the Owner's.
+
+G58 (FU-2605) - THE SAME TRIPWIRE FOR EVERY KIND. Every kind's release and withdraw - children-release,
+customer-import-release, qep-optin-wording, qep-privacy-terms-signoff, release-manifest, external-document,
+instrument-clearance, science-held-source - refuses a process carrying an AI agent session's markers before anything is
+read (refuse_an_ai_session, at the command, before the kind's store or subject is asked), as holdout does; `show` only
+reads. What the terminal check
+guarantees for these kinds: the fingerprint is typed again at a terminal for a kind whose subject the Owner states, and
+no AI agent's shell carrying its markers writes any kind. What it does NOT guarantee, for every kind alike: that a
+person typed it (a process that drops the markers and opens a pseudo-terminal passes). That is why the two kinds the
+public release reads also carry the Owner's signature (G58, FU-2710): the digest the command shows is signed on the
+Owner's laptop by the one key kept there (python -m agentic_core.owner_signing sign), the signature is typed back, and
+agentic_core/holds.py names nothing from a release whose signature the pinned public key (docs/OWNER_SIGNING_KEY.json)
+does not verify. Until the Owner pins the key (Sitting 1, FU-2453), no release of either kind can be written or read.
 """
 from __future__ import annotations
 
@@ -180,10 +193,16 @@ def _typed_at_a_terminal() -> bool:
 def _kept_by_this_user(p: Any) -> None:
     """W2808 review 2 - the folder of a store of the Owner's release records, and the store when it exists, belong to
     the command's uid (as set_password refuses another user's users store, W1198); the reader asks the same of the
-    store (holds.store_kept_by_the_owners_user). POSIX only: on Windows st_uid says nothing (a Windows ACL check is
-    FU-2474's)."""
+    store (holds.store_kept_by_the_owners_user). On Windows st_uid says nothing, so the owner SID and the DACL are
+    asked instead (G58, FU-2474: holds.windows_store_refusal)."""
     import os
-    if os.name != "posix":
+    if os.name != "posix":                              # G58 (FU-2474) - on Windows, the owner SID and the DACL
+        from agentic_core import holds as _H
+        for q in (p.parent, p):
+            if q.exists():
+                why = _H.windows_store_refusal(q)
+                if why:
+                    raise Refused(why)
         return
     for q in (p.parent, p):
         try:
@@ -371,13 +390,24 @@ def read(kind: str) -> List[Dict[str, Any]]:
     return [r for r in (read_json_strict(p, list, expect=list) if p.exists() else []) if isinstance(r, dict)]
 
 
-def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None,
-           confirmed: Optional[Dict[str, Any]] = None, fields: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Append one record of `kind`: a release with every attestation, or a withdrawal. Raises Refused, writing
-    nothing, when it is not a record the gate would read as the Owner's, or, given `confirmed` (the subject the
-    Owner was shown and confirmed by typing its fingerprint again), when the subject is not that one now. W2808: a
-    kind whose subject the Owner states (release-manifest, external-document) takes it as `fields`; no other does."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+#  G58 (FU-2710) - the kinds the public release reads carry the Owner's signature over their canonical fields, by the
+#  one key held on the Owner's laptop (agentic_core/owner_signing.py; holds.py verifies it): a release of either is
+#  refused unless it carries a signature the pinned key verifies; a withdrawal may carry one (it only holds back)
+SIGNED_KINDS = ("release-manifest", "external-document")
+
+
+def refuse_an_ai_session() -> None:
+    """G58 (FU-2605) - every kind's release and withdraw is the Owner's act at their own terminal: the command (main)
+    refuses a process carrying an AI agent session's markers before anything is read, as holdout is refused (a
+    pseudo-terminal in an agent's shell passes the terminal check, so the markers are asked as well)."""
+    if in_an_ai_session():
+        raise Refused(IN_AN_AI_SESSION)
+
+
+def prepared(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None,
+             confirmed: Optional[Dict[str, Any]] = None, fields: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """The record as it will be written, but its time and writer (and, for a signed kind, its signature): what the
+    Owner signs (owner_signing.signing_digest of it). Raises Refused as record() does."""
     if kind not in KINDS:
         raise Refused(f"{kind!r} is not a kind of record this command writes ({', '.join(KINDS)})")
     if action not in ACTIONS:
@@ -392,12 +422,40 @@ def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None
                       f"{subject[k.get('fingerprint', 'pack_hash')]} now"
                       + (f", approved {subject.get('approval_at') or 'not'}" if "approval_at" in subject or
                          "approval_at" in confirmed else "") + "): show it again and confirm what it is now")
-    rec: Dict[str, Any] = {"kind": k["record_kind"], "action": action, **subject, "at": now}
+    rec: Dict[str, Any] = {"kind": k["record_kind"], "action": action, **subject}
     if action == "release":
         rec["attestations"] = _attestations(k["attestations"], dict(attestations or {}), now[:10])
     elif attestations:
         raise Refused("a withdrawal carries no attestations")
-    rec["by"] = BY
+    return rec
+
+
+def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None,
+           confirmed: Optional[Dict[str, Any]] = None, fields: Optional[Dict[str, Any]] = None,
+           signature: Optional[str] = None) -> Dict[str, Any]:
+    """Append one record of `kind`: a release with every attestation, or a withdrawal. Raises Refused, writing
+    nothing, when it is not a record the gate would read as the Owner's, or, given `confirmed` (the subject the
+    Owner was shown and confirmed by typing its fingerprint again), when the subject is not that one now. W2808: a
+    kind whose subject the Owner states (release-manifest, external-document) takes it as `fields`; no other does.
+    G58: refused in an AI agent's session (FU-2605); a release of a SIGNED_KINDS kind carries the Owner's signature
+    over the record's canonical fields, which the pinned key verifies (FU-2710). The AI-session refusal is the command's
+    (main, before anything is read: FU-2605); this function is what the command calls, and what the guards drive."""
+    from agentic_core import owner_signing
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    body = prepared(kind, action, attestations, confirmed, fields)
+    k = KINDS[kind]()
+    if signature is not None:
+        if kind not in SIGNED_KINDS:
+            raise Refused(f"a {kind} record carries no signature")
+        body["signature"] = str(signature).strip().lower()
+    if kind in SIGNED_KINDS and (action == "release" or "signature" in body) \
+            and not owner_signing.verify_record(body):
+        raise Refused("the signature is not the Owner's pinned key's over this record ("
+                      + ("no key is pinned yet: " + owner_signing.NOT_PINNED if owner_signing.pinned_key() is None
+                         else f"sign the digest {owner_signing.signing_digest(body)} on the Owner's laptop") + ")")
+    rec: Dict[str, Any] = {**body, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "by": BY}
+    if "signature" in rec:                              # the signature last, as the reader reads it
+        rec["signature"] = rec.pop("signature")
     p = k["path"]()
     p.parent.mkdir(parents=True, exist_ok=True)
     if "fields" in k:                                   # W2808 review 2 - the store kept by the platform's user only
@@ -871,8 +929,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = ap_.parse_args(argv)
     from agentic_core.config import StoreUnavailable
     try:
+        if args.action != "show":
+            refuse_an_ai_session()                              # G58 (FU-2605) - before anything is read
         k = KINDS[args.kind]()
         if args.action == "show":
+            if args.kind == "release-manifest":                 # G58 (FU-2452) - what a manifest must name
+                from agentic_core import holds as _H
+                run = _H.running_build()
+                print(f"  the running build: commit {run['commit'] or 'not known'}, configuration "
+                      f"{run['configuration']} (a manifest names nothing unless it names both)")
             for key, said in k["attestations"].items():
                 print(f"  {key}: {said}")
             fp = k.get("fingerprint", "pack_hash")              # W1729 - each kind's own fingerprint
@@ -899,8 +964,21 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 2
         if typed.strip() != subject[fp]:
             raise Refused(f"the fingerprint typed again is not the {_what(k)}'s")
+        signature = None
+        if args.kind in SIGNED_KINDS:                           # G58 (FU-2710) - signed on the Owner's laptop
+            from agentic_core import owner_signing
+            digest = owner_signing.signing_digest(prepared(args.kind, args.action, given or None, subject, stated))
+            print(f"The digest to sign on your laptop (python -m agentic_core.owner_signing sign --key KEY --digest "
+                  f"...): {digest}")
+            try:
+                said = input("The signature it printed" + (" (Enter for none: a withdrawal may be unsigned)"
+                                                           if args.action == "withdraw" else "") + ": ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print("Refused, and nothing was written: the signature was not typed.")
+                return 2
+            signature = said or None
         try:
-            rec = record(args.kind, args.action, given or None, confirmed=subject, fields=stated)
+            rec = record(args.kind, args.action, given or None, confirmed=subject, fields=stated, signature=signature)
         except KeyboardInterrupt:
             #  review 2 - stopped while the record was being written: the store is replaced whole or not at all, so
             #  it is read again and the Owner is told which, never told "nothing was written" when it was

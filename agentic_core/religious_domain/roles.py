@@ -48,6 +48,11 @@ ROLES: Dict[str, str] = {
                       "whiteboard text), shown as theirs to that session's people only and labelled with the typist's role "
                       "and 'not verified' (it may be Arabic: G52 review 2, FU-2897): not scripture, a translation, a "
                       "commentary or approved teaching, never composed and never reviewed by a scholar"),
+    #  G51 (W1914, W1915) - a post, a reply, an event's note or a question typed by a person on a board or to a scholar
+    "member_words": ("the words a person typed on a board, in an event's note or in a question to a scholar, shown as "
+                     "theirs to the people of that board (or to the scholars) and labelled with the typist's role and "
+                     "'not verified' (it may be Arabic: FU-2897): not scripture, a translation, a commentary or "
+                     "approved teaching, never composed and never reviewed by a scholar"),
     "platform": ("this platform's own statement or computation (a status, a count, a comparison, a reason): not "
                  "scripture, a translation, a commentary or teaching"),
 }
@@ -65,6 +70,7 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/translation/{{surah_number}}/{{ayah_number}}": "translation",
     f"POST {_Q}/hifz/schedule": "learner_record",
     f"POST {_Q}/hifz/review": "learner_record",
+    f"POST {_Q}/offline/replay": "learner_record",           # G58 (FU-2879) - a queued review, sent on reconnect
     f"GET {_Q}/learner/{{uid}}/export": ("learner_record", {"instruction": "educator_words",     # W1777 (M33)
                                                              #  M44: the notes pinned to a word, the attestations
                                                              "word_notes": "educator_words",
@@ -104,6 +110,10 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/immersive/palace/{{palace_id}}": ("learner_record", {"verses": "scripture"}),
     f"PUT {_Q}/immersive/palace/{{palace_id}}/loci/{{locus_id}}": ("learner_record", {"verses": "scripture"}),
     f"DELETE {_Q}/immersive/palace/{{palace_id}}/loci/{{locus_id}}": ("learner_record", {"verses": "scripture"}),
+    #  W1919 (P6.9 clause 2; merged round G53) - the historical settings and the virtual mosque, held (H16): each
+    #  setting's whole form only as a scholar on the roster approved it
+    f"GET {_Q}/immersive/settings": ("platform", {"setting": "scholar_approved"}),
+    f"GET {_Q}/immersive/settings/{{setting_id}}": ("platform", {"setting": "scholar_approved"}),
     #  W1951 (P6.16) - recitation scoring (religious_domain/recitation_scoring): the platform's own computation,
     #  never scripture (a word is named by its number), never a learner record (nothing is kept)
     f"GET {_Q}/recitation-scoring/scope": "platform",
@@ -138,9 +148,9 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/challenge": "learner_record",
     f"DELETE {_Q}/challenge": "learner_record",
     f"GET {_Q}/circle/total": "platform",
-    f"GET {_Q}/circle/events": ("platform", {"criteria": "educator_words"}),
-    f"POST {_Q}/circle/events": ("platform", {"criteria": "educator_words"}),
-    f"POST {_Q}/circle/events/{{event_id}}/open": ("platform", {"criteria": "educator_words"}),
+    f"GET {_Q}/circle/events": ("platform", {"criteria": "educator_words", "prize": "educator_words"}),
+    f"POST {_Q}/circle/events": ("platform", {"criteria": "educator_words", "prize": "educator_words"}),
+    f"POST {_Q}/circle/events/{{event_id}}/open": ("platform", {"criteria": "educator_words", "prize": "educator_words"}),
     f"POST {_Q}/circle/events/{{event_id}}/entry": "learner_record",
     f"DELETE {_Q}/circle/events/{{event_id}}/entry": "learner_record",
     f"POST {_Q}/circle/events/{{event_id}}/marks": "platform",
@@ -158,6 +168,9 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/lesson-quizzes/{{qep_lesson_id}}": ("platform", {"quiz": "scholar_approved", "draft": "author_words"}),
     f"POST {_Q}/lesson-quizzes/{{qep_lesson_id}}/answers": "platform",
     f"GET {_Q}/badges": "learner_record",
+    #  W1953 (X2; merged round G53) - an entrant's own practice take in an adult practice competition: the platform's
+    #  own computation (recitation scoring's), never kept, a word named by its number
+    f"POST {_Q}/circle/events/{{event_id}}/practice/{{surah_number}}/{{ayah_number}}": "platform",
     #  W1905 (P6.3 clauses 1 and 6): a named author's lessons and explanations, and a learner's requests (held)
     f"GET {_Q}/authoring": ("platform", {"lessons": "author_words"}),
     f"POST {_Q}/authoring/lessons": ("platform", {"lesson": "author_words"}),
@@ -221,6 +234,17 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/contribute/zakat": "platform",
     f"POST {_Q}/contribute/sponsor-a-student": "platform",
     f"GET {_Q}/contribute/statement/{{vsb_id}}": "platform",
+    #  G56 (W1921, P6.11): QEP's own books as a trust (held: H18, H20, H25) - the trust, its published books and its
+    #  governance, a giver's own statement of their gifts and the Owner's spends answer the platform's words only
+    f"GET {_Q}/trust": "platform",
+    f"GET {_Q}/trust/books": "platform",
+    f"GET {_Q}/trust/mine": "platform",
+    f"GET {_Q}/trust/governance": "platform",
+    f"GET {_Q}/trust/ledger": "platform",
+    f"POST {_Q}/trust/spends": "platform",
+    f"POST {_Q}/trust/spends/{{spend_id}}/approve": "platform",
+    f"POST {_Q}/trust/spends/{{spend_id}}/decline": "platform",
+    f"POST {_Q}/trust/real-gift": "platform",
     # api/qep_intelligence.py
     f"GET {_Q}/xai/explanations": "platform",
     f"POST {_Q}/recommendation/update": "platform",
@@ -313,6 +337,27 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/teaching/{{teaching_id}}/live/board": ("platform", {"items": "session_words"}),
     f"POST {_Q}/teaching/{{teaching_id}}/live/board": "platform",
     f"POST {_Q}/teaching/{{teaching_id}}/live/board/page": "platform",
+    #  G51 (W1914, W1915; P6.7) - api/qep_community.py: boards' posts and questions are people's words; an answer a
+    #  rostered scholar released through the gate is shown as approved in its exact words, with who released it
+    f"GET {_Q}/community/legal": "platform",
+    f"GET {_Q}/community/boards": "platform",
+    f"GET {_Q}/community/boards/{{board_id}}/posts": ("platform", {"posts": "member_words"}),
+    f"POST {_Q}/community/boards/{{board_id}}/posts": ("platform", {"post": "member_words"}),
+    f"POST {_Q}/community/posts/{{post_id}}/replies": ("platform", {"reply": "member_words"}),
+    f"POST {_Q}/community/posts/{{post_id}}/reactions": "platform",
+    f"POST {_Q}/community/posts/{{post_id}}/helpful": "platform",
+    f"POST {_Q}/community/posts/{{post_id}}/share": "platform",
+    f"GET {_Q}/community/shares/mine": ("platform", {"shares": "member_words"}),
+    f"GET {_Q}/community/events": "platform",
+    f"POST {_Q}/community/boards/{{board_id}}/events": "member_words",
+    f"GET {_Q}/community/events/{{community_event_id}}": "member_words",
+    f"POST {_Q}/community/events/{{community_event_id}}/rsvp": "member_words",
+    f"POST {_Q}/community/events/{{community_event_id}}/cancel": "member_words",
+    f"POST {_Q}/community/scholar/questions": ("platform", {"question": "member_words"}),
+    f"GET {_Q}/community/scholar/questions/mine": ("platform", {"questions": "member_words"}),
+    f"GET {_Q}/community/scholar/answers": ("platform", {"answers": "scholar_approved"}),
+    f"GET {_Q}/community/scholar/queue": ("platform", {"questions": "member_words"}),
+    f"POST {_Q}/community/scholar/questions/{{question_id}}/answer": "platform",
     # api/qep_analytics.py (mounted under /api)
     "GET /api/qep/analytics/overview": "platform",
     #  G48 (W1910, P6.5 clauses 4-5) - counts are the platform's own computation, naming no one

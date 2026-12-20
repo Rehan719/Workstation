@@ -1,0 +1,105 @@
+{
+ "about": "W1919 (P6.9 clause 2; merged round G53): the historical settings and the virtual mosque of the browser scene, read by agentic_core/religious_domain/immersive/settings.py. Each setting: its fixed id (the id-census's setting_id, a CATALOGUE), its kind (virtual_mosque or historical), a version, a title, a summary, its layout (the scene's objects in plain English, an authored placeholder drawn in code: docs/SOURCES.json row immersive-settings-placeholder-layout), and its NARRATIVE: paragraphs, each with the register row of docs/SOURCES.json it is taken from and where in that source. No narrative is written here: an AI build session does not compose religious or historical narrative, so every narrative is empty until a person enters it from a source whose row is current, and a setting with an empty narrative, a paragraph without a current source row, Arabic script, or no scholar's approval of its exact form is withheld from a learner (H16, fails closed). The whole form (title, summary, layout and narrative) is what a scholar on the roster approves, under the key setting:<id>:v<version> (scholar_review's gate); an edit withholds it again. No historical setting is listed: each waits for its sourced narrative. Coordinates: flat in a 200 x 160 plan view; at in the placeholder 3D model's units.",
+ "version": 1,
+ "kinds": {
+  "virtual_mosque": "a virtual mosque: a placeholder layout of a mosque's parts, to walk in the scene",
+  "historical": "a historical setting: a place at a time, each fact of its narrative from a source row"
+ },
+ "settings": [
+  {
+   "id": "virtual-mosque",
+   "kind": "virtual_mosque",
+   "version": 1,
+   "title": "A virtual mosque (placeholder layout)",
+   "summary": "A plain layout of a mosque's parts to walk through, drawn as simple shapes. It is a placeholder, not a picture of any real mosque.",
+   "layout": [
+    {
+     "id": "entrance",
+     "label": "the entrance",
+     "kind": "point",
+     "flat": {
+      "x": 100,
+      "y": 150
+     },
+     "at": [
+      0,
+      0,
+      5
+     ]
+    },
+    {
+     "id": "courtyard",
+     "label": "the courtyard",
+     "kind": "room",
+     "flat": {
+      "x": 60,
+      "y": 100,
+      "w": 80,
+      "h": 40
+     },
+     "at": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "id": "washing-area",
+     "label": "the washing area",
+     "kind": "room",
+     "flat": {
+      "x": 150,
+      "y": 100,
+      "w": 35,
+      "h": 40
+     },
+     "at": [
+      3,
+      0,
+      3
+     ]
+    },
+    {
+     "id": "prayer-hall",
+     "label": "the prayer hall",
+     "kind": "room",
+     "flat": {
+      "x": 40,
+      "y": 20,
+      "w": 120,
+      "h": 70
+     },
+     "at": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
+     "id": "front-wall",
+     "label": "the front wall of the prayer hall",
+     "kind": "region",
+     "flat": {
+      "x": 100,
+      "y": 22,
+      "rx": 55,
+      "ry": 5
+     },
+     "at": [
+      0,
+      0.5,
+      -3.5
+     ]
+    }
+   ],
+   "stops": [
+    "entrance",
+    "courtyard",
+    "washing-area",
+    "prayer-hall",
+    "front-wall"
+   ],
+   "narrative": []
+  }
+ ]
+}

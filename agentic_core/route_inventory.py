@@ -156,6 +156,10 @@ KINDS["locus_id"] = (CATALOGUE, "one of the memory palace's fixed loci (religiou
                                 "W1918), the same places in every learner's palace")
 KINDS["palace_id"] = (DRIVEN, "a learner's memory palace (W1918): private to them; a second person's token reads, "
                               "places in and clears none of it, answered as an id that names no palace")
+#  W1919 (P6.9 clause 2; merged round G53) - a setting of the fixed list (the historical settings and the virtual mosque)
+KINDS["setting_id"] = (CATALOGUE, "one of the settings of docs/IMMERSIVE_SETTINGS.json (W1919): the fixed list, published "
+                                  "to every learner the hold opens for; a setting shows only as a scholar on the roster "
+                                  "approved its exact form, its narrative sourced paragraph by paragraph")
 #  W2004 (P7.5, merged round N03) - RULED: a commission is the platform's record of what the loop is asked to do, not a
 #  person's. No route proposes one (the Sovereign Evolution Office and the Appraisal Cell file them in-process, in the
 #  platform's scope); an entity's scope opens with W2013, whose round drives it as a second person
@@ -526,6 +530,36 @@ KINDS["teaching_id"] = (DRIVEN, "a live teaching session (G52, W1916): anyone wh
 #  test_w1909_
 KINDS["lesson_assignment_id"] = (DRIVEN, "a lesson or quiz assigned to one learner of a circle (G49, W1909): another "
                                          "learner's token marks none of it done, answered as an id that names nothing")
+#  G56 (W1921, P6.11 clause 5) - a spend of QEP's trust: the Owner's (the administrator's) alone, refused to every other
+#  account before the spend is looked up, driven by test_w1719_'s recipe and test_w1921_
+KINDS["spend_id"] = (DRIVEN, "a spend of QEP's trust (G56, W1921): the administrator's alone; every other account is "
+                             "answered as for an id that names no spend, before anything is read")
+#  G58 (FU-2424, decision C2) - an offer of a record that is no one's: answered (confirmed or declined) only by the
+#  account it was offered to; anyone else is answered as for an offer that names nothing (test_w1719_'s recipe)
+_RR58 = ("an administrator's offer of a record that is no one's (G58, FU-2424): {what} only by the account it was "
+         "offered to, from their own sign-in; anyone else is answered as for an id that names no offer")
+ROUTE_CLASS[("POST", "/api/v1/auth/record-returns/{offer_id}/confirm")] = (
+    DRIVEN, _RR58.format(what="confirmed"), "record_return_offer_id")
+ROUTE_CLASS[("POST", "/api/v1/auth/record-returns/{offer_id}/decline")] = (
+    DRIVEN, _RR58.format(what="declined"), "record_return_offer_id")
+#  G51 (W1914, W1915; P6.7) - community: a board is named by its scope (a circle, an institution, a platform topic) and
+#  read and written only by that scope's people; a post, an event and a question to a scholar live on (or are kept for)
+#  their own people; anyone else is answered as for an id that names nothing (test_g51_community)
+KINDS["board_id"] = (DRIVEN, "a board of one circle, institution or platform topic (G51, W1914): a person not of that "
+                             "circle or institution reads and writes none of it, answered as a board that does not exist")
+KINDS["post_id"] = (DRIVEN, "a post or reply on a board (G51, W1914): a person who may not read its board is answered as "
+                            "for a post that does not exist")
+KINDS["community_event_id"] = (DRIVEN, "an event on a board (G51, W1915): a person who may not read its board is "
+                                       "answered as for an event that does not exist; its address only to those who RSVP")
+#  G51 (FU-2906, the Owner's ruling of 20 Dec) - the judged events of the caller's own circle now take circle_id, the
+#  circle an educator with more than one views (another educator's id answered as none, test_fu2906_); a learner is
+#  answered for their own circle whatever is named, as GET /circle is. The route reads no record by that id a second
+#  person could reach, so it stays driven as the event's kind (W1829), as a review account in no circle
+ROUTE_CLASS[("GET", "/api/v1/qep/circle/events")] = (
+    DRIVEN, "the judged events of the caller's own circle (W1829; FU-2906: circle_id names which of an educator's own "
+            "circles): driven as a review account in no circle", "event_id")
+KINDS["question_id"] = (DRIVEN, "a question to the rostered scholars (G51, W1915): only a scholar on the roster answers "
+                                "it; anyone else is refused before it is read")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

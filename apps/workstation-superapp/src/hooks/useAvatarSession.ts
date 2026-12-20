@@ -5,6 +5,7 @@ import axios from 'axios';
 import { axiosDetail, errorMessage } from '../lib/api';   // W1011 - a refusal's detail as text, whatever its shape
 import { getPrefs } from '../lib/userPrefs';
 import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in a message is sent under
+import { CONVERSATION_WORDS } from '../lib/deleteWords';   // G58 (FU-2703)
 import { voiceable } from '../lib/arabicVoice';   // W1826 (M40) - no synthesised voice reads Arabic script
 import { arabicDictation, heardArabic } from '../components/DictateButton';   // F03 (W1972) - the dictation button's own reads
 
@@ -329,7 +330,8 @@ export function useAvatarSession() {
       //  is closed: it was said in the new conversation under no question, and the next message continued it
       if (asked !== conversation.current) {
         const opened: string | null = !sessionId ? (resp.data?.session_id ?? null) : null;
-        if (opened) axios.delete(`/api/v1/avatar/session/${opened}`)
+        //  G58 (FU-2703) - the session opened for a conversation the person cleared, with the words they typed then
+        if (opened) axios.delete(`/api/v1/avatar/session/${opened}`, { params: { confirm: CONVERSATION_WORDS } })
           .catch(e => setNotice(`The conversation was cleared here, but not on the server: ${describeReadFailure(e)}`));
         return;
       }
@@ -504,10 +506,11 @@ export function useAvatarSession() {
     reader.readAsDataURL(file);
   }, []);
 
-  const clearConversation = useCallback(() => {
-    if (sessionId) {
+  //  G58 (FU-2703) - the server's copy is cleared only with the words the person typed back (ClearConversationButton)
+  const clearConversation = useCallback((asked?: { confirm: string }) => {
+    if (sessionId && asked) {
       //  W931 - the screen is emptied at once; a delete the server refuses is said, never left as a clear that happened
-      axios.delete(`/api/v1/avatar/session/${sessionId}`)
+      axios.delete(`/api/v1/avatar/session/${sessionId}`, { params: { confirm: asked.confirm } })
         .catch(e => setNotice(`The conversation was cleared here, but not on the server: ${describeReadFailure(e)}`));
     }
     conversation.current += 1;   // W1076 - an answer still on its way belongs to the cleared conversation

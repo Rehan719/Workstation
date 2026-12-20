@@ -5,6 +5,8 @@
 // A failed read or write is said in the server's words, never as an empty list.
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiJson, ApiError, errorMessage } from '../lib/api';
+import { AskPerson } from '../components/AskPerson';   // G58 (FU-2703) - a delete asked by its words typed back
+import { ENTRY_WORDS } from '../lib/deleteWords';
 
 type Entry = { id: string; week: string; text: string; written_at: string; shared_with?: string | null; shared_by?: string };
 type Mine = { entries: Entry[]; count: number; form_says: string };
@@ -19,6 +21,7 @@ export const MyWeek: React.FC = () => {
   const [week, setWeek] = useState('');
   const [text, setText] = useState('');
   const [shareTo, setShareTo] = useState<Record<string, string>>({});
+  const [asking, setAsking] = useState<string | null>(null);   // G58 (FU-2703) - the entry whose delete is asked
 
   const load = useCallback(() => apiJson<Mine>('/api/v1/wellbeing/entries').then(d => {
     setMine(d); setHeld(null); setReadErr(null);
@@ -67,7 +70,18 @@ export const MyWeek: React.FC = () => {
                 <input data-testid="myweek-share-to" aria-label="Share with one account" value={shareTo[e.id] || ''}
                   onChange={ev => setShareTo({ ...shareTo, [e.id]: ev.target.value })} />
                 <button data-testid="myweek-share" onClick={() => act(apiJson(`/api/v1/wellbeing/entries/${encodeURIComponent(e.id)}/share`,
-                  { method: 'POST', body: { account_id: shareTo[e.id] || '' } }))}>Share this one</button>
+                  { method: 'POST', body: { account_id: shareTo[e.id] || '' } }))}>Share this one</button>{' '}
+                <button data-testid="myweek-delete" onClick={() => setAsking(e.id)}>Delete</button>
+                {asking === e.id && (
+                  <AskPerson question="Delete this week entry and its share?" kind="confirmation"
+                    options={[
+                      { id: 'delete', label: 'Delete it', differs: 'the entry and its share are removed from this platform',
+                        undo: 'it cannot be undone: nothing is kept to restore it' },
+                      { id: 'keep', label: 'Keep it', differs: 'nothing changes', undo: 'there is nothing to undo', recommended: true },
+                    ]}
+                    typeBack={{ optionId: 'delete', text: ENTRY_WORDS, label: `Type "${ENTRY_WORDS}" to delete it` }}
+                    onChoose={id => { setAsking(null); if (id === 'delete') act(apiJson(`/api/v1/wellbeing/entries/${encodeURIComponent(e.id)}?confirm=${encodeURIComponent(ENTRY_WORDS)}`, { method: 'DELETE' })); }} />
+                )}
               </li>
             ))}
           </ul>

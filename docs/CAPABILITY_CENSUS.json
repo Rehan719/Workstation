@@ -1144,6 +1144,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/auth/record-returns",
+   "kind": "route",
+   "owner": "agentic_core.auth.record_returns",
+   "sources": [
+    "agentic_core/auth/record_returns.py#GET /api/v1/auth/record-returns",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/auth/record-returns",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/auth/returns",
    "kind": "route",
    "owner": "agentic_core.auth.core",
@@ -6796,13 +6815,16 @@
    "sources": [
     "agentic_core/religious_domain/circle_extras/__init__.py#GET /api/v1/qep/circle/board",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census circle_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/circle/board",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -6836,12 +6858,15 @@
    "owner": "agentic_core.religious_domain.circle_extras",
    "sources": [
     "agentic_core/religious_domain/circle_extras/__init__.py#GET /api/v1/qep/circle/events",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census event_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/circle/events",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -6876,13 +6901,16 @@
    "sources": [
     "agentic_core/religious_domain/circle_extras/__init__.py#GET /api/v1/qep/circle/teaching",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census circle_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/circle/teaching",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -6895,10 +6923,186 @@
    "sources": [
     "agentic_core/religious_domain/circle_extras/__init__.py#GET /api/v1/qep/circle/total",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census circle_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/circle/total",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/community/boards",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#GET /api/v1/qep/community/boards",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/community/boards",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/community/boards/{board_id}/posts",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#GET /api/v1/qep/community/boards/{board_id}/posts",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census board_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/community/boards/{board_id}/posts",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/community/events",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#GET /api/v1/qep/community/events",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/community/events",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/community/events/{community_event_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#GET /api/v1/qep/community/events/{community_event_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census community_event_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/community/events/{community_event_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/community/legal",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#GET /api/v1/qep/community/legal",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/community/legal",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/community/scholar/answers",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#GET /api/v1/qep/community/scholar/answers",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/community/scholar/answers",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/community/scholar/questions/mine",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#GET /api/v1/qep/community/scholar/questions/mine",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/community/scholar/questions/mine",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/community/scholar/queue",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#GET /api/v1/qep/community/scholar/queue",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/community/scholar/queue",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/community/shares/mine",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#GET /api/v1/qep/community/shares/mine",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/community/shares/mine",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -7243,6 +7447,44 @@
    "verified": [
     "test_w1719_"
    ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/immersive/settings",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive.settings",
+   "sources": [
+    "agentic_core/religious_domain/immersive/settings.py#GET /api/v1/qep/immersive/settings",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/immersive/settings",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/immersive/settings/{setting_id}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive.settings",
+   "sources": [
+    "agentic_core/religious_domain/immersive/settings.py#GET /api/v1/qep/immersive/settings/{setting_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/immersive/settings/{setting_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -8260,6 +8502,101 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/translations/{locale}/work",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/trust",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#GET /api/v1/qep/trust",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/trust",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/trust/books",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#GET /api/v1/qep/trust/books",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/trust/books",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/trust/governance",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#GET /api/v1/qep/trust/governance",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/trust/governance",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/trust/ledger",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#GET /api/v1/qep/trust/ledger",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/trust/ledger",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/trust/mine",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#GET /api/v1/qep/trust/mine",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/trust/mine",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -10357,6 +10694,50 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/vsb/{vsb_id}/customers",
+   "kind": "route",
+   "owner": "agentic_core.customers.api",
+   "sources": [
+    "agentic_core/customers/api.py#GET /api/v1/vsb/{vsb_id}/customers",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/vsb/{vsb_id}/customers",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/vsb/{vsb_id}/customers/requests",
+   "kind": "route",
+   "owner": "agentic_core.customers.api",
+   "sources": [
+    "agentic_core/customers/api.py#GET /api/v1/vsb/{vsb_id}/customers/requests",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/vsb/{vsb_id}/customers/requests",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/vsb/{vsb_id}/design",
    "kind": "route",
    "owner": "agentic_core.api.vsb",
@@ -11776,6 +12157,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/admin/record-returns",
+   "kind": "route",
+   "owner": "agentic_core.auth.record_returns",
+   "sources": [
+    "agentic_core/auth/record_returns.py#POST /api/v1/admin/record-returns",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census record_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/admin/record-returns",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/agreements",
    "kind": "route",
    "owner": "agentic_core.api.agreements",
@@ -12277,6 +12678,46 @@
    "reached": "POST /api/v1/auth/outside/unlink",
    "executes": "not run here",
    "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/auth/record-returns/{offer_id}/confirm",
+   "kind": "route",
+   "owner": "agentic_core.auth.record_returns",
+   "sources": [
+    "agentic_core/auth/record_returns.py#POST /api/v1/auth/record-returns/{offer_id}/confirm",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census record_return_offer_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/auth/record-returns/{offer_id}/confirm",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/auth/record-returns/{offer_id}/decline",
+   "kind": "route",
+   "owner": "agentic_core.auth.record_returns",
+   "sources": [
+    "agentic_core/auth/record_returns.py#POST /api/v1/auth/record-returns/{offer_id}/decline",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census record_return_offer_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/auth/record-returns/{offer_id}/decline",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -18714,6 +19155,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/qep/circle/events/{event_id}/practice/{surah_number}/{ayah_number}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.circle_extras",
+   "sources": [
+    "agentic_core/religious_domain/circle_extras/__init__.py#POST /api/v1/qep/circle/events/{event_id}/practice/{surah_number}/{ayah_number}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census event_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/circle/events/{event_id}/practice/{surah_number}/{ayah_number}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/qep/circle/learners",
    "kind": "route",
    "owner": "agentic_core.religious_domain.api",
@@ -18850,6 +19311,203 @@
    "reached": "POST /api/v1/qep/circle/word-notes",
    "executes": "not run here",
    "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/community/boards/{board_id}/events",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#POST /api/v1/qep/community/boards/{board_id}/events",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census board_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/community/boards/{board_id}/events",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/community/boards/{board_id}/posts",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#POST /api/v1/qep/community/boards/{board_id}/posts",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census board_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/community/boards/{board_id}/posts",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/community/events/{community_event_id}/cancel",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#POST /api/v1/qep/community/events/{community_event_id}/cancel",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census community_event_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/community/events/{community_event_id}/cancel",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/community/events/{community_event_id}/rsvp",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#POST /api/v1/qep/community/events/{community_event_id}/rsvp",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census community_event_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/community/events/{community_event_id}/rsvp",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/community/posts/{post_id}/helpful",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#POST /api/v1/qep/community/posts/{post_id}/helpful",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census post_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/community/posts/{post_id}/helpful",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/community/posts/{post_id}/reactions",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#POST /api/v1/qep/community/posts/{post_id}/reactions",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census post_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/community/posts/{post_id}/reactions",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/community/posts/{post_id}/replies",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#POST /api/v1/qep/community/posts/{post_id}/replies",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census post_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/community/posts/{post_id}/replies",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/community/posts/{post_id}/share",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#POST /api/v1/qep/community/posts/{post_id}/share",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census post_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/community/posts/{post_id}/share",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/community/scholar/questions",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#POST /api/v1/qep/community/scholar/questions",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/community/scholar/questions",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/community/scholar/questions/{question_id}/answer",
+   "kind": "route",
+   "owner": "agentic_core.api.qep_community",
+   "sources": [
+    "agentic_core/api/qep_community.py#POST /api/v1/qep/community/scholar/questions/{question_id}/answer",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census question_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/community/scholar/questions/{question_id}/answer",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -19273,6 +19931,23 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/qep/notes",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/offline/replay",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.api",
+   "sources": [
+    "agentic_core/religious_domain/api.py#POST /api/v1/qep/offline/replay",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/offline/replay",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -19842,6 +20517,80 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/qep/translations/{locale}/proposals/{proposal_id}/review",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/trust/real-gift",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#POST /api/v1/qep/trust/real-gift",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/trust/real-gift",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/trust/spends",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#POST /api/v1/qep/trust/spends",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/trust/spends",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/trust/spends/{spend_id}/approve",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#POST /api/v1/qep/trust/spends/{spend_id}/approve",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census spend_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/trust/spends/{spend_id}/approve",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/trust/spends/{spend_id}/decline",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#POST /api/v1/qep/trust/spends/{spend_id}/decline",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census spend_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/trust/spends/{spend_id}/decline",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -21973,6 +22722,86 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/vsb/{vsb_id}/concept",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/vsb/{vsb_id}/customers",
+   "kind": "route",
+   "owner": "agentic_core.customers.api",
+   "sources": [
+    "agentic_core/customers/api.py#POST /api/v1/vsb/{vsb_id}/customers",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/vsb/{vsb_id}/customers",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/vsb/{vsb_id}/customers/requests/{request_id}/move",
+   "kind": "route",
+   "owner": "agentic_core.customers.api",
+   "sources": [
+    "agentic_core/customers/api.py#POST /api/v1/vsb/{vsb_id}/customers/requests/{request_id}/move",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/vsb/{vsb_id}/customers/requests/{request_id}/move",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/vsb/{vsb_id}/customers/requests/{request_id}/rating",
+   "kind": "route",
+   "owner": "agentic_core.customers.api",
+   "sources": [
+    "agentic_core/customers/api.py#POST /api/v1/vsb/{vsb_id}/customers/requests/{request_id}/rating",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/vsb/{vsb_id}/customers/requests/{request_id}/rating",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/vsb/{vsb_id}/customers/{customer_id}/requests",
+   "kind": "route",
+   "owner": "agentic_core.customers.api",
+   "sources": [
+    "agentic_core/customers/api.py#POST /api/v1/vsb/{vsb_id}/customers/{customer_id}/requests",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/vsb/{vsb_id}/customers/{customer_id}/requests",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -29196,6 +30025,7 @@
     "test_w656_what_an_entitys_records_and_pages_say_is_what_happened",
     "test_w669_a_scholar_can_be_added_and_a_decision_says_who_entered_it",
     "test_w671_sacred_text_is_never_composed_and_a_page_shows_what_the_server_returned",
+    "test_w694_the_visions_status_names_tests_that_exist_and_a_card_with_routes_is_not_called_planned",
     "test_w712_each_unchecked_constraint_says_what_it_is_to_a_reply_and_children_do_not_use_the_tools",
     "test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_learner"
    ],
@@ -29231,6 +30061,7 @@
      "test_w656_what_an_entitys_records_and_pages_say_is_what_happened",
      "test_w669_a_scholar_can_be_added_and_a_decision_says_who_entered_it",
      "test_w671_sacred_text_is_never_composed_and_a_page_shows_what_the_server_returned",
+     "test_w694_the_visions_status_names_tests_that_exist_and_a_card_with_routes_is_not_called_planned",
      "test_w712_each_unchecked_constraint_says_what_it_is_to_a_reply_and_children_do_not_use_the_tools",
      "test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_learner"
     ],
@@ -29270,6 +30101,7 @@
     "test_w656_what_an_entitys_records_and_pages_say_is_what_happened",
     "test_w669_a_scholar_can_be_added_and_a_decision_says_who_entered_it",
     "test_w671_sacred_text_is_never_composed_and_a_page_shows_what_the_server_returned",
+    "test_w694_the_visions_status_names_tests_that_exist_and_a_card_with_routes_is_not_called_planned",
     "test_w712_each_unchecked_constraint_says_what_it_is_to_a_reply_and_children_do_not_use_the_tools",
     "test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_learner"
    ],
@@ -29305,6 +30137,7 @@
      "test_w656_what_an_entitys_records_and_pages_say_is_what_happened",
      "test_w669_a_scholar_can_be_added_and_a_decision_says_who_entered_it",
      "test_w671_sacred_text_is_never_composed_and_a_page_shows_what_the_server_returned",
+     "test_w694_the_visions_status_names_tests_that_exist_and_a_card_with_routes_is_not_called_planned",
      "test_w712_each_unchecked_constraint_says_what_it_is_to_a_reply_and_children_do_not_use_the_tools",
      "test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_learner"
     ],
@@ -29707,6 +30540,40 @@
      "test_w669_a_scholar_can_be_added_and_a_decision_says_who_entered_it",
      "test_w794_fu984_r5_the_disclosures_r5_found_are_where_a_person_reads_them",
      "test_w980_fu399_settings_says_an_unread_profile_approvals_and_goals_as_unread_and_each_refusal_once"
+    ],
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
+  },
+  {
+   "id": "page:/signin/outside/callback",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
+   "what": "OutsideSignInCallback",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/signin/outside/callback\" element={<OutsideSignInCallback />}>",
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx#OutsideSignInCallback",
+    "docs/PAGE_GUARD_CENSUS.json#tests naming apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx"
+   ],
+   "exists": true,
+   "reached": "page route /signin/outside/callback",
+   "executes": "not run here",
+   "verified": [
+    "test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_nothing_removes_nothing_and_tells_nobody"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "route_group:agentic_core/auth/outside_signin.py"
+    ],
+    "guards": [
+     "test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_nothing_removes_nothing_and_tells_nobody"
     ],
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
    }
@@ -30606,13 +31473,14 @@
   {
    "id": "hold:H14",
    "kind": "hold",
-   "owner": "docs/HOLDS_REGISTER.json",
+   "owner": "agentic_core/religious_domain/community/scholar_questions.py",
    "what": "Ask a Scholar by people",
    "sources": [
-    "docs/HOLDS_REGISTER.json#H14"
+    "docs/HOLDS_REGISTER.json#H14",
+    "agentic_core/religious_domain/community/scholar_questions.py#holds.is_open(\"H14\", u)"
    ],
-   "exists": false,
-   "reached": "not reached",
+   "exists": true,
+   "reached": "agentic_core/api/qep_community.py (every route under /api/v1/qep/community/scholar, through scholar_questions.caller); the answers' release by agentic_core/api/scholar_review.py (POST /api/v1/scholar-review/decide, the key scholar-answer:<question>:v<n>)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -30646,7 +31514,7 @@
     "agentic_core/religious_domain/immersive/articulation.py#_holds.is_open(\"H16\", who)"
    ],
    "exists": true,
-   "reached": "agentic_core/religious_domain/immersive/palace.py (every route of /api/v1/qep/immersive/palace) and agentic_core/religious_domain/immersive/__init__.py (GET /api/v1/qep/immersive), read by components/immersive/Articulation.tsx and components/immersive/MemoryPalace.tsx",
+   "reached": "agentic_core/religious_domain/immersive/palace.py (every route of /api/v1/qep/immersive/palace) and agentic_core/religious_domain/immersive/__init__.py (GET /api/v1/qep/immersive), read by components/immersive/Articulation.tsx and components/immersive/MemoryPalace.tsx; agentic_core/religious_domain/immersive/settings.py (GET /api/v1/qep/immersive/settings and /settings/{setting_id}, W1919), read by components/immersive/HistoricalSettings.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -30673,13 +31541,14 @@
   {
    "id": "hold:H18",
    "kind": "hold",
-   "owner": "docs/HOLDS_REGISTER.json",
+   "owner": "agentic_core/economy/qep_trust.py",
    "what": "donations and the donor dashboard in virtual WST",
    "sources": [
-    "docs/HOLDS_REGISTER.json#H18"
+    "docs/HOLDS_REGISTER.json#H18",
+    "agentic_core/economy/qep_trust.py#holds.is_open(\"H18\", u)"
    ],
-   "exists": false,
-   "reached": "not reached",
+   "exists": true,
+   "reached": "agentic_core/economy/qep_trust.py (require_giving_open: GET /api/v1/qep/trust, /books, /mine, /ledger; the spends; a gift to QEP's trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student, and its statement)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -30706,13 +31575,14 @@
   {
    "id": "hold:H20",
    "kind": "hold",
-   "owner": "docs/HOLDS_REGISTER.json",
+   "owner": "agentic_core/economy/qep_trust.py",
    "what": "governance records labelled proposed",
    "sources": [
-    "docs/HOLDS_REGISTER.json#H20"
+    "docs/HOLDS_REGISTER.json#H20",
+    "agentic_core/economy/qep_trust.py#holds.is_open(\"H20\", u)"
    ],
-   "exists": false,
-   "reached": "not reached",
+   "exists": true,
+   "reached": "agentic_core/economy/qep_trust.py (GET /api/v1/qep/trust/governance)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -30729,7 +31599,7 @@
     "agentic_core/religious_domain/recitation_scoring/__init__.py#_holds.is_open(\"H21\", who)"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}",
+   "reached": "apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}; W1953: POST /api/v1/qep/circle/events/{event_id}/practice/{surah_number}/{ayah_number} (X2's adult practice, after the circle's gate and the event's), and child mode's POST /api/v1/child-mode/recording (the child's form, after H24, the child's consent and the guardian's switch)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -31443,6 +32313,40 @@
    ],
    "exists": true,
    "reached": "the Owner's command python -m agentic_core.auth.teacher_vetting (record, link, unlink); no route and no page reads a link",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H64",
+   "kind": "hold",
+   "owner": "agentic_core/religious_domain/community/boards.py",
+   "what": "community boards: posts, replies, peer questions, reactions and sharing on the platform, each board scoped to a circle, an institution or a platform topic (P6.7 clause 1)",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H64",
+    "agentic_core/religious_domain/community/boards.py#holds.is_open(\"H64\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/api/qep_community.py (every route under /api/v1/qep/community/boards, /posts and /shares, through boards.caller)",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H65",
+   "kind": "hold",
+   "owner": "agentic_core/religious_domain/community/events.py",
+   "what": "community events: online and in person, the organiser named, an RSVP, an in-person address shown only to those who RSVP (P6.7 clause 2)",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H65",
+    "agentic_core/religious_domain/community/events.py#holds.is_open(\"H65\", u)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/api/qep_community.py (every route under /api/v1/qep/community/events and a board's events, through events.caller)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -39207,7 +40111,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 380 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 388 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -39269,6 +40173,7 @@
     "apps/workstation-superapp/src/components/LearnTeachModule.test.tsx",
     "apps/workstation-superapp/src/components/MatterAssemblyPanel.test.tsx",
     "apps/workstation-superapp/src/components/NativeAgentPanel.test.tsx",
+    "apps/workstation-superapp/src/components/NotificationPreferences.test.tsx",
     "apps/workstation-superapp/src/components/PageSignInShell.hub.test.tsx",
     "apps/workstation-superapp/src/components/PlanOpening.test.tsx",
     "apps/workstation-superapp/src/components/PreviewBanner.test.tsx",
@@ -39277,6 +40182,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
@@ -39317,6 +40223,7 @@
     "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
     "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
@@ -39350,11 +40257,14 @@
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Community.test.tsx",
     "apps/workstation-superapp/src/components/qep/Competitions.test.tsx",
     "apps/workstation-superapp/src/components/qep/ExplainRequest.test.tsx",
     "apps/workstation-superapp/src/components/qep/LearningGoalSetting.test.tsx",
@@ -39417,6 +40327,7 @@
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx",
     "apps/workstation-superapp/src/pages/MyWeek.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
@@ -39428,6 +40339,7 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.history.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -48236,7 +49148,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 660 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 679 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -48342,7 +49254,9 @@
     "apps/workstation-superapp/src/components/NativeAgentPanel.test.tsx",
     "apps/workstation-superapp/src/components/NativeAgentPanel.tsx",
     "apps/workstation-superapp/src/components/NoModelNotice.tsx",
+    "apps/workstation-superapp/src/components/NotificationPreferences.test.tsx",
     "apps/workstation-superapp/src/components/NotificationPreferences.tsx",
+    "apps/workstation-superapp/src/components/OutsideSignIn.tsx",
     "apps/workstation-superapp/src/components/PageSignInShell.hub.test.tsx",
     "apps/workstation-superapp/src/components/PageSignInShell.tsx",
     "apps/workstation-superapp/src/components/PendingSections.tsx",
@@ -48358,8 +49272,11 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx",
+    "apps/workstation-superapp/src/components/QepBooks.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.test.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.tsx",
+    "apps/workstation-superapp/src/components/QepGovernance.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
@@ -48408,6 +49325,7 @@
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
+    "apps/workstation-superapp/src/components/avatar/ClearConversationButton.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
     "apps/workstation-superapp/src/components/avatar/VoiceVisualizer.tsx",
@@ -48442,6 +49360,8 @@
     "apps/workstation-superapp/src/components/governance/LoopPanel.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
@@ -48508,7 +49428,11 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.tsx",
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AiLabel.tsx",
     "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx",
+    "apps/workstation-superapp/src/components/qep/AskAScholar.tsx",
+    "apps/workstation-superapp/src/components/qep/Boards.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.tsx",
@@ -48516,10 +49440,14 @@
     "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.tsx",
+    "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx",
+    "apps/workstation-superapp/src/components/qep/Community.test.tsx",
+    "apps/workstation-superapp/src/components/qep/CommunityLinks.tsx",
     "apps/workstation-superapp/src/components/qep/Competitions.test.tsx",
     "apps/workstation-superapp/src/components/qep/Competitions.tsx",
+    "apps/workstation-superapp/src/components/qep/Events.tsx",
     "apps/workstation-superapp/src/components/qep/ExplainRequest.test.tsx",
     "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx",
     "apps/workstation-superapp/src/components/qep/IdentityRecords.tsx",
@@ -48633,6 +49561,7 @@
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.tsx",
     "apps/workstation-superapp/src/pages/MyWeek.test.tsx",
@@ -48649,6 +49578,8 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.tsx",
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
@@ -49284,7 +50215,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 222 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 225 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -49376,6 +50307,7 @@
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.tsx",
     "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
@@ -49385,6 +50317,8 @@
     "apps/workstation-superapp/src/pages/MyWork.tsx",
     "apps/workstation-superapp/src/pages/Notifications.test.tsx",
     "apps/workstation-superapp/src/pages/Notifications.tsx",
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -51972,7 +52906,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 397 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 406 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52040,6 +52974,7 @@
     "apps/workstation-superapp/src/components/LearnTeachModule.test.tsx",
     "apps/workstation-superapp/src/components/MatterAssemblyPanel.test.tsx",
     "apps/workstation-superapp/src/components/NativeAgentPanel.test.tsx",
+    "apps/workstation-superapp/src/components/NotificationPreferences.test.tsx",
     "apps/workstation-superapp/src/components/PageSignInShell.hub.test.tsx",
     "apps/workstation-superapp/src/components/PlanOpening.test.tsx",
     "apps/workstation-superapp/src/components/PreviewBanner.test.tsx",
@@ -52048,6 +52983,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.delivered.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
@@ -52089,6 +53025,7 @@
     "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
     "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
@@ -52122,11 +53059,14 @@
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Community.test.tsx",
     "apps/workstation-superapp/src/components/qep/Competitions.test.tsx",
     "apps/workstation-superapp/src/components/qep/ExplainRequest.test.tsx",
     "apps/workstation-superapp/src/components/qep/LearningGoalSetting.test.tsx",
@@ -52170,6 +53110,7 @@
     "apps/workstation-superapp/src/lib/genesisIdea.test.ts",
     "apps/workstation-superapp/src/lib/navRegistry.test.ts",
     "apps/workstation-superapp/src/lib/onDeviceSpeech.test.ts",
+    "apps/workstation-superapp/src/lib/outputHistory.prefs.test.ts",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
     "apps/workstation-superapp/src/lib/prayerTimes.test.ts",
     "apps/workstation-superapp/src/lib/session.othertab.test.ts",
@@ -52200,6 +53141,7 @@
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx",
     "apps/workstation-superapp/src/pages/MyWeek.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
@@ -52211,6 +53153,7 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.history.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx",
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -53418,7 +54361,7 @@
     "poetry.lock#cryptography"
    ],
    "exists": true,
-   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/integrations/lti_launch.py and 8 more",
+   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/integrations/lti_launch.py and 9 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53452,7 +54395,8 @@
     "agentic_core/interop/ap2/trust.py",
     "agentic_core/interop/commerce/webhooks.py",
     "agentic_core/interop/peer_auth.py",
-    "agentic_core/interop/peers.py"
+    "agentic_core/interop/peers.py",
+    "agentic_core/owner_signing.py"
    ],
    "function": "supply chain",
    "lifecycle": "incumbent",
@@ -54024,7 +54968,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 163 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 168 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54117,6 +55061,7 @@
     "agentic_core/api/qep_admin.py",
     "agentic_core/api/qep_analytics.py",
     "agentic_core/api/qep_children.py",
+    "agentic_core/api/qep_community.py",
     "agentic_core/api/qep_identity.py",
     "agentic_core/api/qep_intelligence.py",
     "agentic_core/api/qep_moderation.py",
@@ -54164,6 +55109,7 @@
     "agentic_core/auth/invite.py",
     "agentic_core/auth/names.py",
     "agentic_core/auth/outside_signin.py",
+    "agentic_core/auth/record_returns.py",
     "agentic_core/auth/recover_account.py",
     "agentic_core/auth/remove_account.py",
     "agentic_core/auth/review_accounts.py",
@@ -54174,6 +55120,8 @@
     "agentic_core/catalog/api.py",
     "agentic_core/catalog/bto.py",
     "agentic_core/commercial/token_ledger.py",
+    "agentic_core/customers/api.py",
+    "agentic_core/economy/qep_trust.py",
     "agentic_core/ingestion/api.py",
     "agentic_core/integrations/lti_launch.py",
     "agentic_core/interop/agui/adapter.py",
@@ -54196,6 +55144,7 @@
     "agentic_core/religious_domain/immersive/__init__.py",
     "agentic_core/religious_domain/immersive/articulation.py",
     "agentic_core/religious_domain/immersive/palace.py",
+    "agentic_core/religious_domain/immersive/settings.py",
     "agentic_core/religious_domain/memorisation_extras/__init__.py",
     "agentic_core/religious_domain/recitation_scoring/__init__.py",
     "agentic_core/religious_domain/reflection/__init__.py",
@@ -56555,7 +57504,7 @@
     "poetry.lock#pydantic"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 94 more",
+   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 98 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56630,6 +57579,7 @@
     "agentic_core/api/qep_admin.py",
     "agentic_core/api/qep_analytics.py",
     "agentic_core/api/qep_children.py",
+    "agentic_core/api/qep_community.py",
     "agentic_core/api/qep_identity.py",
     "agentic_core/api/qep_intelligence.py",
     "agentic_core/api/qep_moderation.py",
@@ -56663,10 +57613,13 @@
     "agentic_core/auth/core.py",
     "agentic_core/auth/invite.py",
     "agentic_core/auth/outside_signin.py",
+    "agentic_core/auth/record_returns.py",
     "agentic_core/auth/second_factor.py",
     "agentic_core/avatars/api.py",
     "agentic_core/catalog/bto.py",
     "agentic_core/consultation/interface.py",
+    "agentic_core/customers/api.py",
+    "agentic_core/economy/qep_trust.py",
     "agentic_core/ingestion/api.py",
     "agentic_core/live/share_routes.py",
     "agentic_core/organism/genome.py",
@@ -59881,6 +60834,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/customers/records.py:path",
+   "kind": "store",
+   "owner": "agentic_core/customers/records.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/customers/records.py:path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/customers/records.py:path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/economy/funding.py:_path",
    "kind": "store",
    "owner": "agentic_core/economy/funding.py",
@@ -61110,6 +62094,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/vbs/qms.py:_save_state"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:customers",
+   "kind": "store",
+   "owner": "agentic_core/customers/records.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#customers"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/customers/records.py:erase_hook"
     ]
    },
    "exists": true,
@@ -62960,7 +63975,7 @@
   {
    "id": "store:mcp",
    "kind": "store",
-   "owner": "agentic_core/mcp/grants.py",
+   "owner": "agentic_core/mcp/calls.py",
    "what": "a store under the data root (data_path)",
    "sources": [
     "docs/RETENTION_REGISTER.json#mcp"
@@ -62977,6 +63992,7 @@
     "guards": "none",
     "register": "in the register",
     "writers": [
+     "agentic_core/mcp/calls.py:path",
      "agentic_core/mcp/grants.py:ledger_path"
     ]
    },
@@ -63476,6 +64492,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/api/operational_excellence.py:<module>"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ops_action_runs.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/run.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ops_action_runs.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/run.py:store_path"
     ]
    },
    "exists": true,
@@ -64551,6 +65598,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:qep_community.json",
+   "kind": "store",
+   "owner": "agentic_core/religious_domain/community/__init__.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#qep_community.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/religious_domain/community/__init__.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:qep_count_permissions.json",
    "kind": "store",
    "owner": "agentic_core/religious_domain/counts.py",
@@ -65078,6 +66156,68 @@
    "nature": "not classified"
   },
   {
+   "id": "store:qep_trust/governance.json",
+   "kind": "store",
+   "owner": "agentic_core/economy/qep_trust.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#qep_trust/governance.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/economy/qep_trust.py:governance_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:qep_trust/ledger.json",
+   "kind": "store",
+   "owner": "agentic_core/economy/qep_trust.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#qep_trust/ledger.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/economy/qep_trust.py:ledger_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:qms_state_vbs.json",
    "kind": "store",
    "owner": "agentic_core/api/waiting.py",
@@ -65253,6 +66393,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/religious_domain/recitation_scoring/model.py:_register_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:record_returns.json",
+   "kind": "store",
+   "owner": "agentic_core/auth/record_returns.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#record_returns.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/auth/record_returns.py:_offers_path"
     ]
    },
    "exists": true,
@@ -67267,6 +68438,7 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/organism/biobus.py",
+     "module:agentic_core/retention.py",
      "route_group:agentic_core/api/swarm.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/interop/agui/adapter.py",
@@ -67746,6 +68918,7 @@
      "module:agentic_core/economy/turnover.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/ops/alerts.py",
      "module:agentic_core/ops/mode.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/simulation/stage2.py",
@@ -67912,6 +69085,8 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/ai/native/__init__.py",
+     "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -68709,6 +69884,8 @@
     "depends_on": [
      "module:agentic_core/ai/logger.py",
      "module:agentic_core/ai/memory.py",
+     "module:agentic_core/api/_irreversible.py",
+     "module:agentic_core/auth/erase_person.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
@@ -69448,6 +70625,7 @@
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
+     "module:agentic_core/notifications.py",
      "module:agentic_core/org/imported_people.py",
      "module:agentic_core/org/membership.py",
      "route_group:agentic_core/api/board.py",
@@ -69650,6 +70828,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/config.py",
      "module:agentic_core/religious_domain/approval_pack.py",
      "module:agentic_core/religious_domain/circle.py",
@@ -69665,6 +70844,41 @@
    },
    "exists": true,
    "reached": "the routes whose handlers are written in agentic_core/api/qep_children.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "route_group:agentic_core/api/qep_community.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.qep_community",
+   "what": "18 route path(s) whose handlers are written in agentic_core/api/qep_community.py",
+   "sources": [
+    "agentic_core/api/qep_community.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/religious_domain/community/__init__.py",
+     "module:agentic_core/religious_domain/community/boards.py",
+     "module:agentic_core/religious_domain/community/events.py",
+     "module:agentic_core/religious_domain/community/scholar_questions.py",
+     "module:agentic_core/religious_domain/roles.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": [
+     "test_w1719_"
+    ]
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/qep_community.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -70003,6 +71217,8 @@
      "module:agentic_core/mcp/ceilings.py",
      "module:agentic_core/mcp/perimeter.py",
      "module:agentic_core/molecular/run_cost.py",
+     "module:agentic_core/ops/actions.py",
+     "module:agentic_core/ops/run.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/subject_screen.py",
      "module:agentic_core/science/engines.py",
@@ -70148,6 +71364,7 @@
      "module:agentic_core/religious_domain/approval_pack.py",
      "module:agentic_core/religious_domain/authored_lessons/store.py",
      "module:agentic_core/religious_domain/circle.py",
+     "module:agentic_core/religious_domain/community/scholar_questions.py",
      "module:agentic_core/religious_domain/lessons.py",
      "module:agentic_core/religious_domain/screening.py",
      "route_group:agentic_core/api/waiting.py",
@@ -70682,6 +71899,7 @@
      "module:agentic_core/ai/user_context.py",
      "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/erase_person.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
@@ -71278,6 +72496,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
@@ -71432,6 +72651,7 @@
      "route_group:agentic_core/api/qep_admin.py",
      "route_group:agentic_core/api/qep_analytics.py",
      "route_group:agentic_core/api/qep_children.py",
+     "route_group:agentic_core/api/qep_community.py",
      "route_group:agentic_core/api/qep_identity.py",
      "route_group:agentic_core/api/qep_intelligence.py",
      "route_group:agentic_core/api/qep_moderation.py",
@@ -71477,10 +72697,13 @@
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/auth/invite.py",
      "route_group:agentic_core/auth/outside_signin.py",
+     "route_group:agentic_core/auth/record_returns.py",
      "route_group:agentic_core/auth/second_factor.py",
      "route_group:agentic_core/avatars/api.py",
      "route_group:agentic_core/catalog/api.py",
      "route_group:agentic_core/catalog/bto.py",
+     "route_group:agentic_core/customers/api.py",
+     "route_group:agentic_core/economy/qep_trust.py",
      "route_group:agentic_core/ingestion/api.py",
      "route_group:agentic_core/integrations/lti_launch.py",
      "route_group:agentic_core/organism/genome.py",
@@ -71610,6 +72833,42 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/auth/record_returns.py",
+   "kind": "route_group",
+   "owner": "agentic_core.auth.record_returns",
+   "what": "4 route path(s) whose handlers are written in agentic_core/auth/record_returns.py",
+   "sources": [
+    "agentic_core/auth/record_returns.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/care/hold.py",
+     "module:agentic_core/config.py",
+     "route_group:agentic_core/api/qep_admin.py",
+     "route_group:agentic_core/api/wellbeing.py",
+     "route_group:agentic_core/auth/core.py",
+     "store:record_returns.json"
+    ],
+    "guards": [
+     "test_w1719_"
+    ]
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/auth/record_returns.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/auth/second_factor.py",
    "kind": "route_group",
    "owner": "agentic_core.auth.second_factor",
@@ -71664,6 +72923,7 @@
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/tiers.py",
      "module:agentic_core/ai/quran_arabic_gate.py",
+     "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/avatars/cognition/mushawara_bridge.py",
      "module:agentic_core/avatars/core/avatar_engine.py",
@@ -71757,6 +73017,79 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/customers/api.py",
+   "kind": "route_group",
+   "owner": "agentic_core.customers.api",
+   "what": "5 route path(s) whose handlers are written in agentic_core/customers/api.py",
+   "sources": [
+    "agentic_core/customers/api.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/config.py",
+     "module:agentic_core/customers/ratings.py",
+     "module:agentic_core/customers/records.py",
+     "module:agentic_core/customers/requests.py",
+     "route_group:agentic_core/api/vsb.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": [
+     "test_w1075_"
+    ]
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/customers/api.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "route_group:agentic_core/economy/qep_trust.py",
+   "kind": "route_group",
+   "owner": "agentic_core.economy.qep_trust",
+   "what": "9 route path(s) whose handlers are written in agentic_core/economy/qep_trust.py",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/config.py",
+     "module:agentic_core/economy/owner_payments.py",
+     "module:agentic_core/religious_domain/roles.py",
+     "route_group:agentic_core/auth/core.py",
+     "store:qep_trust/governance.json",
+     "store:qep_trust/ledger.json"
+    ],
+    "guards": [
+     "test_w1719_"
+    ]
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/economy/qep_trust.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/ingestion/api.py",
    "kind": "route_group",
    "owner": "agentic_core.ingestion.api",
@@ -71772,6 +73105,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
@@ -72078,7 +73412,7 @@
    "id": "route_group:agentic_core/religious_domain/api.py",
    "kind": "route_group",
    "owner": "agentic_core.religious_domain.api",
-   "what": "46 route path(s) whose handlers are written in agentic_core/religious_domain/api.py",
+   "what": "47 route path(s) whose handlers are written in agentic_core/religious_domain/api.py",
    "sources": [
     "agentic_core/religious_domain/api.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -72118,11 +73452,13 @@
      "route_group:agentic_core/api/scholar_review.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/economy/qep_trust.py",
      "route_group:agentic_core/religious_domain/authored_lessons/learning_api.py",
      "route_group:agentic_core/religious_domain/circle_extras/__init__.py",
      "route_group:agentic_core/religious_domain/immersive/__init__.py",
      "route_group:agentic_core/religious_domain/immersive/articulation.py",
      "route_group:agentic_core/religious_domain/immersive/palace.py",
+     "route_group:agentic_core/religious_domain/immersive/settings.py",
      "route_group:agentic_core/religious_domain/memorisation_extras/__init__.py",
      "route_group:agentic_core/religious_domain/recitation_scoring/__init__.py",
      "route_group:agentic_core/religious_domain/reflection/routes.py",
@@ -72229,7 +73565,7 @@
    "id": "route_group:agentic_core/religious_domain/circle_extras/__init__.py",
    "kind": "route_group",
    "owner": "agentic_core.religious_domain.circle_extras.__init__",
-   "what": "16 route path(s) whose handlers are written in agentic_core/religious_domain/circle_extras/__init__.py",
+   "what": "17 route path(s) whose handlers are written in agentic_core/religious_domain/circle_extras/__init__.py",
    "sources": [
     "agentic_core/religious_domain/circle_extras/__init__.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -72250,7 +73586,8 @@
      "module:agentic_core/religious_domain/circle_extras/pinned.py",
      "module:agentic_core/religious_domain/roles.py",
      "route_group:agentic_core/auth/core.py",
-     "route_group:agentic_core/religious_domain/api.py"
+     "route_group:agentic_core/religious_domain/api.py",
+     "route_group:agentic_core/religious_domain/recitation_scoring/__init__.py"
     ],
     "guards": [
      "test_w1719_"
@@ -72368,6 +73705,40 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/religious_domain/immersive/settings.py",
+   "kind": "route_group",
+   "owner": "agentic_core.religious_domain.immersive.settings",
+   "what": "2 route path(s) whose handlers are written in agentic_core/religious_domain/immersive/settings.py",
+   "sources": [
+    "agentic_core/religious_domain/immersive/settings.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "module:agentic_core/religious_domain/composed_text.py",
+     "module:agentic_core/religious_domain/passages.py",
+     "module:agentic_core/religious_domain/roles.py",
+     "route_group:agentic_core/api/scholar_review.py",
+     "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/religious_domain/immersive/articulation.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/religious_domain/immersive/settings.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/religious_domain/memorisation_extras/__init__.py",
    "kind": "route_group",
    "owner": "agentic_core.religious_domain.memorisation_extras.__init__",
@@ -72423,8 +73794,10 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/child_accounts.py",
      "module:agentic_core/religious_domain/recitation_scoring/audio.py",
      "module:agentic_core/religious_domain/recitation_scoring/calibration.py",
+     "module:agentic_core/religious_domain/recitation_scoring/label.py",
      "module:agentic_core/religious_domain/recitation_scoring/model.py",
      "module:agentic_core/religious_domain/recitation_scoring/phonemes.py",
      "module:agentic_core/religious_domain/recitation_scoring/pipeline.py",
@@ -72460,6 +73833,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/api/_irreversible.py",
+     "module:agentic_core/auth/erase_person.py",
      "module:agentic_core/religious_domain/reflection/__init__.py",
      "module:agentic_core/religious_domain/reflection/fitrah.py",
      "module:agentic_core/religious_domain/reflection/prompts.py",
@@ -72613,7 +73987,9 @@
      "module:agentic_core/auth/review_accounts.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/owner_signing.py",
      "module:agentic_core/preview/__init__.py",
+     "module:agentic_core/sandbox/contain.py",
      "route_group:agentic_core/auth/core.py",
      "store:owner_external_documents.json",
      "store:owner_release_manifests.json"
@@ -74868,6 +76244,7 @@
     "file": "agentic_core/ai/memory.py",
     "is": null,
     "imports": [
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/store_paths.py"
     ],
@@ -75156,7 +76533,8 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/interop/agui/adapter.py",
-     "agentic_core/organism/biobus.py"
+     "agentic_core/organism/biobus.py",
+     "agentic_core/retention.py"
     ],
     "stores": [
      "store:agent_hub_retention.json",
@@ -75384,6 +76762,7 @@
      "agentic_core/economy/turnover.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/ops/alerts.py",
      "agentic_core/ops/mode.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/immune.py",
@@ -75443,6 +76822,8 @@
     "file": "agentic_core/api/commissions.py",
     "is": "route_group:agentic_core/api/commissions.py",
     "imports": [
+     "agentic_core/ai/native/__init__.py",
+     "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_strict_models.py",
      "agentic_core/api/change_control.py",
      "agentic_core/api/instrument_cell.py",
@@ -75861,7 +77242,9 @@
     "imports": [
      "agentic_core/ai/logger.py",
      "agentic_core/ai/memory.py",
+     "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/retention.py"
@@ -76227,6 +77610,7 @@
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/holds.py",
+     "agentic_core/notifications.py",
      "agentic_core/org/imported_people.py",
      "agentic_core/org/membership.py"
     ],
@@ -76316,6 +77700,7 @@
     "file": "agentic_core/api/qep_children.py",
     "is": "route_group:agentic_core/api/qep_children.py",
     "imports": [
+     "agentic_core/api/_irreversible.py",
      "agentic_core/api/scholar_review.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
@@ -76330,6 +77715,19 @@
     "stores": [
      "store:computed:agentic_core/api/qep_children.py:_record_path"
     ]
+   },
+   {
+    "file": "agentic_core/api/qep_community.py",
+    "is": "route_group:agentic_core/api/qep_community.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/religious_domain/community/__init__.py",
+     "agentic_core/religious_domain/community/boards.py",
+     "agentic_core/religious_domain/community/events.py",
+     "agentic_core/religious_domain/community/scholar_questions.py",
+     "agentic_core/religious_domain/roles.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/api/qep_identity.py",
@@ -76493,6 +77891,8 @@
      "agentic_core/mcp/ceilings.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/molecular/run_cost.py",
+     "agentic_core/ops/actions.py",
+     "agentic_core/ops/run.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/genome.py",
      "agentic_core/organism/immune.py",
@@ -76555,6 +77955,7 @@
      "agentic_core/religious_domain/approval_pack.py",
      "agentic_core/religious_domain/authored_lessons/store.py",
      "agentic_core/religious_domain/circle.py",
+     "agentic_core/religious_domain/community/scholar_questions.py",
      "agentic_core/religious_domain/lessons.py",
      "agentic_core/religious_domain/screening.py"
     ],
@@ -76828,6 +78229,7 @@
      "agentic_core/api/_irreversible.py",
      "agentic_core/api/_strict_models.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/retention.py"
@@ -77139,6 +78541,7 @@
     "file": "agentic_core/api/wellbeing.py",
     "is": "route_group:agentic_core/api/wellbeing.py",
     "imports": [
+     "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
@@ -77234,6 +78637,7 @@
      "agentic_core/api/qep_admin.py",
      "agentic_core/api/qep_analytics.py",
      "agentic_core/api/qep_children.py",
+     "agentic_core/api/qep_community.py",
      "agentic_core/api/qep_identity.py",
      "agentic_core/api/qep_intelligence.py",
      "agentic_core/api/qep_moderation.py",
@@ -77282,6 +78686,7 @@
      "agentic_core/auth/invite.py",
      "agentic_core/auth/outside_signin.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/record_returns.py",
      "agentic_core/auth/second_factor.py",
      "agentic_core/auth/testers.py",
      "agentic_core/avatars/api.py",
@@ -77289,6 +78694,8 @@
      "agentic_core/catalog/api.py",
      "agentic_core/catalog/bto.py",
      "agentic_core/config.py",
+     "agentic_core/customers/api.py",
+     "agentic_core/economy/qep_trust.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/horizon/membrane.py",
      "agentic_core/ingestion/api.py",
@@ -77530,6 +78937,21 @@
     "stores": []
    },
    {
+    "file": "agentic_core/auth/record_returns.py",
+    "is": "route_group:agentic_core/auth/record_returns.py",
+    "imports": [
+     "agentic_core/api/qep_admin.py",
+     "agentic_core/api/wellbeing.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/care/hold.py",
+     "agentic_core/config.py"
+    ],
+    "stores": [
+     "store:record_returns.json"
+    ]
+   },
+   {
     "file": "agentic_core/auth/recover_account.py",
     "is": null,
     "imports": [
@@ -77667,6 +79089,7 @@
      "agentic_core/ai/native/tiers.py",
      "agentic_core/ai/quran_arabic_gate.py",
      "agentic_core/ai/spend_ledger.py",
+     "agentic_core/api/_irreversible.py",
      "agentic_core/api/_strict_models.py",
      "agentic_core/api/business_plan.py",
      "agentic_core/api/operational_excellence.py",
@@ -78448,6 +79871,58 @@
     "stores": []
    },
    {
+    "file": "agentic_core/customers/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/customers/api.py",
+    "is": "route_group:agentic_core/customers/api.py",
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/customers/ratings.py",
+     "agentic_core/customers/records.py",
+     "agentic_core/customers/requests.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/customers/ratings.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/customers/records.py",
+     "agentic_core/customers/requests.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/customers/records.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/customers/ratings.py",
+     "agentic_core/customers/requests.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/customers/records.py:path",
+     "store:customers"
+    ]
+   },
+   {
+    "file": "agentic_core/customers/requests.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/customers/records.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/describe/__init__.py",
     "is": null,
     "imports": [],
@@ -78737,6 +80212,22 @@
     "is": null,
     "imports": [],
     "stores": []
+   },
+   {
+    "file": "agentic_core/economy/qep_trust.py",
+    "is": "route_group:agentic_core/economy/qep_trust.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/economy/owner_payments.py",
+     "agentic_core/holds.py",
+     "agentic_core/religious_domain/roles.py"
+    ],
+    "stores": [
+     "store:qep_trust/governance.json",
+     "store:qep_trust/ledger.json"
+    ]
    },
    {
     "file": "agentic_core/economy/quote.py",
@@ -79292,7 +80783,9 @@
      "agentic_core/auth/review_accounts.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
-     "agentic_core/preview/__init__.py"
+     "agentic_core/owner_signing.py",
+     "agentic_core/preview/__init__.py",
+     "agentic_core/sandbox/contain.py"
     ],
     "stores": [
      "store:owner_external_documents.json",
@@ -79374,6 +80867,7 @@
     "file": "agentic_core/ingestion/api.py",
     "is": "route_group:agentic_core/ingestion/api.py",
     "imports": [
+     "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/body_cap.py",
@@ -80369,6 +81863,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/mcp/calls.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py"
+    ],
+    "stores": [
+     "store:mcp"
+    ]
+   },
+   {
     "file": "agentic_core/mcp/ceilings.py",
     "is": null,
     "imports": [
@@ -80487,6 +81991,7 @@
      "agentic_core/assurance/entity.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
+     "agentic_core/mcp/calls.py",
      "agentic_core/mcp/exclusions.py",
      "agentic_core/mcp/federation.py",
      "agentic_core/mcp/grants.py",
@@ -80502,6 +82007,7 @@
     "file": "agentic_core/mcp/server.py",
     "is": null,
     "imports": [
+     "agentic_core/mcp/calls.py",
      "agentic_core/mcp/dispatch.py",
      "agentic_core/mcp/federation.py",
      "agentic_core/mcp/grants.py",
@@ -81069,7 +82575,8 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
      "agentic_core/auth/testers.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/organism/heartbeat.py"
     ],
     "stores": [
      "store:computed:agentic_core/notifications.py:_path"
@@ -81260,6 +82767,17 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ops/immune_approvals.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/ops/alerts.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ops/incidents.py",
     "is": null,
     "imports": [
@@ -81365,6 +82883,32 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ops/run.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/api/resource_fabric.py",
+     "agentic_core/config.py",
+     "agentic_core/ops/actions.py",
+     "agentic_core/ops/alerts.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/ops/contracts.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/ops/inventory.py",
+     "agentic_core/ops/observations.py",
+     "agentic_core/ops/problems.py",
+     "agentic_core/ops/verify.py",
+     "agentic_core/organism/heartbeat.py",
+     "agentic_core/organism/jobs.py",
+     "agentic_core/organism/reconfiguration.py",
+     "agentic_core/organism/self_healing.py",
+     "agentic_core/retention.py"
+    ],
+    "stores": [
+     "store:ops_action_runs.json"
+    ]
+   },
+   {
     "file": "agentic_core/ops/sandbox.py",
     "is": null,
     "imports": [
@@ -81394,6 +82938,7 @@
      "agentic_core/ops/federation.py",
      "agentic_core/ops/incidents.py",
      "agentic_core/ops/inventory.py",
+     "agentic_core/ops/run.py",
      "agentic_core/ops/verify.py",
      "agentic_core/support/tickets.py"
     ],
@@ -81689,6 +83234,7 @@
     "file": "agentic_core/org/meetings.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/loop_prompt.py",
      "agentic_core/ai/native/__init__.py",
      "agentic_core/api/change_control.py",
      "agentic_core/api/vsb.py",
@@ -81736,10 +83282,13 @@
     "imports": [
      "agentic_core/api/commissions.py",
      "agentic_core/api/people.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/ops/alerts.py",
      "agentic_core/org/assignments.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/knowledge.py",
      "agentic_core/org/meetings.py",
+     "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py"
     ],
     "stores": []
@@ -81871,15 +83420,19 @@
     "is": null,
     "imports": [
      "agentic_core/ai/spend_ledger.py",
+     "agentic_core/api/commissions.py",
      "agentic_core/config.py",
      "agentic_core/interop/delegation.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/migration/execute.py",
      "agentic_core/molecular/work_budget.py",
+     "agentic_core/notifications.py",
      "agentic_core/ops/brief.py",
      "agentic_core/ops/diagnosis.py",
      "agentic_core/ops/observations.py",
+     "agentic_core/ops/run.py",
      "agentic_core/ops/snapshots.py",
+     "agentic_core/org/observations.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/loop_stop.py",
      "agentic_core/sandbox/replay.py",
@@ -81960,6 +83513,7 @@
      "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/owner_signing.py",
      "agentic_core/owners_terminal.py",
      "agentic_core/religious_domain/approval_pack.py",
      "agentic_core/religious_domain/consent.py",
@@ -81967,6 +83521,14 @@
      "agentic_core/sandbox/runner.py",
      "agentic_core/science/instruments.py",
      "agentic_core/science/providers/held.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/owner_signing.py",
+    "is": null,
+    "imports": [
+     "agentic_core/owners_terminal.py"
     ],
     "stores": []
    },
@@ -82230,6 +83792,7 @@
      "agentic_core/economy/entities.py",
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
+     "agentic_core/economy/qep_trust.py",
      "agentic_core/holds.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/religious_domain/authored_lessons/__init__.py",
@@ -82241,6 +83804,7 @@
      "agentic_core/religious_domain/immersive/__init__.py",
      "agentic_core/religious_domain/immersive/articulation.py",
      "agentic_core/religious_domain/immersive/palace.py",
+     "agentic_core/religious_domain/immersive/settings.py",
      "agentic_core/religious_domain/lessons.py",
      "agentic_core/religious_domain/memorisation_extras/__init__.py",
      "agentic_core/religious_domain/memorization/engine.py",
@@ -82422,7 +83986,9 @@
     "file": "agentic_core/religious_domain/circle.py",
     "is": null,
     "imports": [
+     "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/teacher_vetting.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
@@ -82449,6 +84015,7 @@
      "agentic_core/religious_domain/circle_extras/coursework.py",
      "agentic_core/religious_domain/circle_extras/gate.py",
      "agentic_core/religious_domain/circle_extras/pinned.py",
+     "agentic_core/religious_domain/recitation_scoring/__init__.py",
      "agentic_core/religious_domain/roles.py"
     ],
     "stores": []
@@ -82471,7 +84038,8 @@
      "agentic_core/religious_domain/circle.py",
      "agentic_core/religious_domain/circle_extras/gate.py",
      "agentic_core/religious_domain/memorisation_extras/playback.py",
-     "agentic_core/religious_domain/passages.py"
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/recitation_scoring/label.py"
     ],
     "stores": []
    },
@@ -82499,6 +84067,7 @@
     "file": "agentic_core/religious_domain/circle_extras/pinned.py",
     "is": null,
     "imports": [
+     "agentic_core/api/_irreversible.py",
      "agentic_core/api/scholar_review.py",
      "agentic_core/religious_domain/circle.py",
      "agentic_core/religious_domain/circle_extras/gate.py"
@@ -82513,6 +84082,58 @@
      "agentic_core/religious_domain/circle_extras/competitions.py",
      "agentic_core/religious_domain/circle_extras/coursework.py",
      "agentic_core/religious_domain/circle_extras/pinned.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/community/__init__.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/testers.py",
+     "agentic_core/config.py",
+     "agentic_core/preview/__init__.py",
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/circle.py",
+     "agentic_core/religious_domain/consent.py",
+     "agentic_core/religious_domain/institutions.py"
+    ],
+    "stores": [
+     "store:qep_community.json"
+    ]
+   },
+   {
+    "file": "agentic_core/religious_domain/community/boards.py",
+    "is": null,
+    "imports": [
+     "agentic_core/holds.py",
+     "agentic_core/religious_domain/community/__init__.py",
+     "agentic_core/religious_domain/moderation.py",
+     "agentic_core/religious_domain/moderation_assist.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/community/events.py",
+    "is": null,
+    "imports": [
+     "agentic_core/holds.py",
+     "agentic_core/religious_domain/community/__init__.py",
+     "agentic_core/religious_domain/moderation.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/community/scholar_questions.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
+     "agentic_core/religious_domain/circle.py",
+     "agentic_core/religious_domain/community/__init__.py",
+     "agentic_core/religious_domain/screening.py"
     ],
     "stores": []
    },
@@ -82596,6 +84217,20 @@
     "stores": [
      "store:immersive/palaces.json"
     ]
+   },
+   {
+    "file": "agentic_core/religious_domain/immersive/settings.py",
+    "is": "route_group:agentic_core/religious_domain/immersive/settings.py",
+    "imports": [
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
+     "agentic_core/religious_domain/composed_text.py",
+     "agentic_core/religious_domain/immersive/articulation.py",
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/roles.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/religious_domain/institutions.py",
@@ -82726,7 +84361,9 @@
      "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/preview/__init__.py",
-     "agentic_core/religious_domain/circle.py"
+     "agentic_core/religious_domain/circle.py",
+     "agentic_core/religious_domain/community/boards.py",
+     "agentic_core/religious_domain/community/events.py"
     ],
     "stores": [
      "store:qep_moderation.json"
@@ -82762,11 +84399,13 @@
     "file": "agentic_core/religious_domain/recitation_scoring/__init__.py",
     "is": "route_group:agentic_core/religious_domain/recitation_scoring/__init__.py",
     "imports": [
+     "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
      "agentic_core/holds.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/recitation_scoring/audio.py",
      "agentic_core/religious_domain/recitation_scoring/calibration.py",
+     "agentic_core/religious_domain/recitation_scoring/label.py",
      "agentic_core/religious_domain/recitation_scoring/model.py",
      "agentic_core/religious_domain/recitation_scoring/phonemes.py",
      "agentic_core/religious_domain/recitation_scoring/pipeline.py",
@@ -82822,6 +84461,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/religious_domain/recitation_scoring/label.py",
+    "is": null,
+    "imports": [
+     "agentic_core/religious_domain/recitation_scoring/calibration.py",
+     "agentic_core/religious_domain/recitation_scoring/model.py",
+     "agentic_core/religious_domain/recitation_scoring/scope.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/religious_domain/recitation_scoring/model.py",
     "is": null,
     "imports": [
@@ -82847,6 +84496,8 @@
      "agentic_core/religious_domain/recitation_scoring/align.py",
      "agentic_core/religious_domain/recitation_scoring/calibration.py",
      "agentic_core/religious_domain/recitation_scoring/detectors.py",
+     "agentic_core/religious_domain/recitation_scoring/label.py",
+     "agentic_core/religious_domain/recitation_scoring/model.py",
      "agentic_core/religious_domain/recitation_scoring/phonemes.py",
      "agentic_core/religious_domain/recitation_scoring/scope.py"
     ],
@@ -82895,6 +84546,7 @@
     "imports": [
      "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/erase_person.py",
      "agentic_core/religious_domain/reflection/__init__.py",
      "agentic_core/religious_domain/reflection/fitrah.py",
      "agentic_core/religious_domain/reflection/prompts.py",
@@ -82911,6 +84563,7 @@
     "file": "agentic_core/religious_domain/reflection/writing.py",
     "is": null,
     "imports": [
+     "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
      "agentic_core/preview/__init__.py",

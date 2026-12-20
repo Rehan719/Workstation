@@ -261,7 +261,46 @@ async def clear_workspace(owner_id: str = "default", user: dict | None = Depends
         raise HTTPException(status_code=503, detail="Workspace busy — please retry.") from None
     #  W1717 (FU-1959) - beside what was cleared, what nothing here can clear (the erasure's report says it too)
     return {"owner_id": resolved, "cleared": True, "updated_at": doc["updated_at"],
-            "beyond_reach": EXTERNAL_BEYOND_REACH}
+            "beyond_reach": EXTERNAL_BEYOND_REACH, "journal": _journal2859(user, resolved, "history")}
+
+
+def _journal2859(user, resolved: str, scope: str) -> str:
+    """G58 (FU-2859) - the person's own clear, journalled so a restore replays it before serving."""
+    from agentic_core.auth import erase_person as _ep2859
+    uid = str((user or {}).get("user_id") or "") if isinstance(user, dict) else ""
+    return _ep2859.journal_self_deleted("user_workspace", resolved if uid else "", uid, scope)
+
+
+def replay_self_delete(name: str, user_id: str, at: str, scope: str = "") -> int:
+    """G58 (FU-2859) - the one erasure journal's self-service row "user_workspace": the account's own workspace file
+    (as the routes find it), when it was last written at or before AT (so all it holds predates the clear), is cleared
+    again: the whole document (scope "history", as DELETE /workspace clears it) or its profile ("profile"). Returns 1
+    when it cleared."""
+    from agentic_core.auth import owner_ids as _oi
+    try:
+        if _oi._users().get(name, {}).get("user_id") != user_id:
+            return 0                                  # the name is another account's now, or gone: not touched
+    except _oi.Unread:
+        raise StoreUnavailable(str(name), "the users store could not be read whole") from None
+    path = _path_for(name)
+    if not path.exists():
+        return 0
+    with store_lock(path):
+        doc, why = _load(name, strict=True)
+        last = str(doc.get("updated_at") or "")
+        if not last or last > at:
+            return 0
+        if scope == "profile":
+            if not doc.get("profile"):
+                return 0
+            doc["profile"] = {}
+        else:                                         # the clear empties the whole document, as the route does
+            if not (doc.get("history") or doc.get("prefs") or doc.get("profile")):
+                return 0
+            doc = _empty(name)
+        doc["updated_at"] = at
+        atomic_write_json(path, doc)
+    return 1
 
 
 # ── §4.2 (W428) — the explicit user profile ────────────────────────────────────────────────────
@@ -371,4 +410,4 @@ async def clear_profile(owner_id: str = "default", user: dict | None = Depends(g
         raise HTTPException(status_code=503, detail="Profile busy — please retry.") from None
     #  W1717 (FU-1959) - beside what was cleared, what nothing here can clear (the erasure's report says it too)
     return {"owner_id": resolved, "cleared": True, "updated_at": doc["updated_at"],
-            "beyond_reach": EXTERNAL_BEYOND_REACH}
+            "beyond_reach": EXTERNAL_BEYOND_REACH, "journal": _journal2859(user, resolved, "profile")}

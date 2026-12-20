@@ -143,8 +143,12 @@ describe('useAvatarSession, rendered against its routes\' own answers (made-up m
     await say(captured.ask_1.message);
     await waitFor(() => expect(sent.length).toBe(1));
     fireEvent.click(screen.getByRole('button', { name: 'Clear chat history' }));
+    //  G58 (FU-2703) - the clear is asked by its words typed back, and the words go with the server's delete
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: 'clear this conversation' } });
+    fireEvent.click(screen.getByTestId('ask-choose-delete'));
     await act(async () => { first.letGo(); });
-    await waitFor(() => expect(closed).toHaveBeenCalledWith(`/api/v1/avatar/session/${sid1}`));
+    await waitFor(() => expect(closed).toHaveBeenCalledWith(`/api/v1/avatar/session/${sid1}`,
+      { params: { confirm: 'clear this conversation' } }));
     expect(replies()).toBe(0);
     await say(captured.ask_2.message);
     await waitFor(() => expect(sent.length).toBe(2));

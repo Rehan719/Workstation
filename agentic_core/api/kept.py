@@ -123,6 +123,25 @@ def _theirs(rows: list, owner: str, user: Optional[dict]) -> list:
                                            _oi.STATED_ONLY)]
 
 
+#  G58 (FU-2425) - A RECALL ENTRY IS THE CALLER'S BY THE SAME RULE. An entry carries its writer's account id (stamped at
+#  add_memory) and the time it was made; one made before that is read by the rule over its owner name and made_at
+#  (STATED_ONLY: one that states no time is no one's). The pages count and forget only the caller's own; an earlier
+#  holder's entry under the same name, made from the same question, is neither counted nor forgotten (it is kept,
+#  answered to no one; the erasure takes it by the name, as before).
+def _entry_view(entry: Dict[str, Any]) -> Dict[str, Any]:
+    from agentic_core.auth import owner_ids as _oi
+    md = entry.get("metadata") if isinstance(entry.get("metadata"), dict) else {}
+    view = {"owner_id": md.get("owner_id"), "made_at": md.get("made_at")}
+    if _oi.ENTITY_ACCOUNT in md:
+        view.update({k: md.get(k) for k in _oi.KEYS})
+    return view
+
+
+def _entry_mine(entry: Dict[str, Any], user: Optional[dict]) -> bool:
+    from agentic_core.auth import owner_ids as _oi
+    return _oi.is_mine(user, _entry_view(entry), "owner_id", _oi.STATED_ONLY)
+
+
 def _made_from(entry: Dict[str, Any], prompt: str) -> bool:
     text = str(entry.get("text") or "")
     return text == f"User: {prompt}" or text.startswith(f"User: {prompt} | AI: ")
@@ -138,6 +157,7 @@ def listed(page: str, user: Optional[dict]) -> Dict[str, Any]:
         return {**base, "signed_in": False, "rows": [], "count": 0, "said": OFF_SAID.format(label=p["label"])}
     rows, entries = _read(owner, tuple(p["tools"]))
     mine = _theirs(rows, owner, user)                # W3102 review 1 - by the account id, never the bare name
+    entries = [e for e in entries if _entry_mine(e, user)]      # G58 (FU-2425) - the caller's own entries only
     if len(mine) != len(rows):                       # recall entries made from the caller's own rows only
         entries = [e for e in entries if any(_made_from(e, r["question"]) for r in mine)]
     rows = mine
@@ -149,8 +169,11 @@ def listed(page: str, user: Optional[dict]) -> Dict[str, Any]:
                      f"from them. Each can be deleted here, one at a time or all.")}
 
 
-def deleted(page: str, user: Optional[dict], rowid: Optional[str]) -> Dict[str, Any]:
-    """One of the person's own rows and the recall entries made from it (rowid), or all of them (None)."""
+def deleted(page: str, user: Optional[dict], rowid: Optional[str], confirm: Optional[str] = None) -> Dict[str, Any]:
+    """One of the person's own rows and the recall entries made from it (rowid), or all of them (None). G58 (FU-2703):
+    neither is undone, so QUESTION_WORDS (one) or QUESTIONS_WORDS (all) are typed back, asked once the caller is known
+    to reach the row (another person's row, and an id that names none, are 404 first)."""
+    from agentic_core.api._irreversible import QUESTION_WORDS, QUESTIONS_WORDS, typed_back
     from agentic_core.ai import logger as _log
     from agentic_core.ai.memory import memory as _mem
     p = _page(page)
@@ -165,22 +188,62 @@ def deleted(page: str, user: Optional[dict], rowid: Optional[str]) -> Dict[str, 
         row = next((r for r in rows if r["id"] == str(rowid)), None)
         if row is None:            # another person's row and an id that names none: the same answer
             raise HTTPException(status_code=404, detail=NOT_FOUND.format(label=p["label"]))
-        n_mem = _mem.forget(owner, tools, prompt=row["question"])
+        typed_back(confirm, QUESTION_WORDS, f"'{QUESTION_WORDS}'")
+        n_mem = _mem.forget(owner, tools, prompt=row["question"], keep_if=lambda e: not _entry_mine(e, user))
         n_log = _log.delete_rows(owner, tools, rowid=row["id"])
         said = (f"That question and its answer were deleted from the interaction log, with {n_mem} recall entries "
                 f"made from it.")
     elif len(rows) == len(every):
-        n_mem = _mem.forget(owner, tools)
+        typed_back(confirm, QUESTIONS_WORDS, f"'{QUESTIONS_WORDS}'")
+        n_mem = _mem.forget(owner, tools, keep_if=lambda e: not _entry_mine(e, user))      # G58 (FU-2425)
         n_log = _log.delete_rows(owner, tools)
     else:                                            # W3102 review 1 - an earlier person's rows under the name: kept
-        n_mem = sum(_mem.forget(owner, tools, prompt=r["question"]) for r in rows)
+        typed_back(confirm, QUESTIONS_WORDS, f"'{QUESTIONS_WORDS}'")
+        n_mem = sum(_mem.forget(owner, tools, prompt=r["question"], keep_if=lambda e: not _entry_mine(e, user))
+                    for r in rows)
         n_log = sum(_log.delete_rows(owner, tools, rowid=r["id"]) for r in rows)
+    journal = None
     if rowid is None:
         said = (f"{n_log} of your questions on {p['label']} and their answers were deleted from the interaction log, "
                 f"with {n_mem} recall entries made from them.")
+        #  G58 (FU-2859) - a delete of everything on the page is journalled: a restore replays it before serving
+        from agentic_core.auth import erase_person as _ep2859
+        journal = _ep2859.journal_self_deleted("kept", owner, str((user or {}).get("user_id") or ""), page)
     return {"page": page, "signed_in": True, "deleted_rows": n_log, "deleted_recall_entries": n_mem,
             "said": said + " The log's deleted rows were overwritten and the file rebuilt, so nothing of them stays "
-                           "in it.", "not_touched": not_touched()}
+                           "in it.", "not_touched": not_touched(), **({"journal": journal} if journal else {})}
+
+
+def _at_or_before(when, at: str) -> bool:
+    """A log row's time (the log's local ISO time) at or before the journal's UTC instant; unreadable: False."""
+    import calendar
+    import datetime
+    import time as _t
+    try:
+        row = datetime.datetime.fromisoformat(str(when)).timestamp()
+        return row <= calendar.timegm(_t.strptime(at, "%Y-%m-%dT%H:%M:%SZ")) + 1
+    except (ValueError, TypeError, OverflowError):
+        return False
+
+
+def replay_self_delete(name: str, user_id: str, at: str, scope: str = "") -> int:
+    """G58 (FU-2859) - the one erasure journal's self-service row "kept": the account's rows on the page SCOPE that it
+    wrote at or before AT (the account-id rule over each row's time), and the recall entries made from them, taken
+    out again. Returns how many rows. A store that cannot be read raises (the replay stops and holds)."""
+    from agentic_core.ai import logger as _log
+    from agentic_core.ai.memory import memory as _mem
+    p = PAGES.get(str(scope))
+    if p is None:
+        return 0
+    tools = tuple(p["tools"])
+    who = {"username": name, "user_id": user_id}
+    rows = [r for r in _log.rows_for(name, tools) if _at_or_before(r.get("when"), at)]
+    rows = _theirs(rows, name, who)
+    n = 0
+    for r in rows:
+        _mem.forget(name, tools, prompt=r["question"], keep_if=lambda e: not _entry_mine(e, who))
+        n += _log.delete_rows(name, tools, rowid=r["id"])
+    return n
 
 
 def _this_router(page: str) -> str:
@@ -196,12 +259,13 @@ async def kept_list(page: str, user: dict | None = Depends(get_current_user)):
 
 
 @router.delete("/{page}/{rowid}")
-async def kept_forget_one(page: str, rowid: str, user: dict | None = Depends(get_current_user)):
+async def kept_forget_one(page: str, rowid: str, user: dict | None = Depends(get_current_user),
+                          confirm: Optional[str] = None):
     """W1758 - one of the person's own rows on that page and its recall entries; another's, or none, 404 alike."""
-    return deleted(_this_router(page), user if isinstance(user, dict) else None, rowid)
+    return deleted(_this_router(page), user if isinstance(user, dict) else None, rowid, confirm)
 
 
 @router.delete("/{page}")
-async def kept_forget_all(page: str, user: dict | None = Depends(get_current_user)):
+async def kept_forget_all(page: str, user: dict | None = Depends(get_current_user), confirm: Optional[str] = None):
     """W1758 - all of the person's own rows on that page and their recall entries; the other pages' are kept."""
-    return deleted(_this_router(page), user if isinstance(user, dict) else None, None)
+    return deleted(_this_router(page), user if isinstance(user, dict) else None, None, confirm)

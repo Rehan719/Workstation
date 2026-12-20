@@ -121,8 +121,21 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  agentic_core/science/observatory.py due()); no model (tokens None); its switch the Owner's, off by default
     "science_observe": _kind("auto_science_observe", "a person's saved Observatory topic, run (W2323)",
                              _limits(600, None, 50, 64), periodic=True),
+    #  FU-2717 (merged round G59; P9.13, P7.7) - periodic: enqueued on a beat once a UK day (DUE below); its runner reads
+    #  observe() for each entity, stops with the loop's suspension record and files nothing (a proposal stays the
+    #  owner's word); no model (tokens None); its switch the Owner's, off by default
     "organisation_observation": _kind("auto_organisation_observation", "the organisation's observation (W2215)",
-                                      _limits(600, 20000, 20, 16)),
+                                      _limits(600, None, 0, 16), periodic=True),
+    #  FU-2278 (merged round G59; P9.5 clause 4, seam 19) - periodic: each person's collected notices gathered into
+    #  their digest at their time, and a quiet period's held notices released at its end (agentic_core/notifications.py
+    #  gather_all), enqueued only when one is due; no model; its switch the Owner's, off by default
+    "notifications.digest": _kind("auto_notifications_digest", "the people's notice digests gathered at their time "
+                                  "(FU-2278)", _limits(120, None, 0, 4), phases=ALL_PHASES, periodic=True),
+    #  FU-2623 (merged round G59; P7.14, P9.14) - an entity's commission's work: its need read over the entity's own
+    #  records only and composed on the native floor (never an outside model, never code: not one of the loop's code
+    #  kinds), the draft delivered to the commission; its switch the Owner's, off by default
+    "entity.commission": _kind("auto_entity_commission", "an entity's commission, composed on the native floor over "
+                               "its own records (FU-2623)", _limits(300, 20000, 0, 16), phases=ALL_PHASES),
     #  W2111 (merged round A06, P8.10) - the recovery lane: a recovery kind may use the reserve (admit() below); ATS's
     #  diagnosis (W2109) is registered here as ordinary work, refused the reserve. Both OFF, with no runner yet
     "ops.recover": _kind("auto_ops_recover", "a typed recovery action under a person's standing approval (W2111)",
@@ -372,7 +385,8 @@ def fold(rows: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
             if jid not in jobs:
                 jobs[jid] = {"id": jid, "kind": r.get("kind"), "commission_id": r.get("commission_id"),
                              "limits": r.get("limits") or {}, "state": "queued", "lease": None, "attempts": 0,
-                             "result": None, "reason": None, "held": None, "enqueued_at": r.get("at"), "order": n}
+                             "result": None, "reason": None, "held": None, "enqueued_at": r.get("at"), "order": n,
+                             "payload": r.get("payload")}
             continue
         j = jobs.get(jid)
         if j is None:
@@ -399,11 +413,39 @@ def fold(rows: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
 
 
 # ── the moves ────────────────────────────────────────────────────────────────────────────────────────────────────
+PAYLOAD_CAP = 512
+
+
+def _payload(payload: Any) -> Optional[Dict[str, Any]]:
+    """G59 (FU-2540, FU-2471) - a job's payload: ids and typed values only (a string of at most 120 characters, a whole
+    number, a truth value, or one level of them), at most PAYLOAD_CAP bytes as JSON. Nothing else is taken."""
+    if payload is None:
+        return None
+    if not isinstance(payload, dict):
+        raise ValueError("a job's payload is named values")
+
+    def ok(v: Any, depth: int) -> bool:
+        if v is None or type(v) in (bool, int):
+            return True
+        if isinstance(v, str):
+            return len(v) <= 120
+        if isinstance(v, dict) and depth == 0:
+            return all(isinstance(k, str) and ok(x, 1) for k, x in v.items())
+        return False
+    if not all(isinstance(k, str) and len(k) <= 40 and ok(v, 0) for k, v in payload.items()):
+        raise ValueError("a job's payload holds ids and typed values only")
+    if len(json.dumps(payload, sort_keys=True)) > PAYLOAD_CAP:
+        raise ValueError(f"a job's payload is at most {PAYLOAD_CAP} bytes")
+    return dict(payload)
+
+
 def enqueue(kind: str, commission_id: Optional[str] = None, limits: Optional[Dict[str, Any]] = None,
-            now: Optional[datetime.datetime] = None) -> Dict[str, Any]:
-    """A job of a registered kind, queued. Its limits are the kind's, with any given here that are whole numbers."""
+            now: Optional[datetime.datetime] = None, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """A job of a registered kind, queued. Its limits are the kind's, with any given here that are whole numbers; its
+    payload (G59) ids and typed values only."""
     if kind not in JOB_KINDS:
         raise ValueError(f"{kind!r} is not a registered job kind")
+    payload = _payload(payload)
     lim = dict(JOB_KINDS[kind]["limits"])
     for k, v in (limits or {}).items():
         if k not in LIMIT_KEYS:
@@ -419,6 +461,8 @@ def enqueue(kind: str, commission_id: Optional[str] = None, limits: Optional[Dic
     at = instant(now or utc_now())
     row = {"row": "enqueue", "job": "job-" + uuid.uuid4().hex[:16], "at": iso(at), "kind": kind,
            "commission_id": None if commission_id is None else str(commission_id)[:80], "limits": lim}
+    if payload is not None:
+        row["payload"] = payload
     with locked():
         _roll_locked(read_rows(), at)                 # a store that cannot be read whole takes no row
         _append(row)
@@ -444,6 +488,23 @@ def _expire_due(rows: List[Dict[str, Any]], at: datetime.datetime) -> List[Dict[
         _append(r)
         rows.append(r)
     return made
+
+
+def expired_leases(now: Optional[datetime.datetime] = None) -> List[str]:
+    """W2110 (P8.9, lock.release_expired's precondition and check) - the jobs whose lease is past its expiry, read now
+    under the lock; a live lease is never among them."""
+    at = instant(now or utc_now())
+    with locked():
+        return [j["id"] for j in fold(read_rows()).values()
+                if j["state"] == "leased" and instant((j["lease"] or {}).get("expires_at")) <= at]
+
+
+def release_expired(now: Optional[datetime.datetime] = None) -> List[str]:
+    """W2110 (P8.9) - the typed action lock.release_expired: each lease past its expiry re-queued once, then abandoned,
+    exactly as claim() does first (nothing else is released). Returns the job ids."""
+    at = instant(now or utc_now())
+    with locked():
+        return [r["job"] for r in _expire_due(read_rows(), at)]
 
 
 def sweep_dead_holders(now: Optional[datetime.datetime] = None) -> List[str]:
@@ -913,9 +974,80 @@ def _observe_due() -> bool:
 
 
 RUNNERS["science_observe"] = _science_observe
+
+
+async def _recover(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2110 (P8.9; merged round G59; FU-2471) - one typed recovery action the payload names, through the one runner
+    #  (agentic_core/ops/run.py), which hands it to W2111's gate: nothing runs without a person's standing approval
+    from agentic_core.ops import run as _run2110
+    check()
+    return await _run2110.run_job(job, check)
+
+
+RUNNERS["ops.recover"] = _recover
+
+
+async def _org_observation(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  FU-2717 (merged round G59; P9.13) - the AI CEO's observations, for each entity, on the job store's schedule
+    from agentic_core.org import observations as _obs2215
+    return await asyncio.to_thread(_obs2215.scheduled, check)
+
+
+def _org_observation_due() -> bool:
+    from agentic_core.org import observations as _obs2215
+    return _obs2215.scheduled_due()
+
+
+async def _digest(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  FU-2278 (merged round G59) - every person's digest gathered at their time (agentic_core/notifications.py)
+    from agentic_core import notifications as _n2278
+    out = await asyncio.to_thread(_n2278.gather_all)
+    return f"{out['files']} file(s) read, {out['changed']} settled, {out['unreadable']} unreadable"
+
+
+def _digest_due() -> bool:
+    from agentic_core import notifications as _n2278
+    return _n2278.gather_due()
+
+
+async def _entity_commission(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  FU-2623 (merged round G59) - an entity's commission composed on the native floor over its own records only
+    from agentic_core.api import commissions as _c2623
+    check()
+    return await asyncio.to_thread(_c2623.run_entity_job, job)
+
+
+RUNNERS["organisation_observation"] = _org_observation
+RUNNERS["notifications.digest"] = _digest
+RUNNERS["entity.commission"] = _entity_commission
 #  W2105 - a periodic kind named here is enqueued only when its due() says so (one that raises is not due)
 DUE: Dict[str, Callable[[], bool]] = {"ops.morning_brief": _brief_due, "ops.snapshot": _snapshot_due,
-                                      "science_observe": _observe_due}
+                                      "science_observe": _observe_due,
+                                      "organisation_observation": _org_observation_due,
+                                      "notifications.digest": _digest_due}
+
+
+#  FU-2540 (merged round G59; P8.8, P2.40) - A KIND THE BEAT FEEDS, with its switch on: each payload its feeder names
+#  now that no job of the kind already carries (queued, leased or ended: once each) is enqueued, one job per payload.
+#  ops.diagnose: one job per incident whose latest diagnosis reads "cause not established" with no native model asked
+#  yet, the payload naming the incident's id (and the diagnosis it answers) only. Nothing is fed with the switch off.
+def _diagnose_feed() -> List[Dict[str, Any]]:
+    from agentic_core.ops import diagnosis as _dgn2540
+    return _dgn2540.waiting_for_native()
+
+
+FEEDERS: Dict[str, Callable[[], List[Dict[str, Any]]]] = {"ops.diagnose": _diagnose_feed}
+
+
+def _feed(kind: str, current: Dict[str, Dict[str, Any]], now: Optional[datetime.datetime]) -> List[str]:
+    seen = [j.get("payload") for j in current.values() if j.get("kind") == kind]
+    made = []
+    for p in FEEDERS[kind]():
+        if p in seen:
+            continue
+        made.append(enqueue(kind, now=now, payload=p)["id"])
+        seen.append(p)
+    return made
 
 
 def _due(kind: str) -> bool:
@@ -966,6 +1098,12 @@ async def on_beat(phase: str, switch_on: Callable[[str], bool], workers: Dict[st
         for kind, k in JOB_KINDS.items():
             if k["periodic"] and switch_on(k["switch"]) and not _pending(current, kind) and _due(kind):
                 out["enqueued"].append(enqueue(kind, now=now)["id"])
+        for kind in FEEDERS:                          # FU-2540 - a fed kind, only with its switch on
+            if switch_on(JOB_KINDS[kind]["switch"]):
+                try:
+                    out["enqueued"] += _feed(kind, current, now)
+                except Exception as e:                # noqa: BLE001 - a feeder that cannot read feeds nothing; said
+                    out.setdefault("fed_not", {})[kind] = f"{e.__class__.__name__}: {str(e)[:160]}"
         recovery = [k for k, v in JOB_KINDS.items() if v["recovery"]]
         loop = [k for k, v in JOB_KINDS.items() if v["loop"] and not v["recovery"]]
         other = [k for k, v in JOB_KINDS.items() if not v["loop"] and not v["recovery"]]

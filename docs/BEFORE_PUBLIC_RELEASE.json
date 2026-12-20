@@ -135,9 +135,9 @@
   },
   {
    "what": "donations and the donor dashboard in virtual WST",
-   "where": "not built yet: nothing shows",
+   "where": "QEPReligionHub's QEP's own books (components/QepBooks.tsx); GET /api/v1/qep/trust, /books, /mine and a gift to qep-trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student (agentic_core/economy/qep_trust.py); X13's rail POST /api/v1/qep/trust/real-gift held (H25)",
    "condition": "no real rail exists",
-   "built": false,
+   "built": true,
    "status": "open",
    "hold_ids": [
     "H18",
@@ -156,9 +156,9 @@
   },
   {
    "what": "governance records labelled proposed",
-   "where": "not built yet: nothing shows",
+   "where": "QEPReligionHub's QEP's governance (components/QepGovernance.tsx); GET /api/v1/qep/trust/governance (agentic_core/economy/qep_trust.py)",
    "condition": "stays labelled",
-   "built": false,
+   "built": true,
    "status": "open",
    "hold_ids": [
     "H20"
@@ -449,6 +449,26 @@
     "H17",
     "H24",
     "H63"
+   ]
+  },
+  {
+   "what": "community boards: posts, replies, peer questions, reactions and sharing on the platform, each board scoped to a circle, an institution or a platform topic (P6.7 clause 1)",
+   "where": "/api/v1/qep/community/boards, /posts and /shares (agentic_core/api/qep_community.py; components/qep/Boards.tsx)",
+   "condition": "moderators other than the Owner's own accounts on hold H58's roster with H58 released, the privacy notice and terms of use published saying what a post keeps, and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H64"
+   ]
+  },
+  {
+   "what": "community events: online and in person, the organiser named, an RSVP, an in-person address shown only to those who RSVP (P6.7 clause 2)",
+   "where": "/api/v1/qep/community/events and a board's events (agentic_core/api/qep_community.py; components/qep/Events.tsx)",
+   "condition": "the privacy notice saying what an event and an RSVP keep (an address among them), boards' release (H64), and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H65"
    ]
   },
   {

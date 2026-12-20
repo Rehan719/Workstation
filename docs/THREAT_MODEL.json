@@ -14,7 +14,9 @@
   "CHILD_ATTACKS": "G47 (W1920, FU-2838, W1903)",
   "ADMINISTRATION_ATTACKS": "G48 (W1902, X11, W1910, W1904)",
   "CURRICULUM_ATTACKS": "G49 (W1907, X4, W1909, FU-2075)",
-  "DESCRIBE_ATTACKS": "G55 (W1923, W1925)"
+  "DESCRIBE_ATTACKS": "G55 (W1923, W1925)",
+  "MONEY_ATTACKS": "G56 (W1921, W1926)",
+  "COMMUNITY_ATTACKS": "G51 (W1914, W1915)"
  },
  "crosswalk_basis": "mapping is not conformity: a heading names where a reader looks, not a claim met",
  "boundaries": [
@@ -349,13 +351,18 @@
    "guards": [
     "test_w1728_",
     "test_w1956_",
-    "test_w2702_"
+    "test_w2702_",
+    "test_w1953_",
+    "test_w1919_"
    ],
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
-    "legs": "untested",
-    "untested_because": "no OPS row tests this boundary: ATS's attacks are about support, incidents and entities; the children's and religious release is held by the holds register and its own guards (W2702, W3400), and gets its partition's rows when a round names them"
+    "legs": [
+     "OPS-26",
+     "OPS-27",
+     "OPS-28"
+    ]
    },
    "crosswalk": [
     "OWASP ASVS 4.0: V4 Access Control"
@@ -1069,15 +1076,18 @@
     "another adult or a child reaching a child's facts",
     "a child's time past its limits",
     "facts shown as a score or sent outside the app",
-    "a setting from an inferred state"
+    "a setting from an inferred state",
+    "a child's AI feature used after the guardian switched it off, or a child shown an uncalibrated finding, or its recording kept"
    ],
    "controls": [
     "agentic_core/auth/child_accounts.py (_own_child: the guardian by name and id, hold H17; sitting_refusal)",
-    "agentic_core/api/stated_settings.py (adapt: the four stated fields only; hold H57)"
+    "agentic_core/api/stated_settings.py (adapt: the four stated fields only; hold H57)",
+    "agentic_core/religious_domain/recitation_scoring (child_score, pipeline.child_view: the child's form behind the guardian's switch; hold H21 under H24)"
    ],
    "guards": [
     "test_w1920_",
-    "test_w1903_"
+    "test_w1903_",
+    "test_w1953_"
    ],
    "attack_census": {
     "partition": "CHILD_ATTACKS",
@@ -1086,7 +1096,11 @@
      "CH-09",
      "CH-10",
      "CH-11",
-     "CH-12"
+     "CH-12",
+     "CH-13",
+     "CH-14",
+     "CH-15",
+     "CH-16"
     ]
    },
    "crosswalk": [
@@ -1368,6 +1382,195 @@
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API7 Server Side Request Forgery"
+   ]
+  },
+  {
+   "id": "qep-trust-books",
+   "from": "a giver, a reader of QEP's books, or any Workstation ledger, cycle or fund",
+   "to": "QEP's own ledger, kept as a trust (agentic_core/economy/qep_trust.py; data qep_trust/ledger.json)",
+   "crosses": "a gift through the existing Zakat and Sponsor-a-Student routes; the published books and a giver's own statement (hold H18)",
+   "threats": [
+    "a posting crossing between QEP's ledger and the Workstation's books or the Capital Fund",
+    "a donor or learner identified from the published books",
+    "a registered status claimed"
+   ],
+   "controls": [
+    "agentic_core/economy/qep_trust.py (_post: its own chart and sources; published: closed months, MIN_COUNT, grouped withholding)",
+    "agentic_core/economy/ledger.py (posting_refusal: QEP_TRUST_ROOTS; the trust's id)",
+    "agentic_core/api/capital_fund.py (never_joins)"
+   ],
+   "guards": [
+    "test_w1921_"
+   ],
+   "attack_census": {
+    "partition": "MONEY_ATTACKS",
+    "built_in": "G56",
+    "legs": [
+     "QT-01",
+     "QT-02",
+     "QT-03",
+     "QT-07",
+     "QT-08",
+     "QT-09",
+     "QT-11"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API3 Broken Object Property Level Authorization"
+   ]
+  },
+  {
+   "id": "qep-trust-spend",
+   "from": "an account or a machine's principal",
+   "to": "a spend of QEP's money (POST /api/v1/qep/trust/spends and its approval)",
+   "crosses": "the Owner's proposal and a person's approval, each booked to its purpose",
+   "threats": [
+    "money spent off its purpose",
+    "a spend booked by a machine or without approval",
+    "a draw beyond what a purpose holds"
+   ],
+   "controls": [
+    "agentic_core/economy/qep_trust.py (person_of(user, admin=True); propose_spend; approve_spend; _post)"
+   ],
+   "guards": [
+    "test_w1921_"
+   ],
+   "attack_census": {
+    "partition": "MONEY_ATTACKS",
+    "built_in": "G56",
+    "legs": [
+     "QT-04",
+     "QT-05",
+     "QT-06"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API5 Broken Function Level Authorization"
+   ]
+  },
+  {
+   "id": "qep-trust-rail",
+   "from": "any account, or a setting",
+   "to": "real money (X13's rail, hold H25)",
+   "crosses": "POST /api/v1/qep/trust/real-gift",
+   "threats": [
+    "real money taken while REAL_MONEY_ENABLED is off, or by a setting"
+   ],
+   "controls": [
+    "agentic_core/economy/qep_trust.py (real_money_gift: REAL_MONEY_ENABLED, then H25's release, then no provider: refused in every case)"
+   ],
+   "guards": [
+    "test_w1921_"
+   ],
+   "attack_census": {
+    "partition": "MONEY_ATTACKS",
+    "built_in": "G56",
+    "legs": [
+     "QT-10"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API6 Unrestricted Access to Sensitive Business Flows"
+   ]
+  },
+  {
+   "id": "entity-customers",
+   "from": "a signed-in account, or a second entity of the same owner",
+   "to": "an entity's customers, requests and ratings (agentic_core/customers/; /api/v1/vsb/{vsb_id}/customers)",
+   "crosses": "the entity owner's records of made-up customers",
+   "threats": [
+    "a second entity or another person reading an entity's customers",
+    "a rating inferred",
+    "a real person kept as a customer"
+   ],
+   "controls": [
+    "agentic_core/customers/records.py (one file an entity; read refuses a file naming another entity; made_up only)",
+    "agentic_core/customers/ratings.py (give: the customer's own score, once)",
+    "agentic_core/api/vsb.py (_require_vsb_access)"
+   ],
+   "guards": [
+    "test_w1926_"
+   ],
+   "attack_census": {
+    "partition": "MONEY_ATTACKS",
+    "built_in": "G56",
+    "legs": [
+     "CU-09",
+     "CU-10",
+     "CU-11",
+     "CU-12"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization"
+   ]
+  },
+  {
+   "id": "community boards",
+   "from": "a signed-in adult of a circle, an institution or the platform",
+   "to": "the community store (agentic_core/religious_domain/community)",
+   "crosses": "a board's name, a post's or reply's words and passage ids, a reaction, a share's recipient, an event's details and an RSVP",
+   "threats": [
+    "a board read or written across circles or institutions",
+    "a child joining",
+    "a ruling answered on a board",
+    "a post shared outside the platform",
+    "a post that cannot be reported",
+    "an address shown in a list or to someone not going"
+   ],
+   "controls": [
+    "agentic_core/religious_domain/community/boards.py (held: hold H64; the board's scope asked on every read and write; the report control; a ruling routed to Ask a Scholar)",
+    "agentic_core/religious_domain/community/events.py (held: hold H65; the board's scope asked on every read and write; the address only to the organiser and people going; in person only on a circle's or an institution's board)"
+   ],
+   "guards": [
+    "test_w1914_",
+    "test_w1915_events"
+   ],
+   "attack_census": {
+    "partition": "COMMUNITY_ATTACKS",
+    "built_in": "G51",
+    "legs": [
+     "COM-01",
+     "COM-02",
+     "COM-03",
+     "COM-04",
+     "COM-05",
+     "COM-06",
+     "COM-07"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization",
+    "API3 Broken Object Property Level Authorization"
+   ]
+  },
+  {
+   "id": "ask a scholar",
+   "from": "a signed-in adult asking, a rostered scholar answering",
+   "to": "the community store's questions and answers, and the scholar review's gate (agentic_core/api/scholar_review.py)",
+   "crosses": "a question's words and passage ids; an answer's version, its text and its fingerprint; a scholar's release",
+   "threats": [
+    "the queue read or an answer written by someone not a rostered scholar",
+    "an answer shown before its scholar released that exact version",
+    "the asker named"
+   ],
+   "controls": [
+    "agentic_core/religious_domain/community/scholar_questions.py (held: hold H14; the scholar's own plain account; the versioned key scholar-answer:<question>:v<n> released only by its scholar with the text's fingerprint)"
+   ],
+   "guards": [
+    "test_w1915_ask_a_scholar"
+   ],
+   "attack_census": {
+    "partition": "COMMUNITY_ATTACKS",
+    "built_in": "G51",
+    "legs": [
+     "COM-08",
+     "COM-09",
+     "COM-10"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API5 Broken Function Level Authorization"
    ]
   }
  ]

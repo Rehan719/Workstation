@@ -223,6 +223,22 @@ def record(kind: str, body: Dict[str, Any]) -> Dict[str, Any]:
     return {"written": False, "why": _PROCESS.last_write_error}
 
 
+def trim() -> int:
+    """W2110 (P8.9, the typed action ops.trim_own_store) - the oldest rows past either cap dropped, as record() drops
+    them, under the store's lock (a store that cannot be read whole raises: nothing is written). Returns how many."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    p = store_path()
+    with store_lock(p):
+        rows = read_json_strict(p, [], expect=list)
+        n = len(rows)
+        rows = rows[-CAP_ROWS:]
+        while len(rows) > 1 and len(json.dumps(rows)) > CAP_BYTES:
+            rows.pop(0)
+        if len(rows) != n:
+            atomic_write_json(p, rows, indent=None)
+    return n - len(rows)
+
+
 def read(limit: int = 50) -> Dict[str, Any]:
     """The last `limit` observations, with the store's size; an unreadable store is said, never read as empty."""
     from agentic_core.config import StoreUnavailable, read_json_strict

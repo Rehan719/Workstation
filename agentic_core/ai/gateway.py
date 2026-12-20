@@ -1269,7 +1269,9 @@ class ModelGateway:
         #  failed attempt below may open the breaker), and only when it can decide anything: the switch on and no ask
         from agentic_core.ai.native import model_resource as _mr1242
         _switch1242 = bool(_mr1242.external_allowed())          # the Owner's switch, read and never set
-        _no_in_house1242 = _switch1242 and not prefer_external and not in_house_reachable()
+        #  FU-2187 (merged round G59; P3.32) - the up-check reads the runtime's model list (blocking, up to its timeout
+        #  while the runtime hangs), so it is read in a worker thread: no other request waits on it
+        _no_in_house1242 = _switch1242 and not prefer_external and not await asyncio.to_thread(in_house_reachable)
         #  G29 review 1 (W3007, P15.10) - A STREAM FOR AN ENTITY'S RUN REACHES ONLY WHAT ITS LICENCE SCOPE ALLOWS,
         #  whatever the caller prefers: the local model only when its class is in scope, an outside model never; the
         #  floor answers otherwise (capability_scope.scoped_order: an unread chain keeps the floor alone)

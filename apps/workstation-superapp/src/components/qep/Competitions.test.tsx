@@ -109,4 +109,30 @@ describe('Competitions (W1829; held)', () => {
     expect(rows[1]).toContain('made-up-second');
     expect(rows.join(' ')).not.toMatch(/rank|place|1st|winner/i);
   });
+
+  //  W1953 (P6.16 clause 6, X2; merged round G53) - an adult practice competition draws the server's practice sentence,
+  //  the one AI-generated label and that prizes are judged by people; the organiser's choice and prize are sent
+  it('X2: a practice competition draws its label and says prizes are judged by people (W1953)', async () => {
+    const label = { label: 'made-up label: AI-generated', spot_check: 's', never: 'n',
+      scope: { version: 1, assessed: ['made-up rule'], not_assessed_said: 'made-up not assessed.' },
+      confidence: { said: 'made-up confidence', rules: [] }, sources: [{ id: 'verified-text', said: 'made-up source' }] };
+    const ev = { ...(EVENTS_HELD.body as { events: object[] }).events[0], prize: 'a made-up book token',
+      prizes_said: 'Prizes are judged by people (this test).', practice_ai: { on: true, said: 'made-up practice said', ai_label: label } };
+    const calls = standIn({ 'GET /api/v1/qep/challenge': CHALLENGE,
+      'GET /api/v1/qep/circle/events': { status: 200, body: { ...(EVENTS_HELD.body as object), events: [ev] } },
+      'POST /api/v1/qep/circle/events': { status: 200, body: { event: ev } } });
+    render(<Competitions signedIn />);
+    await waitFor(() => expect(screen.getByTestId('qep-event-practice').textContent).toContain('made-up practice said'));
+    expect(screen.getByTestId('qep-event-practice').querySelector('[data-testid="ai-label-text"]')?.textContent).toBe('made-up label: AI-generated');
+    expect(screen.getByTestId('qep-event-prize').textContent).toBe('Prize: a made-up book token');
+    expect(screen.getByTestId('qep-event-prizes-said').textContent).toBe('Prizes are judged by people (this test).');
+    fireEvent.change(screen.getByTestId('qep-event-title'), { target: { value: 'made-up title' } });
+    fireEvent.click(screen.getByTestId('qep-event-practice-ai'));
+    fireEvent.change(screen.getByTestId('qep-event-prize-input'), { target: { value: 'a made-up prize' } });
+    fireEvent.click(screen.getByTestId('qep-event-make'));
+    await waitFor(() => expect(calls.some(c => c.method === 'POST' && c.url === '/api/v1/qep/circle/events')).toBe(true));
+    const sent = calls.find(c => c.method === 'POST' && c.url === '/api/v1/qep/circle/events')?.body as Record<string, unknown>;
+    expect(sent.practice_ai).toBe(true);
+    expect(sent.prize).toBe('a made-up prize');
+  });
 });

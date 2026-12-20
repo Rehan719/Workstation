@@ -870,9 +870,12 @@ async def loop_principal_refused(user: dict | None = Depends(get_current_user)) 
 _TIER_RANK = {"LOW": 0, "MEDIUM": 1, "HIGH": 2, "CRITICAL": 3}
 REVIEW_DECISION_SOURCES = ("model_decision_marker", "health_threshold_rule")
 #  W3000 review 2 - every source of an approval no person made, as approval_source reads it (a record decided before
-#  W3000). Each waits for a person at every tier (awaiting_board_ratification). The immune-defence reflex
-#  (immune_defence_reflex) is deliberately absent: HELD FOR THE OWNER'S DECISION (P2.7(3)), not decided here.
-MACHINE_APPROVAL_SOURCES = REVIEW_DECISION_SOURCES + ("low_tier_auto_approval", "unrecorded_decision")
+#  W3000). Each waits for a person at every tier (awaiting_board_ratification).
+#  FU-2476 (merged round G59; the Owner's decision C1 of 2026-12-11) - the immune-defence reflex's own approval
+#  (immune_defence_reflex, a record decided before G59) is one of them now: the reflex proposes only, and a defence it
+#  approved for itself waits for a person, as every other machine's approval does.
+MACHINE_APPROVAL_SOURCES = REVIEW_DECISION_SOURCES + ("low_tier_auto_approval", "unrecorded_decision",
+                                                      "immune_defence_reflex")
 
 
 def effective_tier(c: dict) -> str:
@@ -983,9 +986,7 @@ def awaiting_board_ratification(c: dict) -> bool:
     #  LOW-tier auto-approval, a model's marker, the health rule or an unrecorded decision be implemented (and the VSB
     #  claim, commissions and the evolution mirror act on it) with no person on the record. The record is kept as it
     #  is; nothing acts on it until a person (the Board, on the Owner's direction) ratifies it or refuses it.
-    #  HELD FOR THE OWNER'S DECISION, NOT SILENTLY ALLOWED: the immune-defence reflex's own approval
-    #  (immune_defence_reflex) is not in this list. Whether that reflex may approve its reversible LOW/MEDIUM
-    #  reconfiguration is an open Owner decision (P2.7(3)); W3000 does not change it.
+    #  FU-2476 (G59): the immune-defence reflex's own approval is in this list now (the Owner's decision C1).
     if (_TIER_RANK[effective_tier(c)] < _TIER_RANK["HIGH"]
             and approval_source(c) not in MACHINE_APPROVAL_SOURCES):
         return False
@@ -1954,84 +1955,17 @@ def engage_immune_defence(threat: str | None = None, requested_by: str = "immune
     }
     biobus.fire_signal("sensory", "cca.immune_reconfigure", f"Immune defence proposed [{threat}]", 0.6)
 
-    # Arms-length governance: auto-approve the defensive (reversible) reconfiguration, then apply it.
-    change["status"] = "approved"
-    change["decision"] = "auto_approved_immune_defence"
-    change["decision_source"] = "immune_defence_reflex"   # W464 — the mechanism that decided, named
-    change["reviewed_at"] = now
-    change["review_result"] = f"Auto-approved defensive reconfiguration: {_threat_note}."
-    # the reflex decided, not the caller — the caller's identity is never stamped as the decider
-    change["audit_trail"].append({"event": "auto_approved", "ts": now, "by": "cca",
-                                 "decided_by": "auto_approve_immune_defence"})
-
-    applied = None
-    _apply_error = None
-    try:
-        # W438: the CCA's execution arm is the ungated core, not the HTTP route — the route now
-        # refuses governed levers (that refusal exists precisely so THIS audited path is the only
-        # way they change)
-        from agentic_core.organism.reconfiguration import apply_config_change
-        applied = apply_config_change(
-            plan["section"], plan["key"], plan["value"],
-            reason=f"Immune reconfigurator (threat={threat}, cca={cca_id})",
-            updated_by="cca-immune")
-        # W506 (P2.7(3)) - THE REVERSAL, captured. `rollback_plan` was a sentence saying to revert the
-        # lever "to its prior value" while nothing stored that value: the record asserted reversibility in
-        # three places and no mechanism could revert it. apply_config_change already returns `old_value`,
-        # so the prior value was in hand and being discarded.
-        if isinstance(applied, dict):
-            change["reverts_to"] = {"section": plan["section"], "key": plan["key"],
-                                    "value": applied.get("old_value")}
-            change["reversible"] = True
-        _consumer = _LEVER_CONSUMERS.get(plan["key"])
-        #  W667 (ledger v16 R6.2) - the throttle's only reader acts when ATP is low, and the organism's own
-        #  homeostasis report says ATP cannot fall. A lever whose consumer can never fire was recorded
-        #  "implemented". It is recorded as set, with the reason nothing will act on it.
-        _dead = None
-        if plan["key"] == "metabolic_throttle":
-            try:
-                from agentic_core.organism.biobus import atp_depletion_state as _atp_state667
-                _atp = _atp_state667()
-                if not _atp.get("can_deplete"):
-                    _dead = ("its consumer suppresses the evolve tick only at low ATP, and ATP cannot fall on "
-                             "this deployment (minimum production exceeds maximum consumption)")
-            except Exception as _e667:              # noqa: BLE001 - unknown is said, not assumed live
-                _dead = f"whether its consumer can act could not be read ({type(_e667).__name__})"
-        if _consumer and _dead:
-            change["status"] = "approved"
-            change["audit_trail"].append({"event": "lever_set_no_effective_consumer", "ts": now,
-                                          "applied": applied, "consumer": _consumer, "note": _dead})
-            change["no_effective_consumer"] = _dead
-        elif _consumer:
-            change["status"] = "implemented"
-            change["implemented_at"] = now
-            _record_variance(change, now, "implemented")      # W581 (FU-313)
-            change["audit_trail"].append({"event": "implemented", "ts": now, "applied": applied,
-                                          "consumer": _consumer})
-        else:
-            # W318 honesty — the lever was SET but nothing consumes it: never claim 'implemented'
-            change["status"] = "approved"
-            change["audit_trail"].append({"event": "lever_set_no_consumer", "ts": now,
-                                          "applied": applied,
-                                          "note": "config value set; no wired consumer exists"})
-        biobus.fire_signal("motor", "cca.immune_reconfigure.apply",
-                           f"Applied immune defence: {plan['section']}.{plan['key']}={plan['value']}", 0.7)
-    except Exception as e:
-        change["audit_trail"].append({"event": "apply_failed", "ts": now, "error": str(e)})
-        _apply_error = f"{e.__class__.__name__}: {e}"
-
-    stamp_decision_digest(change)              # W1763 - the reflex's approval read this body
+    #  FU-2476 (merged round G59; P7.6, the Owner's decision C1 of 2026-12-11) - THE REFLEX ONLY PROPOSES. The defence
+    #  is filed and HELD FOR A PERSON: never approved by the mechanism that proposed it, never applied in this request.
+    #  The Owner approves the UK day's held list with one command at their own terminal (agentic_core/ops/
+    #  immune_approvals.py approve-day), each by its id, recorded as the Owner's; a person may also decide one on
+    #  Change Control's decision page. No route, reflex, model or loop approves one.
+    change["reconfiguration"] = {"section": plan["section"], "key": plan["key"], "value": plan["value"]}
+    change["held_for_person"] = True
+    change["held_day"] = _uk_day_now()
+    change["audit_trail"].append({"event": IMMUNE_HELD_EVENT, "ts": now, "by": "cca", "by_verified": False,
+                                  "said": IMMUNE_HELD_SAID})
     _save_change(change)
-    # W464 (FU-013) — the reflex's approval is a decision. Written after the record is saved: the config_update node
-    # the reconfiguration engine wrote precedes it in the chain.
-    ueg_logged = _log_decision({"type": "cca.change_approved", **_decision_fields(change), "decision": "approved",
-                                "decision_source": "immune_defence_reflex", "decided_by": "auto_approve_immune_defence",
-                                "by": "cca", "by_verified": False, "requested_by": requested_by,
-                                "requested_by_verified": requested_by_verified, "immune_threat": threat,
-                                "threat_source": threat_source, "immune_threat_measured": _measured_now,
-                                "implemented": change["status"] == "implemented"})
-    # W581 — the nominal-state sibling above carries `action` and `reason`; a caller reading either here
-    # got undefined. This branch DID reconfigure, so it says which action and why rather than omitting both.
     return {
         "cca_id": cca_id,
         "threat_level": threat,
@@ -2039,29 +1973,118 @@ def engage_immune_defence(threat: str | None = None, requested_by: str = "immune
         "immune_threat_measured": _measured_now,
         "impact_tier": plan["tier"],
         "status": change["status"],
-        #  W670 (ledger v16 R4.4) - "reconfigured" was answered for a lever with no reader and for one whose
-        #  reader cannot act; the action is read from what the record says happened.
-        #  W752 - and when the write path REFUSED (a store that could not be read whole) nothing was set: this
-        #  answered that the value was stored while revert_with said the lever was not applied.
-        "action": ("reconfigured" if change["status"] == "implemented" else
-                   "not_applied" if applied is None else "lever_set_nothing_acts_on_it"),
-        "apply_error": _apply_error,
+        "action": "held_for_a_person",
+        "held": True,
+        "approve_with": IMMUNE_APPROVE_WITH,
+        "apply_error": None,
         "reason": _why974,
         "containment_at_engagement": _reach974,
-        "ueg_logged": ueg_logged,
+        "ueg_logged": None,
         "reconfiguration": {"section": plan["section"], "key": plan["key"], "value": plan["value"], "why": _why974},
-        "applied": applied,
-        # W506 (P2.7(3)) - computed from whether the prior value was captured, never asserted
-        "reversible": change["reversible"],
-        "reverts_to": change["reverts_to"],
-        "revert_with": (f"POST /api/v1/cca/immune-reconfigure/{cca_id}/revert" if change["reversible"]
-                        else "nothing to revert - the lever was not applied, so no prior value was captured"),
+        "applied": None,
+        "reversible": False,
+        "reverts_to": None,
+        "revert_with": "nothing to revert - the defence is held for a person and nothing was applied",
         "governed_by": "Change Control Agency (arms-length)",
-        "message": (f"Immune reconfigurator: {threat} → {plan['section']}.{plan['key']}={plan['value']} "
-                    f"({change['status']})" + ("." if change["status"] == "implemented" else
-                                               f" - NOT APPLIED: {_apply_error}" if applied is None else
-                                               " - the value is stored and nothing acts on it.")),
+        "message": (f"Immune reconfigurator: {threat} -> {plan['section']}.{plan['key']}={plan['value']} filed and "
+                    f"HELD for a person ({IMMUNE_APPROVE_WITH}); nothing was applied."),
     }
+
+
+IMMUNE_HELD_EVENT = "held_for_a_person"
+IMMUNE_HELD_SAID = ("the immune reflex proposes only (the Owner's decision C1): held until a person approves it; "
+                    "nothing was applied")
+IMMUNE_APPROVE_WITH = "python -m agentic_core.ops.immune_approvals approve-day (the Owner, at their own terminal)"
+
+
+def _uk_day_now() -> str:
+    try:
+        from agentic_core.ops.alerts import uk_day
+        return uk_day(time.time())
+    except Exception:                                   # noqa: BLE001 - the UTC day when the zone cannot be read
+        return time.strftime("%Y-%m-%d", time.gmtime())
+
+
+def held_immune_defences(day: str | None = None) -> list:
+    """FU-2476 - the immune defences held for a person (filed, not decided), of one UK day or of every day."""
+    out = []
+    for p in sorted(_CCA_STORE.glob("*.json")):
+        c = _load_change(p.stem)
+        if (isinstance(c, dict) and c.get("change_type") == "immune_reconfiguration" and c.get("held_for_person")
+                and c.get("status") == "submitted" and (day is None or c.get("held_day") == day)):
+            out.append(c)
+    return sorted(out, key=lambda c: (str(c.get("submitted_at")), str(c.get("cca_id"))))
+
+
+_IMMUNE_APPLIED_EVENTS = ("implemented", "lever_set_no_consumer", "lever_set_no_effective_consumer")
+
+
+def apply_held_immune_defence(cca_id: str) -> dict:
+    """FU-2476 - a held defence a PERSON approved (its record says so: approved, not by the reflex), applied now by the
+    one write path, its prior value captured for revert_immune_defence. Refused for anything else."""
+    change = _load_change(cca_id)
+    if not isinstance(change, dict) or change.get("change_type") != "immune_reconfiguration":
+        return {"cca_id": cca_id, "applied": None, "reason": "no immune defence by that id"}
+    if change.get("status") != "approved" or change.get("decision_source") in (None, "immune_defence_reflex"):
+        return {"cca_id": cca_id, "applied": None,
+                "reason": "only a defence a person approved is applied; this one is not approved by a person"}
+    #  G59's review 1 - applied once: a second apply would capture the defence's own value as the one to revert to
+    if change.get("reverts_to") is not None or any(
+            (e or {}).get("event") in _IMMUNE_APPLIED_EVENTS for e in (change.get("audit_trail") or [])):
+        return {"cca_id": cca_id, "applied": None, "reason": "this defence was applied already; nothing more was applied"}
+    rec = change.get("reconfiguration") or {}
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    applied, err = None, None
+    try:
+        from agentic_core.organism.reconfiguration import apply_config_change
+        applied = apply_config_change(rec["section"], rec["key"], rec["value"],
+                                      reason=f"Immune defence {cca_id}, approved by a person (FU-2476)",
+                                      updated_by="cca-immune")
+        if isinstance(applied, dict):
+            change["reverts_to"] = {"section": rec["section"], "key": rec["key"], "value": applied.get("old_value")}
+            change["reversible"] = True
+        #  the record says what happened, as the reflex's own apply said it (W318, W667): a lever with no consumer, or
+        #  one whose consumer cannot act on this deployment, is SET, never "implemented"
+        _consumer = _LEVER_CONSUMERS.get(rec["key"])
+        _dead = None
+        if rec["key"] == "metabolic_throttle":
+            try:
+                from agentic_core.organism.biobus import atp_depletion_state as _atp_state2476
+                if not _atp_state2476().get("can_deplete"):
+                    _dead = ("its consumer suppresses the evolve tick only at low ATP, and ATP cannot fall on "
+                             "this deployment (minimum production exceeds maximum consumption)")
+            except Exception as _e2476:                 # noqa: BLE001 - unknown is said, not assumed live
+                _dead = f"whether its consumer can act could not be read ({type(_e2476).__name__})"
+        if _consumer and _dead:
+            change["audit_trail"].append({"event": "lever_set_no_effective_consumer", "ts": now, "applied": applied,
+                                          "consumer": _consumer, "note": _dead})
+            change["no_effective_consumer"] = _dead
+        elif _consumer:
+            change["status"] = "implemented"
+            change["implemented_at"] = now
+            _record_variance(change, now, "implemented")
+            change["audit_trail"].append({"event": "implemented", "ts": now, "applied": applied,
+                                          "consumer": _consumer})
+        else:
+            change["audit_trail"].append({"event": "lever_set_no_consumer", "ts": now, "applied": applied,
+                                          "note": "config value set; no wired consumer exists"})
+        biobus.fire_signal("motor", "cca.immune_reconfigure.apply",
+                           f"Applied immune defence: {rec['section']}.{rec['key']}={rec['value']}", 0.7)
+    except Exception as e:                              # noqa: BLE001 - said, never swallowed
+        err = f"{e.__class__.__name__}: {e}"
+        change["audit_trail"].append({"event": "apply_failed", "ts": now, "error": err})
+    _save_change(change)
+    st = change["status"]
+    threat = change.get("immune_threat_at_submit")
+    return {"cca_id": cca_id, "applied": applied, "apply_error": err, "status": st,
+            "action": ("reconfigured" if st == "implemented" else
+                       "not_applied" if applied is None else "lever_set_nothing_acts_on_it"),
+            "reversible": bool(change.get("reversible")), "reverts_to": change.get("reverts_to"),
+            "revert_with": (f"POST /api/v1/cca/immune-reconfigure/{cca_id}/revert" if change.get("reversible")
+                            else "nothing to revert - the lever was not applied, so no prior value was captured"),
+            "message": (f"Immune reconfigurator: {threat} → {rec.get('section')}.{rec.get('key')}={rec.get('value')} "
+                        f"({st})" + ("." if st == "implemented" else f" - NOT APPLIED: {err}" if applied is None
+                                     else " - the value is stored and nothing acts on it."))}
 
 
 def revert_immune_defence(cca_id: str, reason: str = "") -> dict:
@@ -2123,13 +2146,12 @@ async def immune_reconfigure(req: ImmuneReconfigureRequest = ImmuneReconfigureRe
 
     Biomimetic defence: when the immune system is under threat it proposes a SAFE, REVERSIBLE
     defensive reconfiguration (tighten generation -> throttle load -> hold self-healing probes on open circuits).
-    The CCA records it as a change-controlled, audited action and - because these are low-risk,
-    reversible defensive levers - auto-approves and APPLIES it via the reconfiguration engine (a fast
-    innate-immune reflex that is nonetheless governed). Admin-only: it applies governed live levers.
+    The CCA records it as a change-controlled, audited action. FU-2476 (G59, the Owner's decision C1): it is HELD
+    for a person and nothing is applied here; the Owner approves the day's held list with one command. Admin-only.
 
     W506 (P2.7(3)) - the body moved to `engage_immune_defence`, which the heartbeat also calls at
     threat >= HIGH. One body of code, two callers: the reflex is no longer a button nobody presses.
-    The admin is recorded as the REQUESTER; the reflex remains the decider.
+    The admin is recorded as the REQUESTER; nobody decides it here (FU-2476): a person approves it later.
     """
     return engage_immune_defence(req.simulate_threat, _actor(user), _verified(user),
                                  threat_source=("simulated" if req.simulate_threat else "measured"))
@@ -3008,6 +3030,21 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
                 "note": f"This economy record can never be released by running an action ({why}), so it was retired "
                         "(withdrawn) — nothing was distributed or transferred.",
                 "_retired": {"why": why, "vsb_id": c.get("vsb_id"), "record": c}}
+    #  G59's review 1 (FU-2476, FU-2942) - A HELD IMMUNE DEFENCE A PERSON APPROVED ON THIS PAGE IS APPLIED HERE. With
+    #  sign-in on the console's day list refuses, and the Owner decides each held defence on this page: the record
+    #  carries its lever as `reconfiguration` (no config_change), so this step applied nothing and marked it
+    #  implemented. It is applied by the one write path (apply_held_immune_defence: a person's approval only, its prior
+    #  value captured, W318's and W667's consumer rules), by an administrator only (the bar of every governed lever),
+    #  and once.
+    if c.get("change_type") == "immune_reconfiguration" and isinstance(c.get("reconfiguration"), dict) \
+            and not c.get("config_change"):
+        if not is_admin:
+            raise HTTPException(status_code=403, detail=(
+                "Only an admin may apply an immune defence (a governed live lever). Nothing was applied."))
+        _res = apply_held_immune_defence(cca_id)
+        if _res.get("applied") is None:
+            raise HTTPException(status_code=409, detail=_res)
+        return {**_res, "decision_body": _bound1763}
     _governed = sets_governed_lever(c)                # W718 - one definition (it was spelled out here)
     if _governed and not is_admin:
         raise HTTPException(status_code=403, detail=(

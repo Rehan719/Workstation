@@ -420,11 +420,34 @@ def _deps(inventory: Any, service: Any) -> Dict[str, Any]:
     return {"dependencies": ops.get("dependencies"), "blast_radius": r.get("blast_radius")}
 
 
+JOB_BY = "ats (ops.diagnose)"
+
+
+def waiting_for_native() -> List[Dict[str, str]]:
+    """FU-2540 (merged round G59) - what the beat feeds the job kind ops.diagnose with its switch on: one payload per
+    open incident (not made up) whose latest diagnosis reads "cause not established" and was not itself the native
+    level's (no model asked: not one this job made), naming the incident's id and that diagnosis's id only. Once per
+    incident and diagnosis: the job's own diagnosis is never fed back (a native answer, or none, ends it)."""
+    from agentic_core.ops import incidents
+    out: List[Dict[str, str]] = []
+    latest: Dict[str, Dict[str, Any]] = {}
+    for d in _read()["diagnoses"]:
+        latest[str(d.get("incident"))] = d
+    for inc in incidents.read_doc()["incidents"]:
+        d = latest.get(str(inc.get("id")))
+        if (d is None or inc.get("made_up") or inc.get("state") not in incidents.OPEN_STATES
+                or d.get("conclusion") != NOT_ESTABLISHED or (d.get("model") or {}).get("ran")
+                or (d.get("provenance") or {}).get("by") == JOB_BY):
+            continue
+        out.append({"incident": str(inc["id"]), "diagnosis": str(d.get("id"))})
+    return out
+
+
 async def run_job(job: Dict[str, Any], check: Any) -> str:
     """The job kind ops.diagnose (W2111 registered it, off): a native diagnosis of the incident the job names."""
     import asyncio
     iid = str((job.get("payload") or {}).get("incident") or "")
-    rec = await asyncio.to_thread(diagnose, iid, {"id": "ats (ops.diagnose)", "person": False}, True, True)
+    rec = await asyncio.to_thread(diagnose, iid, {"id": JOB_BY, "person": False}, True, True)
     return f"{rec['id']}: {rec['certainty']}"
 
 
