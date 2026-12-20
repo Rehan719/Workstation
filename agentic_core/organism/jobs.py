@@ -157,6 +157,11 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  dispatches an intent twice); no model (tokens None); its switch the Owner's, off: a person starts it
     "mcp_call": _kind("auto_mcp_call", "one outbound MCP call a person approved, dispatched at most once (W2905)",
                       dict(_limits(120, None, 1, 16), retries=0), phases=ALL_PHASES),
+    #  W2913 (MCP-D01, merged round G23; P14.12) - one MCP task a PERSON started (agentic_core/mcp/tasks.py: its intent
+    #  carries the person's start, or the runner refuses it); NO RETRY (retries 0; an outcome not known is never run
+    #  again); no model (tokens None); its switch the Owner's, off
+    "mcp_task": _kind("auto_mcp_task", "one MCP task a person started, dispatched at most once (W2913)",
+                      dict(_limits(120, None, 1, 16), retries=0), phases=ALL_PHASES),
     #  W3304 (AP-05, merged round G19; P17.5) - the agent protocols' work, each admitted by agentic_core/interop/admit.py
     #  (the one admission order) and carrying its delegation id as its commission id. Every switch OFF, with no runner
     #  in this round (each fails "no runner registered"); attempts capped at 3 (retries 2); no exactly-once claim: a
@@ -910,9 +915,18 @@ async def _mcp_call(job: Dict[str, Any], check: Checkpoint) -> str:
     return f"{out.get('id')}: {out.get('state')}"
 
 
+async def _mcp_task(job: Dict[str, Any], check: Checkpoint) -> str:
+    #  W2913 (merged round G23) - a task's intent: refused unless a person started it; dispatched at most once
+    from agentic_core.mcp import tasks as _mcp2913
+    check()
+    out = await asyncio.to_thread(_mcp2913.run, job.get("commission_id"))
+    return f"{out.get('id')}: {out.get('state')}"
+
+
 RUNNERS: Dict[str, Callable[..., Any]] = {"ops.observe": _observe, "loop_sandbox_build": _sandbox_build,
                                           "loop_verify": _loop_verify, "loop_replay": _loop_replay,
-                                          "migration.step": _migration_step, "mcp_call": _mcp_call}
+                                          "migration.step": _migration_step, "mcp_call": _mcp_call,
+                                          "mcp_task": _mcp_task}
 
 
 async def _morning_brief(job: Dict[str, Any], check: Checkpoint) -> str:

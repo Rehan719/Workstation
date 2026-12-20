@@ -129,12 +129,16 @@ def single_user_owner() -> dict:
                       f"written in the code)")}
 
 
-def atomic_write_json(path, data, indent: int = 2) -> None:
+def atomic_write_json(path, data, indent: int = 2, *, newline=None, final_newline: bool = False) -> None:
     """Atomic JSON write (the W241 pattern from ai/memory.py, shared): write to a temp file in the
     SAME directory, then os.replace() it in — atomic on Windows and POSIX — so a reader never
     observes a half-written file and a crash cannot truncate the live store. The heartbeat writes
     stores in the background while API handlers write the same files; bare write_text() interleaves
-    and corrupts under that concurrency (the documented memory.json/UEG incident)."""
+    and corrupts under that concurrency (the documented memory.json/UEG incident).
+
+    G67 (FU-2884; the Owner's laptop sitting of 2026-12-20): a TRACKED file written by a command keeps its own convention
+    on Windows and POSIX alike: newline="\n" writes LF (no CRLF translation on Windows) and final_newline=True ends the
+    file with one newline, as the repository's JSON files are. The defaults are unchanged for every store."""
     import json as _json
     import os as _os
     import tempfile as _tempfile
@@ -143,8 +147,10 @@ def atomic_write_json(path, data, indent: int = 2) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = _tempfile.mkstemp(dir=str(p.parent), prefix=f".{p.name}.", suffix=".tmp")
     try:
-        with _os.fdopen(fd, "w", encoding="utf-8") as f:
+        with _os.fdopen(fd, "w", encoding="utf-8", newline=newline) as f:
             _json.dump(data, f, indent=indent)
+            if final_newline:
+                f.write("\n")
             #  W1517 (FU-1912 to FU-1920) - FLUSHED AND FSYNCED BEFORE IT IS PUT IN PLACE: the temporary file's bytes
             #  reach the disk before os.replace names it the store, so a machine that stops just after the replace
             #  does not find the store named and empty. A write that fails anywhere before the replace removes the

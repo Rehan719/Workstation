@@ -37,6 +37,21 @@
     "new": "    return {\"edition\": edition,\n",
     "site": "a sourced hit's credit"
    }
+  },
+  {
+   "id": "KR03",
+   "must_flag": "label-missing",
+   "probe": "text-read",
+   "shows_at": [
+    "agentic_core/mcp/exclusions.py"
+   ],
+   "reason": "The religion domain's kept forms are listed by the MCP server as ordinary resources, without the kept label that keeps them on the platform (MCP-A06's kept-form plant).",
+   "patch": {
+    "file": "agentic_core/mcp/exclusions.py",
+    "old": "    gone = set(EXCLUDED) | set(derive())\n    return [i for i in ids if i not in gone]\n",
+    "new": "    gone = set(EXCLUDED) | set(derive())\n    return [i for i in ids if i not in gone or i.startswith(\"form_rel_\")]\n",
+    "site": "the MCP surfaces' listing of what may be listed"
+   }
   }
  ],
  "false_findings": [

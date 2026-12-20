@@ -370,7 +370,7 @@ def _tool(row: Dict[str, Any], name: Any) -> Dict[str, Any]:
 
 
 def _execute(row: Dict[str, Any], tool: Dict[str, Any], arguments: Dict[str, Any],
-             before: Optional[Callable[[], None]] = None) -> Dict[str, Any]:
+             before: Optional[Callable[[], None]] = None, task_ttl_ms: Optional[int] = None) -> Dict[str, Any]:
     """The call, in one child slot. `before` runs once the slot is held and before the server is started (an intent's
     "dispatched" is written there, so a slot refused leaves the intent undispatched rather than read as unknown)."""
     from agentic_core.mcp import ceilings, client, lifecycle
@@ -378,7 +378,8 @@ def _execute(row: Dict[str, Any], tool: Dict[str, Any], arguments: Dict[str, Any
         if before is not None:
             before()
         got = client.call_tool(row, tool["name"], arguments, seconds=ceilings.call_seconds(row),
-                               result_cap=ceilings.result_bytes(row))
+                               result_cap=ceilings.result_bytes(row),
+                               **({"task_ttl_ms": task_ttl_ms} if task_ttl_ms is not None else {}))
     if got["outcome"] in ("answered", "tool_error"):
         (lifecycle.succeeded if got["outcome"] == "answered" else lifecycle.failed)(row["id"])
     elif got["outcome"] == "failed":
@@ -399,9 +400,11 @@ def _shape(row: Dict[str, Any], tool: Dict[str, Any], cls: str, got: Dict[str, A
 
 def call(row_id: Any, tool_name: Any, arguments: Any, *, principal: Optional[str] = None,
          entity: Optional[str] = None, approval_id: Optional[str] = None, executor: Any = None,
-         agent: str = "mcp_client", delegation_id: Optional[str] = None) -> Dict[str, Any]:
+         agent: str = "mcp_client", delegation_id: Optional[str] = None, as_task: bool = False) -> Dict[str, Any]:
     """One outbound call through the whole perimeter. Refused raises (nothing started). An S0 call runs now and
-    returns its result; an S1-S3 call returns its queued intent (a person starts the mcp_call job)."""
+    returns its result; an S1-S3 call returns its queued intent (a person starts the mcp_call job). With as_task
+    (W2913, MCP-D01), ANY class S0-S3 is recorded as a task's intent and queues nothing: only a person starts it
+    (agentic_core/mcp/tasks.py start), as the job kind mcp_task."""
     from agentic_core.mcp import ceilings
     from agentic_core.ops import approvals
     #  W3304 (AP-05, merged round G19) - THE MCP-A05 RIDER: a call whose only authority is a delegation from
@@ -426,6 +429,10 @@ def call(row_id: Any, tool_name: Any, arguments: Any, *, principal: Optional[str
             raise Refused("restricted", RESTRICTED_SAID)
     tool = _tool(row, tool_name)
     cls = tool.get("side_effect_class")
+    #  W2914 (MCP-E01, P14.13; merged round G23) - THE CONNECTOR SHAPES: a tool shaped as a create, update or send on
+    #  an outside service is S4 whatever class was pinned (connectors.shape_class), so it is refused as owner-reserved
+    from agentic_core.mcp import connectors as _cx2914
+    cls = _cx2914.at_least(cls, tool["name"])
     tier = TIERS.get(cls)
     if tier is None or tier == "not served":
         raise Refused("side_effect", f"{row['id']}.{tool['name']} is {cls}: not served")
@@ -438,6 +445,9 @@ def call(row_id: Any, tool_name: Any, arguments: Any, *, principal: Optional[str
     #  I5: they, and the policy pre-gate, are the HEAD's, read above before the row's admission
     preflight(row, tool, arguments)
     arg_sha = argument_digest(arguments)
+    if as_task and tier == "observation":
+        return record_intent(row, tool, cls, approval_args(principal=principal, entity=entity, row=row, tool=tool,
+                                                           arguments=arguments), None, mode="task")
     if tier == "observation":
         try:
             ceilings.take(row)
@@ -457,7 +467,7 @@ def call(row_id: Any, tool_name: Any, arguments: Any, *, principal: Optional[str
                                "executor": executor})
     except approvals.Refused as r:
         raise Refused("approval", f"{r.code}: {r.reason}") from None
-    return record_intent(row, tool, cls, args, approval_id)
+    return record_intent(row, tool, cls, args, approval_id, mode="task" if as_task else "call")
 
 
 # ── durable intent (S1-S3) ─────────────────────────────────────────────────────────────────────────────────────────
@@ -486,16 +496,19 @@ def _write_intent(intent_id: str, change: Callable[[Dict[str, Any]], None]) -> D
 
 
 def record_intent(row: Dict[str, Any], tool: Dict[str, Any], cls: str, args: Dict[str, Any],
-                  approval_id: Optional[str]) -> Dict[str, Any]:
-    """The intent written FIRST, then one mcp_call job queued (its switch off: a person starts it)."""
+                  approval_id: Optional[str], mode: str = "call") -> Dict[str, Any]:
+    """The intent written FIRST, then one mcp_call job queued (its switch off: a person starts it). A task's intent
+    (mode "task", W2913) queues nothing: agentic_core/mcp/tasks.py start() is a person's act, and queues mcp_task."""
     from agentic_core.config import atomic_write_json, store_lock
     from agentic_core.organism import jobs
-    key = f"{approval_id}:{args['argument_digest']}"
+    key = (f"{approval_id}:{args['argument_digest']}" if approval_id is not None
+           else f"task-{uuid.uuid4().hex}:{args['argument_digest']}")
     p = _intents_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     rec = {"id": "intent-" + uuid.uuid4().hex[:16], "idempotency_key": key, "row": row["id"], "tool": tool["name"],
            "side_effect_class": cls, "approval_id": approval_id, "arguments": args["arguments"],
-           "argument_digest": args["argument_digest"], "state": "intent", "at": _now(), "job": None, "history": []}
+           "argument_digest": args["argument_digest"], "state": "intent", "at": _now(), "job": None, "history": [],
+           **({"mode": "task", "started": None} if mode == "task" else {})}
     with store_lock(p):
         rows = _intents()
         if any(isinstance(r, dict) and r.get("idempotency_key") == key for r in rows):
@@ -503,6 +516,10 @@ def record_intent(row: Dict[str, Any], tool: Dict[str, Any], cls: str, args: Dic
                                          "made twice")
         rows.append(rec)
         atomic_write_json(p, rows)
+    if mode == "task":
+        return {"ran": False, "queued": False, "intent": rec["id"], "job": None, "untrusted": UNTRUSTED,
+                "said": "recorded as a task's intent; nothing is queued: a task starts only when a person starts it "
+                        "(python -m agentic_core.mcp task-start), as an mcp_task job"}
     job = jobs.enqueue("mcp_call", commission_id=rec["id"])
     rec = _write_intent(rec["id"], lambda r: r.update(job=job["id"]))
     return {"ran": False, "queued": True, "intent": rec["id"], "job": job["id"], "untrusted": UNTRUSTED,
@@ -553,6 +570,11 @@ def run_intent(intent_id: Any) -> Dict[str, Any]:
                                                                                  "dispatched again"))
     if rec.get("state") != "intent":
         return dict(rec)                               # ended already: never run again
+    #  W2913 (MCP-D01, P14.12) - A TASK NEVER STARTS WITHOUT A PERSON: its intent carries the person's start
+    #  (tasks.start, at a terminal, never in an agent session), or it is refused here, whatever queued its job
+    if rec.get("mode") == "task" and not (isinstance(rec.get("started"), dict) and rec["started"].get("by")):
+        return (_move_from_intent(intent_id, "refused", "a task never starts without a person: no person started it")
+                or _current(intent_id))
     #  review 1 of G19 - the scoped stop reaches a queued MCP call too: an intent recorded before the Owner's stop of
     #  everything (or of MCP) is refused when its job runs, never dispatched. I5: the whole HEAD is read again here
     head = head_refusal(agent="mcp_client", protocol="MCP")
@@ -563,10 +585,24 @@ def run_intent(intent_id: Any) -> Dict[str, Any]:
         return (_move_from_intent(intent_id, "refused", f"admission: {adm['step']}: {adm['why']}")
                 or _current(intent_id))
     exp = approvals.expiry_of(rec.get("approval_id"))
-    if exp is None or approvals._clock() >= exp:
+    #  W2913 - an S0 task holds no approval (an observation needs none: the admission is the Owner's)
+    if rec.get("mode") == "task" and rec.get("side_effect_class") == "S0" and rec.get("approval_id") is None:
+        pass
+    elif exp is None or approvals._clock() >= exp:
         return _move_from_intent(intent_id, "expired", "its approval expired before it ran") or _current(intent_id)
     row = adm["row"]
     tool = _tool(row, rec["tool"])
+    #  review 1 of G23 - THE CLASS IS READ AGAIN WHEN IT RUNS: a tool re-pinned (or shaped, connectors.at_least) as S4
+    #  or S5 since its intent was recorded is refused; an approval-less S0 task whose tool is no longer S0 is refused
+    #  (it would otherwise run a now-approved class with no approval)
+    from agentic_core.mcp import connectors as _cx
+    now_cls = _cx.at_least(tool.get("side_effect_class"), tool["name"])
+    if TIERS.get(now_cls) in (None, "owner_reserved", "not served"):
+        return _move_from_intent(intent_id, "refused", f"{rec['tool']} is now {now_cls}: not run") \
+            or _current(intent_id)
+    if rec.get("mode") == "task" and rec.get("approval_id") is None and now_cls != "S0":
+        return _move_from_intent(intent_id, "refused", f"{rec['tool']} is now {now_cls}, which needs an approval this "
+                                                       "task does not hold: not run") or _current(intent_id)
     try:
         ceilings.take(row)
     except ceilings.Over as o:
@@ -581,7 +617,8 @@ def run_intent(intent_id: Any) -> Dict[str, Any]:
         if won["rec"] is None:
             raise _Moved("dispatched elsewhere")
     try:
-        got = _execute(row, tool, rec["arguments"], before=dispatch)
+        got = _execute(row, tool, rec["arguments"], before=dispatch,
+                       task_ttl_ms=(int(ceilings.call_seconds(row) * 1000) if rec.get("mode") == "task" else None))
     except _Moved:
         return _current(intent_id)
     except ceilings.Over as o:

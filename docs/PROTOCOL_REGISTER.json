@@ -202,10 +202,15 @@
       "downgrade_policy": "protocol version 1 only; version 2 is unstable upstream and refused",
       "our_modules": [
         "agentic_core/interop/acp_agent/__main__.py",
-        "agentic_core/interop/acp_agent/handlers.py"
+        "agentic_core/interop/acp_agent/handlers.py",
+        "agentic_core/interop/acp_client/session.py",
+        "agentic_core/interop/acp_client/fs_policy.py",
+        "agentic_core/interop/acp_client/terminal.py",
+        "agentic_core/interop/acp_client/cascade.py",
+        "agentic_core/adapters/agents/kit.py"
       ],
       "activation_item": "P17.40 (hosted agents); the ACP agent face is P17.37",
-      "note": "built by AP-23 (merged round G27) and AP-24 (merged round G34). AP-24 (W3323) built the ACP agent, a thin face over MCP-A03 over stdio, off (ACP_AGENT): version 1 only, written in the platform (no protocol library), every command one of MCP-A03's, every call through the one admission order; the ACP client legs inside OS-03a are AP-23's"
+      "note": "built by AP-23 (merged round G27) and AP-24 (merged round G34). AP-24 (W3323) built the ACP agent, a thin face over MCP-A03 over stdio, off (ACP_AGENT): version 1 only, written in the platform (no protocol library), every command one of MCP-A03's, every call through the one admission order. AP-23 (W3322, merged round G27) built the ACP client inside OS-03a: version 1 only (2 refused), the agent started by OS-03b's kit (transport acp) in the namespace layer's box against the stub local endpoint, fs/* and terminal/* served by the sandbox's policy, session/request_permission answered by policy or a person, never a model, a barred class never sent to a hosted agent, and the engineering cascade's legs recorded with the verifier's verdict, none promoted; each agent's switch off"
     },
     {
       "namespace": "ACP_COMMERCE",

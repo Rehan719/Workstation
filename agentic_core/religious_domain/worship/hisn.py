@@ -58,11 +58,14 @@ CAP = 150                   # the Owner's ruling of 2026-12-18 ("utilise all as 
 CORE_TOPIC_CAP = 3          # a topic of the source matched to a daily-essentials topic of the criteria
 OTHER_TOPIC_CAP = 1         # every other topic of the source: its single most commonly used entry
 SOURCE_TOPICS = 132
-ENTRIES = 268
+ENTRIES = 268               # G67: the source's entries are numbered 1 to 267, with one more, "75a" (no 268)
+LAST_NUMBER = 267
+SUFFIXED = ("75a",)         # the one entry whose number carries a letter, exactly as the source writes it
 CREDIT = "Sunnah.com"
 KIND = "hisn-dua"
 TOPIC_KIND = "dua-topic"
-REF = re.compile(r"hisn:([1-9][0-9]{0,2})")
+REF = re.compile(r"hisn:([1-9][0-9]{0,2}|75a)")
+ENTRY_ID = re.compile(r"[1-9][0-9]{0,2}|75a")
 _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _TOPIC_ID = re.compile(r"[a-z][a-z0-9-]{0,31}")
 _SHA = re.compile(r"[0-9a-f]{64}")
@@ -88,12 +91,22 @@ def _strict(raw: bytes) -> Any:
     return json.loads(raw.decode("utf-8"), object_pairs_hook=_strict_object, parse_constant=_no_constant)
 
 
-def number_of(ref: Any) -> int:
-    """The entry's number from ONE reference (hisn:<number>, 1 to 268), or Malformed(WHOLESALE)."""
+def entry_id(v: Any) -> Optional[str]:
+    """G67 (FU-2884; the Owner's laptop sitting of 2026-12-20) - the entry's id exactly as the source gives it: "1" to
+    "267", or "75a"; None for anything else (no 268, no other letter, no padding, no case change)."""
+    if not isinstance(v, str) or not ENTRY_ID.fullmatch(v):
+        return None
+    return v if v in SUFFIXED or 1 <= int(v) <= LAST_NUMBER else None
+
+
+def number_of(ref: Any):
+    """The entry's number from ONE reference (hisn:<number>, 1 to 267, or hisn:75a), or Malformed(WHOLESALE): a whole
+    number for a plain entry, the string "75a" for the one the source numbers with a letter (G67)."""
     m = REF.fullmatch(ref) if isinstance(ref, str) else None
-    if not m or not 1 <= int(m.group(1)) <= ENTRIES:
+    eid = entry_id(m.group(1)) if m else None
+    if eid is None:
         raise Malformed(WHOLESALE)
-    return int(m.group(1))
+    return eid if eid in SUFFIXED else int(eid)
 
 
 def check(d: Any) -> Dict[str, Any]:
@@ -230,7 +243,9 @@ def write_selection(sel: Dict[str, Any], path: Optional[pathlib.Path] = None) ->
     p = pathlib.Path(path or SELECTION)
     check(sel)
     with store_lock(p):
-        atomic_write_json(p, sel, indent=1)
+        #  G67 review 2: a tracked file the Owner's run writes for a reviewed commit, so in its own convention on
+        #  Windows too (indent 1, LF, one final newline): git shows the selection's changes only, never every line
+        atomic_write_json(p, sel, indent=1, newline="\n", final_newline=True)
 
 
 def entry_link(number: int) -> Optional[str]:
@@ -240,9 +255,10 @@ def entry_link(number: int) -> Optional[str]:
         tpl = str((egress.operating_rows().get(PROVIDER) or {}).get("entry_link") or "")
     except Exception:                       # noqa: BLE001 - no template read: no link, so the entry is not shown
         return None
-    if not tpl.startswith("https://") or tpl.count("{number}") != 1:
+    eid = entry_id(str(number)) if isinstance(number, (int, str)) and not isinstance(number, bool) else None
+    if not tpl.startswith("https://") or tpl.count("{number}") != 1 or eid is None:
         return None
-    return tpl.replace("{number}", str(int(number)))
+    return tpl.replace("{number}", eid)
 
 
 # ── the stored text (the data store) ─────────────────────────────────────────────────────────────────────────────────
@@ -256,7 +272,8 @@ def digest(text: str) -> str:
 
 
 def _entry_ok(k: str, e: Any) -> bool:
-    return (isinstance(e, dict) and k.isdigit() and e.get("number") == int(k) and e.get("ref") == f"hisn:{k}"
+    return (isinstance(e, dict) and entry_id(k) == k and e.get("number") == (k if k in SUFFIXED else int(k))
+            and e.get("ref") == f"hisn:{k}"
             and isinstance(e.get("arabic"), str) and e["arabic"].strip() and e.get("arabic_sha256") == digest(e["arabic"])
             and isinstance(e.get("link"), str) and e["link"].startswith("https://")
             and isinstance(e.get("fetched_at"), str) and bool(_TS.fullmatch(e["fetched_at"]))
@@ -284,7 +301,8 @@ def put_entries(fetched: List[Dict[str, Any]], sel: Dict[str, Any]) -> int:
     p.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(p):
         d = read_json_strict(p, {"entries": {}}, dict)
-        ents = {k: v for k, v in (d.get("entries") or {}).items() if k.isdigit() and int(k) in chosen}
+        ents = {k: v for k, v in (d.get("entries") or {}).items() if entry_id(k) == k
+                and (k if k in SUFFIXED else int(k)) in chosen}
         for e in fetched:
             if e.get("number") in chosen and _entry_ok(str(e.get("number")), e):
                 ents[str(e["number"])] = e

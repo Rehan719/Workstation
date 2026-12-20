@@ -568,6 +568,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     As you ruled on 12 December (W3402): one signing key, held only on your laptop, signs your release manifests,
     outside documents and the lab's requests (with FU-2685, which comes with G09); you set it up at Sitting 1, free,
     with no outside account (docs/OWNER_SITTINGS.md). Checking the signatures is a round's (FU-2710, P2.40).
+    Done at your sitting of 20 December: you made the key with your own `new-key`, and G67 pinned its public half in
+    docs/OWNER_SIGNING_KEY.json. Still yours: the backup (not made yet: copy the key's folder to a USB stick when one
+    is available, then confirm it); the row closes then.
   - Making the holdout commitment (FU-2601, merged round G02, W2802), as you ruled on 11 December (decision F2): at
     your own terminal, `python -m agentic_core.owner_records holdout new --k 1`; keep the printed recovery sheet (the
     seed and the commitment's digest) in your password manager, never in a file of the repository or an AI session;
@@ -654,6 +657,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     G66 (after the sitting of 2026-12-20 refused the 100-topic page): record that decision with your own command at
     your terminal, `python scripts/source_admission.py admit retrieval_sunnah_hisn` (it asks you to type the name
     again; `withdraw` undoes it), not a helper; the selector now reads the topics in two pages of 100.
+    G67 (after the second refusal that day: the source is ONE book of 132 chapters, entries 1 to 267 and 75a): FIRST
+    run the structure-only probe, `python scripts/hisn_select.py --probe --as <your account>` (same settings; it prints
+    counts, numbers, key names and PASS/FAIL checks only, no text, and writes nothing); only if every check passes,
+    run the selector. If a check fails, bring the probe's output to a round.
     It covers all 132 topics (the daily essentials up to 3 each, at most 150 of 268). The selection is adopted by
     your rulings of 2026-12-18; a scholar confirms it before the public release. Default if
     you say nothing: the selection stays empty and no dua is shown.
@@ -682,6 +689,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2940 (G53, W1919): the historical settings and the virtual mosque carry no narrative; name the sources, have
     a person enter each paragraph from them, and have a rostered scholar approve each form. Default if you say
     nothing: every setting stays withheld.
+  - FU-2949 (G27, W3010, W3011): at sitting (1), fetch the five agent programs' pinned releases and record each
+    version, sha256 and date in locks/worker/agents.json, and write the framework's lock with scripts/worker_lock.py.
+    Default if you say nothing: every agent stays "not installed here"; a pin switches nothing on.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

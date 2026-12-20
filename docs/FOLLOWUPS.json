@@ -38757,10 +38757,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2906",
       "note": "",
-      "slot_source": "W3024 charters P14.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.8 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "material.py: the random fence, recall and keep_text off, pinned descriptions only, mcp_result barred, no product caller; MCP_ATTACKS (35 rows) in the one census; merged round G23; test_w2906_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2324",
@@ -38774,10 +38778,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2906",
       "note": "",
-      "slot_source": "W3024 charters P14.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.9 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the two V04 plants (isolation KI03, religion KR03), the entities slice, the completion record by state; the counted calibration that catches them is the Owner's run at M48; merged round G23; test_w2906_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2325",
@@ -38830,10 +38838,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2913",
       "note": "",
-      "slot_source": "W3024 charters P14.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.12 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "tasks.py (a person starts it; mcp_task off, no retry; an unknown outcome never retried) and apps.py (MCP_APPS off, protected; the two metadata classes only); built on 2026-07-28 (FU-2946); merged round G23; test_w2913_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2328",
@@ -38847,10 +38859,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2914",
       "note": "",
-      "slot_source": "W3024 charters P14.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.13 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "connectors.py: the template, the shapes (a write is S4, refused), first contact quarantines, the credential scan; three reference connectors; merged round G23; test_w2914_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2329",
@@ -39222,7 +39238,7 @@
       "slot": "P15.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951.",
       "slot_source": "W3024 charters P15.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -41244,7 +41260,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-12 (about 12:20 UK time) (W3402), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day for the decisions waiting on the Owner were accepted. Decision (with FU-2685, which comes with G09 and is not in this register yet): one signing key, held only on the Owner's laptop, signs the Owner's release manifests, outside documents and the lab's requests; it is set up at Sitting 1 (about Tue 22 Dec; docs/OWNER_SITTINGS.md), free, with no outside account. Verifying such signatures needs a code change, a round's, registered by W3402 as FU-2710 (P2.40: the reader names nothing whose signature does not verify). Still the Owner's: creating the key and pinning its public half at Sitting 1; the row stays open until it is made.",
+      "note": "OWNER RULING 2026-12-12 (about 12:20 UK time) (W3402), in the Owner's words: \"go with your recommendations\": the recommendations given in chat that day for the decisions waiting on the Owner were accepted. Decision (with FU-2685, which comes with G09 and is not in this register yet): one signing key, held only on the Owner's laptop, signs the Owner's release manifests, outside documents and the lab's requests; it is set up at Sitting 1 (about Tue 22 Dec; docs/OWNER_SITTINGS.md), free, with no outside account. Verifying such signatures needs a code change, a round's, registered by W3402 as FU-2710 (P2.40: the reader names nothing whose signature does not verify). Still the Owner's: creating the key and pinning its public half at Sitting 1; the row stays open until it is made. OWNER SITTING C 2026-12-20 (laptop, act B): the key was made by the Owner's own python -m agentic_core.owner_signing new-key, typed by the Owner outside any AI session; the private half is kept encrypted outside the repository, in a folder of the Owner's choosing; the command printed only the public half. G67 pinned it in docs/OWNER_SIGNING_KEY.json (state pinned, algorithm ed25519, public_key 024e4cdeb2d6ffd6aaa90b187b633e7dce58f2ece7ef546e703a1601dce2c4df) by this reviewed commit; FU-2710's reader verifies records against it (a record signed by any other key names nothing). STILL OPEN, the Owner's only: the key's backup. The Owner's addendum to sitting C (2026-12-20): the key file is NOT backed up yet; it is on the laptop only, encrypted, in a folder under the Owner's Documents outside the repository; the passphrase is held in the Owner's memory only and written in no file; the Owner copies that folder to a USB stick when one is available. Losing the file or the passphrase exposes nothing (the repository holds only the public half): the remedy is a new key by new-key and a new pin by a reviewed commit. The row closes when the Owner confirms the backup is made.",
       "tier": 2,
       "slot_source": "the Owner's act (the Owner's ruling of 2026-12-12): the key is made and kept on the Owner's laptop, at Sitting 1; no round or AI makes or sees it"
     },
@@ -42648,10 +42664,10 @@
       "slot_source": "an admitted tool exists only with the first connector (P14.13); before it no row is admitted",
       "tier": 3,
       "batched_into": {
-        "round": "W2914",
+        "round": "W2914a",
         "file": "agentic_core/mcp/perimeter.py",
-        "by": "W2501",
-        "on": "2026-12-12"
+        "by": "W2914",
+        "on": "2026-12-20"
       }
     },
     {
@@ -42673,10 +42689,10 @@
       "slot_source": "a credential is needed only by a named connector (P14.13)",
       "tier": 3,
       "batched_into": {
-        "round": "W2914",
+        "round": "W2914a",
         "file": "agentic_core/mcp/client.py",
-        "by": "W2904",
-        "on": "2026-12-12"
+        "by": "W2914",
+        "on": "2026-12-20"
       }
     },
     {
@@ -42702,7 +42718,20 @@
         "file": "agentic_core/mcp/perimeter.py",
         "by": "W2904",
         "on": "2026-12-12"
-      }
+      },
+      "reopened": [
+        {
+          "on": "2026-12-20",
+          "by": "W2914",
+          "because": "G23 built the perimeter's refusal at the hold, but adding the register row H92 needs its BEFORE_PUBLIC_RELEASE item and the holds guards' pinned lists, which the round left; the hold's row is still not in docs/HOLDS_REGISTER.json",
+          "was": "done",
+          "closed_by": "W2914",
+          "closed_on": "2026-12-20",
+          "closed_because": "built",
+          "because_means": "the work this row asked for was done in this round, not found already done",
+          "close_note": "the hold MCP connectors is H92 (numbered at the landing), its site perimeter.py _hold_released, released only by the Owner's dated record; merged round G23; test_w2914_"
+        }
+      ]
     },
     {
       "id": "FU-2683",
@@ -42718,11 +42747,16 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3411",
       "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): NOT RUN in effect. The Owner ran E1 on the Windows laptop; agentic_core/lab/drives._contained_child runs on POSIX only, so nothing ran, yet both arms were scored fail (10 and 10). The record is kept as evidence (docs/owner_sitting1/act1_E1_on_windows_NOT_a_calibration_lab-E1-cf3fafbcfb.json) and docs/lab_runs/E1.json was NOT replaced. W3407 fixed the scoring: a trial whose child cannot run is kept \"not run\" with the reason, and E1's calibration is not computed from such arms (test_w2503_). The row stays open: E1 is run on a POSIX development worker (Linux, or WSL on the laptop).",
       "slot_source": "P12.4 clause 6: E1's record is the item's own calibration, and only the Owner runs the lab",
-      "tier": 2
+      "tier": 2,
+      "because": "performed_not_assessable",
+      "because_means": "the work was performed and its answer is NOT ASSESSABLE, with a basis",
+      "close_note": "The Owner's run, 2026-12-20, laptop (Ubuntu 24.04 under WSL), main d1166a76: run lab-E1-86335a9115, 20 trials, none not run; baseline (294a586a) 2 pass 8 fail, candidate W1761 (74413f44) 10 pass; CALIBRATED; data root unchanged. Record committed by the Owner's laptop (owner-e1-dec ea406d56) and landed by W3411; test_w2503_ holds it to the runner's calibration rule recomputed from its arms and trials. Learned: nothing new was learned",
+      "closed_on": "2026-12-20",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2684",
@@ -42764,7 +42798,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G67 (2026-12-20): the Owner's signing key is now made and pinned (FU-2453), but this row's ACCEPT is not about the key: the maker must seed the sandbox's synthetic accounts and sign in the environment's named person so that AE09 runs as a person who does not own the sibling, with a guard driving a made-up transport. None of that is built yet, so the row stays open on P12.6; signing the lab's requests with the pinned key is FU-2924.",
       "slot_source": "P12.6 clause 1: the entity-scoped environment",
       "tier": 2
     },
@@ -44085,7 +44119,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): Docling 2.159.1 installed CPU only (torch 2.16.0+cpu, 1.5 GB) into its own worker folder, with its layout model only (docling-layout-heron, 328 MB) by Docling's own download tool; docling 2.159 brings rapidocr as a base dependency, so an OCR library is present although no OCR extra or OCR model was installed; locks/worker/docling.txt pinned; poetry.lock, requirements.txt and the product venv unchanged. test_w3015_ failed only because it asserted the lock pending (W3407 made it hold both states). NOT YET: test_w3015_ and the comparison route on made-up PDFs with the real library and the network none; the row stays open until they are run at a sitting.",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): Docling 2.159.1 installed CPU only (torch 2.16.0+cpu, 1.5 GB) into its own worker folder, with its layout model only (docling-layout-heron, 328 MB) by Docling's own download tool; docling 2.159 brings rapidocr as a base dependency, so an OCR library is present although no OCR extra or OCR model was installed; locks/worker/docling.txt pinned; poetry.lock, requirements.txt and the product venv unchanged. test_w3015_ failed only because it asserted the lock pending (W3407 made it hold both states). NOT YET: test_w3015_ and the comparison route on made-up PDFs with the real library and the network none; the row stays open until they are run at a sitting. OWNER SITTING C 2026-12-20 (laptop, act C; WS_WORKER_ENVS set): worker_lock.py check said every worker lock is whole, and pytest -k test_w3015_ passed (1 passed, 241.88 s, no outbound connection from python). G67 records that this does NOT exercise the real library: on Windows the test reads the real pinned lock and docling_state (installed, pinned) and then returns at its non-POSIX branch, and on POSIX it drives a made-up stand-in package; so the ACCEPT's run with the real library and the network none is still not done. The row stays open until a sitting runs test_w3015_ and the comparison route on made-up PDFs with the real library (on a POSIX worker, or once the guard has a leg that drives the real library on Windows).",
       "tier": 3,
       "slot_source": "the Owner's act at Sitting 1 (ruling of 12 Dec: Docling approved for install then; FU-2687's rule: a worker library is installed by the Owner, never fetched by a round)"
     },
@@ -44617,7 +44651,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G27 (W3322, 2026-12-20) built the ACP client: clauses (1)-(7) driven by test_w3322_ (integration_tests/test_g27_agents.py); the item stays open on FU-2840, FU-2952 and FU-2953.",
       "slot_source": "W3301 charters P17.22 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -45740,8 +45774,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2914",
       "note": "",
       "slot_source": "Integration I12 of rounds v2: MCP-E01's connector kit (P14.13, merged round G23) reuses the one recorded-fixture kit G39 built",
       "tier": 3,
@@ -45750,7 +45784,11 @@
         "file": "agentic_core/adapters/recorded.py",
         "by": "W3016",
         "on": "2026-12-13"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "connectors.first_contact_recorded and recorded_answer read through recorded.load and recorded.Replay and screen through recorded.synthetic_refusal; the contained reference servers answer fixed made-up text (they cannot import the kit under the block); merged round G23; test_w2914_",
+      "closed_on": "2026-12-20"
     },
     {
       "id": "FU-2849",
@@ -46542,7 +46580,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G65 review 2: the gate also holds each operation of the source to its own day's cap (docs/SCHOLARLY_PROVIDERS.json daily: the list of topics 2, a topic's entries 42, an entry 150; the provider's 200 over all), so a run reads at most 42 topics' entries in a day whatever calls it; 'one request per daily-essentials topic' above means each topic of the source matched to one (at most 3 for each of the 14, 42 in all). OWNER SITTING 2026-12-20 (laptop, part B, step 2): FAILED and stopped safely. The Owner recorded the admission decision with a helper outside the repository (no command wrote it); hisn_select then refused whole: 'the list of topics could not be read in the shape expected'. Cause, from the published source (sunnah-com/api, pagination_params): limit is capped at 100, and the list was asked with limit 200 in one request, so 100 of the 132 topics came back with next 2. Nothing was chosen, written or fetched; used that day: the list 1 of 2, the provider 1 of 200; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. G66 fixed it: the list is read in pages (limit 100, page 1, then the page each answer's next names until null, at most 3 pages, each one counted request; the whole-list check runs on the joined pages and still refuses whole); the list's own day's cap is 4 (a run of two pages and one retry); the topic and entry shapes are the published source's exactly (a topic {bookNumber (a string), book [{lang, name}], hadithStartNumber, hadithEndNumber, numberOfHadith}, an entry {hadithNumber (a string), hadith [{lang, body, ...}]}), any other refusing the run; and the Owner's own terminal command records the dated decision: python scripts/source_admission.py admit retrieval_sunnah_hisn (withdraw to undo; refused in an AI session or when not typed at a terminal; it writes only the admission fields and never a key). STILL OPEN: the Owner retries at a sitting with their key and decision.",
+      "note": "G65 review 2: the gate also holds each operation of the source to its own day's cap (docs/SCHOLARLY_PROVIDERS.json daily: the list of topics 2, a topic's entries 42, an entry 150; the provider's 200 over all), so a run reads at most 42 topics' entries in a day whatever calls it; 'one request per daily-essentials topic' above means each topic of the source matched to one (at most 3 for each of the 14, 42 in all). OWNER SITTING 2026-12-20 (laptop, part B, step 2): FAILED and stopped safely. The Owner recorded the admission decision with a helper outside the repository (no command wrote it); hisn_select then refused whole: 'the list of topics could not be read in the shape expected'. Cause, from the published source (sunnah-com/api, pagination_params): limit is capped at 100, and the list was asked with limit 200 in one request, so 100 of the 132 topics came back with next 2. Nothing was chosen, written or fetched; used that day: the list 1 of 2, the provider 1 of 200; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. G66 fixed it: the list is read in pages (limit 100, page 1, then the page each answer's next names until null, at most 3 pages, each one counted request; the whole-list check runs on the joined pages and still refuses whole); the list's own day's cap is 4 (a run of two pages and one retry); the topic and entry shapes are the published source's exactly (a topic {bookNumber (a string), book [{lang, name}], hadithStartNumber, hadithEndNumber, numberOfHadith}, an entry {hadithNumber (a string), hadith [{lang, body, ...}]}), any other refusing the run; and the Owner's own terminal command records the dated decision: python scripts/source_admission.py admit retrieval_sunnah_hisn (withdraw to undo; refused in an AI session or when not typed at a terminal; it writes only the admission fields and never a key). STILL OPEN: the Owner retries at a sitting with their key and decision. OWNER SITTING C 2026-12-20 (laptop, act A): FAILED a second time and stopped safely. The Owner typed the admission with python scripts/source_admission.py admit retrieval_sunnah_hisn (the gate then answered admitted); hisn_select refused after ONE request (page 1; the list 2 of 4 that day): 'the list of topics could not be read in the shape expected, naming each of the 132 topics once'. Nothing was chosen, written or fetched; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. Cause, read by the Owner from the public page with no key: Hisn al-Muslim is ONE book (with an introduction) holding 132 CHAPTERS numbered 1 to 132, so the topics are chapters, not books; its entries are 1 to 267 and 75a (no 268), so the entry operation (1 to 268) could not ask for 75a. Also: source_admission wrote the register with CRLF and no final newline on Windows, so git showed the whole file changed. G67 fixed it: hisn_select reads the list of books once (exactly one book, or NO_BOOK), that book's chapters in pages (limit 100, following next, at most 3; each of 1 to 132 once by chapterId) and its entries in pages (limit 100, at most 3), mapping each entry to its chapter by the entry's chapterId (the published chapter carries no range of entries), every entry once, every chapter holding one, any departure refusing the run whole; hisn_entry takes 1 to 267 and 75a exactly, and the selection records the id as the source gives it (hisn:75a); the day's caps: the books 3, the chapters' pages 6, the entries' pages 7, an entry 150 (a probe, a run and one retry; 166 of 200); a structure-only probe, python scripts/hisn_select.py --probe --as <account>, under the same gate, prints counts, numbers, key names, page values and which checks pass or fail, no text and no title, and writes nothing: it is the first step of the next retry (docs/DEPLOYMENT.md); source_admission writes the register in its own convention (indent 1, LF, one final newline) on Windows too. The run now passes the one book's text through in transit (three pages, read for each entry's chapter and its Arabic's length only, never kept or printed), replacing 'never the full text of the whole book' above: for the Owner's confirmation at the round's religious-content review. STILL OPEN: the Owner runs the probe, then the run, at a sitting.",
       "slot_source": "the Owner's ruling of 2026-12-18 (~17:10): the selection by stated criteria, adopted by the ruling; the scholar confirms before release",
       "tier": 2
     },
@@ -47676,6 +47714,185 @@
       "note": "",
       "slot_source": "P9.13, the AI CEO's item: the scheduled reading kept and shown",
       "tier": 2
+    },
+    {
+      "id": "FU-2946",
+      "title": "MCP Tasks were built on the 2026-07-28 revision: when the revision move lands, the Task methods are re-checked against the pinned types",
+      "why": "G23 (MCP-D01, W2913) built P14.12's Tasks (tools/call with a task, tasks/get, tasks/result; agentic_core/mcp/client.py) on the 2026-07-28 revision, because P14.14 (MCP-F01, merged round G61) has not landed and P14.12 depends on it. ACCEPT: when G61 records the 2026-12-15 revision as published or not, the client's Task messages and the tracker reference server are checked against that revision's pinned types (or the record says not published and nothing changes), and test_w2913_ is changed on purpose with a dated line if the shape moved.",
+      "source": "G23 (merged round, 2026-12-20: W2906, W2913, W2914)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/mcp/client.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.14 is the revision move these Task messages wait for",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2915",
+        "file": "agentic_core/mcp/client.py",
+        "by": "W2913",
+        "on": "2026-12-20"
+      }
+    },
+    {
+      "id": "FU-2947",
+      "title": "MCP_CONFORMANCE.json's test-matrix section is not written: test_matrix is still null, so V09 has no MCP test matrix to read",
+      "why": "G23 review 2 (MCP-A06, W2906, P14.9): the A06 brief asks for the conformance record's test-matrix section, read by V09. G23 left docs/MCP_CONFORMANCE.json's test_matrix null (scripts/mcp_conformance.py writes None) and listed it as remaining in its notes, with no row. ACCEPT: scripts/mcp_conformance.py writes a test_matrix that names each MCP guard (test_w2901_ to test_w2907_, test_w2912_ to test_w2914_, test_w2917_) against the protocol surface it drives, the render is checked, and a guard goes red when a row names a guard no test defines.",
+      "source": "G23 review 2 (merged round, 2026-12-20: W2906)",
+      "found": "2026-12-20",
+      "files": [
+        "docs/MCP_CONFORMANCE.json",
+        "scripts/mcp_conformance.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.9 is the completion record this section belongs to (MCP-A06)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2948",
+      "title": "The audit's slices have no place for agentic_core/mcp/*: the MCP server's own-entity check is cited by file, not by a slice",
+      "why": "G23 review 2 (MCP-A06, W2906, P14.9): the round row lists docs/AUDIT_SLICES.json, and the isolation plant KI03 is on agentic_core/mcp/server.py. Putting agentic_core.mcp.server in the entities slice failed W970 and W977 (a slice names route modules, and the census holds no MCP route), so G23 left AUDIT_SLICES.json unchanged and cited the file in the plant instead, listed as remaining with no row. ACCEPT: AUDIT_SLICES.json gains a place for the MCP modules that W970 and W977 read (changed on purpose with a dated line), and the isolation plant names that slice.",
+      "source": "G23 review 2 (merged round, 2026-12-20: W2906)",
+      "found": "2026-12-20",
+      "files": [
+        "docs/AUDIT_SLICES.json",
+        "agentic_core/mcp/server.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.9 puts MCP in the final audit's census, which these slices partition",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2914a",
+        "file": "agentic_core/mcp/server.py",
+        "by": "W2906",
+        "on": "2026-12-20"
+      }
+    },
+    {
+      "id": "FU-2949",
+      "title": "Sitting (1): the five agent programs fetched and pinned, and the framework's environment written",
+      "why": "locks/worker/agents.json names each agent's release artifact with status pending, and locks/worker/openhands.txt is pending: no agent can start (kit.pin_refusal, environment_refusal). The Owner fetches each pinned release at the development machine (downloads only, never a piped install script), records its version, sha256 and date in agents.json through a round, and writes the framework's lock with scripts/worker_lock.py. Nothing is switched on by this.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "locks/worker/agents.json",
+        "locks/worker/openhands.txt"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the Owner's step at sitting (1)"
+    },
+    {
+      "id": "FU-2950",
+      "title": "The agents' stub configuration names are from memory: check them against the pinned releases and drive each real agent in the box",
+      "why": "kit.stub_config gives each agent environment names that point it at the stub (base URL, telemetry off), written from memory (each agent's basis says so); the guard drives a made-up ACP agent, not the real programs. Once FU-2949's pins exist: read each release's own configuration names, correct stub_config, and run each agent once in the box against the stub (no switch left on), recording the run.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/adapters/agents/kit.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P15.14's"
+    },
+    {
+      "id": "FU-2951",
+      "title": "The framework adapter's own run and its evaluation against N05's native loop",
+      "why": "OS-03b names the OpenHands SDK in its own environment with its terminal inside the box, evaluated against N05's native loop on O03's environments. G27 built its row, switch, configuration (telemetry and its model library's outside providers off) and refusal; its SDK entry (the script the box runs) and its evaluation through OS-02a are not built, because the SDK is not present (FU-2949). It may propose (submit_proposal, held) and never approve.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/adapters/agents/kit.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P15.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P15.14's"
+    },
+    {
+      "id": "FU-2952",
+      "title": "acp.permission raised to a person has no page: answer it through the one approvals path",
+      "why": "session.Session raises a permission the fixed policy does not cover as acp.permission (MEDIUM) to an ask_person callback, whose answer counts only when decided_by_a_person holds; no route or page offers it to a person, so with no caller it is rejected. Add the kind to the one approvals path (W2111) with its level and a page, and let the session wait for the person's decision.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/interop/acp_client/session.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P17.22's"
+    },
+    {
+      "id": "FU-2953",
+      "title": "An ACP run recorded by the cascade is not yet named by its commission's delivered move, and no page lists the runs",
+      "why": "cascade.run records each run (data/agents/acp_runs.json: ids, the leg, the verdict, the made files' sha256, promoted false) but the builder's delivered move (api/commissions.py) does not read it as an artefact, and nothing shows the runs. Name the run as the delivered move's artefact (its verdict read again), and list the runs on the commission's trace.",
+      "source": "merged round G27 (W3010, W3011, W3322)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/interop/acp_client/cascade.py",
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "merged round G27: the clause this row carries is P17.22's"
+    },
+    {
+      "id": "FU-2954",
+      "title": "G27's coding agents (and the voice transcriber) can run on the Owner's laptop only through WSL, where the Linux box exists; on Windows itself they refuse",
+      "why": "G27's agent kit and the ACP client run only inside the bubblewrap namespace box, which is Linux-only, so on Windows they fail closed (the PR 490 Windows fix). The Owner's laptop now has Ubuntu 24.04 under WSL (2026-12-20, installed for E1). Running the agents there needs the box's tools installed in that distribution and a sitting step; no native Windows sandbox is planned (the Owner's question of 20 Dec, answered: Linux-only for launch).",
+      "source": "W3411 (the Owner's laptop sitting of 2026-12-20; PR 490)",
+      "found": "2026-12-20",
+      "files": [
+        "agentic_core/adapters/agents/kit.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.14",
+      "slot_source": "P15.14 is the agent adapters item; running them on the laptop is its remaining step",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3010",
+        "file": "agentic_core/adapters/agents/kit.py",
+        "by": "W3411",
+        "on": "2026-12-20"
+      }
     }
   ],
   "routes": [

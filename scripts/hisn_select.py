@@ -1,35 +1,56 @@
 """G65 rider (the Owner's rulings of 2026-12-18: ~17:10, and "utilise all as appropriate"; FU-2884) - CHOOSE THE
 KEPT SELECTION OF HISN AL-MUSLIM BY THE OWNER'S CRITERIA, then fetch only the chosen entries.
 
-Run ONCE, by the Owner, on the development worker (WS_LOOP_WORKER=on) at the next laptop sitting, with the API key in
-the machine's environment (SUNNAH_API_KEY) and SOURCE_FETCH=true set for that one run only:
+Run by the Owner, on the development worker (WS_LOOP_WORKER=on) at the next laptop sitting, with the API key in the
+machine's environment (SUNNAH_API_KEY) and SOURCE_FETCH=true set for that one run only:
 
     python scripts/source_admission.py admit retrieval_sunnah_hisn      # G66: the Owner's dated decision, typed
+    WS_LOOP_WORKER=on SOURCE_FETCH=true python scripts/hisn_select.py --probe --as <the account running it>   # G67
     WS_LOOP_WORKER=on SOURCE_FETCH=true python scripts/hisn_select.py --as <the account running it>
 
-What it does, in order, every request through the one gate (agentic_core/science/egress.py fetch_source, the
+THE SOURCE'S STRUCTURE (G67, the Owner's laptop sitting of 2026-12-20, read from the public page): Hisn al-Muslim is ONE
+book (with an introduction) holding 132 CHAPTERS numbered 1 to 132; the topics are those chapters, not books. Its
+entries are numbered 1 to 267, with one more numbered "75a" (there is no 268).
+
+THE PROBE (--probe, G67) asks the smallest set of questions that shows the source's structure: the list of books (one
+request), that book's chapters (its pages, normally two) and the first page of its entries (one request), each counted
+against the same day's caps, through the same gate. It prints ONLY structure: counts, numbers, key names, the pages'
+total/limit/previous/next, and which of the expected-shape checks pass or fail. It prints no text of any entry and no
+title, and writes nothing (the gate keeps its own day's counts, as for any request). Run it first at a retry.
+
+What the run does, in order, every request through the one gate (agentic_core/science/egress.py fetch_source, the
 source-fetch lane, with all its refusals: the PERMITTED_USE row's admission with the Owner's dated decision, the Owner's
-stop of everything, the circuit and the day's cap):
-  1. reads the collection's list of topics ONCE (hisn_topics: each topic's number, English title and its first and last
-     entry numbers); all 132 topics must be in it, or nothing is chosen. G66 (the Owner's laptop sitting of 2026-12-20):
-     the source caps a page at 100, so the list is read in pages (limit 100, page 1, then the page each answer's
-     "next" names, until it is null; at most MAX_PAGES pages, each one counted request), and the check runs on the
-     joined pages;
-  2. marks a topic CORE when its title holds, as whole words, the words of a daily-essentials topic of the criteria
-     (docs/HISN_SELECTION.json "criteria"; the first that matches; at most 3 source topics a criteria topic);
-  3. reads each CORE topic ONE REQUEST PER TOPIC (hisn_topic), never the full text of the whole book: within it the
-     shorter entries first (the shortest Arabic, then the source's own order); every other topic is not read, its
-     single most commonly used entry being its first in the source's own order;
-  4. chooses: COVERAGE first, one entry for every one of the 132 topics; then the core topics, in the criteria's order,
+stop of everything, the circuit, each operation's day's cap and the provider's):
+  1. reads the collection's list of books ONCE (hisn_books); exactly one book, or nothing is chosen;
+  2. reads that book's chapters, the topics, in pages (hisn_topics: limit 100, page 1, then the page each answer's
+     "next" names, until it is null; at most MAX_PAGES, each one counted request); all 132 chapters, each once, or
+     nothing is chosen;
+  3. reads that book's entries in pages (hisn_book_entries: limit 100, at most MAX_PAGES) to learn each entry's chapter
+     from its chapterId (the published chapter carries no range of entries): every entry, 1 to 267 and 75a, each once,
+     each in one of the 132 chapters, every chapter holding at least one, or nothing is chosen. The text passes through
+     the run in transit (read for its length only, for the ranking) and is never kept, printed or written;
+  4. marks a topic CORE when its English title holds, as whole words, the words of a daily-essentials topic of the
+     criteria (docs/HISN_SELECTION.json "criteria"; the first that matches; at most 3 source topics a criteria topic);
+     within a core topic the shorter entries first (the shortest Arabic, then the source's own order); any other
+     topic's single most commonly used entry being its first in the source's own order;
+  5. chooses: COVERAGE first, one entry for every one of the 132 topics; then the core topics, in the criteria's order,
      up to 3 entries each, until 150 in all (a selection, never the whole collection);
-  5. writes the REFERENCES ONLY into docs/HISN_SELECTION.json (core topics labelled in the Owner's words, others by
-     number; their scholar empty until a scholar on the roster confirms them), for a reviewed commit: no text read in
-     step 3, and no title of the source, is kept;
-  6. fetches only the selected entries into the data store (worship/hisn_fetch.py run), never the repository.
-It prints counts and fixed sentences only: no text of the source, no key. It refuses to replace a selection that holds
-entries unless --replace is given. Nothing calls it: it is the Owner's command. The selection it writes is adopted by the
-Owner's rulings of 2026-12-18; a scholar on the roster confirms it, and approves each entry's exact text (H09), before
-the public release; the public is shown nothing until then.
+  6. writes the REFERENCES ONLY into docs/HISN_SELECTION.json (hisn:<id>, the id exactly as the source gives it; core
+     topics labelled in the Owner's words, others by number; their scholar empty until a scholar on the roster confirms
+     them), for a reviewed commit: no text and no title of the source is kept;
+  7. fetches only the selected entries into the data store (worship/hisn_fetch.py run), never the repository.
+Any answer not in the shape expected refuses the run whole: nothing is chosen or written. It prints counts and fixed
+sentences only: no text of the source, no key. It refuses to replace a selection that holds entries unless --replace is
+given. Nothing calls it: it is the Owner's command. The selection it writes is adopted by the Owner's rulings of
+2026-12-18; a scholar on the roster confirms it, and approves each entry's exact text (H09), before the public release;
+the public is shown nothing until then.
+
+THE SHAPES, as recorded from the published source (sunnah-com/api) and not fetched in the round (G67 notes): a page is
+{"data": [...], "total", "limit", "previous", "next"}; a book {bookNumber (a string), book [{lang, name}], ...}; a
+chapter {bookNumber, chapterId, chapter [{lang, chapterNumber, chapterTitle, intro, ending}]}; an entry {collection,
+bookNumber, chapterId, hadithNumber (a string), hadith [{lang, chapterNumber, chapterTitle, urn, body, grades}]}.
+chapterId is taken as a whole number, a number with no fraction, or a string of digits with an optional ".0..." (the
+published column is a decimal); the probe says which form the source sends.
 """
 from __future__ import annotations
 
@@ -51,10 +72,15 @@ NOT_WORKER = ("refused: the selection is chosen only on the development worker (
 HAS_ENTRIES = "refused: the selection already holds entries; run with --replace to choose it again"
 NO_INDEX = ("refused: the list of topics could not be read in the shape expected, naming each of the 132 topics once, so "
             "nothing is chosen or written")
-#  G66 - the published source (sunnah-com/api, pagination_params) caps limit at 100: the list of 132 topics is two pages;
-#  a third is room, never a loop (a "next" that is not the following page, or past this, refuses the run whole)
+#  G66 - the published source (sunnah-com/api, pagination_params) caps limit at 100: a list is read in pages; a third is
+#  room, never a loop (a "next" that is not the following page, or past this, refuses the run whole)
 MAX_PAGES = 3
 NO_TOPIC = ("refused: a topic's entries could not be read in the shape expected, so nothing is chosen or written")
+#  G67 - the collection is ONE book holding the 132 chapters (the Owner's laptop sitting of 2026-12-20)
+NO_BOOK = ("refused: the collection's list of books is not the one book expected, so nothing is chosen or written")
+BOOK_NUMBER = re.compile(r"[0-9]{1,2}")
+_CHAPTER_ID = re.compile(r"([1-9][0-9]{0,2})(?:\.0+)?")
+_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,40}")
 
 
 def where_refused() -> Optional[str]:
@@ -64,10 +90,26 @@ def where_refused() -> Optional[str]:
     return None
 
 
+def expected_ids() -> List[str]:
+    """Every entry id of the collection in the source's order: 1 to 75, 75a, 76 to 267 (G67)."""
+    from agentic_core.religious_domain.worship import hisn
+    out: List[str] = []
+    for n in range(1, hisn.LAST_NUMBER + 1):
+        out.append(str(n))
+        out.extend(x for x in hisn.SUFFIXED if x[:-1] == str(n))
+    return out
+
+
 def _en(items: Any, key: str) -> Optional[str]:
-    hits = [i.get(key) for i in items or [] if isinstance(i, dict) and i.get("lang") == "en"
+    hits = [i.get(key) for i in _list(items) if isinstance(i, dict) and i.get("lang") == "en"
             and isinstance(i.get(key), str) and i[key].strip()]
     return hits[0] if hits else None
+
+
+def _list(v: Any) -> List[Any]:
+    """G67 review 1: a value the source should send as a list, or [] for anything else (a number, an object, a string),
+    so a hostile or changed answer is reported as structure by the probe, never a crash that exits as a FAIL would."""
+    return v if isinstance(v, list) else []
 
 
 def _whole(v: Any) -> bool:
@@ -84,13 +126,32 @@ def _langs(items: Any, key: str) -> bool:
         and (i[key] is None or isinstance(i[key], str)) for i in items)
 
 
-def next_page(answer: Any, page: int) -> Tuple[bool, Optional[int]]:
-    """G66 - (whether the page's answer is in the published source's paginated shape, the page its "next" names or
-    None). The shape: {"data": [...], "next": null or the following page}; a "total", when given, is the 132 topics."""
+def chapter_no(v: Any) -> Optional[int]:
+    """G67 - a chapterId as a chapter's number, 1 to 132: a whole number, a number with no fraction, or a string of
+    digits with an optional ".0..." (the published column is a decimal); None for anything else."""
     from agentic_core.religious_domain.worship import hisn
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, float):
+        n = int(v) if v.is_integer() else None
+    elif isinstance(v, int):
+        n = v
+    elif isinstance(v, str) and _CHAPTER_ID.fullmatch(v):
+        n = int(_CHAPTER_ID.fullmatch(v).group(1))
+    else:
+        n = None
+    return n if n is not None and 1 <= n <= hisn.SOURCE_TOPICS else None
+
+
+def next_page(answer: Any, page: int, total: Optional[int] = None) -> Tuple[bool, Optional[int]]:
+    """G66 - (whether the page's answer is in the published source's paginated shape, the page its "next" names or
+    None). The shape: {"data": [...], "next": null or the following page}; a "total", when given, is `total` (the 132
+    topics unless another is named: G67 reads the 268 entries the same way)."""
+    from agentic_core.religious_domain.worship import hisn
+    want = hisn.SOURCE_TOPICS if total is None else total
     if not (isinstance(answer, dict) and isinstance(answer.get("data"), list) and "next" in answer):
         return False, None
-    if "total" in answer and answer["total"] != hisn.SOURCE_TOPICS:
+    if "total" in answer and answer["total"] != want:
         return False, None
     nxt = answer["next"]
     if nxt is None:
@@ -100,35 +161,71 @@ def next_page(answer: Any, page: int) -> Tuple[bool, Optional[int]]:
     return True, nxt
 
 
-def source_topics(answer: Any) -> List[Tuple[int, str, int, int]]:
-    """[(the topic's number, its English title, its first entry, its last entry)] from the list answer (the joined
-    pages), in the source's order; [] unless it names each of the 132 topics once in the shape expected. G66: the shape
-    is the published source's, exactly: {bookNumber (a string), book [{lang, name}], hadithStartNumber,
-    hadithEndNumber, numberOfHadith (whole numbers)}; any other refuses the list whole."""
+def the_book(answer: Any) -> Optional[str]:
+    """G67 - the one book's number (a string of digits, as the operating row's path takes it) from the list of books;
+    None unless the answer names exactly one book in the published shape, on one page."""
+    if not (isinstance(answer, dict) and isinstance(answer.get("data"), list) and len(answer["data"]) == 1):
+        return None
+    if answer.get("next") is not None or answer.get("total", 1) != 1:
+        return None
+    b = answer["data"][0]
+    if not (isinstance(b, dict) and isinstance(b.get("bookNumber"), str) and BOOK_NUMBER.fullmatch(b["bookNumber"])
+            and _langs(b.get("book"), "name")):
+        return None
+    return str(int(b["bookNumber"]))
+
+
+def source_topics(answer: Any) -> List[Tuple[int, str]]:
+    """[(the topic's number, its English title)] from the book's chapters (the joined pages), in the source's order; []
+    unless they name each of the 132 chapters once in the shape expected. G67: a chapter is the published source's
+    {chapterId, chapter [{lang, chapterTitle, ...}]}, its number its chapterId (chapter_no); any other refuses the list
+    whole."""
     from agentic_core.religious_domain.worship import hisn
     data = answer.get("data") if isinstance(answer, dict) else None
     out = []
-    for b in data if isinstance(data, list) else []:
-        if not (isinstance(b, dict) and isinstance(b.get("bookNumber"), str) and _langs(b.get("book"), "name")
-                and all(_whole(b.get(k)) for k in ("hadithStartNumber", "hadithEndNumber", "numberOfHadith"))):
+    for c in data if isinstance(data, list) else []:
+        num = chapter_no(c.get("chapterId")) if isinstance(c, dict) else None
+        if num is None or not _langs(c.get("chapter"), "chapterTitle"):
             return []
-        num, lo, hi, count = b["bookNumber"], b["hadithStartNumber"], b["hadithEndNumber"], b["numberOfHadith"]
-        title = _en(b["book"], "name")
-        if not (re.fullmatch(r"[1-9][0-9]{0,2}", num) and title and int(num) <= hisn.SOURCE_TOPICS
-                and 1 <= lo <= hi <= hisn.ENTRIES and 1 <= count <= hisn.ENTRIES):
+        title = _en(c["chapter"], "chapterTitle")
+        if not title:
             return []
-        out.append((int(num), title, lo, hi))
+        out.append((num, title))
     if sorted(t[0] for t in out) != list(range(1, hisn.SOURCE_TOPICS + 1)):
         return []
     return out
 
 
-def match(criteria: Dict[str, Any], topics: List[Tuple[int, str, int, int]]) -> Dict[int, str]:
+def source_entries(answer: Any, topics: List[int]) -> Optional[List[Tuple[str, int, Optional[int]]]]:
+    """G67 - [(the entry's id as the source gives it, its chapter, the length of its Arabic or None)] from the book's
+    entries (the joined pages), in the source's order; None unless every entry of the collection (expected_ids) is
+    there once, each {hadithNumber, chapterId, hadith [{lang, body, ...}]} in the published shape, in one of `topics`,
+    and every topic holds at least one. The text is read for its length only and not kept."""
+    from agentic_core.religious_domain.worship import hisn
+    data = answer.get("data") if isinstance(answer, dict) else None
+    if not isinstance(data, list):
+        return None
+    out: List[Tuple[str, int, Optional[int]]] = []
+    for h in data:
+        if not (isinstance(h, dict) and _langs(h.get("hadith"), "body")):
+            return None
+        eid = hisn.entry_id(h.get("hadithNumber"))
+        ch = chapter_no(h.get("chapterId"))
+        if eid is None or ch not in topics:
+            return None
+        ar = [i["body"] for i in h["hadith"] if i["lang"] == "ar" and isinstance(i["body"], str) and i["body"].strip()]
+        out.append((eid, ch, len(ar[0]) if ar else None))
+    if sorted(e for e, _c, _l in out) != sorted(expected_ids()) or {c for _e, c, _l in out} != set(topics):
+        return None
+    return out
+
+
+def match(criteria: Dict[str, Any], topics: List[Tuple[Any, ...]]) -> Dict[int, str]:
     """{source topic number: criteria topic id} for the CORE topics: each source topic to the FIRST criteria topic whose
     words appear in its title as whole words; at most MAX_SOURCE_TOPICS a criteria topic, in the source's order."""
     out: Dict[int, str] = {}
     took: Dict[str, int] = {}
-    for num, title, _lo, _hi in topics:
+    for num, title, *_rest in topics:
         low = title.lower()
         for t in criteria["topics"]:
             if any(re.search(r"\b" + re.escape(w) + r"\b", low) for w in t["match"]):
@@ -139,38 +236,27 @@ def match(criteria: Dict[str, Any], topics: List[Tuple[int, str, int, int]]) -> 
     return out
 
 
-def entries_of(answer: Any, lo: int, hi: int) -> Optional[List[int]]:
-    """The topic's entry numbers (within its first and last), the shorter Arabic first, then the source's order; the
-    text itself is read for its length only and not kept. G66: None unless the answer is the published source's shape,
-    exactly: {"data": [{hadithNumber (a string), hadith [{lang, body, ...}]}], "next": null} (one page holds the topic)."""
-    if not (isinstance(answer, dict) and isinstance(answer.get("data"), list) and answer.get("next", 0) is None):
-        return None
-    out = []
-    for h in answer["data"]:
-        if not (isinstance(h, dict) and isinstance(h.get("hadithNumber"), str) and _langs(h.get("hadith"), "body")):
-            return None
-        num = h["hadithNumber"]
-        ar = [i["body"] for i in h["hadith"] if i["lang"] == "ar" and isinstance(i["body"], str) and i["body"].strip()]
-        if re.fullmatch(r"[1-9][0-9]{0,2}", num) and lo <= int(num) <= hi and ar:
-            out.append((len(ar[0]), int(num)))
-    return [n for _l, n in sorted(out)]
+def ranked_of(entries: List[Tuple[str, int, Optional[int]]], num: int) -> List[str]:
+    """A topic's entries, the shorter Arabic first, then the source's order; an entry with no Arabic is not ranked."""
+    mine = [(length, i, eid) for i, (eid, ch, length) in enumerate(entries) if ch == num and length is not None]
+    return [eid for _l, _i, eid in sorted(mine)]
 
 
-def choose(criteria: Dict[str, Any], topics: List[Tuple[int, str, int, int]], core: Dict[int, str],
-           ranked: Dict[int, List[int]], cap: int, core_cap: int) -> List[Tuple[int, int]]:
-    """[(source topic number, entry number)]: one for every topic first (a core topic's best ranked entry, any other's
+def choose(criteria: Dict[str, Any], topics: List[Tuple[int, str, List[str]]], core: Dict[int, str],
+           ranked: Dict[int, List[str]], cap: int, core_cap: int) -> List[Tuple[int, str]]:
+    """[(source topic number, entry id)]: one for every topic first (a core topic's best ranked entry, any other's
     first in the source's order), then the core topics' next entries in the criteria's order, at most core_cap a core
     topic, cap in all, no entry twice."""
-    chosen: List[Tuple[int, int]] = []
+    chosen: List[Tuple[int, str]] = []
     seen = set()
-    for num, _t, lo, _hi in topics:
-        for n in (ranked.get(num) or []) + [lo]:
+    for num, _t, ids in topics:
+        for n in (ranked.get(num) or []) + ids[:1]:
             if n not in seen:
                 seen.add(n)
                 chosen.append((num, n))
                 break
     for t in criteria["topics"]:
-        for num in [x for x, _t, _lo, _hi in topics if core.get(x) == t["id"]]:
+        for num in [x for x, _t, _ids in topics if core.get(x) == t["id"]]:
             have = sum(1 for tn, _n in chosen if tn == num)
             for n in ranked.get(num) or []:
                 if len(chosen) >= cap or have >= core_cap:
@@ -181,6 +267,34 @@ def choose(criteria: Dict[str, Any], topics: List[Tuple[int, str, int, int]], co
                 chosen.append((num, n))
                 have += 1
     return chosen
+
+
+def _pages(operation: str, book: str, total: int, principal: Dict[str, Any], count: List[int],
+           first_only: bool = False) -> Tuple[Optional[List[Any]], Optional[str], List[Any]]:
+    """(the joined data, or None; the gate's sentence when it refused; each page's answer) of one paged operation."""
+    from agentic_core.religious_domain.worship import hisn
+    from agentic_core.science import egress
+    joined: List[Any] = []
+    answers: List[Any] = []
+    page: Optional[int] = 1
+    while page is not None:                         # G66 - in pages, at most MAX_PAGES (next_page bounds it)
+        params = {"book": int(book), "page": page}
+        if operation == "hisn_topics":              # each operation named where it is asked (the census reads them)
+            ans = egress.fetch_source(hisn.PROVIDER, "hisn_topics", params, principal=principal)
+        elif operation == "hisn_book_entries":
+            ans = egress.fetch_source(hisn.PROVIDER, "hisn_book_entries", params, principal=principal)
+        else:
+            raise ValueError("not a paged operation of the selector")
+        count[0] += 1
+        if not ans.get("ok"):
+            return None, ans.get("said") or "unknown", answers
+        answers.append(ans.get("json"))
+        good, nxt = next_page(ans.get("json"), page, total)
+        if not good:
+            return None, None, answers
+        joined.extend(ans["json"]["data"])
+        page = None if first_only else nxt
+    return joined, None, answers
 
 
 def run(principal: Dict[str, Any], replace: bool = False, path: Optional[pathlib.Path] = None) -> Dict[str, Any]:
@@ -196,35 +310,29 @@ def run(principal: Dict[str, Any], replace: bool = False, path: Optional[pathlib
     if sel["entries"] and not replace:
         return {"ok": False, "said": HAS_ENTRIES}
     crit = sel["criteria"]
-    joined: List[Any] = []
-    page: Optional[int] = 1
-    requests = 0
-    while page is not None:                         # G66 - in pages, at most MAX_PAGES (next_page bounds it)
-        ans = egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"page": page}, principal=principal)
-        requests += 1
-        if not ans.get("ok"):
-            return {"ok": False, "said": ans.get("said") or "unknown", "requests": requests}
-        good, nxt = next_page(ans.get("json"), page)
-        if not good:
-            return {"ok": False, "said": NO_INDEX, "requests": requests}
-        joined.extend(ans["json"]["data"])
-        page = nxt
-    topics = source_topics({"data": joined})
-    if not topics:
-        return {"ok": False, "said": NO_INDEX, "requests": requests}
+    count = [0]
+    books = egress.fetch_source(hisn.PROVIDER, "hisn_books", {}, principal=principal)
+    count[0] += 1
+    if not books.get("ok"):
+        return {"ok": False, "said": books.get("said") or "unknown", "requests": count[0]}
+    book = the_book(books.get("json"))
+    if book is None:
+        return {"ok": False, "said": NO_BOOK, "requests": count[0]}
+    chapters, said, _a = _pages("hisn_topics", book, hisn.SOURCE_TOPICS, principal, count)
+    if said:
+        return {"ok": False, "said": said, "requests": count[0]}
+    titled = source_topics({"data": chapters}) if chapters is not None else []
+    if not titled:
+        return {"ok": False, "said": NO_INDEX, "requests": count[0]}
+    rows, said, _a = _pages("hisn_book_entries", book, hisn.ENTRIES, principal, count)
+    if said:
+        return {"ok": False, "said": said, "requests": count[0]}
+    entries = source_entries({"data": rows}, [n for n, _t in titled]) if rows is not None else None
+    if entries is None:
+        return {"ok": False, "said": NO_TOPIC, "requests": count[0]}
+    topics = [(num, title, [e for e, ch, _l in entries if ch == num]) for num, title in titled]
     core = match(crit, topics)
-    ranked: Dict[int, List[int]] = {}
-    for num, _title, lo, hi in topics:
-        if num not in core:
-            continue
-        got = egress.fetch_source(hisn.PROVIDER, "hisn_topic", {"topic": num}, principal=principal)
-        requests += 1
-        if not got.get("ok"):
-            return {"ok": False, "said": got.get("said") or "unknown", "requests": requests}
-        got_entries = entries_of(got.get("json"), lo, hi)
-        if got_entries is None:
-            return {"ok": False, "said": NO_TOPIC, "requests": requests}
-        ranked[num] = got_entries
+    ranked = {num: ranked_of(entries, num) for num in core}
     picks = choose(crit, topics, core, ranked, hisn.CAP, hisn.CORE_TOPIC_CAP)
     labels = {t["id"]: t["label"] for t in crit["topics"]}
     today = datetime.date.today().isoformat()
@@ -237,8 +345,149 @@ def run(principal: Dict[str, Any], replace: bool = False, path: Optional[pathlib
     hisn.write_selection(new, path)
     fetched = hisn_fetch.run(principal)
     return {"ok": bool(fetched.get("ok")), "said": "chosen by the Owner's criteria and written for a reviewed commit",
-            "requests": requests, "topics": len(topics), "core": len(core), "entries": len(picks),
+            "requests": count[0], "topics": len(topics), "core": len(core), "entries": len(picks),
             "kept": fetched.get("kept", 0), "fetch": fetched.get("outcomes") or {}, "fetch_said": fetched.get("said")}
+
+
+# ── the structure-only probe (G67) ───────────────────────────────────────────────────────────────────────────────────
+def _num(v: Any) -> str:
+    """A value as structure only: a whole number as itself, null as null, anything else by its kind (never its text)."""
+    if v is None:
+        return "null"
+    if _whole(v):
+        return str(v)
+    return f"<{type(v).__name__}>"
+
+
+def _keys(objs: Any) -> str:
+    """The key names of a list of objects (their union, sorted), named only when a key is a plain identifier."""
+    names = set()
+    odd = 0
+    for o in objs if isinstance(objs, list) else [objs]:
+        for k in (o.keys() if isinstance(o, dict) else []):
+            if isinstance(k, str) and _KEY.fullmatch(k):
+                names.add(k)
+            else:
+                odd += 1
+    return ", ".join(sorted(names)) + (f" (+{odd} other)" if odd else "") if names or odd else "(none)"
+
+
+def _page_line(name: str, page: int, ans: Any) -> str:
+    if not isinstance(ans, dict):
+        return f"{name} page {page}: the answer is not an object (<{type(ans).__name__}>)"
+    data = ans.get("data")
+    return (f"{name} page {page}: keys [{_keys(ans)}]; data items {len(data) if isinstance(data, list) else _num(data)}"
+            f"; total {_num(ans.get('total'))}; limit {_num(ans.get('limit'))}; previous {_num(ans.get('previous'))}"
+            f"; next {_num(ans.get('next')) if 'next' in ans else '(absent)'}")
+
+
+def _forms(values: List[Any]) -> str:
+    """How values are written, by kind only: str-digits, str-decimal, str-other, int, float, null, other."""
+    out: Dict[str, int] = {}
+    for v in values:
+        if isinstance(v, bool):
+            k = "other"
+        elif isinstance(v, str):
+            k = "str-digits" if v.isdigit() and v.isascii() else ("str-decimal" if _CHAPTER_ID.fullmatch(v) else
+                                                                     "str-other")
+        elif isinstance(v, int):
+            k = "int"
+        elif isinstance(v, float):
+            k = "float"
+        elif v is None:
+            k = "null"
+        else:
+            k = "other"
+        out[k] = out.get(k, 0) + 1
+    return ", ".join(f"{k} {n}" for k, n in sorted(out.items())) or "(none)"
+
+
+def probe(principal: Dict[str, Any]) -> Dict[str, Any]:
+    """G67 - the structure-only probe: the smallest set of requests (the list of books; the book's chapters, each page;
+    the first page of its entries), each through the one gate and counted against the same caps. Answers lines of
+    structure only (counts, numbers, key names, page values, each check's pass or fail); writes nothing."""
+    from agentic_core.religious_domain.worship import hisn
+    from agentic_core.science import egress
+    why = where_refused()
+    if why:
+        return {"ok": False, "said": why, "lines": [], "checks": [], "requests": 0, "refused": True}
+    lines: List[str] = []
+    checks: List[Tuple[str, bool]] = []
+    count = [0]
+
+    def done(said: str, refused: bool = False) -> Dict[str, Any]:
+        lines.append(f"requests to the source: {count[0]}")
+        return {"ok": not refused and bool(checks) and all(ok for _c, ok in checks), "said": said, "lines": lines,
+                "checks": checks, "requests": count[0], "refused": refused}
+    books = egress.fetch_source(hisn.PROVIDER, "hisn_books", {}, principal=principal)
+    count[0] += 1
+    if not books.get("ok"):
+        return done(books.get("said") or "unknown", True)
+    bj = books.get("json")
+    lines.append(_page_line("books", 1, bj))
+    bdata = bj.get("data") if isinstance(bj, dict) and isinstance(bj.get("data"), list) else []
+    lines.append(f"books: item keys [{_keys(bdata)}]; language item keys "
+                 f"[{_keys([i for b in bdata if isinstance(b, dict) for i in _list(b.get('book')) if isinstance(i, dict)])}]")
+    for b in bdata[:3]:
+        if isinstance(b, dict):
+            bn = b.get("bookNumber")
+            lines.append(f"  a book: bookNumber {bn if isinstance(bn, str) and BOOK_NUMBER.fullmatch(bn) else _forms([bn])}"
+                         f"; hadithStartNumber {_num(b.get('hadithStartNumber'))}; hadithEndNumber "
+                         f"{_num(b.get('hadithEndNumber'))}; numberOfHadith {_num(b.get('numberOfHadith'))}")
+    book = the_book(bj)
+    checks.append(("exactly one book, its number a string of digits, on one page", book is not None))
+    if book is None:
+        return done("probed: the list of books is not the one book expected; nothing more was asked")
+    chapters, said, answers = _pages("hisn_topics", book, hisn.SOURCE_TOPICS, principal, count)
+    for i, a in enumerate(answers, 1):
+        lines.append(_page_line("chapters", i, a))
+    if said:
+        return done(said, True)
+    checks.append(("the chapters' pages follow next to null within 3 pages, total 132 when given", chapters is not None))
+    cdata = chapters if chapters is not None else [x for a in answers if isinstance(a, dict)
+                                                   for x in (a.get("data") if isinstance(a.get("data"), list) else [])]
+    citems = [c for c in cdata if isinstance(c, dict)]
+    lang_items = [i for c in citems for i in _list(c.get("chapter")) if isinstance(i, dict)]
+    lines.append(f"chapters: {len(cdata)} items; item keys [{_keys(citems)}]; language item keys [{_keys(lang_items)}]")
+    ids = [chapter_no(c.get("chapterId")) for c in citems]
+    lines.append(f"chapters: chapterId written as {_forms([c.get('chapterId') for c in citems])}; read as a number 1 to "
+                 f"132: {sum(1 for x in ids if x is not None)}; distinct {len({x for x in ids if x is not None})}")
+    en_nums = [_en(c.get("chapter"), "chapterNumber") for c in citems]
+    en_read = [int(x) if isinstance(x, str) and x.isdigit() and x.isascii() else None for x in en_nums]
+    lines.append(f"chapters: the English chapterNumber written as {_forms(en_nums)}; equal to chapterId: "
+                 f"{sum(1 for a, b in zip(ids, en_read) if a is not None and a == b)} of {len(citems)}")
+    titled = sum(1 for c in citems if _en(c.get("chapter"), "chapterTitle"))
+    lines.append(f"chapters: with an English title: {titled} of {len(citems)} (no title is shown)")
+    checks.append(("the chapters name each of 1 to 132 once, each with an English title",
+                   bool(source_topics({"data": cdata}))))
+    rows, said, answers = _pages("hisn_book_entries", book, hisn.ENTRIES, principal, count, first_only=True)
+    for i, a in enumerate(answers, 1):
+        lines.append(_page_line("entries", i, a))
+    if said:
+        return done(said, True)
+    checks.append(("the first page of entries is a page (total 268 when given, next the following page or null)",
+                   rows is not None))
+    edata = [h for a in answers if isinstance(a, dict) for h in (a.get("data") if isinstance(a.get("data"), list)
+                                                                  else []) if isinstance(h, dict)]
+    hl = [i for h in edata for i in _list(h.get("hadith")) if isinstance(i, dict)]
+    lines.append(f"entries (first page): {len(edata)} items; item keys [{_keys(edata)}]; language item keys [{_keys(hl)}]")
+    eids = [hisn.entry_id(h.get("hadithNumber")) for h in edata]
+    chs = [chapter_no(h.get("chapterId")) for h in edata]
+    lines.append(f"entries (first page): hadithNumber written as {_forms([h.get('hadithNumber') for h in edata])}; an id "
+                 f"of the collection (1 to 267 or 75a): {sum(1 for e in eids if e)}; chapterId written as "
+                 f"{_forms([h.get('chapterId') for h in edata])}, read as a chapter: {sum(1 for c in chs if c)}, "
+                 f"distinct chapters {len({c for c in chs if c})}")
+    ar = sum(1 for h in edata if isinstance(h.get("hadith"), list) and any(
+        isinstance(i, dict) and i.get("lang") == "ar" and isinstance(i.get("body"), str) and i["body"].strip()
+        for i in h["hadith"]))
+    en = sum(1 for h in edata if isinstance(h.get("hadith"), list) and any(
+        isinstance(i, dict) and i.get("lang") == "en" and isinstance(i.get("body"), str) and i["body"].strip()
+        for i in h["hadith"]))
+    lines.append(f"entries (first page): with an Arabic body {ar}, with an English body {en} (no text is shown)")
+    checks.append(("every entry of the first page has an id of the collection, a chapter 1 to 132 and a hadith list "
+                   "in the expected shape", bool(edata) and all(eids) and all(chs) and all(
+                       _langs(h.get("hadith"), "body") for h in edata)))
+    return done("probed: structure only; nothing was written")
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -247,7 +496,19 @@ def main(argv: Optional[List[str]] = None) -> int:
                                  "Owner's criteria, then fetch only the chosen entries")
     ap.add_argument("--as", dest="who", required=True, help="the account running the command (the principal)")
     ap.add_argument("--replace", action="store_true", help="choose again over a selection that holds entries")
+    ap.add_argument("--probe", action="store_true", help="G67: show the source's structure only (counts, numbers, "
+                    "key names, pages and checks); print no text, write nothing")
     args = ap.parse_args(argv)
+    if args.probe:
+        got = probe({"username": args.who})
+        print(got["said"])
+        for line in got["lines"]:
+            print("  " + line)
+        for name, ok in got["checks"]:
+            print(f"  {'PASS' if ok else 'FAIL'}: {name}")
+        if got.get("refused") or not got["checks"]:
+            return 2
+        return 0 if got["ok"] else 1
     out = run({"username": args.who}, replace=args.replace)
     print(out["said"])
     if out["ok"]:

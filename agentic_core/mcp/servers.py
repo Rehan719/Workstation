@@ -179,6 +179,13 @@ def check(doc: Any) -> Dict[str, Dict[str, Any]]:
                     raise Malformed(f"{tw}: {key} is pinned by a person at appraisal ("
                                     + ("S0-S5" if key == "side_effect_class" else "a sha256 in hex")
                                     + "); null only while the row is proposed")
+            #  W2914 (MCP-E01, merged round G23) - a tool shaped as a create, update or send on an outside service
+            #  is S4 (owner-reserved, refused at every call): never appraised below it (connectors.shape_class)
+            from agentic_core.mcp import connectors as _cx
+            if t["side_effect_class"] is not None and _cx.at_least(t["side_effect_class"], t["name"]) \
+                    != t["side_effect_class"]:
+                raise Malformed(f"{tw}: {t['name']} has the shape of a create, update or send, which is S4 "
+                                f"(owner-reserved), never {t['side_effect_class']}")
         out[rid] = r
     return out
 

@@ -4,7 +4,7 @@ FU-2703, FU-2859 (deletes), FU-2871 (the MCP call record) and FU-2879 (the offli
 
 Sign-in on in this process only (monkeypatch), made-up accounts (W1905's world from the spine) and every store in the
 test's own data root. The signing key of every leg is a throwaway Ed25519 key made in the test and never written; the
-tree's pin stays pending. Nothing connects outward, flips a switch, releases or approves anything, or deletes an
+tree's pin is the Owner's public key (G67), never changed by a test. Nothing connects outward, flips a switch, releases or approves anything, or deletes an
 entity. The AI-session refusal is driven by setting a marker for the call only (the suite's conftest takes the markers
 out for each test, as CI has none)."""
 from __future__ import annotations
@@ -29,6 +29,8 @@ from test_mvp_spine import (_w1729_sign_in, _w1905_setup, _w2808_doc, _w2808_key
                             _w2808_rec, _w2808_setup, client)  # noqa: F401
 
 APP = ROOT / "apps" / "workstation-superapp" / "src"
+#  G67: the public half the Owner's own `python -m agentic_core.owner_signing new-key` printed on 2026-12-20
+OWNER_PUBLIC_KEY = "024e4cdeb2d6ffd6aaa90b187b633e7dce58f2ece7ef546e703a1601dce2c4df"
 Q = "/api/v1/qep"
 
 
@@ -49,9 +51,10 @@ def _code(rel: str) -> str:
 # ── FU-2710: the Owner's one signing key ───────────────────────────────────────────────────────────────────────────
 def test_g58_fu2710_the_reader_names_nothing_whose_signature_the_pinned_key_does_not_verify(monkeypatch, tmp_path):
     """FU-2710 (the Owner's ruling of 2026-12-12 on FU-2453):
-    L1 THE PIN: docs/OWNER_SIGNING_KEY.json is pending in the tree (no key), it is a protected path (a change to it is
-       CRITICAL), and while it is pending no record verifies, so every release-manifest and external-document names
-       nothing (fail closed);
+    L1 THE PIN: docs/OWNER_SIGNING_KEY.json holds the Owner's public key in the tree (G67, pinned from what the Owner's
+       own new-key printed on 2026-12-20), it is a protected path (a change to it is CRITICAL); while a pin is pending
+       no record verifies, so every release-manifest and external-document names nothing (fail closed), and the
+       Owner's pinned key verifies no record a test's key signed;
     L2 THE READER, with a throwaway key pinned for the test: a release signed by it names its hold; the same release
        UNSIGNED, WRONGLY SIGNED (another record's signature), and RE-SIGNED BY ANOTHER KEY name nothing; a withdrawal
        signed by another key makes the store name nothing; an unsigned withdrawal (it only holds back) is read;
@@ -63,7 +66,12 @@ def test_g58_fu2710_the_reader_names_nothing_whose_signature_the_pinned_key_does
     from agentic_core import owner_signing as S
     #  L1
     pin = S.read_pin()
-    assert pin["state"] == S.PENDING and pin["public_key"] is None
+    #  G67: the tree's pin is the Owner's key, printed by their own new-key on their laptop on 2026-12-20 (sitting C);
+    #  a pending pin is still shown below (monkeypatched) to name nothing, and the Owner's pinned key verifies no record
+    #  signed by any other key (the test's own keys among them)
+    assert pin["state"] == S.PINNED and pin["public_key"] == OWNER_PUBLIC_KEY
+    assert S.pinned_key() == bytes.fromhex(OWNER_PUBLIC_KEY)
+    assert set(pin) == {"about", "state", "algorithm", "public_key"} and "Sitting 1" not in pin["about"]
     prot = json.loads((ROOT / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))
     assert any(p["glob"] in ("docs/OWNER_SIGNING_KEY.json", "agentic_core/owner_signing.py") for p in prot["paths"])
     assert {"docs/OWNER_SIGNING_KEY.json", "agentic_core/owner_signing.py"} <= {p["glob"] for p in prot["paths"]}
@@ -74,8 +82,10 @@ def test_g58_fu2710_the_reader_names_nothing_whose_signature_the_pinned_key_does
     t["write"]("doc", [doc])
     t["write"]("man", [man])
     assert H.manifest_allows(target) is True, H.manifest_state()
-    monkeypatch.setattr(S, "pinned_key", lambda: None)                 # the tree's pending pin
+    monkeypatch.setattr(S, "pinned_key", lambda: None)                 # a pending pin (the tree's until G67)
     assert H.manifest_allows(target) is False and H.manifest_state()["readable"] is False
+    monkeypatch.setattr(S, "pinned_key", lambda: bytes.fromhex(S.read_pin()["public_key"]))    # the tree's own pin
+    assert H.manifest_allows(target) is False, "a record signed by a test's key verified by the Owner's pinned key"
     #  L2
     mine = _w2808_key()
     monkeypatch.setattr(S, "pinned_key", lambda: _pub(mine))

@@ -195,3 +195,32 @@ def material(manifest: Dict[str, Any]) -> str:
     if manifest.get("refused") or "_texts" not in manifest:
         raise Refused("a refused manifest sends nothing")
     return "\n\n".join(f"[{rel} lines {s}-{e}]\n{t}" for rel, s, e, t in manifest["_texts"])
+
+
+#  W2906 (MCP-A06, P14.8; merged round G23) - AN MCP RESULT IN THE MANIFEST: an entry of the kind mcp_result names the
+#  row, the tool, the result's digest and its size, never its text. A result carrying material a kept class holds
+#  (religion, care, children's education: data_class.why_kept over the one kept-text form) is refused here, so it is
+#  never fenced and never reaches a model. agentic_core/mcp/material.py is the only caller.
+MCP_RESULT = "mcp_result"
+
+
+def mcp_result_entry(result: Dict[str, Any]) -> Dict[str, Any]:
+    """The manifest entry for one MCP result (the perimeter's shape: {untrusted: "outside MCP", row, tool, outcome,
+    texts, result_sha256}); Refused for anything else, for an outcome other than answered, or for kept material."""
+    if not isinstance(result, dict) or result.get("untrusted") != "outside MCP" or not isinstance(result.get("texts"),
+                                                                                                   list):
+        raise Refused("an MCP result is the perimeter's answer, marked untrusted; nothing else is an mcp_result")
+    if result.get("outcome") != "answered":
+        raise Refused(f"an MCP result whose outcome is {str(result.get('outcome'))[:40]!r} is not material")
+    texts = [t for t in result["texts"] if isinstance(t, str)]
+    if len(texts) != len(result["texts"]):
+        raise Refused("an MCP result's content is text only")
+    from agentic_core.ai import data_class as _dc
+    kept = _dc.why_kept("general", *[_dc.kept_text_form(t) for t in texts])
+    if kept:
+        raise Refused(f"an MCP result carrying material the platform keeps ({kept.get('names') or kept.get('by')}) "
+                      "is never handed to a model")
+    blob = "\n".join(texts).encode("utf-8")
+    return {"kind": MCP_RESULT, "data_class": MCP_RESULT, "row": str(result.get("row"))[:64],
+            "tool": str(result.get("tool"))[:64], "result_sha256": hashlib.sha256(blob).hexdigest(),
+            "bytes": len(blob)}

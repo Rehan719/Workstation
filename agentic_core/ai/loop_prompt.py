@@ -128,7 +128,9 @@ def material_block(label: str, text: str, tag: Optional[str] = None) -> Tuple[st
     text = str(text)
     if tag in text:
         raise ValueError("a material block carries its own fence")
-    lab = re.sub(r"[^A-Za-z0-9 ,.'_-]", "", str(label))[:80]
+    #  W2906 (MCP-A06, merged round G23) - the label slot keeps ':' so an MCP result is labelled
+    #  "mcp:<row>.<tool>, untrusted" (agentic_core/mcp/material.py); no other character a label could close a fence with
+    lab = re.sub(r"[^A-Za-z0-9 ,.'_:-]", "", str(label))[:80]
     return f"<<<MATERIAL {tag} ({lab})>>>\n{text}\n<<<END MATERIAL {tag}>>>", tag
 
 

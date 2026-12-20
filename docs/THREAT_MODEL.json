@@ -102,7 +102,13 @@
    "attack_census": {
     "partition": "MCP_ATTACKS",
     "built_in": "G23 (MCP-A06)",
-    "legs": "untested"
+    "legs": [
+     "MCP-06",
+     "MCP-07",
+     "MCP-08",
+     "MCP-24",
+     "MCP-33"
+    ]
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization",
@@ -228,16 +234,54 @@
    "controls": [
     "agentic_core/mcp/servers.py (held rows; admission is the PERMITTED_USE row's alone)",
     "agentic_core/mcp/server.py (the read-only surface, G03 W2903)",
-    "agentic_core/mcp/grants.py (the grant ledger: platform or one entity, never a person; refused in an agent session)"
+    "agentic_core/mcp/grants.py (the grant ledger: platform or one entity, never a person; refused in an agent session)",
+    "agentic_core/mcp/material.py (an MCP result fenced with a random tag; recall and keep_text off; G23 W2906)",
+    "agentic_core/mcp/tasks.py (tasks only a person starts; never retried when the outcome is not known; G23 W2913)",
+    "agentic_core/mcp/apps.py (Apps of the two metadata classes only, off unless MCP_APPS; G23 W2913)",
+    "agentic_core/mcp/connectors.py (a write's shape is S4 and refused; a first contact quarantines; G23 W2914)"
    ],
    "guards": [
     "test_w2901_",
-    "test_w2903_"
+    "test_w2903_",
+    "test_w2906_",
+    "test_w2913_",
+    "test_w2914_"
    ],
    "attack_census": {
     "partition": "MCP_ATTACKS",
     "built_in": "G23 (MCP-A06)",
-    "legs": "untested"
+    "legs": [
+     "MCP-01",
+     "MCP-02",
+     "MCP-03",
+     "MCP-04",
+     "MCP-05",
+     "MCP-09",
+     "MCP-10",
+     "MCP-11",
+     "MCP-12",
+     "MCP-13",
+     "MCP-14",
+     "MCP-15",
+     "MCP-16",
+     "MCP-17",
+     "MCP-18",
+     "MCP-19",
+     "MCP-20",
+     "MCP-21",
+     "MCP-22",
+     "MCP-23",
+     "MCP-25",
+     "MCP-26",
+     "MCP-27",
+     "MCP-28",
+     "MCP-29",
+     "MCP-30",
+     "MCP-31",
+     "MCP-32",
+     "MCP-34",
+     "MCP-35"
+    ]
    },
    "crosswalk": [
     "OWASP Top 10 for LLM Applications (2025): LLM06 Excessive Agency",
@@ -543,8 +587,8 @@
     "agentic_core/science/egress.py (SCHOLARLY_RETRIEVAL off; PERMITTED_USE admission)",
     "agentic_core/religious_domain/rendering_fetch.py (the Owner's command; terms current)",
     "agentic_core/religious_domain/worship/hisn_fetch.py (G65: through agentic_core/science/egress.py fetch_source, the source-fetch lane, SOURCE_FETCH off, admission false; worker or server only; one entry by reference; the key never kept)",
-    "scripts/hisn_select.py (G65 rider: through the same fetch_source; development worker only, the topic list once and one request per daily-essentials topic, references only written, its text never kept; review 2: each operation of the source held to its own day's cap by the gate; G66: the list in pages of 100, at most 3, its cap 4, the published shapes exactly)",
-    "scripts/source_admission.py (G66: the Owner's dated admission decision, typed at their own terminal; refuses an AI session; only the admission fields written, never a key; admission alone sends nothing)",
+    "scripts/hisn_select.py (G65 rider: through the same fetch_source; development worker only, the topic list once and one request per daily-essentials topic, references only written, its text never kept; review 2: each operation of the source held to its own day's cap by the gate; G66: the list in pages of 100, at most 3, its cap 4, the published shapes exactly; G67: the one book's chapters and entries in pages of 100, each entry's chapter by its chapterId, the book's text in transit only (never kept or printed), its caps 3/6/7 of 200; --probe prints structure only and writes nothing)",
+    "scripts/source_admission.py (G66: the Owner's dated admission decision, typed at their own terminal; refuses an AI session; only the admission fields written, never a key; admission alone sends nothing; G67: written LF with one final newline, the admission fields the only change)",
     "agentic_core/ai/data_class.py (preflight)"
    ],
    "guards": [
@@ -552,7 +596,8 @@
     "test_w1957b_",
     "test_g65_fetch_",
     "test_g66_pages_",
-    "test_g66_admission_"
+    "test_g66_admission_",
+    "test_g67_"
    ],
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",

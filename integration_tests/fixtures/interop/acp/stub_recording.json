@@ -1,0 +1,10 @@
+{
+ "kit": "agent-stub/1",
+ "marker": "made up for test_g27_agents.py (merged round G27); no model answered any of this",
+ "basis": "written by hand for the guard: a stand-in answer per question, replayed by agentic_core/adapters/agents/stub_endpoint.py",
+ "paths": ["/v1/chat/completions", "/v1/responses"],
+ "exchanges": [
+  {"user": "What does the readme say? (G27 stub question 1)", "answer": {"content": "STUB-ANSWER-G27-1: the readme names the made-up calculator"}},
+  {"user": "Write the plan for the failing check. (G27 stub question 2)", "answer": {"content": "STUB-ANSWER-G27-2: a plan in three steps"}}
+ ]
+}
