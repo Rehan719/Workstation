@@ -26,8 +26,6 @@ OS-02a's evaluation (P15.8), never an agent's or this module's.
 Nothing here listens, sends anything outside the box, moves a commission, promotes or deletes anything."""
 from __future__ import annotations
 
-import hashlib
-import os
 import secrets
 import time
 from typing import Any, Callable, Dict, List, Optional
@@ -89,16 +87,10 @@ def verify_run(state: Dict[str, Any]) -> Dict[str, str]:
                                     "in the work folder"}
 
 
-def _digests(work: str, names: List[str]) -> List[Dict[str, str]]:
-    out = []
-    for n in names[:200]:
-        p = os.path.join(work, *n.split("/"))
-        try:
-            with open(p, "rb") as fh:
-                out.append({"file": n, "sha256": hashlib.sha256(fh.read(8 * 1024 * 1024)).hexdigest()})
-        except OSError:
-            out.append({"file": n, "sha256": None})
-    return out
+def _digests(fs: Any, names: List[str]) -> List[Dict[str, str]]:
+    #  review 1 (G27): through the policy's link-free opener - a link the agent left in its work folder is never
+    #  followed out of the box, and a pipe is never opened
+    return [{"file": n, "sha256": fs.digest(n)} for n in names[:200]]
 
 
 def record(rec: Dict[str, Any]) -> Dict[str, Any]:
@@ -148,7 +140,7 @@ def run(commission_id: str, agent: kit.Agent, prompt: str, *, open_session: Call
            "stop_reason": stop, "error": error, "verdict": verdict,
            "refused_legs": sorted({r["leg"] for r in sess.refusals}), "raised": len(sess.raised),
            "permissions": [{k: p[k] for k in ("kind", "allowed", "answered_by")} for p in sess.permissions][:50],
-           "made": _digests(sess.fs.work, written), "promoted": False, "state": STATE,
+           "made": _digests(sess.fs, written), "promoted": False, "state": STATE,
            "said": "evidence for a person; the agent's run decides, moves and promotes nothing"}
     return record(rec)
 

@@ -845,3 +845,63 @@ def test_w3322_the_cascade_records_each_run_with_the_verifiers_verdict_and_promo
         with pytest.raises(C.Refused):
             C.act(act)
     assert g27["spy"] == []
+
+
+def test_w3322_review1_the_client_never_follows_a_link_the_agent_swaps_in_after_its_check(g27):
+    """Review 1 (G27, security). The client runs OUTSIDE the box, and the agent inside it can change its work folder
+    at any moment. L1 a folder of the work folder swapped for a link out of the box AFTER the policy's check (the race,
+    played structurally at the client's first open; no agent is started) - the write is refused and nothing lands
+    outside; L2 the same swap under a read - refused and nothing outside is read; L3 the cascade's record never hashes a
+    file through a link the agent left in its work folder."""
+    import builtins
+    from agentic_core.interop.acp_client import fs_policy as FP
+    tmp = g27["tmp"]
+    copy, work, out = tmp / "r1_tree", tmp / "r1_env", tmp / "r1_outside"
+    for d in (copy, work / "d", out):
+        d.mkdir(parents=True)
+    (out / "s.txt").write_text("outside\n", encoding="utf-8")
+    (work / "d" / "s.txt").write_text("inside\n", encoding="utf-8")
+    P = FP.Policy(copy, work)
+    fired = []
+
+    def swap():
+        if not fired:
+            fired.append(1)
+            os.rename(str(work / "d"), str(work / "d_was"))
+            os.symlink(str(out), str(work / "d"))
+
+    real_os_open, real_open = os.open, builtins.open
+
+    class _Os:
+        def __getattr__(self, n):
+            return getattr(os, n)
+
+        def open(self, *a, **k):
+            swap()
+            return real_os_open(*a, **k)
+
+    def _open(*a, **k):
+        swap()
+        return real_open(*a, **k)
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(FP, "os", _Os())
+        mp.setattr(FP, "open", _open, raising=False)
+        #  L1
+        with pytest.raises(FP.Refused):
+            P.write({"path": str(work / "d" / "pwn.txt"), "content": "x"})
+        assert fired and not (out / "pwn.txt").exists()
+        #  L2
+        os.unlink(str(work / "d"))
+        os.rename(str(work / "d_was"), str(work / "d"))
+        fired.clear()
+        with pytest.raises(FP.Refused):
+            P.read({"path": str(work / "d" / "s.txt")})
+        assert fired
+    #  L3
+    from agentic_core.interop.acp_client import cascade as C
+    P2 = FP.Policy(copy, work)
+    os.symlink(str(out / "s.txt"), str(work / "leak.txt"))
+    (work / "made.txt").write_text("made\n", encoding="utf-8")
+    got = {r["file"]: r["sha256"] for r in C._digests(P2, P2.written())}
+    assert got["leak.txt"] is None and isinstance(got["made.txt"], str) and len(got["made.txt"]) == 64

@@ -22,7 +22,6 @@ Every refusal is a sentence starting "refused:"; nothing is read or written on o
 from __future__ import annotations
 
 import os
-import pathlib
 from typing import Any, Dict, List, Optional
 
 from agentic_core.adapters.agents import kit
@@ -33,6 +32,49 @@ WRITE_BYTES = 1_000_000
 
 class Refused(ValueError):
     pass
+
+
+LINK_REFUSED = "refused: a link on the way to the file is never followed"
+
+
+def _open_beneath(base: str, rel: str, flags: int, mode: int = 0o644, make_dirs: bool = False) -> int:
+    """A descriptor for base/rel opened one folder at a time from `base` (a real folder fixed when the policy was made),
+    never through a link: each folder by O_NOFOLLOW|O_DIRECTORY relative to the one before, the file by O_NOFOLLOW,
+    and the file must be a regular one (review 1, G27: the agent, inside its box, can swap a folder of its work folder
+    for a link between the client's check and its open; a path-string open would then follow it out of the box)."""
+    import stat
+    parts = [s for s in str(rel).replace("\\", "/").split("/") if s not in ("", ".")]
+    if not parts or ".." in parts:
+        raise Refused("refused: an agent reads and writes inside its worktree copy and its work folder only")
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    if not nofollow or not hasattr(os, "O_DIRECTORY") or os.name != "posix":
+        raise Refused("refused: a file is opened only where it can be opened without following a link")
+    dfd = os.open(base, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        for part in parts[:-1]:
+            if make_dirs:
+                try:
+                    os.mkdir(part, 0o755, dir_fd=dfd)
+                except FileExistsError:
+                    pass
+            try:
+                nfd = os.open(part, os.O_RDONLY | os.O_DIRECTORY | nofollow, dir_fd=dfd)
+            except OSError:
+                raise Refused(LINK_REFUSED) from None
+            os.close(dfd)
+            dfd = nfd
+        try:
+            fd = os.open(parts[-1], flags | nofollow | getattr(os, "O_NONBLOCK", 0), mode, dir_fd=dfd)
+        except OSError:
+            raise Refused(LINK_REFUSED + " (or the file is not a regular one)") from None
+    finally:
+        os.close(dfd)
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise Refused("refused: only a regular file is read or written")
+    if hasattr(os, "set_blocking"):
+        os.set_blocking(fd, True)
+    return fd
 
 
 def _real(p: Any) -> str:
@@ -82,9 +124,9 @@ class Policy:
         from agentic_core.ai import context_manifest as cm
         real = _real(path)
         parts = [s for s in real.replace("\\", "/").split("/") if s]
-        if any(s == ".env" or s.startswith(".env.") for s in parts):
+        if any(s.lower() == ".env" or s.lower().startswith(".env.") for s in parts):
             return "refused: a .env file is never read"
-        if ".git" in parts:
+        if ".git" in [s.lower() for s in parts]:
             return "refused: the copy's git folder is never read"
         for d in _data_roots():
             if _inside(real, d):
@@ -130,7 +172,8 @@ class Policy:
         real = _real(path)
         if not os.path.isfile(real):
             raise Refused("refused: no such file in the copy or the work folder")
-        with open(real, "rb") as fh:
+        base = self.copy if _inside(real, self.copy) else self.work
+        with os.fdopen(_open_beneath(base, os.path.relpath(real, base), os.O_RDONLY), "rb") as fh:
             raw = fh.read(READ_BYTES + 1)
         if len(raw) > READ_BYTES:
             raise Refused(f"refused: the file is larger than an agent reads ({READ_BYTES} bytes)")
@@ -153,15 +196,22 @@ class Policy:
         data = content.encode("utf-8")
         if len(data) > WRITE_BYTES:
             raise Refused(f"refused: more than an agent writes at once ({WRITE_BYTES} bytes)")
-        target = pathlib.Path(os.path.normpath(path))
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if not _inside(_real(target.parent), self.work):
-            raise Refused("refused: an agent writes in its work folder only")
-        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
-        fd = os.open(str(target), flags, 0o644)
+        rel = os.path.relpath(os.path.normpath(path), self.work)
+        fd = _open_beneath(self.work, rel, os.O_WRONLY | os.O_CREAT, make_dirs=True)
+        os.ftruncate(fd, 0)
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
         return {}
+
+    def digest(self, rel: str) -> Optional[str]:
+        """The sha256 of a file the run left in the work folder (at most 8 MiB read), or None when it is not a regular
+        file reached without a link (the cascade's record; never through a link out of the box)."""
+        import hashlib
+        try:
+            with os.fdopen(_open_beneath(self.work, rel, os.O_RDONLY), "rb") as fh:
+                return hashlib.sha256(fh.read(8 * 1024 * 1024)).hexdigest()
+        except (OSError, Refused):
+            return None
 
     def written(self) -> List[str]:
         """Every file in the work folder, relative to it (what the run produced), sorted."""
