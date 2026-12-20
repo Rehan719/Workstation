@@ -434,3 +434,26 @@ def test_g67_census_rows_and_documents_carry_the_sitting_and_the_probe_is_the_fi
         assert not G65._ARABIC.search(text), (rel, "Arabic script")
         assert "sunnah.com/" not in text.lower() or rel.startswith("integration_tests"), rel
         assert not re.search("(/" + "home/|/" + "Users/|C:" + r"\\" + "Users)", text), rel
+
+
+def test_g67_probe_reports_a_non_list_where_a_list_is_expected_as_a_fail_never_a_crash(monkeypatch, tmp_path, capsys):
+    """G67 review 1: a hostile or changed answer that sends a number or an object where the source sends a list (a
+    book's names, a chapter's languages, an entry's hadith) is reported by the probe as structure and a FAIL (exit 1),
+    never an uncaught error (whose exit 1 would read as a FAIL with no lines); nothing is written either way."""
+    chapters = [chapter_item(n, t) for n, t, _i in G65.TOPIC_INDEX]
+    items = [entry_item(e, n) for e, n in SOURCE_ORDER]
+    book1 = BOOKS["data"][0]
+    for bad in (5, 1.5, {"lang": "en"}):
+        for answers in (
+                {"hisn_books": lambda q, b=bad: dict(BOOKS, data=[dict(book1, book=b)])},
+                {"hisn_books": lambda q: BOOKS,
+                 "hisn_topics": lambda q, b=bad: _paged([dict(c, chapter=b) for c in chapters], q["page"]),
+                 "hisn_book_entries": lambda q: _paged(items, q["page"])},
+                {"hisn_books": lambda q: BOOKS, "hisn_topics": lambda q: _paged(chapters, q["page"]),
+                 "hisn_book_entries": lambda q, b=bad: _paged([dict(h, hadith=b) for h in items], q["page"])}):
+            sel, asked, p = _fake_gate(monkeypatch, tmp_path, answers)
+            before = p.read_bytes()
+            assert sel.main(["--probe", "--as", "g67-owner"]) == 1, (bad, asked)
+            out = capsys.readouterr().out
+            assert "FAIL:" in out and "requests to the source:" in out, out
+            assert p.read_bytes() == before

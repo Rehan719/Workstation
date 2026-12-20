@@ -101,9 +101,15 @@ def expected_ids() -> List[str]:
 
 
 def _en(items: Any, key: str) -> Optional[str]:
-    hits = [i.get(key) for i in items or [] if isinstance(i, dict) and i.get("lang") == "en"
+    hits = [i.get(key) for i in _list(items) if isinstance(i, dict) and i.get("lang") == "en"
             and isinstance(i.get(key), str) and i[key].strip()]
     return hits[0] if hits else None
+
+
+def _list(v: Any) -> List[Any]:
+    """G67 review 1: a value the source should send as a list, or [] for anything else (a number, an object, a string),
+    so a hostile or changed answer is reported as structure by the probe, never a crash that exits as a FAIL would."""
+    return v if isinstance(v, list) else []
 
 
 def _whole(v: Any) -> bool:
@@ -421,7 +427,7 @@ def probe(principal: Dict[str, Any]) -> Dict[str, Any]:
     lines.append(_page_line("books", 1, bj))
     bdata = bj.get("data") if isinstance(bj, dict) and isinstance(bj.get("data"), list) else []
     lines.append(f"books: item keys [{_keys(bdata)}]; language item keys "
-                 f"[{_keys([i for b in bdata if isinstance(b, dict) for i in (b.get('book') or []) if isinstance(i, dict)])}]")
+                 f"[{_keys([i for b in bdata if isinstance(b, dict) for i in _list(b.get('book')) if isinstance(i, dict)])}]")
     for b in bdata[:3]:
         if isinstance(b, dict):
             bn = b.get("bookNumber")
@@ -441,7 +447,7 @@ def probe(principal: Dict[str, Any]) -> Dict[str, Any]:
     cdata = chapters if chapters is not None else [x for a in answers if isinstance(a, dict)
                                                    for x in (a.get("data") if isinstance(a.get("data"), list) else [])]
     citems = [c for c in cdata if isinstance(c, dict)]
-    lang_items = [i for c in citems for i in (c.get("chapter") or []) if isinstance(i, dict)]
+    lang_items = [i for c in citems for i in _list(c.get("chapter")) if isinstance(i, dict)]
     lines.append(f"chapters: {len(cdata)} items; item keys [{_keys(citems)}]; language item keys [{_keys(lang_items)}]")
     ids = [chapter_no(c.get("chapterId")) for c in citems]
     lines.append(f"chapters: chapterId written as {_forms([c.get('chapterId') for c in citems])}; read as a number 1 to "
@@ -463,7 +469,7 @@ def probe(principal: Dict[str, Any]) -> Dict[str, Any]:
                    rows is not None))
     edata = [h for a in answers if isinstance(a, dict) for h in (a.get("data") if isinstance(a.get("data"), list)
                                                                   else []) if isinstance(h, dict)]
-    hl = [i for h in edata for i in (h.get("hadith") or []) if isinstance(i, dict)]
+    hl = [i for h in edata for i in _list(h.get("hadith")) if isinstance(i, dict)]
     lines.append(f"entries (first page): {len(edata)} items; item keys [{_keys(edata)}]; language item keys [{_keys(hl)}]")
     eids = [hisn.entry_id(h.get("hadithNumber")) for h in edata]
     chs = [chapter_no(h.get("chapterId")) for h in edata]
