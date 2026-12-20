@@ -210,8 +210,43 @@ def test_g58_fu2474_on_windows_a_store_another_sid_owns_or_may_write_is_refused(
         monkeypatch.setattr(H.os, "name", "posix")
     assert {tmp_path.name, store.name} <= set(seen), seen
     seen.clear()
+    if sys.platform == "win32":                                        # PR 488: the POSIX leg asks os.geteuid, which
+        return                                                         # Windows lacks; its own leg is the next test
     H.store_kept_by_the_owners_user(store)                             # POSIX: the uid and mode checks, as before
     assert seen == []
+
+
+def test_pr488_an_owner_store_owned_by_the_administrators_is_read_and_another_owner_is_still_refused():
+    """PR 488 (Windows leg): a file an elevated administrator's process creates is owned by the Administrators group,
+    not by the user; such a store is read (those SIDs may write it already), with the user's own write entry; a store
+    owned by any other SID, or writable by one, is still refused; a failed read names why."""
+    from agentic_core import holds as H
+    me, admins, other = "S-1-5-21-1-2-3-1001", "S-1-5-32-544", "S-1-5-21-1-2-3-1002"
+    acl = [(0, 0x1F01FF, me), (0, 0x1F01FF, "S-1-5-18"), (0, 0x1F01FF, admins), (0, 0x120089, "S-1-5-32-545")]
+    assert H.windows_store_refusal("x", read=lambda p: (admins, me, acl)) is None
+    assert H.windows_store_refusal("x", read=lambda p: ("S-1-5-18", me, acl)) is None
+    assert "owned by another" in H.windows_store_refusal("x", read=lambda p: (other, me, acl))
+    assert "may write" in H.windows_store_refusal("x", read=lambda p: (admins, me, acl + [(0, 0x2, other)]))
+    assert H.windows_store_refusal("x", read=lambda p: (me, me, acl + [(0, 0x1F01FF, "S-1-3-4")])) is None
+    assert "may write" in H.windows_store_refusal("x", read=lambda p: (me, me, acl + [(9, 0x2, "S-1-1-0")]))
+    assert "may write" in H.windows_store_refusal("x", read=lambda p: (me, me, acl + [(5, 0x1, "")]))
+    assert "may write" in H.windows_store_refusal("x", read=lambda p: (me, me, acl + [(0, 0x40, other)]))
+    assert H.windows_store_refusal("x", read=lambda p: (me, me, acl + [(1, 0x1F01FF, "S-1-1-0")])) is None
+    assert "(no)" in H.windows_store_refusal("x", read=lambda p: (_ for _ in ()).throw(OSError("no")))
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="reads a real file's owner SID and DACL through ctypes")
+def test_pr488_on_windows_the_real_reader_reads_a_store_this_process_made(tmp_path):
+    """PR 488 (Windows leg): the real GetNamedSecurityInfoW reader reads the owner and access list of a store and its
+    folder that this process made, and neither is refused."""
+    from agentic_core import holds as H
+    store = tmp_path / "pr488_store.json"
+    store.write_text("[]", encoding="utf-8")
+    for q in (tmp_path, store):
+        owner, me, aces = H.windows_security(q)
+        assert owner.startswith("S-1-") and me.startswith("S-1-") and aces, (owner, me, aces)
+        assert H.windows_store_refusal(q) is None, (H.windows_store_refusal(q), owner, me, aces)
+    H.store_kept_by_the_owners_user(store)
 
 
 # ── FU-2452: a manifest for another build names nothing ───────────────────────────────────────────────────────────

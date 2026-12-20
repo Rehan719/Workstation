@@ -121838,6 +121838,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("Boot check", "96b0adb5ff74"),
                             #  CHANGED ON PURPOSE (G59, FU-2421): one step before the suite runs W2907's fresh-copy
                             #  refusal through a real shared library by name, a skip failing it; the rest unchanged
+                            #  CHANGED ON PURPOSE (PR 488, G58's FU-2474 on Windows): one step before them points the
+                            #  isolated-run recipe's roots at the runner account's own temp folder, so the Owner's
+                            #  record stores sit where no other account may write; the rest unchanged
+                            ("Put the suite's data under the runner account's profile", "d4abd36721e4"),
                             ("The sandbox block's fresh-copy refusal through a real shared library (FU-2421)",
                              "4a778349c8bc"),
                             ("Integration suite", "22c60093a397"),
