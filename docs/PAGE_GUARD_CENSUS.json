@@ -14,9 +14,9 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
   "pages": 280,
-  "rendered_test_files": 388,
-  "testids_declared": 2626,
-  "testids_exercised": 1886,
+  "rendered_test_files": 389,
+  "testids_declared": 2628,
+  "testids_exercised": 1888,
   "testids_not_exercised": 740,
   "testid_templates": 144,
   "testid_templates_exercised": 89
@@ -7598,9 +7598,9 @@
    "source": 0,
    "unclassified": 1,
    "driving_a_route": 1,
-   "rendered_tests": 1,
-   "testids": 14,
-   "testids_exercised": 8
+   "rendered_tests": 2,
+   "testids": 16,
+   "testids_exercised": 10
   },
   "apps/workstation-superapp/src/pages/MyWeek.tsx": {
    "tests": 0,
@@ -14541,6 +14541,7 @@
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.test.tsx",
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx"
    ]
   },
@@ -34624,6 +34625,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "messages-channel-meeting": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx"
+   ]
+  },
   "messages-channels": {
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
@@ -34679,6 +34689,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-open-meeting": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx"
    ]
   },
   "messages-page": {

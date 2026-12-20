@@ -127,6 +127,9 @@ HOOKS = {
     "ops_support_consents.json": ("an entity owner's consents and the reads logged under them: the account id taken out "
                                   "(W2117); no consent is removed", "the account's id",
                                   "agentic_core.ops.federation:erase_hook"),
+    "ops_action_runs.json": ("the typed recovery actions' runs: the executor's account name or id taken out (\"an "
+                             "erased account\"); every run and its rollback kept (W2110, G59)", "the account's name or id",
+                             "agentic_core.ops.run:erase_hook"),
     "ops_entity_actions.json": ("an entity's standing approvals, runs and fix offers: the account id taken out (W2116); "
                                 "nothing is removed and no entity is touched", "the account's id",
                                 "agentic_core.ops.actions:erase_hook"),

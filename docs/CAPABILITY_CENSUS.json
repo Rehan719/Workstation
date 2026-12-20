@@ -40111,7 +40111,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 387 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 388 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -40327,6 +40327,7 @@
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx",
     "apps/workstation-superapp/src/pages/MyWeek.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
@@ -49147,7 +49148,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 678 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 679 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -49560,6 +49561,7 @@
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.tsx",
     "apps/workstation-superapp/src/pages/MyWeek.test.tsx",
@@ -50213,7 +50215,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 224 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 225 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50305,6 +50307,7 @@
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.tsx",
     "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
@@ -52903,7 +52906,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 405 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 406 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53138,6 +53141,7 @@
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx",
     "apps/workstation-superapp/src/pages/MyWeek.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.lastrecord.test.tsx",
@@ -64499,6 +64503,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:ops_action_runs.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/run.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ops_action_runs.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/run.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:ops_alerts.json",
    "kind": "store",
    "owner": "agentic_core/ops/alerts.py",
@@ -68883,6 +68918,7 @@
      "module:agentic_core/economy/turnover.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/ops/alerts.py",
      "module:agentic_core/ops/mode.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/simulation/stage2.py",
@@ -69049,6 +69085,8 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/ai/native/__init__.py",
+     "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -70587,6 +70625,7 @@
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
+     "module:agentic_core/notifications.py",
      "module:agentic_core/org/imported_people.py",
      "module:agentic_core/org/membership.py",
      "route_group:agentic_core/api/board.py",
@@ -71178,6 +71217,8 @@
      "module:agentic_core/mcp/ceilings.py",
      "module:agentic_core/mcp/perimeter.py",
      "module:agentic_core/molecular/run_cost.py",
+     "module:agentic_core/ops/actions.py",
+     "module:agentic_core/ops/run.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/subject_screen.py",
      "module:agentic_core/science/engines.py",
@@ -76721,6 +76762,7 @@
      "agentic_core/economy/turnover.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/ops/alerts.py",
      "agentic_core/ops/mode.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/immune.py",
@@ -76780,6 +76822,8 @@
     "file": "agentic_core/api/commissions.py",
     "is": "route_group:agentic_core/api/commissions.py",
     "imports": [
+     "agentic_core/ai/native/__init__.py",
+     "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_strict_models.py",
      "agentic_core/api/change_control.py",
      "agentic_core/api/instrument_cell.py",
@@ -77566,6 +77610,7 @@
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/holds.py",
+     "agentic_core/notifications.py",
      "agentic_core/org/imported_people.py",
      "agentic_core/org/membership.py"
     ],
@@ -77846,6 +77891,8 @@
      "agentic_core/mcp/ceilings.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/molecular/run_cost.py",
+     "agentic_core/ops/actions.py",
+     "agentic_core/ops/run.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/genome.py",
      "agentic_core/organism/immune.py",
@@ -82528,7 +82575,8 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
      "agentic_core/auth/testers.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/organism/heartbeat.py"
     ],
     "stores": [
      "store:computed:agentic_core/notifications.py:_path"
@@ -82719,6 +82767,17 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ops/immune_approvals.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/ops/alerts.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ops/incidents.py",
     "is": null,
     "imports": [
@@ -82824,6 +82883,32 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ops/run.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/api/resource_fabric.py",
+     "agentic_core/config.py",
+     "agentic_core/ops/actions.py",
+     "agentic_core/ops/alerts.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/ops/contracts.py",
+     "agentic_core/ops/incidents.py",
+     "agentic_core/ops/inventory.py",
+     "agentic_core/ops/observations.py",
+     "agentic_core/ops/problems.py",
+     "agentic_core/ops/verify.py",
+     "agentic_core/organism/heartbeat.py",
+     "agentic_core/organism/jobs.py",
+     "agentic_core/organism/reconfiguration.py",
+     "agentic_core/organism/self_healing.py",
+     "agentic_core/retention.py"
+    ],
+    "stores": [
+     "store:ops_action_runs.json"
+    ]
+   },
+   {
     "file": "agentic_core/ops/sandbox.py",
     "is": null,
     "imports": [
@@ -82853,6 +82938,7 @@
      "agentic_core/ops/federation.py",
      "agentic_core/ops/incidents.py",
      "agentic_core/ops/inventory.py",
+     "agentic_core/ops/run.py",
      "agentic_core/ops/verify.py",
      "agentic_core/support/tickets.py"
     ],
@@ -83148,6 +83234,7 @@
     "file": "agentic_core/org/meetings.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/loop_prompt.py",
      "agentic_core/ai/native/__init__.py",
      "agentic_core/api/change_control.py",
      "agentic_core/api/vsb.py",
@@ -83195,10 +83282,13 @@
     "imports": [
      "agentic_core/api/commissions.py",
      "agentic_core/api/people.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/ops/alerts.py",
      "agentic_core/org/assignments.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/knowledge.py",
      "agentic_core/org/meetings.py",
+     "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py"
     ],
     "stores": []
@@ -83330,15 +83420,19 @@
     "is": null,
     "imports": [
      "agentic_core/ai/spend_ledger.py",
+     "agentic_core/api/commissions.py",
      "agentic_core/config.py",
      "agentic_core/interop/delegation.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/migration/execute.py",
      "agentic_core/molecular/work_budget.py",
+     "agentic_core/notifications.py",
      "agentic_core/ops/brief.py",
      "agentic_core/ops/diagnosis.py",
      "agentic_core/ops/observations.py",
+     "agentic_core/ops/run.py",
      "agentic_core/ops/snapshots.py",
+     "agentic_core/org/observations.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/loop_stop.py",
      "agentic_core/sandbox/replay.py",

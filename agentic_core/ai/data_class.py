@@ -243,17 +243,44 @@ ADULT_LEARNERS_FIELD = "adult_learners_confirmed"
 #  receptionist joins reception next September" still is; and a menu's baby vegetables, which W1702's limit names, are
 #  not read by their names (baby leeks, courgettes, tomatoes, onions and the like: only spinach, corn, carrots and
 #  potatoes were).
+#  FU-2037 (merged round G59) NARROWED, BY A CONTEXT THE SCREEN READS, THE ORDINARY ADULT AND BUSINESS WORDS IT KEPT
+#  (the row's measured list), each guarded both ways in integration_tests/test_g59_ops_org.py (the child's sense still
+#  read): a kids' clothing shop, range or menu; "sats" as a wallet's coin (SATs as a school writes it is read wherever it
+#  stands); a business plan's year (below); baby blue or pink; a nursery of startups or a business nursery; the infant
+#  phase of a startup and the infant mortality of new firms; a pupil of a famous chef; a teen-friendly or teen-rated
+#  product; Year N residential income, trips sold, writing-down allowances and the Year N history of a company; and a key
+#  stage of a project. No word left the list: each is read in its child's sense as before. The care screen's are said
+#  beside CARE_HEALTH.
 import re as _re1261
+#  FU-2037 (merged round G59) - A BUSINESS PLAN'S YEAR IS NOT A SCHOOL'S: a year written Y1 to Y13, or Year N at a
+#  text's start or after a preposition, before a word of a forecast (revenue, sales, profit, cash flow, costs,
+#  a margin, an income and the like, or one word before such a word: "Year 2 residential income") is a plan's
+#  year and is not read; the same year before a school word, or alone, still is. G59's review 1 took out the words a
+#  school also writes of a year group (a budget, a target, plans, numbers, figures, growth, accounts, a headcount). And a business word before "in Year N" (break even, profitable, payback, returns) reads it as a plan's year.
+_FORECAST = (r"(?!\s+(?:[a-z][a-z-]*\s+)?(?:revenues?|sales|turnover|profits?|ebitda|forecasts?|costs?"
+             r"|cash(?:[\s-]?flows?)?|capex|opex|projections?|run[\s-]?rates?|arr|mrr"
+             r"|margins?|income|expenses?|p&l|pnl|kpis?|forecasting|valuation|returns?|debt"
+             r"|funding|burn|allowances?|reliefs?|depreciation|sold|booked|rents?|occupancy)\b)")
+_PLAN_YEAR = (r"(?<!even\s)(?<!profitable\s)(?<!profit\s)(?<!payback\s)(?<!returns\s)(?<!return\s)"
+              r"(?<!positive\s)(?<!breakeven\s)(?<!revenue\s)(?<!revenues\s)")
 CHILDREN_STAGE = _re1261.compile(
     r"\b(?:ks\s?[1-4]|key\s+stage\s+[1-4]|eyfs|kindergarten|pre-?school|school\s?children|schoolkids"
-    r"|kids|teenagers?|sixth[\s-]+form(?:ers?)?|(?:my|our|your|their|for|with|school|class)\s+pupils?"
+    r"|kids(?!['\u2019]?[\s-]+(?:clothing|clothes|wear|fashion|shoes|footwear|toys?\s+(?:shop|store|range|brand)"
+    r"|range|brand|section|department|aisle|menus?)\b)|teenagers?|sixth[\s-]+form(?:ers?)?"
+    r"|(?:my|our|your|their|for|with|school|class)\s+pupils?"
     r"|child(?:ren)?(?:'s|\u2019s|s')?|(?:my|our|your|their|his|her)\s+(?:sons?|daughters?|grand(?:child|children|sons?|daughters?))"
     r"|pupils|teens|tweens?|adolescents?|minors|toddlers?|infants|schoolchild|school(?:boys?|girls?)"
-    r"|high[\s-]+school(?:s|ers?)?|middle[\s-]+schoolers?|11[\s-]?plus|eleven[\s-]+plus|sats|y(?:[1-9]|1[0-3])"
+    r"|high[\s-]+school(?:s|ers?)?|middle[\s-]+schoolers?|11[\s-]?plus|eleven[\s-]+plus"
+    #  FU-2037 (merged round G59) - SATs as a school writes it is read wherever it stands; "sats" as a wallet's coin
+    #  (after "in", "of" or a figure, or before "per") is not; Y1 to Y13 before a word of a forecast, or as the first
+    #  of a forecast's range ("Y1-Y3 revenue"), is a business plan's year, not a school's
+    r"|(?-i:SATs|SATS)|(?:year|yr|y|ks)\s*(?:[1-9]|1[0-3])\s+sats|sats(?<!in\ssats)(?<!of\ssats)(?<![0-9]\ssats)(?<![0-9]sats)(?<![0-9],\ssats)"
+    r"(?!\s+(?:per|a\s+day|each|on\s+lightning)\b)"
+    r"|y(?:[1-9]|1[0-3])(?!\s*(?:-|to|\u2013)\s*y(?:[1-9]|1[0-3])\b)" + _FORECAST + r""
     r"|(?:[1-9]|1[0-2])(?:st|nd|rd|th)[\s-]+grade(?:rs?)?|grade\s*(?:[1-9]|1[0-2])\s+(?:class|classes|pupils?|students|children|kids)"
     r"|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[\s-]+grade(?:rs?)?"
     r"|(?:for|with|to|teaching|teach)\s+(?:young\s+)?(?:children|kids)"
-    r"|(?:for|with|to|in|teaching)\s+(?:year|yr)\s*(?:[1-9]|1[0-3])(?![0-9])"
+    r"|" + _PLAN_YEAR + r"(?:for|with|to|in|teaching)\s+(?:year|yr)\s*(?:[1-9]|1[0-3])(?![0-9])" + _FORECAST +
     r"|nursery\s+(?:school|class|classes|children|pupils)|reception\s+(?:class|classes|year|pupils|children)"
     r"|primary[\s-]+(?:school|schools|pupils?|class|classes|age|aged|children|years?|[1-7])"
     r"|(?:infant|junior|middle|elementary|secondary)\s+schools?"
@@ -264,13 +291,16 @@ CHILDREN_STAGE = _re1261.compile(
     r"|nurser(?<!plant[\s-]nurser)(?<!plants[\s-]nurser)(?<!garden[\s-]nurser)(?<!tree[\s-]nurser)(?<!trees[\s-]nurser)"
     r"(?<!fruit[\s-]nurser)(?<!shrub[\s-]nurser)(?<!herb[\s-]nurser)(?<!rose[\s-]nurser)(?<!forest[\s-]nurser)"
     r"(?<!forestry[\s-]nurser)(?<!wholesale[\s-]nurser)(?<!horticultural[\s-]nurser)(?<!seedling[\s-]nurser)"
-    r"(?<!stellar[\s-]nurser)(?<!fish[\s-]nurser)(?<!coral[\s-]nurser)(?:y|ies)"
+    r"(?<!stellar[\s-]nurser)(?<!fish[\s-]nurser)(?<!coral[\s-]nurser)(?<!business[\s-]nurser)"
+    r"(?<!start-up[\s-]nurser)(?<!startup[\s-]nurser)(?:y|ies)"
+    r"(?![\s-]+(?:of|for)\s+(?:new\s+|young\s+|tech\s+)?(?:start-?ups|businesses|companies|firms|ideas|ventures"
+    r"|entrepreneurs)\b)"
     r"(?!(?:['\u2019]s)?[\s-]+(?:stock|plants?|grown|beds?|trays?|pots?|slopes?|grounds?|stakes)\b)"
     #  W1702 - an after-school club (its review 1: up to three words before the club, "an after-school drama club"), a
     #  pupil (not the eye's, nor a pupil barrister), a person under 13 to 18
     r"|after[\s-]?school\s+(?:[a-z'\u2019]+[\s-]+){0,3}?(?:clubs?|care|childcare|provision|activit(?:y|ies)"
     r"|programmes?|programs?|sessions?|tutoring"
-    r"|tuition|classes|groups?|pick[\s-]?ups?)|pupil(?![\s-]+(?:barristers?|dilation|distance)\b)"
+    r"|tuition|classes|groups?|pick[\s-]?ups?)|pupil(?![\s-]+(?:barristers?|dilation|distance)\b)(?!\s+of\s+(?:a|an|the)\s+(?:[a-z]+\s+)?(?:chefs?|painters?|masters?|artists?|composers?|sculptors?|architects?|designers?|potters?|photographers?)\b)"
     r"|(?:students?|pupils?|learners?|apprentices?|trainees?|young\s+people|people|anyone|users?|customers?|players?"
     r"|participants?|applicants?|members?|workers?|employees?|staff|visitors?|volunteers?|candidates?|girls|boys)\s+"
     r"(?:(?:who\s+are|aged?)\s+)?(?:under|below|younger\s+than)\s+(?:1[3-8]|thirteen|fourteen|fifteen|sixteen"
@@ -288,8 +318,8 @@ CHILDREN_STAGE = _re1261.compile(
     r"|(?:[0-9]|1[0-7])\s*(?:-|to|\u2013|\u2014)\s*(?:[0-9]|1[0-9]|2[0-5])[\s-]*years?[\s-]*olds?"
     #  W1702 - a teen (its review 1: a preteen too), an infant (not an infant industry), a newborn, a babysitter, a baby
     #  (not baby boomers, baby steps or a menu's baby vegetables)
-    r"|teen|teenaged?|pre-?teens?|infant(?![\s-]+industr(?:y|ies)\b)|new[\s-]?borns?|babysit(?:s|ters?|ting)?|babysat"
-    r"|bab(?:y|ies)(?![\s-]+(?:boom(?:ers?|s)?|steps?|grand|spinach|corn|carrots?|potatoes|leaf|leaves|gem|plum"
+    r"|teen(?![\s-]+(?:friendly|rated)\b)|teenaged?|pre-?teens?|infant(?![\s-]+industr(?:y|ies)\b)(?![\s-]+(?:phase|stage)\s+of\s+(?:a|an|the|our|their)\b)(?![\s-]+mortality\s+(?:rates?\s+)?(?:of|among|for)\s+(?:new\s+|young\s+)?(?:firms|businesses|start-?ups|companies|ventures)\b)|new[\s-]?borns?|babysit(?:s|ters?|ting)?|babysat"
+    r"|bab(?:y|ies)(?![\s-]+(?:blue|pink|boom(?:ers?|s)?|steps?|grand|spinach|corn|carrots?|potatoes|leaf|leaves|gem|plum"
     r"|back\s+ribs?|bonds?|vegetables?|veg|new\s+potatoes|potato|leeks?|beets?|beetroots?|courgettes?|tomato(?:es)?"
     r"|onions?|kale|sweetcorn|aubergines?|peppers?|turnips?|squid|octopus|artichokes?|fennel|asparagus|chard"
     r"|cucumbers?|marrows?|cabbages?|cauliflowers?|broccoli|sprouts?|shallots?|figs?|pineapples?|bananas?|lettuces?"
@@ -304,9 +334,11 @@ CHILDREN_STAGE = _re1261.compile(
     r"|thirteens)"
     r"|(?:year(?<!university\syear)(?<!uni\syear)(?<!undergraduate\syear)|yr(?<!university\syr)(?<!uni\syr)"
     r"(?<!undergraduate\syr))[\s-]*(?:[1-9]|1[0-3]|one|two|three|four|five|six"
-    r"|seven|eight|nine|ten|eleven|twelve|thirteen)\s+(?:maths?|english|history"
-    r"|geography|phonics|spellings?|reading|writing|homework|teachers?|kids|parents|assembl(?:y|ies)|nativity"
-    r"|playground|worksheets?|curriculum|residential|trips?|form\s+tutors?|tutor\s+groups?)"
+    r"|seven|eight|nine|ten|eleven|twelve|thirteen)\s+(?:maths?|english|history(?!\s+of\s+(?:the|a|our|this)\s+"
+    r"(?:company|business|firm))"
+    r"|geography|phonics|spellings?|reading|writing(?![\s-]+down)|homework|teachers?|kids|parents|assembl(?:y|ies)"
+    r"|nativity|playground|worksheets?|curriculum|residential(?!\s+(?:income|rents?|lettings?|units?|sales|propert(?:y|ies)"
+    r"|portfolio|revenue|occupancy))|trips?(?!\s+(?:sold|booked|revenue|income|sales))|form\s+tutors?|tutor\s+groups?)"
     r"|(?:year|yr)[\s-]*(?:9|nine)\s+options|(?:year|yr)[\s-]*(?:6|six|1[0-3]|ten|eleven|twelve|thirteen)\s+"
     r"(?:revision|mocks?)"
     r"|(?:year(?<!university\syear)(?<!uni\syear)(?<!undergraduate\syear)|yr(?<!university\syr)(?<!uni\syr)"
@@ -320,7 +352,8 @@ CHILDREN_STAGE = _re1261.compile(
     r"|(?:start(?:s|ing|ed)?|join(?:s|ing|ed)?)\s+reception\s+(?:in\s+september|this\s+(?:year|september|autumn)"
     r"|next\s+(?:year|september|autumn))"
     #  W1702 - key stage 5 and a key stage by its word; a secondary or primary pupil, student, teacher or education
-    r"|ks\s?5|key\s+stages?\s+(?:[1-5]|one|two|three|four|five)"
+    r"|ks\s?5|key\s+stages?\s+(?:[1-5]|one|two|three|four|five)(?!\s+of\s+(?:the|a|our|this|its)\s+"
+    r"(?:project|rollout|roll-out|build|contract|works|migration|launch)\b)"
     r"|(?<!post[\s-])secondary[\s-]+(?:students?|age|aged|children|kids|teachers?|education|schoolers?|pupils?)"
     r"|primary[\s-]+(?:teachers?|kids|students?|education|schoolers?)"
     #  W1702's review 2 - the forms of words this list already claims that it did not read: the 11+ before an exam word
@@ -406,7 +439,7 @@ CHILDREN_STAGE = _re1261.compile(
     r"|(?-i:PTAs?)|parent[\s-]+teacher\s+associations?|pocket[\s-]+money"
     r"|brownies\s+(?:packs?|units?|leaders?|guiders?|meetings?)|(?:a|the|our|my|her|their)\s+brownie\s+(?:pack|unit)"
     r"|(?:[0-9]|1[0-7])[\s-]*years?[\s-]*olds?)\b"
-    r"|\A\s*(?:year|yr|grade)\s*(?:[1-9]|1[0-3])\b", _re1261.IGNORECASE)
+    r"|\A\s*(?:year|yr|grade)\s*(?:[1-9]|1[0-3])\b" + _FORECAST, _re1261.IGNORECASE)
 
 
 #  W1697's review 2 (FU-1996) - THE RULE'S TWO OTHER SCREENS READ A TEXT AS THE RELIGIOUS-CONTENT SCREEN DOES, TOO. That
@@ -733,6 +766,12 @@ def kept_here(why: Optional[str]) -> Iterator[None]:
 #  culture", and an A & E written for sections A and E of a form (review 1's A&E).
 #  W1702's own daycare was narrowed where review 2 found an unstated over-keep: a dog's, a doggy or a pet's day care,
 #  and a day care for dogs or pets, are not read.
+#  FU-2037 (merged round G59) NARROWED, by a context the screen reads, the ordinary adult and business words the row
+#  measured as kept, each guarded both ways (the care sense still read): a GP margin or GP% (gross profit), patient
+#  capital or a patient investor, a therapy dog or retail therapy, the Great or an economic depression, plant, crop or
+#  tree diseases, fault, engine or system diagnosis, the symptoms of a failing machine or of a wider problem, a
+#  household-goods home care range or products, a SEND button, and the verb foster before a family business. No word
+#  left the list.
 CARE_HEALTH = _re1261.compile(
     r"\b(?:care\s+(?:plans?|homes?|packages?|needs|workers?|assessments?|settings?|leavers?|recipients?)"
     r"|social\s+care|(?:personal|nursing|residential|domiciliary|respite|palliative|elderly|dementia|foster|kinship)\s+care"
@@ -741,28 +780,48 @@ CARE_HEALTH = _re1261.compile(
     r"|occupational\s+health"
     r"|health\s+(?:conditions?|records?|needs|data|problems?|issues?|visitors?|services?)"
     r"|(?:my|his|her|their|our|your)\s+health|medical(?:ly)?|medications?|medicines?|prescri(?:bed|ptions?)"
-    r"|diagnos(?:is|es|ed)|symptoms?|illness(?:es)?|sickness|sick\s+(?:leave|pay|notes?)|off\s+sick|signed\s+off"
+    r"|diagnos(?<!fault\sdiagnos)(?<!faults\sdiagnos)(?<!engine\sdiagnos)(?<!vehicle\sdiagnos)(?<!car\sdiagnos)"
+    r"(?<!network\sdiagnos)(?<!system\sdiagnos)(?<!systems\sdiagnos)(?<!boiler\sdiagnos)(?<!software\sdiagnos)"
+    r"(?<!machine\sdiagnos)(?<!equipment\sdiagnos)(?<!error\sdiagnos)(?<!root[\s-]cause\sdiagnos)(?:is|es|ed)"
+    r"|symptoms?(?!\s+of\s+(?:a|an|the)\s+(?:failing|faulty|broken|worn|leaking|blocked|seized|clogged|corroded)\s+"
+    r"(?:pumps?|engines?|boilers?|motors?|machines?|gearbox(?:es)?|clutch(?:es)?|alternators?|compressors?|bearings?"
+    r"|servers?|hard\s+drives?|disks?|routers?|thermostats?|radiators?|printers?|laptops?|computers?|fridges?|freezers?"
+    r"|washing\s+machines?|dishwashers?|gaskets?|starter\s+motors?|fan\s+belts?|drains?|pipes?|roofs?|fuel\s+pumps?"
+    r"|water\s+pumps?|cars?|vehicles?)\b)"
+    r"(?!\s+of\s+(?:a|an|the)\s+(?:wider|deeper|bigger|systemic|structural)\s+(?:problems?|issues?)\b)"
+    r"|illness(?:es)?|sickness|sick\s+(?:leave|pay|notes?)|off\s+sick|signed\s+off"
     r"|disab(?:led|ility|ilities)|special\s+(?:educational\s+)?needs|autis(?:m|tic)|adhd|dyslexi(?:a|c)|dementia"
-    r"|alzheimer(?:'s|’s|s)?|depression|anxiety\s+disorders?|panic\s+attacks?|eating\s+disorders?"
-    r"|therap(?:y|ies|ist|ists)|counsell?ing|patients?|hospitals?|clinical|gp|general\s+practitioners?"
+    r"|alzheimer(?:'s|’s|s)?|depression(?<!(?-i:Great)\sdepression)(?<!economic\sdepression)(?<!tropical\sdepression)"
+    r"(?<!trade\sdepression)|anxiety\s+disorders?|panic\s+attacks?|eating\s+disorders?"
+    #  FU-2037 (merged round G59) - narrowed by a context the screen reads, each guarded both ways (the care sense still
+    #  read): a GP margin or GP% (gross profit), patient capital or a patient investor, a therapy dog or retail
+    #  therapy, the Great or an economic depression, plant or crop diseases, fault or engine diagnosis, the symptoms of
+    #  a failing machine or of a wider problem, a household-goods home care range, a SEND button
+    r"|therap(?:y|ies|ist|ists)(?<!retail\stherapy)(?![\s-]+dogs?\b)|counsell?ing"
+    r"|patients|patient(?![\s-]+(?:capital|investors?|investment|equity|capitalism|approach)\b)"
+    r"|hospitals?|clinical"
+    r"|gp(?![\s-]*(?:%|(?:margins?|percent|per\s?cent|ratios?|figures?|targets?|uplift|contribution)\b))"
+    r"|general\s+practitioners?"
     r"|safeguarding|vulnerable\s+adults?|wheelchairs?|pregnan(?:t|cy|cies)|miscarriage|injur(?:y|ies|ed)|cancer"
     #  W1702 - childcare settings; fostering by a word of care or family after it, or beside adoption (the limits are
     #  said above)
     r"|creches?|day(?<!dog\sday)(?<!dogs\sday)(?<!doggy\sday)(?<!doggie\sday)(?<!pet\sday)(?<!pets\sday)"
     r"(?<!canine\sday)(?<!dog-day)(?<!doggy-day)[\s-]?cares?(?![\s-]+(?:for|centres?\s+for)\s+(?:dogs|pets|puppies)\b)"
     r"|child[\s-]?mind(?:ers?|ing)|wrap[\s-]?around\s+(?:care|childcare|provision)"
-    r"|foster(?:ing|ed)?[\s-]+(?:carers?|parents?|families|family|homes?|placements?|agenc(?:y|ies)|services?|panels?"
+    r"|foster(?:ing|ed)?[\s-]+(?:carers?|parents?|famil(?:y|ies)(?![\s-]+(?:businesses|business|firms?|companies"
+    r"|owned|run|enterprises?)\b)|homes?|placements?|agenc(?:y|ies)|services?|panels?"
     r"|allowances?|children|child|kids|siblings?|mums?|mothers?|dads?|fathers?|households?|assessments?|providers?"
     r"|charit(?:y|ies)|social\s+workers?|support\s+workers?)"
     r"|(?:fostering|foster\s+care)\s+(?:(?:and|or|&)\s+)?adoption|adoption\s+(?:(?:and|or|&)\s+)?fostering"
     #  W1702 - special educational needs and disabilities: SEND and SEN in capitals, or before a word of their provision
     #  (its review 1: a SENDCo too)
-    r"|(?-i:SEND?)|send?cos?|send\s+(?:provision|code\s+of\s+practice|tribunals?|sufficiency|reforms?|co-?ordinators?"
+    r"|(?-i:SEND?)(?![\s-]+(?:button|btn|icon)\b)|send?cos?|send\s+(?:provision|code\s+of\s+practice|tribunals?|sufficiency|reforms?|co-?ordinators?"
     r"|needs)|sen\s+(?:support|provision|pupils?|children|learners?|register|code\s+of\s+practice|needs|units?"
     r"|departments?|co-?ordinators?)|(?:learners?|students?|pupils?|children|young\s+people|kids)\s+with\s+(?:send|sen)"
     #  W1702 - an EHCP, home care, and the NHS by a word of a person's care after it or as treatment through it (its
     #  review 1: the NHS's own, NHS-funded care, and NHS dental, physio and maternity care)
-    r"|ehcps?|ehc\s+(?:plans?|needs\s+assessments?)|home[\s-]?care"
+    r"|ehcps?|ehc\s+(?:plans?|needs\s+assessments?)"
+    r"|home[\s-]?care(?![\s-]+(?:range(?!\s+of\s+(?:services?|care|support)\b)|products?|brands?|aisle|section|goods|items?)\b)"
     r"|nhs(?:['\u2019]s)?(?:[\s-]+funded)?[\s-]+(?:appointments?|waiting[\s-]+(?:lists?|times?)|waits?|numbers?"
     r"|records?|treatments?|referrals?|dentists?|dental|physio(?:therapy)?|maternity"
     r"|dentistry|patients?|app|111|scans?|operations?|care|prescriptions?|letters?|continuing\s+healthcare|trusts?"
@@ -824,7 +883,9 @@ CARE_HEALTH = _re1261.compile(
     r"|podiatr(?:y|ists?)|chiropod(?:y|ists?)|chiropract(?:ors?|ic)|osteopath(?:s|y|ic)?|audiologists?"
     r"|dieti(?:c|t)ians?|ambulances?(?![\s-]+chas(?:ers?|ing)\b)|doulas?|pharmac(?:y|ies|ists?)"
     r"|insulin|mobility\s+(?:aids?|scooters?)|stair[\s-]?lifts?|surgeon(?<!tree\ssurgeon)(?<!tree-surgeon)s?"
-    r"|diabet(?:es|ic)|epilep(?:sy|tic)|surgery|diseases?|self[\s-]+harm|suicid(?:e|al)|addiction|substance\s+misuse"
+    r"|diabet(?:es|ic)|epilep(?:sy|tic)|surgery|disease(?<!plant\sdisease)(?<!plants\sdisease)(?<!crop\sdisease)"
+    r"(?<!crops\sdisease)(?<!tree\sdisease)(?<!leaf\sdisease)(?<!fungal\sdisease)(?<!turf\sdisease)(?<!lawn\sdisease)"
+    r"(?<!fish\sdisease)s?(?!\s+of\s+(?:plants|crops|trees)\b)|self[\s-]+harm|suicid(?:e|al)|addiction|substance\s+misuse"
     #  FU-2037 (ridden by W2109, merged round G06) - the care words W1702's review 2 measured as read by neither screen:
     #  a mental or nervous breakdown, a walk-in clinic or centre, a residential home (the safe side: a care home's other
     #  name; an estate agent's "residential home" is kept on the platform with the rest of the measured over-keeps)

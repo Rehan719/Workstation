@@ -1215,6 +1215,28 @@ The adviser demo is laptop-only too: `python scripts/demo_backend.py` serves the
 127.0.0.1:8040 from its own store of made-up records, with sign-in off and no held switch set, and
 `python scripts/demo_autopilot.py` walks it in a browser window in about 7 minutes. Neither is part of a deploy.
 
+## The job store's switches added in G59: each off until the Owner turns it on
+
+These are the job kinds' switches (`agentic_core/organism/jobs.py` JOB_KINDS), set in the heartbeat's job switches,
+never in the environment. Each is off by default, and no round turns one on.
+
+- `auto_notifications_digest` (job kind `notifications.digest`, FU-2278): each person's collected notices are gathered
+  into their digest at their time by the job; while it is on, opening the notices only reads them. Off, the first read
+  after a person's digest time gathers it, as before.
+- `auto_entity_commission` (job kind `entity.commission`, FU-2623): an entity's commission, enqueued by its founder,
+  is composed on the native floor over the entity's own records and delivered as a draft; never an outside model,
+  never code.
+- `auto_organisation_observation` (job kind `organisation_observation`, FU-2717): the AI CEO's observations, counted
+  for each entity once a UK day; it files nothing and stops with the loop's suspension record.
+- `auto_ops_diagnose` (job kind `ops.diagnose`, FU-2540): with it on, the beat enqueues one native diagnosis for each
+  open incident whose diagnosis reads "cause not established".
+- `auto_ops_recover` (job kind `ops.recover`, W2110): a typed recovery action a job names, run only under a person's
+  standing approval (`agentic_core/ops/run.py`).
+
+The immune reflex's defences are held for a person (FU-2476, the Owner's decision C1): the Owner approves the UK day's
+held list at their own terminal with `python -m agentic_core.ops.immune_approvals approve-day` (sign-in off; with
+sign-in on, a person decides each on Change Control's decision page).
+
 ## Payments & money safety (READ BEFORE LAUNCH)
 
 The payments rails (`agentic_core/api/v310/payments.py`) operate in modes

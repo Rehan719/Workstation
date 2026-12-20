@@ -31799,8 +31799,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "W2109 (merged round G06, 2026-12-11) rode this row as batched: the words W1702's review 2 measured as read by neither screen are read now, on the safe side (a PTA in capitals, a parent-teacher association, pocket money, a Brownies pack or unit; a mental or nervous breakdown, a walk-in clinic or centre, a residential home), with test_w2109_ L5; two are left, with the reason: twins (the platform's own word for a structural or digital twin, which a care or child sense would keep on the platform in every entity's text) and a Scottish school year P1-P7 with no school word after it (the plan's item ids and an incident's priority words, P1-P4, are written so). ATS's incident data is its own class (incident_data) and never leaves, so the screens' over-keeps of fault diagnosis, symptoms and an IT incident's P1 cost ATS nothing. The row stays open for its first half: the narrowing waits on real use.",
       "slot_source": "P4.2, beside FU-1996's fix (W1697, which closed it): the precision of the one rule's screens that the fix reads, under the Owner's ruling 4 of 2026-11-27 (W1261)",
       "tier": 3,
@@ -31809,7 +31809,12 @@
         "file": "agentic_core/ai/data_class.py",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "data_class.py's two screens narrowed by a context they read for the measured ordinary words (a GP margin, patient capital, Y1-Y3 revenue, sats, plant diseases, fault diagnosis, a kids' clothing shop, a therapy dog, the Great Depression, a failing pump's symptoms, a business plan's Year N, a home care range, a SEND button, baby blue, a nursery of startups, the infant phase of a startup, a pupil of a chef, a teen-friendly guide, key stage one of a project, fostering family businesses), each guarded both ways (test_fu2037_); no word left the lists; the remaining measured over-keeps are FU-2943 Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2038",
@@ -35535,10 +35540,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
-      "slot_source": "P3.32: the local model serves what it can, found by review 2 of F03"
+      "slot_source": "P3.32: the local model serves what it can, found by review 2 of F03",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the async callers read the local runtime's model list in a worker thread (orchestrator._complete's select, the ensemble's model list, the swarm planner's up-check; the gateway stream's in_house_reachable); never up without a model. test_fu2187_ measures the loop's longest hold with a stand-in runtime that hangs Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2188",
@@ -35946,11 +35956,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P9.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "slot_source": "P9.1 clause 1 (nothing shows another person's presence; HQ4), found beside the vitals socket's fix",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the self-report route answers an account that is not an administrator, with sign-in on, the count of its own sockets only (app_mvp._sockets_for) and derives nothing from anyone else's; an administrator and sign-in off as before. test_fu2205_ with two accounts and an administrator Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2206",
@@ -37667,11 +37682,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "slot_source": "P9.7 clause 4, found in W2205 (merged round R04) before N02 and N05 land",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the draft minutes' notes are set in N05's material block (loop_prompt.material_block: a fresh random tag per call; the old delimiters taken out of the notes), the prompt naming the block as material; the draft carries N02's admission (no outside call, nothing reserved: the floor engine). test_..fu2276_.. Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2277",
@@ -37685,11 +37705,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "G17 (2026-12-12): assigned_to_your_seat is now emitted by agentic_core/org/assignments.py create (W2208), to the person who holds the responsible seat, facts the entity's and the assignment's titles only; seat_state_changed and mention still emit nothing, so the row stays open.",
       "slot_source": "P9.5 clause 2, found in W2205 (merged round R04)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "seat_state_changed emitted by api/people.py at the owner's move of a fill (to its holder, facts the entity and the state); mention emitted by api/comms.py for a seat named @<seat id> in a message (to its holder when a reader, never the author; facts the entity and channel titles). assigned_to_your_seat was G17's. test_fu2717_fu2623_fu2277_.. Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2278",
@@ -37703,11 +37728,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "slot_source": "P9.5 clause 4, found in W2205 (merged round R04) before N04 lands (seam 19)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the job kind notifications.digest (auto_notifications_digest, off) gathers each person's collected notices at their time and releases quiet holds (notifications.gather_all, due by gather_due); with it on, fetch and the unread count only read. test_fu2278_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2279",
@@ -37721,11 +37751,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "slot_source": "P9.7 clause 8, found in W2205 (merged round R04) review 1",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the channels list names a meeting channel's meeting (title, start, state) to a reader of THAT meeting only (api/comms.py _meetings_by_channel); pages/Messages.tsx shows it in the channel header with a link opening it in the Organisation tab (Meetings.tsx reads ?meeting=). test_..fu2279 and pages/Messages.meeting.test.tsx Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2280",
@@ -40706,11 +40741,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P7.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "slot_source": "the item that owns the bounded engineering runner and its sandbox block (FU-2280's item; no route names agentic_core/sandbox)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "test_fu2421_ loads one of the interpreter's own shared-library builds fresh through _imp.create_dynamic under the real block, named for the process module, in a package and with a NUL (each refused before it opens) and under its own name (loaded); .github/workflows/spine.yml's Windows job runs it by name with WS_REQUIRE_SHARED_LIB_LEG=1 (a skip fails) Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2422",
@@ -41275,11 +41315,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P8.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "slot_source": "W2111: the runner and the breaker class are W2110's (P8.9, typed recovery actions, the same merged round A06)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/ops/run.py run(): every typed action (ops/actions.py TYPED) goes through approvals.execute() with its preconditions read before and again at execute time, its check after, two retries, its rollback; heartbeat.restart has its performer, through the fabric's one runner (resource_fabric ops_action:<id>, refused outside a run); ONE breaker, W2111's (run.py keeps none); the job kind ops.recover runs one. test_w2110_ L3 and L8; the start route and a person's rollback verification are FU-2941 Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2472",
@@ -41316,11 +41361,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P8.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "slot_source": "W2111: item 9 is a clause of W2111's own brief (P8.10), named in A06's row",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W2111 item 9's text is written into P8.10 (docs/FABLE_DELIVERY_PROMPT.md); its five kinds were registered by G08 (exact, filed migration_consequential HIGH or migration_step MEDIUM). test_fu2473_ (a HIGH and a MEDIUM kind; a caller's tier refused; no bounds) Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2474",
@@ -41373,11 +41423,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P7.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "slot_source": "the Owner's ruling of 2026-12-11 (C1): P7.6, no component approves its own change",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "change_control.engage_immune_defence files the defence HELD for a person (never approved by the reflex, never applied in the request); the reflex's old self-approvals wait for a person (MACHINE_APPROVAL_SOURCES); the Owner's one command (python -m agentic_core.ops.immune_approvals approve-day) approves the UK day's held list, each by its id, under the Owner's name, the list's digest typed back, refused in an agent session, off a terminal and with sign-in on (FU-2942); apply_held_immune_defence applies only a person's approval. test_fu2476_ Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2480",
@@ -41456,11 +41511,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P9.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "slot_source": "R10 builds an entity's inheritance and moves the profile's write into its genesis_hook (merged round G28); the clone, succession and closure paths come after it",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "assurance/entity.carry (clone, succession: the new entity's entry naming its parent, nothing of the parent's copied; closure: appended, kept) and genesis_hook.lineage_writers, the census of any clone, succession or closure writer of the entity store that does not carry the profile. test_fu2736_fu2580_ (a planted writer found) Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2581",
@@ -41520,8 +41580,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "G18 (W2118): rehearsed as S20 with the switch off; the enqueue with the switch on is not built",
       "tier": 3,
       "batched_into": {
@@ -41530,7 +41590,12 @@
         "by": "W2118",
         "on": "2026-12-12"
       },
-      "slot_source": "P2.40 (the organism's area, by its route) since W2118 (merged round G18, 2026-12-12): P8.16's rehearsal covered the half that must hold before anything runs unasked (docs/OPS_REHEARSAL.json S20: nothing enqueues ops.diagnose while its switch is off); the beat's enqueue with the switch on is the organism's job queue work"
+      "slot_source": "P2.40 (the organism's area, by its route) since W2118 (merged round G18, 2026-12-12): P8.16's rehearsal covered the half that must hold before anything runs unasked (docs/OPS_REHEARSAL.json S20: nothing enqueues ops.diagnose while its switch is off); the beat's enqueue with the switch on is the organism's job queue work",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "with auto_ops_diagnose on, jobs.on_beat feeds ops.diagnose (FEEDERS): one job per open incident whose latest diagnosis reads not established with no model asked, its payload the incident's and the diagnosis's ids only, once each; never with the switch off; the job's own diagnosis is not fed back (diagnosis.waiting_for_native). test_fu2540_ with a stand-in native model Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2541",
@@ -42475,8 +42540,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "slot_source": "P9.14 (R10, W2216): a new entity inherits the organisation's code and its own job kinds; P7.14's entity loop is built (W2013) and its work's job kind rides R10",
       "tier": 3,
@@ -42485,7 +42550,12 @@
         "file": "agentic_core/organism/jobs.py",
         "by": "W2013",
         "on": "2026-12-12"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the job kind entity.commission (off): commissions.run_entity_job composes the commission's need over the entity's own record on the native floor (never outside, never code) and delivers the draft labelled; verification stays the founder's. test_fu2717_fu2623_..; the founder's route to start it is FU-2944 Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2624",
@@ -43022,11 +43092,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "tier": 2,
-      "slot_source": "G17's own find (W2215): P9.13 is the AI CEO's item, and the consolidation of 4 Dec schedules its observations through the one job store"
+      "slot_source": "G17's own find (W2215): P9.13 is the AI CEO's item, and the consolidation of 4 Dec schedules its observations through the one job store",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the job kind organisation_observation (periodic, once a UK day, off) runs observe() for each entity (org/observations.scheduled), files nothing, stops with the loop's suspension record (JobStopped). test_fu2717_..; the kept reading is FU-2945 Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2718",
@@ -43064,11 +43139,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P8.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "tier": 3,
-      "slot_source": "P8.9 (W2110, A06: the typed recovery actions, each with its rollback), which the route does not name: a rollback is recorded when an action is a fabric resource that runs one (W2118's census row OPS-18)"
+      "slot_source": "P8.9 (W2110, A06: the typed recovery actions, each with its rollback), which the route does not name: a rollback is recorded when an action is a fabric resource that runs one (W2118's census row OPS-18)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "each typed action's run records its rollback (ran, outcome, sentence; a person's P8.11 verification read by run.rollback_verified, never claimed); a failing rollback is recorded failed and escalated (remediation.failed); OPS-18 names test_w2110_; the scorecard's rollback_successes counts succeeded over ran (agentic_core/ops/run.py, ops/scorecard.py). test_w2110_ L6 Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2720",
@@ -43446,11 +43526,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "tier": 2,
-      "slot_source": "G28's own find (W2217): P9.15 clause 1, the journey in nine steps"
+      "slot_source": "G28's own find (W2217): P9.15 clause 1, the journey in nine steps",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "test_g28_org2.py test_fu2735_ drives POST /api/v1/genesis/establish on the floor for Beta with sign-in on and made-up people, then the isolation legs; docs/P9_MATRIX.json journey step 8 names it Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2736",
@@ -43465,11 +43550,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3410",
       "note": "",
       "tier": 2,
-      "slot_source": "G28's own find (W2216): P9.14 clause 1 cites seam 17"
+      "slot_source": "G28's own find (W2216): P9.14 clause 1 cites seam 17",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "P9.14's clause quotes seam 17 (docs/FABLE_DELIVERY_PROMPT.md); test_fu2736_ checks genesis_hook's words against it Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2739",
@@ -47491,6 +47581,96 @@
       "note": "",
       "slot_source": "the narrative's sources and the scholar are the Owner's to supply",
       "tier": 3
+    },
+    {
+      "id": "FU-2941",
+      "title": "No route or page starts a typed recovery action or records a person's verification of its rollback",
+      "why": "G59 (W2110, FU-2471, FU-2719) built the typed actions and their one runner (agentic_core/ops/run.py): run() hands each to W2111's gate (a person's standing approval, ACT_LOW), records its run and its rollback, and the job kind ops.recover runs one its payload names. Nothing in the product enqueues an ops.recover job or calls run() yet (a code path only, as approvals.execute was before), lever.set's rollback (run.rollback_lever) has no command or route, and a person's verification of a rollback (verify.record, subject rollback) has no route: the guard writes it directly. ACCEPT: an administrator's route (and the support page) enqueues a typed action by its id, target and typed arguments, naming the standing approval, and shows its run and its rollback; lever.set's rollback is an administrator's act on the change's page; a person other than the executor verifies a rollback there; each with a guard.",
+      "source": "G59 (merged round, 2026-12-19: operations and the organisation)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/ops/run.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P8.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P8.9, the typed actions' item: their start and their verification by a person",
+      "tier": 2
+    },
+    {
+      "id": "FU-2942",
+      "title": "With sign-in on, the Owner has no one act for the day's held immune defences",
+      "why": "G59 (FU-2476, decision C1) holds every LOW and MEDIUM immune defence for a person and gives the Owner one command at their own terminal for the UK day's list (python -m agentic_core.ops.immune_approvals approve-day). As every console decision does (W2111 item 10), it refuses with sign-in on, where who typed it cannot be told apart, so with sign-in on a person decides each held defence on Change Control's decision page, one by one. ACCEPT: with sign-in on, the Owner's signed-in session approves the day's held list in one act on Change Control's page (each by its id, the list's digest typed back, recorded under the Owner's verified account), never by a route a model, loop or reflex can call; a guard drives it and a non-Owner administrator's attempt.",
+      "source": "G59 (merged round, 2026-12-19: operations and the organisation)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/ops/immune_approvals.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P7.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "G59's review 1: the decision page's one-by-one path did not apply anything (the held record carries its lever as reconfiguration, not config_change, so its implement step marked it implemented with nothing applied). Fixed: an administrator's implement of an approved held defence applies it by apply_held_immune_defence, once (test_g59_review1_with_sign_in_on_the_owner_approves_...). The one act for the day's list stays this row.",
+      "slot_source": "P7.6 (decision C1): the day list's one act, with sign-in on",
+      "tier": 2
+    },
+    {
+      "id": "FU-2943",
+      "title": "The screens still keep some ordinary words on the platform: the NHS in a tender, an all-capitals text holding SEND, a business's baby, the kid from accounting",
+      "why": "G59 (FU-2037) narrowed, by a context the screen reads, the ordinary adult and business words the row measured (a GP margin, patient capital, Y1-Y3 revenue, sats, plant diseases, fault diagnosis, a kids' clothing shop, a therapy dog, the Great Depression, a failing pump's symptoms, a business plan's Year N, a home care range, a SEND button, baby blue, a nursery of startups, the infant phase of a startup, a pupil of a chef, a teen-friendly guide, key stage one of a project, fostering family businesses), each guarded both ways by test_fu2037_. Still kept, the safe side, as measured by W1702's reviews: an NHS trust, NHS services or \"from the NHS\" in a tender or a job application; a text in capitals that holds the verb SEND; the verb send before a word of SEND's provision (\"suppliers send needs lists\"); a business's baby; the kid from accounting; a school run on Montessori lines; twins and a Scottish P1-P7 left on purpose. ACCEPT: as real use shows which of these keeps work in that should have gone, each is narrowed by a context the screen reads, with a guard that its care or child sense is still read and no word leaves the lists.",
+      "source": "G59 (merged round, 2026-12-19: operations and the organisation)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/ai/data_class.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2, FU-2037's remainder: the screens' precision under the Owner's ruling 4 of 2026-11-27",
+      "tier": 2
+    },
+    {
+      "id": "FU-2944",
+      "title": "An entity's founder has no route to start the entity.commission job, and the delivered draft is not shown on a page",
+      "why": "G59 (FU-2623) built the job kind entity.commission (off by default): its runner composes an entity's commission on the native floor over its own records and delivers the draft to the commission (entity_artefact). The founder moves the commission to in_progress naming a job, but nothing in the product enqueues that job: the guard enqueues it in code. The Cockpit does not show the delivered draft. ACCEPT: the founder's route enqueues the commission's job (its kind fixed, never a code kind) and the Cockpit shows the delivered draft labelled, for the founder only; a guard drives both and another person's attempt.",
+      "source": "G59 (merged round, 2026-12-19: operations and the organisation)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/api/commissions.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.14 (R10, W2216): the entity commission's start and its shown draft",
+      "tier": 2
+    },
+    {
+      "id": "FU-2945",
+      "title": "The AI CEO's scheduled observations are kept only in the job's own record: the owner's page reads them at the moment",
+      "why": "G59 (FU-2717) runs observe() for each entity once a UK day as the job kind organisation_observation (off by default), filing nothing and stopping with the loop. Its counts are kept only as the job's result (the job store's record), and the owner's page (GET /api/v1/org/{vsb_id}/observations) counts again at its read. ACCEPT: the latest scheduled reading is kept per entity in the entity's own organisation store (counts only) and shown to the owner beside the reading made now, dated; a guard reads it as the owner and as another member.",
+      "source": "G59 (merged round, 2026-12-19: operations and the organisation)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/org/observations.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.13, the AI CEO's item: the scheduled reading kept and shown",
+      "tier": 2
     }
   ],
   "routes": [

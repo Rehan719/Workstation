@@ -935,7 +935,10 @@ async def biometrics_status(user: dict | None = _Depends(_get_current_user)):
                                                 f"given: {_host['cpu_basis']}; {_host['memory_basis']}"))
     cpu  = _host["cpu_percent"]
     mem_percent = _host["memory_percent"]
-    ws   = len(_ws.connections)
+    #  FU-2205 (merged round G59; P9.1 clause 1, HQ4) - THE SOCKET COUNT IS AN ADMINISTRATOR'S, AS ON THE VITALS SOCKET
+    #  (W2200): with sign-in on, any other account is answered the count of its OWN open sockets (the ones its own sign-in
+    #  opened), never every account's, and nothing below is derived from anyone else's; sign-in off as it was
+    ws, _ws_basis2205 = _sockets_for(user if isinstance(user, dict) else None)
     imm  = immune.status()
     nervous_status = nervous.status()
 
@@ -1040,6 +1043,8 @@ async def biometrics_status(user: dict | None = _Depends(_get_current_user)):
         # the platform's OWN activity: running projects and open websocket channels, nothing about the host
         "workload": {"platform_busy": bool(active > 0 or ws > 0), "active_projects": active,
                      "open_channels": ws,
+                     #  FU-2205 - whose sockets the count is (an administrator's: every one; anyone else's: their own)
+                     "open_channels_basis": _ws_basis2205,
                      "basis": "the platform's own running projects and open channels"},
         #  W633 (FU-567) - NOTHING COGNITIVE IS MEASURED: the state is a host-load reading and says so
         "cognition":      {"state": cognition_state, "primary_drive": primary_drive,
@@ -1259,6 +1264,24 @@ async def ws_stream(websocket: WebSocket):
 #  payload is as it was.
 VITALS_CONNECTIONS_NOT_SHOWN = "not shown: how many others are connected is not yours to see"
 VITALS_OWN_PROJECTS_BASIS = "the projects your own account owns; no other account's are counted"
+
+
+SOCKETS_OWN_BASIS = ("the sockets your own sign-in opened; how many other people have one open is not said to an "
+                     "account that is not an administrator's (HQ4: no presence)")
+SOCKETS_ALL_BASIS = "every open socket of this server"
+
+
+def _sockets_for(user) -> tuple:
+    """FU-2205 - (the socket count this caller is answered, its basis): every socket for an administrator or with sign-in
+    off (the one person's); with sign-in on, only the caller's own (the sockets whose sign-in names their account)."""
+    from agentic_core.auth.core import auth_enabled as _on2205
+    if not _on2205() or (isinstance(user, dict) and user.get("role") == "admin"):
+        return len(_ws.connections), SOCKETS_ALL_BASIS
+    name = user.get("username") if isinstance(user, dict) else None
+    if not isinstance(name, str) or not name:
+        return 0, SOCKETS_OWN_BASIS
+    mine = sum(1 for h in list(_ws._held.values()) if isinstance(h, dict) and h.get("sub") == name)
+    return mine, SOCKETS_OWN_BASIS
 
 
 def _vitals_for_listener(payload: dict, hold, account, own: dict) -> dict:

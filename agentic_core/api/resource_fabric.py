@@ -2336,6 +2336,32 @@ async def _ext_stage(rid: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
     return {"resource": rid, "ran": RUNS_INSTEAD_EXT["runs"], **got}
 
 
+#  W2110 (P8.9 clause 1; merged round G59) - THE TYPED RECOVERY ACTIONS ARE FABRIC RESOURCES, "ops_action:<id>", one for
+#  each declaration of agentic_core/ops/actions.py TYPED, run only by this module's one runner and, in it, only inside
+#  agentic_core/ops/run.py's run (its checks, its approval and its rollback): composed, or called from anywhere else, the
+#  branch refuses and starts nothing. They are listed here, not in _REGISTRY (which keeps its count): a composition
+#  never offers them.
+OPS_ACTION_PREFIX = "ops_action:"
+RUNS_INSTEAD_OPS = {"runs": "agentic_core/ops/run.py run() (W2111's gate, then the effect, its check and its rollback)",
+                    "basis": ("a typed recovery action: its target, arguments and preconditions checked, a person's "
+                              "standing approval read by agentic_core/ops/approvals.py, its rollback recorded")}
+
+
+def ops_action_registrations() -> List[Dict[str, Any]]:
+    """The typed recovery actions as fabric resources (the allowlist: nothing else is one)."""
+    from agentic_core.ops import actions as _act2110
+    out = []
+    for d in _act2110.registrations():
+        out.append({"id": f"{OPS_ACTION_PREFIX}{d['action_id']}", "name": d["action_id"],
+                    "resource_class": "recovery_action", "description": d["effect"],
+                    "reconfigurable_params": {k: str(v) for k, v in d["args"].items()},
+                    "runs_instead": RUNS_INSTEAD_OPS["runs"], "runs_instead_basis": RUNS_INSTEAD_OPS["basis"],
+                    "declaration": d,
+                    "contract": {"contract_version": 1, "side_effect_class": "S1", "data_class": "platform_metadata",
+                                 "trust_class": "platform", "namespace": f"workstation.ops_action.{d['action_id']}"}})
+    return out
+
+
 #  G40 (SC15 W2327, P10.24 cl 3; OS-05 W3014, P15.16) - THE SCIENCE BRANCH: each engine run for the person composing
 #  (the account the request layer resolved; with sign-in on and no composer, nothing of anyone's is run), in their own
 #  records with no entity, through its own module (screened first; contained; a pack's primary only via ext_runner).
@@ -2450,6 +2476,9 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
             return await _mcp_stage(rid, cfg)
         if rid.startswith(EXT_WORKER_PREFIX):  # W3012 - the one worker branch: ext_runner, one contained process a call
             return await _ext_stage(rid, cfg)
+        if rid.startswith(OPS_ACTION_PREFIX):  # W2110 - a typed recovery action: only inside ops/run.py's run
+            from agentic_core.ops import run as _run2110
+            return await _run2110.stage(rid, cfg)
         if rid in ("science_enquiry", "science_verify", "science_statistics", "science_modelling",
                    "science_engine_discrete_event", "science_engine_optimisation", "science_engine_symbolic"):
             return await _science_stage(rid, cfg, objective)   # G40 (W2327, W3014) - the one Science branch

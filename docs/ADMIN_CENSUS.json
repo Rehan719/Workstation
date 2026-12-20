@@ -1100,6 +1100,15 @@
   },
   {
    "file": "agentic_core/app_mvp.py",
+   "function": "_sockets_for",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1247,
+   "class": "platform_op",
+   "why": "FU-2205 (G59): the socket count on the self-report route shown to an administrator: the platform's reading; any other account is answered its own sockets"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
    "function": "_vitals_for_listener",
    "kind": "role_test",
    "n": 1,

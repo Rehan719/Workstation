@@ -4556,6 +4556,25 @@
    "holds": "an entity owner's dated consents for the platform's administrators to read one incident (W2117, P8.15 clause 3): the entity's and the incident's ids, the owner's account id, when it was given, when it expires and whether it was withdrawn; and each read under a consent (the administrator's account id, when, what). No words, no name"
   },
   {
+   "store": "ops_action_runs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/run.py:store_path"
+   ],
+   "lives": [
+    "ops_action_runs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows runs a typed recovery action (W2110, G59)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "ATS's record of the typed recovery actions' runs (W2110, P8.9; FU-2719): per run its action and target ids, its typed argument values, the standing approval's Change Control id, its attempts with their outcomes and sentences, its rollback (ran, outcome, sentence) and the alerts it raised; the newest 2000 kept. Of a person it keeps only the account name or id of whoever executed it (an administrator, or ATS's own name)"
+  },
+  {
    "store": "ops_entity_actions.json",
    "kind": "data_path",
    "writer": [

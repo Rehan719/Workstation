@@ -607,6 +607,59 @@ def test_w2216_the_genesis_hook_is_the_one_birth_writer_and_a_new_entity_inherit
         pathlib.Path(_vsb._vsb_path(b2)).unlink(missing_ok=True)
 
 
+def test_fu2735_genesis_drives_establish_end_to_end_for_beta_and_betas_owner_reads_nothing_of_alpha(
+        client, monkeypatch, tmp_path):
+    """FU-2735 (merged round G59; P9.15 clause 1, census C1; journey step 8): Beta is made by POST
+    /api/v1/genesis/establish on the floor, with sign-in on and made-up people (its owner R signed in), not inside the
+    hook by hand: its one profile is written "at birth: /establish" through the hook; the census reads zero in every
+    P9 store; and the same isolation legs as test_w2216_ hold for Beta's owner over Alpha (every P9 read, write and
+    stream answered as for an entity that names nothing, nothing of Alpha changed)."""
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.assurance import entity as ae
+    from agentic_core.org import genesis_hook
+    from test_g17_org import _same, _snap
+    W = _world(client, monkeypatch, tmp_path, "g59j")
+    N, H, ea, org = W["N"], W["H"], W["ea"], W["org"]
+    made = []
+    try:
+        ch = _got(client.post(f"/api/v1/org/{ea}/channels", headers=H["ann"],
+                              json={"kind": "group", "title": "made-up", "members": ["dir_finance"]}))
+        _got(client.post(f"/api/v1/org/{ea}/channels/{ch['channel_id']}/messages", headers=H["ann"],
+                         json={"body": "alpha words", "idempotency_key": "g59j-1"}))
+        rec = _got(client.post(f"/api/v1/org/{ea}/knowledge", headers=H["ann"], json={
+            "kind": "policy", "title": "alpha policy", "body": "alpha body", "review_by": "2027-06-30"}))
+        r = client.post("/api/v1/genesis/establish", headers=H["r"], json={
+            "problem": "g59 a made-up community bakery", "name": f"G59 Beta {uuid.uuid4().hex[:4]}", "concept": "c",
+            "design": "d", "commercialisation": "m", "ship_output": False, "entity_type": "ltd"})
+        assert r.status_code == 200, r.text[:300]
+        b2 = r.json()["vsb_id"]
+        made.append(b2)
+        h = ae.history(b2)
+        assert len(h) == 1 and h[0]["written"] == "at birth: /establish", h
+        assert (_vsb._load_vsb(b2) or {}).get("owner_id") == N["r"], "Beta is not its signed-in owner's"
+        beta = _got(client.get(f"/api/v1/org/{b2}/inheritance", headers=H["r"]))
+        assert beta["fresh"] is True and all(x["records"] == 0 for x in beta["stores"]), beta
+        assert len(beta["stores"]) == len(genesis_hook.STORES)
+        before = _snap(org)
+        for rel in ("view", "channels", f"channels/{ch['channel_id']}/messages", "meetings", "assignments",
+                    "knowledge", f"knowledge/{rec['record_id']}", "communities", "mentoring", "challenges",
+                    "pathways", "observations", "inheritance"):
+            a = client.get(f"/api/v1/org/{ea}/{rel}", headers=H["r"])
+            b = client.get(f"/api/v1/org/{NONE_ENTITY}/{rel}", headers=H["r"])
+            assert a.status_code == 404 and _same(a, b, ea, NONE_ENTITY), (rel, a.status_code, a.text[:200])
+            assert "alpha" not in a.text.lower(), rel
+        for rel in (f"channels/{ch['channel_id']}/messages", f"knowledge/{rec['record_id']}"):
+            assert client.get(f"/api/v1/org/{b2}/{rel}", headers=H["r"]).status_code in (404, 423), rel
+        st = client.get(f"/api/v1/org/{ea}/channels/stream", headers=H["r"])
+        sn = client.get(f"/api/v1/org/{NONE_ENTITY}/channels/stream", headers=H["r"])
+        assert st.status_code == 404 and _same(st, sn, ea, NONE_ENTITY), st.text[:200]
+        assert _snap(org) == before, "Beta's owner changed something of Alpha"
+    finally:
+        _done(W)
+        for b in made:                                   # this test's own made-up record file, not an entity's deletion
+            pathlib.Path(_vsb._vsb_path(b)).unlink(missing_ok=True)
+
+
 # ── W2217 (R10; P9.15) - the matrix, the journey, and P9's completion record ─────────────────────────────────────────
 def _test_names():
     out = set()

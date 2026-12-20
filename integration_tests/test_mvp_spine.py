@@ -4432,6 +4432,23 @@ def test_cca_twin_prevalidation_gates_major_changes(client):
         assert client.post(f"/api/v1/cca/{cid2}/implement").status_code == 200
 
 
+def _g59_owner_approves(res):
+    """G59 (FU-2476; the Owner's decision C1 of 2026-12-11): the immune reflex's defence is HELD for a person, never
+    applied in the request. The Owner's day list (the console's one command, its terminal checks stood in) approves this
+    one and it is applied; returned as the engagement answered before G59 (status, action, message, applied,
+    apply_error, reversible, reverts_to, revert_with), so the legs below read what a person's approval made happen."""
+    from agentic_core.api import change_control as _CC59
+    from agentic_core.ops import immune_approvals as _IA59
+    if not isinstance(res, dict) or not res.get("held"):
+        return res
+    c = _CC59._load_change(res["cca_id"])
+    got = _IA59.approve_day(c["held_day"], _IA59.list_digest([c]), shown=[c["cca_id"]], env={},
+                            isatty=lambda fd: True, ttyname=lambda fd: "g59-tty")
+    ap = got["applied"][0]
+    return {**res, **{k: ap.get(k) for k in ("status", "action", "message", "applied", "apply_error", "reversible",
+                                             "reverts_to", "revert_with")}, "held": False}
+
+
 def test_cca_immune_reconfigurator(client):
     # The arms-length Change Control Agency is wired to the Immune system + the Reconfiguration engine:
     # under threat the immune system proposes a SAFE, reversible defensive reconfiguration which the CCA
@@ -4442,7 +4459,11 @@ def test_cca_immune_reconfigurator(client):
     # the key; the uncalled gateway._call this note once named never read it, and is archived). Per the lever map's own W318 rule
     # the defence now honestly records lever_set_no_consumer and does NOT claim "implemented" —
     # this test used to assert the false claim.
+    #  CHANGED ON PURPOSE (G59, FU-2476; the Owner's decision C1): the reflex files and HOLDS; a person's approval
+    #  (the Owner's day list) applies it
     e = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "ELEVATED"}).json()
+    assert e["status"] == "submitted" and e["held"] and e["applied"] is None, e
+    e = _g59_owner_approves(e)
     assert e["status"] == "approved" and e["applied"]
     assert e["reconfiguration"]["section"] == "gateway" and e["reconfiguration"]["key"] == "temperature_bias"
     rec = client.get(f"/api/v1/cca/{e['cca_id']}").json()
@@ -4453,7 +4474,7 @@ def test_cca_immune_reconfigurator(client):
     # only at low ATP, and where ATP cannot fall the lever is SET and nothing will act on it. The record
     # follows the organism's own report; W667's guard drives both states.
     from agentic_core.organism.biobus import atp_depletion_state as _atp667
-    h = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "HIGH"}).json()
+    h = _g59_owner_approves(client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "HIGH"}).json())
     assert h["applied"] and h["status"] == ("implemented" if _atp667().get("can_deplete") else "approved"), h["status"]
     # CRITICAL containment is MEDIUM-tier. W459 — it no longer carries `requires_ratification`:
     # that flag was set here and READ NOWHERE, so the record claimed a Board ratification process
@@ -4463,7 +4484,9 @@ def test_cca_immune_reconfigurator(client):
     assert cr["impact_tier"] == "MEDIUM" and "requires_ratification" not in cr
     cr_rec = client.get(f"/api/v1/cca/{cr['cca_id']}").json()
     assert "requires_ratification" not in cr_rec
-    assert any(a.get("decided_by") == "auto_approve_immune_defence" for a in cr_rec["audit_trail"])
+    #  CHANGED ON PURPOSE (G59, FU-2476): the reflex decides nothing; its defence is held for a person
+    assert cr_rec["held_for_person"] and not any(a.get("decided_by") == "auto_approve_immune_defence"
+                                                 for a in cr_rec["audit_trail"])
     # a submitted change records the live immune threat that governed the decision
     assert "immune_threat_at_submit" in rec
     # reset the risky levers so the suite leaves clean organism state — through the GOVERNED path
@@ -6055,7 +6078,8 @@ def test_immune_quarantine_contains_for_real_and_organism_lives(client):
     for _ in range(8):
         self_healer.record_failure("w318t-probe")
     assert self_healer.is_open("w318t-probe") is True
-    r = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "CRITICAL"}).json()
+    #  CHANGED ON PURPOSE (G59, FU-2476): held for a person; the Owner's day list applies it
+    r = _g59_owner_approves(client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "CRITICAL"}).json())
     assert r.get("status") == "implemented"
     cca = client.get(f"/api/v1/cca/{r['cca_id']}").json()
     impl = [e for e in (cca.get("audit_trail") or []) if e.get("event") == "implemented"]
@@ -14068,10 +14092,14 @@ def test_w464_change_control_decisions_are_written_to_the_ledger(client, monkeyp
     assert nodes(failing) == []
 
     # the immune reflex's approval, and a retirement, are decisions too
+    #  CHANGED ON PURPOSE (G59, FU-2476): the reflex decides nothing (no node); the Owner's day-list approval is the
+    #  decision, and it is written to the ledger
     imm = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "ELEVATED"}).json()   # no live lever moves
+    assert imm["held"] and nodes(imm["cca_id"]) == []
+    _g59_owner_approves(imm)
     im = nodes(imm["cca_id"])
-    assert imm["ueg_logged"] is True and [n["type"] for n in im] == ["cca.change_approved"]
-    assert im[0]["decision_source"] == "immune_defence_reflex"
+    assert [n["type"] for n in im] == ["cca.change_approved"]
+    assert im[0]["decision_source"] == "owner_console_day_list"
     lg = f"w464-retire-{_uuid.uuid4().hex[:6]}"
     lid = f"cca-w464ret{_uuid.uuid4().hex[:4]}"
     atomic_write_json(CC._cca_path(lid), {
@@ -27008,7 +27036,10 @@ def test_w506_p27_the_organism_engages_its_own_defence_and_the_reversal_is_drive
     _apply("organism", "metabolic_throttle", False, reason="w506 guard precondition", updated_by="guard.w506")
     before = lever("organism", "metabolic_throttle")
     assert before is False, f"the precondition did not take, so the revert leg cannot discriminate: {before}"
+    #  CHANGED ON PURPOSE (G59, FU-2476): held for a person; the Owner's day list applies it, and the reversal is driven
     res = engage_immune_defence("HIGH", requested_by="guard.w506", requested_by_verified=False)
+    assert res["held"] and lever("organism", "metabolic_throttle") is False, "the reflex applied its own fix"
+    res = _g59_owner_approves(res)
     assert res["threat_level"] == "HIGH"
     assert res["reversible"] is True, \
         f"the prior value was not captured, so nothing can revert this — the rollback is still prose: {res}"
@@ -27059,8 +27090,11 @@ def test_w506_p27_the_organism_engages_its_own_defence_and_the_reversal_is_drive
             f"the organism read {reached} and did not engage its defence: {out}"
         d = heartbeat.last_immune_defence
         assert d and d["threat"] == reached and d["cca_id"], f"the engagement left no record: {d}"
-        assert d["reversible"] is True and d["revert_with"], \
-            f"the organism engaged a defence it cannot undo: {d}"
+        #  CHANGED ON PURPOSE (G59, FU-2476): the organism's defence is held for a person; the Owner's day list applies it
+        assert d["held_for_person"] and lever(_moved891["section"], _moved891["key"]) is False, d
+        _ap59 = _g59_owner_approves({"cca_id": d["cca_id"], "held": True})
+        assert _ap59["reversible"] is True and _ap59["revert_with"], \
+            f"the organism engaged a defence it cannot undo: {_ap59}"
         assert lever("organism", d["reconfiguration"]["key"]) == d["reconfiguration"]["value"], \
             "the reported reconfiguration is not what the store holds"
 
@@ -48019,6 +48053,9 @@ def test_w627_p225_establish_subject_kpi_and_quarantine(client, monkeypatch):
         _hb.last_immune_defence, _hb._last_defence_beat = None, None
         monkeypatch.setattr(_cc627, "_immune_threat", lambda: "CRITICAL")
         _e = _hb.respond_to_threat()
+        #  CHANGED ON PURPOSE (G59, FU-2476): the heartbeat's defence is held for a person; the Owner's day list applies it
+        assert _e["engaged"] is True and _q() is False and _hb.last_immune_defence["held_for_person"], _e
+        _g59_owner_approves({"cca_id": _hb.last_immune_defence["cca_id"], "held": True})
         assert _e["engaged"] is True and _q() is True, ("CRITICAL did not engage the quarantine", _e)
         _st = client.get("/api/v1/heartbeat/status").json() if client.get(
             "/api/v1/heartbeat/status").status_code == 200 else {"immune_quarantine": _hb._quarantine_state()}
@@ -53428,7 +53465,7 @@ def test_w667_a_typed_threat_is_recorded_as_typed_and_a_lever_nothing_can_act_on
         monkeypatch.setattr(_bb, "atp_depletion_state", lambda: {"can_deplete": can_deplete})
         _r = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "HIGH"})
         assert _r.status_code == 200, _r.text[:300]
-        _j = _r.json()
+        _j = _g59_owner_approves(_r.json())            # G59 (FU-2476): held; the Owner's day list applies it
         _rec = client.get(f"/api/v1/cca/{_j['cca_id']}").json()
         _rec = _rec.get("change") or _rec
         client.post(f"/api/v1/cca/immune-reconfigure/{_j['cca_id']}/revert")
@@ -54584,7 +54621,7 @@ def test_w670_a_record_says_what_was_compared_decided_and_measured(client, monke
     def _engage(level):
         _r = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": level})
         assert _r.status_code == 200, _r.text[:300]
-        _j = _r.json()
+        _j = _g59_owner_approves(_r.json())            # G59 (FU-2476): held; the Owner's day list applies it
         client.post(f"/api/v1/cca/immune-reconfigure/{_j['cca_id']}/revert")
         return _j
 
@@ -62420,6 +62457,7 @@ def test_t2_the_quarantine_record_says_what_it_contained_when_engaged(client, mo
             monkeypatch.setattr(_sh, "status", _boom)
         _res = _cc.engage_immune_defence("CRITICAL", requested_by="guard.t2", threat_source="supplied by the guard")
         monkeypatch.setattr(_sh, "status", _real_sh)
+        _res = _g59_owner_approves(_res)                # G59 (FU-2476): held; the Owner's day list applies it
         _engaged.append(_res["cca_id"])
         assert _res["reconfiguration"]["key"] == "immune_quarantine" and _lever() is True, ("precondition: the lever was set", _res)
         return _res, _cc._load_change(_res["cca_id"])
@@ -69981,7 +70019,11 @@ def test_w752_the_settings_and_history_stores_are_never_overwritten_from_a_faile
         #     the immune reflex says it did NOT apply the lever, never that the value is stored
         S.write_bytes(good[: len(good) // 2])
         bad = S.read_bytes()
+        #  CHANGED ON PURPOSE (G59, FU-2476): the reflex holds its defence for a person and applies nothing; the Owner's
+        #  approval applies it, and that apply says it did NOT apply the lever
         res = engage_immune_defence("HIGH", requested_by="w752_probe", requested_by_verified=False)
+        assert res["held"] and res["applied"] is None and S.read_bytes() == bad, res
+        res = _g59_owner_approves(res)
         assert res["applied"] is None and res["action"] == "not_applied", (res["action"], res["applied"])
         assert "could not be read whole" in (res["apply_error"] or "") and "NOT APPLIED" in res["message"], res["message"]
         assert "is stored" not in res["message"], res["message"]
@@ -69995,9 +70037,12 @@ def test_w752_the_settings_and_history_stores_are_never_overwritten_from_a_faile
             _hb.last_immune_defence, _hb._last_defence_beat = None, None
             step = _hb.respond_to_threat()
             d = _hb.last_immune_defence
-            assert step["engaged"] is True and "NOT applied" in (step.get("error") or ""), step
-            assert "could not be read whole" in step["error"] and d["lever_applied"] is False, (step, d)
-            assert "could not be read whole" in (d["apply_error"] or "") and d["reversible"] is False, d
+            #  CHANGED ON PURPOSE (G59, FU-2476): the heartbeat's defence is held for a person, so applying nothing is
+            #  not a failed step; the Owner's approval of it then says the lever was NOT applied
+            assert step["engaged"] is True and not step.get("error") and d["held_for_person"], step
+            assert d["lever_applied"] is False and d["reversible"] is False, d
+            _ap59 = _g59_owner_approves({"cca_id": d["cca_id"], "held": True})
+            assert _ap59["applied"] is None and "could not be read whole" in (_ap59["apply_error"] or ""), _ap59
             assert S.read_bytes() == bad
             #     the same step over a readable store applies its lever and says nothing failed (never a false failure)
             S.write_bytes(good)
@@ -70006,7 +70051,8 @@ def test_w752_the_settings_and_history_stores_are_never_overwritten_from_a_faile
             d = _hb.last_immune_defence
             try:
                 assert step["engaged"] is True and not step.get("error"), step
-                assert d["lever_applied"] is True and d["apply_error"] is None and d["reversible"] is True, d
+                _ap59 = _g59_owner_approves({"cca_id": d["cca_id"], "held": True})        # G59 (FU-2476)
+                assert _ap59["applied"] and _ap59["apply_error"] is None and _ap59["reversible"] is True, _ap59
             finally:
                 revert_immune_defence(d["cca_id"], reason="w752 probe")
             S.write_bytes(bad)
@@ -116503,6 +116549,7 @@ def test_w1503_fu1897_a_refresh_token_is_retired_on_use_a_replay_ends_its_sign_i
     from agentic_core import config as _config
     from agentic_core.auth import core
     from agentic_core.auth import set_password as sp
+    from agentic_core.auth import sign_in_days  # noqa: F401 - imported before data_path is wrapped (as w1692's)
     from agentic_core.api import _ai_provenance as _prov
     from agentic_core import app_mvp as _app
     root = pathlib.Path(__file__).resolve().parents[1]
@@ -121788,7 +121835,12 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("Install dependencies (the same list the Linux job installs)", "3e6316f615c4"),
                             #  W1739 (M23), ON PURPOSE: the same watchdog, limit and upload as the Linux job
                             #  CHANGED ON PURPOSE (2026-12-13): only the suite step's limit moved, 65 -> 90
-                            ("Boot check", "96b0adb5ff74"), ("Integration suite", "22c60093a397"),
+                            ("Boot check", "96b0adb5ff74"),
+                            #  CHANGED ON PURPOSE (G59, FU-2421): one step before the suite runs W2907's fresh-copy
+                            #  refusal through a real shared library by name, a skip failing it; the rest unchanged
+                            ("The sandbox block's fresh-copy refusal through a real shared library (FU-2421)",
+                             "4a778349c8bc"),
+                            ("Integration suite", "22c60093a397"),
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
                              "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -129533,8 +129585,10 @@ def test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_
     rows = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
             if isinstance(r, dict) and r.get("title") == ("The one rule's care-and-health and children's-stage screens "
                                                           "keep some ordinary adult and business words on the platform")]
+    #  CHANGED ON PURPOSE (G59, FU-2037): the measured over-keeps are narrowed (test_fu2037_, both ways), so the row is
+    #  closed by G59; its remainder is FU-2943
     assert len(rows) == 1 and (rows[0]["status"], rows[0]["slot"], rows[0]["severity"], rows[0]["files"]) == (
-        "open", "P4.2", "low", ["agentic_core/ai/data_class.py"]), [(r.get("id"), r.get("status")) for r in rows]
+        "done", "P4.2", "low", ["agentic_core/ai/data_class.py"]), [(r.get("id"), r.get("status")) for r in rows]
     _why = " ".join(str(rows[0].get("why")).split())
     for measured in ("a GP margin (GP)", "patient capital (patient)", "Y1-Y3 revenue (Y1)", "pays out in sats (sats)",
                      "plant diseases (diseases)", "fault diagnosis (diagnosis)", "a kids' clothing shop (kids)",
@@ -167134,7 +167188,8 @@ def test_w2101_ats_stops_without_approval_starts_only_through_change_control_and
         assert rec.read_bytes() == held and mode.read_mode()["mode"] == "ACT_LOW", (name, "a stop that did not land")
     #  review 1 of A01 - each mode's sentence says what it allows, never that ATS is doing it: no ATS action is built
     st = client.get("/api/v1/ops/ats/mode").json()
-    assert st["actions_basis"] == mode.ACTIONS_BASIS and mode.ACTIONS_BASIS.startswith("No ATS action is built yet"), st
+    #  CHANGED ON PURPOSE (G59, W2110): the typed actions are built and nothing starts one yet (FU-2941)
+    assert st["actions_basis"] == mode.ACTIONS_BASIS and mode.ACTIONS_BASIS.startswith("No ATS action runs today"), st
     assert all(v.startswith("ATS may ") for k, v in mode.MODE_SENTENCES.items() if k != "OFF"), mode.MODE_SENTENCES
 
     #  L6 the fence
@@ -179253,7 +179308,10 @@ def test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record
         assert dr["from_note_versions"] == {iid: 2}
         assert len(seen) == 1 and "w2207 typed note two" in seen[0][1] and canary not in json.dumps(seen)
         assert "w2207 typed note one" not in seen[0][1], "L2: the draft read a superseded version"
-        assert seen[0][1].startswith(_mt.MATERIAL_OPEN) and seen[0][1].rstrip().endswith(_mt.MATERIAL_CLOSE)
+        #  CHANGED ON PURPOSE (G59, FU-2276): the notes are fenced by N05's material block (a fresh tag per call), the
+        #  round's own delimiters no longer
+        _tag59 = __import__("re").match(r"<<<MATERIAL ([0-9a-f]{16}) \(", seen[0][1]).group(1)
+        assert seen[0][1].rstrip().endswith(f"<<<END MATERIAL {_tag59}>>>") and _mt.MATERIAL_CLOSE not in seen[0][1]
         assert seen[0][0].endswith(seen[0][1]) and seen[0][0].replace(seen[0][1], "").strip() == _mt.DRAFT_PROMPT
         shown = got(client.get(f"{base}/{mid}", headers=H["q"]))
         assert shown["minutes"] is None and shown["drafts"][0]["label"] == _mt.DRAFT_LABEL
@@ -188865,9 +188923,11 @@ def test_w3000_no_machine_approves_a_change_no_loop_principal_ends_a_persons_com
 #  change. A new one fails the guard until it is named here. The immune reflex is NOT allowed silently: it is held for
 #  the Owner's decision (P2.7(3)), and W3000 leaves it as it is.
 W3000_APPROVAL_WRITERS = {
-    ("agentic_core/api/change_control.py", "engage_immune_defence"): (3, (
-        "HELD FOR THE OWNER'S DECISION: the immune-defence reflex approves its own reversible LOW/MEDIUM "
-        "reconfiguration (P2.7(3)); whether it may is an open Owner decision, and W3000 does not change it")),
+    #  CHANGED ON PURPOSE (G59, FU-2476; the Owner's decision C1 of 2026-12-11): the immune reflex approves nothing now
+    #  (engage_immune_defence files and holds); the Owner's day list at the console is the one approval of its defences
+    ("agentic_core/ops/immune_approvals.py", "decide"): (1, (
+        "THE OWNER'S DAY LIST: the Owner, at their own terminal, approves the UK day's held immune defences, each by "
+        "its id, the list's digest typed back (decision C1); refused in an agent session, off a terminal, with sign-in on")),
     ("agentic_core/api/change_control.py", "_decide"): (1, (
         "review_change's decision: since W3000 every review branch holds, so only a person's override reaches it")),
     ("agentic_core/api/v191/evolution.py", "_mirror_cca_outcomes"): (1, (
@@ -188966,8 +189026,9 @@ def test_w3000_review2_a_machine_approval_recorded_before_w3000_waits_for_a_pers
                                                         review_result="Manual override: w3000 r2")) is False
     cid = filed("config_minor")
     rx = approved_then(cid, decision="auto_approved_immune_defence", decision_source="immune_defence_reflex")
-    assert "immune_defence_reflex" not in CC.MACHINE_APPROVAL_SOURCES
-    assert CC.awaiting_board_ratification(rx) is False
+    #  CHANGED ON PURPOSE (G59, FU-2476; decision C1): the reflex's own approval waits for a person, as every machine's
+    assert "immune_defence_reflex" in CC.MACHINE_APPROVAL_SOURCES
+    assert CC.awaiting_board_ratification(rx) is True
 
     # R4 - every approval writer is named, and the immune reflex's as held for the Owner's decision
     root = _pl.Path(__file__).resolve().parent.parent
@@ -188990,8 +189051,9 @@ def test_w3000_review2_a_machine_approval_recorded_before_w3000_waits_for_a_pers
             {k: (found.get(k), W3000_APPROVAL_WRITERS.get(k, (None,))[0])
              for k in set(found) | set(W3000_APPROVAL_WRITERS)
              if found.get(k) != W3000_APPROVAL_WRITERS.get(k, (None,))[0]}))
-    _imm = W3000_APPROVAL_WRITERS[("agentic_core/api/change_control.py", "engage_immune_defence")][1]
-    assert _imm.startswith("HELD FOR THE OWNER'S DECISION")
+    _imm = W3000_APPROVAL_WRITERS[("agentic_core/ops/immune_approvals.py", "decide")][1]
+    assert _imm.startswith("THE OWNER'S DAY LIST")
+    assert ("agentic_core/api/change_control.py", "engage_immune_defence") not in W3000_APPROVAL_WRITERS
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -191471,7 +191533,12 @@ def test_w2111_review1_a_persons_high_approval_reaches_the_board_and_no_standing
             raise AssertionError(f"a recovery kind: {kw}")
         except ValueError:
             pass
-    assert [k for k, v in A.ACTIONS.items() if v["recovery"]] == ["heartbeat.restart"]
+    #  CHANGED ON PURPOSE (G59, W2110): W2110's first set registers four more low recovery kinds when
+    #  agentic_core.ops.actions is imported; it is imported here so the list does not hang on test order
+    import agentic_core.ops.actions  # noqa: F401
+    assert [k for k, v in A.ACTIONS.items() if v["recovery"]] == ["heartbeat.restart", "circuit.probe",
+                                                                     "lock.release_expired", "ops.trim_own_store",
+                                                                     "snapshot.pause"]
 
     #  R6 (review 2) - an override is decided on the tier it was checked on: a HIGH change raised to CRITICAL during
     #  its review (a protected path named, or a register that cannot be read) is not approved, so it never reaches the
@@ -193491,7 +193558,8 @@ def test_w2109_model_assistance_is_native_only_and_nothing_a_model_says_chooses_
     root = pathlib.Path(__file__).resolve().parents[1]
     row = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
            if isinstance(r, dict) and r.get("id") == "FU-2037"][0]
-    assert row["status"] == "open" and "W2109" in row["note"] and "twins" in row["note"], row["note"][-400:]
+    #  CHANGED ON PURPOSE (G59, FU-2037): closed by G59's narrowing (test_fu2037_); W2109's note and its reasons kept
+    assert row["status"] == "done" and "W2109" in row["note"] and "twins" in row["note"], row["note"][-400:]
 
 
 def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_erased(client, monkeypatch, tmp_path):

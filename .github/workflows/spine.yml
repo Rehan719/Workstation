@@ -143,6 +143,14 @@ jobs:
           pip install pytest-xdist==3.8.0
       - name: Boot check
         run: python -c "import agentic_core.app_mvp; print('boot ok')"
+      #  FU-2421 (merged round G59; P7.8) - W2907'S FRESH-COPY REFUSAL THROUGH A REAL SHARED-LIBRARY BUILD, ON WINDOWS
+      #  TOO: Windows has no _posixsubprocess, so the leg loads one of the interpreter's own .pyd files fresh, under the
+      #  refused names, through _imp.create_dynamic under the real sandbox block. Run by name before the suite, and a
+      #  skip fails it here (WS_REQUIRE_SHARED_LIB_LEG): the leg must hold on this job, not pass by not running.
+      - name: The sandbox block's fresh-copy refusal through a real shared library (FU-2421)
+        run: python -m pytest integration_tests/test_g59_ops_org.py -q -k test_fu2421_
+        env:
+          WS_REQUIRE_SHARED_LIB_LEG: "1"
       - name: Integration suite
         run: python -m pytest integration_tests -q -n 4
         #  W1739 (merged round M23, 2026-11-29; FU-301, FU-1085) - A STALL NAMES ITS STACK. The stall watchdog (W567,

@@ -678,7 +678,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 14
+   "open_rows": 13
   },
   {
    "id": "P2.41",
@@ -1060,7 +1060,7 @@
     "test_w1196_",
     "test_w1501_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P4.1",
@@ -1859,7 +1859,7 @@
     "test_w2008_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P7.9",
@@ -2025,9 +2025,10 @@
    "phase": "P8",
    "done_by": null,
    "guards": [
+    "test_w2110_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P8.10",
@@ -2035,9 +2036,10 @@
    "done_by": null,
    "guards": [
     "test_w2111_",
-    "test_w2600_"
+    "test_w2600_",
+    "test_w3103_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P8.11",
@@ -2123,7 +2125,7 @@
     "test_w2210_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P9.2",
@@ -2171,7 +2173,7 @@
     "test_w2205_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P9.6",
@@ -2192,7 +2194,7 @@
     "test_w2208_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P9.8",
@@ -2268,7 +2270,7 @@
     "test_w2600_",
     "test_w2810_"
    ],
-   "open_rows": 3
+   "open_rows": 1
   },
   {
    "id": "P9.15",
@@ -2278,7 +2280,7 @@
     "test_w2217_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P10.1",
@@ -4912,7 +4914,7 @@
    "route": 1236,
    "route_group": 144,
    "step": 29,
-   "store": 269,
+   "store": 270,
    "volume": 1
   }
  },
@@ -4939,7 +4941,7 @@
   }
  },
  "retention": {
-  "rows": 269,
+  "rows": 270,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -4951,6 +4953,7 @@
    "ingestion_adapter",
    "mcp",
    "migration_bundles",
+   "ops_action_runs.json",
    "ops_diagnoses.json",
    "ops_entity_actions.json",
    "ops_incidents.json",

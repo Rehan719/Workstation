@@ -252,9 +252,8 @@
      "id": "OPS-18",
      "boundary": "snapshots-restore",
      "attack": "failed rollback: an action's rollback fails or is never recorded",
-     "held": "not driven: no action records a rollback yet (the scorecard says not measured); the row is FU-2719",
-     "driven_by": null,
-     "row": "FU-2719"
+     "held": "each typed action's run records its rollback (ran, outcome; a person's P8.11 verification read, never claimed); a failing rollback is recorded failed and escalated to the operators (remediation.failed); the scorecard counts rollback successes over rollbacks run (G59, FU-2719)",
+     "driven_by": "test_w2110_"
     },
     {
      "id": "OPS-19",

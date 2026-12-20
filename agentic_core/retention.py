@@ -290,6 +290,9 @@ PROCESS_MEMORY = {
     #  W2001 (P7.4) - the registers' last reading per file, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/ai/use_register.py:_CACHE": _pm(False, "the permitted-use and provider-feature registers' last "
                                                           "reading; the platform's own files, no person's data"),
+    #  W2110 (P8.9; merged round G59) - the typed recovery actions' declarations: the platform's own
+    "agentic_core/ops/actions.py:TYPED": _pm(False, "the typed recovery actions' declarations (targets, checks, "
+                                                    "rollbacks); the platform's own, no person's data"),
     #  W2111 (P8.10) - ATS's registry of action kinds and the circuits this process holds open: the platform's own
     "agentic_core/ops/approvals.py:ACTIONS": _pm(False, "ATS's registered action kinds (ids, tiers, rollbacks); the "
                                                         "platform's own, no person's data"),

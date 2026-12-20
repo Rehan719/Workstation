@@ -34,6 +34,18 @@
    "why": "every other hold's public condition, before public release"
   },
   {
+   "glob": "agentic_core/ops/immune_approvals.py",
+   "why": "G59 (FU-2476, the Owner's decision C1): the Owner's one command that approves the day's held immune defences"
+  },
+  {
+   "glob": "agentic_core/ops/actions.py",
+   "why": "G59 (W2110, P8.9): the allowlist of typed recovery actions and its registry guard (what no action may target)"
+  },
+  {
+   "glob": "agentic_core/ops/run.py",
+   "why": "G59 (W2110, P8.9): the one runner of the typed recovery actions, through W2111's gate"
+  },
+  {
    "glob": "agentic_core/api/change_control.py",
    "why": "the agency that decides every change, its tiers and who decides"
   },

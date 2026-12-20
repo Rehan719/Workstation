@@ -22,8 +22,9 @@ STATES, NEVER MORE THAN HAPPENED (the in-app channel): generated -> stored (writ
 delivered only when the person's own client fetched it (GET /api/v1/notifications); read when the person said so;
 acknowledged where the kind asks. A notice stored and not fetched reads "stored", never "delivered". A notice made in
 the person's quiet period is "held" until its end (held_until); a digest kind collects ("collected") and is gathered
-into one notice, "Your digest for {date}: n items", at the person's first read after their digest time (no loop: the
-digest job kind waits for N04's durable jobs, seam 19).
+into one notice, "Your digest for {date}: n items", at the person's first read after their digest time (no loop), or,
+with the Owner's switch auto_notifications_digest on, by N04's durable job notifications.digest at that time, the read
+path then only reading (FU-2278, merged round G59; seam 19).
 
 CHANNELS: Channel {name, enabled(settings) -> bool, send(notice) -> DeliveryRecord}. The in-app channel is the only one
 registered here and it is always on. A channel that is not enabled by the Owner's setting refuses with CHANNEL_OFF and
@@ -624,13 +625,77 @@ def shown(n: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
+#  FU-2278 (merged round G59; P9.5 clause 4, seam 19) - THE DIGEST BY A JOB. N04's durable jobs carry the job kind
+#  notifications.digest (agentic_core/organism/jobs.py; its switch DIGEST_SWITCH the Owner's, off by default): with it on,
+#  the job gathers every person's collected notices at their digest time, and releases each quiet period's held ones at
+#  its end (gather_all, below), so a person who does not open the platform has their digest made that day; the read
+#  path then ONLY READS (fetch and count_unread settle nothing). With the switch off it is as it was: the person's first
+#  read after their time gathers it (no loop, no background task).
+DIGEST_SWITCH = "auto_notifications_digest"
+
+
+def job_gathers() -> bool:
+    """Whether the digest job's switch is on (the heartbeat's reading of it); then the read path only reads."""
+    try:
+        from agentic_core.organism.heartbeat import heartbeat
+        return bool(heartbeat.job_switch(DIGEST_SWITCH))
+    except Exception:                                   # noqa: BLE001 - not known to be on: the read path gathers
+        return False
+
+
+def _files() -> List[pathlib.Path]:
+    folder = pathlib.Path(_path("a0")).parent             # the folder every person's file is in
+    return sorted(folder.glob("*.json")) if folder.is_dir() else []
+
+
+def gather_due() -> bool:
+    """Whether any person's file has a quiet period's notices to release or a digest to gather now (read only)."""
+    from agentic_core.config import read_json_strict
+    now = _clock()
+    for p in _files():
+        try:
+            doc = read_json_strict(p, _new, expect=dict)
+        except Exception:                               # noqa: BLE001 - an unreadable file is left for its reader
+            continue
+        notices = doc.get("notices") if isinstance(doc.get("notices"), list) else []
+        if any(n.get("state") == "held" and _epoch(n.get("held_until")) <= now for n in notices):
+            return True
+        moment = _digest_moment(doc.get("prefs") or {}, now)
+        if moment and any(n.get("state") == "collected" and _epoch(n.get("generated_at")) <= moment[0]
+                          for n in notices):
+            return True
+    return False
+
+
+def gather_all() -> Dict[str, Any]:
+    """The job's one pass: each person's file settled under its own lock (held notices released at their quiet
+    period's end, collected ones gathered into the digest at their time). Counts only; nothing is read out."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    now = _clock()
+    out = {"files": 0, "changed": 0, "unreadable": 0}
+    for p in _files():
+        out["files"] += 1
+        try:
+            with store_lock(p):
+                doc = read_json_strict(p, _new, expect=dict)
+                if not isinstance(doc.get("notices"), list) or not isinstance(doc.get("prefs"), dict):
+                    out["unreadable"] += 1
+                    continue
+                if _settle(doc, now):
+                    atomic_write_json(p, doc)
+                    out["changed"] += 1
+        except Exception:                               # noqa: BLE001 - said in the count, never read as empty
+            out["unreadable"] += 1
+    return out
+
+
 def fetch(account_id: str) -> List[Dict[str, Any]]:
     """The person's own client fetches: the notices that are shown (newest first); each "stored" one becomes
     "delivered" now, since this is the fetch that hands it over."""
     now = _clock()
     with _lock(account_id):
         doc = _read(account_id)
-        changed = _settle(doc, now)
+        changed = False if job_gathers() else _settle(doc, now)       # FU-2278: the job gathers; the read reads
         out = []
         for n in doc["notices"]:
             if n.get("state") not in SHOWN_STATES:
@@ -650,7 +715,7 @@ def count_unread(account_id: str) -> int:
     now = _clock()
     with _lock(account_id):
         doc = _read(account_id)
-        if _settle(doc, now):
+        if not job_gathers() and _settle(doc, now):                   # FU-2278: the job gathers; the read reads
             _write(account_id, doc)
     return sum(1 for n in doc["notices"] if n.get("state") in ("stored", "delivered"))
 
