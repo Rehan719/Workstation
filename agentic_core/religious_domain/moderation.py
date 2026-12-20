@@ -64,13 +64,30 @@ OUTCOMES = ("no_action", "takedown")
 APPEAL_OUTCOMES = ("upheld", "overturned")
 CHILD_KIND = "child_concern"
 #  THE KINDS a report names. "account" is this round's (a person's conduct, the account named); G51 registers its
-#  board's posts. A kind says whether its thing can be taken down and who its subject is.
+#  board's posts and events below. A kind says whether its thing can be taken down and who its subject is.
 KINDS: Dict[str, Dict[str, Any]] = {
     "account": {"says": "a person's conduct on the platform (the account named)", "takedown": False,
                 "subject": lambda ref: ref},
     CHILD_KIND: {"says": "a child told someone, from child mode (a person reads it; no model ever does)",
                  "takedown": False, "subject": lambda ref: None},
 }
+
+
+#  G51 (W1914, W1915; P6.7 clauses 1-2; FU-2889) - THE REPORT HOOK: a board's post or reply, and an event, can be reported
+#  and taken down (kept: their readers ask is_taken_down); the subject is the post's author or the event's organiser.
+#  Only the thing's id reaches a case: never an event's address.
+def _post_author(ref):
+    from agentic_core.religious_domain.community import boards as _bo
+    return _bo.author_of(ref)
+
+
+def _event_organiser(ref):
+    from agentic_core.religious_domain.community import events as _ev
+    return _ev.organiser_of(ref)
+
+
+KINDS["board_post"] = {"says": "a post or reply on a board (G51, W1914)", "takedown": True, "subject": _post_author}
+KINDS["community_event"] = {"says": "an event on a board (G51, W1915)", "takedown": True, "subject": _event_organiser}
 
 HELD = ("Held: moderation (reports, a queue of named moderators, decisions, appeals and takedowns) is built and held from "
         "the public until the Owner's dated release. It is open only to the Owner's review accounts (hold H58), and this "

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { errorMessage } from '../../lib/api';
 import { sendTake, type ScoringHold, type ScoringResult } from '../../lib/recitationScoring';
+import { AiLabel, aiLabelOf } from './AiLabel';   // W1953 (P6.16 clause 4) - the one AI-generated label, on every result
 import { useMarkListening } from '../../lib/listening';   // W1918 review 2 - a teaching view closes while a score is sent or shown
 
 //  W1951 (P6.16 clauses 1-2) - RECITATION SCORING, beside the recorder, for the verse under review. Drawn only where the
@@ -9,6 +10,8 @@ import { useMarkListening } from '../../lib/listening';   // W1918 review 2 - a 
 //  press Send, once; it shows each finding by rule, word number, time and confidence, each "not calibrated", under the
 //  server's sentences: no teacher has reviewed it (a draft, not to be relied on), nothing was kept, own recitation only.
 //  No overall mark, no rank and no comparison is drawn, and no Arabic: a word is named by its number in the verse.
+//  W1953 (P6.16 clause 4; merged round G53): the one label (AiLabel) above the scope and above every result, with its
+//  scope, confidence and sources; a result that comes without its label draws no finding (the page fails closed).
 export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; hold: ScoringHold }> = ({ verseRef, take, hold }) => {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ScoringResult | null>(null);
@@ -30,7 +33,10 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
   return (
     <section data-testid="recitation-scoring" aria-label="Recitation scoring, held from the public" className="mt-2 p-2 rounded-lg border border-amber-500/30 bg-slate-950/60">
       <p data-testid="recitation-scoring-band" className="text-[9px] font-black uppercase tracking-widest text-amber-300/90">{hold.said}</p>
-      {hold.scope && (
+      {aiLabelOf(hold) && <AiLabel block={aiLabelOf(hold)} />}
+      {/* review 1 (G53) - the scope answer is drawn only under its label too: without the block it draws no scope */}
+      {hold.scope && !aiLabelOf(hold) && <AiLabel block={null} />}
+      {hold.scope && aiLabelOf(hold) && (
         <div data-testid="recitation-scoring-scope" className="mt-1 text-[9px] text-slate-400">
           <p>Assessed in version {hold.scope.scope_version}: {hold.scope.assessed.map(r => r.label).join('; ')}.</p>
           <p data-testid="recitation-scoring-not-assessed">{hold.scope.not_assessed_said}</p>
@@ -46,8 +52,10 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
       </button>
       {!take && <p data-testid="recitation-no-take" className="text-[9px] text-slate-500">Record yourself above first; nothing is sent until you press Send.</p>}
       {refusal && <p role="alert" data-testid="recitation-refusal" className="mt-1 text-[9px] text-amber-400">{refusal}</p>}
-      {result && (
+      {result && !aiLabelOf(result) && <AiLabel block={null} />}
+      {result && aiLabelOf(result) && (
         <div data-testid="recitation-result" className="mt-1">
+          <AiLabel block={aiLabelOf(result)} />
           <p data-testid="recitation-result-teacher" className="text-[9px] font-bold text-amber-200">{result.teacher_said}</p>
           <table className="mt-1 text-[9px] text-slate-300">
             <caption className="sr-only">Each rule of the stated scope for verse {result.verse}: instances, checked, findings</caption>

@@ -117,7 +117,7 @@ describe('CirclePanel (W1777, W1778; hold H28)', () => {
     const calls = standIn({ 'GET /api/v1/qep/notes': { status: 200, body: { notes: [
       { id: 'n-1', passage: 'quran-uthmani/hafs/1:5', note: 'a made-up private note', pinned_on: '2026-12-03' }] } },
       'POST /api/v1/qep/notes': { status: 409, body: { detail: 'Nothing was kept: the opt-in of this test' } },
-      'DELETE /api/v1/qep/notes/n-1': { status: 200, body: { deleted: 'n-1' } } });
+      'DELETE /api/v1/qep/notes/n-1?confirm=delete%20this%20note': { status: 200, body: { deleted: 'n-1' } } });
     render(<CirclePanel signedIn onPractise={() => undefined} />);
     await waitFor(() => expect(screen.getByTestId('qep-note').textContent).toContain('a made-up private note'));
     fireEvent.change(screen.getByTestId('qep-note-passage'), { target: { value: 'quran-uthmani/hafs/1:6' } });
@@ -125,6 +125,10 @@ describe('CirclePanel (W1777, W1778; hold H28)', () => {
     fireEvent.click(screen.getByTestId('qep-note-pin'));
     await waitFor(() => expect(screen.getByTestId('qep-circle-msg').textContent).toBe('Nothing was kept: the opt-in of this test'));
     fireEvent.click(screen.getByTestId('qep-note-delete'));
-    await waitFor(() => expect(calls.some(c => c.method === 'DELETE' && c.url === '/api/v1/qep/notes/n-1')).toBe(true));
+    //  G58 (FU-2703) - nothing is sent until the note's words are typed back, and then they are sent
+    expect(calls.some(c => c.method === 'DELETE')).toBe(false);
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: 'delete this note' } });
+    fireEvent.click(screen.getByTestId('ask-choose-delete'));
+    await waitFor(() => expect(calls.some(c => c.method === 'DELETE' && c.url === '/api/v1/qep/notes/n-1?confirm=delete%20this%20note')).toBe(true));
   });
 });

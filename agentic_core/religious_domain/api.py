@@ -1290,6 +1290,43 @@ class HifzReviewRequest(BaseModel):
     quality: int       # 0-5 (SM-2 quality: 0=total blackout, 5=perfect)
 
 
+#  merged round G58 (FU-2879; P6.2 clause 6; the Owner's standing ruling recorded by G47 review 2) - THE OFFLINE QUEUE'S
+#  REPLAY. A change made while the device was offline is queued on the device only when it is the learner's OWN
+#  PROGRESS FACT (OFFLINE_KINDS: a review of an ayah, the quality the learner gave; an adult learner's own, or a child's
+#  made on its guardian's device, signed in as the child) and nothing else (lib/offlinePack.ts queueOwnProgress). On reconnect each is
+#  sent here, and applied only through the review's own route after the server checks again, as at any request: the
+#  sign-in (this route's caller dependency: a token or key that no longer holds, a suspension, a revoke, a child's
+#  sitting, are refused here as anywhere), whose record it is (_learner_key: another learner's is not found), the
+#  religious-data opt-in (W1729), the role tables (RoledRoute) and the holds the review sits behind. A change refused is
+#  answered with its reason and dropped on the device, which tells the learner. Nothing else is taken: another kind,
+#  another field, or a fact dated in the future is refused (422) and nothing is written.
+OFFLINE_KINDS = ("hifz_review",)
+OFFLINE_REFUSED = ("Only your own progress facts made offline are sent here (a review of an ayah); this change was not "
+                   "applied, and nothing was written.")
+
+
+class OfflineChange(BaseModel):
+    model_config = {"extra": "forbid"}
+    kind: str = Field(max_length=40)
+    uid: str = Field(max_length=200)
+    ayah_ref: str = Field(max_length=16)
+    quality: int
+    made_at: str = Field(max_length=40)
+
+
+@router.post("/offline/replay", dependencies=_ASKS)
+async def offline_replay(req: OfflineChange, user: dict | None = Depends(get_current_user)):
+    """G58 (FU-2879) - one queued change of the learner's own progress, applied only after every check runs again."""
+    if req.kind not in OFFLINE_KINDS:
+        raise HTTPException(status_code=422, detail=OFFLINE_REFUSED)
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z", req.made_at) or \
+            req.made_at > time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + "~":
+        raise HTTPException(status_code=422, detail="The change's time is a past UTC instant; nothing was written.")
+    out = await hifz_review(HifzReviewRequest(uid=req.uid, ayah_ref=req.ayah_ref, quality=req.quality), user)
+    return {"applied": True, "kind": req.kind, "made_at": req.made_at, "review": out,
+            "said": "Your review made offline was checked again and recorded."}
+
+
 @router.post("/hifz/review", dependencies=_ASKS)
 async def hifz_review(req: HifzReviewRequest, user: dict | None = Depends(get_current_user)):
     """Record a review session. Updates SM-2 interval for the ayah."""
@@ -2019,10 +2056,10 @@ async def qep_note(note_id: str, user: dict | None = Depends(get_current_user)):
 
 
 @router.delete("/notes/{note_id}", dependencies=_ASKS)
-async def qep_note_delete(note_id: str, user: dict | None = Depends(get_current_user)):
-    """W1778 - delete one of the learner's own notes."""
+async def qep_note_delete(note_id: str, user: dict | None = Depends(get_current_user), confirm: Optional[str] = None):
+    """W1778 - delete one of the learner's own notes. G58 (FU-2703): NOTE_WORDS typed back, once it is theirs."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    return {**_circle_do(_circle.delete_note, who, note_id), "basis": "deleted at your request"}
+    return {**_circle_do(_circle.delete_note, who, note_id, confirm), "basis": "deleted at your request"}
 
 
 #  W1908 (P6.4) - the memorisation extras (religious_domain/memorisation_extras): one mount line
@@ -2041,6 +2078,8 @@ from agentic_core.religious_domain import study_companion as _m1957; router.incl
 from agentic_core.religious_domain import immersive as _m1918; router.include_router(_m1918.router)  # noqa: E402,E702
 from agentic_core.religious_domain.immersive import articulation as _m1918a; router.include_router(_m1918a.router, prefix="/immersive")  # noqa: E402,E702,E501
 from agentic_core.religious_domain.immersive import palace as _m1918p; router.include_router(_m1918p.router, prefix="/immersive")  # noqa: E402,E702,E501
+#  W1919 (P6.9 clause 2; merged round G53) - the historical settings and the virtual mosque, held (H16)
+from agentic_core.religious_domain.immersive import settings as _m1919s; router.include_router(_m1919s.router, prefix="/immersive")  # noqa: E402,E702,E501
 #  W1911 (P6.6 clauses 1-2) - the search of the sourced text and the companion on the Quran pages (held, each under its own hold found by its `what`)
 from agentic_core.religious_domain import sourced_search as _m1911; router.include_router(_m1911.router)  # noqa: E402,E702
 #  G50 (W1912, W1913; P6.6 clauses 3-6) - reflection prompts, private writing, the Fitrah aid, prayer times on the device, the deeds log, duas and ayat by topic, guidance (held, each under its own hold found by its `what`)
@@ -2759,6 +2798,16 @@ def _record_contribution(vsb_id: str, amount_wst: float, channel: str, donor_ref
     'recorded' while persisting nothing". A channel that returns the figure it was given cannot tell a
     caller whether anything was persisted, so the balance below is re-read from the books after the write.
     """
+    #  merged round G56 (W1921, P6.11 clauses 1, 4 and 5) - A GIFT TO QEP'S TRUST is booked to this channel's purpose in
+    #  QEP's OWN ledger (agentic_core/economy/qep_trust.py), never in a Workstation ledger; held (H18), virtual WST only
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.economy import qep_trust as _qt
+    if str(vsb_id) == _qt.TRUST_ID:
+        _qt.require_giving_open(user)
+        try:
+            return _qt.give(channel, amount_wst, user)
+        except (_qt.TrustRefused, StoreUnavailable) as err:
+            raise _qt.http(err) from None
     ent = _contribution_entity(vsb_id, user)
     safe = ent["vsb_id"]
     from agentic_core.economy.ledger import VirtualLedger
@@ -2832,6 +2881,14 @@ async def contribute_sponsor_a_student(req: ContributionRequest, user: dict | No
         "it. What this contribution does is fund the entity itself, whose waterfall directs the largest "
         "shares to learner projects and charity, with no owner share at all. Because QEP is free at the "
         "point of use, no learner is waiting on a sponsor to be able to study.")
+    #  G56 review 2 (W1921 clauses 4-5) - a gift to QEP's trust funds no entity and runs through no waterfall: it is
+    #  held in QEP's own ledger for Sponsor-a-Student and spent on that purpose alone, a person approving each spend
+    if out.get("trust_id") == "qep-trust":
+        out["sponsorship_basis"] = (
+            "NO LEARNER IS NAMED OR MATCHED to this contribution: no mechanism exists in this platform that pairs a "
+            "donation with an individual learner. It is held in QEP's own ledger for Sponsor-a-Student and spent on "
+            "that purpose alone, a person approving each spend; it funds no Workstation entity and no waterfall. "
+            "Because QEP is free at the point of use, no learner is waiting on a sponsor to be able to study.")
     return out
 
 
@@ -2843,6 +2900,15 @@ async def contribution_statement(vsb_id: str, user: dict | None = Depends(get_cu
     the entity's cycle is what actually distributes, so the two are reported separately rather than one
     presented as the other.
     """
+    #  merged round G56 (W1921) - QEP's trust: the caller's own gifts, by purpose, read from QEP's own ledger (H18)
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.economy import qep_trust as _qt
+    if str(vsb_id) == _qt.TRUST_ID:
+        _qt.require_giving_open(user)
+        try:
+            return _qt.mine(user)
+        except (_qt.TrustRefused, StoreUnavailable) as err:
+            raise _qt.http(err) from None
     ent = _contribution_entity(vsb_id, user)
     safe = ent["vsb_id"]
     from agentic_core.economy.ledger import VirtualLedger

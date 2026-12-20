@@ -694,6 +694,60 @@ async def open_entity_commission(vsb_id: str, req: EntityCommissionRequest,
     return {"commission": rec}
 
 
+#  FU-2623 (merged round G59; P7.14, P9.14) - AN ENTITY'S COMMISSION HAS A JOB KIND OF ITS OWN: entity.commission
+#  (agentic_core/organism/jobs.py; its switch the Owner's, off by default). The founder enqueues it with the commission's
+#  id and moves the commission to in_progress naming that job (the prerequisite reads it: queued, this commission's,
+#  not a code kind). Its runner reads the need over THE ENTITY'S OWN RECORDS ONLY (the commission's own need and the
+#  entity's own record's name, domain and concept), composes on THE NATIVE FLOOR (never an outside model, never a local
+#  call that could leave, never code), and delivers the draft to the commission, labelled; verifying it stays the
+#  founder's (a person). Nothing else is written.
+ENTITY_JOB_KIND = "entity.commission"
+ENTITY_JOB_BY = "the entity's commission job (entity.commission)"
+ENTITY_DRAFT_LABEL = ("a draft composed on the native floor over the entity's own records (FU-2623): a person reads it "
+                      "and verifies the commission")
+
+
+def run_entity_job(job: Dict[str, Any]) -> str:
+    from agentic_core.ai.native import native_engine
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.config import store_lock
+    from agentic_core.organism import loop_stop
+    cid = str(job.get("commission_id") or "")
+    c = read_all()["commissions"].get(cid)
+    started = next((h for h in reversed((c or {}).get("history") or []) if h.get("to") == "in_progress"), None)
+    if (not c or c.get("scope") in (None, "platform") or c.get("state") != "in_progress" or not started
+            or (started.get("evidence") or {}).get("job_id") != job.get("id")):
+        raise ValueError("this job is not the work of an entity's commission in progress (its commission, scope, "
+                         "state or job does not match); nothing was composed")
+    if loop_stop.stopped():
+        raise ValueError("the loop is stopped by the Owner, so no work is done; nothing was composed")
+    ent = _vsb._load_vsb(str(c["scope"])) or {}
+    own = {k: str(ent.get(k) or "")[:300] for k in ("name", "domain", "concept")}
+    need = c.get("need") or {}
+    material = (f"The entity: {own['name']} ({own['domain']}). Its concept: {own['concept']}\n"
+                f"What is needed: {str(need.get('what') or '')[:600]}\nWhere: {str(need.get('where') or '')[:200]}")
+    text = str(native_engine.generate("Compose a short draft that answers what the entity's commission needs, from "
+                                      "the material below only. Mark it a draft; decide nothing.",
+                                      "entity_commission", user_text=material))[:4000]
+    with store_lock(_store()):
+        d = read_all()
+        c = d["commissions"].get(cid)
+        if not c or c.get("state") != "in_progress":
+            raise ValueError("the commission moved first; nothing was delivered")
+        at = _now()
+        from agentic_core.api._ai_provenance import call_evidence as _call_evidence2623
+        c["entity_artefact"] = {"text": text, "label": ENTITY_DRAFT_LABEL, "job_id": job.get("id"),
+                                "served_by": "native", "is_external": False, "at": at,
+                                **_call_evidence2623("native")}                 # W727 - the level the draft rests on, stated
+        c["state"] = "delivered"
+        c["history"] = list(c.get("history") or []) + [{"from": "in_progress", "to": "delivered",
+                                                         "by_principal": ENTITY_JOB_BY, "principal_id": None,
+                                                         "at": at, "evidence": {"artefact": f"job:{job.get('id')}"}}]
+        d["commissions"][cid] = c
+        _write(d)
+    return f"{cid}: delivered (a draft on the native floor)"
+
+
 def _entity_missing(vsb_id: str) -> bool:
     from agentic_core.api import vsb as _vsb
     try:

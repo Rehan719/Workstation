@@ -369,6 +369,11 @@ def decide(content_key: str, reviewer_id: str, approve: bool, note: str = "",
             attestation not in (OWN_ACCOUNT, ATTESTED) or seen_hash is None
             or not all((extra or {}).get(_f) for _f in ("track", "spell"))):
         return {"ok": False, "record": None, "reason": "not_decidable", "detail": AUTHORED_FROM_CODE}
+    #  G51 (W1915, P6.7 clause 3) - an Ask a Scholar answer is released only at /decide (_decide_any), by its own
+    #  scholar, with the footing and the fingerprint of the text shown; decide() called from code writes nothing
+    if str(content_key).startswith(ASK_PREFIX) and (attestation not in (OWN_ACCOUNT, ATTESTED) or seen_hash is None
+                                                    or not (extra or {}).get("ask_checked")):
+        return {"ok": False, "record": None, "reason": "not_decidable", "detail": ASK_FROM_CODE}
     #  W1905 - a decision already recorded on this key is kept in the history before this one is written; the fields a
     #  decision carries of its own (the fingerprint seen, and a lesson's track and roster spell) are this decision's
     _kept1905 = _history_with(rec)
@@ -762,6 +767,15 @@ def _decide_any(content_key: str, scholar_id: str, approve: bool, note: str, ent
             raise HTTPException(status_code=503, detail=f"{e}. Nothing was recorded.")
     #  W1905 - a named author's lesson or explanation (a versioned key): decided only on a version put to the scholars,
     #  by a scholar rostered for its track in a current spell (W1773's rule), the track and spell recorded with it
+    #  G51 (W1915, P6.7 clause 3) - ONE QUEUE KIND: an Ask a Scholar answer (scholar-answer:<question>:v<n>), written
+    #  by a rostered scholar, is released only by that same scholar on the exact version (community/scholar_questions)
+    if str(content_key).startswith(ASK_PREFIX):
+        from agentic_core.religious_domain.community import scholar_questions as _sq51
+        why = _sq51.decision_problem(content_key, scholar_id)[0] if roster() else None
+        if why:
+            return {"ok": False, "record": None, "reason": "not_decidable", "detail": why}
+        return decide(content_key, scholar_id, approve, note, entered_by=entered_by, attestation=attestation,
+                      seen_hash=seen_hash, extra={"ask_checked": True})
     from agentic_core.religious_domain.authored_lessons import store as _al1905
     if str(content_key).startswith(AUTHORED_PREFIXES):
         from agentic_core.config import StoreUnavailable
@@ -1061,6 +1075,8 @@ def tajwid_seen(content_key, seen_hash) -> Optional[str]:
         raise HTTPException(status_code=409, detail=AUTHORED_NOT_SEEN)
     if seen is None and str(content_key or "").startswith(ATTESTATION_WORDING_PREFIX):     # M44 (W1828), review 2
         raise HTTPException(status_code=409, detail=WORDING_NOT_SEEN)
+    if seen is None and str(content_key or "").startswith(ASK_PREFIX):     # G51 (W1915) - an Ask a Scholar answer
+        raise HTTPException(status_code=409, detail=ASK_NOT_SEEN)
     return seen
 
 
@@ -1075,6 +1091,12 @@ ATTESTATION_WORDING_PREFIX = "circle-attestation-wording:"
 #  W1905 - a named author's lesson and its explanations (religious_domain/authored_lessons): decided as a tajwid rule
 #  is, only from a scholar's own plain account (403 otherwise) and only with the fingerprint of the text shown (409)
 AUTHORED_PREFIXES = ("lesson:", "explanation:", "quiz:")     # G49 (W1907) - and a lesson's quiz
+#  G51 (W1915, P6.7 clause 3) - Ask a Scholar by people: an answer a rostered scholar wrote, one version a key
+ASK_PREFIX = "scholar-answer:"
+ASK_NOT_SEEN = ("An Ask a Scholar answer is released on the version the scholar was shown: send that text's fingerprint "
+                "(seen_hash, the body_hash the answer route gave). Nothing was recorded.")
+ASK_FROM_CODE = ("An Ask a Scholar answer is released only at the scholar review's decide route, by the scholar who "
+                 "wrote it, with the fingerprint of the text shown. Nothing was recorded.")
 AUTHORED_NOT_A_SCHOLAR = ("A lesson or an explanation is approved only by a scholar on the roster from their own "
                           "plain account: never an administrator's, a reviewer's, one of the Owner's review "
                           "accounts, a child's or a tester's, even with its name on the roster. Nothing was recorded.")

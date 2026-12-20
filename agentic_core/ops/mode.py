@@ -51,7 +51,7 @@ RECORD_NAME = "organism_suspension.json"
 MODE_SENTENCES = {
     "OFF": ("ATS is stopped: it starts nothing, and an action under way stops at its next step. Only a change the Board "
             "ratified raises it again."),
-    #  review 1 of A01 - what each mode ALLOWS, never what ATS is doing: no ATS action is built yet (ACTIONS_BASIS)
+    #  review 1 of A01 - what each mode ALLOWS, never what ATS is doing: no ATS action runs today (ACTIONS_BASIS)
     "OBSERVE": "ATS may see, record and tell; it may change nothing and file nothing. This is the default.",
     "PROPOSE": ("ATS may file a proposed change with the Change Control Agency; it applies nothing and decides "
                 "nothing."),
@@ -60,9 +60,11 @@ MODE_SENTENCES = {
 RAISE_BASIS = ("No route or command raises the mode. A raise is a Change Control change of type security_change titled "
                "\"ATS mode → X\" carrying the mode, decided and ratified by the Board, and applied by Change "
                "Control's implement step; a change submitted by ATS itself is refused.")
-ACTIONS_BASIS = ("No ATS action is built yet: nothing on this platform runs as ATS today, and no allowlist of LOW "
-                 "changes exists. Each action, when built (W2110's runner first), calls require() before it starts and "
-                 "between its steps.")
+#  G59 (W2110): the allowlist of typed recovery actions is built (agentic_core/ops/actions.py TYPED, run only by
+#  agentic_core/ops/run.py through W2111's gate), and nothing in the product starts one yet (FU-2941)
+ACTIONS_BASIS = ("No ATS action runs today: the allowlist of typed recovery actions is built (W2110), each run only "
+                 "under a person's standing approval, and nothing on this platform starts one yet. Each action calls "
+                 "require() before it starts and between its steps.")
 STOP_BASIS = ("The stop needs no approval: it reads and writes only the suspension record, never Change Control, the "
               "network or a model.")
 #  the change Change Control applies through apply_change()

@@ -57,6 +57,9 @@ class PostingRefused(RuntimeError):
 REFUSED_SOURCE_ROOTS = ("migration", "migrations", "finance_import", "real_money", "bank", "open_banking",
                         "payment_rail", "card", "payout_rail")
 LEDGER_CURRENCY = "WST"
+#  G56 (W1921) - the roots of QEP's own ledger's sources and its trust id: refused in every Workstation ledger
+QEP_TRUST_ROOTS = ("qep_trust", "trust_gift", "trust_spend")
+QEP_TRUST_ID = "qep-trust"
 
 
 def posting_refusal(source: Optional[str], terms: Optional[Dict[str, Any]] = None) -> Optional[str]:
@@ -70,6 +73,12 @@ def posting_refusal(source: Optional[str], terms: Optional[Dict[str, Any]] = Non
         if root in REFUSED_SOURCE_ROOTS:
             return (f"a posting whose source is {root!r} is refused: imported finance records stay records under the "
                     f"migration, and no real money is ever posted to this virtual WST ledger; nothing was posted")
+        #  merged round G56 (W1921, P6.11 clause 4; the Owner's rulings of 2026-11-29) - QEP KEEPS ITS OWN BOOKS: a
+        #  posting sourced from QEP's trust ledger (agentic_core/economy/qep_trust.py) is never made in a Workstation
+        #  ledger, so nothing is co-mingled between them
+        if root in QEP_TRUST_ROOTS:
+            return (f"a posting whose source is {root!r} is refused: QEP keeps its own books as a trust, and nothing "
+                    f"is posted between them and the Workstation's books; nothing was posted")
     if isinstance(terms, dict) and "currency" in terms and str(terms.get("currency")).strip().upper() != LEDGER_CURRENCY:
         return ("a posting in a currency other than WST is refused: this ledger is virtual WST only and posts no real "
                 "money; nothing was posted")
@@ -474,6 +483,11 @@ class VirtualLedger:
         #  merged round G30 (BM-12 W3113; P16.15) - THE RUNTIME REFUSAL: a migration's posting or real money's, before
         #  anything else is read or moved (the static guard over migration/ is its pair; test_w3113_)
         _why = posting_refusal(source, terms)
+        #  merged round G56 (W1921) - QEP's trust has its own ledger and is never a Workstation ledger's: a posting
+        #  made for its id here is refused, whatever its source (test_w1921_)
+        if not _why and str(self.vsb_id).strip().lower() == QEP_TRUST_ID:
+            _why = ("QEP keeps its own books as a trust (agentic_core/economy/qep_trust.py): nothing is posted to it "
+                    "through a Workstation ledger; nothing was posted")
         if _why:
             raise PostingRefused(_why)
         #  §3 (W575, FU-354) — AN ACCOUNT THAT IS NOT IN THE CHART IS REFUSED. `CHART.get(name, "asset")`

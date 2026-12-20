@@ -5,15 +5,18 @@ units, the count measured from the take's own short vowels, then every detector 
 compose() puts each finding through scope.check_finding and refuses the result whole (OutOfScope) if one names a rule
 the scope does not list. The result says, rule by rule, how many instances the verse holds and how many were checked;
 it never adds them up into one mark, ranks or compares anyone, or says anything outside the scope; it carries the
-scope's not-assessed list, that no rule is calibrated (W1952 builds the teachers' calibration), and that no teacher
-has reviewed it (W1953 builds the teacher's review: until then a finding is a draft to be checked with a teacher,
-never something to rely on). No Arabic is in a result: a word is named by its number in the verse.
+scope's not-assessed list, whether each rule is calibrated (W1952's generated report), and the one label (W1953,
+label.py), with its scope, confidence and sources; a teacher's review
+is optional, a later spot-check, never a gate. No Arabic is in a result: a word is named by its number in the verse.
+W1953 also builds THE CHILD'S FORM (child_status, child_view): the same scoring, calibrated and verified as an adult's,
+in a child's words, showing a child only a rule the generated report calibrates, and keeping nothing.
 """
 from __future__ import annotations
 
 import numpy as np
 
 from agentic_core.religious_domain.recitation_scoring import align, calibration, scope
+from agentic_core.religious_domain.recitation_scoring import label as _label
 from agentic_core.religious_domain.recitation_scoring.detectors import DETECTORS, Context, measure_count
 from agentic_core.religious_domain.recitation_scoring.phonemes import CLASSES, Passage
 
@@ -24,9 +27,11 @@ CALIBRATION_SAID = ("Whether each rule is calibrated is read only from the gener
                     "marked by qualified teachers: a rule is calibrated when its agreement with those teachers meets "
                     "the threshold there, and only a calibrated rule's findings are ever shown to a learner. Until a "
                     "rule is calibrated, its confidence is the measure's own.")
-TEACHER_SAID = ("Draft: no teacher has reviewed these findings. Do not rely on them; check your recitation with a "
-                "qualified teacher. A teacher's review of every finding before a learner relies on it is built in a "
-                "later round (W1953).")
+#  W1953 (P6.16 clause 4; merged round G53): a teacher's review is optional, a later spot-check, never a gate before the
+#  learner sees a result; every result carries the one label (label.py) with its scope, confidence and sources
+TEACHER_SAID = (_label.LABEL + ". Do not rely on them alone; check your recitation with "
+                "a qualified teacher. A teacher's review is optional, a later spot-check, not a gate before you see "
+                "this.")
 KEPT_SAID = ("Nothing of your take or of these findings is kept: the take was read in memory on this machine, scored "
              "there and let go when this answer was made.")
 HUMAN_SAID = ("Only your own recitation, recorded on this page, is scored: never a synthesised voice and never a "
@@ -49,8 +54,10 @@ def learner_view(result: dict) -> dict:
     together by hand, cannot carry a rule to a learner)."""
     keep = {r["rule"] for r in result["rules"] if r.get("calibrated") is True and r.get("shown_to_a_learner") is True
             and calibration.is_calibrated(r["rule"])}
-    return {**result, "rules": [r for r in result["rules"] if r["rule"] in keep],
-            "findings": [f for f in result["findings"] if f["rule"] in keep and f["calibrated"] is True]}
+    out = {**result, "rules": [r for r in result["rules"] if r["rule"] in keep],
+           "findings": [f for f in result["findings"] if f["rule"] in keep and f["calibrated"] is True]}
+    out["ai_label"] = _label.block([r["rule"] for r in out["rules"]])    # W1953 - the label of what is shown
+    return out
 
 
 def instance_verdicts(passage: Passage, spans, hop_ms, count, findings, compared) -> list:
@@ -108,5 +115,53 @@ def run(passage: Passage, samples, model, instances_out: list | None = None) -> 
                calibration=calibration.summary(),
                teacher_reviewed=False, teacher_said=TEACHER_SAID, kept=False, kept_said=KEPT_SAID,
                human_recitation_said=HUMAN_SAID, not_assessed=list(scope.NOT_ASSESSED),
-               not_assessed_said=scope.NOT_ASSESSED_SAID, scope_version=scope.VERSION)
+               not_assessed_said=scope.NOT_ASSESSED_SAID, scope_version=scope.VERSION,
+               ai_label=_label.block())             # W1953 - the one label, with its scope, confidence and sources
+    scope.refuse_a_rank(out)                       # W1953 - never a rank or a comparison
+    return out
+
+
+#  ── W1953 (P6.16 clause 5; merged round G53) - THE CHILD'S FORM ─────────────────────────────────────────────────────
+#  The same pipeline as an adult's, calibrated and verified as an adult's: a child is shown only what learner_view
+#  shows (a rule the generated calibration report calibrates), in a child's words, under the label in a child's words.
+#  It answers honestly when it cannot: the acoustic model not installed, or no rule calibrated, and then nothing is
+#  read further. Nothing of a child's recording or of its tips is kept (keeping is the guardian's choice, and this
+#  version keeps nothing even when the guardian switched it on).
+CHILD_NOT_READY = ("The computer helper that listens to your reading is not set up on this computer yet, so it gave "
+                   "no tips. Your recording was not kept.")
+CHILD_NOT_CALIBRATED = ("The computer helper has not been checked against real teachers yet, so it gives no tips. "
+                        "Your recording was not kept.")
+CHILD_NONE = "The computer helper has no tips for you this time. Your recording was not kept."
+CHILD_KEPT_SAID = "Your recording was not kept: it was checked on this platform's own computer and then thrown away."
+GUARDIAN_NOT_READY = ("Built (W1953), and not yet working on this machine: the acoustic model it needs is not installed "
+                      "(the Owner's choice), so nothing is checked for your child and your child is told so. The label "
+                      "and your switch are in place.")
+GUARDIAN_NOT_CALIBRATED = ("Built (W1953), and showing your child nothing yet: no rule is calibrated against qualified "
+                           "teachers' marks, and a rule that is not calibrated is never shown to a child. The label and "
+                           "your switch are in place.")
+CHILD_TIPS = {"words": "Word {word}: check this word again with your teacher.",
+              "madd": "Word {word}: check how long you held the long sound, with your teacher.",
+              "ghunnah": "Word {word}: check the humming sound here, with your teacher.",
+              "qalqalah": "Word {word}: check the little bounce on the letter here, with your teacher."}
+
+
+def child_status() -> dict:
+    """Whether the child's form can give a tip on this machine now, and what the child and the guardian are told."""
+    from agentic_core.religious_domain.recitation_scoring import model as _model
+    m, _why = _model.load()
+    if m is None:
+        return {"ready": False, "child_said": CHILD_NOT_READY, "guardian_said": GUARDIAN_NOT_READY}
+    if not any(calibration.is_calibrated(r) for r in scope.RULES):
+        return {"ready": False, "child_said": CHILD_NOT_CALIBRATED, "guardian_said": GUARDIAN_NOT_CALIBRATED}
+    return {"ready": True, "child_said": "", "guardian_said": "built"}
+
+
+def child_view(result: dict) -> dict:
+    """What a child is shown of a result: only the calibrated rules' findings (learner_view), each as a tip in a
+    child's words naming the word by its number; no confidence figure, no count, no mark."""
+    shown = learner_view(result)
+    tips = [CHILD_TIPS[scope.RULES[f["rule"]]["family"]].format(word=f["word"]) for f in shown["findings"]]
+    out = {"tips": tips, "said": "" if tips else CHILD_NONE, "label": _label.CHILD_LABEL, "kept_said": CHILD_KEPT_SAID,
+           "ai_label": _label.block([r["rule"] for r in shown["rules"]], child=True)}
+    scope.refuse_a_rank(out)
     return out

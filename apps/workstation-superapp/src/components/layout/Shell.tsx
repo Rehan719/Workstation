@@ -15,6 +15,7 @@ import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelGroupHandle, 
 import { AvatarWidget } from '../avatar/AvatarWidget';
 import { VoiceVisualizer } from '../avatar/VoiceVisualizer';
 import { ConversationPanel } from '../avatar/ConversationPanel';
+import { ClearConversationButton } from '../avatar/ClearConversationButton';   // G58 (FU-2703) - asked by its words
 import { ConversationView } from '../conversation/ConversationView';   // W2404 (P11.8) - the Output column's conversation
 import { Dialog } from '../ui/Dialog';   // W2405 (P11.9) - the phone's menu drawer and Output sheet trap and return focus
 import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
@@ -192,13 +193,12 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
         {/* W2708 (an adviser demo) - plain words for the panel and its idle lines, not internal labels */}
         <h3 className="text-xs font-black uppercase tracking-widest text-aura truncate">Output</h3>
         {avatar.messages.length > 0 && (
-          <button
-            type="button"
-            onClick={avatar.clearConversation}
+          <ClearConversationButton
+            onClear={avatar.clearConversation}
             className="shrink-0 text-[9px] font-black uppercase tracking-widest text-slate-600 hover:text-slate-400 transition-colors"
           >
             Clear
-          </button>
+          </ClearConversationButton>
         )}
       </div>
 

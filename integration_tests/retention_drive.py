@@ -163,6 +163,18 @@ def _drive(c, h, adm, p):
                 "what_is_wrong": f"it was wrong about {k}"})
             go("change_request", "POST", "/api/v1/cca/submit", json={"title": f"change {k}",
                                                                      "description": f"a change {k}", "vsb_id": vid})
+            #  G56 (W1926, P6.15) - the entity's own customers: a made-up customer, a request, its move and the rating
+            #  the customer gave, each carrying the canary
+            j = go("customer", "POST", f"/api/v1/vsb/{vid}/customers", json={
+                "name": f"a made-up customer {k}", "note": f"a note {k}", "made_up": True})
+            cid = ((j or {}).get("customer") or {}).get("customer_id")
+            j = go("customer_request", "POST", f"/api/v1/vsb/{vid}/customers/{cid}/requests",
+                   json={"what": f"a request {k}"})
+            rid = ((j or {}).get("request") or {}).get("request_id")
+            go("customer_answered", "POST", f"/api/v1/vsb/{vid}/customers/requests/{rid}/move",
+               json={"to": "answered", "note": f"answered {k}"})
+            go("customer_rating", "POST", f"/api/v1/vsb/{vid}/customers/requests/{rid}/rating", json={
+                "score": 4, "given_on": "2026-12-01", "how_given": "in writing", "customer_words": f"thank you {k}"})
     go("gmp_record", "POST", "/api/v1/science/gmp/records", json={"record_id": f"BR-{k[-6:]}", "kind": "batch_record",
                                                                   "body": f"a batch {k}"})
     go("feedback", "POST", "/api/v200/contribute/feedback", json={"text": f"feedback {k}", "page": "/"})

@@ -1,8 +1,9 @@
 """IMMERSIVE LEARNING, PART 1 (W1918; P6.9 clauses 1, 3 and 4 with clause 2): the articulation views of each letter and
 the learner's private memory palace, drawn by the shared scene module (apps/workstation-superapp/src/components/
 immersive/Scene.tsx: a WebGL view where the browser has one, and always a flat view and a text equivalent the keyboard
-walks). Mounted by religious_domain/api.py under /api/v1/qep/immersive: this router, then articulation.py's and
-palace.py's under the same prefix (the app's one mount point: no module but the app's mounts include a router).
+walks). Mounted by religious_domain/api.py under /api/v1/qep/immersive: this router, then articulation.py's,
+palace.py's and (W1919, P6.9 clause 2, merged round G53) settings.py's under the same prefix (the app's one mount
+point: no module but the app's mounts include a router).
 
 HOLD H16 (docs/HOLDS_REGISTER.json, "immersive learning"): built and held from the public until the Owner records an
 educational benefit; ON for the Owner's review accounts only (agentic_core/holds.py is_open, asked in articulation.py
@@ -28,6 +29,8 @@ from agentic_core.religious_domain import roles as _roles
 from agentic_core.religious_domain.immersive import articulation, palace
 
 HOLD = articulation.HOLD
+TEACH_SETTINGS = ("The historical settings and the virtual mosque are drawn through the same scene module, each "
+                  "narrative shown only as a scholar approved it, each paragraph with its source.")
 HOLD_WHAT = articulation.HOLD_WHAT
 _ASKS = [Depends(get_current_user)]
 router = APIRouter(prefix="/immersive", tags=["qep"], route_class=_roles.RoledRoute)
@@ -43,5 +46,7 @@ async def immersive_hold(user: dict | None = Depends(get_current_user)):
     return {"hold": HOLD, "open": bool(opened), "said": _holds.delivered_line(HOLD) if opened else articulation.HELD_SAID,
             "scenes": ["articulation", "memory_palace"] if opened else [],
             "teaches_only": articulation.TEACH_ONLY, "palace_said": palace.NOT_A_CERTIFICATION,
+            "settings_open": bool(opened),      # W1919 (merged round G53) - the historical settings and the mosque
+            "settings_said": TEACH_SETTINGS,
             "opens_when": articulation.OPENS_WHEN,
             "basis": f"the holds register's row {HOLD}, decided for the account signed in by the server"}

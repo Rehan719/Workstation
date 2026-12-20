@@ -4432,6 +4432,23 @@ def test_cca_twin_prevalidation_gates_major_changes(client):
         assert client.post(f"/api/v1/cca/{cid2}/implement").status_code == 200
 
 
+def _g59_owner_approves(res):
+    """G59 (FU-2476; the Owner's decision C1 of 2026-12-11): the immune reflex's defence is HELD for a person, never
+    applied in the request. The Owner's day list (the console's one command, its terminal checks stood in) approves this
+    one and it is applied; returned as the engagement answered before G59 (status, action, message, applied,
+    apply_error, reversible, reverts_to, revert_with), so the legs below read what a person's approval made happen."""
+    from agentic_core.api import change_control as _CC59
+    from agentic_core.ops import immune_approvals as _IA59
+    if not isinstance(res, dict) or not res.get("held"):
+        return res
+    c = _CC59._load_change(res["cca_id"])
+    got = _IA59.approve_day(c["held_day"], _IA59.list_digest([c]), shown=[c["cca_id"]], env={},
+                            isatty=lambda fd: True, ttyname=lambda fd: "g59-tty")
+    ap = got["applied"][0]
+    return {**res, **{k: ap.get(k) for k in ("status", "action", "message", "applied", "apply_error", "reversible",
+                                             "reverts_to", "revert_with")}, "held": False}
+
+
 def test_cca_immune_reconfigurator(client):
     # The arms-length Change Control Agency is wired to the Immune system + the Reconfiguration engine:
     # under threat the immune system proposes a SAFE, reversible defensive reconfiguration which the CCA
@@ -4442,7 +4459,11 @@ def test_cca_immune_reconfigurator(client):
     # the key; the uncalled gateway._call this note once named never read it, and is archived). Per the lever map's own W318 rule
     # the defence now honestly records lever_set_no_consumer and does NOT claim "implemented" —
     # this test used to assert the false claim.
+    #  CHANGED ON PURPOSE (G59, FU-2476; the Owner's decision C1): the reflex files and HOLDS; a person's approval
+    #  (the Owner's day list) applies it
     e = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "ELEVATED"}).json()
+    assert e["status"] == "submitted" and e["held"] and e["applied"] is None, e
+    e = _g59_owner_approves(e)
     assert e["status"] == "approved" and e["applied"]
     assert e["reconfiguration"]["section"] == "gateway" and e["reconfiguration"]["key"] == "temperature_bias"
     rec = client.get(f"/api/v1/cca/{e['cca_id']}").json()
@@ -4453,7 +4474,7 @@ def test_cca_immune_reconfigurator(client):
     # only at low ATP, and where ATP cannot fall the lever is SET and nothing will act on it. The record
     # follows the organism's own report; W667's guard drives both states.
     from agentic_core.organism.biobus import atp_depletion_state as _atp667
-    h = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "HIGH"}).json()
+    h = _g59_owner_approves(client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "HIGH"}).json())
     assert h["applied"] and h["status"] == ("implemented" if _atp667().get("can_deplete") else "approved"), h["status"]
     # CRITICAL containment is MEDIUM-tier. W459 — it no longer carries `requires_ratification`:
     # that flag was set here and READ NOWHERE, so the record claimed a Board ratification process
@@ -4463,7 +4484,9 @@ def test_cca_immune_reconfigurator(client):
     assert cr["impact_tier"] == "MEDIUM" and "requires_ratification" not in cr
     cr_rec = client.get(f"/api/v1/cca/{cr['cca_id']}").json()
     assert "requires_ratification" not in cr_rec
-    assert any(a.get("decided_by") == "auto_approve_immune_defence" for a in cr_rec["audit_trail"])
+    #  CHANGED ON PURPOSE (G59, FU-2476): the reflex decides nothing; its defence is held for a person
+    assert cr_rec["held_for_person"] and not any(a.get("decided_by") == "auto_approve_immune_defence"
+                                                 for a in cr_rec["audit_trail"])
     # a submitted change records the live immune threat that governed the decision
     assert "immune_threat_at_submit" in rec
     # reset the risky levers so the suite leaves clean organism state — through the GOVERNED path
@@ -6055,7 +6078,8 @@ def test_immune_quarantine_contains_for_real_and_organism_lives(client):
     for _ in range(8):
         self_healer.record_failure("w318t-probe")
     assert self_healer.is_open("w318t-probe") is True
-    r = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "CRITICAL"}).json()
+    #  CHANGED ON PURPOSE (G59, FU-2476): held for a person; the Owner's day list applies it
+    r = _g59_owner_approves(client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "CRITICAL"}).json())
     assert r.get("status") == "implemented"
     cca = client.get(f"/api/v1/cca/{r['cca_id']}").json()
     impl = [e for e in (cca.get("audit_trail") or []) if e.get("event") == "implemented"]
@@ -14068,10 +14092,14 @@ def test_w464_change_control_decisions_are_written_to_the_ledger(client, monkeyp
     assert nodes(failing) == []
 
     # the immune reflex's approval, and a retirement, are decisions too
+    #  CHANGED ON PURPOSE (G59, FU-2476): the reflex decides nothing (no node); the Owner's day-list approval is the
+    #  decision, and it is written to the ledger
     imm = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "ELEVATED"}).json()   # no live lever moves
+    assert imm["held"] and nodes(imm["cca_id"]) == []
+    _g59_owner_approves(imm)
     im = nodes(imm["cca_id"])
-    assert imm["ueg_logged"] is True and [n["type"] for n in im] == ["cca.change_approved"]
-    assert im[0]["decision_source"] == "immune_defence_reflex"
+    assert [n["type"] for n in im] == ["cca.change_approved"]
+    assert im[0]["decision_source"] == "owner_console_day_list"
     lg = f"w464-retire-{_uuid.uuid4().hex[:6]}"
     lid = f"cca-w464ret{_uuid.uuid4().hex[:4]}"
     atomic_write_json(CC._cca_path(lid), {
@@ -27008,7 +27036,10 @@ def test_w506_p27_the_organism_engages_its_own_defence_and_the_reversal_is_drive
     _apply("organism", "metabolic_throttle", False, reason="w506 guard precondition", updated_by="guard.w506")
     before = lever("organism", "metabolic_throttle")
     assert before is False, f"the precondition did not take, so the revert leg cannot discriminate: {before}"
+    #  CHANGED ON PURPOSE (G59, FU-2476): held for a person; the Owner's day list applies it, and the reversal is driven
     res = engage_immune_defence("HIGH", requested_by="guard.w506", requested_by_verified=False)
+    assert res["held"] and lever("organism", "metabolic_throttle") is False, "the reflex applied its own fix"
+    res = _g59_owner_approves(res)
     assert res["threat_level"] == "HIGH"
     assert res["reversible"] is True, \
         f"the prior value was not captured, so nothing can revert this — the rollback is still prose: {res}"
@@ -27059,8 +27090,11 @@ def test_w506_p27_the_organism_engages_its_own_defence_and_the_reversal_is_drive
             f"the organism read {reached} and did not engage its defence: {out}"
         d = heartbeat.last_immune_defence
         assert d and d["threat"] == reached and d["cca_id"], f"the engagement left no record: {d}"
-        assert d["reversible"] is True and d["revert_with"], \
-            f"the organism engaged a defence it cannot undo: {d}"
+        #  CHANGED ON PURPOSE (G59, FU-2476): the organism's defence is held for a person; the Owner's day list applies it
+        assert d["held_for_person"] and lever(_moved891["section"], _moved891["key"]) is False, d
+        _ap59 = _g59_owner_approves({"cca_id": d["cca_id"], "held": True})
+        assert _ap59["reversible"] is True and _ap59["revert_with"], \
+            f"the organism engaged a defence it cannot undo: {_ap59}"
         assert lever("organism", d["reconfiguration"]["key"]) == d["reconfiguration"]["value"], \
             "the reported reconfiguration is not what the store holds"
 
@@ -28013,7 +28047,7 @@ def test_w507_fu167_a_removal_deletes_the_bytes_and_says_what_it_cannot_reach(cl
     assert path.exists(), "the upload wrote no bytes, so this test cannot show the leak it guards"
     assert str(body.get("extracted_text") or "").strip(), "nothing was extracted, so the memory leg is untested"
 
-    d = client.delete(f"/api/v1/ingest/{fid}")
+    d = client.delete(f"/api/v1/ingest/{fid}", params={"confirm": "delete this file"})     # G58 (FU-2703): asked
     assert d.status_code == 200, d.text[:200]
     out = d.json()
 
@@ -28040,7 +28074,7 @@ def test_w507_fu167_a_removal_deletes_the_bytes_and_says_what_it_cannot_reach(cl
     up2 = client.post("/api/v1/ingest/",
                       files={"file": ("w507_fu167.bin", b"\x00\x01\x02binary", "application/octet-stream")})
     if up2.status_code == 200 and not str(up2.json().get("extracted_text") or "").strip():
-        out2 = client.delete(f"/api/v1/ingest/{up2.json()['file_id']}").json()
+        out2 = client.delete(f"/api/v1/ingest/{up2.json()['file_id']}", params={"confirm": "delete this file"}).json()
         assert out2["extracted_text_may_still_be_recalled"] is False, out2
         assert "no text entered" in out2["what_remains"], out2["what_remains"]
 
@@ -48019,6 +48053,9 @@ def test_w627_p225_establish_subject_kpi_and_quarantine(client, monkeypatch):
         _hb.last_immune_defence, _hb._last_defence_beat = None, None
         monkeypatch.setattr(_cc627, "_immune_threat", lambda: "CRITICAL")
         _e = _hb.respond_to_threat()
+        #  CHANGED ON PURPOSE (G59, FU-2476): the heartbeat's defence is held for a person; the Owner's day list applies it
+        assert _e["engaged"] is True and _q() is False and _hb.last_immune_defence["held_for_person"], _e
+        _g59_owner_approves({"cca_id": _hb.last_immune_defence["cca_id"], "held": True})
         assert _e["engaged"] is True and _q() is True, ("CRITICAL did not engage the quarantine", _e)
         _st = client.get("/api/v1/heartbeat/status").json() if client.get(
             "/api/v1/heartbeat/status").status_code == 200 else {"immune_quarantine": _hb._quarantine_state()}
@@ -53428,7 +53465,7 @@ def test_w667_a_typed_threat_is_recorded_as_typed_and_a_lever_nothing_can_act_on
         monkeypatch.setattr(_bb, "atp_depletion_state", lambda: {"can_deplete": can_deplete})
         _r = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": "HIGH"})
         assert _r.status_code == 200, _r.text[:300]
-        _j = _r.json()
+        _j = _g59_owner_approves(_r.json())            # G59 (FU-2476): held; the Owner's day list applies it
         _rec = client.get(f"/api/v1/cca/{_j['cca_id']}").json()
         _rec = _rec.get("change") or _rec
         client.post(f"/api/v1/cca/immune-reconfigure/{_j['cca_id']}/revert")
@@ -54584,7 +54621,7 @@ def test_w670_a_record_says_what_was_compared_decided_and_measured(client, monke
     def _engage(level):
         _r = client.post("/api/v1/cca/immune-reconfigure", json={"simulate_threat": level})
         assert _r.status_code == 200, _r.text[:300]
-        _j = _r.json()
+        _j = _g59_owner_approves(_r.json())            # G59 (FU-2476): held; the Owner's day list applies it
         client.post(f"/api/v1/cca/immune-reconfigure/{_j['cca_id']}/revert")
         return _j
 
@@ -62420,6 +62457,7 @@ def test_t2_the_quarantine_record_says_what_it_contained_when_engaged(client, mo
             monkeypatch.setattr(_sh, "status", _boom)
         _res = _cc.engage_immune_defence("CRITICAL", requested_by="guard.t2", threat_source="supplied by the guard")
         monkeypatch.setattr(_sh, "status", _real_sh)
+        _res = _g59_owner_approves(_res)                # G59 (FU-2476): held; the Owner's day list applies it
         _engaged.append(_res["cca_id"])
         assert _res["reconfiguration"]["key"] == "immune_quarantine" and _lever() is True, ("precondition: the lever was set", _res)
         return _res, _cc._load_change(_res["cca_id"])
@@ -64963,14 +65001,18 @@ def test_w694_the_visions_status_names_tests_that_exist_and_a_card_with_routes_i
     assert "is_twin = (n_i + n_d) > 0" in board and "no twin MODEL is trained" in board
     #  3. THE FINANCE CARD: its routes exist, so it is not "planned" and its panel does not say "no backend"
     card = (root / "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx").read_text(encoding="utf-8")
-    assert "{ id: 'finance', name: 'Islamic Finance', icon: CreditCard, color: 'text-aura', kind: 'routes_only'," in card
-    assert "(f as any).kind === 'routes_only' ? 'routes exist · no page yet'" in card
-    assert "activeKind === 'routes_only' ? 'Its routes exist — no page sends to them yet'" in card
-    assert "activeKind === 'routes_only'\n" in card and "Its routes exist and no page reaches them." in card
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): a page sends to the routes now (QEP's own books,
+    #  components/QepBooks.tsx, held: H18), so the card's kind is page_held - built and held, never "planned"
+    assert "{ id: 'finance', name: 'Islamic Finance', icon: CreditCard, color: 'text-aura', kind: 'page_held'," in card
+    assert "(f as any).kind === 'page_held' ? 'built · held'" in card
+    assert "activeKind === 'page_held' ? \"Built and held — QEP's own books, on this page\"" in card
+    assert "activeKind === 'page_held'\n" in card and "Built, and held from the public until the Owner's release." in card
     #  the routes the card speaks of are really mounted, and nothing in the card enables a payment
     paths = {getattr(r, "path", "") for r in _app.routes}
     assert {"/api/v1/qep/contribute/zakat", "/api/v1/qep/contribute/sponsor-a-student"} <= paths
-    assert sum(1 for line in card.splitlines() if "kind: 'routes_only'" in line) == 1, "another card was marked routes-only without its routes being checked here"
+    assert "QepBooks" in (root / "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx").read_text(
+        encoding="utf-8"), "the card says a page on the hub sends a gift, and the hub draws no QEP books"
+    assert sum(1 for line in card.splitlines() if "kind: 'page_held'" in line) == 1, "another card was marked built and held without its page being checked here"
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -69977,7 +70019,11 @@ def test_w752_the_settings_and_history_stores_are_never_overwritten_from_a_faile
         #     the immune reflex says it did NOT apply the lever, never that the value is stored
         S.write_bytes(good[: len(good) // 2])
         bad = S.read_bytes()
+        #  CHANGED ON PURPOSE (G59, FU-2476): the reflex holds its defence for a person and applies nothing; the Owner's
+        #  approval applies it, and that apply says it did NOT apply the lever
         res = engage_immune_defence("HIGH", requested_by="w752_probe", requested_by_verified=False)
+        assert res["held"] and res["applied"] is None and S.read_bytes() == bad, res
+        res = _g59_owner_approves(res)
         assert res["applied"] is None and res["action"] == "not_applied", (res["action"], res["applied"])
         assert "could not be read whole" in (res["apply_error"] or "") and "NOT APPLIED" in res["message"], res["message"]
         assert "is stored" not in res["message"], res["message"]
@@ -69991,9 +70037,12 @@ def test_w752_the_settings_and_history_stores_are_never_overwritten_from_a_faile
             _hb.last_immune_defence, _hb._last_defence_beat = None, None
             step = _hb.respond_to_threat()
             d = _hb.last_immune_defence
-            assert step["engaged"] is True and "NOT applied" in (step.get("error") or ""), step
-            assert "could not be read whole" in step["error"] and d["lever_applied"] is False, (step, d)
-            assert "could not be read whole" in (d["apply_error"] or "") and d["reversible"] is False, d
+            #  CHANGED ON PURPOSE (G59, FU-2476): the heartbeat's defence is held for a person, so applying nothing is
+            #  not a failed step; the Owner's approval of it then says the lever was NOT applied
+            assert step["engaged"] is True and not step.get("error") and d["held_for_person"], step
+            assert d["lever_applied"] is False and d["reversible"] is False, d
+            _ap59 = _g59_owner_approves({"cca_id": d["cca_id"], "held": True})
+            assert _ap59["applied"] is None and "could not be read whole" in (_ap59["apply_error"] or ""), _ap59
             assert S.read_bytes() == bad
             #     the same step over a readable store applies its lever and says nothing failed (never a false failure)
             S.write_bytes(good)
@@ -70002,7 +70051,8 @@ def test_w752_the_settings_and_history_stores_are_never_overwritten_from_a_faile
             d = _hb.last_immune_defence
             try:
                 assert step["engaged"] is True and not step.get("error"), step
-                assert d["lever_applied"] is True and d["apply_error"] is None and d["reversible"] is True, d
+                _ap59 = _g59_owner_approves({"cca_id": d["cca_id"], "held": True})        # G59 (FU-2476)
+                assert _ap59["applied"] and _ap59["apply_error"] is None and _ap59["reversible"] is True, _ap59
             finally:
                 revert_immune_defence(d["cca_id"], reason="w752 probe")
             S.write_bytes(bad)
@@ -77695,7 +77745,7 @@ def test_w885_with_sign_in_on_a_second_person_reaches_none_of_the_first_persons_
     from agentic_core.ai.memory import memory as _vm885
     assert not any(secret in m for m in _vm885.query_memory(secret, owner_id=who["two"])), "another person can recall it"
     #  5. its owner deletes it
-    assert client.delete(f"/api/v1/ingest/{fid}", headers=H["one"]).status_code == 200
+    assert client.delete(f"/api/v1/ingest/{fid}", headers=H["one"], params={"confirm": "delete this file"}).status_code == 200
     assert fid not in [x["file_id"] for x in listed("one").json()]
 
 
@@ -89830,7 +89880,10 @@ def test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answ
     #  one message at a time, under the conversation it was asked in
     assert "if (inFlight.current) {" in hook and "const asked = conversation.current;" in hook
     assert hook.count("inFlight.current = false;") == 3, "clearing, a change of person, and an answer end a message"
-    assert "if (asked !== conversation.current) {" in hook and "axios.delete(`/api/v1/avatar/session/${opened}`)" in hook
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2703): the close carries the words the person typed back
+    #  when they cleared the conversation (the server asks them)
+    assert "if (asked !== conversation.current) {" in hook and (
+        "axios.delete(`/api/v1/avatar/session/${opened}`, { params: { confirm: CONVERSATION_WORDS } })" in hook)
     #  a reply that did not come is said as that
     assert "setSendError(`No reply came: ${detail}`);" in hook
     assert "setMessages(prev => [...prev, { role: 'assistant', content: detail }]);" not in hook
@@ -102991,6 +103044,9 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
     from agentic_core import config as _config
     from agentic_core.auth import remove_account as rm
     from agentic_core.auth import set_password as sp
+    #  CHANGED ON PURPOSE (2026-12-20, G58's landing): the module R5's sign-in first imports takes its path at import,
+    #  so it is imported before the root moves (as 4122a56b did for w1711), or it keeps this test's root
+    from agentic_core.auth import sign_in_days as _sid_w1198  # noqa: F401
     here = tmp_path / "w1198-here"
     here.mkdir()
     mine = here / "users.json"
@@ -104785,8 +104841,15 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     HELD_G30 = {("POST", EC + "/obligations/{entry_id}/withdraw"): ("test_w1805", "test_w1207"),
                 ("POST", EC + "/funding/{funding_id}/move"): ("test_w1805", "test_w1207"),
                 ("POST", EC + "/funding/{funding_id}/certificate"): ("test_w1805", "test_w1207")}
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1926): an entity's customers' request, its move and the rating
+    #  the customer gave, each behind the entity's owner check (test_w1926_ drives another person and a second entity
+    #  to the 404 of an id that names nothing), and each driven here as the second person too (B2c)
+    CU = "/api/v1/vsb/{vsb_id}/customers"
+    HELD_G56 = {("POST", CU + "/{customer_id}/requests"): ("test_w1926", "test_w1207"),
+                ("POST", CU + "/requests/{request_id}/move"): ("test_w1926", "test_w1207"),
+                ("POST", CU + "/requests/{request_id}/rating"): ("test_w1926", "test_w1207")}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
-                | set(HELD_G28) | set(HELD_G30))
+                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -104794,10 +104857,11 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     suite = "".join(f.read_text(encoding="utf-8") for f in (here, here.with_name("test_g17_org.py"),
                                                            here.with_name("test_g18_ops.py"),
                                                            here.with_name("test_g28_org2.py"),
-                                                           here.with_name("test_g30_books.py")))
+                                                           here.with_name("test_g30_books.py"),
+                                                           here.with_name("test_g56_trust_customers.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
-                                                  *HELD_G28.values(), *HELD_G30.values())
+                                                  *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -104926,7 +104990,8 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                "approval_id": "ap-000000000000", "consent_id": "cs-000000000000", "offer_id": "of-000000000000",
                "move": "accept", "channel_id": "ch-000000000000", "draft_id": "ad-000000000000",
                "role_id": "ar-000000000000", "pair_id": "mp-000000000000", "challenge_id": "cg-000000000000",
-               "pathway_id": "pw-000000000000", "entry_id": "obl-000000000000", "funding_id": "fund-000000000000"}
+               "pathway_id": "pw-000000000000", "entry_id": "obl-000000000000", "funding_id": "fund-000000000000",
+               "customer_id": "cu-000000000000", "request_id": "rq-000000000000"}
     G_BODY = {("POST", C + "/ai"): {"role_key": "drafter"},
               ("POST", C + "/ai/ask"): {"message_ids": ["ms-000000000000"], "task": "w1207 made up"},
               ("POST", AS + "/check"): {"met": True, "note": "w1207"},
@@ -104945,8 +105010,12 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
               ("POST", EC + "/obligations/{entry_id}/withdraw"): {"reason": "w1207 made up"},
               ("POST", EC + "/funding/{funding_id}/move"): {"to": "eligibility_screened"},
               ("POST", EC + "/funding/{funding_id}/certificate"): {"issued_by": "x", "reference": "y",
-                                                                    "dated": "2026-12-01"}}
-    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18) | set(HELD_G28) | set(HELD_G30)):
+                                                                    "dated": "2026-12-01"},
+              ("POST", CU + "/{customer_id}/requests"): {"what": "w1207 made up"},
+              ("POST", CU + "/requests/{request_id}/move"): {"to": "answered"},
+              ("POST", CU + "/requests/{request_id}/rating"): {"score": 4, "given_on": "2026-12-01",
+                                                               "how_given": "in writing"}}
+    for method, tmpl in sorted(set(HELD_G17) | set(HELD_G18) | set(HELD_G28) | set(HELD_G30) | set(HELD_G56)):
         got = {}
         for eid in (vid, missing):
             path = tmpl.replace("{vsb_id}", eid)
@@ -108825,9 +108894,9 @@ with TestClient(app) as c:
     out["chat"] = [r.status_code, r.text[:300]]
     u = c.post("/api/v1/ingest/", files={"file": ("w1196.txt", b"w1196 upload marker the platform can read", "text/plain")})
     out["upload"] = [u.status_code, (u.json() or {}).get("status") if u.status_code == 200 else u.text[:300]]
-    out["delete"] = c.delete("/api/v1/ingest/" + u.json()["file_id"]).json() if u.status_code == 200 else None
+    out["delete"] = c.delete("/api/v1/ingest/" + u.json()["file_id"], params={"confirm": "delete this file"}).json() if u.status_code == 200 else None
     b = c.post("/api/v1/ingest/", files={"file": ("w1196.bin", b"\x00\x01\x02binary", "application/octet-stream")})
-    out["delete_unread"] = c.delete("/api/v1/ingest/" + b.json()["file_id"]).json() if b.status_code == 200 else None
+    out["delete_unread"] = c.delete("/api/v1/ingest/" + b.json()["file_id"], params={"confirm": "delete this file"}).json() if b.status_code == 200 else None
     #  an unread row whose bytes are gone before its removal: the answer must not say the bytes were reached
     from agentic_core.ingestion.api import ingestion_manager as _im
     g = c.post("/api/v1/ingest/", files={"file": ("w1196-gone.bin", b"\x00\x01gone", "application/octet-stream")})
@@ -108835,7 +108904,7 @@ with TestClient(app) as c:
         _f = _im.upload_dir / g.json()["file_id"]          # W3100 - stored by its uuid; .bin is not an allowed extension
         if _f.exists():
             _f.unlink()
-        out["delete_gone"] = c.delete("/api/v1/ingest/" + g.json()["file_id"]).json()
+        out["delete_gone"] = c.delete("/api/v1/ingest/" + g.json()["file_id"], params={"confirm": "delete this file"}).json()
 out["outside"] = [t for t in tried if t[1] not in _LOCAL]
 out["cache"] = os.path.exists(os.path.join(os.path.expanduser("~"), ".cache", "chroma"))
 out["home"] = os.path.expanduser("~")
@@ -116480,6 +116549,7 @@ def test_w1503_fu1897_a_refresh_token_is_retired_on_use_a_replay_ends_its_sign_i
     from agentic_core import config as _config
     from agentic_core.auth import core
     from agentic_core.auth import set_password as sp
+    from agentic_core.auth import sign_in_days  # noqa: F401 - imported before data_path is wrapped (as w1692's)
     from agentic_core.api import _ai_provenance as _prov
     from agentic_core import app_mvp as _app
     root = pathlib.Path(__file__).resolve().parents[1]
@@ -121765,7 +121835,12 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("Install dependencies (the same list the Linux job installs)", "3e6316f615c4"),
                             #  W1739 (M23), ON PURPOSE: the same watchdog, limit and upload as the Linux job
                             #  CHANGED ON PURPOSE (2026-12-13): only the suite step's limit moved, 65 -> 90
-                            ("Boot check", "96b0adb5ff74"), ("Integration suite", "22c60093a397"),
+                            ("Boot check", "96b0adb5ff74"),
+                            #  CHANGED ON PURPOSE (G59, FU-2421): one step before the suite runs W2907's fresh-copy
+                            #  refusal through a real shared library by name, a skip failing it; the rest unchanged
+                            ("The sandbox block's fresh-copy refusal through a real shared library (FU-2421)",
+                             "4a778349c8bc"),
+                            ("Integration suite", "22c60093a397"),
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
                              "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -123285,7 +123360,10 @@ def test_w1687_a_sign_in_is_told_once_its_token_is_stored_and_the_workspace_is_r
     assert looping == [], ("a file that hears every change of a preference syncs the workspace, and the sync changes "
                            "the preferences", looping)
     oh = _code_only(read(FE + "lib/outputHistory.ts"))
-    assert "      setPrefs({ ...doc.prefs, ...getPrefs() });" in oh, "the adoption no longer fires 'ws:user-prefs': re-read this"
+    #  CHANGED ON PURPOSE (merged round G58, FU-2190, 2026-12-19): the adoption takes the newcomer's stored preferences over
+    #  what the browser held for someone else, and still adopts through setPrefs (which fires 'ws:user-prefs')
+    assert ("      setPrefs(someoneElses ? { ...getPrefs(), ...doc.prefs } : { ...doc.prefs, ...getPrefs() }, now);"
+            in oh), "the adoption no longer fires 'ws:user-prefs': re-read this"
 
     #  4. THE RENDERED TEST
     spec = read(FE + "components/layout/WorkspaceSync.test.tsx")
@@ -124177,9 +124255,12 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     #  READ it (the sign-in this page load acts for) and stores or removes nothing; test_w1750 holds it
     #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): the guardian's hand-over stores the child's sign-in
     #  the server handed out, at the guardian's own click, as the sign-in page stores one (setToken, setRefreshToken)
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2862): outside sign-in's callback page stores the pair the
+    #  server handed out as the sign-in page stores one (setToken, setRefreshToken); held (H10), its switch off
     assert holders == ["components/GuardianPanel.tsx", "components/layout/Sidebar.tsx", "lib/auth.ts",
                        "lib/pageSignIn.ts", "lib/useIdentity.ts",
-                       "pages/Login.tsx"], ("a token is stored or removed from a file this guard has not read", holders)
+                       "pages/Login.tsx", "pages/OutsideSignInCallback.tsx"], (
+        "a token is stored or removed from a file this guard has not read", holders)
     assert "localStorage.setItem(" not in code["lib/pageSignIn.ts"] and "localStorage.removeItem(" not in code[
         "lib/pageSignIn.ts"] and not setters.search(code["lib/pageSignIn.ts"]), "lib/pageSignIn.ts stores a token"
     hook = code["lib/useIdentity.ts"]
@@ -124207,13 +124288,15 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
             and login.count("setToken(") == 1 and login.count("setRefreshToken(") == 1), "the sign-in stores otherwise"
     assert "  const logout = async () => { clearToken(); setWho(await whoami()); };" in login and login.count(
         "clearToken(") == 1, "the sign-in page's sign-out waits before it removes the token"
-    assert auth.count("localStorage.setItem(") == 3 and auth.count("localStorage.removeItem(") == 6, (
+    #  CHANGED ON PURPOSE (merged round G58, FU-2190, 2026-12-19): one more removal, whose the browser's preferences
+    #  were (ws_user_prefs_for_v1), taken away with them at every change of who is signed in; it stores no token
+    assert auth.count("localStorage.setItem(") == 3 and auth.count("localStorage.removeItem(") == 7, (
         "lib/auth.ts stores or removes a token somewhere this guard has not counted",
         auth.count("localStorage.setItem("), auth.count("localStorage.removeItem("))
     clear = block(auth, "function _clearLocalUserData(): void {")
     srt = auth[auth.index("export const setRefreshToken = (r: string | null | undefined): void => {"):]
     srt = srt[:srt.index("\n};\n") + 4]
-    for b, sets, removes in ((clear, 0, 3), (srt, 1, 1), (ex, 1, 1)):
+    for b, sets, removes in ((clear, 0, 4), (srt, 1, 1), (ex, 1, 1)):      # G58 (FU-2190): the prefs' owner too
         assert (b.count("localStorage.setItem("), b.count("localStorage.removeItem(")) == (sets, removes), b[:80]
     e401 = block(auth, "function ended401(sentWith: string | null | undefined, url: string): void {")
     asks = e401.index("  if (!fires401(url) || getToken() !== (sentWith ?? null)) return;")
@@ -124780,6 +124863,10 @@ def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_own
     SAID = st.SAID
     data = tmp_path / "data"
     real_data_path = _config.data_path
+    #  G53 review 2: imported before data_path is wrapped (as w1711 does since PR 486), or auth.core's first sign-in here
+    #  imports sign_in_days under the wrapper and it keeps it after the test (conftest's _no_module_keeps_a_test_s_data_root
+    #  errored this test's teardown whenever it was its worker's first sign-in: alone, and in the spine's serial chunks)
+    from agentic_core.auth import sign_in_days as _sid1692  # noqa: F401
     under = lambda d: (lambda *parts: d.joinpath(*parts))  # noqa: E731
     monkeypatch.setattr(st, "data_path", under(data))
     monkeypatch.setattr(_config, "data_path", under(data))
@@ -127439,9 +127526,11 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     #  stored token was issued to, through the one reader, for the key of that sign-in's recents (test_w2407)
     #  CHANGED ON PURPOSE (W2406, merged round G12, D04, P11.12, 2026-12-12): lib/layoutMemory.ts reads it the same way,
     #  through the one reader, for the key of that sign-in's shell layout (test_w2406)
+    #  CHANGED ON PURPOSE (merged round G58, FU-2190, 2026-12-19): lib/userPrefs.ts reads it the same way, through the
+    #  one reader, for whose the browser's preferences are (the newcomer's stored ones win over someone else's)
     assert sorted(f for f, c in code.items() if re.search(r"\baccountOf\(", c)) == [
         "lib/drafts.ts", "lib/genesisIdea.ts", "lib/layoutMemory.ts", "lib/offlinePack.ts", "lib/recents.ts",
-        "lib/sameSignIn.ts"], (
+        "lib/sameSignIn.ts", "lib/userPrefs.ts"], (
         "the account is read somewhere this guard does not know")
     assert "import { accountOf } from './sameSignIn';" in _code_only(read(FE + "lib/offlinePack.ts"))
 
@@ -129496,8 +129585,10 @@ def test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_
     rows = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
             if isinstance(r, dict) and r.get("title") == ("The one rule's care-and-health and children's-stage screens "
                                                           "keep some ordinary adult and business words on the platform")]
+    #  CHANGED ON PURPOSE (G59, FU-2037): the measured over-keeps are narrowed (test_fu2037_, both ways), so the row is
+    #  closed by G59; its remainder is FU-2943
     assert len(rows) == 1 and (rows[0]["status"], rows[0]["slot"], rows[0]["severity"], rows[0]["files"]) == (
-        "open", "P4.2", "low", ["agentic_core/ai/data_class.py"]), [(r.get("id"), r.get("status")) for r in rows]
+        "done", "P4.2", "low", ["agentic_core/ai/data_class.py"]), [(r.get("id"), r.get("status")) for r in rows]
     _why = " ".join(str(rows[0].get("why")).split())
     for measured in ("a GP margin (GP)", "patient capital (patient)", "Y1-Y3 revenue (Y1)", "pays out in sats (sats)",
                      "plant diseases (diseases)", "fault diagnosis (diagnosis)", "a kids' clothing shop (kids)",
@@ -133513,7 +133604,11 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
                        #  fixed English articulation text and figure for a scholar; a form carrying Arabic is refused at
                        #  its own door (articulation.submit_for_review); no model writes it at run time (review 1: the
                        #  texts were drafted by the round's AI build session, and the queue says so: DRAFTED_BY)
-                       "agentic_core/religious_domain/immersive/articulation.py": 1}, (
+                       "agentic_core/religious_domain/immersive/articulation.py": 1,
+                       #  CHANGED ON PURPOSE (G53, W1919): the Owner's command queues each historical setting's whole
+                       #  form for a scholar only when it has no problem (a narrative from current source rows, no
+                       #  Arabic); none is written by an AI, so today every form is refused at its own door
+                       "agentic_core/religious_domain/immersive/settings.py": 1}, (
         "a door that queues for a scholar was added or removed: census it in the notes", callers)
     for fn in (_q.tajweed_lesson, _q.qep_curriculum):
         src = inspect.getsource(fn)
@@ -134743,17 +134838,30 @@ def _w1728_the_owner_releases_the_current_pack(monkeypatch):
     #  CHANGED ON PURPOSE (2026-12-11, W2808 review 1, FU-2451): the children's gate also asks the Owner's current
     #  release manifest for H01 (an additional refusal only), so the Owner's release here is the dated release AND a
     #  manifest naming H01, both through the Owner's writer; the manifest's own legs are test_w2808_review1_'s
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2710 and FU-2452): a manifest is read only when it carries
+    #  the Owner's signature by the pinned key (the test's throwaway key, pinned for this test) and names the running
+    #  build (stood in for this test as the one these manifests name)
+    from cryptography.hazmat.primitives import serialization as _ser2710
+    from agentic_core import owner_signing as _sg2710
+    monkeypatch.setattr(_sg2710, "pinned_key", lambda: _w2808_key().public_key().public_bytes(
+        _ser2710.Encoding.Raw, _ser2710.PublicFormat.Raw))
+    monkeypatch.setattr(_h1728, "running_build", lambda: {"commit": "0" * 40, "configuration": "w1728-test"})
+
+    def _signed1728(fields):
+        att = {"manifest_read_whole": {"answer": "yes", "on": today}}
+        return _sg2710.sign_digest(_w2808_key(), _sg2710.signing_digest(
+            _or1728.prepared("release-manifest", "release", att, None, fields)))
+    _m1 = {"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD],
+           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []}
     _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
-                   fields={"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD],
-                           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [],
-                           "data_classes": [], "documents": []})
+                   fields=_m1, signature=_signed1728(_m1))
     #  CHANGED ON PURPOSE (W2808 review 2): the manifest names H01 alone above; each children's tool with a row of its
     #  own (H02 the tajwid companion, H03 the circle total) needs its own entry, which the Owner's newer manifest adds,
     #  so the gate's tools all open as before (each row's own refusal is test_w2808_review2_'s)
+    _m2 = {"commit": "0" * 40, "configurations": ["w1728-test"], "holds": [_ap1728.CHILDREN_HOLD, "H02", "H03"],
+           "audience": "public", "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []}
     _or1728.record("release-manifest", "release", {"manifest_read_whole": {"answer": "yes", "on": today}},
-                   fields={"commit": "0" * 40, "configurations": ["w1728-test"],
-                           "holds": [_ap1728.CHILDREN_HOLD, "H02", "H03"], "audience": "public",
-                           "jurisdictions": ["w1728-test"], "integrations": [], "data_classes": [], "documents": []})
+                   fields=_m2, signature=_signed1728(_m2))
     return rec
 
 
@@ -134982,6 +135090,9 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
     #     the command asks for the fingerprint again, and refuses one not typed again
     monkeypatch.setattr("builtins.input", lambda *_a: "0" * 32)
     argv = ["children-release", "release"] + [f"--attest={k}=yes:{today}" for k in ap.RELEASE_ATTESTATIONS]
+    #  G58 (FU-2605): the command refuses an AI agent's session before anything is read; the Owner's own terminal is
+    #  stood in for here as the typed fingerprint is (test_g58_fu2605_ drives the refusal)
+    monkeypatch.setattr(orec, "in_an_ai_session", lambda: False)
     assert orec.main(argv) == 2 and rel_store.read_bytes() == before
     monkeypatch.setattr("builtins.input", lambda *_a: gate()["pack_hash"])
     assert orec.main(argv) == 0 and len(json.loads(rel_store.read_text(encoding="utf-8"))) == len(
@@ -137797,6 +137908,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  CHANGED ON PURPOSE (G48, W1910, 2026-12-18): counts read a tester's fields to leave the account out of every count
         "agentic_core/religious_domain/counts.py": "G48 (W1910, P6.5 cl 4) - an AI tester's or a tester-role account is "
                                                    "never counted; it reads to leave out",
+        #  CHANGED ON PURPOSE (G51, W1914, W1915, 2026-12-19): community refuses an AI tester's account any write
+        "agentic_core/religious_domain/community/__init__.py": "G51 (W1914, W1915, P6.7) - an AI tester's account writes "
+                                                               "nothing on a board, an event or a question; it reads to "
+                                                               "refuse",
         #  CHANGED ON PURPOSE (merged round G52, W1916): the teaching records mark each item the Owner's seed command
         #  makes "synthetic" (made-up recordings only); no account's tester field is read
         "agentic_core/religious_domain/teaching_sessions.py": "G52 (W1916) - each teaching record item the Owner's seed "
@@ -138585,7 +138700,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (2026-12-19, merged round G49: W1907, X4, FU-2075): H61 (badges for recorded facts), H62 (an
     #  adult's own opt-in streak) and H63 (a teacher's link to a child, on the Owner's vetting record; placeholders
     #  H90-H92 at the build); H11 (more circles) and H12 (the effort board) built and sited by the same round
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 64)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-20, merged round G51: W1914, W1915): H64 (community boards) and H65 (community events),
+    #  placeholders H90 and H91 at the build, built and held as gates; H14 (Ask a Scholar by people) built and sited (found
+    #  by their ids in test_g51_community.py's test_g51_)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 66)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -138659,7 +138777,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("religious_domain/authored_lessons/api.py") and "_al.opens(who)" in t and
                 'is_open("H35", ' in (p.parent / "__init__.py").read_text(encoding="utf-8")) or (
                 p.as_posix().endswith("religious_domain/authored_lessons/learning_api.py") and "_tr.opens(who)" in t and
-                'is_open("H37", ' in (p.parent / "tracks.py").read_text(encoding="utf-8")), p
+                'is_open("H37", ' in (p.parent / "tracks.py").read_text(encoding="utf-8")) or (
+                #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): QEP's giving, books and dashboard (H18) and
+                #  its governance records (H20) answer 423 with their sentences, in the one module that asks them
+                p.as_posix().endswith("economy/qep_trust.py") and 'holds.is_open("H18", ' in t
+                and 'holds.is_open("H20", ' in t), p
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
             assert "review_accounts" not in t or p.name == "contribute.py", p
             assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
@@ -141967,8 +142089,11 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     assert [k for k in uses if k.endswith(f"|{child['user_id']}|H24")], uses     # the hold asked, and the use counted
     assert [t["id"] for t in home["tools"]] == ["memorisation-practice", "own-past-challenge", "teaching-aids",
                                                  "private-reflection", "self-check-in"]
+    #  G53 (W1953, P6.16 clause 5), ON PURPOSE: recitation scoring's seam is filled - built, and on this machine (no
+    #  acoustic model installed) it says so in a child's words instead of "coming"
+    from agentic_core.religious_domain.recitation_scoring import pipeline as _rsp
     assert [(f["id"], f["on"], f["coming"], f["said"]) for f in home["learning"]] == [
-        ("recitation_scoring", True, True, ca.COMING_CHILD), ("ask_a_scholar", True, True, ca.COMING_CHILD)]
+        ("recitation_scoring", True, False, _rsp.CHILD_NOT_READY), ("ask_a_scholar", True, True, ca.COMING_CHILD)]
     assert all("computer" in f["label"].lower() and "not" in f["label"] for f in home["learning"])
     ts = home["tell_someone"]
     #  W3402 (2026-12-12), ON PURPOSE: the Owner is the named safeguarding lead (the Owner's ruling of 12 Dec; FU-2076)
@@ -142011,9 +142136,12 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     for f in ca.FEATURES:
         n = notice[f["id"]]
         assert "AI-generated" in n["ai"] and "teacher or scholar does not check" in n["ai"], n
-        assert n["calibrated"] and "switch this off" in n["switch"] and f["rounds"] in n["now"], n
+        #  G53 (W1953), ON PURPOSE: recitation scoring is built; its notice says it does not work on this machine yet
+        assert n["calibrated"] and "switch this off" in n["switch"] and (
+            n["now"] == _rsp.GUARDIAN_NOT_READY if f["id"] == "recitation_scoring" else f["rounds"] in n["now"]), n
     #  review 2 (2026-11-29): keeping is said as coming while scoring is, and nothing says a recording is scored today
-    assert notice["keep_recordings"]["now"] == ca.KEEP_NOW and "scored" not in notice["keep_recordings"]["does"]
+    #  G53 (W1953), ON PURPOSE: scoring is built; this version keeps nothing of a child's recording, either way
+    assert notice["keep_recordings"]["now"] == ca.KEEP_NOTHING_YET and "scored" not in notice["keep_recordings"]["does"]
     assert client.get(f"{H}/guardian", headers=heads["other"]).json()["children"] == []
     assert client.get(f"{H}/guardian", headers=heads["child"]).status_code == 403
     me_a = client.get("/api/v1/auth/me", headers=heads["adult"]).json()["review_account"]
@@ -142049,8 +142177,8 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
         assert k.status_code == 200 and k.json()["keep_recordings"]["on"] is keep_on
         r = client.post(f"{H}/recording", headers=heads["child"], content=audio)
         assert r.status_code == 200, r.text[:300]
-        assert (r.json()["scored"], r.json()["kept"], r.json()["said"]) == (False, False, ca.COMING_CHILD)
-        assert str(len(audio)) in r.json()["basis"]
+        #  G53 (W1953), ON PURPOSE: the child's form answers that it is not set up on this machine (no model)
+        assert (r.json()["scored"], r.json()["kept"], r.json()["said"]) == (False, False, _rsp.CHILD_NOT_READY)
     assert _w1958_files_scan([tmp_path, data], mark.encode()) == []
     assert client.post(f"{H}/recording", headers=heads["child"],
                        content=b"\0" * (4 * 1024 * 1024 + 1)).status_code == 413
@@ -142145,7 +142273,8 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
                "unknown_adult" for h in hd["headings"])
     assert not re.search(r"complian", json.dumps(hd), re.I)
     #  review 2 (2026-11-29): no heading says a feature still coming works today
-    assert not ca.SEAMS and not re.search(r"is scored|are scored", json.dumps(hd["headings"]), re.I)
+    #  G53 (W1953), ON PURPOSE: recitation scoring's seam is filled (the child's form); AI Ask-a-Scholar's waits
+    assert set(ca.SEAMS) == {"recitation_scoring"} and not re.search(r"is scored|are scored", json.dumps(hd["headings"]), re.I)
     gate = (root / "apps/workstation-superapp/src/components/ChildModeGate.tsx").read_text(encoding="utf-8")
     assert "if (mode === 'held') return <Holding failed again={again} />;" in gate      # review 2: it fails closed
     assert ".catch(() => { if (live) setMode('held'); });" in gate
@@ -144119,7 +144248,16 @@ def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(c
             #  CHANGED ON PURPOSE (2026-12-05, W2701): ws_sign_in_ended_said (lib/auth.ts), in one tab's session storage:
             #  the server's own sentence for why a sign-in ended, kept for the sign-in page and removed once said; it
             #  names no one
-            "ws_sign_in_ended_said"} == keys, keys
+            "ws_sign_in_ended_said",
+            #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2190): ws_user_prefs_for_v1 (lib/userPrefs.ts): the
+            #  account id the browser's preferences were written for, so a newcomer's stored ones win over someone
+            #  else's; removed with them at each change of who is signed in
+            "ws_user_prefs_for_v1",
+            #  CHANGED ON PURPOSE (2026-12-20, merged round G51's landing, FU-2907): qep.circle.viewed
+            #  (components/qep/circleFound.ts), in one tab's session storage: the id of the circle an educator with more
+            #  than one of their own picked to view; only an id the server listed as theirs, dropped when not; it names
+            #  no one
+            "qep.circle.viewed"} == keys, keys
     assert not any("not resolved" in k for k in keys)
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): outside sign-in (held, H10; off) binds its state to the
     #  starting browser by an httponly cookie of its own, a random value kept hashed, living ten minutes; it names no one
@@ -146999,6 +147137,19 @@ def _g08_w1719_grant(client, headers, full):
     return _AG.request(adm, vid, ["entity"], "read", _AG.PURPOSES[0], "w1719 a made-up support request", 1)["id"]
 
 
+def _g58_w1719_offer(a_name, can):
+    """G58 (FU-2424) - an administrator's offer to A of a record that is no one's, kept as record_returns keeps it."""
+    import uuid as _u
+    from agentic_core.auth import record_returns as _rr
+    oid = f"rr-{_u.uuid4().hex[:12]}"
+    rows = _rr._read_offers() if _rr._offers_path().exists() else []
+    rows.append({"id": oid, "store": "wellbeing_entries", "record_id": f"we-w1719-{can}", "account_id": a_name + "-id",
+                 "reason": f"w1719 a made-up reason {can}", "offered_by": "w1719-adm-id",
+                 "offered_at": "2026-12-19T00:00:00Z", "state": "offered", "answered_at": None})
+    _rr._write_offers(rows)
+    return oid
+
+
 def _g48_w1719_store(which):
     """G48 (W1902, W1904) - the moderation or translations store test_w1719_'s recipes hold unchanged."""
     from agentic_core.religious_domain import moderation as _mo, translations as _tr
@@ -147029,6 +147180,40 @@ def _g48_w1719(kind, a_name, can):
     if kind == "decision":
         return did
     return _mo.appeal(a, did, f"w1719 {can}")["appeal"]["id"]
+
+
+def _g51_w1719(kind, a_name, can):
+    """G51 (W1914, W1915) - A's record of a kind, made as the modules keep them: a board of an institution A
+    administers (made by the Owner's command; B is not its member), A's post and A's in-person event on that board, and
+    A's question to a scholar. Returns its id."""
+    import uuid as _u
+    from agentic_core.religious_domain import community as _c51, institutions as _in51
+    board = "institution." + _in51.make(f"w1719 {can}", a_name, made_up=True)["id"]
+    if kind == "board":
+        return board
+    rid = f"{kind[0]}-{_u.uuid4().hex[:16]}"
+    a = {"author": a_name, "author_id": a_name + "-id"}
+    if kind == "post":
+        _c51.change(lambda d: d["posts"].append({"id": rid, "board": board, "parent": None, "kind": "question",
+                                                 "title": f"w1719 {can}", "text": f"w1719 {can}", "passages": [],
+                                                 **a, "author_role": "the institution's administrator",
+                                                 "on": "2026-12-19", "helpful": None}))
+    elif kind == "event":
+        _c51.change(lambda d: d["events"].append({"id": rid, "board": board, "title": f"w1719 {can}",
+                                                  "starts_at": "2026-12-28T18:00Z", "minutes": 60, "mode": "in_person",
+                                                  "address": f"w1719 {can}", "note": None, "organiser": a_name,
+                                                  "organiser_id": a_name + "-id", "organiser_role": "a member",
+                                                  "on": "2026-12-19", "cancelled_on": None}))
+    else:
+        _c51.change(lambda d: d["questions"].append({"id": rid, "text": f"w1719 {can}", "passages": [],
+                                                     "asker": a_name, "asker_id": a_name + "-id",
+                                                     "may_publish": False, "on": "2026-12-19"}))
+    return rid
+
+
+def _g51_w1719_store():
+    from agentic_core.religious_domain import community as _c51
+    return _c51._path()
 
 
 def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record(client, tmp_path,
@@ -147562,6 +147747,11 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         full["a"], full["b"])) if hid == _in46.HOLD_ID else _was46(hid, user))
     BODIES["/api/v1/qep/institutions/{institution_id}/members"] = {"account": full["b"]}
     BODIES["/api/v1/qep/institutions/{institution_id}/circles"] = {"circle_id": "c-w1719-none"}
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G51: W1914, W1915): boards (H64), events (H65) and Ask a Scholar
+    #  (H14) open for A and B only, as H55 does above
+    _was51 = _h1905.is_open
+    monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
+        full["a"], full["b"])) if hid in ("H64", "H65", "H14") else _was51(hid, user))
     #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): a teaching session made by the onboarded teacher's own
     #  call (its gate is the circle's and H15's), for A alone
     from agentic_core.auth import core as _core52
@@ -147847,10 +148037,28 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                                  lambda i: digest(_g48_w1719_store("moderation"))),
         "translation_proposal_id": (lambda: _g48_w1719("proposal", full["a"], can), None,
                                     lambda i: digest(_g48_w1719_store("translations"))),
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G51: W1914, W1915): a board of an institution A administers, A's
+        #  post and in-person event on it and A's question to a scholar, each acted on as B (not of that institution, no
+        #  scholar; holds H64, H65 and H14 open for A and B as H55 does above): answered as for no record; bytes unchanged
+        "board_id": (lambda: _g51_w1719("board", full["a"], can), None, lambda i: digest(_g51_w1719_store())),
+        "post_id": (lambda: _g51_w1719("post", full["a"], can), None, lambda i: digest(_g51_w1719_store())),
+        "community_event_id": (lambda: _g51_w1719("event", full["a"], can), None,
+                               lambda i: digest(_g51_w1719_store())),
+        "question_id": (lambda: _g51_w1719("question", full["a"], can), None, lambda i: digest(_g51_w1719_store())),
         #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): a live teaching session the circle's onboarded
         #  teacher schedules for A alone, read, joined, signalled and changed as B (a learner of the same circle, not in
         #  it); the sessions' store bytes held
         "teaching_id": (_g52_w1719_session, None, lambda i: digest(_ts52._path())),
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): a spend of QEP's trust, proposed through the module
+        #  under A's account id, approved and declined as B; QEP's ledger's bytes held unchanged
+        "spend_id": (lambda: __import__("agentic_core.economy.qep_trust", fromlist=["x"]).propose_spend(
+            {"purpose": "zakat", "amount_wst": 1.0, "what_for": f"w1719 made up {can}"}, full["a"] + "-id")["spend_id"],
+            None, lambda i: digest(__import__("agentic_core.economy.qep_trust", fromlist=["x"]).ledger_path())),
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G58: FU-2424): an offer to A of a record that is no one's,
+        #  confirmed and declined as B: answered as for no offer; the offers' bytes held unchanged
+        "record_return_offer_id": (lambda: _g58_w1719_offer(full["a"], can), None,
+                                   lambda i: digest(__import__("agentic_core.auth.record_returns",
+                                                               fromlist=["x"])._offers_path())),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -151614,7 +151822,7 @@ def test_w1745_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_law_que
         assert r.json()["detail"] == _kept.NOT_FOUND.format(label="the Law page"), r.json()
     assert _m18_stores() == (logs0, mem0), "L2: a refused delete changed a store"
     first = body["rows"][0]
-    d = client.delete(f"/api/v1/law/kept/{first['id']}", headers=ann)
+    d = client.delete(f"/api/v1/law/kept/{first['id']}", headers=ann, params={"confirm": "delete this question"})
     assert d.status_code == 200 and d.json()["deleted_rows"] == 1, d.text[:300]
     assert d.json()["not_touched"] == _kept.not_touched(), "L7: a delete's answer"
     logs1, mem1 = _m18_stores()
@@ -151625,7 +151833,7 @@ def test_w1745_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_law_que
     assert mem1 == [e for e in mem0 if e not in gone], "L2: a recall entry other than the row's changed"
 
     #  L3 all
-    d = client.delete("/api/v1/law/kept", headers=ann)
+    d = client.delete("/api/v1/law/kept", headers=ann, params={"confirm": "delete my questions"})
     assert d.status_code == 200 and d.json()["deleted_rows"] == 2, d.text[:300]
     logs2, mem2 = _m18_stores()
     assert not [x for x in logs2 if x[2] == "w1745-ann" and x[1].startswith("law_")], "L3: a Law row is left"
@@ -151742,14 +151950,15 @@ def test_w1758_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_questio
     b = client.delete("/api/v1/kept/care/no-such-row-id", headers=bo)
     assert a.status_code == b.status_code == 404 and a.json() == b.json(), ("L4", a.text, b.text)
     #  L2 one row, and the log's bytes
-    d = client.delete(f"/api/v1/kept/science/{rows['science'][0]['id']}", headers=bo)
+    d = client.delete(f"/api/v1/kept/science/{rows['science'][0]['id']}", headers=bo,
+                      params={"confirm": "delete this question"})
     assert d.status_code == 200 and d.json()["deleted_rows"] == 1, d.text[:300]
     with open(interaction_logger.db_path, "rb") as fh:
         raw = fh.read()
     assert can[("w1758-bo", "science")].encode() not in raw, "L2: the deleted row's canary is still in the log's bytes"
     assert can[("w1758-cy", "science")].encode() in raw, "L2: the other person's row went"
     #  L3 all of one page, the others kept
-    d = client.delete("/api/v1/kept/care", headers=bo)
+    d = client.delete("/api/v1/kept/care", headers=bo, params={"confirm": "delete my questions"})
     assert d.status_code == 200 and d.json()["deleted_rows"] >= 1, d.text[:300]
     assert client.get("/api/v1/kept/care", headers=bo).json()["rows"] == []
     for page in ("education", "employment", "religion"):
@@ -152947,7 +153156,9 @@ def test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own
     offers = sorted(k for k, p in files.items() if "<OfflinePackOffer" in p.read_text(encoding="utf-8"))
     assert offers == ["components/QEPStudio.tsx"], offers
     #     the learner's own record: encrypted, its key not exportable, read back for the same uid and account only
-    keep = pack.split("export async function keepOwnRecord(", 1)[1].split("export async function readOwnRecord(", 1)[0]
+    #  CHANGED ON PURPOSE (merged round G58, FU-2879, 2026-12-19): the cut ends at readOwnRecord's own head (it is
+    #  generic: readOwnRecord<T = unknown>), so the offline queue's own write later in the module is not read as this one's
+    keep = pack.split("export async function keepOwnRecord(", 1)[1].split("export async function readOwnRecord<", 1)[0]
     assert "crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain)" in keep
     assert "s.put({ uid, account, iv, sealed }, 'record')" in keep and keep.count(".put(") == 1
     assert "if (account === null) throw new Error(" in keep
@@ -157665,7 +157876,7 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
                                                                 if x.startswith("children's record")], dl.text[:300]
     files[0].write_bytes(snap)
     assert companion()["feedback_basis"] == qc.FEEDBACK_KEPT and "R7" in qc.FEEDBACK_KEPT and "R6" in qc.FEEDBACK_KEPT
-    gone = client.delete(fb_url, headers=H["adult"])
+    gone = client.delete(fb_url, headers=H["adult"], params={"confirm": "delete the feedback"})   # G58 (FU-2703)
     assert gone.status_code == 200 and gone.json()["removed"] == 1 and companion()["feedback"] == []
     answers.append(gone.json())
     for doc in answers:
@@ -157679,7 +157890,10 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
     for sent in ("FormData", "Blob", "sendBeacon", "XMLHttpRequest", "WebSocket", "localStorage", "indexedDB",
                  "fetch(", "upload", "audio/", "score", "rank"):
         assert sent not in page, ("L3: the page", sent)
-    assert re.findall(r"apiJson\(([^,)]*)", page) == ["`${url}/feedback`"], "L3: the page sends something else"
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2703): the teacher's removal of their feedback, asked by its
+    #  words typed back (FEEDBACK_WORDS), is the page's one other call; it sends no recording either
+    assert re.findall(r"apiJson\(([^,)]*)", page) == ["`${url}/feedback?confirm=${encodeURIComponent(FEEDBACK_WORDS",
+                                                       "`${url}/feedback`"], "L3: the page sends something else"
     vt = (FE / "pages/children/TajwidCompanion.test.tsx").read_text(encoding="utf-8")
     assert "class StandInRecorder" in vt and "s.body instanceof Blob || s.body instanceof FormData" in vt
     assert "expect(sent.map(s => `${s.method} ${s.url}`)).toEqual([`GET ${OPEN.url}`]);" in vt
@@ -158565,7 +158779,7 @@ def test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held
     assert ev.status_code == 200 and D not in json.dumps(ev.json()["word_notes"]) and f"for D {can}" not in ev.text, (
         "L1: a withdrawn learner's note shown to the educator", ev.text[:300])
     answers.append(ev.json())
-    gone = client.delete(f"/api/v1/qep/circle/word-notes/{wn['id']}", headers=H[A])
+    gone = client.delete(f"/api/v1/qep/circle/word-notes/{wn['id']}", headers=H[A], params={"confirm": "delete this note"})
     assert gone.status_code == 200 and gone.json()["deleted"] == wn["id"], gone.text[:200]
     assert client.get("/api/v1/qep/circle/teaching", headers=H[A]).json()["word_notes"] == []
     assert wn["id"] not in ci._path().read_text(encoding="utf-8"), "L1: the deleted note is still kept"
@@ -160323,6 +160537,7 @@ def _w1905_setup(client, monkeypatch, tmp_path):
     users[N["ait"]][testers.SYNTHETIC] = True
     users[N["adm"]]["role"] = "admin"
     users[N["rvw"]]["role"] = core.REVIEWER_ROLE              # a W1671 reviewer's account (not a review account)
+    users[N["rvw"]][core.REVIEWER_ACCESS] = core.reviewer_access_record()   # G58 (FU-2666): as register makes it
     users["admin"] = {"user_id": f"w1905-admin-{run}", "username": "admin", "role": "admin",
                       "password_source": "owner-set", "created_at": "2026-12-04T00:00:00Z", "api_keys": [],
                       "hashed_password": core._pwd_ctx.hash(f"w1905 the admin's made-up password {run}")}
@@ -164641,8 +164856,11 @@ def test_w2401_one_appearance_state_is_migrated_synced_and_set_before_paint_and_
     #  L4 - nothing dynamic in the script; the rows this round found
     assert not re.search(r"\$\{|`|%[A-Z_]+%|\{\{|<%", script), "L4: a dynamic value in the pre-paint script"
     assert _d01_row("The SPA is served with no Content-Security-Policy")["status"] == "open"
-    assert _d01_row("On a shared browser, the previous person's locally kept preferences (the appearance among them) "
-                    "win over the next person's stored ones when the next person signs in")["status"] == "open"
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G58): FU-2190 is built (the newcomer's stored preferences win over
+    #  what the browser held for someone else; lib/outputHistory.prefs.test.ts), so the row is closed
+    _r2190 = _d01_row("On a shared browser, the previous person's locally kept preferences (the appearance among them) "
+                      "win over the next person's stored ones when the next person signs in")
+    assert _r2190["status"] == "open" or (_r2190["status"] == "done" and _r2190.get("closed_by")), _r2190
 
     cases = _m02_vitest(root, "theme/ThemeContext.test.tsx", "", tmp_path)
     if cases is not None:
@@ -166970,7 +167188,8 @@ def test_w2101_ats_stops_without_approval_starts_only_through_change_control_and
         assert rec.read_bytes() == held and mode.read_mode()["mode"] == "ACT_LOW", (name, "a stop that did not land")
     #  review 1 of A01 - each mode's sentence says what it allows, never that ATS is doing it: no ATS action is built
     st = client.get("/api/v1/ops/ats/mode").json()
-    assert st["actions_basis"] == mode.ACTIONS_BASIS and mode.ACTIONS_BASIS.startswith("No ATS action is built yet"), st
+    #  CHANGED ON PURPOSE (G59, W2110): the typed actions are built and nothing starts one yet (FU-2941)
+    assert st["actions_basis"] == mode.ACTIONS_BASIS and mode.ACTIONS_BASIS.startswith("No ATS action runs today"), st
     assert all(v.startswith("ATS may ") for k, v in mode.MODE_SENTENCES.items() if k != "OFF"), mode.MODE_SENTENCES
 
     #  L6 the fence
@@ -167312,7 +167531,8 @@ def test_w1974_a_second_person_meets_an_unknown_ids_answer_at_the_treaty_ceo_gen
     assert rb.status_code == 404 and same(rb, rn, sid, nsid), ("L3", rb.status_code, rn.status_code, rn.text)
     hist = client.get(f"/api/v1/avatar/session/{sid}/history", headers=H["a"])
     assert hist.status_code == 200 and can in hist.text, "L3: B's DELETE removed A's session"
-    assert client.delete(f"/api/v1/avatar/session/{sid}", headers=H["a"]).json() == {"cleared": True, "session_id": sid}
+    assert client.delete(f"/api/v1/avatar/session/{sid}", headers=H["a"], params={"confirm": "clear this conversation"}
+                         ).json() == {"cleared": True, "session_id": sid}
 
     #  L5 (review 1 of W1974). A NODE TWIN'S LABEL IS ITS MAKER'S: the label a person typed was listed to every account
     from agentic_core import retention as _rt
@@ -167909,8 +168129,11 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
     #  here. Its placeholder is drawn through the scene module (the flat view and the text equivalent always); a
     #  supplied model (none is: FU-2217) would draw in its own 3D view. It is read by the sensing scan below like the
     #  four, and test_g28's W2212 guard holds its model rows
+    #  CHANGED ON PURPOSE (G53, W1919): the historical settings and the virtual mosque are the sixth, drawn through the
+    #  scene module (test_w1919_ holds them)
     assert imm.is_dir() and {p.name for p in imm.glob("*.tsx") if ".test." not in p.name} == {
-        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx", "ModelViewer.tsx"}
+        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx", "ModelViewer.tsx",
+        "HistoricalSettings.tsx"}
     viewer = " ".join((imm / "ModelViewer.tsx").read_text(encoding="utf-8").split())
     assert "{row.kind === 'placeholder' && <Scene scene={placeholderScene(row, annotations)} />}" in viewer, (
         "L1: the equipment viewer's placeholder is drawn outside the scene module")
@@ -168172,11 +168395,14 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
         for word in ("recitation_scoring", "hear_yourself", "_load_hifz", "hifz/review", "audio", "gateway", "query_meta",
                      "UploadFile", "scoring", "speech"):
             assert word not in t, ("L5: the immersive routes reach", word, rel)
-    mine = sorted((sorted(x.methods)[0], x.path) for x in client.app.routes if getattr(x, "path", "").startswith(X))
+    #  CHANGED ON PURPOSE (G53, W1919): the two settings routes under the same prefix are test_w1919_'s
+    mine = sorted((sorted(x.methods)[0], x.path) for x in client.app.routes if getattr(x, "path", "").startswith(X)
+                  and not x.path.startswith(f"{X}/settings"))
     assert mine == [("DELETE", f"{X}/palace/{{palace_id}}/loci/{{locus_id}}"), ("GET", X), ("GET", Y),
                     ("GET", f"{Y}/{{letter_id}}"), ("GET", f"{X}/palace"), ("GET", f"{X}/palace/{{palace_id}}"),
                     ("POST", f"{X}/palace"), ("PUT", f"{X}/palace/{{palace_id}}/loci/{{locus_id}}")], mine
-    census = {(r["method"], r["path"]): (r["class"], r["kind"]) for r in _ri.id_census(client.app) if r["path"].startswith(X)}
+    census = {(r["method"], r["path"]): (r["class"], r["kind"]) for r in _ri.id_census(client.app) if r["path"].startswith(X)
+              and not r["path"].startswith(f"{X}/settings")}       # CHANGED ON PURPOSE (G53): test_w1919_'s
     assert census == {("GET", f"{Y}/{{letter_id}}"): (_ri.CATALOGUE, "letter_id"),
                       ("GET", f"{X}/palace/{{palace_id}}"): (_ri.DRIVEN, "palace_id"),
                       ("PUT", f"{X}/palace/{{palace_id}}/loci/{{locus_id}}"): (_ri.DRIVEN, "palace_id"),
@@ -168525,7 +168751,10 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
         cut["board"]["directors"] = [d for d in cut["board"]["directors"] if d.get("id") != "dir_finance"]
         _vsb._save_vsb(cut)
         assert not _mb.is_member(U["bo"], ea) and _r02_same(client.get(base, headers=H["bo"]), nobody, ea)
-        _vsb._save_vsb(rec)
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2582): an entity's write is the three-way merge of what
+        #  its writer changed since it read the record, so writing back the record as it was read changes nothing; the
+        #  roster is put back by writing it whole as a new record (not one read through _load_vsb)
+        _vsb._save_vsb(json.loads(json.dumps(rec)))
         assert _mb.is_member(U["bo"], ea)
 
         #  L3 - THE HOLDER LEAVES; HISTORY IS KEPT; NOTHING REMOVED
@@ -173354,19 +173583,23 @@ def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_p
     r = client.post(S, content=b"x" * (ss.MOST_BYTES + 1), headers=LA)
     assert r.status_code == 413, r.text[:200]
 
-    #  L2 - a ruling question: no passage as its answer, "this needs a scholar", Ask a Scholar not built, nothing sent
+    #  L2 - a ruling question: no passage as its answer, "this needs a scholar", where Ask a Scholar is, nothing sent
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G51, W1915): Ask a Scholar by people is built (H14 built and sited),
+    #  so the answer names it (ASK_BUILT); H22 (the AI draft) is still not built
+    built_said = ss.NEEDS_SCHOLAR + ss.ASK_BUILT.format(which="Ask a Scholar, answered by people")
     for q in ("Is it haram to listen to music?", "patient in prayer: is it allowed"):
         r = client.post(S, json={"query": q}, headers=LA)
         got = r.json()
         assert r.status_code == 200 and got["passages"] == [] and got["matched"] == 0, json.dumps(got)[:300]
-        assert got["ruling"]["said"] == ss.NEEDS_SCHOLAR + ss.ASK_NOT_BUILT and got["ruling"]["sent"] is False
-        assert got["ruling"]["built"] is False and got["ruling"]["which"] == [], got["ruling"]
-        assert "Ask a Scholar is not built yet" in got["said"] and en[(2, 5)] not in r.text
+        assert got["ruling"]["said"] == built_said and got["ruling"]["sent"] is False
+        assert got["ruling"]["built"] is True and got["ruling"]["which"] == [
+            {"hold": "H14", "what": "Ask a Scholar, answered by people"}], got["ruling"]
+        assert "Ask a Scholar is where this question goes" in got["said"] and en[(2, 5)] not in r.text
         r = client.post(C, json={"question": q}, headers=LA)
         got = r.json()
-        assert r.status_code == 200 and got["ruling"]["said"] == got["said"] == ss.NEEDS_SCHOLAR + ss.ASK_NOT_BUILT
+        assert r.status_code == 200 and got["ruling"]["said"] == got["said"] == built_said
         assert got["appearance"] == ss.APPEARANCE, got
-    assert not _holds.row("H14")["built"] and not _holds.row("H22")["built"]
+    assert _holds.row("H14")["built"] and not _holds.row("H22")["built"]
 
     #  L3 and L5 - the companion: only its constants, its appearance fixed; nothing of a question said back
     allowed = {v for v in vars(ss).values() if isinstance(v, str)} | {x for row in ss.LINKS for x in row}
@@ -175032,15 +175265,17 @@ def test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_fa
           "  if (read.state === 'refused') {")
     assert "  const read = emptyWhenNotFound(asked);" in read("pages/children/CircleTotal.tsx")
     #  D2-D4, E, F (the Owner's own check of 2026-12-05)
-    order("components/qep/CirclePanel.tsx", "apiJson<Circle>('/api/v1/qep/circle')",
+    #  CHANGED ON PURPOSE (2026-12-20, merged round G51's landing, FU-2906 and FU-2907): the circle's read, its
+    #  teaching's and its total's and events' name the circle an educator picked (withCircle; as before when none is)
+    order("components/qep/CirclePanel.tsx", "apiJson<Circle>(withCircle('/api/v1/qep/circle'))",
           "      setCircleFound((c as { circle?: unknown } | null)?.circle ? 'in' : 'none');",
           "      setCircleFound(none ? 'none' : 'other');", "    setCircleFound('unread');", "    void load();")
     assert "  return f === 'in' || f === 'other';" in read("components/qep/circleFound.ts")
-    assert ("  useEffect(() => { if (signedIn && circleAsks(circleFoundNow())) void load(); }, [signedIn, circle]);"
+    assert ("  useEffect(() => { if (signedIn && circleAsks(circleFoundNow())) void load(); }, [signedIn, circle, picked]);"
             in read("components/qep/CircleTeaching.tsx"))
     order("components/qep/Competitions.tsx", "    if (circleAsks(circleFoundNow())) {",
-          "apiJson<Total>('/api/v1/qep/circle/total')", "apiJson<Events>('/api/v1/qep/circle/events')",
-          "  useEffect(() => { if (signedIn && circleFoundNow() !== 'unread') void load(); }, [signedIn, circle]);")
+          "apiJson<Total>(withCircle('/api/v1/qep/circle/total'))", "apiJson<Events>(withCircle('/api/v1/qep/circle/events'))",
+          "  useEffect(() => { if (signedIn && circleFoundNow() !== 'unread') void load(); }, [signedIn, circle, picked]);")
     studio = read("components/QEPStudio.tsx")
     assert studio.index("<CirclePanel ") < studio.index("<CircleTeaching ") < studio.index("<Competitions "), (
         "the circle's read is not first: the panels beside it would ask before it is known")
@@ -178741,9 +178976,13 @@ def test_w2205_one_centre_tells_a_person_only_their_own_facts_when_they_asked_an
         if H["c"]:
             assert client.get("/api/v1/notifications/count", headers=H["c"]).status_code == 403
         assert emit(N["ann_id"], "meeting_scheduled", facts, None) is None, "L1: an off kind stored a notice"
-        assert all(r["default"] == "off" for r in nt.KINDS.values())
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2711): the one kind the Owner ruled always on (12 Dec)
+        assert all(r["default"] == ("on, fixed" if k in nt.ALWAYS_ON else "off") for k, r in nt.KINDS.items())
         prefs = client.get("/api/v1/notifications/preferences", headers=H["ann"]).json()
-        assert prefs["kinds"] and not any(k["on"] for k in prefs["kinds"].values()), "L1: a kind was on by default"
+        #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2711): the always-on kind is shown on, and fixed
+        assert prefs["kinds"] and not any(k["on"] for kid, k in prefs["kinds"].items() if kid not in nt.ALWAYS_ON), (
+            "L1: a kind was on by default")
+        assert all(prefs["kinds"][kid]["on"] and prefs["kinds"][kid]["fixed"] for kid in nt.ALWAYS_ON)
         for who in ("ann", "c"):
             nt.set_preferences(N[who + "_id"], {"kinds": {"meeting_scheduled": True}})
         assert emit(N["c_id"], "meeting_scheduled", facts, None) is None, "L1: a child's account was emitted to"
@@ -179069,7 +179308,10 @@ def test_w2207_a_meetings_decision_is_only_ever_a_change_control_or_board_record
         assert dr["from_note_versions"] == {iid: 2}
         assert len(seen) == 1 and "w2207 typed note two" in seen[0][1] and canary not in json.dumps(seen)
         assert "w2207 typed note one" not in seen[0][1], "L2: the draft read a superseded version"
-        assert seen[0][1].startswith(_mt.MATERIAL_OPEN) and seen[0][1].rstrip().endswith(_mt.MATERIAL_CLOSE)
+        #  CHANGED ON PURPOSE (G59, FU-2276): the notes are fenced by N05's material block (a fresh tag per call), the
+        #  round's own delimiters no longer
+        _tag59 = __import__("re").match(r"<<<MATERIAL ([0-9a-f]{16}) \(", seen[0][1]).group(1)
+        assert seen[0][1].rstrip().endswith(f"<<<END MATERIAL {_tag59}>>>") and _mt.MATERIAL_CLOSE not in seen[0][1]
         assert seen[0][0].endswith(seen[0][1]) and seen[0][0].replace(seen[0][1], "").strip() == _mt.DRAFT_PROMPT
         shown = got(client.get(f"{base}/{mid}", headers=H["q"]))
         assert shown["minutes"] is None and shown["drafts"][0]["label"] == _mt.DRAFT_LABEL
@@ -183914,7 +184156,7 @@ def test_w3100_no_request_writes_an_unbounded_body_and_no_client_filename_reache
     row = next(e for e in ia.ingestion_manager.registry if e["file_id"] == r.json()["file_id"])
     assert row["stored_name"] == row["file_id"] + ".txt" and (up / row["stored_name"]).read_bytes() == text
     assert r.json()["status"] == "EXTRACTED" and r.json()["filename"] == "w3100-within.txt"
-    assert client.delete("/api/v1/ingest/" + row["file_id"]).json()["uploaded_bytes_removed"] is True
+    assert client.delete("/api/v1/ingest/" + row["file_id"], params={"confirm": "delete this file"}).json()["uploaded_bytes_removed"] is True
     assert not (up / row["stored_name"]).exists()
 
     #  ── 6. the avatar route refuses at its switch having spooled nothing
@@ -183961,10 +184203,10 @@ def test_w3100_no_request_writes_an_unbounded_body_and_no_client_filename_reache
     assert ia.stored_path({"file_id": "w3100legacy", "filename": "old.txt"}) == up / "w3100legacy_old.txt"
     ia.ingestion_manager.registry.append({"file_id": "w3100legacy", "filename": "/../../w3100_victim.txt",
                                           "owner_id": None})
-    assert client.delete("/api/v1/ingest/w3100legacy").status_code == 200 and victim.read_text() == "keep"
+    assert client.delete("/api/v1/ingest/w3100legacy", params={"confirm": "delete this file"}).status_code == 200 and victim.read_text() == "keep"
     victim.unlink()
     for e in [e for e in ia.ingestion_manager.registry if e["file_id"] in {n.split(".")[0] for n in new}]:
-        client.delete("/api/v1/ingest/" + e["file_id"])
+        client.delete("/api/v1/ingest/" + e["file_id"], params={"confirm": "delete this file"})
 
     #  ── 8. FN4: the URL refusal names the route that exists
     r = client.post("/api/v1/ingest/url", json={"url": "https://example.org/x"})
@@ -184506,6 +184748,14 @@ W3101R2_NAME_COMPARES_JUDGED = {
         (1, "a counted person is found by the account id first; the name must also match, so a renamed record is "
             "left out of a count, never let in"),
     ("agentic_core/religious_domain/counts.py", "run", "x.get('account') != name"): (2, _W3101R2_ERASE),  # G48 landing: the circle consent too
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G51): community's compares, each with the account id beside the name,
+    #  or a refusal of sharing a post with oneself
+    ("agentic_core/religious_domain/community/__init__.py", "_circle_role", "c.get('educator') == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/community/__init__.py", "same", "entry.get(name_key) == user.get('username')"):
+        (1, _W3101R2_IDTOO),
+    ("agentic_core/religious_domain/community/boards.py", "run", "acct.get('username') == user.get('username')"):
+        (1, _W3101R2_SELF),
     #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): a teaching session's teacher and learners, each with
     #  the account id beside the name, and the erasure by the account's name
     ("agentic_core/religious_domain/teaching_sessions.py", "_role", "s.get('teacher') == user.get('username')"):
@@ -187042,7 +187292,8 @@ def test_w3102_a_week_entry_is_its_writers_by_account_id_and_no_later_holder_of_
     A, aid, nobody = full["a"], f"{full['a']}-id", f"w3102none{run}"
     one = lambda h, i: client.get(f"/api/v1/wellbeing/entries/{i}", headers=h)  # noqa: E731
     calls = (lambda h, i: client.get(f"/api/v1/wellbeing/entries/{i}", headers=h),
-             lambda h, i: client.delete(f"/api/v1/wellbeing/entries/{i}", headers=h),
+             lambda h, i: client.delete(f"/api/v1/wellbeing/entries/{i}", headers=h,
+                                        params={"confirm": "delete this entry"}),
              lambda h, i: client.post(f"/api/v1/wellbeing/entries/{i}/share", headers=h,
                                       json={"account_id": full["b"]}),
              lambda h, i: client.delete(f"/api/v1/wellbeing/entries/{i}/share", headers=h))
@@ -187516,7 +187767,8 @@ def test_w3102_review1_a_later_holder_of_a_name_cannot_move_a_shared_stores_time
                  lambda i: client.post(f"/api/v1/wellbeing/entries/{i}/share", headers=hn,
                                        json={"account_id": full["adm"]}),
                  lambda i: client.delete(f"/api/v1/wellbeing/entries/{i}/share", headers=hn),
-                 lambda i: client.delete(f"/api/v1/wellbeing/entries/{i}", headers=hn)):
+                 lambda i: client.delete(f"/api/v1/wellbeing/entries/{i}", headers=hn,
+                                         params={"confirm": "delete this entry"})):
         _w2703_same(call(K["id"]), call(nobody), K["id"], nobody, "R1 route")
     assert json.loads(store.read_text(encoding="utf-8"))["entries"][0] == held == K, "R1: a's entry was changed"
     assert WB._mine(K, un) is False and WB._mine(K, ua) is False, "R1: an untimed entry in a shared store guessed"
@@ -187665,7 +187917,7 @@ def test_w3102_review1_a_later_holder_of_a_name_neither_lists_nor_deletes_the_ea
     _w2703_same(client.delete(f"/api/v1/kept/care/{ka}", headers=hn),
                 client.delete("/api/v1/kept/care/w3102r1none", headers=hn), ka, "w3102r1none", "K2")
     logs0, mem0 = _m18_stores()
-    r = client.delete("/api/v1/kept/care", headers=hn)
+    r = client.delete("/api/v1/kept/care", headers=hn, params={"confirm": "delete my questions"})
     assert r.status_code == 200 and r.json()["deleted_rows"] == 0 and r.json()["deleted_recall_entries"] == 0, r.text
     assert _m18_stores() == (logs0, mem0), "K2: N's delete took a's kept question"
     #  K3
@@ -187673,7 +187925,7 @@ def test_w3102_review1_a_later_holder_of_a_name_neither_lists_nor_deletes_the_ea
     MEM.add_memory(f"User: Plan the made-up care {can_n}", metadata={"agent": "care_planner"}, owner_id=A)
     got = client.get("/api/v1/kept/care", headers=hn).json()
     assert got["count"] == 1 and can_n in str(got["rows"]) and got["recall_entries_total"] == 1, got
-    r = client.delete("/api/v1/kept/care", headers=hn)
+    r = client.delete("/api/v1/kept/care", headers=hn, params={"confirm": "delete my questions"})
     assert r.json()["deleted_rows"] == 1 and r.json()["deleted_recall_entries"] == 1, r.text
     logs1, mem1 = _m18_stores()
     assert any(can_a in str(x) for x in logs1) and any(can_a in str(x) for x in mem1), "K3: a's row went"
@@ -188671,9 +188923,11 @@ def test_w3000_no_machine_approves_a_change_no_loop_principal_ends_a_persons_com
 #  change. A new one fails the guard until it is named here. The immune reflex is NOT allowed silently: it is held for
 #  the Owner's decision (P2.7(3)), and W3000 leaves it as it is.
 W3000_APPROVAL_WRITERS = {
-    ("agentic_core/api/change_control.py", "engage_immune_defence"): (3, (
-        "HELD FOR THE OWNER'S DECISION: the immune-defence reflex approves its own reversible LOW/MEDIUM "
-        "reconfiguration (P2.7(3)); whether it may is an open Owner decision, and W3000 does not change it")),
+    #  CHANGED ON PURPOSE (G59, FU-2476; the Owner's decision C1 of 2026-12-11): the immune reflex approves nothing now
+    #  (engage_immune_defence files and holds); the Owner's day list at the console is the one approval of its defences
+    ("agentic_core/ops/immune_approvals.py", "decide"): (1, (
+        "THE OWNER'S DAY LIST: the Owner, at their own terminal, approves the UK day's held immune defences, each by "
+        "its id, the list's digest typed back (decision C1); refused in an agent session, off a terminal, with sign-in on")),
     ("agentic_core/api/change_control.py", "_decide"): (1, (
         "review_change's decision: since W3000 every review branch holds, so only a person's override reaches it")),
     ("agentic_core/api/v191/evolution.py", "_mirror_cca_outcomes"): (1, (
@@ -188772,8 +189026,9 @@ def test_w3000_review2_a_machine_approval_recorded_before_w3000_waits_for_a_pers
                                                         review_result="Manual override: w3000 r2")) is False
     cid = filed("config_minor")
     rx = approved_then(cid, decision="auto_approved_immune_defence", decision_source="immune_defence_reflex")
-    assert "immune_defence_reflex" not in CC.MACHINE_APPROVAL_SOURCES
-    assert CC.awaiting_board_ratification(rx) is False
+    #  CHANGED ON PURPOSE (G59, FU-2476; decision C1): the reflex's own approval waits for a person, as every machine's
+    assert "immune_defence_reflex" in CC.MACHINE_APPROVAL_SOURCES
+    assert CC.awaiting_board_ratification(rx) is True
 
     # R4 - every approval writer is named, and the immune reflex's as held for the Owner's decision
     root = _pl.Path(__file__).resolve().parent.parent
@@ -188796,8 +189051,9 @@ def test_w3000_review2_a_machine_approval_recorded_before_w3000_waits_for_a_pers
             {k: (found.get(k), W3000_APPROVAL_WRITERS.get(k, (None,))[0])
              for k in set(found) | set(W3000_APPROVAL_WRITERS)
              if found.get(k) != W3000_APPROVAL_WRITERS.get(k, (None,))[0]}))
-    _imm = W3000_APPROVAL_WRITERS[("agentic_core/api/change_control.py", "engage_immune_defence")][1]
-    assert _imm.startswith("HELD FOR THE OWNER'S DECISION")
+    _imm = W3000_APPROVAL_WRITERS[("agentic_core/ops/immune_approvals.py", "decide")][1]
+    assert _imm.startswith("THE OWNER'S DAY LIST")
+    assert ("agentic_core/api/change_control.py", "engage_immune_defence") not in W3000_APPROVAL_WRITERS
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -189333,13 +189589,29 @@ def test_w2801_review1_a_seal_refusal_quotes_no_model_id_and_edition_18_renders_
 _W2808_TODAY_SAFE = ("2026-01-01", "2099-12-31")          # a document current today, whatever today is before 2100
 
 
+_W2808_KEY = []
+
+
+def _w2808_key():
+    """G58 (FU-2710) - a throwaway Ed25519 key made in this test process only (never written anywhere): the records
+    these guards build are signed with it, and _w2808_setup pins its public half for the test (the tree's pin is
+    pending, so no record of the Owner's verifies outside a test)."""
+    if not _W2808_KEY:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        _W2808_KEY.append(Ed25519PrivateKey.generate())
+    return _W2808_KEY[0]
+
+
 def _w2808_rec(H, kind, action, at="2026-12-01T10:00:00Z", **subject):
-    """A record exactly as agentic_core/owner_records.py writes it."""
+    """A record exactly as agentic_core/owner_records.py writes it (G58: a release signed by the test's key)."""
+    from agentic_core import owner_signing
     r = {"kind": kind, "action": action, **subject, "at": at}
     if action == "release":
         spec = H.MANIFEST_ATTESTATIONS if kind == H.MANIFEST_KIND else H.DOCUMENT_ATTESTATIONS
         r["attestations"] = {k: {"answer": "yes", "on": "2026-12-01"} for k in spec}
     r["by"] = H.OWNER_BY
+    if action == "release":
+        r["signature"] = owner_signing.sign_digest(_w2808_key(), owner_signing.signing_digest(r))
     return r
 
 
@@ -189381,6 +189653,12 @@ def _w2808_setup(monkeypatch, tmp_path):
     monkeypatch.setattr(H, "RELEASE_LIST", files["oth"])
     monkeypatch.setattr(H, "manifest_path", lambda: files["man"])
     monkeypatch.setattr(H, "document_path", lambda: files["doc"])
+    #  G58 (FU-2710, FU-2452) - the test's throwaway key pinned, and the running build the manifests here name
+    from cryptography.hazmat.primitives import serialization as _ser
+    from agentic_core import owner_signing as _os2710
+    monkeypatch.setattr(_os2710, "pinned_key", lambda: _w2808_key().public_key().public_bytes(
+        _ser.Encoding.Raw, _ser.PublicFormat.Raw))
+    monkeypatch.setattr(H, "running_build", lambda: {"commit": "c0ffee" + "0" * 34, "configuration": "w2808-config"})
 
     def write(which, data):
         p = files[which]
@@ -189568,14 +189846,22 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
     assert "states its subject" in refused("external-document", "release", yes("document_read_whole"))
     assert "states no subject" in refused("children-release", "withdraw", fields={"pack_hash": "x"})
     assert "no document" in refused("external-document", "withdraw", fields={"digest": D})
-    w = O.record("external-document", "release", yes("document_read_whole"), fields=doc)
+    #  G58 (FU-2710): a release of either kind carries the Owner's signature (the test's throwaway key, pinned for it)
+    from agentic_core import owner_signing as _sg2710
+    signed = lambda k, a, att, f: _sg2710.sign_digest(_w2808_key(), _sg2710.signing_digest(  # noqa: E731
+        O.prepared(k, a, att, None, f)))
+    assert "signature" in refused("external-document", "release", yes("document_read_whole"), fields=doc)
+    w = O.record("external-document", "release", yes("document_read_whole"), fields=doc,
+                 signature=signed("external-document", "release", yes("document_read_whole"), doc))
     assert w == {"kind": H.DOCUMENT_KIND, "action": "release", **doc, "at": w["at"],
-                 "attestations": {"document_read_whole": {"answer": "yes", "on": "2026-12-01"}}, "by": H.OWNER_BY}
+                 "attestations": {"document_read_whole": {"answer": "yes", "on": "2026-12-01"}}, "by": H.OWNER_BY,
+                 "signature": w["signature"]}
     assert "holds no" in refused("release-manifest", "release", yes("manifest_read_whole"),
                                  fields={**man, "holds": [target, "H-w2808-none"]})
     assert "audience" in refused("release-manifest", "release", yes("manifest_read_whole"),
                                  fields={**man, "audience": "review"})
-    m = O.record("release-manifest", "release", yes("manifest_read_whole"), fields=man)
+    m = O.record("release-manifest", "release", yes("manifest_read_whole"), fields=man,
+                 signature=signed("release-manifest", "release", yes("manifest_read_whole"), man))
     assert m["manifest_hash"] == H.manifest_hash(man) and H.manifest_records() == [m]
     assert H.manifest_state()["current"]["manifest_hash"] == m["manifest_hash"] and H.released(target) is True
     assert "carries no attestations" in refused("release-manifest", "withdraw", yes("manifest_read_whole"),
@@ -189585,7 +189871,8 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
     assert "no release manifest" in refused("release-manifest", "withdraw", fields={"manifest_hash": m["manifest_hash"]})
     files["man"].write_text("[", encoding="utf-8")
     try:
-        O.record("release-manifest", "release", yes("manifest_read_whole"), fields=man)
+        O.record("release-manifest", "release", yes("manifest_read_whole"), fields=man,
+                 signature=signed("release-manifest", "release", yes("manifest_read_whole"), man))
         raise AssertionError("appended to a store not read whole")
     except Exception as why:                                                    # noqa: BLE001
         assert type(why).__name__ in ("StoreUnavailable", "Refused") and files["man"].read_text() == "["
@@ -189599,19 +189886,27 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
     assert O.main(["release-manifest", "release", "--manifest", str(mf), "--attest",
                    "manifest_read_whole=yes:2026-12-01"]) == 2 and not files["man"].exists()
     monkeypatch.setattr(O, "_typed_at_a_terminal", lambda: True)               # the Owner typing at the terminal
+    #  G58 (FU-2605): the command refuses an AI agent's session before anything is read; the Owner's own terminal is
+    #  stood in for here as the terminal check is above (test_g58_fu2605_ drives the refusal)
+    monkeypatch.setattr(O, "in_an_ai_session", lambda: False)
     shown = []
     monkeypatch.setattr("builtins.input", lambda prompt: shown.append(prompt) or "not it")
     assert O.main(["release-manifest", "release", "--manifest", str(mf), "--attest",
                    "manifest_read_whole=yes:2026-12-01"]) == 2 and not files["man"].exists()
     assert "Type the manifest's fingerprint again" in shown[0] and H.manifest_hash(man) in shown[0]
-    monkeypatch.setattr("builtins.input", lambda prompt: H.manifest_hash(man))
+    msig = signed("release-manifest", "release", yes("manifest_read_whole"), man)
+    monkeypatch.setattr("builtins.input", lambda prompt: msig if "signature" in prompt else H.manifest_hash(man))
     assert O.main(["release-manifest", "release", "--manifest", str(mf), "--attest",
                    "manifest_read_whole=yes:2026-12-01"]) == 0
     assert H.current_manifest()["manifest_hash"] == H.manifest_hash(man)
     assert O.main(["children-release", "release", "--manifest", str(mf)]) == 2
     df = tmp_path / "w2808-doc.bin"
     df.write_bytes(b"w2808 another document")
-    monkeypatch.setattr("builtins.input", lambda prompt: hashlib.sha256(b"w2808 another document").hexdigest())
+    ddoc = {"doc_kind": "w2808-certificate", "issuer": "w2808 issuer", "issued": "2026-12-01", "expiry": "2099-12-31",
+            "digest": hashlib.sha256(b"w2808 another document").hexdigest()}
+    dsig = signed("external-document", "release", yes("document_read_whole"), ddoc)
+    monkeypatch.setattr("builtins.input", lambda prompt: dsig if "signature" in prompt
+                        else hashlib.sha256(b"w2808 another document").hexdigest())
     assert O.main(["external-document", "release", "--file", str(df), "--doc-kind", "w2808-certificate", "--issuer",
                    "w2808 issuer", "--issued", "2026-12-01", "--expiry", "2099-12-31", "--attest",
                    "document_read_whole=yes:2026-12-01"]) == 0
@@ -189750,7 +190045,14 @@ W2808_RELEASED_CALLERS = {
     "agentic_core/religious_domain/moderation.py": 1,
     "agentic_core/religious_domain/moderation_assist.py": 1,
     "agentic_core/religious_domain/translations.py": 1,
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G51): boards (H64), events (H65), Ask a Scholar (H14)
+    "agentic_core/religious_domain/community/boards.py": 1,
+    "agentic_core/religious_domain/community/events.py": 1,
+    "agentic_core/religious_domain/community/scholar_questions.py": 1,
     "agentic_core/auth/review_accounts.py": 1,
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): QEP's trust - its holds' release (H18, H20) and X13's
+    #  rail (H25, which no release opens in this phase)
+    "agentic_core/economy/qep_trust.py": 2,
     #  G10 (W2904): the one outbound perimeter's last admission step, the hold "MCP connectors" for an outside row
     "agentic_core/mcp/perimeter.py": 1,
     "agentic_core/religious_domain/authored_lessons/__init__.py": 1,
@@ -189906,8 +190208,9 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
     assert ap.children_tools_open()["open"] is True
 
     #  (2) the reader: the store kept by the platform's user, 0600, a regular file. The owner and the mode are POSIX
-    #  only (on Windows st_uid is 0 and chmod sets only the read-only bit; a Windows ACL check is FU-2474's), so those
-    #  legs run where os.name is posix; the regular file, not a link, is asked everywhere
+    #  only (on Windows st_uid is 0 and chmod sets only the read-only bit; there G58's owner SID and DACL check stands in,
+    #  holds.windows_store_refusal, FU-2474, and its legs on Windows itself are FU-2929), so those legs run where
+    #  os.name is posix; the regular file, not a link, is asked everywhere
     posix = os.name == "posix"
     man = files_man = t["files"]["man"]
     assert H.manifest_allows("H01") is True
@@ -189947,23 +190250,27 @@ def test_w2808_review2_each_childrens_hold_is_named_on_its_own_and_the_stores_ar
            "expiry": "2099-12-31"}
     t["files"]["doc"].chmod(0o600)
     before = t["files"]["doc"].read_bytes()
+    #  G58 (FU-2710): each signed with the test's key, so what refuses below is the store's provenance, not the signature
+    from agentic_core import owner_signing as _sg2710
+    sig = _sg2710.sign_digest(_w2808_key(), _sg2710.signing_digest(O.prepared("external-document", "release", yes, None,
+                                                                              doc)))
     if posix:
         monkeypatch.setattr(os, "geteuid", lambda: real + 1)
         with pytest.raises(O.Refused, match="owned by uid"):             # the store another user's
-            O.record("external-document", "release", yes, fields=doc)
+            O.record("external-document", "release", yes, fields=doc, signature=sig)
         aside = tmp_path / "w2808-r2-aside.json"
         t["files"]["doc"].rename(aside)
         with pytest.raises(O.Refused, match="belongs to uid"):           # no store yet, its folder another user's
-            O.record("external-document", "release", yes, fields=doc)
+            O.record("external-document", "release", yes, fields=doc, signature=sig)
         assert not t["files"]["doc"].exists()
         aside.rename(t["files"]["doc"])
         monkeypatch.setattr(os, "geteuid", lambda: real)
         t["files"]["doc"].chmod(0o666)
         with pytest.raises(O.Refused, match="another user may write"):
-            O.record("external-document", "release", yes, fields=doc)
+            O.record("external-document", "release", yes, fields=doc, signature=sig)
         assert t["files"]["doc"].read_bytes() == before
         t["files"]["doc"].chmod(0o600)
-    w = O.record("external-document", "release", yes, fields=doc)
+    w = O.record("external-document", "release", yes, fields=doc, signature=sig)
     assert H.document_records()[-1] == w
     if posix:
         assert stat.S_IMODE(t["files"]["doc"].stat().st_mode) == 0o600
@@ -191226,7 +191533,12 @@ def test_w2111_review1_a_persons_high_approval_reaches_the_board_and_no_standing
             raise AssertionError(f"a recovery kind: {kw}")
         except ValueError:
             pass
-    assert [k for k, v in A.ACTIONS.items() if v["recovery"]] == ["heartbeat.restart"]
+    #  CHANGED ON PURPOSE (G59, W2110): W2110's first set registers four more low recovery kinds when
+    #  agentic_core.ops.actions is imported; it is imported here so the list does not hang on test order
+    import agentic_core.ops.actions  # noqa: F401
+    assert [k for k, v in A.ACTIONS.items() if v["recovery"]] == ["heartbeat.restart", "circuit.probe",
+                                                                     "lock.release_expired", "ops.trim_own_store",
+                                                                     "snapshot.pause"]
 
     #  R6 (review 2) - an override is decided on the tier it was checked on: a HIGH change raised to CRITICAL during
     #  its review (a protected path named, or a register that cannot be read) is not approved, so it never reaches the
@@ -193246,7 +193558,8 @@ def test_w2109_model_assistance_is_native_only_and_nothing_a_model_says_chooses_
     root = pathlib.Path(__file__).resolve().parents[1]
     row = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
            if isinstance(r, dict) and r.get("id") == "FU-2037"][0]
-    assert row["status"] == "open" and "W2109" in row["note"] and "twins" in row["note"], row["note"][-400:]
+    #  CHANGED ON PURPOSE (G59, FU-2037): closed by G59's narrowing (test_fu2037_); W2109's note and its reasons kept
+    assert row["status"] == "done" and "W2109" in row["note"] and "twins" in row["note"], row["note"][-400:]
 
 
 def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_erased(client, monkeypatch, tmp_path):

@@ -8,6 +8,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { AskPerson } from '../AskPerson';
+import { ENTRY_WORDS } from '../../lib/deleteWords';   // G58 (FU-2703) - one entry's delete asked by its words
 
 type Prompt = { prompt_id: string; theme: string; text: string; where?: string; approved?: string };
 type Draft = { text?: string; band: string; withheld_because: string; prompt_id?: string; aspect_id?: string };
@@ -58,6 +59,7 @@ export const Reflection: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   const [words, setWords] = useState('');
   const [msg, setMsg] = useState('');
   const [asking, setAsking] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);   // G58 (FU-2703) - the entry's address, asked first
   const signIn = useRef(0);      // an answer that comes back after a sign-out is dropped
 
   const load = useCallback(() => {
@@ -145,7 +147,7 @@ export const Reflection: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
               {writing.writing.map(w => (
                 <li key={w.entry_id} data-testid="reflection-entry" className="text-xs text-ink">
                   <span className="text-ink-muted">{w.written_at}</span> {w.text}{' '}
-                  <button type="button" className={act} onClick={() => void send(`/api/v1/qep/reflection/writing/${encodeURIComponent(w.entry_id)}`, 'DELETE')}>Delete</button>
+                  <button type="button" data-testid="reflection-entry-delete" className={act} onClick={() => setDeleting(`/api/v1/qep/reflection/writing/${encodeURIComponent(w.entry_id)}`)}>Delete</button>
                 </li>
               ))}
             </ul>
@@ -183,7 +185,7 @@ export const Reflection: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
                       {rows.map(r => (
                         <li key={r.entry_id} data-testid="fitrah-entry" className="text-xs text-ink">
                           <span className="text-ink-muted">{r.written_at}</span> {r.words}{' '}
-                          <button type="button" className={act} onClick={() => void send(`/api/v1/qep/reflection/fitrah/${encodeURIComponent(r.entry_id)}`, 'DELETE')}>Delete</button>
+                          <button type="button" data-testid="fitrah-entry-delete" className={act} onClick={() => setDeleting(`/api/v1/qep/reflection/fitrah/${encodeURIComponent(r.entry_id)}`)}>Delete</button>
                         </li>
                       ))}
                     </ul>
@@ -214,6 +216,16 @@ export const Reflection: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
           ]}
           typeBack={{ optionId: 'delete', text: 'delete my records', label: 'Type "delete my records" to delete them' }}
           onChoose={id => { setAsking(false); if (id === 'delete') void send(`/api/v1/qep/reflection/mine?confirm=${encodeURIComponent('delete my records')}`, 'DELETE'); }} />
+      )}
+      {deleting && (
+        <AskPerson question="Delete this entry of your private records?" kind="confirmation"
+          options={[
+            { id: 'delete', label: 'Delete it', differs: 'this entry is removed from this platform',
+              undo: 'it cannot be undone: nothing is kept to restore it (save your records as a file first if you want a copy)' },
+            { id: 'keep', label: 'Keep it', differs: 'nothing changes', undo: 'there is nothing to undo', recommended: true },
+          ]}
+          typeBack={{ optionId: 'delete', text: ENTRY_WORDS, label: `Type "${ENTRY_WORDS}" to delete it` }}
+          onChoose={id => { const at = deleting; setDeleting(null); if (id === 'delete') void send(`${at}?confirm=${encodeURIComponent(ENTRY_WORDS)}`, 'DELETE'); }} />
       )}
       {msg && <p role="status" data-testid="reflection-msg" className={small}>{msg}</p>}
     </section>

@@ -108,7 +108,7 @@ import { getToken } from './auth';
 import { sameSignIn } from './sameSignIn';   // W1691 - the same-sign-in rule, which lib/auth.ts's renewal asks too
 import { pageSignInChanged } from './pageSignIn';   // W1750 - the page's sign-in changed in another tab
 import { refusalOf } from './agui';   // W1025 - a refused sync by its reason, not its status alone
-import { getPrefs, setPrefs } from './userPrefs';
+import { getPrefs, setPrefs, prefsAccountNow, prefsHeldFor, PREFS_FOR_NOBODY } from './userPrefs';   // G58 (FU-2190)
 
 const WORKSPACE_URL = '/api/v1/user/workspace';
 let _pushTimer: ReturnType<typeof setTimeout> | null = null;
@@ -218,7 +218,13 @@ export async function syncWorkspaceFromServer(): Promise<number | null> {
       .slice(0, MAX_ENTRIES);
     write(merged);
     if (doc.prefs && typeof doc.prefs === 'object' && Object.keys(doc.prefs).length) {
-      setPrefs({ ...doc.prefs, ...getPrefs() });   // local edits win over the stored copy
+      //  G58 (FU-2190) - the browser's own edits win over the stored copy only when they are this person's (or were
+      //  made while nobody was signed in); what the browser held for SOMEONE ELSE gives way to the newcomer's stored
+      //  preferences (on a shared browser, the last person's language, font size and appearance are not kept)
+      const now = prefsAccountNow();
+      const heldFor = prefsHeldFor();
+      const someoneElses = heldFor !== null && heldFor !== now && heldFor !== PREFS_FOR_NOBODY;
+      setPrefs(someoneElses ? { ...getPrefs(), ...doc.prefs } : { ...doc.prefs, ...getPrefs() }, now);
     }
     // W577 (FU-298) — a 200 over a store the server could only read IN PART cleared this warning,
     // so a short history looked like the whole of it. It matters doubly here: `serverHistory` comes

@@ -17,12 +17,26 @@ const OPEN: ScoringHold = {
   model: { installed: true, said: 'an acoustic model is installed' },
   teacher_said: 'Draft: no teacher has reviewed these findings (made-up).', calibration_said: 'made-up calibration',
   kept_said: 'made-up kept', human_recitation_said: 'made-up human',
+  //  review 1 (G53) - the scope answer carries the one label's block, as the server sends it (made-up words)
+  ai_label: {
+    label: 'made-up label: AI-generated', spot_check: 'made-up spot-check', never: 'made-up never',
+    scope: { version: 1, assessed: ['natural madd (made-up label)'], not_assessed_said: 'Not assessed in version 1: made-up.' },
+    confidence: { said: 'made-up confidence', rules: [] },
+    sources: [{ id: 'verified-text', said: 'made-up source' }],
+  },
 };
 const RESULT = {
   verse: '2:7', band: OPEN.said, not_assessed_said: 'Not assessed in version 1: made-up.',
   calibration_said: 'c', teacher_said: 'Draft: no teacher has reviewed these findings (made-up).', kept_said: 'k', human_recitation_said: 'h',
   rules: [{ rule: 'madd_natural', label: 'natural madd (made-up label)', family: 'madd', instances: 2, checked: 2, findings: 1 }],
   findings: [{ rule: 'madd_natural', word: 3, from_ms: 1200, to_ms: 1310, confidence: 0.59, calibrated: false, said: 'made-up finding said.' }],
+  //  W1953 (merged round G53) - the one label's block, in the server's shape (made-up words)
+  ai_label: {
+    label: 'made-up label: AI-generated', spot_check: 'made-up spot-check', never: 'made-up never',
+    scope: { version: 1, assessed: ['natural madd (made-up label)'], not_assessed_said: 'Not assessed in version 1: made-up.' },
+    confidence: { said: 'made-up confidence', rules: [{ rule: 'madd_natural', label: 'natural madd (made-up label)', calibrated: false, said: 'made-up not calibrated' }] },
+    sources: [{ id: 'verified-text', said: 'made-up source' }],
+  },
 };
 
 function serve(answer: { status: number; body: object }) {
@@ -109,6 +123,42 @@ describe('RecitationScoring: held, sent once at the learner\'s choice, every fin
     expect(shown[0]).toContain('Confidence 0.59, not calibrated');
     expect(shown[1]).toContain('Confidence 0.80.');
     expect(shown[1]).not.toContain('not calibrated');
+  });
+
+  //  W1953 (P6.16 clause 4; merged round G53) - the one label above every result, with its scope, confidence and
+  //  sources; a result that comes without it draws no finding (fails closed)
+  it('draws the one AI-generated label with its scope, confidence and sources above the result (W1953)', async () => {
+    vi.stubGlobal('OfflineAudioContext', FakeOffline);
+    serve({ status: 200, body: RESULT });
+    render(<RecitationScoring verseRef="2:7" take={madeUpTake()} hold={OPEN} />);
+    fireEvent.click(screen.getByTestId('recitation-send'));
+    await waitFor(() => expect(screen.getByTestId('recitation-finding')).toBeTruthy());
+    const label = screen.getByTestId('recitation-result').querySelector('[data-testid="ai-label"]');
+    expect(label?.querySelector('[data-testid="ai-label-text"]')?.textContent).toBe('made-up label: AI-generated');
+    expect(label?.querySelector('[data-testid="ai-label-scope"]')?.textContent).toContain('natural madd (made-up label)');
+    expect(label?.querySelector('[data-testid="ai-label-confidence"]')?.textContent).toContain('made-up not calibrated');
+    expect(label?.querySelector('[data-testid="ai-label-sources"]')?.textContent).toContain('verified-text: made-up source');
+  });
+
+  it('draws no finding when a result comes without its label (W1953)', async () => {
+    vi.stubGlobal('OfflineAudioContext', FakeOffline);
+    const { ai_label: _gone, ...bare } = RESULT;
+    serve({ status: 200, body: bare });
+    render(<RecitationScoring verseRef="2:7" take={madeUpTake()} hold={OPEN} />);
+    fireEvent.click(screen.getByTestId('recitation-send'));
+    await waitFor(() => expect(screen.getByTestId('ai-label-missing').textContent).toContain('without its AI-generated label'));
+    expect(screen.queryByTestId('recitation-finding')).toBeNull();
+    expect(screen.queryByTestId('recitation-result')).toBeNull();
+  });
+
+  //  review 1 (G53) - a scope answer that comes without its label draws no scope (fails closed, as a result does)
+  it('draws no scope when the scope answer comes without its label (review 1, G53)', () => {
+    serve({ status: 200, body: RESULT });
+    const { ai_label: _gone, ...bare } = OPEN;
+    render(<RecitationScoring verseRef="2:7" take={null} hold={bare} />);
+    expect(screen.getByTestId('ai-label-missing').textContent).toContain('without its AI-generated label');
+    expect(screen.queryByTestId('recitation-scoring-scope')).toBeNull();
+    expect(screen.queryByTestId('recitation-scoring-not-assessed')).toBeNull();
   });
 
   it('says the server refusal in its own words and draws no finding', async () => {

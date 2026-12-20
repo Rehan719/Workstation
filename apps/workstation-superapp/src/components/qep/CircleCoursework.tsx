@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
+import { bodyWithCircle, withCircle } from './circleFound';   // G51 (FU-2906, FU-2907) - the circle being viewed
 
 //  G49 (W1909, P6.5 clauses 1 and 3) - TEACHING BEYOND THE FIRST SLICE, inside the teaching circle (hold H28), and the
 //  circle's effort board (hold H12). Everything drawn is the server's answer for the account signed in
@@ -32,8 +33,8 @@ export const CircleCoursework: React.FC<{ learners: string[]; shares: { id: stri
   const [fb, setFb] = useState<Record<string, string>>({});
 
   const load = async () => {
-    try { setCw(await apiJson<Coursework>('/api/v1/qep/circle/coursework')); } catch { setCw(null); }
-    try { setBoard(await apiJson<Board>('/api/v1/qep/circle/board')); setBoardHeld(''); }
+    try { setCw(await apiJson<Coursework>(withCircle('/api/v1/qep/circle/coursework'))); } catch { setCw(null); }
+    try { setBoard(await apiJson<Board>(withCircle('/api/v1/qep/circle/board'))); setBoardHeld(''); }
     catch (e) { setBoard(null); setBoardHeld(said(e)); }
   };
   useEffect(() => { void load(); }, []);
@@ -56,7 +57,7 @@ export const CircleCoursework: React.FC<{ learners: string[]; shares: { id: stri
       {cw.as === 'educator' && (
         <div data-testid="qep-coursework-educator" className="space-y-1">
           <textarea data-testid="qep-announce-text" aria-label="an announcement, in your own words" value={text} onChange={e => setText(e.target.value)} />
-          <button type="button" data-testid="qep-announce" onClick={() => void act('/api/v1/qep/circle/announcements', { text }, 'Announced to your circle.')}>Post the announcement</button>
+          <button type="button" data-testid="qep-announce" onClick={() => void act('/api/v1/qep/circle/announcements', bodyWithCircle({ text }), 'Announced to your circle.')}>Post the announcement</button>
           <select data-testid="qep-la-learner" aria-label="the learner" value={learner} onChange={e => setLearner(e.target.value)}>
             <option value="">choose a learner</option>
             {learners.map(x => <option key={x} value={x}>{x}</option>)}

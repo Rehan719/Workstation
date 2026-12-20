@@ -85,11 +85,12 @@ async def reflection_write(request: Request, user: dict | None = Depends(get_cur
 
 
 @router.delete("/reflection/writing/{entry_id}", dependencies=_ASKS)
-async def reflection_unwrite(entry_id: str, user: dict | None = Depends(get_current_user)):
-    """Delete one piece of the adult's own writing."""
+async def reflection_unwrite(entry_id: str, user: dict | None = Depends(get_current_user),
+                             confirm: Optional[str] = None):
+    """Delete one piece of the adult's own writing (G58, FU-2703: ENTRY_WORDS typed back, once it is theirs)."""
     who = _r.learner(_u(user), _r.PROMPTS_HOLD)
     own = _w.owner(who)
-    _w.remove(own["account_id"], who, "writing", entry_id)
+    _w.remove(own["account_id"], who, "writing", entry_id, confirm)
     return {"deleted": entry_id, "said": "Deleted."}
 
 
@@ -116,10 +117,11 @@ async def reflection_fitrah_write(request: Request, user: dict | None = Depends(
 
 
 @router.delete("/reflection/fitrah/{entry_id}", dependencies=_ASKS)
-async def reflection_fitrah_unwrite(entry_id: str, user: dict | None = Depends(get_current_user)):
+async def reflection_fitrah_unwrite(entry_id: str, user: dict | None = Depends(get_current_user),
+                                    confirm: Optional[str] = None):
     who = _r.learner(_u(user), _r.FITRAH_HOLD)
     own = _w.owner(who)
-    _w.remove(own["account_id"], who, "fitrah", entry_id)
+    _w.remove(own["account_id"], who, "fitrah", entry_id, confirm)            # G58 (FU-2703)
     return {"deleted": entry_id, "said": "Deleted."}
 
 
@@ -147,7 +149,11 @@ async def reflection_delete_all(confirm: Optional[str] = None, user: dict | None
     own = _own_adult(user)
     typed_back(confirm, REFLECTION_WORDS, f"'{REFLECTION_WORDS}'")
     n = _w.remove_all(own["account_id"])
-    return {"deleted": bool(n), "said": _w.DELETED_ALL if n else _w.NOTHING_TO_DELETE}
+    #  G58 (FU-2859) - journalled, so a restore of a snapshot taken before it deletes them again before serving
+    from agentic_core.auth import erase_person as _ep2859
+    journal = _ep2859.journal_self_deleted("reflection_private", str((user or {}).get("username") or ""),
+                                           own["account_id"])
+    return {"deleted": bool(n), "said": _w.DELETED_ALL if n else _w.NOTHING_TO_DELETE, "journal": journal}
 
 
 # ── prayer times on the device and the deeds log (H52) ──────────────────────────────────────────────────────────────
@@ -177,10 +183,11 @@ async def worship_deed_write(request: Request, user: dict | None = Depends(get_c
 
 
 @router.delete("/worship/deeds/{entry_id}", dependencies=_ASKS)
-async def worship_deed_unwrite(entry_id: str, user: dict | None = Depends(get_current_user)):
+async def worship_deed_unwrite(entry_id: str, user: dict | None = Depends(get_current_user),
+                               confirm: Optional[str] = None):
     who = _r.learner(_u(user), _r.WORSHIP_HOLD)
     own = _w.owner(who)
-    _w.remove(own["account_id"], who, "deeds", entry_id)
+    _w.remove(own["account_id"], who, "deeds", entry_id, confirm)             # G58 (FU-2703)
     return {"deleted": entry_id, "said": "Deleted."}
 
 

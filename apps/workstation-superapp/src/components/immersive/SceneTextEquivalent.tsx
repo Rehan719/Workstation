@@ -6,6 +6,9 @@ import type { SceneDescription } from './Scene';
 //  reaches every one; the arrow keys move to the next or the previous item (Home and End to the first and the last);
 //  Enter or Space chooses it, and the scene's views follow. The chosen item is said in a polite live region. Nothing
 //  here moves: it is the same list with reduced motion or without it.
+//  W1919 (P6.9 clause 2; merged round G53) - after the list, the scene's narrative (when the server served one as a
+//  scholar approved it), paragraph by paragraph, each followed by its source; or, when it is withheld, the server's
+//  sentence saying why. The narrative is never composed here.
 export const SceneTextEquivalent: React.FC<{
   scene: SceneDescription; selected: string | null; onSelect: (id: string) => void;
 }> = ({ scene, selected, onSelect }) => {
@@ -39,6 +42,19 @@ export const SceneTextEquivalent: React.FC<{
       <p data-testid="scene-chosen" aria-live="polite" className="text-[10px] text-slate-400">
         {chosen ? `Chosen: ${chosen.label}${chosen.says ? `. ${chosen.says}` : ''}` : 'Nothing chosen yet.'}
       </p>
+      {scene.narrative && scene.narrative.length > 0 && (
+        <section data-testid="scene-narrative" aria-label={`${scene.title}: narrative`} className="space-y-1">
+          {scene.narrative.map((n, i) => (
+            <div key={`${n.source}-${i}`} data-testid="scene-narrative-paragraph">
+              <p className="text-[10px] text-slate-200">{n.text}</p>
+              <p data-testid="scene-narrative-source" className="text-[9px] text-slate-500">Source: {n.source}, {n.at}</p>
+            </div>
+          ))}
+        </section>
+      )}
+      {(!scene.narrative || scene.narrative.length === 0) && scene.narrativeWithheld && (
+        <p data-testid="scene-narrative-withheld" className="text-[10px] text-slate-400">{scene.narrativeWithheld}</p>
+      )}
     </div>
   );
 };

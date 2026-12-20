@@ -15,6 +15,7 @@ import ProtectedEntitiesPanel from '../components/ProtectedEntitiesPanel';
 import InvitePanel from '../components/InvitePanel';   // W1671 - shown to administrators only
 import NotificationPreferences from '../components/NotificationPreferences';   // W2205 - the person's notice settings
 import SecurityPanel from '../components/SecurityPanel';   // W1900 - a second factor, and sign out everywhere
+import { OutsideSignInLink } from '../components/OutsideSignIn';   // G58 (FU-2862) - held (H10)
 import LearnerDeviceSettings from '../components/qep/LearnerDeviceSettings';   // W1776 (M29) - contrast and a reminder (hold H27)
 import LearningGoalSetting from '../components/qep/LearningGoalSetting';   // W1906 (P6.3) - the stated goal (held)
 import StatedSettings from '../components/StatedSettings';   // G47 (W1903, P6.2 clause 4) - settings from what is stated (held)
@@ -401,6 +402,8 @@ export const Settings: React.FC = () => {
 
       {/* W1900 - the security panel: a second factor (recovery codes shown once) and sign out everywhere */}
       <SecurityPanel />
+      {/* G58 (FU-2862) - link an outside sign-in: drawn only when the server says it is open (hold H10) */}
+      <OutsideSignInLink />
 
       {/* W1671 - the invite page: an administrator invites a person and is shown their single-use link once */}
       <InvitePanel />

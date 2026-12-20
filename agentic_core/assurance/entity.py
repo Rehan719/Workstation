@@ -512,3 +512,46 @@ def erase_person(account_id: Any) -> int:
                 atomic_write_json(p, doc)
                 n += hit
     return n
+
+
+# ── FU-2580 (merged round G59; P9.14, P13.12, P14.4) - clone, succession and closure carry the profile ──────────────
+#  The platform has no clone, succession or closure path yet (only /establish, a division's born_of and the repository
+#  zip). carry() is the one call such a path makes when it is built, and agentic_core/org/genesis_hook.py
+#  lineage_writers() is the census that holds it: any function named for a clone, a succession or a closure that writes
+#  the entity store (vsb._save_vsb) without calling carry() turns integration_tests/test_g59_ops_org.py red.
+#    clone or succession: the NEW entity's history gets an entry naming its parent (parent_vsb), its mcp_profile the
+#      default (no grant, no admitted row, no delegation), its capability_profile a fresh default naming the parent; NO
+#      evidence, document, grant or profile entry of the parent's is copied, so a successor never claims its
+#      predecessor's certification;
+#    closure: the ENDING entity's own history is appended an entry that says it closed (never rewritten, never deleted:
+#      no entity is deleted), its evidence kept as it is.
+LINEAGE_KINDS = ("clone", "succession", "closure")
+
+
+def carry(kind: str, entity: Dict[str, Any], parent: Optional[str] = None) -> Dict[str, Any]:
+    """The profile carried by a clone, a succession (the new entity, naming its parent) or a closure (the ending entity
+    itself), appended only. Refused (Refused) for another kind, an id this store does not key, or a clone or a
+    succession with no parent."""
+    if kind not in LINEAGE_KINDS:
+        raise Refused(f"carry() is for {', '.join(LINEAGE_KINDS)} only")
+    vid = entity.get("vsb_id") if isinstance(entity, dict) else None
+    if not valid_id(vid):
+        raise Refused("not an entity id this store keys")
+    if kind != "closure" and not valid_id(parent):
+        raise Refused(f"a {kind} names the entity it came from")
+    if kind != "closure" and parent == vid:
+        raise Refused(f"a {kind} is a new entity, not its parent")
+
+    def change(doc: Dict[str, Any]) -> Dict[str, Any]:
+        if kind == "closure":
+            last = doc["profiles"][-1] if doc["profiles"] else build_entry(entity, "computed at closure")
+            e = {**copy.deepcopy(last), "written": "at closure: the entity ended; its history and evidence are kept",
+                 "at": _now()}
+        else:
+            e = build_entry(entity, f"at {kind}: a new entity from {parent}; nothing of its parent's is copied")
+            e["parent_vsb"] = parent
+            e["mcp_profile"] = mcp_default()
+        check_entry(e)
+        doc["profiles"].append(e)
+        return {"appended": True, "written": e["written"], "parent_vsb": e.get("parent_vsb")}
+    return _write(vid, change)

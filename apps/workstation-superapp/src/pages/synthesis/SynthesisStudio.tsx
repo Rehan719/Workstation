@@ -15,6 +15,8 @@ import {
   ExternalLink, Clock,
 } from 'lucide-react';
 import axios from 'axios';
+import { AskPerson } from '../../components/AskPerson';   // G58 (FU-2703) - a file's delete asked by its words
+import { FILE_WORDS } from '../../lib/deleteWords';
 import { PresentationPlayer } from './PresentationPlayer';
 import { BusinessModelDashboard } from './BusinessModelDashboard';
 import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
@@ -151,6 +153,7 @@ export const SynthesisStudio: React.FC = () => {
   const [expandedResults, setExpandedResults] = useState<Set<number>>(new Set());
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [asking, setAsking] = useState<{ file_id: string; filename: string } | null>(null);   // G58 (FU-2703)
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const urlInputRef = useRef<HTMLInputElement>(null);
@@ -265,8 +268,13 @@ export const SynthesisStudio: React.FC = () => {
 
   const deleteFile = async (fileId: string, ev: React.MouseEvent) => {
     ev.stopPropagation();
+    const f = ingestedFiles.find(x => x.file_id === fileId);
+    if (f) setAsking({ file_id: f.file_id, filename: f.filename });
+  };
+  //  G58 (FU-2703) - sent only once the file's name was typed back, with what was typed (confirm)
+  const deleteAsked = async (fileId: string) => {
     try {
-      await axios.delete(`/api/v1/ingest/${fileId}`);
+      await axios.delete(`/api/v1/ingest/${fileId}`, { params: { confirm: FILE_WORDS } });
       setIngestedFiles(prev => prev.filter(f => f.file_id !== fileId));
       setSelectedIds(prev => prev.filter(id => id !== fileId));
     } catch (e: any) {
@@ -463,6 +471,16 @@ export const SynthesisStudio: React.FC = () => {
       </header>
 
       {/* Error banner */}
+      {asking && (
+        <AskPerson question={`Delete the file ${asking.filename}?`} kind="confirmation"
+          options={[
+            { id: 'delete', label: 'Delete it', differs: 'the uploaded file and its row are removed from this platform',
+              undo: 'it cannot be undone: nothing is kept to restore it' },
+            { id: 'keep', label: 'Keep it', differs: 'nothing changes', undo: 'there is nothing to undo', recommended: true },
+          ]}
+          typeBack={{ optionId: 'delete', text: FILE_WORDS, label: `Type "${FILE_WORDS}" to delete it` }}
+          onChoose={id => { const f = asking; setAsking(null); if (id === 'delete') void deleteAsked(f.file_id); }} />
+      )}
       {errorMsg && (
         <div role="alert" className="flex items-center justify-between gap-4 px-5 py-3 rounded-2xl bg-vital/10 border border-vital/30 text-vital text-[10px] font-black uppercase tracking-widest">
           <span>{errorMsg}</span>

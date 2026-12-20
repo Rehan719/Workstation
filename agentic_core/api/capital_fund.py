@@ -184,6 +184,31 @@ def _save_fund(fund: dict) -> None:
     _record_created(fund.get("created_at"))          # W814 (FU-877) - the fund now exists, and that is recorded
 
 
+#  merged round G56 (W1921, P6.11 clause 4; the Owner's rulings of 2026-11-29) - THE CENSUS OF WHAT NEVER JOINS THE
+#  SHARED FUND: QEP keeps its own books as a trust (agentic_core/economy/qep_trust.py), so the fund takes no contribution
+#  from QEP's trust or from an entity of QEP's form, and allocates nothing to the trust (recipient_known answers it as no
+#  recipient). test_w1921_ holds both doors.
+NEVER_JOINS_THE_FUND = {
+    "qep-trust": "QEP's trust keeps its own books, never the shared Capital Fund (the Owner's rulings of 2026-11-29)",
+    "entity_type:qep_waqf_trust": ("an entity of QEP's form gives QEP's money, which is never paid into the shared "
+                                   "Capital Fund (the Owner's rulings of 2026-11-29)"),
+}
+
+
+def never_joins(vsb_id: str) -> "str | None":
+    """Why this id never pays into, or draws from, the shared fund (G56), or None."""
+    rid = str(vsb_id or "")
+    if rid.strip().lower() in NEVER_JOINS_THE_FUND:
+        return NEVER_JOINS_THE_FUND[rid.strip().lower()]
+    try:
+        from agentic_core.api.vsb import _load_vsb
+        rec = _load_vsb(rid) if _SAFE_PROJECT_ID.fullmatch(rid) else None
+    except Exception:                                    # noqa: BLE001 - an unread record is not QEP's form
+        rec = None
+    etype = (rec or {}).get("entity_type") or ((rec or {}).get("economy") or {}).get("entity_type")
+    return NEVER_JOINS_THE_FUND.get(f"entity_type:{etype}") if etype else None
+
+
 def contribute_from_cycle(vsb_id: str, amount_wst: float) -> dict:
     """§12 (W294) — an entity's waterfall `capital_fund` stage COMPOUNDS into the Sovereign Capital
     Fund (the 'energy storage' stage genuinely stores): the shared pool grows by the contribution,
@@ -200,6 +225,9 @@ def contribute_from_cycle(vsb_id: str, amount_wst: float) -> dict:
         return {"vsb_id": vsb_id, "amount_wst": amt, "contributed": False,
                 "reason": (f"'{vsb_id}' is not a registered living entity: its cycle is a simulation, and a "
                            f"simulation's share is not paid into the shared capital fund")}
+    _qep = never_joins(vsb_id)
+    if _qep:
+        return {"vsb_id": vsb_id, "amount_wst": amt, "contributed": False, "reason": _qep}
     with store_lock(_FUND_STORE):
         # W496 (FU-119b) - a writer refuses rather than writing back over a quarantined store
         fund = _load_fund(strict=True)
@@ -455,6 +483,8 @@ def recipient_known(recipient_id: str) -> dict:
     either of the other two: known True (with its kind), known False, known None (a store could not be read).
     A lookup only: it refuses nothing, the route does."""
     rid = str(recipient_id or "")
+    if never_joins(rid):                                 # G56 - the fund allocates nothing to QEP
+        return {"known": False, "kind": None, "registered": False, "why_unknown": None, "never_joins": never_joins(rid)}
     registered, why = None, None
     try:
         from agentic_core.economy import living_vsbs as _lv

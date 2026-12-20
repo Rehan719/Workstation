@@ -75,7 +75,9 @@ RELIGIOUS = ("hifz_progress", "qep_", "quran_", "scholar_", "children_practice",
 #  children's tools, the Owner's release record) is written by the religious domain, and was left out by its name alone
 RELIGIOUS_WRITERS = ("agentic_core/religious_domain/", "agentic_core/api/qep_", "agentic_core/api/scholar_review.py",
                      "agentic_core/reactor/religion/", "agentic_core/ai/quran_arabic_gate.py",
-                     "agentic_core/auth/child_accounts.py")
+                     "agentic_core/auth/child_accounts.py",
+                     #  G56 (W1921) - QEP's own ledger: a gift through the Zakat channel says something of the giver's faith
+                     "agentic_core/economy/qep_trust.py")
 #  FU-1974 - an entity record's fields that carry its founder's words, each kept whole by the erasure
 ENTITY_FIELDS = ("challenge", "genesis_journey", "genesis_blueprint", "ceo_specification", "body_sources", "owner_id",
                  "owner_account_id",     # W2703 - the account id the record's owner is bound to (owner_id: the name)
@@ -288,6 +290,9 @@ PROCESS_MEMORY = {
     #  W2001 (P7.4) - the registers' last reading per file, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/ai/use_register.py:_CACHE": _pm(False, "the permitted-use and provider-feature registers' last "
                                                           "reading; the platform's own files, no person's data"),
+    #  W2110 (P8.9; merged round G59) - the typed recovery actions' declarations: the platform's own
+    "agentic_core/ops/actions.py:TYPED": _pm(False, "the typed recovery actions' declarations (targets, checks, "
+                                                    "rollbacks); the platform's own, no person's data"),
     #  W2111 (P8.10) - ATS's registry of action kinds and the circuits this process holds open: the platform's own
     "agentic_core/ops/approvals.py:ACTIONS": _pm(False, "ATS's registered action kinds (ids, tiers, rollbacks); the "
                                                         "platform's own, no person's data"),
@@ -372,9 +377,15 @@ PROCESS_MEMORY = {
                                                           "restart; the erasure removes a person's drafts"),
     "agentic_core/api/v310/governance.py:PROPOSALS": _pm(False, "nothing appends to it: no route proposes, so it stays "
                                                                 "empty (W408)"),
+    #  G58 (FU-2582) - what each writer of an entity record read, for the three-way merge under the entity's lock
+    "agentic_core/api/vsb.py:_READ_AS": _pm(True, "per owner (per writer): the copy of an entity record a request "
+                                                  "read through _load_vsb, kept beside that record object only for its "
+                                                  "own write's "
+                                                  "merge (FU-2582); answered by no route; the last 512, then dropped"),
     "agentic_core/api/waiting.py:NOT_READ_YET": _pm(False, _COUNTS),
     "agentic_core/app_mvp.py:_ws": _pm(False, "open sockets and their held sign-in claims (W1712); no record"),
     "agentic_core/auth/child_accounts.py:SEAMS": _pm(False, "the child mode's named seams, fixed at import"),
+    "agentic_core/auth/child_accounts.py:SEAM_STATUS": _pm(False, "each filled seam's status reader, fixed at import (W1953, G53)"),
     "agentic_core/auth/core.py:_ATTEMPTS": _pm(True, "per name: sign-in attempt times (the rate limit); a name, no "
                                                      "words; emptied by a restart"),
     "agentic_core/auth/sign_in_days.py:_SAID": _pm(False, _COUNTS),

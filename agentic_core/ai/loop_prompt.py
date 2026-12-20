@@ -120,6 +120,18 @@ def screen(label: str, text: str, markers: Optional[List[str]]) -> None:
                                        f"{found[0]['line']}); nothing was sent")
 
 
+def material_block(label: str, text: str, tag: Optional[str] = None) -> Tuple[str, str]:
+    """N05's MATERIAL BLOCK for any caller (FU-2276, merged round G59: the meeting's draft minutes): the text inside a
+    fence whose tag is fresh and random per call (or the call's own tag), so the material cannot close its own block;
+    refused (ValueError) when the text carries the tag. Returns (the block, its tag). The same shape compose() writes."""
+    tag = tag or secrets.token_hex(8)
+    text = str(text)
+    if tag in text:
+        raise ValueError("a material block carries its own fence")
+    lab = re.sub(r"[^A-Za-z0-9 ,.'_-]", "", str(label))[:80]
+    return f"<<<MATERIAL {tag} ({lab})>>>\n{text}\n<<<END MATERIAL {tag}>>>", tag
+
+
 def compose(role: str, commission: Dict[str, Any], manifest: Dict[str, Any],
             extra_material: Sequence[Tuple[str, str]] = (), *, markers: Optional[List[str]] = None) -> Dict[str, Any]:
     """The request for one loop call (no client is called here). commission carries its id, use_class and scope."""

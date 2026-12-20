@@ -242,6 +242,9 @@ export const NAV: NavEntry[] = [
     { kind: 'sign-in' }),
   detail('set-password', '/set-password', 'Set a password',     'settings', KeyRound, "reached from an invitation's link",
     { kind: 'sign-in' }),
+  //  G58 (FU-2862) - where an outside provider sends the browser back (held: H10, its switch off)
+  detail('outside-signin-callback', '/signin/outside/callback', 'Outside sign-in', 'settings', LogIn,
+    'reached from an outside provider only, once outside sign-in is open (hold H10)', { kind: 'sign-in' }),
   detail('not-found',    '*',             'Page not found',     'home', Compass, 'the page any other address shows',
     { kind: 'fallback' }),
 

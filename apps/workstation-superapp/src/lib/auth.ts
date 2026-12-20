@@ -31,6 +31,7 @@ function _clearLocalUserData(): void {
     localStorage.removeItem(REFRESH_KEY);
     localStorage.removeItem('ws_output_history_v1');
     localStorage.removeItem('ws_user_prefs_v1');
+    localStorage.removeItem('ws_user_prefs_for_v1');   // G58 (FU-2190) - whose they were goes with them
   } catch { silenceIsRight('with no browser storage there is nothing to clear at sign-out')(); }
 }
 

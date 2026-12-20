@@ -263,6 +263,16 @@ def _trim(doc: Dict[str, Any]) -> None:
         doc["days"].pop(d, None)
 
 
+def trim() -> int:
+    """W2110 (P8.9, the typed action ops.trim_own_store) - the closed alerts past the store's cap dropped, as every
+    write drops them (an open alert is never dropped). Returns how many."""
+    with _lock():
+        doc = _read()
+        n = len(doc["alerts"])
+        _write(doc)
+        return n - len(doc["alerts"])
+
+
 def is_open(a: Dict[str, Any]) -> bool:
     return not a.get("recovered_at") and not a.get("closed_at")
 

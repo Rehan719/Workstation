@@ -496,6 +496,11 @@ app.include_router(fund_api.router, dependencies=[_Depends(_get_current_user)])
 # 40. VSB Full Spawn Pipeline (Cascade → MJM → Genomic Registry → Agent Swarm)
 from agentic_core.api import vsb as vsb_api
 app.include_router(vsb_api.router, dependencies=[_Depends(_get_current_user)])
+#  merged round G56 (W1926, P6.15) - AN ENTITY'S CUSTOMERS, under the entity routes' prefix (/api/v1/vsb/{vsb_id}/
+#  customers), mounted here as every router is: the entity's own records, request queue and the ratings customers
+#  gave (agentic_core/customers/); a second entity reads none of them
+from agentic_core.customers import api as customers_api
+app.include_router(customers_api.router, prefix="/api/v1/vsb", dependencies=[_Depends(_get_current_user)])
 
 # 41. Nine Cognitive Engines + MJM HTTP surface
 from agentic_core.api import cognitive as cognitive_api
@@ -525,6 +530,10 @@ app.include_router(qep_admin_api.router)
 #  (OUTSIDE_SIGNIN_ENABLED): agentic_core/auth/outside_signin.py
 from agentic_core.auth import outside_signin as outside_signin_api
 app.include_router(outside_signin_api.router)
+#  merged round G58 (FU-2424, the Owner's decision C2): a record that is no one's, offered back by an administrator with
+#  a recorded reason and bound only on the person's own confirmation (agentic_core/auth/record_returns.py)
+from agentic_core.auth import record_returns as record_returns_api
+app.include_router(record_returns_api.router)
 #  G46 (W1901, P6.1 clauses 3-4) - the teacher's own view and an institution's own space (held: H28, H55)
 from agentic_core.api import qep_identity as qep_identity_api
 app.include_router(qep_identity_api.router)
@@ -537,9 +546,17 @@ from agentic_core.api import qep_moderation as qep_moderation_api
 app.include_router(qep_moderation_api.router)
 app.include_router(qep_moderation_api.child_router)
 app.include_router(qep_moderation_api.translations_router)
+#  G51 (W1914, W1915; P6.7) - boards, events and Ask a Scholar by people (held: H64, H65, H14):
+#  agentic_core/api/qep_community.py
+from agentic_core.api import qep_community as qep_community_api
+app.include_router(qep_community_api.router)
 #  G52 (W1916, W1917; P6.8 clauses 1-3) - live teaching sessions on the shared live core, held (H15; inside H28)
 from agentic_core.api import qep_teaching as qep_teaching_api
 app.include_router(qep_teaching_api.router)
+#  G56 (W1921, P6.11) - QEP's own books as a trust: its published books, its governance records (held: H18, H20),
+#  the Owner's spends a person approves, and X13's real-money rail built and held (H25): agentic_core/economy/qep_trust.py
+from agentic_core.economy import qep_trust as qep_trust_api
+app.include_router(qep_trust_api.router)
 
 # 44. QEP — Quran Education Platform (Hifz SM-2 + Tajweed + Gamification)
 from agentic_core.religious_domain import api as qep_api
@@ -918,7 +935,10 @@ async def biometrics_status(user: dict | None = _Depends(_get_current_user)):
                                                 f"given: {_host['cpu_basis']}; {_host['memory_basis']}"))
     cpu  = _host["cpu_percent"]
     mem_percent = _host["memory_percent"]
-    ws   = len(_ws.connections)
+    #  FU-2205 (merged round G59; P9.1 clause 1, HQ4) - THE SOCKET COUNT IS AN ADMINISTRATOR'S, AS ON THE VITALS SOCKET
+    #  (W2200): with sign-in on, any other account is answered the count of its OWN open sockets (the ones its own sign-in
+    #  opened), never every account's, and nothing below is derived from anyone else's; sign-in off as it was
+    ws, _ws_basis2205 = _sockets_for(user if isinstance(user, dict) else None)
     imm  = immune.status()
     nervous_status = nervous.status()
 
@@ -1023,6 +1043,8 @@ async def biometrics_status(user: dict | None = _Depends(_get_current_user)):
         # the platform's OWN activity: running projects and open websocket channels, nothing about the host
         "workload": {"platform_busy": bool(active > 0 or ws > 0), "active_projects": active,
                      "open_channels": ws,
+                     #  FU-2205 - whose sockets the count is (an administrator's: every one; anyone else's: their own)
+                     "open_channels_basis": _ws_basis2205,
                      "basis": "the platform's own running projects and open channels"},
         #  W633 (FU-567) - NOTHING COGNITIVE IS MEASURED: the state is a host-load reading and says so
         "cognition":      {"state": cognition_state, "primary_drive": primary_drive,
@@ -1114,6 +1136,7 @@ async def claude_status():
 #  its account, its generation and chain, access revoked), so one whose sign-in ends while it is open is closed then.
 #  With sign-in off nothing is asked, as before.
 STREAM_PROTOCOL = "workstation.streams.v1"
+STREAM_PATH = "/api/v154/ws/streams"           # G58 review 1 - the socket's path, asked of a reviewer's scope
 
 
 def _offered_protocols(websocket) -> list[str]:
@@ -1133,6 +1156,10 @@ async def _stream_listener(token):
     if _core.is_child_account(user):                   # W1958 - review 1: the socket is outside child mode
         return None
     if _core.enrol_first_refusal(user):                 # W1900 review 1 - nor for an account that must enrol first
+        return None
+    #  G58 review 1 (FU-2666) - get_current_user was asked with no request, so no path: the socket's own path is asked
+    #  of a reviewer's scope here (a reviewer scoped to other areas opened it)
+    if _core.reviewer_access_refusal(user, STREAM_PATH):
         return None
     return user if isinstance(user, dict) else None
 
@@ -1237,6 +1264,24 @@ async def ws_stream(websocket: WebSocket):
 #  payload is as it was.
 VITALS_CONNECTIONS_NOT_SHOWN = "not shown: how many others are connected is not yours to see"
 VITALS_OWN_PROJECTS_BASIS = "the projects your own account owns; no other account's are counted"
+
+
+SOCKETS_OWN_BASIS = ("the sockets your own sign-in opened; how many other people have one open is not said to an "
+                     "account that is not an administrator's (HQ4: no presence)")
+SOCKETS_ALL_BASIS = "every open socket of this server"
+
+
+def _sockets_for(user) -> tuple:
+    """FU-2205 - (the socket count this caller is answered, its basis): every socket for an administrator or with sign-in
+    off (the one person's); with sign-in on, only the caller's own (the sockets whose sign-in names their account)."""
+    from agentic_core.auth.core import auth_enabled as _on2205
+    if not _on2205() or (isinstance(user, dict) and user.get("role") == "admin"):
+        return len(_ws.connections), SOCKETS_ALL_BASIS
+    name = user.get("username") if isinstance(user, dict) else None
+    if not isinstance(name, str) or not name:
+        return 0, SOCKETS_OWN_BASIS
+    mine = sum(1 for h in list(_ws._held.values()) if isinstance(h, dict) and h.get("sub") == name)
+    return mine, SOCKETS_OWN_BASIS
 
 
 def _vitals_for_listener(payload: dict, hold, account, own: dict) -> dict:

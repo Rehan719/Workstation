@@ -184,8 +184,8 @@
   },
   {
    "step": 8,
-   "what": "Genesis makes Beta (through the hook's birth; /establish driven end to end is FU-2735)",
-   "guard": "test_g28_org2.py::test_w2216_the_genesis_hook_is_the_one_birth_writer_and_a_new_entity_inherits_code_never_data"
+   "what": "Genesis makes Beta: POST /api/v1/genesis/establish driven end to end on the floor, sign-in on, its owner signed in (FU-2735, G59)",
+   "guard": "test_g28_org2.py::test_fu2735_genesis_drives_establish_end_to_end_for_beta_and_betas_owner_reads_nothing_of_alpha"
   },
   {
    "step": 9,

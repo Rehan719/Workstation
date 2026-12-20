@@ -28,6 +28,7 @@ from __future__ import annotations
 import contextlib
 import json
 import pathlib
+import re
 from typing import Any, Callable, Dict, Iterator, List, Tuple
 
 NEVER_INHERITED: Tuple[str, ...] = ("members", "messages", "transcripts", "knowledge", "assignments", "pay runs",
@@ -151,3 +152,30 @@ def census(vsb_id: str) -> Dict[str, Any]:
     return {"vsb_id": vsb_id, "stores": rows, "inherited": list(INHERITED), "never_inherited": list(NEVER_INHERITED),
             "lab": LAB, "inter_entity": INTER_ENTITY,
             "fresh": all(r["records"] == 0 for r in rows)}
+
+
+# ── FU-2580 (merged round G59; P9.14) - the census of lineage writers ─────────────────────────────────────────────────
+#  A function named for a clone, a succession or a closure of an entity that writes the entity store (vsb._save_vsb)
+#  must carry the profile (agentic_core/assurance/entity.py carry) in the same function. None exists today; the census
+#  reads every module of agentic_core and names any that does not, so the path that builds one cannot forget it.
+LINEAGE_NAME = re.compile(r"(?:clone|succe(?:ed|ssion|ssor)|closure|close_entity|wind_?up|dissol)", re.IGNORECASE)
+
+
+def lineage_writers(root: pathlib.Path) -> List[str]:
+    """Each "file::function" named for a clone, succession or closure that writes the entity store and does not call
+    carry() ([] when none)."""
+    import ast
+    out: List[str] = []
+    for p in sorted((root / "agentic_core").rglob("*.py")):
+        try:
+            tree = ast.parse(p.read_text(encoding="utf-8"))
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        for fn in ast.walk(tree):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or not LINEAGE_NAME.search(fn.name):
+                continue
+            calls = {n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", "")
+                     for n in ast.walk(fn) if isinstance(n, ast.Call)}
+            if "_save_vsb" in calls and "carry" not in calls:
+                out.append(f"{p.relative_to(root).as_posix()}::{fn.name}")
+    return out

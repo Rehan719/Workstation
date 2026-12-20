@@ -127,17 +127,76 @@ def _vsb_path(vsb_id: str) -> Path:
     return _VSB_STORE / f"{vsb_id}.json"
 
 
+#  merged round G58 (FU-2582) - EVERY READ-MODIFY-WRITE OF AN ENTITY RECORD IS SERIALISED. _save_vsb wrote the record
+#  whole with no lock, so two writers of one entity (two requests, or a request and the heartbeat) that had each read
+#  it lost one change: the later write replaced the earlier one's. Now the write holds the entity file's store_lock
+#  across a read of the file as it is on disk and the write, and writes the THREE-WAY MERGE: every top-level field the
+#  writer changed since it read the record (_load_vsb remembers what it read) over the record as it is now, so a
+#  change another writer made meanwhile to another field is kept. A writer that did not read through _load_vsb (a new
+#  entity) writes its record whole, as before. The writer's own record is brought up to what was written.
+_READ_AS: "collections.OrderedDict[int, tuple]" = __import__("collections").OrderedDict()
+_READ_AS_MOST = 512
+_READ_AS_LOCK = __import__("threading").Lock()
+
+
+def _remember(obj: dict) -> None:
+    import copy
+    with _READ_AS_LOCK:
+        _READ_AS[id(obj)] = (obj, copy.deepcopy(obj))
+        _READ_AS.move_to_end(id(obj))
+        while len(_READ_AS) > _READ_AS_MOST:
+            _READ_AS.popitem(last=False)
+
+
+def _read_as(obj: dict):
+    with _READ_AS_LOCK:
+        held = _READ_AS.get(id(obj))
+    return held[1] if held is not None and held[0] is obj else None
+
+
 def _load_vsb(vsb_id: str) -> dict | None:
     p = _vsb_path(vsb_id)
-    return json.loads(p.read_text()) if p.exists() else None
+    if not p.exists():
+        return None
+    d = json.loads(p.read_text())
+    if isinstance(d, dict):
+        _remember(d)                                 # G58 (FU-2582) - what this writer read, for the merge
+    return d
+
+
+def _merged(base: dict, mine: dict, disk: dict) -> dict:
+    """G58 (FU-2582) - the record on disk with every top-level field this writer changed since BASE (set or removed)."""
+    out = dict(disk)
+    for k in set(base) | set(mine):
+        if k in mine and (k not in base or mine[k] != base[k]):
+            out[k] = mine[k]
+        elif k not in mine and k in base:
+            out.pop(k, None)
+    return out
 
 
 def _save_vsb(vsb: dict) -> None:
     from agentic_core.auth.core import reviewer_mark       # W1672 - a reviewer's entity is marked as a reviewer's
     #  W2703 (F07) - the record is bound to its owner's account id before it is written (auth/owner_ids.py: bind)
     from agentic_core.auth import owner_ids as _oi2703
-    vsb = _oi2703.bind(vsb, _oi2703.existing_record(_vsb_path(vsb["vsb_id"])))
-    atomic_write_json(_vsb_path(vsb["vsb_id"]), reviewer_mark(vsb))
+    from agentic_core.config import store_lock as _lock2582
+    caller, path = vsb, _vsb_path(vsb["vsb_id"])
+    base = _read_as(caller)
+    vsb = _oi2703.bind(vsb, _oi2703.existing_record(path))
+    with _lock2582(path):                                    # G58 (FU-2582) - the read and the write, one lock
+        if base is not None and path.exists():
+            try:
+                disk = json.loads(path.read_text())
+            except (OSError, ValueError):
+                disk = None
+            if isinstance(disk, dict):
+                vsb = _merged(base, vsb, disk)
+        atomic_write_json(_vsb_path(vsb["vsb_id"]), reviewer_mark(vsb))
+    if vsb is not caller:                                    # the writer's record brought up to what was written
+        caller.clear()
+        caller.update(vsb)
+        vsb = caller
+    _remember(caller)
     #  V07 (W2810, P13.11; W2903 S11) - THE ONE ENTITY PROFILE, appended once the record is written: at birth when
     #  /establish marks the write, else on the first write that finds none (agentic_core/assurance/entity.py). It
     #  never raises: a profile not appended is computed on read and appended on the next write

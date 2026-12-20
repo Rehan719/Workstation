@@ -12,6 +12,11 @@
 // theme; a portion noted; and the child's sign-in, only through the guardian: a one-time code, or handing this
 // device to the child (the child's sign-in replaces the guardian's on this device). Above, the in-app digest of the
 // last seven days, never emailed or pushed. A refusal (the hold closed, another's child) draws its sentence only.
+//
+// W1953 (P6.16 clause 5; merged round G53) - THE ONE SWITCH for each AI feature says which feature and which child it
+// turns off, and whether it is on (aria-pressed); the server turns it off at once (the child's next request asks it).
+// What the guardian was told at sign-up now says, for recitation scoring, whether it can act on this machine yet (not
+// installed, or no rule calibrated). The hand-over says first that the guardian signs in again to take the device back.
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../lib/api';
 import { setRefreshToken, setToken } from '../lib/auth';
@@ -106,6 +111,7 @@ export function GuardianInsights({ child }: { child: string }) {
       </div>
       <div className="flex flex-wrap gap-2 items-center">
         <button type="button" data-testid="guardian-code" onClick={() => { void issue(); }} className="px-2 py-1 rounded bg-slate-800 text-sky-300">Give a one-time code</button>
+        <p data-testid="guardian-hand-over-said" className="w-full text-xs text-slate-400">Handing this device to {v.display_name} signs you out on it: {v.display_name} is signed in instead, and you sign in again with your own password to take the device back.</p>
         <button type="button" data-testid="guardian-hand-over" onClick={() => { void handOver(); }} className="px-2 py-1 rounded bg-slate-800 text-sky-300">Hand this device to {v.display_name}</button>
         {code && <span data-testid="guardian-code-shown" className="font-mono text-base">{code}</span>}
       </div>
@@ -153,7 +159,8 @@ export function GuardianPanel() {
               {n.calibrated && <p>{n.calibrated}</p>}
               {n.now && n.now !== 'built' && <p data-testid="guardian-feature-coming">{n.now}</p>}
               <p className="text-slate-400">{n.switch}</p>
-              <button type="button" data-testid="guardian-switch"
+              <button type="button" data-testid="guardian-switch" aria-pressed={n.on}
+                aria-label={`${n.name} for ${c.display_name}: ${n.on ? 'on; press to switch off' : 'off; press to switch on'}`}
                 onClick={() => { void act(n.feature === 'keep_recordings'
                   ? `/api/v1/child-mode/guardian/${encodeURIComponent(c.child)}/keep-recordings`
                   : `/api/v1/child-mode/guardian/${encodeURIComponent(c.child)}/feature/${n.feature}`, { on: !n.on }); }}

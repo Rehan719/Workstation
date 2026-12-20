@@ -1,4 +1,6 @@
 import { silenceIsRight } from '../components/ReadFailures';   // W961 (FU-1181)
+import { accountOf } from './sameSignIn';   // G58 (FU-2190) - whose the browser's preferences are
+import { getToken } from './auth';
 // E5 — personalisation (§9 "personalised to each user's instructions, history, preferences"). Stored
 // locally in this browser (honest: no server profile). Used to greet the user and pre-seed defaults.
 
@@ -68,8 +70,24 @@ export function getPrefs(): UserPrefs {
   catch { return {}; }
 }
 
-export function setPrefs(next: UserPrefs) {
+//  G58 (FU-2190) - WHOSE THE BROWSER'S PREFERENCES ARE. Each write records the account signed in when it was made
+//  ('nobody' while signed out), read from the token this browser holds, so that at a change of who is signed in the
+//  newcomer's stored preferences are adopted over what the browser held for SOMEONE ELSE (lib/outputHistory.ts
+//  syncWorkspaceFromServer); a value held while signed out, for nobody, may still be kept, and the person's own wins.
+export const USER_PREFS_FOR_KEY = 'ws_user_prefs_for_v1';
+export const PREFS_FOR_NOBODY = 'nobody';
+export function prefsAccountNow(): string {
+  let t: string | null;
+  try { t = getToken(); } catch { return 'unknown'; }
+  return t ? (accountOf(t) ?? 'unknown') : PREFS_FOR_NOBODY;
+}
+export function prefsHeldFor(): string | null {
+  try { return localStorage.getItem(USER_PREFS_FOR_KEY); } catch { return null; }
+}
+
+export function setPrefs(next: UserPrefs, forAccount?: string) {
   try {
+    localStorage.setItem(USER_PREFS_FOR_KEY, forAccount ?? prefsAccountNow());
     localStorage.setItem(KEY, JSON.stringify(next));
     window.dispatchEvent(new CustomEvent('ws:user-prefs'));
   } catch { silenceIsRight('saved preferences are browser storage is a per-browser convenience that nothing else depends on')(); }

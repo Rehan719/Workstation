@@ -51,14 +51,17 @@ describe('CircleTeaching (W1828; held)', () => {
 
   it('the learner reads the note beside its passage by the word number, and deletes it from their view', async () => {
     const calls = standIn({ 'GET /api/v1/qep/circle/teaching': LEARNER,
-      'DELETE /api/v1/qep/circle/word-notes/w-1': { status: 200, body: { deleted: 'w-1' } } });
+      'DELETE /api/v1/qep/circle/word-notes/w-1?confirm=delete%20this%20note': { status: 200, body: { deleted: 'w-1' } } });
     render(<CircleTeaching signedIn />);
     await waitFor(() => expect(screen.getByTestId('qep-word-note').textContent).toContain('quran-uthmani/hafs/1:2 · word 3'));
     expect(screen.getByTestId('qep-word-note').textContent).toContain("your educator's words: a made-up note on this word");
     expect(screen.queryByTestId('qep-attestations-learner')).toBeNull();
     expect(screen.queryByTestId('qep-teaching-educator')).toBeNull();
     fireEvent.click(screen.getByTestId('qep-word-note-delete'));
-    await waitFor(() => expect(calls.some(c => c.method === 'DELETE' && c.url === '/api/v1/qep/circle/word-notes/w-1')).toBe(true));
+    expect(calls.some(c => c.method === 'DELETE')).toBe(false);          // G58 (FU-2703) - asked first
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: 'delete this note' } });
+    fireEvent.click(screen.getByTestId('ask-choose-delete'));
+    await waitFor(() => expect(calls.some(c => c.method === 'DELETE' && c.url === '/api/v1/qep/circle/word-notes/w-1?confirm=delete%20this%20note')).toBe(true));
     await waitFor(() => expect(screen.getByTestId('qep-teaching-msg').textContent).toBe('The note is deleted from your view.'));
   });
 

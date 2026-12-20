@@ -55,9 +55,9 @@
   },
   {
    "what": "Ask a Scholar by people",
-   "where": "not built yet: nothing shows",
+   "where": "/api/v1/qep/community/scholar (agentic_core/api/qep_community.py; components/qep/AskAScholar.tsx): answers a rostered scholar wrote, each released by that scholar through the gate",
    "review": "a roster scholar",
-   "built": false,
+   "built": true,
    "status": "awaiting scholar",
    "hold_ids": [
     "H14"

@@ -1067,6 +1067,58 @@ async def deregister_agent(agent_id: str,
     return {"status": "deregistered", "agent_id": agent_id, "by": principal}
 
 
+# ── merged round G58 (FU-2315): the erasure reaches the agent registry ─────────────────────────────────────────────
+#  A deregistered agent is RETIRED in place (W3101), so a removed person's registrations stayed with their name for
+#  good. The one erasure journal's hook row "agent_registry" (agentic_core/auth/erase_person.py HOOKS) runs this: every
+#  registration, live or retired, whose binding or migration rule (the account that held registered_by's name when it
+#  was registered, _registrant_may's rule) makes it the erased account's is DE-NAMED - registered_by becomes "an erased
+#  account", its account binding is taken out, and a live one is retired by "an erased account" - and every
+#  retired_by naming the erased account (by the same rule over retired_at) becomes "an erased account". Each file is
+#  read whole under its own store lock first (one that cannot be read stops the erasure there, said); no file is
+#  deleted. The file's name holds a hash of the name, never the name.
+ERASED = "an erased account"
+
+
+def erase_hook(name, acct) -> int:
+    """FU-2315 - the erased account's registrations de-named and retired, and its name as a retirer taken out."""
+    from agentic_core.auth import owner_ids as _oi
+    uid = _oi.person_id(name, acct)
+    if not uid or not _REG_DIR.exists():
+        return 0
+    n = 0
+    for f in sorted(_REG_DIR.glob("*.json")):
+        with store_lock(f):
+            try:
+                rec = read_json_strict(f, None, expect=dict)
+            except StoreUnavailable as e:
+                from agentic_core.retention import Refused as _Refused
+                raise _Refused(f"an agent registration could not be read whole ({e.problem})") from None
+            if not isinstance(rec, dict):
+                continue
+            changed = False
+            probe = {"owner_id": _owner_for_access(rec), "registered_at": rec.get("registered_at"),
+                     **_oi.carried_keys(rec)}
+            if _oi.owned_by(probe, "owner_id", f) == uid and rec.get("registered_by") != ERASED:
+                for k in _oi.KEYS:
+                    rec.pop(k, None)
+                rec["registered_by"] = ERASED
+                if not _retired(rec):
+                    rec["retired_at"], rec["retired_by"] = _iso_now(), ERASED
+                changed = True
+            rb = rec.get("retired_by")
+            if isinstance(rb, str) and rb not in ("", ERASED, "local"):
+                try:
+                    if _oi.account_for_name(rb, rec.get("retired_at"))[0] == uid:
+                        rec["retired_by"] = ERASED
+                        changed = True
+                except Exception:                    # noqa: BLE001 - not decided: kept as it is
+                    pass
+            if changed:
+                atomic_write_json(f, rec)
+                n += 1
+    return n
+
+
 # ── Work-order letterbox ("handoffs") ─────────────────────────────────────────
 
 @router.post("/claude-code-handoff", status_code=201)

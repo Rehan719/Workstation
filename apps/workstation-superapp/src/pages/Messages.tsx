@@ -10,13 +10,16 @@
 // channel fetched in turn), never the channel's last number; a catch-up starts after the last message drawn; the live
 // region does not announce the reader's own message; a stream the server refuses is said.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { apiJson, bodyDetail, bodyOrNull, errorMessage } from '../lib/api';
 import { AiDrafter } from '../components/org/AiDrafter';   // W2206 (G17) - the channel's AI drafter
 
+// FU-2279 (merged round G59; P9.7 clause 8) - a meeting's chat channel names its meeting in the channel header (its
+// title, start and state, sent only to a reader of that meeting) and opens it in the entity's Organisation tab.
+export interface MeetingOfChannel { meeting_id: string; title: string; starts_at: string; state: string }
 export interface ChannelRow {
   channel_id: string; kind: string; title: string; members: string[]; archived: boolean; may_post: boolean;
-  last_seq: number | null; yours: { read_up_to: number; delivered_up_to: number };
+  last_seq: number | null; yours: { read_up_to: number; delivered_up_to: number }; meeting?: MeetingOfChannel;
 }
 export interface LinkRow { kind: string; id: string | null; opens: boolean; title: string }
 export interface MessageRow {
@@ -222,6 +225,15 @@ export const Messages: React.FC = () => {
           </section>
           <section className={pane} aria-label="Messages">
             <h3 className={head}>{channel ? channel.title || channel.kind : 'Messages'}</h3>
+            {channel?.meeting && (
+              <p data-testid="messages-channel-meeting" className={small}>
+                This is the chat of the meeting {channel.meeting.title}, starting {channel.meeting.starts_at} ({channel.meeting.state}).{' '}
+                <Link data-testid="messages-open-meeting" className="underline text-highlight"
+                  to={`/vsb-cockpit?vsb=${encodeURIComponent(vsb)}&tab=org&meeting=${encodeURIComponent(channel.meeting.meeting_id)}`}>
+                  Open the meeting
+                </Link>
+              </p>
+            )}
             {channel && <p className={small}>Members: {channel.members.join(', ')}</p>}
             <ul data-testid="messages-list" aria-label="Messages in this channel" tabIndex={0} className="space-y-2"
               onKeyDown={e => arrows(e, top.map(m => m.message_id), thread, setThread)}>

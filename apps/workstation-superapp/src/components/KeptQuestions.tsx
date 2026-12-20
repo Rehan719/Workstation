@@ -6,6 +6,7 @@
 // (each form's own sentence before sign-in stays as it is).
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../lib/api';
+import { AskPerson } from './AskPerson';   // G58 (FU-2703) - a delete that cannot be undone is asked by its words
 
 export type KeptRow = {
   id: string; when: string; agent: string; form: string; question: string; answer: string;
@@ -17,6 +18,9 @@ export type KeptListed = {
 };
 
 /** The route a page's kept questions are read from: the Law page's own, or the domain pages' one router. */
+//  G58 (FU-2703) - the words the server asks typed back (agentic_core/api/_irreversible.py QUESTION_WORDS, QUESTIONS_WORDS)
+export const QUESTION_WORDS = 'delete this question';
+export const QUESTIONS_WORDS = 'delete my questions';
 export const keptUrl = (page: string): string => (page === 'law' ? '/api/v1/law/kept' : `/api/v1/kept/${page}`);
 
 export default function KeptQuestions({ page, title }: { page: string; title: string }) {
@@ -24,7 +28,8 @@ export default function KeptQuestions({ page, title }: { page: string; title: st
   const [readErr, setReadErr] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const [actErr, setActErr] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  //  G58 (FU-2703) - the row being asked about ('all' for every row), whose delete waits for its words typed back
+  const [asking, setAsking] = useState<string | null>(null);
 
   const load = useCallback(() => apiJson<KeptListed>(keptUrl(page)).then(
     d => { setListed(d); setReadErr(null); },
@@ -33,9 +38,11 @@ export default function KeptQuestions({ page, title }: { page: string; title: st
 
   const forget = (id: string | null) => {
     setActErr(null);
-    apiJson<{ said: string; not_touched: string }>(id ? `${keptUrl(page)}/${encodeURIComponent(id)}` : keptUrl(page),
-      { method: 'DELETE' }).then(d => { setSaid(d.said); setConfirming(false); return load(); },
-      e => { setConfirming(false); setActErr(errorMessage(e)); });
+    const words = id ? QUESTION_WORDS : QUESTIONS_WORDS;
+    apiJson<{ said: string; not_touched: string }>((id ? `${keptUrl(page)}/${encodeURIComponent(id)}` : keptUrl(page))
+      + `?confirm=${encodeURIComponent(words)}`,
+      { method: 'DELETE' }).then(d => { setSaid(d.said); setAsking(null); return load(); },
+      e => { setAsking(null); setActErr(errorMessage(e)); });
   };
 
   if (readErr) {
@@ -71,19 +78,26 @@ export default function KeptQuestions({ page, title }: { page: string; title: st
                   <p data-testid="kept-question" className="text-xs break-words">{r.question}</p>
                   <p data-testid="kept-answer" className="text-xs break-words">{r.answer}</p>
                 </details>
-                <button data-testid="kept-delete" className="text-danger underline" onClick={() => forget(r.id)}>Delete</button>
+                <button data-testid="kept-delete" className="text-danger underline" onClick={() => setAsking(r.id)}>Delete</button>
               </li>
             ))}
           </ul>
         )}
-      {listed.rows.length > 0 && (confirming
-        ? (
-          <p className="text-xs">Delete all {listed.rows.length} of them, and their recall entries?{' '}
-            <button data-testid="kept-confirm-all" className="text-danger underline" onClick={() => forget(null)}>Yes, delete all of them</button>{' '}
-            <button data-testid="kept-cancel-all" className="underline" onClick={() => setConfirming(false)}>No</button>
-          </p>
-        )
-        : <button data-testid="kept-delete-all" className="text-xs text-danger underline" onClick={() => setConfirming(true)}>Delete all of them</button>)}
+      {listed.rows.length > 0 && !asking && (
+        <button data-testid="kept-delete-all" className="text-xs text-danger underline" onClick={() => setAsking('all')}>Delete all of them</button>)}
+      {asking && (
+        <AskPerson question={asking === 'all' ? `Delete all ${listed.rows.length} of your kept questions here, and their recall entries?`
+          : 'Delete this question, its answer and the recall entries made from it?'} kind="confirmation"
+          options={[
+            { id: 'delete', label: asking === 'all' ? 'Delete all of them' : 'Delete it',
+              differs: 'the kept question and answer are overwritten in the log and the recall entries made from them are removed',
+              undo: 'it cannot be undone: nothing is kept to restore them' },
+            { id: 'keep', label: 'Keep them', differs: 'nothing changes', undo: 'there is nothing to undo', recommended: true },
+          ]}
+          typeBack={{ optionId: 'delete', text: asking === 'all' ? QUESTIONS_WORDS : QUESTION_WORDS,
+            label: `Type "${asking === 'all' ? QUESTIONS_WORDS : QUESTION_WORDS}" to delete` }}
+          onChoose={id => { if (id === 'delete') forget(asking === 'all' ? null : asking); else setAsking(null); }} />
+      )}
       {said && <p data-testid="kept-done" className="text-xs text-ok">{said}</p>}
       {actErr && <p data-testid="kept-act-failed" className="text-xs text-warn">{actErr}</p>}
       <p data-testid="kept-not-touched" className="text-xs text-ink-muted">{listed.not_touched}</p>

@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 269,
-  "rendered_test_files": 381,
-  "testids_declared": 2567,
-  "testids_exercised": 1849,
-  "testids_not_exercised": 718,
-  "testid_templates": 139,
-  "testid_templates_exercised": 85
+  "pages": 280,
+  "rendered_test_files": 389,
+  "testids_declared": 2628,
+  "testids_exercised": 1888,
+  "testids_not_exercised": 740,
+  "testid_templates": 144,
+  "testid_templates_exercised": 89
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -6108,9 +6108,9 @@
    "source": 1,
    "unclassified": 1,
    "driving_a_route": 1,
-   "rendered_tests": 2,
-   "testids": 24,
-   "testids_exercised": 15
+   "rendered_tests": 3,
+   "testids": 25,
+   "testids_exercised": 16
   },
   "apps/workstation-superapp/src/components/HearYourself.tsx": {
    "tests": 6,
@@ -6169,8 +6169,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 16,
-   "testids_exercised": 11
+   "testids": 14,
+   "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/LearnTeachModule.tsx": {
    "tests": 4,
@@ -6221,6 +6221,16 @@
    "rendered_tests": 0,
    "testids": 7,
    "testids_exercised": 5
+  },
+  "apps/workstation-superapp/src/components/OutsideSignIn.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 4,
+   "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/PageSignInShell.tsx": {
    "tests": 1,
@@ -6289,8 +6299,18 @@
    "unclassified": 8,
    "driving_a_route": 33,
    "rendered_tests": 6,
-   "testids": 40,
+   "testids": 41,
    "testids_exercised": 26
+  },
+  "apps/workstation-superapp/src/components/QepBooks.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 10,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/QepDonorStatement.tsx": {
    "tests": 4,
@@ -6299,8 +6319,18 @@
    "unclassified": 2,
    "driving_a_route": 3,
    "rendered_tests": 1,
-   "testids": 7,
+   "testids": 8,
    "testids_exercised": 5
+  },
+  "apps/workstation-superapp/src/components/QepGovernance.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 4,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/QuranCompanion.tsx": {
    "tests": 4,
@@ -6552,6 +6582,16 @@
    "testids": 2,
    "testids_exercised": 2
   },
+  "apps/workstation-superapp/src/components/avatar/ClearConversationButton.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 1,
+   "testids_exercised": 0
+  },
   "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx": {
    "tests": 15,
    "seen": 11,
@@ -6722,6 +6762,16 @@
    "testids": 16,
    "testids_exercised": 11
   },
+  "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 12,
+   "testids_exercised": 6
+  },
   "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx": {
    "tests": 2,
    "seen": 1,
@@ -6759,8 +6809,8 @@
    "unclassified": 1,
    "driving_a_route": 2,
    "rendered_tests": 0,
-   "testids": 3,
-   "testids_exercised": 3
+   "testids": 7,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/law/EquipmentPanel.tsx": {
    "tests": 1,
@@ -6982,6 +7032,16 @@
    "testids": 26,
    "testids_exercised": 22
   },
+  "apps/workstation-superapp/src/components/qep/AiLabel.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 8,
+   "testids_exercised": 6
+  },
   "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx": {
    "tests": 2,
    "seen": 2,
@@ -6989,6 +7049,16 @@
    "unclassified": 0,
    "driving_a_route": 2,
    "rendered_tests": 0,
+   "testids": 1,
+   "testids_exercised": 1
+  },
+  "apps/workstation-superapp/src/components/qep/AskAScholar.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
    "testids": 1,
    "testids_exercised": 1
   },
@@ -7018,9 +7088,9 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 2,
-   "rendered_tests": 2,
-   "testids": 35,
-   "testids_exercised": 26
+   "rendered_tests": 3,
+   "testids": 36,
+   "testids_exercised": 27
   },
   "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx": {
    "tests": 2,
@@ -7032,6 +7102,16 @@
    "testids": 21,
    "testids_exercised": 14
   },
+  "apps/workstation-superapp/src/components/qep/CommunityLinks.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 1,
+   "testids_exercised": 1
+  },
   "apps/workstation-superapp/src/components/qep/Competitions.tsx": {
    "tests": 3,
    "seen": 2,
@@ -7039,8 +7119,18 @@
    "unclassified": 1,
    "driving_a_route": 3,
    "rendered_tests": 3,
-   "testids": 30,
-   "testids_exercised": 12
+   "testids": 35,
+   "testids_exercised": 19
+  },
+  "apps/workstation-superapp/src/components/qep/Events.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/qep/ExplainRequest.tsx": {
    "tests": 0,
@@ -7170,7 +7260,7 @@
    "driving_a_route": 3,
    "rendered_tests": 1,
    "testids": 15,
-   "testids_exercised": 8
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx": {
    "tests": 7,
@@ -7189,7 +7279,7 @@
    "unclassified": 0,
    "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 27,
+   "testids": 29,
    "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/qep/ReviewMap.tsx": {
@@ -7249,7 +7339,7 @@
    "unclassified": 0,
    "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 40,
+   "testids": 41,
    "testids_exercised": 20
   },
   "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx": {
@@ -7508,9 +7598,9 @@
    "source": 0,
    "unclassified": 1,
    "driving_a_route": 1,
-   "rendered_tests": 1,
-   "testids": 14,
-   "testids_exercised": 8
+   "rendered_tests": 2,
+   "testids": 16,
+   "testids_exercised": 10
   },
   "apps/workstation-superapp/src/pages/MyWeek.tsx": {
    "tests": 0,
@@ -7519,7 +7609,7 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 15,
+   "testids": 16,
    "testids_exercised": 10
   },
   "apps/workstation-superapp/src/pages/MyWork.tsx": {
@@ -7541,6 +7631,16 @@
    "rendered_tests": 4,
    "testids": 17,
    "testids_exercised": 15
+  },
+  "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 1,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/pages/Pricing.tsx": {
    "tests": 2,
@@ -7689,7 +7789,7 @@
    "unclassified": 0,
    "driving_a_route": 2,
    "rendered_tests": 1,
-   "testids": 11,
+   "testids": 12,
    "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/children/TeachingAids.tsx": {
@@ -7873,10 +7973,10 @@
    "testids_exercised": 23
   },
   "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx": {
-   "tests": 21,
+   "tests": 22,
    "seen": 15,
    "source": 0,
-   "unclassified": 6,
+   "unclassified": 7,
    "driving_a_route": 16,
    "rendered_tests": 5,
    "testids": 9,
@@ -12259,7 +12359,8 @@
    "pages": [
     "apps/workstation-superapp/src/components/GuardianPanel.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
-    "apps/workstation-superapp/src/pages/Login.tsx"
+    "apps/workstation-superapp/src/pages/Login.tsx",
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx"
    ],
    "drives_route": false,
    "kind": "source",
@@ -12270,9 +12371,11 @@
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
     "apps/workstation-superapp/src/pages/Login.test.tsx",
     "apps/workstation-superapp/src/pages/Login.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ]
@@ -12695,6 +12798,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/GuardianInsights.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
    ]
   },
@@ -13315,6 +13419,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx"
    ]
@@ -13883,6 +13988,7 @@
     "apps/workstation-superapp/src/components/HearYourself.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.tsx",
@@ -13901,6 +14007,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
@@ -14434,6 +14541,7 @@
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.test.tsx",
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx"
    ]
   },
@@ -14770,6 +14878,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
     "apps/workstation-superapp/src/components/qep/Competitions.test.tsx",
     "apps/workstation-superapp/src/components/qep/LearningGoalSetting.test.tsx",
@@ -19380,13 +19489,18 @@
   },
   "test_w694_the_visions_status_names_tests_that_exist_and_a_card_with_routes_is_not_called_planned": {
    "pages": [
-    "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx"
+    "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
    ],
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx"
+    "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.cited.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx"
    ]
   },
   "test_w695_the_spawn_route_is_retired_behind_a_switch_and_its_code_is_kept": {
@@ -22728,6 +22842,75 @@
     "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx"
    ]
   },
+  "ai-label": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ai-label-child": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx"
+   ]
+  },
+  "ai-label-confidence": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx"
+   ]
+  },
+  "ai-label-missing": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
+  },
+  "ai-label-scope": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx"
+   ]
+  },
+  "ai-label-sources": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx"
+   ]
+  },
+  "ai-label-spot-check": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ai-label-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx"
+   ]
+  },
   "ai-model-note": {
    "pages": [
     "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
@@ -23138,14 +23321,20 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx",
+    "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
+    "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g25.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
-    "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx"
+    "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ]
   },
   "assessment-provenance": {
@@ -25958,6 +26147,13 @@
    "exercised": false,
    "queried_by": []
   },
+  "clear-conversation": {
+   "pages": [
+    "apps/workstation-superapp/src/components/avatar/ClearConversationButton.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "coach-basmala-basis": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
@@ -27075,6 +27271,13 @@
    "exercised": false,
    "queried_by": []
   },
+  "companion-feedback-remove": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "companion-no-rule": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
@@ -27539,6 +27742,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx"
    ]
+  },
+  "deed-delete": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Worship.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "deed-entry": {
    "pages": [
@@ -29113,6 +29323,15 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx"
    ]
   },
+  "event-address": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Events.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Community.test.tsx"
+   ]
+  },
   "event-basis": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
@@ -29598,6 +29817,13 @@
    "queried_by": []
   },
   "fitrah-entry": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "fitrah-entry-delete": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/Reflection.tsx"
    ],
@@ -30901,6 +31127,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
    ]
   },
@@ -30911,6 +31138,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/GuardianInsights.test.tsx"
+   ]
+  },
+  "guardian-hand-over-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx"
    ]
   },
   "guardian-insights": {
@@ -30985,6 +31221,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
    ]
   },
@@ -31612,6 +31849,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx"
    ]
+  },
+  "historical-settings": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "history-unavailable": {
    "pages": [
@@ -32547,22 +32791,6 @@
    ],
    "exercised": false,
    "queried_by": []
-  },
-  "kept-cancel-all": {
-   "pages": [
-    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
-   ],
-   "exercised": false,
-   "queried_by": []
-  },
-  "kept-confirm-all": {
-   "pages": [
-    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
-   ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
-   ]
   },
   "kept-delete": {
    "pages": [
@@ -34397,6 +34625,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "messages-channel-meeting": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx"
+   ]
+  },
   "messages-channels": {
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
@@ -34452,6 +34689,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/Messages.test.tsx"
+   ]
+  },
+  "messages-open-meeting": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx"
    ]
   },
   "messages-page": {
@@ -34929,6 +35175,13 @@
    ]
   },
   "myweek-act-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "myweek-delete": {
    "pages": [
     "apps/workstation-superapp/src/pages/MyWeek.tsx"
    ],
@@ -35926,6 +36179,43 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
+  },
+  "outside-callback-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/OutsideSignInCallback.test.tsx"
+   ]
+  },
+  "outside-signin-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/OutsideSignIn.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "outside-signin-link": {
+   "pages": [
+    "apps/workstation-superapp/src/components/OutsideSignIn.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "outside-signin-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/OutsideSignIn.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "outside-signin-start": {
+   "pages": [
+    "apps/workstation-superapp/src/components/OutsideSignIn.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "owner-accrual-failed": {
    "pages": [
@@ -37054,6 +37344,15 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.ventures.test.tsx"
    ]
   },
+  "posting-links": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CommunityLinks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Community.test.tsx"
+   ]
+  },
   "posting-reversal": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.tsx"
@@ -37971,6 +38270,72 @@
    "exercised": false,
    "queried_by": []
   },
+  "qep-books": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-books-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-books-impact": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-books-mine": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-books-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-books-status": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-books-table": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-books-totals": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
   "qep-challenge": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/Competitions.tsx"
@@ -38201,6 +38566,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-pick": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx"
    ]
   },
   "qep-circle-practise-again": {
@@ -38461,8 +38835,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/Competitions.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
   },
   "qep-event-open": {
    "pages": [
@@ -38470,6 +38846,51 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "qep-event-practice": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-event-practice-ai": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-event-prize": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-event-prize-input": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
+  },
+  "qep-event-prizes-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
   },
   "qep-event-said": {
    "pages": [
@@ -38484,8 +38905,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/Competitions.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Competitions.test.tsx"
+   ]
   },
   "qep-event-yours": {
    "pages": [
@@ -38549,6 +38972,56 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx"
    ]
+  },
+  "qep-give-amount": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-give-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-governance": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepGovernance.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-governance-body": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepGovernance.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/QepBooks.test.tsx"
+   ]
+  },
+  "qep-governance-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepGovernance.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-governance-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepGovernance.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "qep-hub-stage": {
    "pages": [
@@ -38808,6 +39281,13 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
   },
+  "qep-queue-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-quote": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
@@ -38923,6 +39403,13 @@
    ]
   },
   "qep-statement-entity": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepDonorStatement.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-statement-which": {
    "pages": [
     "apps/workstation-superapp/src/components/QepDonorStatement.tsx"
    ],
@@ -39779,8 +40266,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
   },
   "recitation-scoring-teacher": {
    "pages": [
@@ -39877,6 +40366,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/Reflection.test.tsx"
    ]
+  },
+  "reflection-entry-delete": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "reflection-export": {
    "pages": [
@@ -40680,6 +41176,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
    ]
   },
@@ -40715,6 +41212,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
    ]
   },
@@ -40725,8 +41223,43 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
+   ]
+  },
+  "scene-narrative": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx"
+   ]
+  },
+  "scene-narrative-paragraph": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx"
+   ]
+  },
+  "scene-narrative-source": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "scene-narrative-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx"
    ]
   },
   "scene-no-webgl": {
@@ -40745,6 +41278,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
    ]
@@ -40980,6 +41514,15 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
+   ]
+  },
+  "scholar-verified": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholar.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/Community.test.tsx"
    ]
   },
   "science-abstract": {
@@ -41519,6 +42062,95 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/SetPassword.test.tsx"
    ]
+  },
+  "setting-approved": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx"
+   ]
+  },
+  "setting-draft": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "setting-draft-band": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx"
+   ]
+  },
+  "setting-draft-problems": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx"
+   ]
+  },
+  "setting-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "setting-withheld-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx"
+   ]
+  },
+  "settings-closed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "settings-err": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "settings-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx"
+   ]
+  },
+  "settings-open": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx"
+   ]
+  },
+  "settings-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "sheet-missing": {
    "pages": [
@@ -44218,6 +44850,12 @@
    ],
    "exercised": true
   },
+  "answer-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholar.tsx"
+   ],
+   "exercised": true
+  },
   "appeal-": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
@@ -44464,6 +45102,12 @@
    ],
    "exercised": true
   },
+  "event-place-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Events.tsx"
+   ],
+   "exercised": false
+  },
   "fabric-kind-": {
    "pages": [
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.tsx"
@@ -44611,6 +45255,18 @@
   "message-": {
    "pages": [
     "apps/workstation-superapp/src/pages/Messages.tsx"
+   ],
+   "exercised": true
+  },
+  "notice-fixed-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NotificationPreferences.tsx"
+   ],
+   "exercised": true
+  },
+  "notice-kind-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NotificationPreferences.tsx"
    ],
    "exercised": true
   },
@@ -44769,6 +45425,12 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.tsx"
    ],
    "exercised": false
+  },
+  "qep-give-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QepBooks.tsx"
+   ],
+   "exercised": true
   },
   "rail-state-": {
    "pages": [

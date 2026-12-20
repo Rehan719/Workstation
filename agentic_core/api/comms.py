@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from typing import Any, AsyncIterator, Dict, List, Optional, Set, Tuple
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -200,13 +201,36 @@ def channels_list(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """The caller's channels in this entity (members only; see the module's words)."""
     vid, u, me, here = _gate(vsb_id, user if isinstance(user, dict) else None)
     out = []
+    made_with = _meetings_by_channel(vid, me, here)
     for c in _run(comms.read_channels, vid):
         if me in comms.readers(c, here):
             marks = _run(comms.marks_of, vid, c, me)
-            out.append(comms.channel_shown(c, here, me, {me: {"read": marks["read_up_to"],
-                                                              "delivered": marks["delivered_up_to"]}},
-                                           marks["last_seq"]))
+            row = comms.channel_shown(c, here, me, {me: {"read": marks["read_up_to"],
+                                                         "delivered": marks["delivered_up_to"]}},
+                                      marks["last_seq"])
+            if c["channel_id"] in made_with:            # FU-2279 - the meeting it was made with, for its reader only
+                row["meeting"] = made_with[c["channel_id"]]
+            out.append(row)
     return {"vsb_id": vid, "channels": out, "not_encrypted": comms.NOT_ENCRYPTED, "who_reads": comms.WHO_READS}
+
+
+def _meetings_by_channel(vid: str, me: str, here) -> Dict[str, Dict[str, Any]]:
+    """FU-2279 (merged round G59; P9.7 clause 8) - each meeting's chat channel, keyed by its id, with the meeting it was
+    made with (its id, title, start and state), only where this caller reads THAT MEETING now (its own rule,
+    org/meetings.readers): a channel reader who is not the meeting's reader is told nothing of it. A meetings store that
+    cannot be read names no meeting (the channel is listed as before)."""
+    from agentic_core.org import meetings
+    try:
+        rows = meetings._read(vid)["meetings"]
+    except Exception:                                   # noqa: BLE001 - nothing named rather than a guess
+        return {}
+    out: Dict[str, Dict[str, Any]] = {}
+    for m in rows:
+        ch = m.get("channel_id")
+        if isinstance(ch, str) and ch and me in meetings.readers(m, here):
+            out[ch] = {"meeting_id": m.get("meeting_id"), "title": str(m.get("title") or "")[:200],
+                       "starts_at": m.get("starts_at"), "state": m.get("state")}
+    return out
 
 
 @router.post("/{vsb_id}/channels")
@@ -363,6 +387,29 @@ def _announce(vid: str, c: Dict[str, Any], me: str, here) -> int:
     return n
 
 
+MENTION = re.compile(r"(?<![A-Za-z0-9_])@([a-z][a-z0-9_-]{1,47})\b")
+
+
+def _mention(vid: str, c: Dict[str, Any], m: Dict[str, Any], me: str, here) -> int:
+    """FU-2277 (merged round G59; P9.5 clause 2) - the notice kind "mention": a message that names a seat (@<seat id>,
+    or @owner) emits it to the person who holds that seat now, only when they read the channel and are not its author.
+    The facts are the entity's and the channel's titles, never the message's words; only those who switched the kind on
+    receive it."""
+    from agentic_core import notifications
+    ent = str((here.vsb or {}).get("name") or vid)[:80]
+    readers = comms.readers(c, here)
+    named = {here.account_for_seat(s) for s in MENTION.findall(str(m.get("body") or ""))[:20]}
+    n = 0
+    for a in sorted(x for x in named if x and x in readers and x != me):
+        try:
+            if notifications.emit(a, "mention", {"entity": ent, "channel": str(c.get("title") or "")[:80]},
+                                  f"/messages?entity={vid}"):
+                n += 1
+        except notifications.Refused:
+            continue
+    return n
+
+
 @router.post("/{vsb_id}/channels/{channel_id}/messages")
 async def message_post(vsb_id: str, channel_id: str, body: MessageIn, user: dict | None = Depends(get_current_user)):
     """Store one message, the author stamped by the server; a repeat of its key within a day returns the first."""
@@ -385,6 +432,7 @@ async def message_post(vsb_id: str, channel_id: str, body: MessageIn, user: dict
             await _deliver(vid, c, m, batch_here, accounts, table)
         if c.get("kind") == "announcements":            # W2205 - the notice of it, to those who asked for one
             await asyncio.to_thread(_announce, vid, c, me, here)
+        await asyncio.to_thread(_mention, vid, c, m, me, here)   # FU-2277 - a seat named in it, told
     out = comms.message_shown(m, vid, u, me, here)
     return {"message": out, "said": None if new else comms.ALREADY}
 

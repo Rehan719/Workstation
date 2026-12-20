@@ -15,8 +15,9 @@ A "tell someone" message the child sent is a safeguarding record and is kept for
 THE AI FEATURES: recitation scoring (H21, rounds W1951-W1953) and AI Ask-a-Scholar (H22, rounds W1954-W1955). Each is
 named to the guardian at sign-up (what it does, that it is AI-generated and not checked by a teacher or scholar before
 the child sees it, how it is calibrated, and that it can be switched off), and labelled to the child in a child's
-words. Neither round has landed in this tree, so each says plainly that it is coming: nothing is scored and nothing is
-answered here, and no stand-in result is ever shown. A feature round fills its seam (SEAMS) when it lands.
+words. A round not landed in this tree says plainly that it is coming: nothing is answered, and no stand-in result is
+ever shown. A feature round fills its seam (SEAMS) when it lands: W1953 (merged round G53) filled recitation scoring's,
+and its status (SEAM_STATUS) says plainly, to the child and the guardian, when it cannot act on this machine yet.
 
 CHILD MODE: answers keep to age-appropriate learning topics; a question about the child's own case is refused with
 "ask your teacher or your parent or guardian"; no ranking, streaks or nudges; a recording is scored on this platform's
@@ -76,6 +77,11 @@ FEATURE_IDS = tuple(f["id"] for f in FEATURES)
 #  A feature round fills its own seam when it lands (a function taking the child's account and what it was given). An
 #  empty seam is "coming": nothing is scored or answered, and nothing stands in for it.
 SEAMS: dict = {}
+#  W1953 (merged round G53) - a filled seam also says, through its status, whether it can act on this machine now
+#  ({"ready", "child_said", "guardian_said"}): built but not ready is said plainly to the child and the guardian
+SEAM_STATUS: dict = {}
+#  the module that fills each seam, imported on first ask (so the seam is filled whichever module the app loaded first)
+SEAM_MODULES = {"recitation_scoring": "agentic_core.religious_domain.recitation_scoring"}
 COMING_CHILD = "This is coming soon. It is not ready yet, so nothing happens when you use it today."
 COMING_GUARDIAN = ("Coming: the round that builds it ({rounds}) has not landed, so it does nothing for your child yet; "
                    "your choice below is kept and used once it lands.")
@@ -99,6 +105,11 @@ KEEP_NOW = ("Coming: scoring (W1951-W1953) has not landed, so no recording is sc
             "choose; your choice below is kept and used once it lands.")
 KEEP_ON = ("The guardian switched keeping on: a recording is kept on this platform's own machine only, never shared, "
            "and erased if consent is withdrawn.")
+#  W1953 (merged round G53) - scoring is built for a child, and this version keeps nothing of a child's recording or of
+#  its tips, whichever the guardian chooses: the choice is kept for the round that builds keeping
+KEEP_NOTHING_YET = ("Built: a recording is scored on this platform's own machine and thrown away. This version keeps "
+                    "nothing of your child's recordings or tips, whichever you choose; your choice below is kept for "
+                    "when keeping is built, and nothing is ever kept without it.")
 
 #  ── "TELL SOMEONE" AND THE SAFEGUARDING LEAD ─────────────────────────────────────────────────────────────────────
 #  W3402 (FU-2076) - the Owner's ruling of 2026-12-12 ("go with your recommendations"; E3 of 11 Dec): the Owner is the
@@ -213,8 +224,28 @@ def _hold_row(f: dict) -> dict:
     return holds.row(f["hold"])
 
 
+def _seam(fid: str):
+    """The feature's seam, its module imported on first ask (W1953); None while its round has not landed."""
+    if SEAMS.get(fid) is None and fid in SEAM_MODULES:
+        import importlib
+        try:
+            importlib.import_module(SEAM_MODULES[fid])
+        except ImportError:                     # not in this tree: the feature stays coming
+            return None
+    return SEAMS.get(fid)
+
+
 def _coming(f: dict) -> bool:
-    return not _hold_row(f).get("built") or SEAMS.get(f["id"]) is None
+    return not _hold_row(f).get("built") or _seam(f["id"]) is None
+
+
+def _status(f: dict) -> dict:
+    """W1953 - a built feature's status on this machine now; a seam that says nothing is not ready."""
+    fn = SEAM_STATUS.get(f["id"])
+    st = fn() if callable(fn) else None
+    if not isinstance(st, dict):
+        return {"ready": False, "child_said": COMING_CHILD, "guardian_said": COMING_GUARDIAN.format(rounds=f["rounds"])}
+    return st
 
 
 def record_of(child_acct: dict) -> dict:
@@ -243,11 +274,11 @@ def signup_notice(child_acct: dict) -> list:
         out.append({"feature": f["id"], "name": f["name"], "does": f["does"], "ai": f["ai"],
                     "calibrated": f["calibrated"], "child_sees": f["child_label"],
                     "switch": "You can switch this off for your child at any time, and on again.",
-                    "now": (COMING_GUARDIAN.format(rounds=f["rounds"]) if _coming(f) else "built"),
+                    "now": (COMING_GUARDIAN.format(rounds=f["rounds"]) if _coming(f) else _status(f)["guardian_said"]),
                     "on": rec["features"][f["id"]]["on"]})
     out.append({"feature": "keep_recordings", "name": "Keeping recordings",
                 "does": KEEP_ON if rec["keep_recordings"]["on"] else KEEP_OFF, "on": rec["keep_recordings"]["on"],
-                "now": KEEP_NOW if _coming(FEATURES[0]) else "built",
+                "now": KEEP_NOW if _coming(FEATURES[0]) else KEEP_NOTHING_YET,
                 "switch": "Off unless you switch it on; you can switch it off again at any time."})
     return out
 
@@ -382,9 +413,11 @@ def withdraw(user, child_name: str) -> dict:
 def _feature_now(acct: dict, f: dict) -> dict:
     rec = record_of(acct)
     on = rec["features"][f["id"]]["on"]
+    coming = _coming(f)
+    st = _status(f) if on and not coming else {"ready": False, "child_said": ""}
     return {"id": f["id"], "name": f["child_name"], "does": f["child_does"], "label": f["child_label"],
-            "on": on, "coming": _coming(f),
-            "said": SWITCHED_OFF_CHILD if not on else (COMING_CHILD if _coming(f) else "")}
+            "on": on, "coming": coming, "ready": bool(st["ready"]),
+            "said": SWITCHED_OFF_CHILD if not on else (COMING_CHILD if coming else st["child_said"])}
 
 
 def tell_someone_said() -> dict:
@@ -423,9 +456,11 @@ def ask(acct: dict, question: str) -> dict:
     return SEAMS[f["id"]](acct, question)               # pragma: no cover - the feature's round fills it
 
 
-def recording(acct: dict, size: int) -> dict:
+def recording(acct: dict, body: bytes, verse=None):
     """Recitation scoring in child mode: scored on this platform's own machine. Nothing is kept unless the guardian
-    switched keeping on; while scoring is coming nothing is scored and nothing is kept either."""
+    switched keeping on; while scoring is coming nothing is scored and nothing is kept either. W1953: the seam is the
+    child's form (recitation_scoring.child_score), a coroutine the route awaits; it keeps nothing in this version."""
+    size = len(body)
     f = _feature(FEATURE_IDS[0])
     now = _feature_now(acct, f)
     keep = record_of(acct)["keep_recordings"]["on"]
@@ -435,7 +470,7 @@ def recording(acct: dict, size: int) -> dict:
         return {"scored": False, "kept": False, "said": COMING_CHILD, "label": f["child_label"],
                 "basis": (f"{size} bytes were read and thrown away: scoring is coming (W1951-W1953), so nothing was "
                           f"scored and nothing was kept; keeping is {'on' if keep else 'off'} for this child")}
-    return SEAMS[f["id"]](acct, size)                   # pragma: no cover - the feature's round fills it
+    return _seam(f["id"])(acct, body, verse)            # W1953 - the child's form, asked after the switch
 
 
 def tell(acct: dict, text: str, page: str) -> dict:

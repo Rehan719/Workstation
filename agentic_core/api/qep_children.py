@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import hashlib as _hashlib
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -684,9 +685,13 @@ async def children_companion_feedback(child: int, req: CompanionFeedbackRequest,
 
 
 @router.delete("/companion/{child}/feedback", dependencies=[Depends(_companion_held)])
-async def children_companion_feedback_remove(child: int, user: dict | None = Depends(get_current_user)):
-    """The teacher removes their feedback for this child. Nothing of it is kept afterwards."""
+async def children_companion_feedback_remove(child: int, user: dict | None = Depends(get_current_user),
+                                            confirm: Optional[str] = None):
+    """The teacher removes their feedback for this child. Nothing of it is kept afterwards. G58 (FU-2703): it cannot
+    be undone, so it waits for FEEDBACK_WORDS typed back (the caller's own record: _adult is the caller)."""
+    from agentic_core.api._irreversible import FEEDBACK_WORDS, typed_back
     adult, slot = _adult(user if isinstance(user, dict) else None), _child(child)
+    typed_back(confirm, FEEDBACK_WORDS, f"'{FEEDBACK_WORDS}'")
     path = _record_path(adult)
     removed = 0
     if path.exists():

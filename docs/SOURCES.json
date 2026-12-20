@@ -2874,6 +2874,25 @@
    "authored_here": true
   },
   {
+   "id": "immersive-settings-placeholder-layout",
+   "names": [
+    "the placeholder layout of the virtual mosque and the historical settings"
+   ],
+   "used_by": [
+    "agentic_core/religious_domain/immersive/settings.py"
+   ],
+   "kind": "authored figure",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "docs/IMMERSIVE_SETTINGS.json",
+   "read_on": "2026-12-19",
+   "read_by": "merged round G53 (W1919), authored in this repository",
+   "says": "Authored in this repository by merged round G53 (W1919): a plain plan view of a mosque's parts (an entrance, a courtyard, a washing area, a prayer hall and its front wall) as simple shapes at the coordinates docs/IMMERSIVE_SETTINGS.json holds, drawn by the scene module in code. It is a placeholder, labelled 'placeholder layout: drawn in code, not a picture of any real place', and carries no narrative. No outside asset, licence or term is involved.",
+   "authored_here": true
+  },
+  {
    "id": "crossref-rest-api-terms",
    "names": [
     "Crossref REST API terms and etiquette"

@@ -22,8 +22,9 @@ STATES, NEVER MORE THAN HAPPENED (the in-app channel): generated -> stored (writ
 delivered only when the person's own client fetched it (GET /api/v1/notifications); read when the person said so;
 acknowledged where the kind asks. A notice stored and not fetched reads "stored", never "delivered". A notice made in
 the person's quiet period is "held" until its end (held_until); a digest kind collects ("collected") and is gathered
-into one notice, "Your digest for {date}: n items", at the person's first read after their digest time (no loop: the
-digest job kind waits for N04's durable jobs, seam 19).
+into one notice, "Your digest for {date}: n items", at the person's first read after their digest time (no loop), or,
+with the Owner's switch auto_notifications_digest on, by N04's durable job notifications.digest at that time, the read
+path then only reading (FU-2278, merged round G59; seam 19).
 
 CHANNELS: Channel {name, enabled(settings) -> bool, send(notice) -> DeliveryRecord}. The in-app channel is the only one
 registered here and it is always on. A channel that is not enabled by the Owner's setting refuses with CHANNEL_OFF and
@@ -131,8 +132,19 @@ def census_of(template: str) -> List[str]:
     return [why for pat, why in TEMPLATE_CENSUS if re.search(pat, t, re.I)]
 
 
+#  merged round G58 (FU-2711; P9.5; the Owner's ruling of 2026-12-12 on FU-2641) - ONE KIND IS ALWAYS ON: a customer's
+#  emergency-access notice (customer_access_alert, emitted by agentic_core/auth/access_grants.py when an administrator
+#  opens emergency read access to the customer's business). It is stored whatever the person's switch, a request to
+#  switch it off is refused (422, nothing written), and the preferences show it on and fixed. It is the one exception
+#  to the ruling of 2026-10-12: every other kind stays off until the person switches it on.
+ALWAYS_ON = ("customer_access_alert",)
+ALWAYS_ON_DEFAULT = "on, fixed"
+ALWAYS_ON_REFUSED = ("{label} is always on and cannot be turned off (the Owner's ruling of 2026-12-12): an "
+                     "administrator's emergency access to your business is always told to you. Nothing was written.")
+
+
 def kind_record(template: str, emitters: Iterable[str], audience: str = "the person", asks_ack: bool = False,
-                label: str = "") -> Dict[str, Any]:
+                label: str = "", always_on: bool = False) -> Dict[str, Any]:
     """A kind's row, checked: a template that passes the census and names its fields, emitters named, an audience
     known, its default off."""
     found = census_of(template) + census_of(label)
@@ -149,7 +161,8 @@ def kind_record(template: str, emitters: Iterable[str], audience: str = "the per
     if audience not in AUDIENCES:
         raise ValueError(f"audience must be one of {', '.join(AUDIENCES)}")
     return {"template": template, "fields": sorted(set(_FIELD.findall(template))), "emitters": em,
-            "audience": audience, "asks_ack": bool(asks_ack), "default": DEFAULT,
+            "audience": audience, "asks_ack": bool(asks_ack),
+            "default": ALWAYS_ON_DEFAULT if always_on else DEFAULT, "always_on": bool(always_on),
             "label": label or template.split("{")[0].strip() or template}
 
 
@@ -175,6 +188,11 @@ def _builtin() -> Dict[str, Dict[str, Any]]:
                                           label="Seat state changed"),
         "mention": kind_record("Mentioned in {entity}, channel {channel}", (f"{org}.comms", "agentic_core.api.comms"),
                                label="Mentioned"),
+        #  G58 (FU-2711) - registered here, always on (its emitter registered it on first use before)
+        "customer_access_alert": kind_record(
+            "Emergency read access to {entity} was opened by an administrator until {until} (grant {grant})",
+            ("agentic_core.auth.access_grants",), label="Emergency access to your business",
+            always_on=True),
     }
 
 
@@ -265,8 +283,9 @@ def preferences_of(doc_prefs: Dict[str, Any]) -> Dict[str, Any]:
     kinds = doc_prefs.get("kinds") if isinstance(doc_prefs.get("kinds"), dict) else {}
     quiet = doc_prefs.get("quiet") if isinstance(doc_prefs.get("quiet"), dict) else None
     digest = doc_prefs.get("digest") if isinstance(doc_prefs.get("digest"), dict) else None
-    return {"kinds": {k: {"on": kinds.get(k) is True, "label": r["label"], "template": r["template"],
-                          "asks_ack": r["asks_ack"], "default": r["default"]}
+    return {"kinds": {k: {"on": kinds.get(k) is True or r.get("always_on") is True, "label": r["label"],
+                          "template": r["template"], "asks_ack": r["asks_ack"], "default": r["default"],
+                          "fixed": r.get("always_on") is True}          # G58 (FU-2711) - always on, fixed
                       for k, r in sorted(KINDS.items())},
             "quiet": quiet, "digest": digest or {"on": False, "time": None, "kinds": []}}
 
@@ -287,6 +306,9 @@ def check_preferences(p: Dict[str, Any]) -> Dict[str, Any]:
         kinds = p["kinds"]
         if not isinstance(kinds, dict) or any(k not in KINDS or not isinstance(v, bool) for k, v in kinds.items()):
             raise Refused(422, "kinds: each a registered kind switched true or false; nothing was written")
+        for k, v in kinds.items():                      # G58 (FU-2711) - an always-on kind is never switched off
+            if v is False and KINDS[k].get("always_on"):
+                raise Refused(422, ALWAYS_ON_REFUSED.format(label=KINDS[k]["label"]))
         out["kinds"] = dict(kinds)
     if "quiet" in p:
         q = p["quiet"]
@@ -447,8 +469,8 @@ def emit(account_id: str, kind: str, facts: Dict[str, Any], link: Optional[str] 
     with _lock(account_id):
         doc = _read(account_id)
         prefs = doc["prefs"]
-        if (prefs.get("kinds") or {}).get(kind) is not True:
-            return None                                 # off until the person switches it on
+        if (prefs.get("kinds") or {}).get(kind) is not True and not row.get("always_on"):
+            return None                                 # off until the person switches it on (G58: but ALWAYS_ON)
         n = {"notice_id": f"nt-{uuid.uuid4().hex[:12]}", "account": account_id, "kind": kind, "facts": clean,
              "link": link, "generated_at": _iso(now), "state": "generated", "channel": "in_app"}
         record = _deliver(n, prefs, now)
@@ -603,13 +625,77 @@ def shown(n: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
+#  FU-2278 (merged round G59; P9.5 clause 4, seam 19) - THE DIGEST BY A JOB. N04's durable jobs carry the job kind
+#  notifications.digest (agentic_core/organism/jobs.py; its switch DIGEST_SWITCH the Owner's, off by default): with it on,
+#  the job gathers every person's collected notices at their digest time, and releases each quiet period's held ones at
+#  its end (gather_all, below), so a person who does not open the platform has their digest made that day; the read
+#  path then ONLY READS (fetch and count_unread settle nothing). With the switch off it is as it was: the person's first
+#  read after their time gathers it (no loop, no background task).
+DIGEST_SWITCH = "auto_notifications_digest"
+
+
+def job_gathers() -> bool:
+    """Whether the digest job's switch is on (the heartbeat's reading of it); then the read path only reads."""
+    try:
+        from agentic_core.organism.heartbeat import heartbeat
+        return bool(heartbeat.job_switch(DIGEST_SWITCH))
+    except Exception:                                   # noqa: BLE001 - not known to be on: the read path gathers
+        return False
+
+
+def _files() -> List[pathlib.Path]:
+    folder = pathlib.Path(_path("a0")).parent             # the folder every person's file is in
+    return sorted(folder.glob("*.json")) if folder.is_dir() else []
+
+
+def gather_due() -> bool:
+    """Whether any person's file has a quiet period's notices to release or a digest to gather now (read only)."""
+    from agentic_core.config import read_json_strict
+    now = _clock()
+    for p in _files():
+        try:
+            doc = read_json_strict(p, _new, expect=dict)
+        except Exception:                               # noqa: BLE001 - an unreadable file is left for its reader
+            continue
+        notices = doc.get("notices") if isinstance(doc.get("notices"), list) else []
+        if any(n.get("state") == "held" and _epoch(n.get("held_until")) <= now for n in notices):
+            return True
+        moment = _digest_moment(doc.get("prefs") or {}, now)
+        if moment and any(n.get("state") == "collected" and _epoch(n.get("generated_at")) <= moment[0]
+                          for n in notices):
+            return True
+    return False
+
+
+def gather_all() -> Dict[str, Any]:
+    """The job's one pass: each person's file settled under its own lock (held notices released at their quiet
+    period's end, collected ones gathered into the digest at their time). Counts only; nothing is read out."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    now = _clock()
+    out = {"files": 0, "changed": 0, "unreadable": 0}
+    for p in _files():
+        out["files"] += 1
+        try:
+            with store_lock(p):
+                doc = read_json_strict(p, _new, expect=dict)
+                if not isinstance(doc.get("notices"), list) or not isinstance(doc.get("prefs"), dict):
+                    out["unreadable"] += 1
+                    continue
+                if _settle(doc, now):
+                    atomic_write_json(p, doc)
+                    out["changed"] += 1
+        except Exception:                               # noqa: BLE001 - said in the count, never read as empty
+            out["unreadable"] += 1
+    return out
+
+
 def fetch(account_id: str) -> List[Dict[str, Any]]:
     """The person's own client fetches: the notices that are shown (newest first); each "stored" one becomes
     "delivered" now, since this is the fetch that hands it over."""
     now = _clock()
     with _lock(account_id):
         doc = _read(account_id)
-        changed = _settle(doc, now)
+        changed = False if job_gathers() else _settle(doc, now)       # FU-2278: the job gathers; the read reads
         out = []
         for n in doc["notices"]:
             if n.get("state") not in SHOWN_STATES:
@@ -629,7 +715,7 @@ def count_unread(account_id: str) -> int:
     now = _clock()
     with _lock(account_id):
         doc = _read(account_id)
-        if _settle(doc, now):
+        if not job_gathers() and _settle(doc, now):                   # FU-2278: the job gathers; the read reads
             _write(account_id, doc)
     return sum(1 for n in doc["notices"] if n.get("state") in ("stored", "delivered"))
 

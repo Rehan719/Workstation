@@ -12,6 +12,10 @@ import { SceneTextEquivalent, sceneOrder } from './SceneTextEquivalent';
 //  Choosing an item in any view moves the 3D view's camera to its stop and marks it in the flat view. A reduced-motion
 //  preference is honoured: the camera moves at once and nothing animates. This module never asks for a microphone, a
 //  camera or a motion sensor, and records nothing. Every colour comes from the app's own palette classes.
+//  W1919 (P6.9 clause 2; merged round G53) - a scene may carry a NARRATIVE (the historical settings and the virtual
+//  mosque): paragraphs read in order in the text equivalent, each with its source (the register row and where in it).
+//  The page passes only a narrative the server served as a scholar approved it; a scene withheld says why instead
+//  (narrativeWithheld), and no narrative is ever drawn in its place.
 export type SceneObject = {
   id: string;
   label: string;                      // what the text equivalent and the flat view call it
@@ -30,7 +34,10 @@ export type SceneDescription = {
   outline?: string;                   // an SVG path drawn behind the flat view (the placeholder figure's outline)
   viewBox?: string;
   label?: string | null;              // a label the scene must carry (the placeholder figure's)
+  narrative?: NarrativeParagraph[];   // W1919 - read in order, each paragraph with its source
+  narrativeWithheld?: string | null;  // W1919 - why no narrative is shown (the server's words)
 };
+export type NarrativeParagraph = { text: string; source: string; at: string };
 
 /** Whether this browser can draw WebGL. Never throws; false where WebGL is not defined at all. */
 export function webglAvailable(): boolean {

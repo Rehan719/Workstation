@@ -1167,7 +1167,12 @@ class OrganismHeartbeat:
             #  step failed, with the reason, and the defence carries whether its lever was applied (fields ADDED).
             self.last_immune_defence["lever_applied"] = res.get("applied") is not None
             self.last_immune_defence["apply_error"] = res.get("apply_error")
-            if res.get("applied") is None:
+            #  FU-2476 (merged round G59; the Owner's decision C1) - the reflex proposes only: its defence is filed and
+            #  HELD for a person (the Owner's day list), so nothing applied is the expected answer, not a failed step
+            self.last_immune_defence["held_for_person"] = bool(res.get("held"))
+            if res.get("held"):
+                self.last_immune_defence["approve_with"] = res.get("approve_with")
+            elif res.get("applied") is None:
                 out["error"] = (f"the defence {res.get('cca_id')} was recorded and its lever was NOT applied: "
                                 f"{res.get('apply_error') or 'the reason was not given'}")
             out["engaged"], out["result"] = True, self.last_immune_defence
@@ -1187,6 +1192,17 @@ class OrganismHeartbeat:
         a threat that dips for one beat does not flap the lever. A hold this heartbeat did not engage (an
         admin's) is not lifted here - it is reported by status()."""
         d = self.last_immune_defence
+        if isinstance(d, dict) and d.get("cca_id") and d.get("held_for_person") and not d.get("reversible"):
+            #  FU-2476 (G59) - a defence this heartbeat filed and HELD, which a person has since approved and applied:
+            #  its record now carries the captured prior value, so it lifts as a defence this heartbeat applied does
+            try:
+                from agentic_core.api.change_control import _load_change
+                rec = _load_change(d["cca_id"]) or {}
+            except Exception:                           # noqa: BLE001 - a record not read lifts nothing
+                rec = {}
+            if rec.get("reversible") and not rec.get("reverted_at"):
+                d["reversible"] = True
+                d["revert_with"] = f"POST /api/v1/cca/immune-reconfigure/{d['cca_id']}/revert"
         if not (isinstance(d, dict) and d.get("cca_id") and d.get("reversible") and not d.get("reverted_at")):
             return {}
         since = None if self._last_defence_beat is None else self.beats - self._last_defence_beat

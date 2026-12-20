@@ -15,6 +15,7 @@ import { MemorisationExtras } from './qep/MemorisationExtras';   // W1908 (P6.4)
 import { RecitationScoring } from './qep/RecitationScoring';   // W1951 (P6.16) - recitation scoring (held)
 import { readScoringHold, SCORING_HELD, type ScoringHold } from '../lib/recitationScoring';   // W1951 - the server's answer
 import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
+import { queueOwnProgress, replayOwnProgressWhenOnline } from '../lib/offlinePack';   // G58 (FU-2879) - the offline queue
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
 import { CirclePanel } from './qep/CirclePanel';   // W1777, W1778 (M33) - the teaching circle (hold H28)
 import { QuotedText } from './qep/QuotedText';   // W1956 (P6.18) - an AI's quote drawn from the licensed dataset's bytes
@@ -25,9 +26,12 @@ import { TrackPage } from './qep/TrackPage';   // W1906 (P6.3) - the four tracks
 import { StudyCompanion } from './qep/StudyCompanion';   // W1957 (P6.18 clause 3) - the study companion (held, H23)
 import { Articulation } from './immersive/Articulation';   // W1918 (P6.9) - where each letter is said (held: H16)
 import { MemoryPalace } from './immersive/MemoryPalace';   // W1918 (P6.9) - the learner's memory palace (held: H16)
+import { HistoricalSettings } from './immersive/HistoricalSettings';   // W1919 (P6.9 clause 2) - the historical settings and the virtual mosque (held: H16)
 import { QuranCompanion } from './QuranCompanion';   // W1911 (P6.6 cl 1-2) - the companion and the search (held, each under its own hold)
 import { Reflection } from './qep/Reflection';   // G50 (W1912, P6.6 cl 3-4) - prompts, private writing, the Fitrah aid (held, H51, H13)
 import { TeachingSession } from './qep/TeachingSession';   // G52 (W1916, W1917; P6.8) - live teaching sessions (held, H15)
+import { Boards } from './qep/Boards';   // G51 (W1914, W1915; P6.7 cl 1-2) - boards and their events (held, H64, H65)
+import { AskAScholar } from './qep/AskAScholar';   // G51 (W1915; P6.7 cl 3) - Ask a Scholar by people (held, H14)
 import { Worship } from './qep/Worship';   // G50 (W1913, P6.6 cl 5-6) - prayer times on the device, the deeds log, duas and ayat, guidance (held)
 import { markListening } from '../lib/listening';   // W1918 review 2 - the articulation view closes while the learner records
 const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);   // W1918 review 2 - one stable callback
@@ -250,9 +254,33 @@ export const QEPStudio: React.FC = () => {
       const d = await apiJson('/api/v1/qep/hifz/review', { method: 'POST', body: { uid: uid ?? LOCAL_UID, ayah_ref: forRef, quality } });
       if (reviewing.current === forRef) setReviewResult(d);
       loadCore();
-    } catch (e) { if (reviewing.current === forRef) setReviewErr(`The review of ${forRef} was not recorded: ${errorMessage(e)}`); }
+    } catch (e) {
+      //  G58 (FU-2879) - offline, the learner's own review is kept on this device (with the offline copy kept) and sent
+      //  when the browser is back online, where the server checks it again; anything else is said as before
+      const own = uid ?? LOCAL_UID;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        try {
+          await queueOwnProgress(own, { kind: 'hifz_review', uid: own, ayah_ref: forRef, quality, made_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') });
+          if (reviewing.current === forRef) setReviewErr(`You are offline: the review of ${forRef} is kept on this device and sent when you are back online, where it is checked again before it is recorded.`);
+        } catch (q) {
+          if (reviewing.current === forRef) setReviewErr(`The review of ${forRef} was not recorded: you are offline, and ${errorMessage(q)}.`);
+        }
+      } else if (reviewing.current === forRef) setReviewErr(`The review of ${forRef} was not recorded: ${errorMessage(e)}`);
+    }
     setBusy('');
   };
+  //  G58 (FU-2879) - back online, the queued reviews are sent, each checked again by the server, and the learner told
+  const [queueSaid, setQueueSaid] = useState('');
+  useEffect(() => {
+    if (!uid) return undefined;
+    return replayOwnProgressWhenOnline(uid, async c => {
+      await apiJson('/api/v1/qep/offline/replay', { method: 'POST', body: c });
+    }, r => {
+      setQueueSaid(`${r.applied} review(s) made offline were checked again and recorded`
+        + (r.refused.length ? `; ${r.refused.length} were refused and not recorded (${r.refused.join('; ')})` : '') + '.');
+      loadCore();
+    });
+  }, [uid]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── written-recall check (TEXT only — never a recitation judgement) ──
   const [recallText, setRecallText] = useState('');
@@ -313,6 +341,8 @@ export const QEPStudio: React.FC = () => {
       {/* M44 (W1828, W1829) - the circle's extras, held: the server's answer for this account */}
       <CircleTeaching signedIn={signedIn} />
       <TeachingSession signedIn={signedIn} />{/* G52 (P6.8) - live teaching sessions, held (H15): the server's answer */}
+      <Boards signedIn={signedIn} />{/* G51 (P6.7 cl 1-2) - boards and their events, held (H64, H65): the server's answer */}
+      <AskAScholar signedIn={signedIn} />{/* G51 (P6.7 cl 3) - Ask a Scholar by people, held (H14): the server's answer */}
       {/* W2702 - delivered for review: with sign-in off the panels are drawn and the server decides */}
       <Competitions signedIn={signedIn || authOff} circleReads={signedIn} />
       <LessonAuthoring signedIn={signedIn || authOff} />
@@ -321,7 +351,7 @@ export const QEPStudio: React.FC = () => {
       <QuranCompanion signedIn={signedIn || authOff} onOpenSurah={n => { setSurahNo(n); void loadSurah(n); }} />{/* W1911 (P6.6) - the companion, held */}
       <Reflection signedIn={signedIn || authOff} />{/* G50 (P6.6 cl 3-4) - reflection for adults, held */}
       <Worship signedIn={signedIn || authOff} />{/* G50 (P6.6 cl 5-6) - worship tools and guidance, held */}
-      <div data-testid="qep-immersive"><Articulation compact /><MemoryPalace signedIn={signedIn || authOff} /></div>{/* W1918 (P6.9) - immersive learning, held */}
+      <div data-testid="qep-immersive"><Articulation compact /><MemoryPalace signedIn={signedIn || authOff} /><HistoricalSettings /></div>{/* W1918 (P6.9) - immersive learning, held */}
       {/* W1776 (M29) - the offline copy, offered here only; the learner's own record only under their opt-in */}
       {device.open && (
         <OfflinePackOffer uid={uid} said={device.offline_said ?? ''} optedIn={consent ? consent.opted_in : (signedIn ? null : false)}
@@ -506,6 +536,7 @@ export const QEPStudio: React.FC = () => {
             )}
           </div>
           {reviewErr && <p role="alert" data-testid="qep-review-error" className="text-vital text-[10px] font-bold mb-2">{reviewErr}</p>}
+          {queueSaid && <p role="status" data-testid="qep-queue-said" className="text-[10px] font-bold mb-2">{queueSaid}</p>}
           {reviewRef && reviewAyah && (
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
               {/* W717 - the same fetched text in both branches: split on spaces and joined with spaces, never altered */}

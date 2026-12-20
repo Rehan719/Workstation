@@ -74,6 +74,11 @@ COPY --from=pages /build/apps/workstation-superapp/dist ./apps/workstation-super
 RUN mkdir -p /app/data && useradd -m app && chown -R app:app /app
 USER app
 
+# G58 (FU-2452) - the commit this image is built from (docker build --build-arg WORKSTATION_BUILD_COMMIT=$(git rev-parse
+# HEAD)): the Owner's release manifest names nothing unless it names this commit (agentic_core/holds.py running_commit);
+# left empty, no manifest names anything (fail closed)
+ARG WORKSTATION_BUILD_COMMIT=
+ENV WORKSTATION_BUILD_COMMIT=${WORKSTATION_BUILD_COMMIT}
 # W1138 (FU-1287) - matplotlib keeps its font cache under /tmp, so a running image writes nothing beside the code
 ENV DATA_DIR=/app/data \
     MPLCONFIGDIR=/tmp/matplotlib \

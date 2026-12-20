@@ -838,17 +838,19 @@ async def law_kept(user: dict | None = Depends(get_current_user)):
 
 
 @router.delete("/kept/{rowid}")
-async def law_kept_forget_one(rowid: str, user: dict | None = Depends(get_current_user)):
-    """One of the person's own Law rows and its recall entries; another person's row, or none, is answered 404 alike."""
+async def law_kept_forget_one(rowid: str, user: dict | None = Depends(get_current_user),
+                              confirm: Optional[str] = None):
+    """One of the person's own Law rows and its recall entries; another person's row, or none, is answered 404 alike.
+    G58 (FU-2703): QUESTION_WORDS typed back, asked once the row is known to be the caller's."""
     from agentic_core.api import kept as _kept1745
-    return _kept1745.deleted("law", user if isinstance(user, dict) else None, rowid)
+    return _kept1745.deleted("law", user if isinstance(user, dict) else None, rowid, confirm)
 
 
 @router.delete("/kept")
-async def law_kept_forget_all(user: dict | None = Depends(get_current_user)):
-    """All of the person's own Law rows and their recall entries."""
+async def law_kept_forget_all(user: dict | None = Depends(get_current_user), confirm: Optional[str] = None):
+    """All of the person's own Law rows and their recall entries (G58, FU-2703: QUESTIONS_WORDS typed back)."""
     from agentic_core.api import kept as _kept1745
-    return _kept1745.deleted("law", user if isinstance(user, dict) else None, None)
+    return _kept1745.deleted("law", user if isinstance(user, dict) else None, None, confirm)
 
 
 @router.get("/help")

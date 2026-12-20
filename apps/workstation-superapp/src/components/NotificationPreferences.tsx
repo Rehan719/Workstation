@@ -7,7 +7,8 @@ import React, { useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../lib/api';
 import { useIdentity } from '../lib/useIdentity';
 
-export interface KindPref { on: boolean; label: string; template: string; asks_ack: boolean; default: string }
+//  G58 (FU-2711) - `fixed`: a kind that is always on and cannot be turned off (a customer's emergency-access notice)
+export interface KindPref { on: boolean; label: string; template: string; asks_ack: boolean; default: string; fixed?: boolean }
 export interface Preferences {
   kinds: Record<string, KindPref>;
   quiet: { from: string; to: string; timezone: string } | null;
@@ -47,17 +48,19 @@ export const NotificationPreferencesForm: React.FC = () => {
     <section aria-labelledby="notice-settings" className="space-y-4">
       <h3 id="notice-settings" className={head}>Notices</h3>
       <p className={small}>
-        Every kind of notice is off until you switch it on. {prefs.in_app_only}
+        Every kind of notice is off until you switch it on{kinds.some(([, k]) => k.fixed) ? ', except one that is always on and cannot be turned off' : ''}. {prefs.in_app_only}
       </p>
       <fieldset className="space-y-2">
         <legend className="text-xs font-semibold text-highlight">Kinds</legend>
         {kinds.map(([id, k]) => (
           <div key={id} className="flex items-start gap-2 text-xs text-ink-secondary">
             <label className="flex items-start gap-2">
-              <input type="checkbox" checked={k.on} onChange={e => send({ kinds: { [id]: e.target.checked } })}
-                aria-describedby={`kind-${id}`} />
+              <input type="checkbox" checked={k.on || !!k.fixed} disabled={!!k.fixed}
+                onChange={e => send({ kinds: { [id]: e.target.checked } })}
+                aria-describedby={`kind-${id}`} data-testid={`notice-kind-${id}`} />
               <span>
                 <span className="font-bold">{k.label}</span>
+                {k.fixed && <span data-testid={`notice-fixed-${id}`} className="ml-1 text-xs text-ink-muted">(always on: it cannot be turned off)</span>}
                 <span id={`kind-${id}`} className="block text-xs text-ink-muted">{k.template}</span>
               </span>
             </label>

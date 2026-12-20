@@ -477,7 +477,24 @@ async def fill_state(vsb_id: str, seat_id: str, body: Any = Body(None), user: di
         raise HTTPException(status_code=404, detail=f"Entity '{vsb_id}' has no seat '{str(seat_id)[:48]}'.")
     want = _state_body(body)
     held = _move(vsb_id, seat_id, want["to"], "owner", want["reason_kind"])
+    _seat_notice(vsb, held)
     return _seat_answer(seats[seat_id], held, _viewer(vsb, u))
+
+
+def _seat_notice(vsb: Dict[str, Any], held: Dict[str, Any]) -> None:
+    """FU-2277 (merged round G59; P9.5 clause 2) - the notice kind seat_state_changed, emitted at the owner's move of a
+    person's fill to the person who holds the seat: facts the entity's title and the state only (never the reason, the
+    owner or another person). Only a person who switched the kind on receives it; sign-in off, nobody is stored one."""
+    from agentic_core import notifications
+    who = (held or {}).get("account_id")
+    if not isinstance(who, str) or not who:
+        return
+    try:
+        notifications.emit(who, "seat_state_changed", {"entity": str(vsb.get("name") or vsb.get("vsb_id"))[:80],
+                                                       "state": str(held.get("state"))[:20]},
+                           f"/vsb-cockpit?vsb={vsb.get('vsb_id')}&tab=org")
+    except notifications.Refused:
+        pass
 
 
 @router.post("/{vsb_id}/seats/{seat_id}/leave")

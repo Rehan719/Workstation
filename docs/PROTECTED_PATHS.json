@@ -34,6 +34,18 @@
    "why": "every other hold's public condition, before public release"
   },
   {
+   "glob": "agentic_core/ops/immune_approvals.py",
+   "why": "G59 (FU-2476, the Owner's decision C1): the Owner's one command that approves the day's held immune defences"
+  },
+  {
+   "glob": "agentic_core/ops/actions.py",
+   "why": "G59 (W2110, P8.9): the allowlist of typed recovery actions and its registry guard (what no action may target)"
+  },
+  {
+   "glob": "agentic_core/ops/run.py",
+   "why": "G59 (W2110, P8.9): the one runner of the typed recovery actions, through W2111's gate"
+  },
+  {
    "glob": "agentic_core/api/change_control.py",
    "why": "the agency that decides every change, its tiers and who decides"
   },
@@ -788,6 +800,50 @@
   {
    "glob": "agentic_core/simulation/stage2.py",
    "why": "the stage-2 simulation: every figure labelled modelled, an assumption nobody stated refused, nothing committed (W1925, G55, P6.14 clause 1); a loop that could edit it could make a modelled figure read as measured or a model decide"
+  },
+  {
+   "glob": "agentic_core/economy/qep_trust.py",
+   "why": "QEP's own books as a trust (G56, W1921, P6.11; holds H18, H20, H25): its own ledger, never the Workstation's books or the Capital Fund; each gift spent on its purpose alone, a person approving each spend; the published books aggregate only; the real-money rail held"
+  },
+  {
+   "glob": "agentic_core/customers/**",
+   "why": "an entity's own customers (G56, W1926, P6.15): made-up parties only; a second entity reads none of them; a rating is only what the customer gave"
+  },
+  {
+   "glob": "docs/OWNER_SIGNING_KEY.json",
+   "why": "the Owner's one signing key's pinned public half: changed only by a reviewed commit (G58, FU-2710)"
+  },
+  {
+   "glob": "agentic_core/owner_signing.py",
+   "why": "how a record of the Owner's is verified against the pinned key (G58, FU-2710)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/community/__init__.py",
+   "why": "community: one store, the scopes (a board never crosses circles or institutions), no child joins, typed words labelled, nothing outside the platform (G51, P6.7)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/community/boards.py",
+   "why": "boards: scope on every read and write, a ruling routed to Ask a Scholar, every post reportable, the flag-only assist's one caller (G51, W1914, hold H64)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/community/events.py",
+   "why": "events: the organiser named, an in-person address shown only to those who RSVP and never in a list (G51, W1915, hold H65)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/community/scholar_questions.py",
+   "why": "Ask a Scholar by people: only rostered scholars answer, an answer shown only once its scholar releases that exact version through the gate, no model (G51, W1915, hold H14)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/recitation_scoring/label.py",
+   "why": "the ONE AI-generated label on every recitation result, the child's form and X2's practice, with its scope, confidence and sources (W1953, merged round G53, hold H21): a loop that could edit it could drop the label or claim a calibration"
+  },
+  {
+   "glob": "agentic_core/religious_domain/immersive/settings.py",
+   "why": "the historical settings and the virtual mosque: a narrative only as a rostered scholar approved its exact form, each paragraph from a current source row, failing closed (W1919, merged round G53, hold H16)"
+  },
+  {
+   "glob": "docs/IMMERSIVE_SETTINGS.json",
+   "why": "the settings' catalogue: no narrative is written by the platform or an AI; a person enters each paragraph from a current source row (W1919, merged round G53)"
   }
  ],
  "settings": [

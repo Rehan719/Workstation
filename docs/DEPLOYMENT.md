@@ -376,14 +376,25 @@ cross-region data transfer costs" [registry-pricing].
 **Step 4. Build the release and push it** [registry]
 
 ```bash
-docker build -t workstation:TAG .
+docker build --build-arg WORKSTATION_BUILD_COMMIT=$(git rev-parse HEAD) -t workstation:TAG .
 docker tag workstation:TAG us-central1-docker.pkg.dev/PROJECT_ID/workstation/workstation:TAG
 docker push us-central1-docker.pkg.dev/PROJECT_ID/workstation/workstation:TAG
 ```
 
 The image is built from this tree's Dockerfile, as the dry run built it; the tag and the push are the page's. TAG is
 the commit's short hash (`git rev-parse --short HEAD`), so a release names the code it carries, and every earlier
-release stays in the repository to roll back to.
+release stays in the repository to roll back to. G58 (FU-2452): the build argument WORKSTATION_BUILD_COMMIT gives the
+image the full commit it is built from; the Owner's release manifest names nothing unless it names that commit and the
+running configuration's fingerprint (`python -m agentic_core.owner_records release-manifest show` prints both). An
+image built without it releases nothing (fail closed).
+
+**The Owner's signing key (G58, FU-2710; the Owner's Sitting 1, FU-2453).** On the Owner's laptop only, outside any AI
+session: `python -m agentic_core.owner_signing new-key --into FOLDER_OUTSIDE_THE_REPOSITORY` makes the one key (the
+private half encrypted under a passphrase, never in the repository or on the platform machine) and prints its public
+half, which is pinned in docs/OWNER_SIGNING_KEY.json by a reviewed commit. Each release manifest and outside document is
+then signed there: the platform's command shows a digest, `python -m agentic_core.owner_signing sign --key KEY --digest
+HEX` prints the signature, and it is typed back into the command. Until the key is pinned no manifest or document is
+read, so nothing is released to the public.
 
 **Step 5. The backup: a daily snapshot of the data disk, kept 14 days** [snapshots] [disk-pricing]
 
@@ -1203,6 +1214,28 @@ Nothing here changes for a deploy.
 The adviser demo is laptop-only too: `python scripts/demo_backend.py` serves the built pages and the platform on
 127.0.0.1:8040 from its own store of made-up records, with sign-in off and no held switch set, and
 `python scripts/demo_autopilot.py` walks it in a browser window in about 7 minutes. Neither is part of a deploy.
+
+## The job store's switches added in G59: each off until the Owner turns it on
+
+These are the job kinds' switches (`agentic_core/organism/jobs.py` JOB_KINDS), set in the heartbeat's job switches,
+never in the environment. Each is off by default, and no round turns one on.
+
+- `auto_notifications_digest` (job kind `notifications.digest`, FU-2278): each person's collected notices are gathered
+  into their digest at their time by the job; while it is on, opening the notices only reads them. Off, the first read
+  after a person's digest time gathers it, as before.
+- `auto_entity_commission` (job kind `entity.commission`, FU-2623): an entity's commission, enqueued by its founder,
+  is composed on the native floor over the entity's own records and delivered as a draft; never an outside model,
+  never code.
+- `auto_organisation_observation` (job kind `organisation_observation`, FU-2717): the AI CEO's observations, counted
+  for each entity once a UK day; it files nothing and stops with the loop's suspension record.
+- `auto_ops_diagnose` (job kind `ops.diagnose`, FU-2540): with it on, the beat enqueues one native diagnosis for each
+  open incident whose diagnosis reads "cause not established".
+- `auto_ops_recover` (job kind `ops.recover`, W2110): a typed recovery action a job names, run only under a person's
+  standing approval (`agentic_core/ops/run.py`).
+
+The immune reflex's defences are held for a person (FU-2476, the Owner's decision C1): the Owner approves the UK day's
+held list at their own terminal with `python -m agentic_core.ops.immune_approvals approve-day` (sign-in off; with
+sign-in on, a person decides each on Change Control's decision page).
 
 ## Payments & money safety (READ BEFORE LAUNCH)
 
