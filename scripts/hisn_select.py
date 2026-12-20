@@ -4,13 +4,17 @@ KEPT SELECTION OF HISN AL-MUSLIM BY THE OWNER'S CRITERIA, then fetch only the ch
 Run ONCE, by the Owner, on the development worker (WS_LOOP_WORKER=on) at the next laptop sitting, with the API key in
 the machine's environment (SUNNAH_API_KEY) and SOURCE_FETCH=true set for that one run only:
 
+    python scripts/source_admission.py admit retrieval_sunnah_hisn      # G66: the Owner's dated decision, typed
     WS_LOOP_WORKER=on SOURCE_FETCH=true python scripts/hisn_select.py --as <the account running it>
 
 What it does, in order, every request through the one gate (agentic_core/science/egress.py fetch_source, the
 source-fetch lane, with all its refusals: the PERMITTED_USE row's admission with the Owner's dated decision, the Owner's
 stop of everything, the circuit and the day's cap):
   1. reads the collection's list of topics ONCE (hisn_topics: each topic's number, English title and its first and last
-     entry numbers); all 132 topics must be in it, or nothing is chosen;
+     entry numbers); all 132 topics must be in it, or nothing is chosen. G66 (the Owner's laptop sitting of 2026-12-20):
+     the source caps a page at 100, so the list is read in pages (limit 100, page 1, then the page each answer's
+     "next" names, until it is null; at most MAX_PAGES pages, each one counted request), and the check runs on the
+     joined pages;
   2. marks a topic CORE when its title holds, as whole words, the words of a daily-essentials topic of the criteria
      (docs/HISN_SELECTION.json "criteria"; the first that matches; at most 3 source topics a criteria topic);
   3. reads each CORE topic ONE REQUEST PER TOPIC (hisn_topic), never the full text of the whole book: within it the
@@ -47,6 +51,10 @@ NOT_WORKER = ("refused: the selection is chosen only on the development worker (
 HAS_ENTRIES = "refused: the selection already holds entries; run with --replace to choose it again"
 NO_INDEX = ("refused: the list of topics could not be read in the shape expected, naming each of the 132 topics once, so "
             "nothing is chosen or written")
+#  G66 - the published source (sunnah-com/api, pagination_params) caps limit at 100: the list of 132 topics is two pages;
+#  a third is room, never a loop (a "next" that is not the following page, or past this, refuses the run whole)
+MAX_PAGES = 3
+NO_TOPIC = ("refused: a topic's entries could not be read in the shape expected, so nothing is chosen or written")
 
 
 def where_refused() -> Optional[str]:
@@ -62,21 +70,54 @@ def _en(items: Any, key: str) -> Optional[str]:
     return hits[0] if hits else None
 
 
+def _whole(v: Any) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _langs(items: Any, key: str) -> bool:
+    """Whether `items` is the published source's list of [{lang, <key>, ...}]: each names its language, and each
+    carries the key, a string or null (G66 landing: the source leaves a language's text null where it has none, so one
+    null Arabic name or body does not refuse the whole list; the English title is still required, and an entry with no
+    Arabic is not ranked)."""
+    return isinstance(items, list) and bool(items) and all(
+        isinstance(i, dict) and isinstance(i.get("lang"), str) and key in i
+        and (i[key] is None or isinstance(i[key], str)) for i in items)
+
+
+def next_page(answer: Any, page: int) -> Tuple[bool, Optional[int]]:
+    """G66 - (whether the page's answer is in the published source's paginated shape, the page its "next" names or
+    None). The shape: {"data": [...], "next": null or the following page}; a "total", when given, is the 132 topics."""
+    from agentic_core.religious_domain.worship import hisn
+    if not (isinstance(answer, dict) and isinstance(answer.get("data"), list) and "next" in answer):
+        return False, None
+    if "total" in answer and answer["total"] != hisn.SOURCE_TOPICS:
+        return False, None
+    nxt = answer["next"]
+    if nxt is None:
+        return True, None
+    if not (_whole(nxt) and nxt == page + 1 and nxt <= MAX_PAGES):
+        return False, None
+    return True, nxt
+
+
 def source_topics(answer: Any) -> List[Tuple[int, str, int, int]]:
-    """[(the topic's number, its English title, its first entry, its last entry)] from the list answer, in the source's
-    order; [] unless it names each of the 132 topics once in the shape expected."""
+    """[(the topic's number, its English title, its first entry, its last entry)] from the list answer (the joined
+    pages), in the source's order; [] unless it names each of the 132 topics once in the shape expected. G66: the shape
+    is the published source's, exactly: {bookNumber (a string), book [{lang, name}], hadithStartNumber,
+    hadithEndNumber, numberOfHadith (whole numbers)}; any other refuses the list whole."""
     from agentic_core.religious_domain.worship import hisn
     data = answer.get("data") if isinstance(answer, dict) else None
     out = []
     for b in data if isinstance(data, list) else []:
-        if not isinstance(b, dict):
+        if not (isinstance(b, dict) and isinstance(b.get("bookNumber"), str) and _langs(b.get("book"), "name")
+                and all(_whole(b.get(k)) for k in ("hadithStartNumber", "hadithEndNumber", "numberOfHadith"))):
             return []
-        num, lo, hi = (str(b.get(k) or "") for k in ("bookNumber", "hadithStartNumber", "hadithEndNumber"))
-        title = _en(b.get("book"), "name")
-        if not (all(re.fullmatch(r"[1-9][0-9]{0,2}", x) for x in (num, lo, hi)) and title
-                and int(num) <= hisn.SOURCE_TOPICS and int(lo) <= int(hi) <= hisn.ENTRIES):
+        num, lo, hi, count = b["bookNumber"], b["hadithStartNumber"], b["hadithEndNumber"], b["numberOfHadith"]
+        title = _en(b["book"], "name")
+        if not (re.fullmatch(r"[1-9][0-9]{0,2}", num) and title and int(num) <= hisn.SOURCE_TOPICS
+                and 1 <= lo <= hi <= hisn.ENTRIES and 1 <= count <= hisn.ENTRIES):
             return []
-        out.append((int(num), title, int(lo), int(hi)))
+        out.append((int(num), title, lo, hi))
     if sorted(t[0] for t in out) != list(range(1, hisn.SOURCE_TOPICS + 1)):
         return []
     return out
@@ -98,15 +139,18 @@ def match(criteria: Dict[str, Any], topics: List[Tuple[int, str, int, int]]) -> 
     return out
 
 
-def entries_of(answer: Any, lo: int, hi: int) -> List[int]:
+def entries_of(answer: Any, lo: int, hi: int) -> Optional[List[int]]:
     """The topic's entry numbers (within its first and last), the shorter Arabic first, then the source's order; the
-    text itself is read for its length only and not kept."""
-    data = answer.get("data") if isinstance(answer, dict) else None
+    text itself is read for its length only and not kept. G66: None unless the answer is the published source's shape,
+    exactly: {"data": [{hadithNumber (a string), hadith [{lang, body, ...}]}], "next": null} (one page holds the topic)."""
+    if not (isinstance(answer, dict) and isinstance(answer.get("data"), list) and answer.get("next", 0) is None):
+        return None
     out = []
-    for h in data if isinstance(data, list) else []:
-        num = str(h.get("hadithNumber") or "") if isinstance(h, dict) else ""
-        ar = [i.get("body") for i in h.get("hadith") or [] if isinstance(i, dict) and i.get("lang") == "ar"
-              and isinstance(i.get("body"), str) and i["body"].strip()] if isinstance(h, dict) else []
+    for h in answer["data"]:
+        if not (isinstance(h, dict) and isinstance(h.get("hadithNumber"), str) and _langs(h.get("hadith"), "body")):
+            return None
+        num = h["hadithNumber"]
+        ar = [i["body"] for i in h["hadith"] if i["lang"] == "ar" and isinstance(i["body"], str) and i["body"].strip()]
         if re.fullmatch(r"[1-9][0-9]{0,2}", num) and lo <= int(num) <= hi and ar:
             out.append((len(ar[0]), int(num)))
     return [n for _l, n in sorted(out)]
@@ -152,15 +196,24 @@ def run(principal: Dict[str, Any], replace: bool = False, path: Optional[pathlib
     if sel["entries"] and not replace:
         return {"ok": False, "said": HAS_ENTRIES}
     crit = sel["criteria"]
-    ans = egress.fetch_source(hisn.PROVIDER, "hisn_topics", {}, principal=principal)
-    if not ans.get("ok"):
-        return {"ok": False, "said": ans.get("said") or "unknown", "requests": 1}
-    topics = source_topics(ans.get("json"))
+    joined: List[Any] = []
+    page: Optional[int] = 1
+    requests = 0
+    while page is not None:                         # G66 - in pages, at most MAX_PAGES (next_page bounds it)
+        ans = egress.fetch_source(hisn.PROVIDER, "hisn_topics", {"page": page}, principal=principal)
+        requests += 1
+        if not ans.get("ok"):
+            return {"ok": False, "said": ans.get("said") or "unknown", "requests": requests}
+        good, nxt = next_page(ans.get("json"), page)
+        if not good:
+            return {"ok": False, "said": NO_INDEX, "requests": requests}
+        joined.extend(ans["json"]["data"])
+        page = nxt
+    topics = source_topics({"data": joined})
     if not topics:
-        return {"ok": False, "said": NO_INDEX, "requests": 1}
+        return {"ok": False, "said": NO_INDEX, "requests": requests}
     core = match(crit, topics)
     ranked: Dict[int, List[int]] = {}
-    requests = 1
     for num, _title, lo, hi in topics:
         if num not in core:
             continue
@@ -168,7 +221,10 @@ def run(principal: Dict[str, Any], replace: bool = False, path: Optional[pathlib
         requests += 1
         if not got.get("ok"):
             return {"ok": False, "said": got.get("said") or "unknown", "requests": requests}
-        ranked[num] = entries_of(got.get("json"), lo, hi)
+        got_entries = entries_of(got.get("json"), lo, hi)
+        if got_entries is None:
+            return {"ok": False, "said": NO_TOPIC, "requests": requests}
+        ranked[num] = got_entries
     picks = choose(crit, topics, core, ranked, hisn.CAP, hisn.CORE_TOPIC_CAP)
     labels = {t["id"]: t["label"] for t in crit["topics"]}
     today = datetime.date.today().isoformat()

@@ -114,10 +114,16 @@
     },
     "hisn_topics": {
      "path": "/v1/collections/hisn/books",
-     "fixed": {
-      "limit": "200"
+     "query": {
+      "page": "int:1-3"
      },
-     "daily": 2
+     "required": [
+      "page"
+     ],
+     "fixed": {
+      "limit": "100"
+     },
+     "daily": 4
     },
     "hisn_topic": {
      "path": "/v1/collections/hisn/books/{topic}/hadiths",
@@ -155,7 +161,7 @@
    "key_env": "SUNNAH_API_KEY",
    "key_header": "X-API-Key",
    "entry_link": "https://sunnah.com/hisn:{number}",
-   "notes": "G65: the source-fetch lane (not a scholarly provider). hisn_entry: one entry of the kept selection (docs/HISN_SELECTION.json) by its number (agentic_core/religious_domain/worship/hisn_fetch.py). hisn_topics and hisn_topic (the G65 rider, the Owner's ruling of 2026-12-18): read only by scripts/hisn_select.py on the development worker, the collection's list of topics once and then one request per daily-essentials (core) topic the criteria match (at most 3 a criteria topic, 42 in all), never the full text of the whole book; what they answer is used to choose references and is never kept. The day's cap, 200, covers one such run: 1 list, at most 42 topics and at most 150 entries; review 2: each operation also carries its own day's cap (daily: hisn_topics 2, hisn_topic 42, hisn_entry 150), enforced by the gate, so no caller can read the topics' text past the 42 core topics in a day, and an operation with no cap of its own is refused. The paths, the header and the answers' shapes are as known when G65 was built: the API's documentation was not read in the round (nothing connects outward), and FU-2884 checks them at the first run. The key is the Owner's, read from the machine's environment at the call, never in the tree."
+   "notes": "G65: the source-fetch lane (not a scholarly provider). hisn_entry: one entry of the kept selection (docs/HISN_SELECTION.json) by its number (agentic_core/religious_domain/worship/hisn_fetch.py). hisn_topics and hisn_topic (the G65 rider, the Owner's ruling of 2026-12-18): read only by scripts/hisn_select.py on the development worker, the collection's list of topics once and then one request per daily-essentials (core) topic the criteria match (at most 3 a criteria topic, 42 in all), never the full text of the whole book; what they answer is used to choose references and is never kept. The day's cap, 200, covers one such run: the list (2 pages, G66), at most 42 topics and at most 150 entries; review 2: each operation also carries its own day's cap (daily: hisn_topics 4, hisn_topic 42, hisn_entry 150), enforced by the gate, so no caller can read the topics' text past the 42 core topics in a day, and an operation with no cap of its own is refused. The paths, the header and the answers' shapes are as known when G65 was built: the API's documentation was not read in the round (nothing connects outward), and FU-2884 checks them at the first run. The key is the Owner's, read from the machine's environment at the call, never in the tree. G66 (the Owner's laptop sitting of 2026-12-20, FU-2884): the run refused whole because the published source (sunnah-com/api, pagination_params) caps limit at 100 and the list was asked with limit 200 in one request, so 100 of the 132 topics came back with next 2. The list of topics is now read in pages: limit 100, page 1, then each page its answer's next names (page+1) until next is null, at most 3 pages (the page parameter is a whole number from 1 to 3), each page one counted request; the whole-list check runs on the joined pages. hisn_topics' own day's cap is 4: one run reads 2 pages, so a run and one retry fit in a day. The shapes are those of the published source: a topic {bookNumber (a string), book [{lang, name}], hadithStartNumber, hadithEndNumber, numberOfHadith}, an entry {hadithNumber (a string), hadith [{lang, body, ...}]}; any other refuses the run whole."
   }
  ]
 }

@@ -1131,6 +1131,18 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   Its key, SUNNAH_API_KEY (the variable the source's operating row in `docs/SCHOLARLY_PROVIDERS.json` names), is the
   Owner's key for the sunnah.com API, in that machine's secret store only (never the tree, a file or chat); the gate
   reads it at the call and sends it in its header to the source's hosts only, never logged, kept or said.
+  G66 (the Owner's laptop sitting of 2026-12-20): the Owner's dated decision admitting the source is recorded by the
+  Owner's own command at their own terminal, never by hand or by a helper outside the repository:
+  `python scripts/source_admission.py show retrieval_sunnah_hisn`, then
+  `python scripts/source_admission.py admit retrieval_sunnah_hisn` (it shows the row, asks the source's name to be
+  typed again, and writes only `admission` true and `admission_decision` {by the Owner, on today} in
+  `docs/PERMITTED_USE.json`; it never reads or writes the key), and
+  `python scripts/source_admission.py withdraw retrieval_sunnah_hisn` to withdraw it (admission false, dated). It refuses
+  in an AI agent's session and when its input is not typed at a terminal. The selector
+  (`python scripts/hisn_select.py --as <account>`, WS_LOOP_WORKER=on and SOURCE_FETCH=true for that one run) reads the
+  list of topics in pages of 100 (two requests for the 132 topics; the list's own day's cap is 4, a run and one retry).
+  Afterwards the decision is committed through a round, or the file restored as shipped
+  (`git checkout docs/PERMITTED_USE.json`).
 - `CORS_ORIGINS`: `startup.sh` passes the domain's origins. Read by `agentic_core/config.py`.
 - `WORKSTATION_PAGE_ORIGINS` / `WORKSTATION_SERVED_HOSTS`: `startup.sh` passes the domain's origins and its names
   (step 7). Read by `agentic_core/request_guard.py`.

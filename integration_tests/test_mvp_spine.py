@@ -71076,6 +71076,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  nothing written) a list of topics that does not name all 132, and prints counts only
         "scripts/hisn_select.py": "chooses the kept selection of Hisn al-Muslim by the Owner's criteria on the "
                                   "development worker (exits 2, writing nothing, on a topic list it cannot read whole)",
+        #  CHANGED ON PURPOSE (G66 review 1, 2026-12-20): the Owner's terminal command recording the dated fetch-admission
+        #  decision, not a census; it refuses (exit 2, nothing written) an AI session, a stdin not a terminal, a name not
+        #  typed back, a row outside the source-fetch lane, and a register that is a link or another user's
+        "scripts/source_admission.py": "records the Owner's dated admission of a source of the source-fetch lane at "
+                                       "their terminal (exits 2, writing nothing, on any refusal)",
         #  CHANGED ON PURPOSE (merged round G48, W1904, 2026-12-18): a generator of each locale's stated coverage from
         #  the interface's dictionaries; --check exits 1 when docs/LOCALE_COVERAGE.json is not what they give
         "scripts/locale_coverage.py": "writes docs/LOCALE_COVERAGE.json from the interface's dictionaries (--check "
