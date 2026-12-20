@@ -735,7 +735,11 @@
   },
   {
    "glob": "scripts/hisn_select.py",
-   "why": "the selector by the Owner's criteria: development worker only, through the one gate, the topic list once and one request per daily-essentials topic, references only written, then only the chosen entries fetched (G65 rider, FU-2884)"
+   "why": "the selector by the Owner's criteria: development worker only, through the one gate, the topic list once (G66: in pages of 100, at most 3, the whole list checked on the joined pages) and one request per daily-essentials topic, references only written, then only the chosen entries fetched; the published source's shapes exactly (G65 rider, G66, FU-2884)"
+  },
+  {
+   "glob": "scripts/source_admission.py",
+   "why": "the Owner's terminal command that records the dated fetch-admission decision egress.decided() reads: refuses an AI session and a stdin that is not a terminal, the source's name typed again, only the admission fields of one source-fetch row written whole under store_lock, never a key (G66, FU-2884)"
   },
   {
    "glob": "agentic_core/religious_domain/worship/duas.py",

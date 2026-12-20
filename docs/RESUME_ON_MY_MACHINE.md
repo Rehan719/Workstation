@@ -651,6 +651,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2884 (G65 rider): at your next laptop sitting, run `python scripts/hisn_select.py --as <your account>` on the
     development worker (WS_LOOP_WORKER=on, SUNNAH_API_KEY in its environment, SOURCE_FETCH=true for that one run, the
     fetch admitted by your dated decision in docs/PERMITTED_USE.json); commit the references it writes after review.
+    G66 (after the sitting of 2026-12-20 refused the 100-topic page): record that decision with your own command at
+    your terminal, `python scripts/source_admission.py admit retrieval_sunnah_hisn` (it asks you to type the name
+    again; `withdraw` undoes it), not a helper; the selector now reads the topics in two pages of 100.
     It covers all 132 topics (the daily essentials up to 3 each, at most 150 of 268). The selection is adopted by
     your rulings of 2026-12-18; a scholar confirms it before the public release. Default if
     you say nothing: the selection stays empty and no dua is shown.
@@ -669,13 +672,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     rounding and the minimum group size only.
   - FU-2913 (G55, W1923): the web page fetched by its address is built off; rule whether DESCRIBE_WEB_FETCH is turned
     on, and where. Default if you say nothing: off; a saved page is attached instead.
-  - FU-2914 (G55, W1923): install whisper.cpp and a licensed model on the worker (WS_WHISPER_MODEL) for a recording's
-    words and the AI CEO chat's voice. Default if you say nothing: "not installed", no words written.
   - FU-2916 (G55, W1923): name and install a licensed local vision model for a video's pictures. Default if you say
     nothing: the pictures stay said as not read.
     Ruled on 2026-12-04 under your standing instruction (recorded by G55): FU-2913 off until public release, a
-    privacy-facts row first; FU-2914 your install at the next laptop sitting (whisper.cpp, an MIT base or small model,
-    WS_WHISPER_MODEL); FU-2916 not read for now, Florence-2 (MIT) a later candidate.
+    privacy-facts row first; the transcriber your install, done at the laptop sitting of 2026-12-20 (whisper.cpp, the
+    MIT base.en model, WS_WHISPER_MODEL; closed, recorded by G66); FU-2916 not read for now, Florence-2 (MIT) a later candidate.
   - FU-2932 (G51, W1914): publish the terms of use and privacy notice (drafted and reviewed by a solicitor) and record
     your sign-off. Default if you say nothing: the community's links say they are not yet published.
   - FU-2940 (G53, W1919): the historical settings and the virtual mosque carry no narrative; name the sources, have

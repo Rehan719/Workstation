@@ -46542,7 +46542,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G65 review 2: the gate also holds each operation of the source to its own day's cap (docs/SCHOLARLY_PROVIDERS.json daily: the list of topics 2, a topic's entries 42, an entry 150; the provider's 200 over all), so a run reads at most 42 topics' entries in a day whatever calls it; 'one request per daily-essentials topic' above means each topic of the source matched to one (at most 3 for each of the 14, 42 in all).",
+      "note": "G65 review 2: the gate also holds each operation of the source to its own day's cap (docs/SCHOLARLY_PROVIDERS.json daily: the list of topics 2, a topic's entries 42, an entry 150; the provider's 200 over all), so a run reads at most 42 topics' entries in a day whatever calls it; 'one request per daily-essentials topic' above means each topic of the source matched to one (at most 3 for each of the 14, 42 in all). OWNER SITTING 2026-12-20 (laptop, part B, step 2): FAILED and stopped safely. The Owner recorded the admission decision with a helper outside the repository (no command wrote it); hisn_select then refused whole: 'the list of topics could not be read in the shape expected'. Cause, from the published source (sunnah-com/api, pagination_params): limit is capped at 100, and the list was asked with limit 200 in one request, so 100 of the 132 topics came back with next 2. Nothing was chosen, written or fetched; used that day: the list 1 of 2, the provider 1 of 200; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. G66 fixed it: the list is read in pages (limit 100, page 1, then the page each answer's next names until null, at most 3 pages, each one counted request; the whole-list check runs on the joined pages and still refuses whole); the list's own day's cap is 4 (a run of two pages and one retry); the topic and entry shapes are the published source's exactly (a topic {bookNumber (a string), book [{lang, name}], hadithStartNumber, hadithEndNumber, numberOfHadith}, an entry {hadithNumber (a string), hadith [{lang, body, ...}]}), any other refusing the run; and the Owner's own terminal command records the dated decision: python scripts/source_admission.py admit retrieval_sunnah_hisn (withdraw to undo; refused in an AI session or when not typed at a terminal; it writes only the admission fields and never a key). STILL OPEN: the Owner retries at a sitting with their key and decision.",
       "slot_source": "the Owner's ruling of 2026-12-18 (~17:10): the selection by stated criteria, adopted by the ruling; the scholar confirms before release",
       "tier": 2
     },
@@ -47216,10 +47216,15 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1923",
       "note": "ruled 2026-12-04 (standing instruction): the Owner's sitting act; whisper.cpp, MIT base or small model",
-      "tier": 3
+      "tier": 3,
+      "because": "performed_not_assessable",
+      "because_means": "the work was performed and its answer is NOT ASSESSABLE, with a basis",
+      "close_note": "OWNER SITTING (the Owner's laptop sitting of 2026-12-20, part B, step 3; recorded by G66): whisper.cpp (an official Windows x64 release build, sha256-checked) installed outside the repository and outside the venv, with the model ggml-base.en.bin (base, English only, MIT; sha256-checked) named in WS_WHISPER_MODEL, and the program folder appended to the user PATH on the Owner's yes. GET /api/v1/describe/engines now reads whisper.cpp 'not evaluable here' (installed; the namespace box is Linux bubblewrap and that machine is win32), no longer 'not installed'. NOT ASSESSABLE there: the voice is not heard on Windows, as the sitting's act 9 says; a recording is heard only where the namespace box runs (a Linux worker or the server). Learned: nothing new was learned",
+      "closed_on": "2026-12-20",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2915",

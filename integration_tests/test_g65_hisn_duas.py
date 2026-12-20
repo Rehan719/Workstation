@@ -16,6 +16,7 @@ import pathlib
 import re
 import sys
 import threading
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -103,15 +104,23 @@ class _StandIn:
                 path = self.path.split("?")[0]
                 m = re.fullmatch(r"/v1/collections/hisn/hadiths/(\d+)", path)
                 if path == "/v1/collections/hisn/books":
+                    #  G66: paged as the published source pages (limit capped at 100; page from 1; next null at the end)
+                    q = dict(urllib.parse.parse_qsl(self.path.partition("?")[2]))
+                    limit, page = min(int(q.get("limit", "50")), 100), int(q.get("page", "1"))
+                    part = TOPIC_INDEX[(page - 1) * limit:page * limit]
+                    more = page * limit < len(TOPIC_INDEX)
                     return self._json({"data": [{"bookNumber": str(i), "book": [
                         {"lang": "en", "name": t}, {"lang": "ar", "name": "made-up"}], "hadithStartNumber": lo,
-                        "hadithEndNumber": hi} for i, t, lo, hi in TOPIC_INDEX]})
+                        "hadithEndNumber": hi, "numberOfHadith": hi - lo + 1} for i, t, lo, hi in part],
+                        "total": len(TOPIC_INDEX), "limit": limit, "previous": page - 1 or None,
+                        "next": page + 1 if more else None})
                 mt = re.fullmatch(r"/v1/collections/hisn/books/(\d+)/hadiths", path)
                 if mt:
                     rows = TOPIC_ENTRIES.get(int(mt.group(1)), [])
                     return self._json({"data": [{"hadithNumber": str(n), "hadith": [
                         {"lang": "en", "body": f"made-up english placeholder {n}"},
-                        {"lang": "ar", "body": "x" * size}]} for n, size in rows]})
+                        {"lang": "ar", "body": "x" * size}]} for n, size in rows],
+                        "total": len(rows), "limit": 50, "previous": None, "next": None})
                 if not m:
                     self.send_response(404)
                     self.end_headers()
@@ -148,6 +157,8 @@ class _StandIn:
         class Forward(httpx.BaseTransport):
             def handle_request(self, request):
                 url = httpx.URL(scheme="http", host="127.0.0.1", port=port, path=request.url.path)
+                if request.url.query:                               # G66: the page asked reaches the stand-in
+                    url = url.copy_with(query=request.url.query)
                 return inner.handle_request(httpx.Request(request.method, url, headers=request.headers))
         return Forward()
 
@@ -193,7 +204,10 @@ def test_g65_source_row_records_the_answer_as_read_and_the_host_is_an_outbound_s
     assert sorted(o["operations"]) == ["hisn_entry", "hisn_topic", "hisn_topics"]
     assert o["operations"]["hisn_entry"]["path_params"] == {"number": "int:1-268"}
     assert o["operations"]["hisn_topic"]["path_params"] == {"topic": "int:1-132"}
-    assert "path_params" not in o["operations"]["hisn_topics"] and "query" not in o["operations"]["hisn_topics"]
+    #  G66: the list of topics in pages of 100 (the published source's cap), the page a whole number from 1 to 3
+    assert "path_params" not in o["operations"]["hisn_topics"] and \
+        o["operations"]["hisn_topics"]["query"] == {"page": "int:1-3"} and \
+        o["operations"]["hisn_topics"]["fixed"] == {"limit": "100"}
     spec = importlib.util.spec_from_file_location("_g65_sources_check", ROOT / "scripts/sources_check.py")
     sc = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(sc)
@@ -687,12 +701,15 @@ def test_g65_select_chooses_by_the_owners_criteria_writes_references_only_and_fe
         assert stand.seen == [] and hisn.read_selection()["entries"] == []
         monkeypatch.setenv("SOURCE_FETCH", "true")
         short = [{"bookNumber": str(i), "book": [{"lang": "en", "name": t}], "hadithStartNumber": lo,
-                  "hadithEndNumber": hi} for i, t, lo, hi in TOPIC_INDEX[:131]]
+                  "hadithEndNumber": hi, "numberOfHadith": hi - lo + 1} for i, t, lo, hi in TOPIC_INDEX[:131]]
         assert sel_mod.source_topics({"data": short}) == []
         #  L2
         assert sel_mod.main(["--as", "g65-owner"]) == 0
         paths = [pth.split("?")[0] for pth, _k in stand.seen]
-        assert paths[0] == "/v1/collections/hisn/books" and paths.count("/v1/collections/hisn/books") == 1
+        #  G66: the list of topics in its two pages (limit 100), then nothing more of it
+        assert paths[:2] == ["/v1/collections/hisn/books"] * 2 and paths.count("/v1/collections/hisn/books") == 2
+        assert [pth for pth, _k in stand.seen[:2]] == ["/v1/collections/hisn/books?limit=100&page=1",
+                                                      "/v1/collections/hisn/books?limit=100&page=2"]
         topic_reads = [pth for pth in paths if pth.endswith("/hadiths") and "/books/" in pth]
         assert topic_reads == [f"/v1/collections/hisn/books/{n}/hadiths" for n in (1, 2, 3, 4, 5, 6, 7, 8, 10)], paths
         #  L3
@@ -716,7 +733,7 @@ def test_g65_select_chooses_by_the_owners_criteria_writes_references_only_and_fe
         assert "made-up" not in p.read_text(encoding="utf-8"), "a title or text of the source was written"
         entry_reads = sorted(pth for pth in paths if re.fullmatch(r"/v1/collections/hisn/hadiths/\d+", pth))
         assert entry_reads == sorted(f"/v1/collections/hisn/hadiths/{e['ref'][5:]}" for e in sel["entries"])
-        assert len(paths) == 1 + 9 + len(sel["entries"]) and "/v1/collections/hisn/books/9/hadiths" not in paths
+        assert len(paths) == 2 + 9 + len(sel["entries"]) and "/v1/collections/hisn/books/9/hadiths" not in paths
         kept = hisn.read_store()
         assert sorted(kept, key=int) == sorted((e["ref"][5:] for e in sel["entries"]), key=int)
         #  the cap binds: coverage first, then the core topics' extras, never past the cap
@@ -871,13 +888,13 @@ def test_g65r1_a_kept_link_that_is_not_the_entrys_own_is_not_shown(client, monke
 def test_g65r2_each_source_operation_has_its_own_days_cap_so_the_gate_never_reads_every_topic(monkeypatch, tmp_path):
     """Review 2: the gate, not only the selector, bounds a day's reading: hisn_topic (a topic's entries, with their
     text) at most 42 a day, so the whole book's text is never read through it in a day (132 topics) even by a caller that
-    walks every topic; the list of topics at most 2; an entry at most 150; an operation with no cap of its own refused.
+    walks every topic; the list of topics at most 4 (G66: two pages a run, and one retry); an entry at most 150; an operation with no cap of its own refused.
     The provider's day's cap (200) still bounds them all."""
     from agentic_core.religious_domain.worship import hisn
     egress, _facts = _gate(monkeypatch, tmp_path)
     rows = json.loads(json.dumps(egress.operating_rows()))
     ops = rows[hisn.PROVIDER]["operations"]
-    assert {k: v.get("daily") for k, v in ops.items()} == {"hisn_entry": 150, "hisn_topics": 2, "hisn_topic": 42}
+    assert {k: v.get("daily") for k, v in ops.items()} == {"hisn_entry": 150, "hisn_topics": 4, "hisn_topic": 42}
     assert sum(v["daily"] for v in ops.values()) <= rows[hisn.PROVIDER]["rate_limit"]["platform_daily"]
     rows[hisn.PROVIDER]["rate_limit"]["platform_rps"] = 1000      # the test's pace only
     monkeypatch.setattr(egress, "operating_rows", lambda: rows)
