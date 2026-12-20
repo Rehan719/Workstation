@@ -8,6 +8,9 @@ writable work folder, an empty home, no key or switch in its environment). The b
 starts the stub local endpoint (stub_endpoint.py) on the box's loopback, then becomes the agent; the agent is told the
 stub's address and nothing else. So its terminal, its tools and anything it starts run in the same box. Where the
 layer is not evaluable (Windows, the release machine, bubblewrap absent) nothing starts ("not evaluable here").
+WINDOWS FAILS CLOSED, EXPLICITLY (PR 490): the box is Linux's alone, so open_acp and run_cli ask the platform itself
+(launch_platform_refusal, namespace._linux) after start_refusal and before the kit folder is made or the box's argv is
+built: a system that is not Linux launches no agent, with a refusal naming the system, whatever availability says.
 
 THE AGENTS (AGENTS): the framework (OpenHands' software agent SDK, OS-03b, transport openhands_sdk), the open ACP agent
 (OpenCode, AP-23's rider, transport acp) and the three hosted coding-agent clients (OS-03c: Grok Build and Codex CLI on
@@ -70,6 +73,8 @@ ACTS = re.compile(r"(?<![a-z])(approve|approval|apply|push|merge|promote|publish
 REFUSE_CONTAINED = "refused: a contained process never starts an agent; nothing was started"
 REFUSE_OFF = ("refused: {switch} is off (a protected setting; switching an agent on is the Owner's word after "
               "completion, P15.20); nothing was started")
+REFUSE_PLATFORM = (f"refused: {NOT_EVALUABLE}: an agent is launched only inside the Linux box (bubblewrap); this "
+                   "system is {platform}, so no agent is launched")
 REFUSE_TRANSPORT = "refused: {transport} is not a transport the agent kit runs; nothing was started"
 
 
@@ -345,11 +350,21 @@ def start_refusal(agent: Agent, *, program: Any, config: Optional[Dict[str, Any]
     return config_refusal(agent, config if config is not None else stub_config(agent, port), port)
 
 
+def launch_platform_refusal() -> Optional[str]:
+    """PR 490: the platform itself, asked at every launch (never availability's answer alone): the box is Linux's, so
+    on Windows or any other system no agent is launched and the refusal names the system."""
+    import sys
+    return None if namespace._linux() else REFUSE_PLATFORM.format(platform=sys.platform)
+
+
 def box_argv(agent: Agent, argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, kit: Dict[str, str],
              env: Dict[str, str], program: Any) -> List[str]:
     """The box's argv: the launcher (stub first, then the agent), the kit folder and the program's folder read-only,
-    the work folder the box's working folder."""
+    the work folder the box's working folder. Refused off Linux (launch_platform_refusal)."""
     import sys
+    why = launch_platform_refusal()
+    if why:
+        raise Refused(why)
     port = namespace.stub_port()
     inner = [sys.executable, kit["launcher"], "--stub", kit["stub"], "--recording", kit["recording"],
              "--port", str(port), "--", *argv]
@@ -367,7 +382,7 @@ def open_acp(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path,
     if agent.transport != "acp":
         raise Refused(f"refused: {agent.product} does not speak ACP; its transport is {agent.transport}")
     cfg = stub_config(agent)
-    why = start_refusal(agent, program=program, config=cfg, pins=pins, rows=rows)
+    why = start_refusal(agent, program=program, config=cfg, pins=pins, rows=rows) or launch_platform_refusal()
     if why:
         raise Refused(why)
     kit = prepare_kit(kit_folder, recording)
@@ -386,7 +401,7 @@ def run_cli(agent: Agent, argv: List[str], *, program: Any, copy: pathlib.Path, 
     why = start_refusal(agent, program=program, config=cfg, pins=pins, rows=rows)
     if why:
         raise Refused(why)
-    why = act_refusal(" ".join(argv[1:]))
+    why = act_refusal(" ".join(argv[1:])) or launch_platform_refusal()
     if why:
         raise Refused(why)
     kit = prepare_kit(kit_folder, recording)
