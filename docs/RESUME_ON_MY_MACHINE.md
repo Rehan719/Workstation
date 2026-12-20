@@ -678,6 +678,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     WS_WHISPER_MODEL); FU-2916 not read for now, Florence-2 (MIT) a later candidate.
   - FU-2932 (G51, W1914): publish the terms of use and privacy notice (drafted and reviewed by a solicitor) and record
     your sign-off. Default if you say nothing: the community's links say they are not yet published.
+  - FU-2940 (G53, W1919): the historical settings and the virtual mosque carry no narrative; name the sources, have
+    a person enter each paragraph from them, and have a rostered scholar approve each form. Default if you say
+    nothing: every setting stays withheld.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

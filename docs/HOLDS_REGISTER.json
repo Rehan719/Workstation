@@ -257,18 +257,18 @@
   {
    "id": "H16",
    "what": "immersive learning: the scene module's scenes, the articulation view of each letter and the learner's private memory palace",
-   "built_by": "P6.9; W1918",
+   "built_by": "P6.9; W1918 (clauses 1 and 3), W1919 (merged round G53, clause 2: the historical settings and the virtual mosque, their narrative sourced and scholar-reviewed)",
    "built": true,
    "site": {
     "file": "agentic_core/religious_domain/immersive/articulation.py",
     "check": "_holds.is_open(\"H16\", who)",
-    "asked_by": "agentic_core/religious_domain/immersive/palace.py (every route of /api/v1/qep/immersive/palace) and agentic_core/religious_domain/immersive/__init__.py (GET /api/v1/qep/immersive), read by components/immersive/Articulation.tsx and components/immersive/MemoryPalace.tsx"
+    "asked_by": "agentic_core/religious_domain/immersive/palace.py (every route of /api/v1/qep/immersive/palace) and agentic_core/religious_domain/immersive/__init__.py (GET /api/v1/qep/immersive), read by components/immersive/Articulation.tsx and components/immersive/MemoryPalace.tsx; agentic_core/religious_domain/immersive/settings.py (GET /api/v1/qep/immersive/settings and /settings/{setting_id}, W1919), read by components/immersive/HistoricalSettings.tsx"
    },
    "how": "gate",
    "opens_to_the_public_when": "the Owner records an educational benefit",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "never for a child's account (W1958's child mode does not add it in this round); a review account sees each letter's text and figure not approved by a scholar marked 'draft, not approved by a scholar' (H09's form), approves nothing, and its palace carries the review mark",
+   "review_note": "never for a child's account (W1958's child mode does not add it in this round); a review account sees each letter's text and figure not approved by a scholar marked 'draft, not approved by a scholar' (H09's form), approves nothing, and its palace carries the review mark; W1919: each setting's narrative is shown only as a scholar on the roster approved its exact form, each paragraph from a current register row; none is written (fails closed), and a review account sees the draft banded with what keeps it from a learner",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
    "delivery": "religious"
   },
@@ -343,18 +343,18 @@
   {
    "id": "H21",
    "what": "recitation scores",
-   "built_by": "P6.16; W1951 (clauses 1-2: the scope and the pipeline)",
+   "built_by": "P6.16; W1951 (clauses 1-2: the scope and the pipeline), W1952 (clause 3: the calibration), W1953 (merged round G53, clauses 4-6: the one label on every surface, the child's form behind the guardian's switch, X2's adult practice competitions)",
    "built": true,
    "site": {
     "file": "agentic_core/religious_domain/recitation_scoring/__init__.py",
     "check": "_holds.is_open(\"H21\", who)",
-    "asked_by": "apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}"
+    "asked_by": "apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}; W1953: POST /api/v1/qep/circle/events/{event_id}/practice/{surah_number}/{ayah_number} (X2's adult practice, after the circle's gate and the event's), and child mode's POST /api/v1/child-mode/recording (the child's form, after H24, the child's consent and the guardian's switch)"
    },
    "how": "gate",
    "opens_to_the_public_when": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "every score still reviewed by a teacher (W1953 builds the review; until then every finding is a draft marked not reviewed by a teacher and not calibrated); never for a child's account in this version; nothing of a take or its findings is kept; a review account approves, marks or releases nothing",
+   "review_note": "every result labelled 'AI-generated, not reviewed by a teacher/scholar' with its scope, confidence and sources (W1953; a teacher's review is optional, a later spot-check, never a gate); a rule not calibrated never reaches a learner or a child; the child's form only for a made-up child in child mode (H24), its guardian told at sign-up, the consent naming it, the guardian's switch asked at every request, nothing kept; X2's practice competitions for adults only, held closed until a real marking scheme is read, prizes judged by people; never a rank or a comparison; nothing of a take or its findings is kept; a review account approves, marks or releases nothing",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
    "delivery": "religious"
   },

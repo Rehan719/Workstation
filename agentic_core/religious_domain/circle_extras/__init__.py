@@ -4,7 +4,9 @@ religious_domain/api.py on the Quran platform's router (/api/v1/qep).
 W1828 (pinned.py): the educator's note pinned to a word of an assigned passage, read by that learner only; the
 educator's attestation, kept under the educator's name, its wording held until a scholar on the roster has approved it.
 W1829 (competitions.py): the personal challenge against one's own past; the circle's shared total for adults; the
-judged event, held until the Owner records that a real marking scheme was read. Nobody is ranked by the platform, no
+judged event, held until the Owner records that a real marking scheme was read. W1953 (merged round G53): X2's adult
+practice competitions - an entrant's own take checked by recitation scoring, labelled, never kept or ranked, prizes
+judged by people (the practice route, below). Nobody is ranked by the platform, no
 recitation is scored, no memorisation is a public figure, and no child takes part.
 
 HOLDS. Built, held from the public, ON for the Owner's review accounts (gate.py: the hold gate.HOLD, written by the
@@ -19,6 +21,7 @@ and an id that names nothing are answered alike (404, circle.NOT_FOUND).
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Dict, Iterable, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -163,8 +166,9 @@ async def qep_circle_events(circle_id: str | None = None, user: dict | None = De
 async def qep_circle_event_make(request: Request, user: dict | None = Depends(get_current_user)):
     """W1829 - the organiser (the circle's educator) writes the criteria and names human judges; held until opened."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    b = await _body(request, ("title", "criteria", "judges", "circle"))
-    e = _do(_comp.make_event, who, b.get("title"), b.get("criteria"), b.get("judges"), _cid(b))
+    b = await _body(request, ("title", "criteria", "judges", "circle", "practice_ai", "prize"))
+    e = _do(_comp.make_event, who, b.get("title"), b.get("criteria"), b.get("judges"), b.get("practice_ai", False),
+            b.get("prize"), _cid(b))
     return {"event": _do(_comp._event_shown, _ci._read(), e, who), "basis": _comp.SCHEME_HELD}
 
 
@@ -270,3 +274,23 @@ async def qep_circle_board_choose(request: Request, user: dict | None = Depends(
     who = _do(_board.caller, user if isinstance(user, dict) else None)
     b = await _body(request, ("on",))
     return {**_do(_board.choose, who, b.get("on")), "basis": "your own choice: off unless you choose it, off at once"}
+
+
+#  ── X2 (W1953, P6.16 clause 6; merged round G53): an entrant's own practice take in an adult practice competition ──
+@router.post("/circle/events/{event_id}/practice/{surah_number}/{ayah_number}", dependencies=_ASKS)
+async def qep_circle_event_practice(event_id: str, surah_number: str, ayah_number: str, request: Request,
+                                    user: dict | None = Depends(get_current_user)):
+    """X2 - an entrant checks one take of a verse with recitation scoring, for themselves only: the circle's gate (a
+    child's account refused), then the event (the caller's own entry, open, practice chosen), then recitation scoring's
+    own hold, then the verse's numbers; only then is the take read. The result carries the one label; nothing is kept,
+    added to the judges' marks or used to list anyone. Prizes are judged by people."""
+    from agentic_core.religious_domain import recitation_scoring as _rs
+    who = _circle_who(user if isinstance(user, dict) else None)
+    _do(_comp.practice_gate, who, event_id)
+    _rs._held(who)
+    if not all(re.fullmatch(r"[0-9]{1,3}", str(x)) for x in (surah_number, ayah_number)):
+        raise HTTPException(status_code=422, detail=("Nothing was scored: a verse is named by its surah and ayah "
+                                                     "numbers, in the digits 0 to 9."))
+    out = await _rs.score_verse(int(surah_number), int(ayah_number), request)
+    return {**out, "event": event_id, "yours_only": True, "practice_said": _comp.PRACTICE_SAID,
+            "prizes_said": _comp.PRIZES_SAID}

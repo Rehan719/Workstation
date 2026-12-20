@@ -30,6 +30,15 @@ P6.16's own round, and its scores never feed anything here.
    criterion per entrant; the platform records and adds up what the judges entered and ranks nobody of its own
    motion: entrants are listed in the order they entered, never by their sums, and no place is computed. The sums are
    shown to the organiser and to each entrant for themselves only; a judge sees what they entered.
+4. X2's ADULT PRACTICE COMPETITIONS (W1953, P6.16 clause 6, by the default of about 22:40; merged round G53). An
+   organiser may mark a judged event as a practice competition (practice_ai) and describe its prize in their own
+   words. Then each entrant, an adult, may check their own takes with recitation scoring while the event is open: the
+   result is the scorer's (recitation_scoring.score_verse), carries the one label (recitation_scoring/label.py, with
+   its scope, confidence and sources), is shown to that entrant only, and is never kept, never
+   added to the judges' sums and never used to list, place or rank anyone. PRIZES ARE JUDGED BY PEOPLE: only the
+   named judges' marks decide them, never a model. The closed-event rule stands: an event not opened (no real marking
+   scheme read) takes no practice, as it takes no entry and no mark; recitation scoring's own hold (H21) is asked as
+   well; and no child takes part (the circle's gate refuses a child's account first).
 Everything is kept in the teaching circle's one store (its later parts challenges and events), read and written whole
 under its lock; the leave, the learner's own delete, the export and the erasure reach them (circle_extras/store.py).
 Not a route module.
@@ -41,6 +50,7 @@ from typing import Any, Dict, List, Optional
 
 from agentic_core.religious_domain import circle as _ci
 from agentic_core.religious_domain.circle_extras import gate as _gate
+from agentic_core.religious_domain.recitation_scoring import label as _label     # W1953 - the one label's words
 
 #  the personal challenge
 CHALLENGE_FACTS = {
@@ -78,6 +88,19 @@ RANKS_NOBODY = ("listed in the order they entered: the platform adds up what the
 EVENT_SAID = ("an event is a title (1 to 120 characters), 1 to 8 criteria each with a name (1 to 200 characters of "
               "your own words) and the most a judge may enter (a whole number from 1 to 100), and 1 to 5 judges by "
               "account. Nothing was kept.")
+#  X2 (W1953): the adult practice competitions
+PRIZE_MOST = 200
+PRACTICE_SAID = ("A practice competition: each entrant may check their own takes with recitation scoring while the "
+                 "event is open. That check carries the label " + _label.LABEL + ", is shown to you only, "
+                 "never kept, never added to the judges' marks and never used to list or place anyone.")
+PRIZES_SAID = ("Prizes are judged by people: only the named judges' marks decide them, never a model, and the platform "
+               "ranks nobody.")
+PRACTICE_NOT = ("Not a practice competition: its organiser did not choose recitation scoring for practice, so nothing "
+                "was scored and nothing was kept.")
+PRACTICE_CLOSED = ("Practice in this event waits until it is open: " + "{held}" + " Nothing was scored and nothing "
+                   "was kept.")
+PRACTICE_FIELDS_SAID = ("practice_ai is true or false, and a prize is 1 to 200 characters of your own words describing "
+                        "what the judges award. Nothing was kept.")
 MARK_SAID = "a mark is a whole number from 0 to the criterion's most, for an entrant and a criterion. Nothing was kept."
 JUDGE_NOT_FOUND = "No adult account of that name can be named a judge; nothing was changed."
 JUDGE_IS_NOT = ("A judge is a person other than the organiser and other than an entrant; nothing was changed.")
@@ -240,10 +263,19 @@ def _criteria(raw: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def make_event(user: dict, title: Any, criteria: Any, judges: Any, cid: Optional[str] = None) -> Dict[str, Any]:
+def make_event(user: dict, title: Any, criteria: Any, judges: Any, practice_ai: Any = False,
+               prize: Any = None, cid: Optional[str] = None) -> Dict[str, Any]:
     why = _ci._a_tester(user)
     if why:
         raise _ci.Refusal(403, why)
+    #  X2 (W1953): a practice competition, and its prize in the organiser's words (judged by people)
+    if not isinstance(practice_ai, bool):
+        raise _ci.Refusal(422, PRACTICE_FIELDS_SAID)
+    if prize is not None:
+        if not isinstance(prize, str) or not prize.strip() or len(prize.strip()) > PRIZE_MOST:
+            raise _ci.Refusal(422, PRACTICE_FIELDS_SAID)
+        prize = prize.strip()
+        _ci._no_arabic(prize)
     t = title.strip() if isinstance(title, str) else ""
     if not t or len(t) > 120:
         raise _ci.Refusal(422, EVENT_SAID)
@@ -275,7 +307,7 @@ def make_event(user: dict, title: Any, criteria: Any, judges: Any, cid: Optional
             raise _ci.Refusal(409, EVENTS_CAPPED)
         e = {"id": _ci._new_id("e"), "circle": c["id"], "organiser": user["username"], "organiser_id": user["user_id"],
              "title": t, "criteria": crit, "judges": named, "made_on": _ci._today(), "opened_on": None,
-             "scheme": None, "entrants": [], "marks": []}
+             "scheme": None, "entrants": [], "marks": [], "practice_ai": practice_ai, "prize": prize}
         d["events"].append(e)
         return e
     return _ci._change(run)
@@ -382,7 +414,8 @@ def enter_mark(user: dict, eid: str, learner: Any, criterion: Any, mark: Any) ->
         if e.get("opened_on") is None:
             raise _ci.Refusal(409, SCHEME_HELD)
         _still_read()
-        x = next((x for x in e["entrants"] if x.get("account") == learner and _ci._not_withdrawn(x["account"])), None)
+        x = next((x for x in e["entrants"] if x.get("account") == learner and _ci._not_withdrawn(x["account"])
+                  and _ci.reaches(user, x["account"], x.get("account_id"))), None)        # FU-2908: as not found
         crit = e["criteria"]
         if x is None:
             raise _ci.Refusal(404, _ci.NOT_FOUND)
@@ -417,7 +450,10 @@ def _event_shown(d: Dict[str, Any], e: Dict[str, Any], user: dict, read: Optiona
     is_open = e["opened_on"] is not None and (scheme_read()["read"] if read is None else read)
     out = {"id": e["id"], "title": e["title"], "criteria": e["criteria"], "organiser": e["organiser"],
            "judges": [j["account"] for j in e["judges"]], "made_on": e["made_on"], "opened_on": e["opened_on"],
-           "open": is_open, "said": RANKS_NOBODY if is_open else SCHEME_HELD}
+           "open": is_open, "said": RANKS_NOBODY if is_open else SCHEME_HELD,
+           "prize": e.get("prize"), "prizes_said": PRIZES_SAID}
+    if e.get("practice_ai") is True:                      # X2 (W1953) - labelled, the entrant's own, never kept
+        out["practice_ai"] = {"on": True, "said": PRACTICE_SAID, "ai_label": _label.block()}
     live = [x for x in e["entrants"] if _ci._not_withdrawn(x["account"])]
     if _is_organiser(e, user):
         out["as"] = "organiser"
@@ -450,3 +486,20 @@ def events_view(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
             "basis": ("the events of your own circle that you organise, judge or may take part in; the sums are what "
                       "the judges entered, added up, shown to the organiser and to each entrant for themselves; "
                       "nobody is ranked")}
+
+
+def practice_gate(user: dict, eid: str) -> Dict[str, Any]:
+    """X2 (W1953): whether the caller may check a take in this event now. Asked before a byte of the take is read:
+    the event is the caller's own entry (another's, or none, answers as for none), it is open while its scheme still
+    stands (the closed-event rule), and its organiser chose practice. Recitation scoring's own hold is asked by the
+    route after this. Nothing is written."""
+    d = _ci._read()
+    e = _event(d, eid)
+    if e is None or not _in_its_circle(d, e, user) or not any(_ci._same(x, user) for x in e.get("entrants") or []):
+        raise _ci.Refusal(404, _ci.NOT_FOUND)
+    s = scheme_read()
+    if e.get("opened_on") is None or not s["read"]:
+        raise _ci.Refusal(409, PRACTICE_CLOSED.format(held=SCHEME_HELD))
+    if e.get("practice_ai") is not True:
+        raise _ci.Refusal(409, PRACTICE_NOT)
+    return e

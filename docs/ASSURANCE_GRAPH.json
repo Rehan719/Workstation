@@ -1626,6 +1626,7 @@
    "done_by": null,
    "guards": [
     "test_w1918_",
+    "test_w1919_",
     "test_w1949_"
    ],
    "open_rows": 1
@@ -1707,9 +1708,10 @@
     "test_w1829_",
     "test_w1949_",
     "test_w1951_",
-    "test_w1952_"
+    "test_w1952_",
+    "test_w1953_"
    ],
-   "open_rows": 2
+   "open_rows": 5
   },
   {
    "id": "P6.17",
@@ -1742,10 +1744,11 @@
     "test_w1920_",
     "test_w1949_",
     "test_w1950_",
+    "test_w1953_",
     "test_w1958_",
     "test_w2808_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P6.20",
@@ -2734,6 +2737,7 @@
    "guards": [
     "test_w1826_",
     "test_w1920_",
+    "test_w1953_",
     "test_w1957_",
     "test_w1958_",
     "test_w2600_"
@@ -4860,7 +4864,7 @@
   },
   {
    "id": "religion",
-   "routes": 206,
+   "routes": 209,
    "pages": 0
   },
   {
@@ -4885,7 +4889,7 @@
   }
  ],
  "census": {
-  "routes": 1233,
+  "routes": 1236,
   "pages": 73,
   "capability_kinds": {
    "check": 2,
@@ -4905,8 +4909,8 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1233,
-   "route_group": 143,
+   "route": 1236,
+   "route_group": 144,
    "step": 29,
    "store": 269,
    "volume": 1

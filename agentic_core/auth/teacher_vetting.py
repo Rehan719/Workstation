@@ -16,9 +16,16 @@ THE LINK. link_problem() is the one check every teacher-to-child link asks first
 account (by name AND account id) is a refusal, NO_VETTING, and nothing is written. The link itself is made only by the
 Owner's command too (link CHILD TEACHER --confirm CHILD), for a child's account whose guardian's consent stands, and is
 held (hold LINK_HOLD; a row about children stays held: review accounts only):
-it records who is linked to whom and on which vetting record, and nothing yet reads it to give the teacher any view of
-the child, because no circle holds a child (circle._adult refuses a child's account) and no message reaches one
-(core.child_may_call). Ending a link is the same command's unlink.
+it records who is linked to whom and on which vetting record. Ending a link is the same command's unlink.
+
+THE GATE (G53's landing, FU-2908, on the Owner's ruling of 20 Dec "build them now"). reach_problem() is the one reader
+of the link: every place a teacher (an educator, a judge) reaches one learner's account - the circle's roster, the
+teacher's view of a learner's progress (facts, coursework, word notes, attestations), feedback to a learner, an
+event's marks - asks it first, and a child's account is reached only on a link naming both accounts (name AND account
+id) whose teacher's vetting record still stands, while the child's guardian's consent stands. Without one the answer is
+the same as "not found". It is read at every request, never cached, so unlink takes effect at once. An adult learner's
+account is answered as before. Children's rules are unchanged: no circle holds a child (circle._adult refuses a
+child's account) and no message reaches one (core.child_may_call); the gate is the vetting record's, ahead of those.
 
 ONE STORE: STORE under the data root, read whole (refused if not) and written whole by replace under its lock
 (config.store_lock, config.atomic_write_json; W1517). Its retention entry is in docs/RETENTION_REGISTER.json and its
@@ -152,6 +159,42 @@ def link_problem(teacher: Any) -> Optional[str]:
         return None if vetting_of(teacher) else NO_VETTING
     except Refusal as r:
         return r.detail
+
+
+NOT_LINKED = "not reached: no standing vetted link of this teacher to that child's account"
+
+
+def reach_problem(teacher: Any, learner: Any, learner_id: Any = None, users: Optional[Dict[str, Any]] = None
+                  ) -> Optional[str]:
+    """FU-2908 - why TEACHER may not reach the account named LEARNER, or None. An account that is not a child's is
+    answered None (as before). A child's account (or any account if the accounts or the vetting store cannot be read
+    whole: fail closed) is reached only on a link naming both by name AND account id, the teacher's vetting record
+    standing (link_problem) and the guardian's consent standing. Read at each call: an unlink takes effect at once."""
+    from agentic_core.auth import core as _core
+    try:
+        accts = users if isinstance(users, dict) else _core._load_users_strict()
+    except Exception:
+        return NOT_LINKED
+    c = accts.get(str(learner or "")) if isinstance(learner, str) else None
+    if not isinstance(c, dict):
+        return None                                 # no such account: answered as before (no record of it is shown)
+    if learner_id is not None and str(c.get("user_id")) != str(learner_id):
+        return None if not _core.is_child_account(c) else NOT_LINKED
+    if not _core.is_child_account(c):
+        return None
+    if not isinstance(teacher, dict) or link_problem(teacher):
+        return NOT_LINKED
+    from agentic_core.auth import child_accounts as _ca
+    if not c.get("user_id") or _ca.withdrawn(c.get("user_id")):
+        return NOT_LINKED
+    try:
+        links = _read()["links"]
+    except Refusal:
+        return NOT_LINKED
+    ok = any(x.get("child") == c.get("username") and str(x.get("child_id")) == str(c.get("user_id"))
+             and x.get("teacher") == teacher.get("username") and str(x.get("teacher_id")) == str(teacher.get("user_id"))
+             for x in links)
+    return None if ok else NOT_LINKED
 
 
 def link(child: str, teacher: str) -> Dict[str, Any]:

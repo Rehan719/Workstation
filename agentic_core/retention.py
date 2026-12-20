@@ -382,6 +382,7 @@ PROCESS_MEMORY = {
     "agentic_core/api/waiting.py:NOT_READ_YET": _pm(False, _COUNTS),
     "agentic_core/app_mvp.py:_ws": _pm(False, "open sockets and their held sign-in claims (W1712); no record"),
     "agentic_core/auth/child_accounts.py:SEAMS": _pm(False, "the child mode's named seams, fixed at import"),
+    "agentic_core/auth/child_accounts.py:SEAM_STATUS": _pm(False, "each filled seam's status reader, fixed at import (W1953, G53)"),
     "agentic_core/auth/core.py:_ATTEMPTS": _pm(True, "per name: sign-in attempt times (the rate limit); a name, no "
                                                      "words; emptied by a restart"),
     "agentic_core/auth/sign_in_days.py:_SAID": _pm(False, _COUNTS),

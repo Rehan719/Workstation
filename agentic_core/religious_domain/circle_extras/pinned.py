@@ -76,8 +76,8 @@ def _learner_of_the_circle(user: dict, learner: str, cid: Optional[str] = None) 
     if c0 is None:
         raise _ci.Refusal(404 if cid is not None and _ci.circles_of_educator(d0, user) else 403,
                           _ci.NOT_FOUND if cid is not None and _ci.circles_of_educator(d0, user) else _ci.NOT_THE_EDUCATOR)
-    if not any(x.get("account") == learner for x in c0["learners"]):
-        raise _ci.Refusal(404, _ci.NOT_FOUND)
+    if not any(x.get("account") == learner for x in c0["learners"]) or not _ci.reaches(user, learner):
+        raise _ci.Refusal(404, _ci.NOT_FOUND)                     # FU-2908: an unlinked child's account as not found
     target = _ci._a_learner_now(user, learner)
     if not _gate.opens(target):
         raise _ci.Refusal(409, _gate.TARGET_HELD)
@@ -229,7 +229,7 @@ def view(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
         if c is None:
             return {"as": "educator", "word_notes": [], "attestations": [], "assignments": [], "wording": WORDING,
                     "wording_reviewed": approved, "basis": "no circle is made yet"}
-        names = {x["account"] for x in c["learners"] if _ci._not_withdrawn(x["account"])}
+        names = _ci.reached_names(user, c["learners"])       # FU-2908: the vetting record is the gate
         mine = [n for n in d["word_notes"] if n.get("circle") == c["id"] and _ci._same(n, user, "educator", "educator_id")
                 and n.get("learner") in names and _live_assignment(d, n)]
         att = [a for a in d["attestations"] if a.get("circle") == c["id"]

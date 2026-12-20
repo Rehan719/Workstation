@@ -52,7 +52,7 @@
   {
    "n": 9,
    "heading": "Data sharing",
-   "built": "Nothing about a child is shared. Scoring is coming (W1951-W1953): today a recording is read on this platform's own machine and thrown away, never sent to another company.",
+   "built": "Nothing about a child is shared. Scoring is built (W1951-W1953) behind the guardian's switch: a recording is read on this platform's own machine and thrown away, never kept and never sent to another company; until a model is installed and a rule calibrated, it gives a child no tips and says so.",
    "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
   },
   {

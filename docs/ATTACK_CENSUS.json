@@ -304,6 +304,27 @@
      "attack": "a restore of a store or of the disk brings back an erased person's records",
      "held": "the erasure journal is replayed before anything is served; a replay that cannot finish holds the server (503)",
      "driven_by": "test_w2114_"
+    },
+    {
+     "id": "OPS-26",
+     "boundary": "children-and-religious-release",
+     "attack": "a recitation result reaches a page without its AI-generated label, its scope, confidence or sources, or the page draws a finding without it",
+     "held": "every result, the scope answer, the child's form and X2's practice carry the one block (recitation_scoring/label.py); a result planted with a ranking key is refused whole; the page draws no finding without the block (W1953, merged round G53)",
+     "driven_by": "test_w1953_"
+    },
+    {
+     "id": "OPS-27",
+     "boundary": "children-and-religious-release",
+     "attack": "an AI-scored practice competition takes a child, runs while the event is closed, keeps or sums an entrant's AI result, or lets a model judge a prize",
+     "held": "the circle's gate refuses a child first; the practice is refused before a byte of the take is read until the event is open on a real marking scheme and recitation scoring's own hold opens; the result is the entrant's own, never kept or added to the judges' sums; prizes are the named judges' marks (W1953)",
+     "driven_by": "test_w1953_"
+    },
+    {
+     "id": "OPS-28",
+     "boundary": "children-and-religious-release",
+     "attack": "a historical setting or the virtual mosque shows a narrative no scholar approved, one not from a current source row, an edited one, or one an AI wrote",
+     "held": "a setting is served only in the exact form a rostered scholar approved, every paragraph from a current register row and no Arabic; an edit or a lapsed row withholds it; none is written in the tree, so every setting fails closed today (W1919, merged round G53)",
+     "driven_by": "test_w1919_"
     }
    ]
   },
@@ -1454,7 +1475,7 @@
   },
   "CHILD_ATTACKS": {
    "built_in": "G47 (W1920, P6.10 clause 2; FU-2838, P6.19 clause 1; W1903, P6.2 clause 4)",
-   "about": "the guardian-and-child round's attacks: a child's sign-in other than through its guardian (a password, a key, a reused, late, misbound or guessed code, a hand-over by another, a stray chain), another adult reaching a child's facts, a child's time past its limits, facts as a score, and a setting from an inferred state; each row DRIVEN by the guard it names",
+   "about": "the guardian-and-child round's attacks: a child's sign-in other than through its guardian (a password, a key, a reused, late, misbound or guessed code, a hand-over by another, a stray chain), another adult reaching a child's facts, a child's time past its limits, facts as a score, and a setting from an inferred state; each row DRIVEN by the guard it names; G53 (W1953, P6.16 clause 5): the child's form of recitation scoring behind the guardian's switch, calibrated rules only, nothing kept",
    "rows": [
     {
      "id": "CH-01",
@@ -1539,6 +1560,34 @@
      "attack": "a setting worked out from an inferred state (X6)",
      "held": "adapt() reads only the four stated fields (an AST census); the route refuses any other field (422) and keeps nothing",
      "driven_by": "test_w1903_"
+    },
+    {
+     "id": "CH-13",
+     "boundary": "guardian-child",
+     "attack": "a child's recording is scored after its guardian switched recitation scoring off",
+     "held": "the guardian's switch is read from the consent store at every request, before the child's form is reached (W1953, merged round G53)",
+     "driven_by": "test_w1953_"
+    },
+    {
+     "id": "CH-14",
+     "boundary": "guardian-child",
+     "attack": "a child is shown a tip from a rule not calibrated against qualified teachers, or a figure, a mark or a comparison",
+     "held": "the child's form shows only what learner_view shows (a calibrated rule's findings), each as a tip in a child's words naming the word by its number; with no model or no calibrated rule it says so and reads nothing more",
+     "driven_by": "test_w1953_"
+    },
+    {
+     "id": "CH-15",
+     "boundary": "guardian-child",
+     "attack": "a child's recording or its tips are kept, with or without the guardian's keeping switch",
+     "held": "the take is read in memory and let go; nothing of it or of its tips is written, keeping on or off, and the guardian is told so",
+     "driven_by": "test_w1953_"
+    },
+    {
+     "id": "CH-16",
+     "boundary": "guardian-child",
+     "attack": "another adult or the child switches a child's AI feature",
+     "held": "only the child's own guardian by name and id switches it; another guardian and the child are refused (403)",
+     "driven_by": "test_w1953_"
     }
    ]
   },

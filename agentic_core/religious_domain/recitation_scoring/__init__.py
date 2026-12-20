@@ -9,8 +9,10 @@ by rule from the verified text the platform cached (phonemes.py), and one detect
 required; qalqalah on its letters when sakin) says each finding by rule, word number, time span and confidence, every
 one "not calibrated". Everything else is said as not assessed in version 1, on every result. The take and the
 findings are never kept, logged or sent anywhere: nothing of them is written, so there is nothing to consent to
-keeping, export or erase (consent is asked where W1953 keeps a draft for a teacher's review). Review 1: the one write a
-call makes is W1950's, not this module's: holds.is_open counts a review account's use of the hold (per account, hold
+keeping, export or erase. W1953 (merged round G53): every result and the scope answer carry the one label
+(label.py); a teacher's review is optional, a later spot-check, never a gate; the child's form fills child mode's seam
+(child_score); score_verse is the one scorer, called here and by the adult practice competitions (circle_extras).
+Review 1: the one write a call makes is W1950's, not this module's: holds.is_open counts a review account's use of the hold (per account, hold
 and day: a count and the first and last time), holding no audio, no finding and no verse.
 
 HOLDS. Held from the public under the hold whose id is HOLD (docs/HOLDS_REGISTER.json, "recitation scores", found by
@@ -23,7 +25,7 @@ marks or releases anything here, and nothing here approves anything.
 WHAT WAITS ON OTHERS. The acoustic model (the Owner names an open-licensed one, run here: question 54; until then
 every take is answered "not assessed", 503); the teachers' marked calibration set (W1952: until it is supplied no rule
 is calibrated and every confidence is the measure's own); a teacher's review of every finding before a learner relies
-on it (W1953); a scholar's reading of the scope's wording (question 53); the solicitor and the Owner's release.
+on it (W1953 made it an optional spot-check, never a gate); a scholar's reading of the scope's wording (question 53); the solicitor and the Owner's release.
 
 NEVER: a rank, a comparison between learners, a total across learners, one overall mark or a public figure; a finding
 outside the scope; audio sent to an outside service (no route here reaches the network: the verse text is read from
@@ -43,6 +45,7 @@ from agentic_core.auth.core import get_current_user
 from agentic_core.religious_domain import roles as _roles
 from agentic_core.religious_domain.recitation_scoring import audio as _audio
 from agentic_core.religious_domain.recitation_scoring import calibration as _calibration
+from agentic_core.religious_domain.recitation_scoring import label as _label
 from agentic_core.religious_domain.recitation_scoring import model as _model
 from agentic_core.religious_domain.recitation_scoring import phonemes as _phonemes
 from agentic_core.religious_domain.recitation_scoring import pipeline as _pipeline
@@ -108,7 +111,8 @@ async def recitation_scoring_scope(user: dict | None = Depends(get_current_user)
         said.update(scope=_scope.summary(), model=_model.said(), calibrated=False, calibration=_calibration.summary(),
                     calibration_said=_pipeline.CALIBRATION_SAID, teacher_said=_pipeline.TEACHER_SAID,
                     kept=False, kept_said=_pipeline.KEPT_SAID, human_recitation_said=_pipeline.HUMAN_SAID,
-                    hear_yourself_said=HEAR_SAID, most_seconds=_audio.MOST_SECONDS)
+                    hear_yourself_said=HEAR_SAID, most_seconds=_audio.MOST_SECONDS,
+                    ai_label=_label.block())    # W1953 - the one label, on the scope answer as on every result
     return said
 
 
@@ -170,6 +174,13 @@ async def recitation_scoring_score(surah_number: str, ayah_number: str, request:
         raise HTTPException(status_code=422, detail=("Nothing was scored: a verse is named by its surah and ayah "
                                                      "numbers, in the digits 0 to 9."))
     s, a = int(surah_number), int(ayah_number)
+    return {"hold": HOLD, "band": _holds.delivered_line(HOLD), **await score_verse(s, a, request)}
+
+
+async def score_verse(s: int, a: int, request: Request) -> dict:
+    """W1953 (merged round G53) - one take of verse s:a scored on this machine, nothing kept: the one scorer the
+    route above and the adult practice competitions' route (circle_extras) call, each after its own gates. Every
+    result carries the one label (label.py)."""
     text = await _verse_text(s, a)
     try:
         passage = _phonemes.derive(text, from_dataset=True)
@@ -188,8 +199,56 @@ async def recitation_scoring_score(surah_number: str, ayah_number: str, request:
     finally:
         del samples
     q = _q()
-    return {"hold": HOLD, "band": _holds.delivered_line(HOLD), "verse": f"{s}:{a}", **result,
+    return {"verse": f"{s}:{a}", **result,
             "passage_basis": ("the verse's sounds were derived by this version's rules from the sourced text the "
                               "platform cached (" + q.PRACTICE_EDITION + "); a word is named by its number in the "
                               "verse, the text split on spaces as the page shows it"),
             "model_row": _model.ROW}
+
+
+#  ── W1953 (P6.16 clause 5; merged round G53) - THE CHILD'S FORM, filling child mode's seam ─────────────────────────
+#  Child mode (auth/child_accounts.recording) asks the child's own consent, the guardian's switch for this feature and
+#  H24 first, on every request; then this: the form's status first (no model installed, or no rule calibrated: the
+#  child is told so in a child's words and nothing more is read), then the verse the child names (s:a, digits only)
+#  from this machine's cache, then the take, scored as an adult's and shown through pipeline.child_view (calibrated
+#  rules only, a child's words, the label in a child's words). Nothing is kept.
+CHILD_VERSE_SAID = "Choose the verse you read first, then send your recording again. Nothing was kept."
+CHILD_TAKE_SAID = "That recording could not be read. Try recording again. Nothing was kept."
+
+
+async def child_score(acct: dict, body: bytes, verse) -> dict:
+    st = _pipeline.child_status()
+    if not st["ready"]:
+        return {"scored": False, "kept": False, "said": st["child_said"], "label": _label.CHILD_LABEL,
+                "ai_label": _label.block(child=True)}
+    if not isinstance(verse, str) or not re.fullmatch(r"[0-9]{1,3}:[0-9]{1,3}", verse):
+        return {"scored": False, "kept": False, "said": CHILD_VERSE_SAID, "label": _label.CHILD_LABEL,
+                "ai_label": _label.block(child=True)}
+    s, a = (int(x) for x in verse.split(":"))
+    text = await _verse_text(s, a)
+    try:
+        passage = _phonemes.derive(text, from_dataset=True)
+        samples = _audio.read_wav(body)
+    except (_phonemes.NotReadable, _audio.NotATake):
+        return {"scored": False, "kept": False, "said": CHILD_TAKE_SAID, "label": _label.CHILD_LABEL,
+                "ai_label": _label.block(child=True)}
+    m, _why = _model.load()
+    try:
+        result = _pipeline.run(passage, samples, m)
+    except ValueError as e:     # review 1 (G53) - a take the pipeline cannot read (shorter than the verse's sounds) is
+        if isinstance(e, _scope.OutOfScope):    # said in a child's words, as the adult's route says it (422), never a
+            raise                               # server error and a failure record for a child's request
+        return {"scored": False, "kept": False, "said": CHILD_TAKE_SAID, "label": _label.CHILD_LABEL,
+                "ai_label": _label.block(child=True)}
+    finally:
+        del samples
+    return {"scored": True, "kept": False, "verse": f"{s}:{a}", **_pipeline.child_view(result)}
+
+
+def _fill_the_childs_seam() -> None:
+    from agentic_core.auth import child_accounts as _ca
+    _ca.SEAMS["recitation_scoring"] = child_score
+    _ca.SEAM_STATUS["recitation_scoring"] = _pipeline.child_status
+
+
+_fill_the_childs_seam()

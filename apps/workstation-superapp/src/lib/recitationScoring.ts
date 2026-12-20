@@ -1,4 +1,5 @@
 import { apiJson } from '../lib/api';   // the app's one reader of an answer, imported as every page imports it (test_w927)
+import type { AiLabelBlock } from '../components/qep/AiLabel';   // W1953 - the one AI-generated label's block
 
 //  W1951 (P6.16 clauses 1-2) - RECITATION SCORING'S HOLD AND ITS ONE SEND. Recitation scoring is built and held from
 //  the public, ON for the Owner's review accounts. Whether it opens is the server's decision for the account signed in
@@ -28,6 +29,7 @@ export interface ScoringHold {
   human_recitation_said?: string;
   hear_yourself_said?: string;         // the sentence shown beside the recorder while scoring is open
   most_seconds?: number;
+  ai_label?: AiLabelBlock;             // W1953 - the one label, with its scope, confidence and sources
 }
 //  W1952: a finding is calibrated only where the server's generated calibration report calibrates its rule; each rule
 //  line says so in the server's words, and whether a learner would be shown it (never decided here)
@@ -39,6 +41,7 @@ export interface RuleLine {
 export interface ScoringResult {
   verse: string; band: string; rules: RuleLine[]; findings: Finding[]; not_assessed_said: string;
   calibration_said: string; teacher_said: string; kept_said: string; human_recitation_said: string;
+  ai_label?: AiLabelBlock;             // W1953 - a result without it draws no finding (the page fails closed)
 }
 
 export const SCORING_HELD: ScoringHold = { hold: '', open: false, said: '' };

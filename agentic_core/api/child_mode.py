@@ -97,19 +97,27 @@ async def child_ask(req: AskRequest, user: dict | None = Depends(get_current_use
 
 
 @router.post("/recording")
-async def child_recording(request: Request, user: dict | None = Depends(get_current_user)):
+async def child_recording(request: Request, verse: str | None = None, user: dict | None = Depends(get_current_user)):
     """Recitation scoring in child mode: the recording is read here, on this machine, and not kept unless the
-    guardian switched keeping on."""
+    guardian switched keeping on. W1953 (merged round G53): the child's form scores it as an adult's take is scored,
+    for the verse the child names (?verse=s:a), and shows only calibrated rules, in a child's words; nothing is kept."""
+    import inspect
     acct = _child(user if isinstance(user, dict) else None)
     if _preview(user):                      # W3400 - in preview the recording stays in the tab: not one byte is read
         from agentic_core import preview as _pv3400
         raise HTTPException(status_code=409, detail=_pv3400.RECORDING_STAYS)
-    size = 0
+    body = bytearray()
     async for part in request.stream():
-        size += len(part)
-        if size > RECORDING_MOST:
+        body += part
+        if len(body) > RECORDING_MOST:
             raise HTTPException(status_code=413, detail="That recording is too long. Try a shorter one.")
-    return _run(ca.recording, acct, size)
+    try:
+        out = _run(ca.recording, acct, bytes(body), verse)
+        if inspect.isawaitable(out):        # W1953 - the child's form scores on this machine, in memory
+            out = await out
+        return out
+    finally:
+        del body
 
 
 @router.post("/tell-someone")

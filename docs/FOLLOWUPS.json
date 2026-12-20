@@ -45277,7 +45277,7 @@
       "slot": "P6.9",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G53 (merged round, 2026-12-19) built clause 2 (W1919): religious_domain/immersive/settings.py, docs/IMMERSIVE_SETTINGS.json and components/immersive/HistoricalSettings.tsx, the historical settings and the virtual mosque through the scene module, the narrative sourced and scholar-reviewed and failing closed (H16; test_w1919_). Open for X17's AR overlay only (P6.9 clause 1), which waits for P6.16's rules to be calibrated (FU-2173, the Owner's).",
       "slot_source": "the item whose unbuilt clauses this row names (P6.9)"
     },
     {
@@ -45415,10 +45415,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1953",
       "note": "",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.16)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.16)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G53 (merged round, 2026-12-19) built P6.16 clauses 4-6: recitation_scoring/label.py (the one label on every result, the scope answer, the child's form and X2's practice; AiLabel.tsx), a teacher's review an optional spot-check, the child's form filling child mode's seam behind the guardian's switch (nothing kept), X2's adult practice competitions (circle_extras, closed until a real marking scheme is read, prizes judged by people), scope.refuse_a_rank; guarded by test_w1953_ with blinds. Every take still answers not installed or not calibrated until FU-2163 and FU-2173 (the Owner's). Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2837",
@@ -46328,8 +46333,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1953",
       "note": "",
       "tier": 3,
       "slot_source": "G47 places it on P6.19, whose clause 1 the guardian's device session serves",
@@ -46338,7 +46343,12 @@
         "file": "apps/workstation-superapp/src/components/GuardianPanel.tsx",
         "by": "W1920",
         "on": "2026-12-18"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G53 (merged round, 2026-12-19): GuardianPanel.tsx says before the hand-over that the guardian signs in again with its own password to take the device back (guardian-hand-over-said), with its rendered test (components/qep/AiLabel.test.tsx). Learned: nothing new was learned",
+      "closed_on": "2026-12-19",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2878",
@@ -46979,8 +46989,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1953",
       "note": "",
       "slot_source": "P6.19 clause 5: the reader of the link is the children's circle",
       "tier": 3,
@@ -46989,7 +46999,12 @@
         "file": "agentic_core/auth/teacher_vetting.py",
         "by": "W1909",
         "on": "2026-12-19"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G53's landing, on the Owner's ruling of 20 Dec (build them now): the vetting record is the gate. teacher_vetting.reach_problem reads the link (both accounts by name AND id, the teacher's vetting standing, the guardian's consent standing) at every request; circle.reaches and reached_names ask it at the roster and progress view (circle.view, coursework.view, pinned.view), an assignment (learner_circle), feedback on a share, word notes and attestations (pinned._learner_of_the_circle) and an event's mark; an unlinked child is answered as not found, and an unlink takes effect at once. Children's other rules unchanged (no circle adds a child). Guard test_fu2908_ (test_g53_recitation_mosque.py), red without the fix. Learned: nothing new was learned",
+      "closed_on": "2026-12-20",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2910",
@@ -47386,6 +47401,96 @@
       "note": "",
       "slot_source": "P6.7 clause 1's in-platform sharing",
       "tier": 2
+    },
+    {
+      "id": "FU-2936",
+      "title": "A teacher's optional spot-check of a recitation result is not built",
+      "why": "W1953 (merged round G53, P6.16 clause 4) made a teacher's review optional, a later spot-check and never a gate: every result carries the one label (AI-generated, not reviewed by a teacher/scholar) and says no teacher has reviewed it. The spot-check itself (a teacher choosing results to review, with the learner's consent to keep a draft for it) is not built, and nothing of a result is kept. ACCEPT: a teacher on the circle may spot-check a result the learner chose to keep for review, the review shown with the teacher's name and date and never as a gate, guarded.",
+      "source": "G53 (W1953)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/religious_domain/recitation_scoring/pipeline.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.16 clause 4 names the optional spot-check",
+      "tier": 2
+    },
+    {
+      "id": "FU-2937",
+      "title": "Keeping a child's recordings, when the guardian switches keeping on, is not built: nothing is kept",
+      "why": "W1953 (merged round G53, P6.16 clause 5) built the child's form behind the guardian's switch; a child's recording is scored on this machine and thrown away. Keeping, when the guardian switches it on, is not built: the guardian's choice is kept and the notice says nothing is kept in this version, whichever is chosen (the safe side). ACCEPT: with keeping on, the child's recording kept on this machine only in the child's own record, in the retention register and the erasure, erased on withdrawal; with it off, nothing kept; guarded.",
+      "source": "G53 (W1953)",
+      "found": "2026-12-19",
+      "files": [
+        "agentic_core/auth/child_accounts.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.16 clause 5 names keeping only with the guardian's consent",
+      "tier": 3
+    },
+    {
+      "id": "FU-2938",
+      "title": "The child's page draws no recorder for recitation scoring: it says the form's status only",
+      "why": "W1953 (merged round G53) serves the child's form at child mode's recording route (the verse as ?verse=s:a, the take as WAV), and ChildMode.tsx draws the feature's status in a child's words (not set up on this computer, or not checked against teachers yet). No recorder is drawn on the child's page: today no rule is calibrated (FU-2173) and no model is installed (FU-2163), so nothing could be shown. ACCEPT: once a rule is calibrated, the child's page records with the guardian present, sends the take for a chosen verse, and draws the tips under AiLabel in a child's words, with its rendered test.",
+      "source": "G53 (W1953)",
+      "found": "2026-12-19",
+      "files": [
+        "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.16 clause 5, the child's form",
+      "tier": 3
+    },
+    {
+      "id": "FU-2939",
+      "title": "X2's practice competitions: the page draws no practice recorder, and a prize's award is not recorded",
+      "why": "W1953 (merged round G53, P6.16 clause 6) built X2's adult practice competitions: an organiser's choice and prize, the event's label and that prizes are judged by people, and the practice route (an entrant's own take, labelled, never kept). Competitions.tsx draws the practice sentence and the label, not a recorder; and the judges' award of a prize is not recorded (the named judges' marks are added up and nobody is ranked). Every event stays closed until a real marking scheme is read. ACCEPT: the entrant's page records and sends a practice take under the label; the organiser records the prize the judges awarded as a person's decision, never computed; guarded.",
+      "source": "G53 (W1953)",
+      "found": "2026-12-19",
+      "files": [
+        "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.16 clause 6, X2",
+      "tier": 2
+    },
+    {
+      "id": "FU-2940",
+      "title": "No historical setting is listed and the virtual mosque has no narrative: each waits for a sourced text and a scholar's review",
+      "why": "W1919 (merged round G53, P6.9 clause 2) built the historical settings and the virtual mosque in the scene module, held (H16), each narrative shown only paragraph by paragraph from a current row of the register of sources and in the exact form a scholar on the roster approved. No narrative is written by the platform or an AI, so the virtual mosque's placeholder layout carries none and no historical setting is listed. ACCEPT: the Owner names the sources (their rows current), a person enters each paragraph from them into docs/IMMERSIVE_SETTINGS.json, the Owner's submit queues each form, and a rostered scholar approves it; the guard's fail-closed legs still pass.",
+      "source": "G53 (W1919)",
+      "found": "2026-12-19",
+      "files": [
+        "docs/IMMERSIVE_SETTINGS.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the narrative's sources and the scholar are the Owner's to supply",
+      "tier": 3
     }
   ],
   "routes": [

@@ -143,7 +143,8 @@ def write_feedback(user: dict, sid: str, text: Any) -> Dict[str, Any]:
         s = next((s for s in d["shares"] if s.get("id") == str(sid) and _ci._same(s, user, "with", "with_id")
                   and not _ci._expired(s)), None)
         c = next((c for c in _ci.circles_of_educator(d, user) if s is not None and c["id"] == s.get("circle")), None)
-        if s is None or c is None or not _ci._not_withdrawn(str(s.get("learner"))):
+        if s is None or c is None or not _ci._not_withdrawn(str(s.get("learner"))) \
+                or not _ci.reaches(user, s.get("learner"), s.get("learner_id")):      # FU-2908: as not found
             raise _ci.Refusal(404, NO_SUCH_SHARE)
         f = {"id": _ci._new_id("fb"), "circle": c["id"], "share": s["id"], "learner": s["learner"],
              "learner_id": s["learner_id"], "educator": user["username"], "educator_id": user["user_id"],
@@ -174,7 +175,7 @@ def view(user: dict, cid: Optional[str] = None) -> Dict[str, Any]:
         c = _ci._circle_of_educator(d, user, cid)
         if c is None:
             raise _ci.Refusal(404, _ci.NOT_FOUND)
-        names = {x["account"] for x in c["learners"] if _ci._not_withdrawn(x["account"])}
+        names = _ci.reached_names(user, c["learners"])       # FU-2908: the vetting record is the gate
         live = {s.get("id") for s in d["shares"] if s.get("circle") == c["id"] and not _ci._expired(s)}
         return {"as": "educator", "circle": c["id"],
                 "lesson_assignments": [_la_shown(a, False) for a in d["lesson_assignments"]

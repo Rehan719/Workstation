@@ -820,6 +820,18 @@
   {
    "glob": "agentic_core/religious_domain/community/scholar_questions.py",
    "why": "Ask a Scholar by people: only rostered scholars answer, an answer shown only once its scholar releases that exact version through the gate, no model (G51, W1915, hold H14)"
+  },
+  {
+   "glob": "agentic_core/religious_domain/recitation_scoring/label.py",
+   "why": "the ONE AI-generated label on every recitation result, the child's form and X2's practice, with its scope, confidence and sources (W1953, merged round G53, hold H21): a loop that could edit it could drop the label or claim a calibration"
+  },
+  {
+   "glob": "agentic_core/religious_domain/immersive/settings.py",
+   "why": "the historical settings and the virtual mosque: a narrative only as a rostered scholar approved its exact form, each paragraph from a current source row, failing closed (W1919, merged round G53, hold H16)"
+  },
+  {
+   "glob": "docs/IMMERSIVE_SETTINGS.json",
+   "why": "the settings' catalogue: no narrative is written by the platform or an AI; a person enters each paragraph from a current source row (W1919, merged round G53)"
   }
  ],
  "settings": [

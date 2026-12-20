@@ -156,6 +156,10 @@ KINDS["locus_id"] = (CATALOGUE, "one of the memory palace's fixed loci (religiou
                                 "W1918), the same places in every learner's palace")
 KINDS["palace_id"] = (DRIVEN, "a learner's memory palace (W1918): private to them; a second person's token reads, "
                               "places in and clears none of it, answered as an id that names no palace")
+#  W1919 (P6.9 clause 2; merged round G53) - a setting of the fixed list (the historical settings and the virtual mosque)
+KINDS["setting_id"] = (CATALOGUE, "one of the settings of docs/IMMERSIVE_SETTINGS.json (W1919): the fixed list, published "
+                                  "to every learner the hold opens for; a setting shows only as a scholar on the roster "
+                                  "approved its exact form, its narrative sourced paragraph by paragraph")
 #  W2004 (P7.5, merged round N03) - RULED: a commission is the platform's record of what the loop is asked to do, not a
 #  person's. No route proposes one (the Sovereign Evolution Office and the Appraisal Cell file them in-process, in the
 #  platform's scope); an entity's scope opens with W2013, whose round drives it as a second person

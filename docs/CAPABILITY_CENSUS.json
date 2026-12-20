@@ -7453,6 +7453,44 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/qep/immersive/settings",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive.settings",
+   "sources": [
+    "agentic_core/religious_domain/immersive/settings.py#GET /api/v1/qep/immersive/settings",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/immersive/settings",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/immersive/settings/{setting_id}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.immersive.settings",
+   "sources": [
+    "agentic_core/religious_domain/immersive/settings.py#GET /api/v1/qep/immersive/settings/{setting_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/immersive/settings/{setting_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/qep/institutions",
    "kind": "route",
    "owner": "agentic_core.api.qep_identity",
@@ -19107,6 +19145,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/qep/circle/events/{event_id}/open",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/circle/events/{event_id}/practice/{surah_number}/{ayah_number}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.circle_extras",
+   "sources": [
+    "agentic_core/religious_domain/circle_extras/__init__.py#POST /api/v1/qep/circle/events/{event_id}/practice/{surah_number}/{ayah_number}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census event_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/circle/events/{event_id}/practice/{surah_number}/{ayah_number}",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -31456,7 +31514,7 @@
     "agentic_core/religious_domain/immersive/articulation.py#_holds.is_open(\"H16\", who)"
    ],
    "exists": true,
-   "reached": "agentic_core/religious_domain/immersive/palace.py (every route of /api/v1/qep/immersive/palace) and agentic_core/religious_domain/immersive/__init__.py (GET /api/v1/qep/immersive), read by components/immersive/Articulation.tsx and components/immersive/MemoryPalace.tsx",
+   "reached": "agentic_core/religious_domain/immersive/palace.py (every route of /api/v1/qep/immersive/palace) and agentic_core/religious_domain/immersive/__init__.py (GET /api/v1/qep/immersive), read by components/immersive/Articulation.tsx and components/immersive/MemoryPalace.tsx; agentic_core/religious_domain/immersive/settings.py (GET /api/v1/qep/immersive/settings and /settings/{setting_id}, W1919), read by components/immersive/HistoricalSettings.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -31541,7 +31599,7 @@
     "agentic_core/religious_domain/recitation_scoring/__init__.py#_holds.is_open(\"H21\", who)"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}",
+   "reached": "apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}; W1953: POST /api/v1/qep/circle/events/{event_id}/practice/{surah_number}/{ayah_number} (X2's adult practice, after the circle's gate and the event's), and child mode's POST /api/v1/child-mode/recording (the child's form, after H24, the child's consent and the guardian's switch)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -40053,7 +40111,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 385 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 387 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -40165,6 +40223,7 @@
     "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
     "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
@@ -40198,6 +40257,7 @@
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
@@ -49087,7 +49147,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 674 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 678 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -49299,6 +49359,8 @@
     "apps/workstation-superapp/src/components/governance/LoopPanel.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
@@ -49365,6 +49427,8 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.tsx",
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AiLabel.tsx",
     "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx",
     "apps/workstation-superapp/src/components/qep/AskAScholar.tsx",
     "apps/workstation-superapp/src/components/qep/Boards.tsx",
@@ -52839,7 +52903,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 403 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 405 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52958,6 +53022,7 @@
     "apps/workstation-superapp/src/components/governance/CommissionTrace.test.tsx",
     "apps/workstation-superapp/src/components/governance/LoopPanel.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/ModelViewer.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
@@ -52991,6 +53056,7 @@
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
@@ -54898,7 +54964,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 167 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 168 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55074,6 +55140,7 @@
     "agentic_core/religious_domain/immersive/__init__.py",
     "agentic_core/religious_domain/immersive/articulation.py",
     "agentic_core/religious_domain/immersive/palace.py",
+    "agentic_core/religious_domain/immersive/settings.py",
     "agentic_core/religious_domain/memorisation_extras/__init__.py",
     "agentic_core/religious_domain/recitation_scoring/__init__.py",
     "agentic_core/religious_domain/reflection/__init__.py",
@@ -73350,6 +73417,7 @@
      "route_group:agentic_core/religious_domain/immersive/__init__.py",
      "route_group:agentic_core/religious_domain/immersive/articulation.py",
      "route_group:agentic_core/religious_domain/immersive/palace.py",
+     "route_group:agentic_core/religious_domain/immersive/settings.py",
      "route_group:agentic_core/religious_domain/memorisation_extras/__init__.py",
      "route_group:agentic_core/religious_domain/recitation_scoring/__init__.py",
      "route_group:agentic_core/religious_domain/reflection/routes.py",
@@ -73456,7 +73524,7 @@
    "id": "route_group:agentic_core/religious_domain/circle_extras/__init__.py",
    "kind": "route_group",
    "owner": "agentic_core.religious_domain.circle_extras.__init__",
-   "what": "16 route path(s) whose handlers are written in agentic_core/religious_domain/circle_extras/__init__.py",
+   "what": "17 route path(s) whose handlers are written in agentic_core/religious_domain/circle_extras/__init__.py",
    "sources": [
     "agentic_core/religious_domain/circle_extras/__init__.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73477,7 +73545,8 @@
      "module:agentic_core/religious_domain/circle_extras/pinned.py",
      "module:agentic_core/religious_domain/roles.py",
      "route_group:agentic_core/auth/core.py",
-     "route_group:agentic_core/religious_domain/api.py"
+     "route_group:agentic_core/religious_domain/api.py",
+     "route_group:agentic_core/religious_domain/recitation_scoring/__init__.py"
     ],
     "guards": [
      "test_w1719_"
@@ -73595,6 +73664,40 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/religious_domain/immersive/settings.py",
+   "kind": "route_group",
+   "owner": "agentic_core.religious_domain.immersive.settings",
+   "what": "2 route path(s) whose handlers are written in agentic_core/religious_domain/immersive/settings.py",
+   "sources": [
+    "agentic_core/religious_domain/immersive/settings.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "module:agentic_core/religious_domain/composed_text.py",
+     "module:agentic_core/religious_domain/passages.py",
+     "module:agentic_core/religious_domain/roles.py",
+     "route_group:agentic_core/api/scholar_review.py",
+     "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/religious_domain/immersive/articulation.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/religious_domain/immersive/settings.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/religious_domain/memorisation_extras/__init__.py",
    "kind": "route_group",
    "owner": "agentic_core.religious_domain.memorisation_extras.__init__",
@@ -73650,8 +73753,10 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/child_accounts.py",
      "module:agentic_core/religious_domain/recitation_scoring/audio.py",
      "module:agentic_core/religious_domain/recitation_scoring/calibration.py",
+     "module:agentic_core/religious_domain/recitation_scoring/label.py",
      "module:agentic_core/religious_domain/recitation_scoring/model.py",
      "module:agentic_core/religious_domain/recitation_scoring/phonemes.py",
      "module:agentic_core/religious_domain/recitation_scoring/pipeline.py",
@@ -83605,6 +83710,7 @@
      "agentic_core/religious_domain/immersive/__init__.py",
      "agentic_core/religious_domain/immersive/articulation.py",
      "agentic_core/religious_domain/immersive/palace.py",
+     "agentic_core/religious_domain/immersive/settings.py",
      "agentic_core/religious_domain/lessons.py",
      "agentic_core/religious_domain/memorisation_extras/__init__.py",
      "agentic_core/religious_domain/memorization/engine.py",
@@ -83788,6 +83894,7 @@
     "imports": [
      "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/teacher_vetting.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
@@ -83814,6 +83921,7 @@
      "agentic_core/religious_domain/circle_extras/coursework.py",
      "agentic_core/religious_domain/circle_extras/gate.py",
      "agentic_core/religious_domain/circle_extras/pinned.py",
+     "agentic_core/religious_domain/recitation_scoring/__init__.py",
      "agentic_core/religious_domain/roles.py"
     ],
     "stores": []
@@ -83836,7 +83944,8 @@
      "agentic_core/religious_domain/circle.py",
      "agentic_core/religious_domain/circle_extras/gate.py",
      "agentic_core/religious_domain/memorisation_extras/playback.py",
-     "agentic_core/religious_domain/passages.py"
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/recitation_scoring/label.py"
     ],
     "stores": []
    },
@@ -84016,6 +84125,20 @@
     ]
    },
    {
+    "file": "agentic_core/religious_domain/immersive/settings.py",
+    "is": "route_group:agentic_core/religious_domain/immersive/settings.py",
+    "imports": [
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
+     "agentic_core/religious_domain/composed_text.py",
+     "agentic_core/religious_domain/immersive/articulation.py",
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/roles.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/religious_domain/institutions.py",
     "is": null,
     "imports": [
@@ -84182,11 +84305,13 @@
     "file": "agentic_core/religious_domain/recitation_scoring/__init__.py",
     "is": "route_group:agentic_core/religious_domain/recitation_scoring/__init__.py",
     "imports": [
+     "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
      "agentic_core/holds.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/recitation_scoring/audio.py",
      "agentic_core/religious_domain/recitation_scoring/calibration.py",
+     "agentic_core/religious_domain/recitation_scoring/label.py",
      "agentic_core/religious_domain/recitation_scoring/model.py",
      "agentic_core/religious_domain/recitation_scoring/phonemes.py",
      "agentic_core/religious_domain/recitation_scoring/pipeline.py",
@@ -84242,6 +84367,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/religious_domain/recitation_scoring/label.py",
+    "is": null,
+    "imports": [
+     "agentic_core/religious_domain/recitation_scoring/calibration.py",
+     "agentic_core/religious_domain/recitation_scoring/model.py",
+     "agentic_core/religious_domain/recitation_scoring/scope.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/religious_domain/recitation_scoring/model.py",
     "is": null,
     "imports": [
@@ -84267,6 +84402,8 @@
      "agentic_core/religious_domain/recitation_scoring/align.py",
      "agentic_core/religious_domain/recitation_scoring/calibration.py",
      "agentic_core/religious_domain/recitation_scoring/detectors.py",
+     "agentic_core/religious_domain/recitation_scoring/label.py",
+     "agentic_core/religious_domain/recitation_scoring/model.py",
      "agentic_core/religious_domain/recitation_scoring/phonemes.py",
      "agentic_core/religious_domain/recitation_scoring/scope.py"
     ],

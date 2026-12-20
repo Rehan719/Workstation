@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { bodyWithCircle, circleAsks, circleFoundNow, useCircleFound, useViewedCircle, withCircle } from './circleFound';   // W2407 first-impression pass (D2)
+import { AiLabel, aiLabelOf, type AiLabelBlock } from './AiLabel';   // W1953 (P6.16 clause 6) - X2's practice, labelled
 
 //  W1829 (merged round M44; P5.17 clause 5) - COMPETITIONS, FIRST SLICE, on the Quran platform's studio (built, held
 //  from the public, ON for the Owner's review accounts). Everything drawn is the server's answer for the account signed
@@ -9,6 +10,11 @@ import { bodyWithCircle, circleAsks, circleFoundNow, useCircleFound, useViewedCi
 //  circle's sum of portions marked done, never one learner's count); and the judged event, held until a real marking
 //  scheme is read, its entrants listed in the order they entered with what the judges entered added up, ranking
 //  nobody. Nothing here hears, scores or ranks a recitation, and no child takes part.
+//  W1953 (P6.16 clause 6, X2; merged round G53) - an adult practice competition: the organiser may choose practice with
+//  recitation scoring and describe the prize in their own words. The event then draws the server's practice sentence
+//  and the one AI-generated label (AiLabel), and says that prizes are judged by people (the named judges' marks, never
+//  a model). An entrant's own check is the server's, shown to that entrant only and never kept; the page lists nobody
+//  by it. The event stays closed until a real marking scheme is read, as every judged event does.
 type Week = { week_of: string; count?: number; portions_done?: number | null; said?: string };
 //  review 1 (M44): a week whose counts were made with fewer than three learners is said as not shown, never drawn as 0
 const portions = (w: Week) => (w.portions_done == null ? (w.said ?? 'not shown') : String(w.portions_done));
@@ -19,7 +25,8 @@ type Total = { shown: boolean; said?: string; this_week?: Week; earlier_weeks?: 
 type Sums = { per_criterion: { criterion: string; judges_entered: number; sum: number }[]; sum_of_all: number };
 type Ev = { id: string; title: string; criteria: { name: string; most: number }[]; organiser: string; judges: string[];
   open: boolean; said: string; as: 'organiser' | 'judge' | 'learner'; you_take_part?: boolean; yours?: Sums;
-  entrants?: ({ account: string; entered_on: string } & Partial<Sums>)[] };
+  entrants?: ({ account: string; entered_on: string } & Partial<Sums>)[];
+  prize?: string | null; prizes_said?: string; practice_ai?: { on: boolean; said: string; ai_label: AiLabelBlock } };
 type Events = { events: Ev[]; scheme_read: boolean; scheme_said: string; basis: string };
 
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
@@ -38,6 +45,8 @@ export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }
   const [title, setTitle] = useState('');
   const [criteria, setCriteria] = useState('');
   const [judges, setJudges] = useState('');
+  const [practice, setPractice] = useState(false);   // W1953 - X2: practice with recitation scoring, adults only
+  const [prize, setPrize] = useState('');
   const [mark, setMark] = useState({ event: '', learner: '', criterion: '0', mark: '0' });
 
   const load = async () => {
@@ -116,6 +125,14 @@ export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }
                 <span className="block">{ev.title} · organised by {ev.organiser} · judges {ev.judges.join(', ')}</span>
                 <span className="block text-slate-400">{ev.criteria.map(c => `${c.name} (up to ${c.most})`).join(' · ')}</span>
                 <span data-testid="qep-event-said" className="block text-amber-300">{ev.said}</span>
+                {ev.prize && <span data-testid="qep-event-prize" className="block">Prize: {ev.prize}</span>}
+                {ev.prizes_said && <span data-testid="qep-event-prizes-said" className="block text-slate-400">{ev.prizes_said}</span>}
+                {ev.practice_ai?.on && (
+                  <span data-testid="qep-event-practice" className="block">
+                    <span className="block text-slate-300">{ev.practice_ai.said}</span>
+                    <AiLabel block={aiLabelOf(ev.practice_ai)} />
+                  </span>
+                )}
                 {ev.as === 'organiser' && !ev.open && <button data-testid="qep-event-open" onClick={() => void act(`/api/v1/qep/circle/events/${ev.id}/open`, 'POST', undefined, 'The event is open to learners.')}>Open to learners</button>}
                 {ev.as === 'organiser' && (
                   <ul data-testid="qep-event-entrants">
@@ -146,7 +163,9 @@ export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }
             <input data-testid="qep-event-title" aria-label="the event's title" value={title} onChange={e => setTitle(e.target.value)} />
             <textarea data-testid="qep-event-criteria" aria-label="the criteria, one per line: name | most" value={criteria} onChange={e => setCriteria(e.target.value)} />
             <input data-testid="qep-event-judges" aria-label="the judges' accounts, separated by commas" value={judges} onChange={e => setJudges(e.target.value)} />
-            <button data-testid="qep-event-make" onClick={() => void act('/api/v1/qep/circle/events', 'POST', bodyWithCircle({ title, criteria: criteriaOf(criteria), judges: judges.split(',').map(x => x.trim()).filter(Boolean) }), 'The event is kept, held until a real marking scheme is read.')}>Keep the event</button>
+            <label className="block text-[10px] text-slate-300"><input type="checkbox" data-testid="qep-event-practice-ai" checked={practice} onChange={e => setPractice(e.target.checked)} /> a practice competition: each adult entrant may check their own takes with recitation scoring (AI-generated, shown to them only; prizes judged by people)</label>
+            <input data-testid="qep-event-prize-input" aria-label="the prize, in your own words (judged by people)" value={prize} onChange={e => setPrize(e.target.value)} />
+            <button data-testid="qep-event-make" onClick={() => void act('/api/v1/qep/circle/events', 'POST', bodyWithCircle({ title, criteria: criteriaOf(criteria), judges: judges.split(',').map(x => x.trim()).filter(Boolean), practice_ai: practice, ...(prize.trim() ? { prize: prize.trim() } : {}) }), 'The event is kept, held until a real marking scheme is read.')}>Keep the event</button>
           </details>
         </section>
       )}

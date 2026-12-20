@@ -124811,6 +124811,10 @@ def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_own
     SAID = st.SAID
     data = tmp_path / "data"
     real_data_path = _config.data_path
+    #  G53 review 2: imported before data_path is wrapped (as w1711 does since PR 486), or auth.core's first sign-in here
+    #  imports sign_in_days under the wrapper and it keeps it after the test (conftest's _no_module_keeps_a_test_s_data_root
+    #  errored this test's teardown whenever it was its worker's first sign-in: alone, and in the spine's serial chunks)
+    from agentic_core.auth import sign_in_days as _sid1692  # noqa: F401
     under = lambda d: (lambda *parts: d.joinpath(*parts))  # noqa: E731
     monkeypatch.setattr(st, "data_path", under(data))
     monkeypatch.setattr(_config, "data_path", under(data))
@@ -133546,7 +133550,11 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
                        #  fixed English articulation text and figure for a scholar; a form carrying Arabic is refused at
                        #  its own door (articulation.submit_for_review); no model writes it at run time (review 1: the
                        #  texts were drafted by the round's AI build session, and the queue says so: DRAFTED_BY)
-                       "agentic_core/religious_domain/immersive/articulation.py": 1}, (
+                       "agentic_core/religious_domain/immersive/articulation.py": 1,
+                       #  CHANGED ON PURPOSE (G53, W1919): the Owner's command queues each historical setting's whole
+                       #  form for a scholar only when it has no problem (a narrative from current source rows, no
+                       #  Arabic); none is written by an AI, so today every form is refused at its own door
+                       "agentic_core/religious_domain/immersive/settings.py": 1}, (
         "a door that queues for a scholar was added or removed: census it in the notes", callers)
     for fn in (_q.tajweed_lesson, _q.qep_curriculum):
         src = inspect.getsource(fn)
@@ -142027,8 +142035,11 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     assert [k for k in uses if k.endswith(f"|{child['user_id']}|H24")], uses     # the hold asked, and the use counted
     assert [t["id"] for t in home["tools"]] == ["memorisation-practice", "own-past-challenge", "teaching-aids",
                                                  "private-reflection", "self-check-in"]
+    #  G53 (W1953, P6.16 clause 5), ON PURPOSE: recitation scoring's seam is filled - built, and on this machine (no
+    #  acoustic model installed) it says so in a child's words instead of "coming"
+    from agentic_core.religious_domain.recitation_scoring import pipeline as _rsp
     assert [(f["id"], f["on"], f["coming"], f["said"]) for f in home["learning"]] == [
-        ("recitation_scoring", True, True, ca.COMING_CHILD), ("ask_a_scholar", True, True, ca.COMING_CHILD)]
+        ("recitation_scoring", True, False, _rsp.CHILD_NOT_READY), ("ask_a_scholar", True, True, ca.COMING_CHILD)]
     assert all("computer" in f["label"].lower() and "not" in f["label"] for f in home["learning"])
     ts = home["tell_someone"]
     #  W3402 (2026-12-12), ON PURPOSE: the Owner is the named safeguarding lead (the Owner's ruling of 12 Dec; FU-2076)
@@ -142071,9 +142082,12 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     for f in ca.FEATURES:
         n = notice[f["id"]]
         assert "AI-generated" in n["ai"] and "teacher or scholar does not check" in n["ai"], n
-        assert n["calibrated"] and "switch this off" in n["switch"] and f["rounds"] in n["now"], n
+        #  G53 (W1953), ON PURPOSE: recitation scoring is built; its notice says it does not work on this machine yet
+        assert n["calibrated"] and "switch this off" in n["switch"] and (
+            n["now"] == _rsp.GUARDIAN_NOT_READY if f["id"] == "recitation_scoring" else f["rounds"] in n["now"]), n
     #  review 2 (2026-11-29): keeping is said as coming while scoring is, and nothing says a recording is scored today
-    assert notice["keep_recordings"]["now"] == ca.KEEP_NOW and "scored" not in notice["keep_recordings"]["does"]
+    #  G53 (W1953), ON PURPOSE: scoring is built; this version keeps nothing of a child's recording, either way
+    assert notice["keep_recordings"]["now"] == ca.KEEP_NOTHING_YET and "scored" not in notice["keep_recordings"]["does"]
     assert client.get(f"{H}/guardian", headers=heads["other"]).json()["children"] == []
     assert client.get(f"{H}/guardian", headers=heads["child"]).status_code == 403
     me_a = client.get("/api/v1/auth/me", headers=heads["adult"]).json()["review_account"]
@@ -142109,8 +142123,8 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
         assert k.status_code == 200 and k.json()["keep_recordings"]["on"] is keep_on
         r = client.post(f"{H}/recording", headers=heads["child"], content=audio)
         assert r.status_code == 200, r.text[:300]
-        assert (r.json()["scored"], r.json()["kept"], r.json()["said"]) == (False, False, ca.COMING_CHILD)
-        assert str(len(audio)) in r.json()["basis"]
+        #  G53 (W1953), ON PURPOSE: the child's form answers that it is not set up on this machine (no model)
+        assert (r.json()["scored"], r.json()["kept"], r.json()["said"]) == (False, False, _rsp.CHILD_NOT_READY)
     assert _w1958_files_scan([tmp_path, data], mark.encode()) == []
     assert client.post(f"{H}/recording", headers=heads["child"],
                        content=b"\0" * (4 * 1024 * 1024 + 1)).status_code == 413
@@ -142205,7 +142219,8 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
                "unknown_adult" for h in hd["headings"])
     assert not re.search(r"complian", json.dumps(hd), re.I)
     #  review 2 (2026-11-29): no heading says a feature still coming works today
-    assert not ca.SEAMS and not re.search(r"is scored|are scored", json.dumps(hd["headings"]), re.I)
+    #  G53 (W1953), ON PURPOSE: recitation scoring's seam is filled (the child's form); AI Ask-a-Scholar's waits
+    assert set(ca.SEAMS) == {"recitation_scoring"} and not re.search(r"is scored|are scored", json.dumps(hd["headings"]), re.I)
     gate = (root / "apps/workstation-superapp/src/components/ChildModeGate.tsx").read_text(encoding="utf-8")
     assert "if (mode === 'held') return <Holding failed again={again} />;" in gate      # review 2: it fails closed
     assert ".catch(() => { if (live) setMode('held'); });" in gate
@@ -168059,8 +168074,11 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
     #  here. Its placeholder is drawn through the scene module (the flat view and the text equivalent always); a
     #  supplied model (none is: FU-2217) would draw in its own 3D view. It is read by the sensing scan below like the
     #  four, and test_g28's W2212 guard holds its model rows
+    #  CHANGED ON PURPOSE (G53, W1919): the historical settings and the virtual mosque are the sixth, drawn through the
+    #  scene module (test_w1919_ holds them)
     assert imm.is_dir() and {p.name for p in imm.glob("*.tsx") if ".test." not in p.name} == {
-        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx", "ModelViewer.tsx"}
+        "Scene.tsx", "SceneTextEquivalent.tsx", "Articulation.tsx", "MemoryPalace.tsx", "ModelViewer.tsx",
+        "HistoricalSettings.tsx"}
     viewer = " ".join((imm / "ModelViewer.tsx").read_text(encoding="utf-8").split())
     assert "{row.kind === 'placeholder' && <Scene scene={placeholderScene(row, annotations)} />}" in viewer, (
         "L1: the equipment viewer's placeholder is drawn outside the scene module")
@@ -168322,11 +168340,14 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
         for word in ("recitation_scoring", "hear_yourself", "_load_hifz", "hifz/review", "audio", "gateway", "query_meta",
                      "UploadFile", "scoring", "speech"):
             assert word not in t, ("L5: the immersive routes reach", word, rel)
-    mine = sorted((sorted(x.methods)[0], x.path) for x in client.app.routes if getattr(x, "path", "").startswith(X))
+    #  CHANGED ON PURPOSE (G53, W1919): the two settings routes under the same prefix are test_w1919_'s
+    mine = sorted((sorted(x.methods)[0], x.path) for x in client.app.routes if getattr(x, "path", "").startswith(X)
+                  and not x.path.startswith(f"{X}/settings"))
     assert mine == [("DELETE", f"{X}/palace/{{palace_id}}/loci/{{locus_id}}"), ("GET", X), ("GET", Y),
                     ("GET", f"{Y}/{{letter_id}}"), ("GET", f"{X}/palace"), ("GET", f"{X}/palace/{{palace_id}}"),
                     ("POST", f"{X}/palace"), ("PUT", f"{X}/palace/{{palace_id}}/loci/{{locus_id}}")], mine
-    census = {(r["method"], r["path"]): (r["class"], r["kind"]) for r in _ri.id_census(client.app) if r["path"].startswith(X)}
+    census = {(r["method"], r["path"]): (r["class"], r["kind"]) for r in _ri.id_census(client.app) if r["path"].startswith(X)
+              and not r["path"].startswith(f"{X}/settings")}       # CHANGED ON PURPOSE (G53): test_w1919_'s
     assert census == {("GET", f"{Y}/{{letter_id}}"): (_ri.CATALOGUE, "letter_id"),
                       ("GET", f"{X}/palace/{{palace_id}}"): (_ri.DRIVEN, "palace_id"),
                       ("PUT", f"{X}/palace/{{palace_id}}/loci/{{locus_id}}"): (_ri.DRIVEN, "palace_id"),

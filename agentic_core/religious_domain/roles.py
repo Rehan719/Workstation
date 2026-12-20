@@ -110,6 +110,10 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/immersive/palace/{{palace_id}}": ("learner_record", {"verses": "scripture"}),
     f"PUT {_Q}/immersive/palace/{{palace_id}}/loci/{{locus_id}}": ("learner_record", {"verses": "scripture"}),
     f"DELETE {_Q}/immersive/palace/{{palace_id}}/loci/{{locus_id}}": ("learner_record", {"verses": "scripture"}),
+    #  W1919 (P6.9 clause 2; merged round G53) - the historical settings and the virtual mosque, held (H16): each
+    #  setting's whole form only as a scholar on the roster approved it
+    f"GET {_Q}/immersive/settings": ("platform", {"setting": "scholar_approved"}),
+    f"GET {_Q}/immersive/settings/{{setting_id}}": ("platform", {"setting": "scholar_approved"}),
     #  W1951 (P6.16) - recitation scoring (religious_domain/recitation_scoring): the platform's own computation,
     #  never scripture (a word is named by its number), never a learner record (nothing is kept)
     f"GET {_Q}/recitation-scoring/scope": "platform",
@@ -144,9 +148,9 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/challenge": "learner_record",
     f"DELETE {_Q}/challenge": "learner_record",
     f"GET {_Q}/circle/total": "platform",
-    f"GET {_Q}/circle/events": ("platform", {"criteria": "educator_words"}),
-    f"POST {_Q}/circle/events": ("platform", {"criteria": "educator_words"}),
-    f"POST {_Q}/circle/events/{{event_id}}/open": ("platform", {"criteria": "educator_words"}),
+    f"GET {_Q}/circle/events": ("platform", {"criteria": "educator_words", "prize": "educator_words"}),
+    f"POST {_Q}/circle/events": ("platform", {"criteria": "educator_words", "prize": "educator_words"}),
+    f"POST {_Q}/circle/events/{{event_id}}/open": ("platform", {"criteria": "educator_words", "prize": "educator_words"}),
     f"POST {_Q}/circle/events/{{event_id}}/entry": "learner_record",
     f"DELETE {_Q}/circle/events/{{event_id}}/entry": "learner_record",
     f"POST {_Q}/circle/events/{{event_id}}/marks": "platform",
@@ -164,6 +168,9 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/lesson-quizzes/{{qep_lesson_id}}": ("platform", {"quiz": "scholar_approved", "draft": "author_words"}),
     f"POST {_Q}/lesson-quizzes/{{qep_lesson_id}}/answers": "platform",
     f"GET {_Q}/badges": "learner_record",
+    #  W1953 (X2; merged round G53) - an entrant's own practice take in an adult practice competition: the platform's
+    #  own computation (recitation scoring's), never kept, a word named by its number
+    f"POST {_Q}/circle/events/{{event_id}}/practice/{{surah_number}}/{{ayah_number}}": "platform",
     #  W1905 (P6.3 clauses 1 and 6): a named author's lessons and explanations, and a learner's requests (held)
     f"GET {_Q}/authoring": ("platform", {"lessons": "author_words"}),
     f"POST {_Q}/authoring/lessons": ("platform", {"lesson": "author_words"}),

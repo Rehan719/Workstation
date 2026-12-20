@@ -7,6 +7,7 @@ import { apiJson } from '../lib/api';   // the app's one reader of an answer, im
 export const IMMERSIVE_ROUTE = '/api/v1/qep/immersive';
 export const ARTICULATION_ROUTE = '/api/v1/qep/immersive/articulation';
 export const PALACE_ROUTE = '/api/v1/qep/immersive/palace';
+export const SETTINGS_ROUTE = '/api/v1/qep/immersive/settings';   // W1919 (P6.9 clause 2) - held with the scenes (H16)
 
 export interface ImmersiveHold {
   hold: string;
@@ -16,6 +17,8 @@ export interface ImmersiveHold {
   teaches_only?: string;
   palace_said?: string;
   opens_when?: string;
+  settings_open?: boolean;           // W1919 - the historical settings and the virtual mosque, the server's decision
+  settings_said?: string;
 }
 
 export const IMMERSIVE_HELD: ImmersiveHold = { hold: '', open: false, said: '' };
@@ -68,3 +71,21 @@ export type PalaceAnswer = {
 export function glyphOf(codePoint: number): string {
   return Number.isInteger(codePoint) && codePoint > 0 ? String.fromCodePoint(codePoint) : '';
 }
+
+//  W1919 (P6.9 clause 2; merged round G53) - THE HISTORICAL SETTINGS AND THE VIRTUAL MOSQUE, as the server serves them:
+//  each setting's whole form only as a scholar on the roster approved it; otherwise withheld, with why, and (for a
+//  review account) the draft banded "draft, not approved by a scholar" with what keeps it from a learner.
+export type SettingObject = { id: string; label: string; kind: 'region' | 'point' | 'room' | 'locus'; flat: { x: number; y: number; rx?: number; ry?: number; w?: number; h?: number }; at: Vec3 };
+export type SettingForm = {
+  setting_id: string; kind: string; version: number; title: string; summary: string;
+  layout: SettingObject[]; stops: string[]; narrative: { text: string; source: string; at: string }[];
+  band?: string; drafted_by?: string; problems?: string[];
+};
+export type SettingItem = {
+  setting_id: string; kind: string; version: number; setting: SettingForm | null; approved?: string;
+  withheld?: string; withheld_because?: string[]; draft?: SettingForm;
+};
+export type SettingsAnswer = {
+  settings: SettingItem[]; said: string; review_view: boolean; drafts_band?: string;
+  layout: { placeholder: boolean; said: string; row: string };
+};
