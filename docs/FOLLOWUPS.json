@@ -38844,7 +38844,7 @@
       "slot_source": "W3024 charters P14.12 and registers this row so the plan's tooling measures it; the item's own round closes it",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "tasks.py (a person starts it; mcp_task off, no retry; an unknown outcome never retried) and apps.py (MCP_APPS off, protected; the two metadata classes only); built on 2026-07-28 (FU-2960); merged round G23; test_w2913_",
+      "close_note": "tasks.py (a person starts it; mcp_task off, no retry; an unknown outcome never retried) and apps.py (MCP_APPS off, protected; the two metadata classes only); built on 2026-07-28 (FU-2946); merged round G23; test_w2913_",
       "closed_on": "2026-12-20"
     },
     {
@@ -47711,7 +47711,7 @@
       "tier": 2
     },
     {
-      "id": "FU-2960",
+      "id": "FU-2946",
       "title": "MCP Tasks were built on the 2026-07-28 revision: when the revision move lands, the Task methods are re-checked against the pinned types",
       "why": "G23 (MCP-D01, W2913) built P14.12's Tasks (tools/call with a task, tasks/get, tasks/result; agentic_core/mcp/client.py) on the 2026-07-28 revision, because P14.14 (MCP-F01, merged round G61) has not landed and P14.12 depends on it. ACCEPT: when G61 records the 2026-12-15 revision as published or not, the client's Task messages and the tracker reference server are checked against that revision's pinned types (or the record says not published and nothing changes), and test_w2913_ is changed on purpose with a dated line if the shape moved.",
       "source": "G23 (merged round, 2026-12-20: W2906, W2913, W2914)",
@@ -47735,7 +47735,7 @@
       }
     },
     {
-      "id": "FU-2961",
+      "id": "FU-2947",
       "title": "MCP_CONFORMANCE.json's test-matrix section is not written: test_matrix is still null, so V09 has no MCP test matrix to read",
       "why": "G23 review 2 (MCP-A06, W2906, P14.9): the A06 brief asks for the conformance record's test-matrix section, read by V09. G23 left docs/MCP_CONFORMANCE.json's test_matrix null (scripts/mcp_conformance.py writes None) and listed it as remaining in its notes, with no row. ACCEPT: scripts/mcp_conformance.py writes a test_matrix that names each MCP guard (test_w2901_ to test_w2907_, test_w2912_ to test_w2914_, test_w2917_) against the protocol surface it drives, the render is checked, and a guard goes red when a row names a guard no test defines.",
       "source": "G23 review 2 (merged round, 2026-12-20: W2906)",
@@ -47754,7 +47754,7 @@
       "tier": 3
     },
     {
-      "id": "FU-2962",
+      "id": "FU-2948",
       "title": "The audit's slices have no place for agentic_core/mcp/*: the MCP server's own-entity check is cited by file, not by a slice",
       "why": "G23 review 2 (MCP-A06, W2906, P14.9): the round row lists docs/AUDIT_SLICES.json, and the isolation plant KI03 is on agentic_core/mcp/server.py. Putting agentic_core.mcp.server in the entities slice failed W970 and W977 (a slice names route modules, and the census holds no MCP route), so G23 left AUDIT_SLICES.json unchanged and cited the file in the plant instead, listed as remaining with no row. ACCEPT: AUDIT_SLICES.json gains a place for the MCP modules that W970 and W977 read (changed on purpose with a dated line), and the isolation plant names that slice.",
       "source": "G23 review 2 (merged round, 2026-12-20: W2906)",
