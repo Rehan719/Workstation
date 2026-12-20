@@ -515,8 +515,8 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     release manifests, outside documents and the lab's requests (with FU-2685, which comes with G09); you set it up at
     Sitting 1 (about Tuesday 22 December; docs/OWNER_SITTINGS.md), free, with no outside account. Checking the
     signatures is a round's (FU-2710, P2.40). Creating the key is your act; the row stays open until it is made.
-    Made by you on 2026-12-20 (sitting C) and pinned by G67 in docs/OWNER_SIGNING_KEY.json; still yours: confirm how
-    the key is backed up.
+    Made by you on 2026-12-20 (sitting C) and pinned by G67 in docs/OWNER_SIGNING_KEY.json; still yours: the backup
+    (not made yet: the key's folder to a USB stick when one is available), then confirm it.
     FU-2601 (merged round G02, W2802): the holdout the final audit is checked against is yours, as you ruled on 11
     December (decision F2, OD-V1): at your own terminal, run python -m agentic_core.owner_records holdout new (k 1 is
     enough), keep the printed recovery sheet (the seed and the commitment's digest) in your password manager, and

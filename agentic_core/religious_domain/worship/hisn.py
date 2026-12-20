@@ -243,7 +243,9 @@ def write_selection(sel: Dict[str, Any], path: Optional[pathlib.Path] = None) ->
     p = pathlib.Path(path or SELECTION)
     check(sel)
     with store_lock(p):
-        atomic_write_json(p, sel, indent=1)
+        #  G67 review 2: a tracked file the Owner's run writes for a reviewed commit, so in its own convention on
+        #  Windows too (indent 1, LF, one final newline): git shows the selection's changes only, never every line
+        atomic_write_json(p, sel, indent=1, newline="\n", final_newline=True)
 
 
 def entry_link(number: int) -> Optional[str]:

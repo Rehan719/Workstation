@@ -569,7 +569,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     outside documents and the lab's requests (with FU-2685, which comes with G09); you set it up at Sitting 1, free,
     with no outside account (docs/OWNER_SITTINGS.md). Checking the signatures is a round's (FU-2710, P2.40).
     Done at your sitting of 20 December: you made the key with your own `new-key`, and G67 pinned its public half in
-    docs/OWNER_SIGNING_KEY.json. Still yours: confirm how the key is backed up; the row closes then.
+    docs/OWNER_SIGNING_KEY.json. Still yours: the backup (not made yet: copy the key's folder to a USB stick when one
+    is available, then confirm it); the row closes then.
   - Making the holdout commitment (FU-2601, merged round G02, W2802), as you ruled on 11 December (decision F2): at
     your own terminal, `python -m agentic_core.owner_records holdout new --k 1`; keep the printed recovery sheet (the
     seed and the commitment's digest) in your password manager, never in a file of the repository or an AI session;

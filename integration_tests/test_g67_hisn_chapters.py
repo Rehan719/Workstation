@@ -392,6 +392,26 @@ def test_g67_admission_writes_the_register_in_its_own_convention_so_the_only_dif
     assert 'atomic_write_json(p, doc, indent=1, newline="\\n", final_newline=True)' in src
 
 
+
+def test_g67_admission_the_selection_the_run_writes_is_in_its_own_convention_too(monkeypatch, tmp_path):
+    """Review 2: docs/HISN_SELECTION.json is the other tracked file the Owner's run writes on Windows (for a reviewed
+    commit): written back unchanged it is the shipped bytes (indent 1, LF, one final newline), and its writer is opened
+    with newline "\\n", so git shows the selection's changes only, never every line."""
+    from agentic_core.religious_domain.worship import hisn
+    shipped = hisn.SELECTION.read_bytes()
+    assert b"\r" not in shipped and shipped.endswith(b"}\n") and not shipped.endswith(b"\n\n")
+    p = tmp_path / "g67_selection_written.json"
+    opened = []
+    real_fdopen = os.fdopen
+
+    def spy(fd, *a, **k):
+        opened.append(k.get("newline", "(default)"))
+        return real_fdopen(fd, *a, **k)
+    monkeypatch.setattr(os, "fdopen", spy)
+    hisn.write_selection(json.loads(shipped), p)
+    assert opened == ["\n"], opened
+    assert p.read_bytes() == shipped
+
 # ── the pin ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g67_pin_the_owners_public_key_is_pinned_in_the_shape_owner_signing_reads():
     """The pin holds the public half the Owner's own new-key printed on their laptop on 2026-12-20, in the shape
