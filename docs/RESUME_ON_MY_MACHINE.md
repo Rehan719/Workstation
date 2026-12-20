@@ -682,7 +682,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2940 (G53, W1919): the historical settings and the virtual mosque carry no narrative; name the sources, have
     a person enter each paragraph from them, and have a rostered scholar approve each form. Default if you say
     nothing: every setting stays withheld.
-  - FU-2970 (G27, W3010, W3011): at sitting (1), fetch the five agent programs' pinned releases and record each
+  - FU-2949 (G27, W3010, W3011): at sitting (1), fetch the five agent programs' pinned releases and record each
     version, sha256 and date in locks/worker/agents.json, and write the framework's lock with scripts/worker_lock.py.
     Default if you say nothing: every agent stays "not installed here"; a pin switches nothing on.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
