@@ -1,0 +1,155 @@
+{
+ "captured": "G55 (W1923): the answers of POST /api/v1/describe/file, /web and /voice and GET /engines on a fresh store with no transcriber installed and DESCRIBE_WEB_FETCH unset; every input made up",
+ "audio": {
+  "medium": "audio",
+  "kind": "wav",
+  "sha256": "643f8a8dc8bd9c19225afffad2becfec5426180b3749cb208abdf1a6c8354efc",
+  "bytes": 32044,
+  "never_executed": true,
+  "nothing_fetched": true,
+  "state": "received, not read",
+  "read_by": "the platform's own reader (the standard library, in a contained process with the network none)",
+  "facts": {
+   "container": "wav",
+   "format_tag": 1,
+   "channels": 1,
+   "sample_rate_hz": 16000,
+   "bits_per_sample": 16,
+   "seconds": 1.0
+  },
+  "text": null,
+  "not_read": [
+   "the sound itself (no words were heard: nothing here transcribes)"
+  ],
+  "said": "received, not read: only its header was read (read by the platform's own reader (the standard library, in a contained process with the network none); the words were not heard: no local transcriber is installed (whisper.cpp's program is not on this machine))",
+  "kept": false
+ },
+ "csv": {
+  "medium": "data",
+  "kind": "csv",
+  "sha256": "e7b5618816d6799bf0125338306b81d986eb7a0f4c27bc90ce0aa721b76ebc2e",
+  "bytes": 27,
+  "never_executed": true,
+  "nothing_fetched": true,
+  "state": "read",
+  "read_by": "the platform's own reader (the standard library, in a contained process with the network none)",
+  "facts": {
+   "format": "csv",
+   "rows": 2,
+   "columns": 2,
+   "column_names": [
+    "name",
+    "amount"
+   ],
+   "column_kinds": [
+    "text",
+    "numbers"
+   ]
+  },
+  "text": "A table of 2 row(s) and 2 column(s): name (text); amount (numbers).",
+  "not_read": [],
+  "said": "read by the platform's own reader (the standard library, in a contained process with the network none)",
+  "kept": false
+ },
+ "web_off": {
+  "status": 403,
+  "body": {
+   "detail": {
+    "refused": true,
+    "step": "switch",
+    "why": "fetching a web page by its address is off on this machine (DESCRIBE_WEB_FETCH is not \"true\"): nothing was sent. Save the page and attach the file instead",
+    "nothing_sent": true
+   }
+  }
+ },
+ "voice_off": {
+  "status": 503,
+  "body": {
+   "detail": "Voice is not available here: no local transcriber is installed (whisper.cpp's program is not on this machine). Nothing was sent anywhere; type the instruction instead."
+  }
+ },
+ "engines": {
+  "media": [
+   "audio",
+   "video",
+   "data",
+   "web",
+   "artefact"
+  ],
+  "engines": {
+   "audio": [
+    {
+     "engine": "audio container reader",
+     "reads": "format, channels, rate and length",
+     "state": "installed",
+     "by": "the platform's own reader (the standard library, in a contained process with the network none)"
+    },
+    {
+     "engine": "whisper.cpp",
+     "reads": "the words spoken",
+     "state": "not installed",
+     "said": "no local transcriber is installed (whisper.cpp's program is not on this machine)"
+    }
+   ],
+   "video": [
+    {
+     "engine": "video container reader",
+     "reads": "length, tracks and picture size",
+     "state": "installed",
+     "by": "the platform's own reader (the standard library, in a contained process with the network none)"
+    },
+    {
+     "engine": "a vision engine",
+     "reads": "the pictures",
+     "state": "not installed",
+     "said": "the pictures were not read: no local vision engine is installed here"
+    }
+   ],
+   "data": [
+    {
+     "engine": "data reader",
+     "reads": "a CSV, TSV, JSON or JSON-lines file's shape and column names",
+     "state": "installed",
+     "by": "the platform's own reader (the standard library, in a contained process with the network none)"
+    }
+   ],
+   "web": [
+    {
+     "engine": "page fetcher",
+     "reads": "a web page by its address",
+     "state": "off",
+     "switch": "off",
+     "said": "fetching a web page by its address is off on this machine (DESCRIBE_WEB_FETCH is not \"true\"): nothing was sent. Save the page and attach the file instead"
+    },
+    {
+     "engine": "page text reader",
+     "reads": "a page's visible text (scripts never run, links never followed)",
+     "state": "installed",
+     "by": "the platform's own reader (the standard library, in a contained process with the network none)"
+    }
+   ],
+   "artefact": [
+    {
+     "engine": "artefact reader",
+     "reads": "a zip's listing (never extracted), a GGUF or safetensors model's header",
+     "state": "installed",
+     "by": "the platform's own reader (the standard library, in a contained process with the network none)"
+    },
+    {
+     "engine": "ONNX header reader",
+     "reads": "an ONNX model's version, producer, opsets and graph counts (never loaded or run)",
+     "state": "installed",
+     "by": "the platform's own reader (the standard library, in a contained process with the network none)"
+    }
+   ],
+   "render": [
+    {
+     "engine": "local video renderer (ffmpeg)",
+     "state": "not evaluable here",
+     "said": "the local video renderer is installed, but the box it runs in is not: not evaluable here: this machine is not a worker (WS_LOOP_WORKER is not on)"
+    }
+   ],
+   "never": "nothing a person gives is run, loaded, extracted or followed, and no model reads it"
+  }
+ }
+}

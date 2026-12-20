@@ -198,6 +198,9 @@ _TWIN_WHY = ("a person's digital twin (W1972): another person's id is answered 4
              "nothing is written into it")
 for _m, _p in TWIN_ROUTES[2:]:
     ROUTE_CLASS[(_m, _p)] = (DRIVEN, _TWIN_WHY, "model_id")
+#  G55 (W1925, P6.14 clause 1) - a stage-2 run kept on a twin (body model_id): the caller's own twin only, another's
+#  answered as an id that names no twin and nothing written into it; driven by test_w1719_'s "model_id" recipe
+ROUTE_CLASS[("POST", "/api/v1/twin/stage2")] = (DRIVEN, _TWIN_WHY, "model_id")
 #  ══ F04 (W1974; found-row round, 2026-12-05) - EVERY KIND THE CENSUS NAMES IS DRIVEN OR RULED ══════════════════════
 #  NOT_DRIVEN_YET is left with no kind: each kind named under NOT_DRIVEN_ROW has a recipe in test_w1719_ (the first
 #  person's record made through the real routes, every route of the kind driven as the second person), or a ruling
@@ -518,6 +521,11 @@ ROUTE_CLASS[("POST", "/api/v1/qep/translations/{locale}/proposals/{proposal_id}/
 KINDS["teaching_id"] = (DRIVEN, "a live teaching session (G52, W1916): anyone who is neither its teacher nor one of "
                                 "its learners reads, joins and changes none of it (its room, board, screen, lines, "
                                 "materials, breakouts or records), answered as an id that names no session")
+#  G49 (W1909, P6.5 clause 1) - a lesson or quiz assigned in a circle: its done mark answers a second person (another
+#  learner of the circle, the educator, anyone else) as an id that names nothing, driven by test_w1719_'s recipe and
+#  test_w1909_
+KINDS["lesson_assignment_id"] = (DRIVEN, "a lesson or quiz assigned to one learner of a circle (G49, W1909): another "
+                                         "learner's token marks none of it done, answered as an id that names nothing")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

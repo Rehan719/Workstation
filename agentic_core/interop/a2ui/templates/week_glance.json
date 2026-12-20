@@ -1,0 +1,20 @@
+{
+ "id": "week_glance",
+ "about": "W3319 (AP-20): a reviewed template - the week at a glance, as a layout with its places named; the page that holds the person's own week is linked, and no record is read into the surface.",
+ "intents": ["week_glance"],
+ "surface": {
+  "version": "1.0",
+  "surfaceId": "week-glance",
+  "root": "col",
+  "components": [
+   {"id": "col", "component": "Column", "gap": "medium", "children": ["head", "lead", "div", "row"]},
+   {"id": "head", "component": "Heading", "level": "2", "text": {"path": "/title"}},
+   {"id": "lead", "component": "Text", "tone": "muted", "text": {"path": "/lead"}},
+   {"id": "div", "component": "Divider"},
+   {"id": "row", "component": "Row", "gap": "small", "children": ["b1", "b2"]},
+   {"id": "b1", "component": "Button", "action": "open.my_week", "variant": "primary"},
+   {"id": "b2", "component": "Button", "action": "open.notifications", "variant": "secondary"}
+  ],
+  "dataModel": {"title": "Your week", "lead": "Your own week is on its page: what is due, what moved and what is new."}
+ }
+}

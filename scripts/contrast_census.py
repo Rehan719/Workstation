@@ -281,6 +281,43 @@ def charts(tokens: dict) -> dict:
     return out
 
 
+# ── merged round G22 (W3319, AP-20; P17.19) - THE A2UI LEG: every catalogue component's pairs, both themes
+#  agentic_core/interop/a2ui/rules.json names, for each component of the catalogue, the text pairs its primitive draws
+#  (a semantic text name on a semantic surface, large or not); an interactive component adds the focus ring on the
+#  surfaces it sits on, and a field its edge (border-strong). Each is measured in each theme by Palette.on, as the
+#  semantic pairs are. A component that draws no text (a row, a divider, an image) has no text leg and says so.
+A2UI_RULES = "agentic_core/interop/a2ui/rules.json"
+A2UI_ON = ("surface", "surface-raised")
+
+
+def a2ui_leg(tokens: dict, root: pathlib.Path = ROOT) -> dict:
+    spec = json.loads((root / A2UI_RULES).read_text(encoding="utf-8"))
+    comps = {}
+    ok = True
+    for name, c in sorted(spec["components"].items()):
+        legs = [(fg, bg, FLOORS["large_text" if large else "text"], "text") for fg, bg, large in c.get("draws") or []]
+        if c.get("interactive"):
+            legs += [("focus", s, FLOORS["focus"], "focus") for s in A2UI_ON]
+        if c.get("edge"):
+            legs += [("border-strong", s, FLOORS["border_strong"], "edge") for s in A2UI_ON]
+        out = {"legs": len(legs)}
+        if not legs:
+            out["said"] = "draws no text, focus ring or edge of its own: nothing to measure"
+        for theme in THEMES:
+            pal = Palette(tokens, theme)
+            rows = []
+            for fg, bg, floor, kind in legs:
+                ratio = pal.on(fg, bg)
+                rows.append({"fg": fg, "on": bg, "kind": kind, "ratio": round(ratio, 2), "floor": floor,
+                             "meets_floor": ratio >= floor})
+                ok = ok and ratio >= floor
+            out[theme] = rows
+        comps[name] = out
+    return {"about": ("W3319: each A2UI catalogue component's text pairs, focus ring and field edge, measured in both "
+                      "themes from rules.json's draws; it states ratios and floors and nothing more"),
+            "components": comps, "every_leg_meets_its_floor": ok}
+
+
 def measure(root: pathlib.Path = ROOT, census: dict | None = None, tokens: dict | None = None) -> dict:
     sys.path.insert(0, str(root / "scripts"))
     import appearance_census
@@ -295,6 +332,7 @@ def measure(root: pathlib.Path = ROOT, census: dict | None = None, tokens: dict 
         "floors": FLOORS,
         **compute(tokens, census, registered(root)),
         "charts": charts(tokens),
+        "a2ui": a2ui_leg(tokens, root),
     }
 
 
@@ -454,6 +492,9 @@ def main(argv=None) -> int:
         for r in t["failing"][:15]:
             print(f"  {r['text']} on {r['bg']}: {r['ratio']} (floor {r['floor']}, {r['uses']} uses)"
                   + ("" if r["registered_by"] else "  NOT REGISTERED"))
+    leg = doc.get("a2ui") or {}
+    print(f"a2ui: {len(leg.get('components') or {})} catalogue components, every leg at or over its floor in both "
+          f"themes: {leg.get('every_leg_meets_its_floor')}")
     if a.write:
         with open(ROOT / OUT, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")

@@ -74,12 +74,13 @@
   },
   {
    "id": "synthesis-and-ingestion",
-   "holds": "uploads, synthesis and the general AI query doors",
+   "holds": "uploads, synthesis and the general AI query doors; Describe in every medium and the Chief's voice (W1923, merged round G55)",
    "modules": [
     "agentic_core.synthesis.api",
     "agentic_core.ingestion.api",
     "agentic_core.api.ai_query",
-    "agentic_core.api.ai_orchestration"
+    "agentic_core.api.ai_orchestration",
+    "agentic_core.api.describe"
    ],
    "pages": []
   },
@@ -355,7 +356,7 @@
   },
   {
    "id": "platform",
-   "holds": "sign-in, health and the top-level pages, and an invited person's set-password link, and a person's own streamed runs read again from Last-Event-ID, stopped or re-checked after an interrupt (AG-UI's run routes, W3313, merged round G21)",
+   "holds": "sign-in, health and the top-level pages, and an invited person's set-password link, and a person's own streamed runs read again from Last-Event-ID, stopped or re-checked after an interrupt (AG-UI's run routes, W3313, merged round G21), and the A2UI surfaces the platform composes for its own pages (merged round G22, W3318-W3320)",
    "modules": [
     "agentic_core.auth.core",
     "agentic_core.app_mvp",
@@ -364,7 +365,8 @@
     "agentic_core.api.qep_admin",
     "agentic_core.api.appearance",
     "agentic_core.auth.outside_signin",
-    "agentic_core.interop.agui.adapter"
+    "agentic_core.interop.agui.adapter",
+    "agentic_core.api.a2ui"
    ],
    "pages": [
     "./pages",

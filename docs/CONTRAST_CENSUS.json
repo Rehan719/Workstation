@@ -1468,5 +1468,774 @@
    },
    "distinguishable": true
   }
+ },
+ "a2ui": {
+  "about": "W3319: each A2UI catalogue component's text pairs, focus ring and field edge, measured in both themes from rules.json's draws; it states ratios and floors and nothing more",
+  "components": {
+   "Button": {
+    "legs": 5,
+    "dark": [
+     {
+      "fg": "accent-ink",
+      "on": "accent",
+      "kind": "text",
+      "ratio": 16.19,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 14.63,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-muted",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.96,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 7.49,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 6.51,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ],
+    "light": [
+     {
+      "fg": "accent-ink",
+      "on": "accent",
+      "kind": "text",
+      "ratio": 6.4,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 13.94,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-muted",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.83,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 3.34,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 3.12,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ]
+   },
+   "Card": {
+    "legs": 2,
+    "dark": [
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 14.63,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 14.63,
+      "floor": 4.5,
+      "meets_floor": true
+     }
+    ],
+    "light": [
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 13.94,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 13.94,
+      "floor": 4.5,
+      "meets_floor": true
+     }
+    ]
+   },
+   "Chart": {
+    "legs": 2,
+    "dark": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 17.85,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-muted",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.96,
+      "floor": 4.5,
+      "meets_floor": true
+     }
+    ],
+    "light": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 15.7,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-muted",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.83,
+      "floor": 4.5,
+      "meets_floor": true
+     }
+    ]
+   },
+   "CheckBox": {
+    "legs": 5,
+    "dark": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 17.85,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 7.49,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 6.51,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface",
+      "kind": "edge",
+      "ratio": 3.75,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface-raised",
+      "kind": "edge",
+      "ratio": 3.07,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ],
+    "light": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 15.7,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 3.34,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 3.12,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface",
+      "kind": "edge",
+      "ratio": 3.68,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface-raised",
+      "kind": "edge",
+      "ratio": 3.26,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ]
+   },
+   "Column": {
+    "legs": 0,
+    "said": "draws no text, focus ring or edge of its own: nothing to measure",
+    "dark": [],
+    "light": []
+   },
+   "DateField": {
+    "legs": 6,
+    "dark": [
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 14.63,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-secondary",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 12.02,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 7.49,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 6.51,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface",
+      "kind": "edge",
+      "ratio": 3.75,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface-raised",
+      "kind": "edge",
+      "ratio": 3.07,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ],
+    "light": [
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 13.94,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-secondary",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.23,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 3.34,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 3.12,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface",
+      "kind": "edge",
+      "ratio": 3.68,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface-raised",
+      "kind": "edge",
+      "ratio": 3.26,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ]
+   },
+   "Divider": {
+    "legs": 0,
+    "said": "draws no text, focus ring or edge of its own: nothing to measure",
+    "dark": [],
+    "light": []
+   },
+   "Heading": {
+    "legs": 1,
+    "dark": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 17.85,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ],
+    "light": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 15.7,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ]
+   },
+   "Image": {
+    "legs": 0,
+    "said": "draws no text, focus ring or edge of its own: nothing to measure",
+    "dark": [],
+    "light": []
+   },
+   "List": {
+    "legs": 1,
+    "dark": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 17.85,
+      "floor": 4.5,
+      "meets_floor": true
+     }
+    ],
+    "light": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 15.7,
+      "floor": 4.5,
+      "meets_floor": true
+     }
+    ]
+   },
+   "Row": {
+    "legs": 0,
+    "said": "draws no text, focus ring or edge of its own: nothing to measure",
+    "dark": [],
+    "light": []
+   },
+   "Select": {
+    "legs": 6,
+    "dark": [
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 14.63,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-secondary",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 12.02,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 7.49,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 6.51,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface",
+      "kind": "edge",
+      "ratio": 3.75,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface-raised",
+      "kind": "edge",
+      "ratio": 3.07,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ],
+    "light": [
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 13.94,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-secondary",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.23,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 3.34,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 3.12,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface",
+      "kind": "edge",
+      "ratio": 3.68,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface-raised",
+      "kind": "edge",
+      "ratio": 3.26,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ]
+   },
+   "Tab": {
+    "legs": 0,
+    "said": "draws no text, focus ring or edge of its own: nothing to measure",
+    "dark": [],
+    "light": []
+   },
+   "Tabs": {
+    "legs": 4,
+    "dark": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 17.85,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-muted",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.96,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 7.49,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 6.51,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ],
+    "light": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 15.7,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-muted",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.83,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 3.34,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 3.12,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ]
+   },
+   "Text": {
+    "legs": 3,
+    "dark": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 17.85,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-muted",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.96,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-secondary",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 12.02,
+      "floor": 4.5,
+      "meets_floor": true
+     }
+    ],
+    "light": [
+     {
+      "fg": "ink",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 15.7,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-muted",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.83,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-secondary",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.23,
+      "floor": 4.5,
+      "meets_floor": true
+     }
+    ]
+   },
+   "TextField": {
+    "legs": 6,
+    "dark": [
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 14.63,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-secondary",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 12.02,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 7.49,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 6.51,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface",
+      "kind": "edge",
+      "ratio": 3.75,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface-raised",
+      "kind": "edge",
+      "ratio": 3.07,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ],
+    "light": [
+     {
+      "fg": "ink",
+      "on": "surface-raised",
+      "kind": "text",
+      "ratio": 13.94,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "ink-secondary",
+      "on": "surface",
+      "kind": "text",
+      "ratio": 6.23,
+      "floor": 4.5,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface",
+      "kind": "focus",
+      "ratio": 3.34,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "focus",
+      "on": "surface-raised",
+      "kind": "focus",
+      "ratio": 3.12,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface",
+      "kind": "edge",
+      "ratio": 3.68,
+      "floor": 3.0,
+      "meets_floor": true
+     },
+     {
+      "fg": "border-strong",
+      "on": "surface-raised",
+      "kind": "edge",
+      "ratio": 3.26,
+      "floor": 3.0,
+      "meets_floor": true
+     }
+    ]
+   }
+  },
+  "every_leg_meets_its_floor": true
  }
 }

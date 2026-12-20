@@ -1,0 +1,20 @@
+{
+ "id": "start_here",
+ "about": "W3319 (AP-20): a reviewed template - where to begin: the three places most people go first. No data, no person's words.",
+ "intents": ["start_here"],
+ "surface": {
+  "version": "1.0",
+  "surfaceId": "start-here",
+  "root": "col",
+  "components": [
+   {"id": "col", "component": "Column", "gap": "medium", "children": ["head", "lead", "row"]},
+   {"id": "head", "component": "Heading", "level": "2", "text": "Where to begin"},
+   {"id": "lead", "component": "Text", "tone": "secondary", "text": "Your work, your projects and help are each one step away."},
+   {"id": "row", "component": "Row", "gap": "small", "children": ["b1", "b2", "b3"]},
+   {"id": "b1", "component": "Button", "action": "open.my_work", "variant": "primary", "hint": "What is waiting for you"},
+   {"id": "b2", "component": "Button", "action": "open.projects", "variant": "secondary"},
+   {"id": "b3", "component": "Button", "action": "open.support", "variant": "secondary"}
+  ],
+  "dataModel": {}
+ }
+}

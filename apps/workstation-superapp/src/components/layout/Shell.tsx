@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import { isTrustedPage } from '@workstation/ui/catalogue';
 import { useWorkstationBiometrics } from '../../hooks/useWorkstationBiometrics';
 import { useIdentity } from '../../lib/useIdentity';   // W2407 first-impression pass (D4): who is signed in
 import { BiometricStatus } from '../BiometricStatus';
@@ -122,6 +123,10 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   //  W2406 (P11.12 clause 4) - the dock's history is read again at a change of who is signed in or of the entity the
   //  page is on (the cockpit's ?vsb=), and nothing of the last one stays on screen
   const location = useLocation();
+  //  merged round G22 (W3318; P17.18 ACCEPT 6) - a trusted page (sign-in, payment, approval, decision, constitution ...:
+  //  the A2UI rules' static list) carries the shell marker no A2UI component can draw, so a surface placed inside it
+  //  refuses to draw (A2UISurface's runtime check)
+  const trustedShell = isTrustedPage(location.pathname) ? '' : undefined;
   const entity = new URLSearchParams(location.search).get('vsb') ?? '';
   const readKey = `${signIn}|${entity}`;
 
@@ -246,7 +251,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
           </button>
         </div>
         <main className="custom-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden p-4 min-w-0 @container">
-          <div className="mx-auto max-w-full min-w-0">
+          <div className="mx-auto max-w-full min-w-0" data-trusted-shell={trustedShell}>
             <PreviewBanner />
             <ReviewBand />
             {children(activeTab)}
@@ -305,7 +310,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
         <Panel id="shell-page" order={2} defaultSize={80} minSize={30} className="flex flex-col min-h-0 min-w-0 overflow-hidden">
           <div className="flex flex-col flex-1 min-h-0 min-w-0 @container">
             <main className="custom-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden p-8 min-w-0">
-              <div className="mx-auto max-w-full min-w-0">
+              <div className="mx-auto max-w-full min-w-0" data-trusted-shell={trustedShell}>
                 <PreviewBanner />
                 <ReviewBand />
                 {children(activeTab)}

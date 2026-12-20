@@ -24,6 +24,7 @@ class VoiceEngine:
         self.tts_available = self._check_tts()
         self.interrupt_flag = False
         self.is_speaking = False
+        self.last_said = None
         logger.info(f"VoiceEngine Converged. STT: {self.stt_available}, TTS: {self.tts_available}")
 
     def _check_stt(self) -> str:
@@ -40,15 +41,27 @@ class VoiceEngine:
             return "mock"
 
     async def transcribe(self, audio_path: str) -> str:
-        """Sovereign local transcription."""
-        if self.interrupt_flag: return "__INTERRUPTED__"
+        """Sovereign local transcription.
 
-        if self.stt_available == "whisper-cpp":
-            return await self._run_whisper(audio_path)
-        elif self.stt_available == "vosk":
-            return "Vosk transcription result (Fallback)"
-        else:
-            return "Simulated user voice input."
+        W1923 (merged round G55; P6.13 clause 2) - NO WORDS ARE MADE UP. With no transcriber this returned "Simulated
+        user voice input." and, with Vosk, "Vosk transcription result (Fallback)": words nobody spoke, handed on as
+        what the person said. Now the one local path (agentic_core/describe/media.py transcribe: whisper.cpp in the
+        namespace box, the network none, the recording removed after the call) is asked, and where it is not
+        installed this answers "" and says why in `last_said`. Nothing is sent to an outside service."""
+        if self.interrupt_flag: return "__INTERRUPTED__"
+        from agentic_core.describe import media as _media1923
+        try:
+            with open(audio_path, "rb") as fh:
+                audio = fh.read(_media1923.MAX_BYTES + 1)
+        except OSError as e:
+            self.last_said = f"the recording could not be read ({e.__class__.__name__})"
+            return ""
+        if len(audio) > _media1923.MAX_BYTES:
+            self.last_said = "the recording is longer than the local transcriber takes"
+            return ""
+        got = await asyncio.to_thread(_media1923.transcribe, audio)
+        self.last_said = got["said"]
+        return got["text"] or ""
 
     async def speak(self, text: str, voice_profile: str = "default"):
         """Synthesize instruction locally with real-time interrupt check."""
@@ -74,19 +87,6 @@ class VoiceEngine:
         """Immediately halts current auditory emission (Co-sovereignty)."""
         self.interrupt_flag = True
         logger.warning("Voice: Emission interrupted by user.")
-
-    async def _run_whisper(self, audio_path: str) -> str:
-        try:
-            proc = await asyncio.create_subprocess_exec(
-                "whisper-cpp", "-f", audio_path, "-otxt",
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE
-            )
-            stdout, _ = await proc.communicate()
-            return stdout.decode().strip()
-        except Exception as e:
-            logger.error(f"whisper.cpp failure: {e}")
-            return "Error in transcription"
 
     async def _run_piper(self, text: str, profile: str):
         """Executes Piper TTS for edge-first audio with shell injection protection."""

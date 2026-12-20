@@ -47,6 +47,10 @@ UPLOAD_CAPS = (
     ("POST", "/api/v1/career/uploads/auto", CAREER_CLASSIFY_CAP, "a career document to classify"),
     ("POST", "/api/v1/avatar/transcribe", AVATAR_TRANSCRIBE_CAP, "one voice recording"),
     ("POST", "/api/v1/avatar/chat", AVATAR_CHAT_CAP, "a message with one photo as base64"),
+    ("POST", "/api/v1/describe/file", ("agentic_core.describe.media", "MAX_BYTES"),
+     "one file to describe, read in a contained process and not kept (W1923's own cap)"),
+    ("POST", "/api/v1/describe/voice", ("agentic_core.api.describe", "VOICE_MOST"),
+     "one voice recording for the AI CEO chat, heard by the local transcriber and not kept (W1923's own cap)"),
     ("POST", "/api/v1/sole-trader/ledger/import", ("agentic_core.api.sole_trader", "MAX_TEXT", JSON_CHAR_BYTES_MOST),
      "a bank's CSV export as JSON text: MAX_TEXT characters, each as many bytes as JSON can spend on one (review 2: "
      "at two, a valid 19,000-row export in Japanese was refused here before the route's own limits answered; the "

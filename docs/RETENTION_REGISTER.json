@@ -960,7 +960,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "holds": "per owner (owner_id: the account's name since W1972; a twin made before it has none and is the administrator's): the system a person described (its name and description), the model's text, each scenario's name, description, parameters and what served it, and the twin's level (descriptive); a twin the transformation cascade wrote for an entity also names that entity (entity_scope)",
+   "holds": "per owner (owner_id: the account's name since W1972; a twin made before it has none and is the administrator's): the system a person described (its name and description), the model's text, each scenario's name, description, parameters and what served it, and the twin's level (descriptive); a twin the transformation cascade wrote for an entity also names that entity (entity_scope); since G55 (W1925) the last 20 stage-2 runs kept on it (each model's digest, its modelled figures and checks; not who stated each assumption)",
    "erasure": {
     "method": "agentic_core.retention.erase: the person's digital twins (W1972), each whole with its scenarios; a twin the transformation cascade wrote for an entity is kept with that entity's records, and a twin with no owner is nobody's to erase and is kept",
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
@@ -1367,7 +1367,7 @@
     "method": "agentic_core.retention.erase: the person's forge runs (W1974); a run made before W1974 names no one and is kept (the administrator's only)",
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    },
-   "holds": "per run: the objective, name, domain, usage area, each stage's output and the integrated deliverable, and since W1974 its maker",
+   "holds": "per run: the objective, name, domain, usage area, each stage's output and the integrated deliverable, and since W1974 its maker; since G55 (W1927) a Simulator stage given a stage-2 model keeps that model and its modelled record in its stage output",
    "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
   },
   {
@@ -3717,9 +3717,9 @@
    ],
    "reached": false,
    "why_not_reached": "held (hold H28, W1777 and W1778, merged round M33): every route answers 423 before any read or write until sign-in is on and the Owner's dated release or a review account opens it, so the retention drive's made-up person writes nothing here; W1778's guard opens it in its own process and drives the eraser below; M44's later parts are held as well (the circle extras' hold), and W1828's and W1829's guards drive their eraser in their own process",
-   "holds": "the named educator (account, id, the day named); the one circle (its educator, each learner's account and the day added); each assignment (passage id, the educator's own instruction, the days assigned, opened and marked done; no score, duration or rank field); each share (what, the days shared and until, with whom; a note's text); each private pinned note (passage id, text, the day pinned); M44 (W1828, W1829), its later parts: each note the educator pinned to a word (the assignment, the passage id, the word's number, the educator's words, the day, the educator and the learner); each attestation (the educator, the learner, the educator's words, the day given and the day recorded, the wording's review key); each personal challenge (the learner, the kind of fact, against what, the day set); each judged event (the organiser, the title, the criteria in the organiser's words, the judges, the days made and opened, the register row read, the entrants with the days entered, and each judge's mark per criterion per entrant); each circle's weekly tally of portions marked done (the circle, the week, the count, the fewest learners whose opt-in stood at a count and those learners' account ids: no name; a week that counted a learner who leaves, deletes their records or is erased is closed, its count dropped and their id taken out). No score of a recitation, rank or placing field",
+   "holds": "the named educator (account, id, the day named); the one circle (its educator, each learner's account and the day added); each assignment (passage id, the educator's own instruction, the days assigned, opened and marked done; no score, duration or rank field); each share (what, the days shared and until, with whom; a note's text); each private pinned note (passage id, text, the day pinned); M44 (W1828, W1829), its later parts: each note the educator pinned to a word (the assignment, the passage id, the word's number, the educator's words, the day, the educator and the learner); each attestation (the educator, the learner, the educator's words, the day given and the day recorded, the wording's review key); each personal challenge (the learner, the kind of fact, against what, the day set); each judged event (the organiser, the title, the criteria in the organiser's words, the judges, the days made and opened, the register row read, the entrants with the days entered, and each judge's mark per criterion per entrant); each circle's weekly tally of portions marked done (the circle, the week, the count, the fewest learners whose opt-in stood at a count and those learners' account ids: no name; a week that counted a learner who leaves, deletes their records or is erased is closed, its count dropped and their id taken out). No score of a recitation, rank or placing field; G49 (W1909, P6.5 clauses 1-3; FU-2141): each lesson or quiz assigned (the circle, the learner, the educator, the lesson's id, whether its quiz, the educator's own instruction, the days assigned and marked done; no score field); each announcement (the circle, the educator, their words, the day); each written feedback on a share (the circle, the share, the learner, the educator, their words, the day; no grade field); each place on a circle's board (the circle, the learner, the day chosen); an educator's naming's end (the day, the command) and a closed circle's former learners (their account, the day added, the sentence they were told)",
    "erasure": {
-    "method": "agentic_core.retention.erase: a person's notes, assignments, shares and recordings, their place in a circle, and a named educator's record and circle (W1777, W1778, held: hold H28); and the later parts (M44, W1828, W1829): every note pinned to a word, attestation, challenge, judged event entry and mark naming the person, a judge's marks and place, and an erased educator's events and tallies, and every weekly tally that counted the person closed, its count dropped (circle_extras/store.py, held: the circle extras' hold)",
+    "method": "agentic_core.retention.erase: a person's notes, assignments, shares and recordings, their place in a circle, and a named educator's record and circle (W1777, W1778, held: hold H28); and the later parts (M44, W1828, W1829): every note pinned to a word, attestation, challenge, judged event entry and mark naming the person, a judge's marks and place, and an erased educator's events and tallies, and every weekly tally that counted the person closed, its count dropped (circle_extras/store.py, held: the circle extras' hold); G49: every lesson assignment, feedback and board place naming the person, an erased educator's announcements, and a closed circle's former-learner entry (circle_extras/store.py, circle.py)",
     "key": "the account's name (learner; account; educator)"
    },
    "period": {
@@ -5547,6 +5547,29 @@
    "holds": "each teacher's onboarding record: the account's name and id, who named them and on what basis (the Owner's own words), the day recorded and the command that recorded it",
    "erasure": {
     "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person's teacher onboarding record (G46, W1901, held: hold H28)",
+    "key": "the account's name"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "teacher_vetting.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/auth/teacher_vetting.py:_path"
+   ],
+   "lives": [
+    "teacher_vetting.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: written by the Owner's command only (G49, FU-2075), for a teacher's vetting and a teacher-to-child link (held: hold H63, made-up children only); none of the drive's people is vetted or linked",
+   "holds": "each vetting record (the account's name and id, the type of check, its date and its reference as the Owner entered them, never the certificate; the day recorded and the command) and each teacher-to-child link (the child's and the teacher's names and ids, the vetting's dates, the day linked and the command)",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person's vetting records and every link naming them as teacher or child (G49, FU-2075, held: hold H63)",
     "key": "the account's name"
    },
    "period": {

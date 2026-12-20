@@ -1074,7 +1074,7 @@ def tajwid_seen(content_key, seen_hash) -> Optional[str]:
 ATTESTATION_WORDING_PREFIX = "circle-attestation-wording:"
 #  W1905 - a named author's lesson and its explanations (religious_domain/authored_lessons): decided as a tajwid rule
 #  is, only from a scholar's own plain account (403 otherwise) and only with the fingerprint of the text shown (409)
-AUTHORED_PREFIXES = ("lesson:", "explanation:")
+AUTHORED_PREFIXES = ("lesson:", "explanation:", "quiz:")     # G49 (W1907) - and a lesson's quiz
 AUTHORED_NOT_A_SCHOLAR = ("A lesson or an explanation is approved only by a scholar on the roster from their own "
                           "plain account: never an administrator's, a reviewer's, one of the Owner's review "
                           "accounts, a child's or a tester's, even with its name on the roster. Nothing was recorded.")

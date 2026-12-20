@@ -97,7 +97,7 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 from agentic_core.config import data_path
-from typing import Any, Literal
+from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -2265,6 +2265,29 @@ def _change_said(change: dict) -> str | None:
     return chr(10).join(x for x in said if x) or None
 
 
+def _stage2_prevalidation(change: dict) -> dict | None:
+    """W1925 (merged round G55; P6.14 clause 1) - TWIN PRE-VALIDATION RUNS THE STAGE-2 SIMULATION FOR A HIGH CHANGE.
+    A HIGH or CRITICAL change that carries a stage-2 model of its own stated assumptions (`stage2_model`, set by POST
+    /{cca_id}/twin-prevalidate) is worked through agentic_core/simulation/stage2.py, and its MODELLED figures are kept
+    beside the verdict. They never ARE the verdict: a check that holds in the model is not a pass of the change, the
+    verdict below is decided as before, and a person decides the change. None when the change carries no model."""
+    model = change.get("stage2_model") if isinstance(change, dict) else None
+    if model is None:
+        return None
+    from agentic_core.simulation import stage2 as _s2
+    if _TIER_RANK[effective_tier(change)] < _TIER_RANK["HIGH"]:
+        return {"run": False, "label": _s2.LABEL,
+                "said": f"a stage-2 pre-validation is run for a HIGH or CRITICAL change; this one is "
+                        f"{effective_tier(change)}, so its model was not run"}
+    try:
+        rec = _s2.run(model)
+    except _s2.Refused as e:
+        return {"run": False, "label": _s2.LABEL, "said": f"its stage-2 model was not run: {e}"}
+    return {"run": True, **rec, "is_the_verdict": False,
+            "said": ("modelled from the change's stated assumptions; the figures and checks are the model's, not a "
+                     "pass or a fail of the change, and a person decides")}
+
+
 async def _twin_prevalidate(change: dict) -> dict:
     """§17.5 invariant — pre-validation before a MAJOR change (HIGH/CRITICAL). There is no registered
     twin model: the serving resource is ASKED to forward-simulate the change over the live organism
@@ -2327,7 +2350,11 @@ async def _twin_prevalidate(change: dict) -> dict:
         else:
             healthy = float(_m) >= 0.6 and ctx["immune"]["threat_level"] in ("NOMINAL", "ELEVATED")
             verdict, source = ("pass" if healthy else "fail"), "health_gate_default"
+    import asyncio as _aio_s2r1
+    #  review 1 (G55): off the event loop - a run inside MAX_WORK takes seconds
+    _s2_1925 = await _aio_s2r1.to_thread(_stage2_prevalidation, change)   # W1925 (G55) - beside the verdict
     return {
+        **({"stage2": _s2_1925} if _s2_1925 is not None else {}),
         "verdict": verdict,
         "source": source,
         "composite_health_at_sim": ctx["composite_health"],
@@ -2351,8 +2378,14 @@ async def _twin_prevalidate(change: dict) -> dict:
     }
 
 
+class TwinPrevalidateRequest(BaseModel):
+    #  W1925 (G55) - a stage-2 model of the change's stated assumptions; kept on the change and run for a HIGH one
+    model: Optional[dict] = None
+
+
 @router.post("/{cca_id}/twin-prevalidate")
-async def twin_prevalidate(cca_id: str, user: dict | None = Depends(get_current_user)):
+async def twin_prevalidate(cca_id: str, req: Optional[TwinPrevalidateRequest] = None,
+                           user: dict | None = Depends(get_current_user)):
     """Run (or refresh) the §17.5 pre-validation for a change. Required before /implement on
     HIGH/CRITICAL tiers. With no twin model the verdict is an organism health gate, said so.
 
@@ -2363,6 +2396,14 @@ async def twin_prevalidate(cca_id: str, user: dict | None = Depends(get_current_
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
     if c["status"] in ("implemented", "withdrawn"):
         raise HTTPException(status_code=400, detail=f"Change is {c['status']} — pre-validation is moot.")
+    _model1925 = req.model if req is not None else None
+    if _model1925 is not None:
+        from agentic_core.simulation import stage2 as _s2v
+        try:
+            _s2v.declare(_model1925)                     # W1925 - a model that cannot be read is refused, not kept
+        except _s2v.Refused as e:
+            raise HTTPException(status_code=422, detail=f"the stage-2 model was not taken: {e}") from None
+        c = {**c, "stage2_model": _model1925}
     tp = await _twin_prevalidate(c)          # the await stays OUTSIDE the lock
     principal = _actor(user)
 
@@ -2370,6 +2411,8 @@ async def twin_prevalidate(cca_id: str, user: dict | None = Depends(get_current_
         if fresh["status"] in ("implemented", "withdrawn"):
             raise HTTPException(status_code=400,
                                 detail=f"Change is {fresh['status']} — pre-validation is moot.")
+        if _model1925 is not None:
+            fresh["stage2_model"] = _model1925          # W1925 - kept, so a later pre-validation runs it again
         fresh["twin_prevalidation"] = tp
         fresh.setdefault("audit_trail", []).append(
             {"event": f"twin_prevalidation_{tp['verdict']}", "ts": tp["simulated_at"],

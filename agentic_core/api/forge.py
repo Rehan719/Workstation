@@ -114,12 +114,42 @@ def _save(rows: List[Dict[str, Any]]) -> None:
     atomic_write_json(_STORE, rows[-100:])
 
 
+#  W1927 (merged round G55; P6.14 clause 2) - EACH FACILITY'S OWN PROCEDURE, INPUTS AND PROVENANCE, OR A STATEMENT THAT
+#  IT HAS NONE, read from docs/FORGE_FACILITIES.json whole and strictly: every stage has exactly one row and every row
+#  names a stage. A register that does not read whole is said on the answer, never guessed at.
+_FACILITIES = Path(__file__).resolve().parents[2] / "docs" / "FORGE_FACILITIES.json"
+
+
+def facilities() -> Dict[str, Any]:
+    """{ok: True, rows: {stage id: row}} or {ok: False, why}."""
+    try:
+        from agentic_core.config import read_json_strict
+        doc = read_json_strict(_FACILITIES, None, dict)
+        rows = {r["id"]: r for r in doc["facilities"]}
+        if len(rows) != len(doc["facilities"]) or set(rows) != set(_STAGES):
+            return {"ok": False, "why": "the facilities register does not name each Forge stage exactly once"}
+        for r in rows.values():
+            proc = r["procedure"]
+            if proc.get("kind") not in ("own", "none") or not r.get("inputs") or not isinstance(r.get("provenance"), dict) \
+                    or (proc["kind"] == "none" and not str(proc.get("statement") or "").strip()) \
+                    or (proc["kind"] == "own" and not proc.get("steps")):
+                return {"ok": False, "why": f"the facilities register's row {r['id']!r} is not whole"}
+        return {"ok": True, "rows": rows}
+    except Exception as e:                               # noqa: BLE001 - a register not read whole is said
+        return {"ok": False, "why": f"the facilities register could not be read whole ({type(e).__name__})"}
+
+
 @router.get("/resources")
 async def forge_resources():
     """The digital resource stages selectable for a pipeline."""
+    _fac1927 = facilities()
     return {
         "resources": [{"id": k, "name": v["name"], "role": v["role"],
-                       "biomimetic": v["biomimetic"], "params": v["params"]} for k, v in _STAGES.items()],
+                       "biomimetic": v["biomimetic"], "params": v["params"],
+                       #  W1927 - the facility's own procedure, inputs and provenance, or that it has none
+                       "facility": (_fac1927["rows"][k] if _fac1927["ok"] else None)} for k, v in _STAGES.items()],
+        "facilities_register": ({"ok": True, "source": "docs/FORGE_FACILITIES.json"} if _fac1927["ok"]
+                                else {"ok": False, "why": _fac1927["why"]}),
         #  P3.30 (ledger v16 R4.12) - `params` names keys; the request field that carries them is `config`
         "params_basis": ("`params` lists the keys a stage's configuration may carry. On POST /forge/run each "
                          "stage is {\"type\": <id>, \"config\": {<key>: <value>}} - the request field is "
@@ -229,6 +259,30 @@ async def _execute(req: ForgeRunRequest, owner_id: Optional[str] = None) -> Dict
     for _pos805, sid in enumerate(stage_ids):
         stage = _STAGES[sid]
         cfg = (configs[_pos805] if _pos805 < len(configs) else {}) or {}
+        #  W1927 (G55; P6.14 clause 2) - THE SIMULATOR'S OWN PROCEDURE: a stage-2 model in its configuration is worked
+        #  out by the platform's own arithmetic (agentic_core/simulation/stage2.py), every figure labelled modelled; no
+        #  model is asked, and nothing is committed. A model that cannot be run refuses the run before anything is kept.
+        if sid == "simulator" and isinstance(cfg, dict) and cfg.get("model") is not None:
+            from agentic_core.simulation import stage2 as _s2_1927
+            try:
+                import asyncio as _aio_s2r1
+                #  review 1 (G55): off the event loop - a run inside MAX_WORK takes seconds
+                _rec1927 = await _aio_s2r1.to_thread(_s2_1927.run, cfg["model"])
+            except _s2_1927.Refused as _e1927:
+                raise HTTPException(status_code=422, detail=(f"the Simulator stage's stage-2 model was not run: "
+                                                             f"{_e1927}. Nothing was stored.")) from None
+            result = _s2_1927.summary(_rec1927)
+            context += f"\n\n## {stage['name']} output\n{result[:400]}"
+            outputs.append({"resource": sid, "name": stage["name"], "biomimetic": stage["biomimetic"],
+                            "config": cfg, "output": result, "served_by": "stage2", "stage2": _rec1927,
+                            "evidence_level": None, "evidence_level_number": None,
+                            "evidence_basis": ("MODELLED: the platform's own arithmetic over the model's stated "
+                                               "assumptions; no resource was asked, so it is evidence about no "
+                                               "model and carries no level"),
+                            "level": _s2_1927.LEVEL, "label": _s2_1927.LABEL, "kind": "own_procedure",
+                            "kind_basis": ("the Simulator's own procedure: the stage-2 simulation over the model's "
+                                           "stated assumptions (docs/FORGE_FACILITIES.json); no model was asked")})
+            continue
         prompt = (f"{stage['prompt']}\n\nObjective: {req.objective}\nDomain: {req.domain}\n"
                   + (f"Configuration: {cfg}\n" if cfg else "")
                   + f"Prior pipeline context: {context[-600:]}")
@@ -242,7 +296,11 @@ async def _execute(req: ForgeRunRequest, owner_id: Optional[str] = None) -> Dict
                         "served_by": _served805, **_reply_evidence(_served805),
                         "kind": "persona_prompt",
                         "kind_basis": (f"a prompt asking the serving resource to act as the {stage['name']}; the "
-                                       f"{stage['name']} facility's own engine was not called")})
+                                       f"{stage['name']} facility's own engine was not called"
+                                       #  W1927 - the Simulator has a procedure of its own, used when given a model
+                                       + ("; its own procedure (a stage-2 model in config.model) was not asked for"
+                                          if sid == "simulator" else
+                                          "; it has no procedure of its own (docs/FORGE_FACILITIES.json)"))})
 
     # 3. CoE integrates the multi-type outputs (swarm synthesis)
     integration, integration_served_by = await _q_meta(

@@ -24,6 +24,11 @@ completion, keyed by the learner key derived from the account's name (religious_
 after the learner's opt-in (W1729, checked by the route). A review account's file and each of its facts and records
 carry the review mark (W1950) and are left out of every total. In the learner's export; removed by the learner's own
 delete and by the account erasure (agentic_core.retention.erase).
+
+G49 (W1907, P6.3 clause 4): the same file keeps the learner's quiz facts (quiz_facts: the lesson, the quiz's version, the
+day, how many questions and how many of their answers matched the approved key), written by quiz.keep_fact after the
+opt-in; exported, deleted and erased with the file. A quiz fact never counts towards a course or a record of
+completion, and nothing in it is about recitation.
 """
 from __future__ import annotations
 
@@ -194,7 +199,9 @@ def export_of(key: str) -> Optional[Dict[str, Any]]:
         return None
     except Exception:                       # noqa: BLE001 - a file not read whole is said, never a 500 of the export
         return {"unreadable": True, "said": "your completions are kept but could not be read whole"}
-    return {"facts": d.get("facts") or [], "records": d.get("records") or []} if d else None
+    #  G49 (W1907) - and the facts of the quizzes they finished (quiz.keep_fact), kept in the same file
+    return {"facts": d.get("facts") or [], "records": d.get("records") or [],
+            "quiz_facts": d.get("quiz_facts") or []} if d else None
 
 
 def delete_own(key: str) -> List[str]:

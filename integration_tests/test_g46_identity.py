@@ -701,7 +701,9 @@ def test_g46_the_holds_switches_and_registers_say_what_was_built_and_what_stays_
         r = reg[hid]
         assert r["site"]["file"] == f and r["site"]["check"] in (ROOT / f).read_text(encoding="utf-8"), hid
         assert f'is_open("{hid}", ' in (ROOT / f).read_text(encoding="utf-8") and r["released_on"] is None, hid
-    assert reg["H10"]["built"] and reg["H19"]["built"] and reg["H55"]["built"] and reg["H11"]["built"] is False
+    #  CHANGED ON PURPOSE (2026-12-19, merged round G49, W1909; P6.5 clause 2): H11's more circles are built (circle.py
+    #  more_circles asks it too), held and on for review accounts only; a second educator is still named by no one
+    assert reg["H10"]["built"] and reg["H19"]["built"] and reg["H55"]["built"] and reg["H11"]["built"] is True
     assert reg["H10"]["opens_for_review_accounts"] is False and holds.stays_held(reg["H10"])
     dep = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
     pp = json.loads((ROOT / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))

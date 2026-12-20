@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { setCircleFound } from './circleFound';   // W2407 first-impression pass (D2): what this read found
+import { offerRecordingShare } from '../../lib/circleRecordingShare';   // G49 (FU-2140) - the take's share, where open
+import { CircleCoursework } from './CircleCoursework';   // G49 (W1909) - lessons, announcements, feedback; the board
 
 //  W1777 and W1778 (merged round M33; P5.17 clause 4) - THE TEACHING CIRCLE, on the Quran platform's studio (hold H28:
 //  built, held from the public, ON for the Owner's review accounts). Everything drawn here is the server's answer for
@@ -16,7 +18,7 @@ type Share = { id: string; what: string; shared_on: string; until: string | null
   with?: string; from?: string };
 type Circle = { as: 'educator' | 'learner'; circle: any; facts?: Fact[]; assignments?: Fact[];
   shared_with_you?: Share[]; shares?: Share[]; facts_basis?: string; recording_said?: string; basis: string;
-  may_make_circle?: boolean };
+  may_make_circle?: boolean; recording_open?: boolean; closed?: { on: string; said: string } };
 type Note = { id: string; passage: string; note: string; pinned_on: string };
 
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
@@ -38,10 +40,12 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
     try {
       const c = await apiJson<Circle>('/api/v1/qep/circle');
       setCircle(c); setHeld('');
+      offerRecordingShare(c.as === 'learner' && c.recording_open === true);   // G49 (FU-2140) - the server's word
       setCircleFound((c as { circle?: unknown } | null)?.circle ? 'in' : 'none');
     }
     catch (e) {
       setCircle(null);
+      offerRecordingShare(false);
       //  no circle for this account (404) draws nothing; a hold or a refusal is said in the server's words
       const none = e instanceof ApiError && e.status === 404;
       setHeld(none ? '' : said(e));
@@ -54,7 +58,7 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
     if (!signedIn) return undefined;
     setCircleFound('unread');   // W2407 (D2) - before the panels beside it would ask the circle
     void load();
-    return () => setCircleFound('other');
+    return () => { setCircleFound('other'); offerRecordingShare(false); };
   }, [signedIn]);
 
   const act = async (url: string, method: 'POST' | 'DELETE', body?: unknown, done?: string) => {
@@ -110,7 +114,12 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
           </>)}
         </section>
       )}
-      {circle?.as === 'learner' && (
+      {circle?.closed && <p data-testid="qep-circle-closed" className="text-[10px] text-slate-400">{circle.closed.said}</p>}
+      {circle?.circle && (
+        <CircleCoursework learners={learners.map(x => x.account)}
+          shares={(circle.shared_with_you ?? []).map(s => ({ id: s.id, from: s.from, what: s.what }))} />
+      )}
+      {circle?.as === 'learner' && circle.circle && (
         <section data-testid="qep-circle-learner" className="space-y-2">
           <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your circle · educator {circle.circle?.educator}</p>
           <p className="text-[10px] text-slate-400">{circle.facts_basis}</p>

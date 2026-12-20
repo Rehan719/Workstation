@@ -96,7 +96,7 @@
     {
       "namespace": "A2UI",
       "name": "Agent-to-User Interface",
-      "status": "not_built",
+      "status": "built_off",
       "pinned_version": "1.0",
       "accepted": [
         "0.9",
@@ -104,31 +104,34 @@
         "1.0"
       ],
       "floor": "0.9",
-      "schema_files": [
-        {
-          "path": "agentic_core/interop/schemas/a2ui/1.0/a2ui.json",
-          "source_repo": "google/A2UI",
-          "source_path": null,
-          "commit": null,
-          "sha256": null,
-          "read_on": null
-        }
-      ],
+      "schema_files": [],
+      "schema_release": {
+        "folder": "agentic_core/interop/schemas/a2ui/1.0/",
+        "source_repo": "google/A2UI",
+        "files_expected": 11,
+        "note": "G22 (FU-2868): A2UI 1.0 publishes its schema as eleven JSON files (found at Owner Sitting 1, act 6). The register declares the release and names no file before it is read: at the Owner's terminal each file is vendored by `python scripts/protocol_register.py vendor A2UI FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH` (NAME its name in this folder, one subfolder at most), every file from one commit; the release is handed out only whole"
+      },
       "licence": "Apache-2.0",
       "sdk": {
-        "packages": [
-          "a2ui-agent-sdk==0.14.0",
-          "a2ui-a2a==0.5.0"
-        ],
+        "packages": [],
         "environment": "locks/worker/a2ui.txt",
-        "role": "oracle",
-        "state": "pending: the Owner's sitting (1) installs it into its own worker environment (locks/worker/), never into the product's lock; the licence of a2ui-agent-sdk is unknown until read at the sitting (P15.3: unknown is never guessed)"
+        "role": "none: the hand-written stand-in (agentic_core/interop/a2ui/) is the only reader",
+        "state": "removed by merged round G22 on the Owner's ruling of 2026-12-18 (item 5, FU-2864): a2ui-agent-sdk 0.14.0 publishes no licence (the package index's record, its wheel and its source archive, read 2026-12-19: no licence field, expression, classifier or file), so its pin is removed, and a2ui-a2a 0.5.0's with it (it requires a2ui-agent-sdk); the lock stays pending so the module is refused in the product's process"
       },
       "refused_packages": [],
       "downgrade_policy": "below 0.9 is refused; 0.9 and 0.9.1 (the specification's previous versions) are checked message by message against the 1.0 rules, because the SDKs lag the 1.0 specification",
-      "our_modules": [],
+      "our_modules": [
+        "agentic_core/interop/a2ui/validate.py",
+        "agentic_core/interop/a2ui/trusted.py",
+        "agentic_core/interop/a2ui/compose.py",
+        "agentic_core/interop/a2ui/generate.py",
+        "agentic_core/interop/a2ui/rules.json",
+        "agentic_core/api/a2ui.py",
+        "packages/ui/src/catalogue.ts",
+        "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx"
+      ],
       "activation_item": "none of its own: rendered only inside the platform's own pages",
-      "note": "built by AP-19 to AP-21 (merged round G22); AP-22 (inside MCP Apps and over A2A) is after launch"
+      "note": "built by merged round G22 (AP-19 to AP-21; W3318, W3319, W3320): the catalogue on packages/ui primitives, one rules file read by the server's validator and the client's, the trusted-surface guard, the composition cascade and generation on the local model only through the AI gateway; rendered only inside the platform's own pages, written from the published 1.0 shapes by hand (no SDK). No outside party's A2UI is accepted: AP-22 (inside MCP Apps and over A2A) is after launch. The vendored-schema leg is pending until the Owner vendors the release"
     },
     {
       "namespace": "MCP",

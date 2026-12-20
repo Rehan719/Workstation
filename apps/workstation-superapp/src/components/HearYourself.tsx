@@ -12,6 +12,9 @@ import React, { useEffect, useRef, useState } from 'react';
 //  anything else, and nothing assesses it. The sentence shown is the server's (GET /api/v1/qep/device-features), and
 //  the component is drawn only where that answer opens hold H27 (the Owner's review accounts; held from the public).
 //  This is the one file of the app that may use the microphone for the Quran platform (test_w717, changed on purpose).
+//  G49 (FU-2140): where the page hands it onShare (the studio does only where the circle's own answer opens the
+//  recording share, lib/circleRecordingShare.ts), a "Share this recording with my educator" button beside the take hands
+//  that one take to the page at the learner's click, and says the server's sentence back; this file still sends nothing.
 
 //  the quiet that offers the next word, and the level below which a moment counts as quiet (RMS of samples in -1..1)
 export const QUIET_MS = 2500;
@@ -20,13 +23,15 @@ const METER_EVERY_MS = 100;
 
 type Phase = 'idle' | 'asking' | 'recording' | 'recorded';
 
-export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: number; onTake?: (take: Blob | null) => void; onBusy?: (busy: boolean) => void }> = ({ said, words = [], quietMs = QUIET_MS, onTake, onBusy }) => {
+export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: number; onTake?: (take: Blob | null) => void; onBusy?: (busy: boolean) => void; onShare?: (take: Blob) => Promise<string> }> = ({ said, words = [], quietMs = QUIET_MS, onTake, onBusy, onShare }) => {
   const [phase, setPhase] = useState<Phase>('idle');
   const [refusal, setRefusal] = useState('');
   const [take, setTake] = useState<string | null>(null);          // an object URL of the Blob in memory, or none
   const [level, setLevel] = useState(0);
   const [offerNext, setOfferNext] = useState(false);
   const [cue, setCue] = useState(-1);
+  const [sharing, setSharing] = useState(false);              // G49 (FU-2140) - one take at a time
+  const [shareSaid, setShareSaid] = useState('');
   const stream = useRef<MediaStream | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const parts = useRef<Blob[]>([]);
@@ -54,6 +59,7 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
     blob.current = null;
     parts.current = [];
     setTake(null);
+    setShareSaid('');
     onTake?.(null);                                           // W1951 - the page holds no take either
   };
   //  the card closed: whatever was recorded goes with it, and the microphone is let go
@@ -136,6 +142,15 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
     recorder.current = null;
   };
   const discard = () => { drop(); setPhase('idle'); setOfferNext(false); setCue(-1); };
+  //  G49 (FU-2140) - the one take in memory handed to the page at this click, once; the page sends it, not this file
+  const shareIt = async () => {
+    const b = blob.current;
+    if (!b || !onShare || sharing) return;
+    setSharing(true); setShareSaid('');
+    //  the page's share answers in the server's words, a refusal included (lib/circleRecordingShare.ts never rejects)
+    setShareSaid(await onShare(b));
+    setSharing(false);
+  };
   const nextWord = () => { setCue(c => Math.min(c + 1, words.length - 1)); setOfferNext(false); };
 
   return (
@@ -166,6 +181,10 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
             <audio data-testid="hear-yourself-replay" controls src={take} className="h-7" aria-label="Your own recording, played from this tab" />
             <button type="button" data-testid="hear-yourself-discard" onClick={discard}
               className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-vital/40 text-vital">Discard</button>
+            {onShare && (
+              <button type="button" data-testid="hear-yourself-share" onClick={() => void shareIt()} disabled={sharing}
+                className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-sky-500/40 text-sky-300">Share this recording with my educator</button>
+            )}
           </>
         )}
       </div>
@@ -176,6 +195,7 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
           <p data-testid="hear-yourself-cue" aria-hidden="true" lang="ar" className="mt-1 text-sm text-white font-arabic" dir="rtl">{words[cue]}</p>
         </>
       )}
+      {shareSaid && <p role="status" data-testid="hear-yourself-share-said" className="mt-1 text-[9px] text-slate-300">{shareSaid}</p>}
       {refusal && <p role="alert" data-testid="hear-yourself-refusal" className="mt-1 text-[9px] text-amber-400">{refusal}</p>}
     </div>
   );

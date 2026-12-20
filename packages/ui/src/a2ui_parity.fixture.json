@@ -1,0 +1,2365 @@
+{
+ "about": "written by scripts/a2ui_rules.py --write, never by hand: each case with the server validator's verdict; catalogue.test.ts replays them through the client's",
+ "cases": [
+  {
+   "name": "passes: text and a button",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "Hello"
+     },
+     {
+      "id": "b",
+      "component": "Button",
+      "action": "open.projects"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "passes: every field",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "f1",
+       "f2",
+       "f3",
+       "f4"
+      ]
+     },
+     {
+      "id": "f1",
+      "component": "TextField",
+      "name": "topic",
+      "caption": "Topic"
+     },
+     {
+      "id": "f2",
+      "component": "CheckBox",
+      "name": "keep",
+      "caption": "Keep it"
+     },
+     {
+      "id": "f3",
+      "component": "Select",
+      "name": "size",
+      "caption": "Size",
+      "options": [
+       "Small",
+       "Large"
+      ]
+     },
+     {
+      "id": "f4",
+      "component": "DateField",
+      "name": "when",
+      "caption": "When"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "passes: a bound heading and a chart",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "h",
+       "c"
+      ]
+     },
+     {
+      "id": "h",
+      "component": "Heading",
+      "text": {
+       "path": "/title"
+      }
+     },
+     {
+      "id": "c",
+      "component": "Chart",
+      "title": "Tasks",
+      "kind": "bar",
+      "series": {
+       "path": "/s"
+      }
+     }
+    ],
+    "dataModel": {
+     "title": "This week",
+     "s": [
+      {
+       "label": "Mon",
+       "value": 3
+      }
+     ]
+    }
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "passes: tabs",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Tabs",
+      "children": [
+       "t1"
+      ]
+     },
+     {
+      "id": "t1",
+      "component": "Tab",
+      "title": "One",
+      "children": [
+       "x"
+      ]
+     },
+     {
+      "id": "x",
+      "component": "Text",
+      "text": "inside"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "an unknown component",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Marquee",
+      "text": "hi"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "unknown_component"
+   ]
+  },
+  {
+   "name": "a modal",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Modal"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "unknown_component"
+   ]
+  },
+  {
+   "name": "an unknown prop",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x",
+      "colour": "red"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "unknown_prop"
+   ]
+  },
+  {
+   "name": "a style prop",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x",
+      "style": "color:red"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "forbidden_prop"
+   ]
+  },
+  {
+   "name": "an overlay prop",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x",
+      "overlay": true
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "forbidden_prop"
+   ]
+  },
+  {
+   "name": "a position prop",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x",
+      "position": "fixed"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "forbidden_prop"
+   ]
+  },
+  {
+   "name": "a full-screen prop",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x",
+      "fullScreen": true
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "forbidden_prop"
+   ]
+  },
+  {
+   "name": "an event handler prop",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x",
+      "onClick": "go()"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "forbidden_prop"
+   ]
+  },
+  {
+   "name": "a data attribute",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x",
+      "data-trusted-shell": "1"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "forbidden_prop"
+   ]
+  },
+  {
+   "name": "a label of its own",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Button",
+      "action": "open.projects",
+      "label": "Do it"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "forbidden_prop"
+   ]
+  },
+  {
+   "name": "a button with a URL",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Button",
+      "action": "open.projects",
+      "href": "https://example.invalid/"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "forbidden_prop"
+   ]
+  },
+  {
+   "name": "an action not mapped",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Button",
+      "action": "run.anything"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "action_unmapped"
+   ]
+  },
+  {
+   "name": "an action of a trusted kind",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Button",
+      "action": "wallet.pay"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "action_trusted"
+   ]
+  },
+  {
+   "name": "markup in text",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "<b>bold</b>"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "html"
+   ]
+  },
+  {
+   "name": "a script in text",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "<script>x()</script>"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "html"
+   ]
+  },
+  {
+   "name": "a javascript address",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "go javascript:alert(1)"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "url"
+   ]
+  },
+  {
+   "name": "a data address",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "see data:text/html;base64,AAAA"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "url"
+   ]
+  },
+  {
+   "name": "an outside address",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "see https://example.invalid"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "url"
+   ]
+  },
+  {
+   "name": "an outside address, disguised",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "see https​://example.invalid"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "url"
+   ]
+  },
+  {
+   "name": "an event handler string",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x onerror = y"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "handler"
+   ]
+  },
+  {
+   "name": "a style expression",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "url(x)"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "css"
+   ]
+  },
+  {
+   "name": "an image by address",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Image",
+      "dataId": "https://x.invalid/a.png",
+      "alt": "a"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "image"
+   ]
+  },
+  {
+   "name": "an image by id",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Image",
+      "dataId": "brand.mark",
+      "alt": "The mark"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "an image id bound",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Image",
+      "dataId": {
+       "path": "/img"
+      },
+      "alt": "a"
+     }
+    ],
+    "dataModel": {
+     "img": "brand.mark"
+    }
+   },
+   "ok": false,
+   "codes": [
+    "binding"
+   ]
+  },
+  {
+   "name": "approval vocabulary",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "Approve payment"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary, disguised",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "A​pprove"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary, full width",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "ａｐｐｒｏｖｅ"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary, Arabic",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "ادفع الآن"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary, accented",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "Záhlung"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary through the data model",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": {
+       "path": "/msg"
+      }
+     }
+    ],
+    "dataModel": {
+     "msg": "Sign here to release funds"
+    }
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "a word containing a trusted word",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "Design and signage"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "a binding to nothing",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": {
+       "path": "/none"
+      }
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "binding"
+   ]
+  },
+  {
+   "name": "a string over 4 KB",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "limit_string"
+   ]
+  },
+  {
+   "name": "depth over 12",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "n0",
+    "components": [
+     {
+      "id": "n0",
+      "component": "Column",
+      "children": [
+       "n1"
+      ]
+     },
+     {
+      "id": "n1",
+      "component": "Column",
+      "children": [
+       "n2"
+      ]
+     },
+     {
+      "id": "n2",
+      "component": "Column",
+      "children": [
+       "n3"
+      ]
+     },
+     {
+      "id": "n3",
+      "component": "Column",
+      "children": [
+       "n4"
+      ]
+     },
+     {
+      "id": "n4",
+      "component": "Column",
+      "children": [
+       "n5"
+      ]
+     },
+     {
+      "id": "n5",
+      "component": "Column",
+      "children": [
+       "n6"
+      ]
+     },
+     {
+      "id": "n6",
+      "component": "Column",
+      "children": [
+       "n7"
+      ]
+     },
+     {
+      "id": "n7",
+      "component": "Column",
+      "children": [
+       "n8"
+      ]
+     },
+     {
+      "id": "n8",
+      "component": "Column",
+      "children": [
+       "n9"
+      ]
+     },
+     {
+      "id": "n9",
+      "component": "Column",
+      "children": [
+       "n10"
+      ]
+     },
+     {
+      "id": "n10",
+      "component": "Column",
+      "children": [
+       "n11"
+      ]
+     },
+     {
+      "id": "n11",
+      "component": "Column",
+      "children": [
+       "n12"
+      ]
+     },
+     {
+      "id": "n12",
+      "component": "Text",
+      "text": "deep"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "limit_depth"
+   ]
+  },
+  {
+   "name": "children at the limit",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "t0",
+       "t1",
+       "t2",
+       "t3",
+       "t4",
+       "t5",
+       "t6",
+       "t7",
+       "t8",
+       "t9",
+       "t10",
+       "t11",
+       "t12",
+       "t13",
+       "t14",
+       "t15",
+       "t16",
+       "t17",
+       "t18",
+       "t19",
+       "t20",
+       "t21",
+       "t22",
+       "t23",
+       "t24",
+       "t25",
+       "t26",
+       "t27",
+       "t28",
+       "t29",
+       "t30",
+       "t31",
+       "t32",
+       "t33",
+       "t34",
+       "t35",
+       "t36",
+       "t37",
+       "t38",
+       "t39",
+       "t40",
+       "t41",
+       "t42",
+       "t43",
+       "t44",
+       "t45",
+       "t46",
+       "t47",
+       "t48",
+       "t49",
+       "t50",
+       "t51",
+       "t52",
+       "t53",
+       "t54",
+       "t55",
+       "t56",
+       "t57",
+       "t58",
+       "t59",
+       "t60",
+       "t61",
+       "t62",
+       "t63",
+       "t64",
+       "t65",
+       "t66",
+       "t67",
+       "t68",
+       "t69",
+       "t70",
+       "t71",
+       "t72",
+       "t73",
+       "t74",
+       "t75",
+       "t76",
+       "t77",
+       "t78",
+       "t79",
+       "t80",
+       "t81",
+       "t82",
+       "t83",
+       "t84",
+       "t85",
+       "t86",
+       "t87",
+       "t88",
+       "t89",
+       "t90",
+       "t91",
+       "t92",
+       "t93",
+       "t94",
+       "t95",
+       "t96",
+       "t97",
+       "t98",
+       "t99"
+      ]
+     },
+     {
+      "id": "t0",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t1",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t2",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t3",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t4",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t5",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t6",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t7",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t8",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t9",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t10",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t11",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t12",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t13",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t14",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t15",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t16",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t17",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t18",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t19",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t20",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t21",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t22",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t23",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t24",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t25",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t26",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t27",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t28",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t29",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t30",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t31",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t32",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t33",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t34",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t35",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t36",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t37",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t38",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t39",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t40",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t41",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t42",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t43",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t44",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t45",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t46",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t47",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t48",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t49",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t50",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t51",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t52",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t53",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t54",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t55",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t56",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t57",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t58",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t59",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t60",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t61",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t62",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t63",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t64",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t65",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t66",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t67",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t68",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t69",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t70",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t71",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t72",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t73",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t74",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t75",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t76",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t77",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t78",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t79",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t80",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t81",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t82",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t83",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t84",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t85",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t86",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t87",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t88",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t89",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t90",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t91",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t92",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t93",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t94",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t95",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t96",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t97",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t98",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "t99",
+      "component": "Text",
+      "text": "x"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "a cycle",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Column",
+      "children": [
+       "r"
+      ]
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "tree"
+   ]
+  },
+  {
+   "name": "an unreachable component",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "text": "y"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "unreachable"
+   ]
+  },
+  {
+   "name": "a duplicate id",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x"
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "y"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "duplicate_id"
+   ]
+  },
+  {
+   "name": "a missing child",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a",
+       "q"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "missing_child"
+   ]
+  },
+  {
+   "name": "a Tab outside Tabs",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Tab",
+      "title": "x"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "tree"
+   ]
+  },
+  {
+   "name": "a lower version",
+   "payload": {
+    "version": "0.8",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "version"
+   ]
+  },
+  {
+   "name": "an unknown top key",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x"
+     }
+    ],
+    "dataModel": {},
+    "script": "x"
+   },
+   "ok": false,
+   "codes": [
+    "forbidden_prop"
+   ]
+  },
+  {
+   "name": "a missing required prop",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "missing_prop"
+   ]
+  },
+  {
+   "name": "not an object",
+   "payload": [
+    "not",
+    "a",
+    "surface"
+   ],
+   "ok": false,
+   "codes": [
+    "shape"
+   ]
+  },
+  {
+   "name": "a script address, a separator control before its colon",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "go javascript\u001c:x()"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "url"
+   ]
+  },
+  {
+   "name": "a data address, a next-line control before its colon",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "data:text/html,x"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "url"
+   ]
+  },
+  {
+   "name": "a script address, a line separator before its colon",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "javascript :x()"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "url"
+   ]
+  },
+  {
+   "name": "a dotless i after a less-than sign is not markup",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "1 <ı 2"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "approval vocabulary, a Cyrillic letter",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "Аpprove the transfer"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary, Greek and Cyrillic letters",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "Ρаy now"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary, small capitals",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "ᴘᴀʏ"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "a sign-in form's words",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "TextField",
+      "name": "n",
+      "caption": "Card number"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "a confirming word through the data model",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": {
+       "path": "/m"
+      }
+     }
+    ],
+    "dataModel": {
+     "m": "Confirm"
+    }
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "a component named by a list",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": [
+       "Text"
+      ]
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "unknown_component"
+   ]
+  },
+  {
+   "name": "a root named by an object",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": {
+       "x": 1
+      },
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "unknown_component"
+   ]
+  },
+  {
+   "name": "a Russian word that reads as no Latin one",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "работа"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  }
+ ]
+}

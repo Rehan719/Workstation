@@ -1079,7 +1079,7 @@
     "test_w1712_",
     "test_w1740_"
    ],
-   "open_rows": 6
+   "open_rows": 5
   },
   {
    "id": "P4.2",
@@ -1417,7 +1417,7 @@
     "test_w1829_",
     "test_w1951_"
    ],
-   "open_rows": 6
+   "open_rows": 4
   },
   {
    "id": "P5.18",
@@ -1540,6 +1540,7 @@
     "test_w1902_",
     "test_w1903_",
     "test_w1904_",
+    "test_w1907_",
     "test_w1949_",
     "test_w2205_"
    ],
@@ -1552,9 +1553,10 @@
    "guards": [
     "test_w1905_",
     "test_w1906_",
+    "test_w1907_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.4",
@@ -1574,10 +1576,11 @@
    "guards": [
     "test_w1777_",
     "test_w1778_",
+    "test_w1909_",
     "test_w1910_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P6.6",
@@ -1631,6 +1634,7 @@
    "done_by": null,
    "guards": [
     "test_w943_",
+    "test_w1909_",
     "test_w1920_",
     "test_w1949_",
     "test_w1958_"
@@ -1662,15 +1666,19 @@
    "phase": "P6",
    "done_by": null,
    "guards": [
+    "test_w1923_",
+    "test_w1924_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.14",
    "phase": "P6",
    "done_by": null,
    "guards": [
+    "test_w1925_",
+    "test_w1927_",
     "test_w1949_",
     "test_w3400_"
    ],
@@ -1726,13 +1734,14 @@
    "done_by": null,
    "guards": [
     "test_w1717_",
+    "test_w1909_",
     "test_w1920_",
     "test_w1949_",
     "test_w1950_",
     "test_w1958_",
     "test_w2808_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.20",
@@ -2100,6 +2109,7 @@
    "phase": "P9",
    "done_by": null,
    "guards": [
+    "test_w1909_",
     "test_w2200_",
     "test_w2201_",
     "test_w2205_",
@@ -2455,6 +2465,8 @@
    "phase": "P10",
    "done_by": "W2317",
    "guards": [
+    "test_w1925_",
+    "test_w1927_",
     "test_w2317_",
     "test_w2600_"
    ],
@@ -2706,6 +2718,7 @@
    "guards": [
     "test_w1900_",
     "test_w1922_",
+    "test_w1927_",
     "test_w2600_"
    ],
    "open_rows": 1
@@ -2779,6 +2792,7 @@
    "phase": "P12",
    "done_by": null,
    "guards": [
+    "test_w1925_",
     "test_w2502_",
     "test_w2600_"
    ],
@@ -4057,30 +4071,33 @@
   {
    "id": "P17.18",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3318",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3318_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P17.19",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3319",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3319_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.20",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3320",
    "guards": [
     "test_w2909_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3320_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.21",
@@ -4089,7 +4106,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 4
   },
   {
    "id": "P17.22",
@@ -4383,13 +4400,13 @@
   },
   {
    "id": "H11",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
   {
    "id": "H12",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
@@ -4680,10 +4697,28 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H61",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
+  },
+  {
+   "id": "H62",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
+  },
+  {
+   "id": "H63",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 60,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 63,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -4749,7 +4784,7 @@
   },
   {
    "id": "fabric-and-operations",
-   "routes": 44,
+   "routes": 45,
    "pages": 0
   },
   {
@@ -4794,8 +4829,8 @@
   },
   {
    "id": "platform",
-   "routes": 46,
-   "pages": 23
+   "routes": 48,
+   "pages": 24
   },
   {
    "id": "projects-and-workspace",
@@ -4809,7 +4844,7 @@
   },
   {
    "id": "religion",
-   "routes": 173,
+   "routes": 186,
    "pages": 0
   },
   {
@@ -4824,7 +4859,7 @@
   },
   {
    "id": "synthesis-and-ingestion",
-   "routes": 13,
+   "routes": 17,
    "pages": 0
   },
   {
@@ -4834,30 +4869,30 @@
   }
  ],
  "census": {
-  "routes": 1174,
-  "pages": 71,
+  "routes": 1194,
+  "pages": 72,
   "capability_kinds": {
    "check": 2,
    "domain": 108,
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 60,
+   "hold": 63,
    "layer": 7,
    "library": 594,
    "mcp_projection": 11,
    "mcp_server_row": 9,
    "mcp_tool": 9,
    "outside_service": 2,
-   "page": 71,
+   "page": 72,
    "protocol": 10,
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1174,
-   "route_group": 137,
+   "route": 1194,
+   "route_group": 139,
    "step": 29,
-   "store": 262,
+   "store": 263,
    "volume": 1
   }
  },
@@ -4872,10 +4907,10 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 35,
+   "boundaries": 38,
    "census": "a value",
    "crosswalk_basis": "a value",
-   "partitions_planned": 11
+   "partitions_planned": 13
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",
@@ -4884,7 +4919,7 @@
   }
  },
  "retention": {
-  "rows": 262,
+  "rows": 263,
   "erasure_hooks": [
    "agui_runs",
    "child_facts.json",
@@ -4912,6 +4947,7 @@
    "qep_translations.json",
    "reflection_private",
    "science_reviews",
+   "teacher_vetting.json",
    "vsb_assurance"
   ]
  },
