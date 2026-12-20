@@ -47882,9 +47882,17 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.14",
+      "slot_source": "P15.14 is the agent adapters item; running them on the laptop is its remaining step",
       "status": "open",
       "closed_by": null,
-      "note": ""
+      "note": "",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3010",
+        "file": "agentic_core/adapters/agents/kit.py",
+        "by": "W3411",
+        "on": "2026-12-20"
+      }
     }
   ],
   "routes": [
