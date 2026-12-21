@@ -233,6 +233,10 @@ def _live(svc: Service, host: str, port: int, method: str, path: str, query: Any
     if data is not None:
         req.add_header("Content-Type", "application/json")
     req.add_unredirected_header("Authorization", _authorization(svc, host, url))
+    #  Review 1 of G68: the refusal is raised OUTSIDE the except block. "raise ... from None" only hides the context
+    #  from a printed traceback; __context__ still held urllib's exception, whose frames (do_open's headers,
+    #  http.client's request bytes) held the Authorization header. Raised here, it has no context at all.
+    failure: Optional[Refused] = None
     try:
         with opener.open(req, timeout=TIMEOUT_S) as resp:
             status = resp.status
@@ -240,13 +244,15 @@ def _live(svc: Service, host: str, port: int, method: str, path: str, query: Any
     except urllib.error.HTTPError as e:
         status, body = e.code, e.read(BYTES_MOST + 1)
     except Refused as e:
-        raise Refused(str(e), e.status) from None       # a fresh traceback: no frame of urllib's holding the request
+        failure = Refused(str(e), e.status)             # a fresh refusal: no frame of urllib's holding the request
     except (urllib.error.URLError, OSError, ValueError) as e:
-        raise Refused(f"the service did not answer ({type(e).__name__})", 503) from None
+        failure = Refused(f"the service did not answer ({type(e).__name__})", 503)
     finally:
         req.remove_header("Authorization")
         req.unredirected_hdrs.clear()
         del req
+    if failure is not None:
+        raise failure
     if len(body) > BYTES_MOST:
         raise Refused("the service's answer is larger than the kit reads", 502)
     try:

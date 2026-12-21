@@ -306,6 +306,47 @@ def test_g68_credential_sent_only_live_on_the_switch_to_the_loopback_literal_and
 
 # ── 2. the made-up-record loader ────────────────────────────────────────────────────────────────────────────────
 
+def test_g68_review1_no_frame_of_a_failed_live_request_holds_the_credential(monkeypatch):
+    """Review 1 of G68: a live request that fails (nothing listening; a redirect) is refused with no chained context,
+    and no local of any frame its refusal can reach, urllib's and http.client's included, holds the credential.
+    "raise ... from None" alone left urllib's exception on __context__, whose do_open frame held the header."""
+    from agentic_core.adapters import service as SV
+    tw = SV.SERVICES["twenty"]
+    key = _key()
+    monkeypatch.setenv(tw.switch, "true")
+    monkeypatch.setenv(tw.credential_env, key)
+
+    def every_local(exc):
+        out, seen, e = [], set(), exc
+        while e is not None and id(e) not in seen:
+            seen.add(id(e))
+            tb = e.__traceback__
+            while tb is not None:
+                out += [repr(v) for k, v in tb.tb_frame.f_locals.items() if k != "key"]
+                tb = tb.tb_next
+            e = e.__cause__ or e.__context__
+        return "\n".join(out)
+
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    closed = s.getsockname()[1]
+    s.close()                                           # nothing listens there: the connection is refused
+    with pytest.raises(SV.Refused) as r:
+        SV.Client(tw, live=True, host="127.0.0.1", port=closed).get("/rest/people")
+    assert r.value.status == 503 and r.value.__context__ is None and r.value.__cause__ is None
+    assert key not in every_local(r.value), "a frame of the failed request holds the credential"
+    target, th, tport = _serve(_rec("twenty"))
+    srv, h, port = _serve(_rec("twenty"), redirect_port=tport)
+    try:
+        widened = SV.Service(**{**tw.__dict__, "allowed": tw.allowed + (("GET", "/redirect"),)})
+        with pytest.raises(SV.Refused) as r:
+            SV.Client(widened, live=True, host="127.0.0.1", port=port).get("/redirect")
+        assert "redirect" in str(r.value) and r.value.__context__ is None
+        assert key not in every_local(r.value), "a frame of the redirected request holds the credential"
+    finally:
+        _stop(srv, target)
+
+
 def test_g68_loader_writes_the_makers_records_only_into_an_empty_service_at_loopback(monkeypatch, tmp_path):
     """L1 the maker's load files: made-up records only, every address at example.invalid, as make.py makes them;
     L2 into an empty CRM and ERP stand-in: every write named, the credential on each, ids resolved; again: "already
