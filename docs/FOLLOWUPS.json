@@ -45716,14 +45716,17 @@
       "found": "2026-12-13",
       "files": [
         "agentic_core/adapters/service.py",
-        "docs/OWNER_SITTINGS.md"
+        "agentic_core/adapters/service_load.py",
+        "agentic_core/adapters/shapes.py",
+        "docs/OWNER_SITTINGS.md",
+        "scripts/service_load.py"
       ],
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs.",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs. NOT RUN at the laptop sitting of 20 Dec 2026, on the Owner's \"report first\": the live client sent no credential (Twenty and ERPNext would answer 401/403 at the first call), the live test compared nothing, and no made-up records could be loaded. Merged round G68 builds what the run needs: the live-only credential (SERVICE_TWENTY_KEY, SERVICE_ERPNEXT_TOKEN; read per request from the one terminal's environment, sent only to the loopback literal, never after a redirect, held nowhere), the made-up-record loader (scripts/service_load.py; the fixture maker's load files at example.invalid; checks first and writes only into an empty service), the live test's comparison against the recordings (status codes, field names, kinds; \"read whole\" or each difference; the basis changes only through a recorded live run) and act 8 rewritten as exact Windows steps (\"Act 8, step by step\": twentyhq/twenty packages/twenty-docker, frappe/frappe_docker pwd.yml, every port at 127.0.0.1). Its departures are FU-2955 (write shapes and the Trial Balance call from memory), FU-2956 (the ERP load is journals, not invoices and payments) and FU-2957 (a missing credential refused before anything opens). Stays open until the Owner's run.",
       "tier": 3
     },
     {
@@ -46580,7 +46583,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G65 review 2: the gate also holds each operation of the source to its own day's cap (docs/SCHOLARLY_PROVIDERS.json daily: the list of topics 2, a topic's entries 42, an entry 150; the provider's 200 over all), so a run reads at most 42 topics' entries in a day whatever calls it; 'one request per daily-essentials topic' above means each topic of the source matched to one (at most 3 for each of the 14, 42 in all). OWNER SITTING 2026-12-20 (laptop, part B, step 2): FAILED and stopped safely. The Owner recorded the admission decision with a helper outside the repository (no command wrote it); hisn_select then refused whole: 'the list of topics could not be read in the shape expected'. Cause, from the published source (sunnah-com/api, pagination_params): limit is capped at 100, and the list was asked with limit 200 in one request, so 100 of the 132 topics came back with next 2. Nothing was chosen, written or fetched; used that day: the list 1 of 2, the provider 1 of 200; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. G66 fixed it: the list is read in pages (limit 100, page 1, then the page each answer's next names until null, at most 3 pages, each one counted request; the whole-list check runs on the joined pages and still refuses whole); the list's own day's cap is 4 (a run of two pages and one retry); the topic and entry shapes are the published source's exactly (a topic {bookNumber (a string), book [{lang, name}], hadithStartNumber, hadithEndNumber, numberOfHadith}, an entry {hadithNumber (a string), hadith [{lang, body, ...}]}), any other refusing the run; and the Owner's own terminal command records the dated decision: python scripts/source_admission.py admit retrieval_sunnah_hisn (withdraw to undo; refused in an AI session or when not typed at a terminal; it writes only the admission fields and never a key). STILL OPEN: the Owner retries at a sitting with their key and decision. OWNER SITTING C 2026-12-20 (laptop, act A): FAILED a second time and stopped safely. The Owner typed the admission with python scripts/source_admission.py admit retrieval_sunnah_hisn (the gate then answered admitted); hisn_select refused after ONE request (page 1; the list 2 of 4 that day): 'the list of topics could not be read in the shape expected, naming each of the 132 topics once'. Nothing was chosen, written or fetched; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. Cause, read by the Owner from the public page with no key: Hisn al-Muslim is ONE book (with an introduction) holding 132 CHAPTERS numbered 1 to 132, so the topics are chapters, not books; its entries are 1 to 267 and 75a (no 268), so the entry operation (1 to 268) could not ask for 75a. Also: source_admission wrote the register with CRLF and no final newline on Windows, so git showed the whole file changed. G67 fixed it: hisn_select reads the list of books once (exactly one book, or NO_BOOK), that book's chapters in pages (limit 100, following next, at most 3; each of 1 to 132 once by chapterId) and its entries in pages (limit 100, at most 3), mapping each entry to its chapter by the entry's chapterId (the published chapter carries no range of entries), every entry once, every chapter holding one, any departure refusing the run whole; hisn_entry takes 1 to 267 and 75a exactly, and the selection records the id as the source gives it (hisn:75a); the day's caps: the books 3, the chapters' pages 6, the entries' pages 7, an entry 150 (a probe, a run and one retry; 166 of 200); a structure-only probe, python scripts/hisn_select.py --probe --as <account>, under the same gate, prints counts, numbers, key names, page values and which checks pass or fail, no text and no title, and writes nothing: it is the first step of the next retry (docs/DEPLOYMENT.md); source_admission writes the register in its own convention (indent 1, LF, one final newline) on Windows too. The run now passes the one book's text through in transit (three pages, read for each entry's chapter and its Arabic's length only, never kept or printed), replacing 'never the full text of the whole book' above: for the Owner's confirmation at the round's religious-content review. STILL OPEN: the Owner runs the probe, then the run, at a sitting.",
+      "note": "G65 review 2: the gate also holds each operation of the source to its own day's cap (docs/SCHOLARLY_PROVIDERS.json daily: the list of topics 2, a topic's entries 42, an entry 150; the provider's 200 over all), so a run reads at most 42 topics' entries in a day whatever calls it; 'one request per daily-essentials topic' above means each topic of the source matched to one (at most 3 for each of the 14, 42 in all). OWNER SITTING 2026-12-20 (laptop, part B, step 2): FAILED and stopped safely. The Owner recorded the admission decision with a helper outside the repository (no command wrote it); hisn_select then refused whole: 'the list of topics could not be read in the shape expected'. Cause, from the published source (sunnah-com/api, pagination_params): limit is capped at 100, and the list was asked with limit 200 in one request, so 100 of the 132 topics came back with next 2. Nothing was chosen, written or fetched; used that day: the list 1 of 2, the provider 1 of 200; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. G66 fixed it: the list is read in pages (limit 100, page 1, then the page each answer's next names until null, at most 3 pages, each one counted request; the whole-list check runs on the joined pages and still refuses whole); the list's own day's cap is 4 (a run of two pages and one retry); the topic and entry shapes are the published source's exactly (a topic {bookNumber (a string), book [{lang, name}], hadithStartNumber, hadithEndNumber, numberOfHadith}, an entry {hadithNumber (a string), hadith [{lang, body, ...}]}), any other refusing the run; and the Owner's own terminal command records the dated decision: python scripts/source_admission.py admit retrieval_sunnah_hisn (withdraw to undo; refused in an AI session or when not typed at a terminal; it writes only the admission fields and never a key). STILL OPEN: the Owner retries at a sitting with their key and decision. OWNER SITTING C 2026-12-20 (laptop, act A): FAILED a second time and stopped safely. The Owner typed the admission with python scripts/source_admission.py admit retrieval_sunnah_hisn (the gate then answered admitted); hisn_select refused after ONE request (page 1; the list 2 of 4 that day): 'the list of topics could not be read in the shape expected, naming each of the 132 topics once'. Nothing was chosen, written or fetched; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. Cause, read by the Owner from the public page with no key: Hisn al-Muslim is ONE book (with an introduction) holding 132 CHAPTERS numbered 1 to 132, so the topics are chapters, not books; its entries are 1 to 267 and 75a (no 268), so the entry operation (1 to 268) could not ask for 75a. Also: source_admission wrote the register with CRLF and no final newline on Windows, so git showed the whole file changed. G67 fixed it: hisn_select reads the list of books once (exactly one book, or NO_BOOK), that book's chapters in pages (limit 100, following next, at most 3; each of 1 to 132 once by chapterId) and its entries in pages (limit 100, at most 3), mapping each entry to its chapter by the entry's chapterId (the published chapter carries no range of entries), every entry once, every chapter holding one, any departure refusing the run whole; hisn_entry takes 1 to 267 and 75a exactly, and the selection records the id as the source gives it (hisn:75a); the day's caps: the books 3, the chapters' pages 6, the entries' pages 7, an entry 150 (a probe, a run and one retry; 166 of 200); a structure-only probe, python scripts/hisn_select.py --probe --as <account>, under the same gate, prints counts, numbers, key names, page values and which checks pass or fail, no text and no title, and writes nothing: it is the first step of the next retry (docs/DEPLOYMENT.md); source_admission writes the register in its own convention (indent 1, LF, one final newline) on Windows too. The run now passes the one book's text through in transit (three pages, read for each entry's chapter and its Arabic's length only, never kept or printed), replacing 'never the full text of the whole book' above: for the Owner's confirmation at the round's religious-content review. STILL OPEN: the Owner runs the probe, then the run, at a sitting. OWNER SITTING 2026-12-20 (laptop, duas retry 2): STOPPED AT THE PROBE, as designed. The Owner typed the admission (git diff then showed the admission fields only: G67's convention fix works); the probe made one request (the books 1 of 3) and FAILED its book check: the list of books holds TWO items, an introduction (bookNumber a string that is not digits, hadithStartNumber 0, hadithEndNumber 0, numberOfHadith 0) and book 1 (hadithStartNumber 1, hadithEndNumber 267, numberOfHadith 268, so 75a is in it); page total 2, next null. Nothing was chosen, written or fetched; docs/PERMITTED_USE.json restored and the key only in the Owner's window. G67b fixed it: hisn_select and its probe ignore an introduction (numberOfHadith 0 with start and end 0, each a whole number, whatever its bookNumber string) and take the single remaining book, which must have a digit bookNumber and numberOfHadith above 0 (its count is not compared with its range); a second book with entries, none, an introduction of any other shape, or a total that is not the list's length still refuses whole; the probe reports the ignored introduction by count and key names only. STILL OPEN: the Owner's retry 3 (the probe, then the run) at a sitting.",
       "slot_source": "the Owner's ruling of 2026-12-18 (~17:10): the selection by stated criteria, adopted by the ruling; the scholar confirms before release",
       "tier": 2
     },
@@ -47892,6 +47895,81 @@
         "file": "agentic_core/adapters/agents/kit.py",
         "by": "W3411",
         "on": "2026-12-20"
+      }
+    },
+    {
+      "id": "FU-2955",
+      "title": "The loader's write shapes and the ERP's Trial Balance call are from memory, verified only at the Owner's live run",
+      "why": "G68 (merged round, FU-2845) writes the fixture maker's made-up records through each service's write API. What it sends and reads back is from memory, like the adapters: Twenty's create answers (the new record's id under data), ERPNext's Customer body (customer_group \"Commercial\", territory \"United Kingdom\") and its submitted Journal Entry, and whether the ERP's Trial Balance call (query_report.run) answers without date filters. A refusal reports the status and stops (nothing half-loaded is taken for the maker's). ACCEPT: at the Owner's live run (docs/OWNER_SITTINGS.md act 8) both loads complete and each service reads whole, or each write or read that differed is corrected in agentic_core/adapters/service_load.py, the load files (make.py) or the adapter, with its guard, and the run repeated.",
+      "source": "G68 (FU-2845; P15.18)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/adapters/service_load.py",
+        "integration_tests/fixtures/migration/make.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the separate services item (P15.18); the Owner's live run that verifies it is FU-2845's (act 8)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3016",
+        "file": "agentic_core/adapters/service_load.py",
+        "by": "W3016",
+        "on": "2026-12-21"
+      }
+    },
+    {
+      "id": "FU-2956",
+      "title": "The ERP's made-up load is customers and four submitted journal entries, not invoices and payments, so its live ledger differs from the recording in values and voucher types",
+      "why": "G68 (merged round, FU-2845) loads ERPNext with the four made-up customers and four submitted Journal Entries on the standard chart's accounts (Cash, Capital Stock, Debtors with a customer party, Sales, Cost of Goods Sold), using the setup wizard's company and chart as made, rather than the sales invoices and payments the fixture maker's other ledgers carry. The live comparison is by status, field names and kinds, so the run can still read whole, but the GL Entry rows' values and voucher types are not the recording's. ACCEPT: after the Owner's run, either the load gains invoices and payments (with their write shapes verified, FU-2955) and a guard, or it is recorded that journals suffice for the GL adapter's shape.",
+      "source": "G68 (FU-2845; P15.18)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/adapters/service_load.py",
+        "integration_tests/fixtures/migration/make.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the separate services item (P15.18), whose live run FU-2845 waits on",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3016",
+        "file": "agentic_core/adapters/service_load.py",
+        "by": "W3016",
+        "on": "2026-12-21"
+      }
+    },
+    {
+      "id": "FU-2957",
+      "title": "A missing live credential is refused before anything is opened (not sent bare for a 401), so G39's recorded stand-in run now sets a made-up key",
+      "why": "The item text expected an uncredentialed live call to be answered 401 (Twenty) or 403 (ERPNext). G68 (merged round, FU-2845) refuses instead, before any connection, naming the missing variable (SERVICE_TWENTY_KEY or SERVICE_ERPNEXT_TOKEN), which tells the Owner what to set; a wrong or expired key still reaches the service and its status is reported. G39's stand-in live run (test_w3016_, L5) therefore sets a made-up key in its own process. ACCEPT: the Owner's live run (act 8) shows the refusal and, for a wrong key, the service's own status in the report, or the departure is revisited with a guard.",
+      "source": "G68 (FU-2845; P15.18)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/adapters/service.py",
+        "integration_tests/test_g39_products.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the separate services item (P15.18), whose live run FU-2845 waits on",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3016",
+        "file": "agentic_core/adapters/service.py",
+        "by": "W3016",
+        "on": "2026-12-21"
       }
     }
   ],

@@ -948,29 +948,40 @@
     "a real person's record arriving from a service or a fixture",
     "an unrecorded request answered by a guess",
     "a call to a path under another licence (the CRM's Enterprise part)",
-    "an ERP figure read through a float, a second company, or a difference absorbed into the native ledger"
+    "an ERP figure read through a float, a second company, or a difference absorbed into the native ledger",
+    "the live-only credential read with the switch off, sent off the loopback literal or after a redirect, or kept, logged, printed or put in a refusal",
+    "made-up records loaded into a service holding someone else's records, or written off the loopback literal",
+    "a live run that compares nothing, or a recording's basis changed by hand"
    ],
    "controls": [
     "agentic_core/adapters/service.py (the separate-service kit: loopback only, one protected switch each, off; every endpoint named)",
     "agentic_core/adapters/recorded.py (the one recorded-fixture kit: the marker, the basis words, the replay, the made-up-data screen)",
     "agentic_core/adapters/twenty.py (two read endpoints; every path under the Enterprise licence refused first)",
-    "agentic_core/adapters/erpnext.py (read endpoints only; one made-up company; the native ledger the incumbent)"
+    "agentic_core/adapters/erpnext.py (read endpoints only; one made-up company; the native ledger the incumbent)",
+    "agentic_core/adapters/service.py (G68, _authorization: the live-only credential, per request, to the loopback literal only, unredirected)",
+    "agentic_core/adapters/service_load.py (G68: the made-up-record loader: checks first, named writes only, loopback only)",
+    "scripts/service_load.py (G68: the loader's command: no credential argument, counts and statuses only; the ports check)",
+    "agentic_core/adapters/shapes.py (G68: the live run compared against the recording by status, field names and kinds; the basis only from a recorded live run)"
    ],
    "guards": [
     "test_w3016_",
     "test_w3018_",
-    "test_w3019_"
+    "test_w3019_",
+    "test_g68_"
    ],
    "attack_census": {
     "partition": "MIGRATION_ATTACKS",
-    "built_in": "G39 (OS-07, BM-16) first; G44 (BM-22)",
+    "built_in": "G39 (OS-07, BM-16) first; G44 (BM-22); G68 (FU-2845)",
     "legs": [
      "MIG-01",
      "MIG-02",
      "MIG-03",
      "MIG-04",
      "MIG-05",
-     "MIG-06"
+     "MIG-06",
+     "MIG-11",
+     "MIG-12",
+     "MIG-13"
     ]
    },
    "crosswalk": [

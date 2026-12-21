@@ -1,0 +1,240 @@
+"""THE MADE-UP-RECORD LOADER for the separate services (merged round G68; FU-2845, P15.18; docs/OWNER_SITTINGS.md act 8).
+
+The one writer into a separate service, used once by the Owner before the live run, so that the adapters have made-up
+records to read. It writes the fixture maker's load file (integration_tests/fixtures/services/load/<service>.json,
+made by integration_tests/fixtures/migration/make.py: invented records only, every address at example.invalid)
+through the service's own write API, and nothing else:
+
+- UNDER THE SAME RULES AS THE LIVE READS: refused inside a contained process, with the service's switch anything but
+  exactly "true", and for any host but the literal 127.0.0.1 or ::1 (service.live_refusal), read again before every
+  request; the credential is the live-only one (service._authorization: read from this process's environment per
+  request, sent only to that loopback literal, never after a redirect, never stored, printed or put in a refusal);
+- ONLY THE NAMED WRITES: WRITES lists the (method, path) pairs per service; any other, and any path the service's row
+  refuses (service.SERVICES[...].refused), is refused before anything is asked;
+- ONLY MADE-UP RECORDS: every body passes the kit's synthetic screen and every address in it is at a name ending
+  ".invalid", or the whole load is refused before the first write;
+- IT CHECKS FIRST AND STOPS: before writing it reads what the service holds (through the adapter's own read endpoints)
+  and writes only into a service that holds none of the kinds it loads ("empty"); one that holds exactly the maker's
+  records already is left as it is ("already loaded", nothing written); anything else (a record the maker did not
+  make, or a part of the maker's) is refused, by kind and count only, and nothing is written. The ERP's company and
+  chart are the setup wizard's: the company must be exactly the maker's and every account the journals name must
+  exist, or it is refused before any write.
+
+It prints and returns counts, kinds and status codes only: never a value of a record or of the credential. It never
+deletes, updates or reads a record beyond the check. Nothing here calls a model or sets a switch."""
+from __future__ import annotations
+
+import json
+import pathlib
+from typing import Any, Dict, List, Optional, Tuple
+
+from agentic_core.adapters import recorded as R
+from agentic_core.adapters import service as S
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+LOAD_DIR = ROOT / "integration_tests" / "fixtures" / "services" / "load"
+LOAD_KIT = "made-up-load/1"
+WRITES: Dict[str, Tuple[Tuple[str, str], ...]] = {
+    "twenty": (("POST", "/rest/companies"), ("POST", "/rest/people")),
+    "erpnext": (("POST", "/api/resource/Customer"), ("POST", "/api/resource/Journal Entry")),
+}
+EMPTY, LOADED = "empty", "already loaded"
+REFUSE_NOT_MAKERS = ("the service holds {what}: the loader writes only into a service holding none of the kinds it "
+                     "loads, or exactly the maker's; nothing was written")
+
+
+class Refused(S.Refused):
+    pass
+
+
+def load_file(service: str, path: Optional[pathlib.Path] = None) -> Dict[str, Any]:
+    """The fixture maker's load file, refused unless it is the maker's own and holds made-up records only."""
+    p = pathlib.Path(path or LOAD_DIR / f"{service}.json")
+    if not p.is_file():
+        raise Refused("no load file for this service: run the fixture maker (make.py write)", 404)
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(doc, dict) or doc.get("kit") != LOAD_KIT or doc.get("marker") != R.MARKER \
+            or doc.get("service") != service or not isinstance(doc.get("writes"), list) or not doc["writes"]:
+        raise Refused("a load file is the fixture maker's own (its kit, its marker, its service)")
+    svc = S.get(service)
+    for w in doc["writes"]:
+        why = write_refusal(svc, w.get("method"), w.get("path"))
+        if why:
+            raise Refused(why, 403)
+        why = body_refusal(svc, w.get("body"))
+        if why:
+            raise Refused(why, 422)
+    return doc
+
+
+def write_refusal(svc: S.Service, method: Any, path: Any) -> Optional[str]:
+    p = str(path or "")
+    for r in svc.refused:
+        if p == r or p.startswith(r.rstrip("/") + "/") or p.lower().startswith(r.lower()):
+            return S.REFUSE_REFUSED.format(path=p[:80], why=svc.refused_why)
+    if (str(method), p) not in WRITES.get(svc.name, ()):
+        return S.REFUSE_PATH.format(method=str(method)[:8], path=p[:80])
+    return None
+
+
+def body_refusal(svc: S.Service, body: Any) -> Optional[str]:
+    """Why this body is not made-up records only, or None: the kit's screen, and every address at a .invalid name."""
+    if not isinstance(body, dict):
+        return "a write's body is one record"
+    why = R.synthetic_refusal(body, svc.person_fields, svc.company_fields)
+    if why:
+        return f"synthetic data only: {why}; nothing was written"
+    for m in R.EMAIL.finditer(json.dumps(body, ensure_ascii=False)):
+        if not m.group(1).lower().endswith(".invalid"):
+            return "every address the loader writes is at example.invalid; nothing was written"
+    return None
+
+
+class Writer:
+    """The loader's transport: POST only, to the named writes, on the live rules (see the module's words)."""
+
+    def __init__(self, svc: S.Service, host: str = "127.0.0.1", port: Optional[int] = None):
+        why = S.live_refusal(svc, host)
+        if why:
+            raise Refused(why, 403)
+        self.svc, self.host, self.port = svc, str(host), int(port or svc.port)
+        if not 0 < self.port < 65536:
+            raise Refused("a port is 1 to 65535", 422)
+        self.writes: List[Tuple[str, str, int]] = []
+
+    def post(self, path: str, body: Dict[str, Any]) -> Any:
+        why = write_refusal(self.svc, "POST", path) or body_refusal(self.svc, body)
+        if why:
+            raise Refused(why, 403)
+        why = S.live_refusal(self.svc, self.host)            # read again at every write
+        if why:
+            raise Refused(why, 403)
+        status, answer = S._live(self.svc, self.host, self.port, "POST", path, None, body)
+        self.writes.append(("POST", path, int(status)))
+        if status not in (200, 201):
+            raise Refused(f"the service answered {int(status)} to POST {path}: the load stopped after "
+                          f"{len(self.writes) - 1} write(s)", 502)
+        return answer
+
+
+def _twenty_state(client: S.Client, doc: Dict[str, Any]) -> str:
+    from agentic_core.adapters import twenty as TW
+    people = TW._pages(client, "/rest/people", "people")
+    companies = TW._pages(client, "/rest/companies", "companies")
+    if not people and not companies:
+        return EMPTY
+    exp = doc["expect"]
+    names = sorted(str(c.get("name")) for c in companies)
+    emails = sorted(str(((p.get("emails") or {}).get("primaryEmail")) or "").lower() for p in people)
+    if names == sorted(exp["companies"]) and emails == sorted(exp["people"]):
+        return LOADED
+    other = sum(1 for n in names if n not in exp["companies"]) + sum(1 for e in emails if e not in exp["people"])
+    what = (f"{other} record(s) the fixture maker did not make" if other else
+            f"part of the maker's records ({len(companies)} companies, {len(people)} people)")
+    raise Refused(REFUSE_NOT_MAKERS.format(what=what), 409)
+
+
+def _erpnext_state(client: S.Client, doc: Dict[str, Any]) -> str:
+    from agentic_core.adapters import erpnext as EN
+    exp = doc["expect"]
+    companies = EN._resource(client, "Company", ("name",))
+    if [c.get("name") for c in companies] != [exp["company"]]:
+        raise Refused(f"the service holds {len(companies)} company(ies), not exactly the maker's one: make it in the "
+                      "setup wizard as act 8 says; nothing was written", 409)
+    flt = [["company", "=", exp["company"]]]
+    accounts = {str(a.get("name")) for a in EN._resource(client, "Account", ("name",), flt)}
+    missing = [a for a in exp["accounts"] if a not in accounts]
+    if missing:
+        raise Refused(f"the company's chart lacks {len(missing)} account(s) the journals name ("
+                      + ", ".join(missing) + "): choose the standard chart in the setup wizard; nothing was written",
+                      409)
+    customers = sorted(str(c.get("name")) for c in EN._resource(client, "Customer", ("name",)))
+    gl = EN._resource(client, "GL Entry", ("name", "voucher_no", "remarks"), flt)
+    if not customers and not gl:
+        return EMPTY
+    tagged = {str(e.get("voucher_no")) for e in gl if doc["tag"] in str(e.get("remarks") or "")}
+    untagged = sum(1 for e in gl if doc["tag"] not in str(e.get("remarks") or ""))
+    if customers == sorted(exp["customers"]) and not untagged and len(tagged) == exp["journal_entries"]:
+        return LOADED
+    other = sum(1 for c in customers if c not in exp["customers"]) + untagged
+    what = (f"{other} record(s) the fixture maker did not make" if other else
+            f"part of the maker's records ({len(customers)} customers, {len(tagged)} journal entries)")
+    raise Refused(REFUSE_NOT_MAKERS.format(what=what), 409)
+
+
+def state(service: str, host: str = "127.0.0.1", port: Optional[int] = None,
+          doc: Optional[Dict[str, Any]] = None) -> str:
+    """EMPTY or LOADED; refused for anything else (see the module's words). Reads only."""
+    svc = S.get(service)
+    doc = doc or load_file(service)
+    client = S.Client(svc, live=True, host=host, port=port)
+    return {"twenty": _twenty_state, "erpnext": _erpnext_state}[service](client, doc)
+
+
+def _resolve(v: Any, ids: Dict[str, str]) -> Any:
+    if isinstance(v, dict):
+        if set(v) == {"$ref"}:
+            if v["$ref"] not in ids:
+                raise Refused("a load refers to a record not written before it", 422)
+            return ids[v["$ref"]]
+        return {k: _resolve(x, ids) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_resolve(x, ids) for x in v]
+    return v
+
+
+def _new_id(answer: Any) -> Optional[str]:
+    """The id the service gave a written record: the CRM answers {data: {createX: {id}}}, the ERP {data: {name}}
+    (both from memory)."""
+    data = (answer or {}).get("data") if isinstance(answer, dict) else None
+    if isinstance(data, dict):
+        if isinstance(data.get("id"), str):
+            return data["id"]
+        inner = [x for x in data.values() if isinstance(x, dict)]
+        if len(inner) == 1 and isinstance(inner[0].get("id"), str):
+            return inner[0]["id"]
+        if isinstance(data.get("name"), str):
+            return data["name"]
+    return None
+
+
+def load(service: str, host: str = "127.0.0.1", port: Optional[int] = None,
+         path: Optional[pathlib.Path] = None) -> Dict[str, Any]:
+    """Check, then write the maker's records (only into an empty service). Returns counts and the state only."""
+    svc = S.get(service)
+    doc = load_file(service, path)
+    writer = Writer(svc, host, port)                          # refused here, before the check reads anything
+    st = state(service, host, port, doc)
+    if st == LOADED:
+        return {"service": service, "state": LOADED, "written": 0}
+    ids: Dict[str, str] = {}
+    for w in doc["writes"]:
+        answer = writer.post(w["path"], _resolve(w["body"], ids))
+        if w.get("ref"):
+            got = _new_id(answer)
+            if not got:
+                raise Refused(f"the service gave no id for a written record: the load stopped after "
+                              f"{len(writer.writes)} write(s)", 502)
+            ids[w["ref"]] = got
+    return {"service": service, "state": "loaded", "written": len(writer.writes),
+            "by_path": {p: sum(1 for _, q, _s in writer.writes if q == p) for _, p in WRITES[service]}}
+
+
+def ports_refusal(resolved: Any) -> List[str]:
+    """Every published port of a resolved compose file (docker compose config --format json) that is not bound to a
+    loopback literal, named by service and container port only; [] when every one is. A host network is refused."""
+    out: List[str] = []
+    services = (resolved or {}).get("services") if isinstance(resolved, dict) else None
+    if not isinstance(services, dict) or not services:
+        return ["the file is not a resolved compose file (docker compose config --format json)"]
+    for name, sv in sorted(services.items()):
+        sv = sv if isinstance(sv, dict) else {}
+        if str(sv.get("network_mode") or "") == "host":
+            out.append(f"{name}: the host's network (every port the service opens is on every address)")
+        for p in sv.get("ports") or []:
+            if not isinstance(p, dict):
+                out.append(f"{name}: a port in short form (resolve it with docker compose config --format json)")
+                continue
+            if str(p.get("host_ip") or "") not in S.LOOPBACK_LITERALS:
+                out.append(f"{name}: port {p.get('target')} is published on every address, not 127.0.0.1")
+    return out

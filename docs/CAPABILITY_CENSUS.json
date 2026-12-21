@@ -76444,7 +76444,27 @@
     "is": null,
     "imports": [
      "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/shapes.py",
      "agentic_core/sandbox/contain.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/adapters/service_load.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/erpnext.py",
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/service.py",
+     "agentic_core/adapters/twenty.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/adapters/shapes.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py"
     ],
     "stores": []
    },

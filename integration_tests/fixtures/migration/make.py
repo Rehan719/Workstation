@@ -11,7 +11,10 @@ in the ranges reserved for drama, towns that are made-up words. No record is cop
 person; nothing is fetched. Each product's files are written under products/<product>/; the separate services'
 recordings under ../services/ (the recorded-fixture kit's own shape, the marker inside). products/MANIFEST.json carries
 the synthetic marker and every product file's sha256, so a file the maker did not make, or one changed by hand, is
-found (a CSV has no place of its own for the marker). Every shape is from memory, unverified against the live product
+found (a CSV has no place of its own for the marker). The made-up records the loader writes into each separate service
+at the Owner's live run are made here too, under ../services/load/ (merged round G68), every address at example.invalid;
+a recording's basis is "from memory" unless the Owner's live run kept a run record that read whole against it
+(agentic_core/adapters/shapes.py), so it is never changed by hand. Every shape is from memory, unverified against the live product
 or service, as each profile and recording says. Bytes are written with LF line ends on every machine, and read
 back (compared and digested) in their LF form, so a Windows checkout that wrote CRLF compares as made."""
 from __future__ import annotations
@@ -27,6 +30,7 @@ sys.path.insert(0, str(ROOT))
 
 from agentic_core.adapters import erpnext as ERP  # noqa: E402
 from agentic_core.adapters import recorded as R  # noqa: E402
+from agentic_core.adapters import shapes as SH  # noqa: E402
 
 PRODUCTS = HERE / "products"
 SERVICES = HERE.parent / "services"
@@ -185,10 +189,77 @@ def products() -> dict:
 
 
 def _recording(service: str, exchanges: list) -> dict:
-    return {"kit": R.KIT, "service": service, "marker": R.MARKER, "basis": R.FROM_MEMORY,
-            "verified": R.NOT_VERIFIED,
-            "licence_boundary": "the service's code and licence are not in this tree; this file holds only invented "
-                                "answers in the shape its adapter reads", "exchanges": exchanges}
+    """A recording; its basis "from memory" unless the Owner's live run kept a run record that read whole against
+    exactly these shapes (agentic_core/adapters/shapes.py: the basis changes only through a recorded live run)."""
+    rec = {"kit": R.KIT, "service": service, "marker": R.MARKER, "basis": R.FROM_MEMORY,
+           "verified": R.NOT_VERIFIED,
+           "licence_boundary": "the service's code and licence are not in this tree; this file holds only invented "
+                               "answers in the shape its adapter reads", "exchanges": exchanges}
+    rec["basis"] = SH.basis_for(service, rec) or R.FROM_MEMORY
+    return rec
+
+
+#  G68 (FU-2845): THE MADE-UP RECORDS THE LOADER WRITES into each separate service at the Owner's live run
+#  (agentic_core/adapters/service_load.py; docs/OWNER_SITTINGS.md act 8), in the shapes of the services' own write
+#  APIs, from memory. Every value is invented here from the fixture lists; every address is at example.invalid.
+LOAD_KIT = "made-up-load/1"
+
+
+def _load(service: str, about: str, writes: list, **expect) -> dict:
+    return {"kit": LOAD_KIT, "service": service, "marker": R.MARKER, "basis": R.FROM_MEMORY,
+            "verified": R.NOT_VERIFIED, "about": about, "tag": LOAD_TAG, "expect": expect, "writes": writes}
+
+
+LOAD_TAG = "G68-MADE-UP-LOAD"
+
+
+def _invalid(p: dict) -> str:
+    return f"{p['first']}.{p['last']}@example.invalid".lower()
+
+
+def twenty_load() -> dict:
+    P = [person(i) for i in range(16)]
+    writes = []
+    for i in range(3):
+        writes.append({"method": "POST", "path": "/rest/companies", "ref": f"c{i + 1}",
+                       "body": {"name": R.COMPANIES[i],
+                                "domainName": {"primaryLinkUrl": R.COMPANIES[i].split()[0].lower() + ".invalid"},
+                                "employees": 4 + i * 3, "address": {"addressCity": TOWNS[i]}}})
+    for i, p in enumerate(P[:6]):
+        writes.append({"method": "POST", "path": "/rest/people",
+                       "body": {"name": {"firstName": p["first"], "lastName": p["last"]},
+                                "emails": {"primaryEmail": _invalid(p), "additionalEmails": []},
+                                "phones": {"primaryPhoneNumber": p["phone"].replace(" ", "")[1:],
+                                           "primaryPhoneCountryCode": "+44"},
+                                "jobTitle": ("Buyer", "Planner", "Director")[i % 3], "city": p["town"],
+                                "companyId": {"$ref": f"c{(i % 3) + 1}"}}})
+    return _load("twenty", "three made-up companies, then six made-up people, each at one of them (POST /rest/...)",
+                 writes, companies=[R.COMPANIES[i] for i in range(3)], people=[_invalid(p) for p in P[:6]])
+
+
+def erpnext_load() -> dict:
+    co, ab = R.COMPANIES[2], "FFL"
+    writes = [{"method": "POST", "path": "/api/resource/Customer",
+               "body": {"customer_name": R.COMPANIES[i], "customer_type": "Company", "customer_group": "Commercial",
+                        "territory": "United Kingdom"}} for i in (0, 1, 3, 4)]
+
+    def je(date, lines):
+        return {"method": "POST", "path": "/api/resource/Journal Entry",
+                "body": {"voucher_type": "Journal Entry", "company": co, "posting_date": date, "user_remark": LOAD_TAG,
+                         "docstatus": 1, "accounts": [dict({"account": f"{a} - {ab}",
+                                                            "debit_in_account_currency": d,
+                                                            "credit_in_account_currency": c}, **party)
+                                                       for a, d, c, party in lines]}}
+    cust = {"party_type": "Customer", "party": R.COMPANIES[0]}
+    writes += [je("2026-10-01", [("Cash", 5000, 0, {}), ("Capital Stock", 0, 5000, {})]),
+               je("2026-10-05", [("Debtors", 1250, 0, cust), ("Sales", 0, 1250, {})]),
+               je("2026-10-08", [("Cost of Goods Sold", 400.5, 0, {}), ("Cash", 0, 400.5, {})]),
+               je("2026-10-20", [("Cash", 1250, 0, {}), ("Debtors", 0, 1250, cust)])]
+    accounts = sorted({ln["account"] for w in writes if "accounts" in w["body"] for ln in w["body"]["accounts"]})
+    return _load("erpnext", "four made-up customers, then four journal entries of the made-up company, submitted "
+                 "(POST /api/resource/...); the company and its chart are the setup wizard's (act 8)", writes,
+                 company=co, accounts=accounts, customers=[R.COMPANIES[i] for i in (0, 1, 3, 4)],
+                 journal_entries=4)
 
 
 def twenty() -> dict:
@@ -275,6 +346,8 @@ def everything() -> dict:
     out[f"migration/products/{MANIFEST}"] = js(man)
     out["services/twenty.json"] = js(twenty())
     out["services/erpnext.json"] = js(erpnext())
+    out["services/load/twenty.json"] = js(twenty_load())
+    out["services/load/erpnext.json"] = js(erpnext_load())
     return out
 
 

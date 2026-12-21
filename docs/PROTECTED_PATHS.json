@@ -687,7 +687,7 @@
   },
   {
    "glob": "agentic_core/adapters/**",
-   "why": "merged round G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019; P15.18; I12): the one recorded-fixture adapter kit and the separate-service kit, with the CRM and ERP adapters: a separate AGPL or GPL service reached only over HTTP on a loopback address behind its switch, off; the made-up-data screen; the endpoints each adapter may call and the Enterprise paths it never calls; a loop that could edit it could reach a service off the loopback address or with its switch off, take a person's record, or call a path under another licence; merged round G27 (OS-03b W3010, OS-03c W3011, AP-23's rider): the agent adapter kit, the stub local endpoint and the box's launcher, one switch per agent, off; a loop that could edit it could start an agent outside the box, point it past the stub or count a pending pin as pinned"
+   "why": "merged round G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019; P15.18; I12): the one recorded-fixture adapter kit and the separate-service kit, with the CRM and ERP adapters: a separate AGPL or GPL service reached only over HTTP on a loopback address behind its switch, off; the made-up-data screen; the endpoints each adapter may call and the Enterprise paths it never calls; a loop that could edit it could reach a service off the loopback address or with its switch off, take a person's record, or call a path under another licence; merged round G27 (OS-03b W3010, OS-03c W3011, AP-23's rider): the agent adapter kit, the stub local endpoint and the box's launcher, one switch per agent, off; a loop that could edit it could start an agent outside the box, point it past the stub or count a pending pin as pinned; merged round G68 (FU-2845): the live-only credential (sent only live, on the switch, to the loopback literal, never after a redirect, held nowhere), the made-up-record loader (service_load.py) and the live run's comparison (shapes.py); a loop that could edit it could send the credential elsewhere, load into a service holding real records or change a recording's basis without a live run"
   },
   {
    "glob": "integration_tests/fixtures/migration/make.py",
@@ -736,6 +736,10 @@
   {
    "glob": "scripts/hisn_select.py",
    "why": "the selector by the Owner's criteria: development worker only, through the one gate, the topic list once (G66: in pages of 100, at most 3, the whole list checked on the joined pages) and one request per daily-essentials topic, references only written, then only the chosen entries fetched; the published source's shapes exactly (G65 rider, G66, FU-2884) G67: the topics are the 132 chapters of the ONE book (the list of books once, the chapters and the entries each in pages of 100, at most 3; each entry's chapter by its chapterId; entries 1 to 267 and 75a), any departure refusing whole; --probe prints structure only (no text, no title) and writes nothing."
+  },
+  {
+   "glob": "scripts/service_load.py",
+   "why": "merged round G68 (FU-2845): the Owner's made-up-record loader and ports check for the separate services (act 8): no credential argument, counts only printed; a loop that could edit it could take or print the credential or write into a service off the loopback address"
   },
   {
    "glob": "scripts/source_admission.py",

@@ -27,8 +27,98 @@ rows are in the register and the lab commands below (`python -m agentic_core.lab
 | 5 | Install Docling (approved by the ruling; G25 needs it). SimPy and OR-Tools wait for G40 (it built their engine packs: act 7 below); statsmodels and Pint wait until after launch (FU-2522) | FU-2687 (G09); FU-2763 (G25) | Install Docling (CPU only, no OCR extra) into its own worker environment, its site folder under `WS_WORKER_ENVS` (`docling/site`), never into the product's venv, lock or image, and place its layout files in `WS_WORKER_ENVS/docling/data` (nothing is downloaded at first use). Then, with that environment importable, `python scripts/worker_lock.py write docling --modules docling,docling_core,docling_parse,docling_ibm_models --packages docling,docling-core,docling-parse,docling-ibm-models --for "OS-06 (W3015; P15.17), G25" --adapter agentic_core/lab/workers/docling_worker.py` (a lock with no adapter is refused: nothing would answer) and `python scripts/worker_lock.py check` (G09's script); then run the G25 guard's `test_w3015_` on made-up PDFs. Promoting Docling over the plain reader stays a separate person's act (POST /api/v1/ingest/adapter/compare, then /adapter/promote) | `locks/worker/docling.txt`, pinned from what is present (version and the sha256 of its installed RECORD); `poetry.lock` and `requirements.txt` stay byte-identical | 15 min (estimate) |
 | 6 | Vendor the protocol schemas and install the protocol SDK environments (merged round G13, P17.2; decision C17: the libraries stay out of the product's lock) | FU-2768 (G13) | For each schema `python scripts/protocol_register.py check` lists as pending: copy the file out of the project's own repository at a pinned commit (`docs/PROTOCOL_REGISTER.json` names each repository by owner and name), read its sha256 there, then at your own terminal `python scripts/protocol_register.py vendor NS FILE --sha256 HEX --commit COMMIT --source-path PATH` (it refuses a file whose sha256 is not that one, a file that is not JSON and a file with a model-name shape). Install each SDK into its own worker site under `WS_WORKER_ENVS` (`a2a`, `agui`, `acp`, `a2ui`; the versions are the register's), never into the product's venv, lock or image, and rewrite `locks/worker/a2a.txt`, `agui.txt`, `acp.txt` and `a2ui.txt` with `scripts/worker_lock.py write` (as for Docling); then `python scripts/worker_lock.py check` and `python scripts/protocol_register.py check`. Never install the package index's `ap2` or `agentic-commerce-protocol` (both third-party; the register refuses them). `locks/worker/mcp_types.txt` waits for the 2026-12-15 MCP revision (MCP-F01, FU-2769) | The vendored files under `agentic_core/interop/schemas/` and their sha256, commit and date in `docs/PROTOCOL_REGISTER.json`; the four locks pinned from what is present; `poetry.lock` and `requirements.txt` byte-identical. Commit those. Until then every schema is pending and everything that needs one refuses | 15 min (the design's estimate) |
 | 7 | Install SimPy and OR-Tools on the development worker (G40's engine packs: the ruling of 12 December has them wait for G40, so this is the first sitting after it; if G40 has not landed on int-base by then, this act moves to Sitting 2) | FU-2687 (G09; G40) | Install each into its own worker environment, its site folder under `WS_WORKER_ENVS` (`simpy/site`, `ortools/site`), never into the product's venv, lock or image. Then, with each importable from its site folder, `python scripts/worker_lock.py write simpy --modules simpy --packages simpy --for "OS-05 (W3014; P15.16), G40" --adapter agentic_core/lab/workers/simpy_worker.py` and `python scripts/worker_lock.py write ortools --modules ortools --packages ortools --for "OS-05 (W3014; P15.16), G40" --adapter agentic_core/lab/workers/ortools_worker.py`, then `python scripts/worker_lock.py check`; then run the G40 guard's `test_w3014_` (the packs' named cases). SymPy is not installed or locked here: it stays a product package that live code does not import (FU-604, FU-2688) | `locks/worker/simpy.txt` and `locks/worker/ortools.txt`, pinned from what is present (version and the sha256 of its installed RECORD); `poetry.lock` and `requirements.txt` stay byte-identical. Until then each pack's primary engine answers "not installed" | 15 min (estimate) |
-| 8 | If the Owner chooses (optional: it downloads each service's own release onto the Owner's machine, and the ruling that nothing new is installed before build complete is the Owner's to apply to it; if not chosen, it waits for Sitting 2 or later and both switches stay off): start the two separate services once, on the Owner's own machine, and run their adapters live against them (merged round G39, P15.18: the CRM, Twenty, and the ERP, ERPNext; act 7 is G40's). Both stay separate services: nothing of either is installed into the clone, its venv, its lock or its image | FU-2845 (G39) | Run each service from its own project's release in its own containers on the Owner's machine (each needs Postgres or MariaDB, Redis and Docker, which a cloud session may not use), bound to the loopback address only, and give it only made-up records: the fixture maker's (`python integration_tests/fixtures/migration/make.py check` lists them). Then, in one terminal, set `SERVICE_TWENTY=true` (or `SERVICE_ERPNEXT=true`) for that terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner` with `G39_LIVE_SERVICE=twenty` (or `erpnext`): it reads each endpoint the adapter may call, at the loopback address only, and refuses any answer holding a person's record. Unset the switch and stop the service afterwards. Never put a real customer's or person's record into either service. Production use of either waits on the Owner's licence choice at release (OD-O4) | Nothing is committed but, if the Owner wishes, the date and the result by kind ("both read whole" or the endpoint that differed), which the cloud session writes into FU-2845. The switches stay off in every committed file | 45 min (estimate) |
+| 8 | If the Owner chooses (optional: it downloads each service's own release onto the Owner's machine, and the ruling that nothing new is installed before build complete is the Owner's to apply to it; if not chosen, it waits for Sitting 2 or later and both switches stay off): start the two separate services once, on the Owner's own machine, and run their adapters live against them (merged round G39, P15.18: the CRM, Twenty, and the ERP, ERPNext; act 7 is G40's). Both stay separate services: nothing of either is installed into the clone, its venv, its lock or its image | FU-2845 (G39) | Follow "Act 8, step by step" below, exactly (Windows with Docker Desktop; merged round G68 made the steps runnable: a live-only credential, a made-up-record loader and the comparison against the recordings). In short: run each service from its own project's release in its own containers on the Owner's own machine, every published port bound to 127.0.0.1, with made-up details only; make its API credential in the service and set it, with `SERVICE_TWENTY=true` (or `SERVICE_ERPNEXT=true`), in one terminal only; load the fixture maker's made-up records with `python scripts/service_load.py load`; run `python -m pytest integration_tests/test_g39_products.py -k live_owner -s` with `G39_LIVE_SERVICE=twenty` (or `erpnext`), which compares every endpoint against the recording; then remove everything. Never put a real customer's or person's record into either service. Production use of either waits on the Owner's licence choice at release (OD-O4) | Nothing is committed but, if the Owner wishes, the date, the release run and the result by kind ("read whole", or the lines the live test printed: endpoints, status codes and field names only), which the cloud session writes into FU-2845; or, where a service read whole and the Owner chose to keep it, the run record and the recording the maker rewrote from it (step 13 or 25). The switches and credentials stay off and out of every committed file | 45 min (estimate) |
 | 9 | At the next laptop sitting (the second part of this sitting): install the local transcriber (ruled on 2026-12-04 under the Owner's standing instruction, recorded by G55): whisper.cpp with an MIT-licensed base or small model file. It is heard only inside the namespace box, so it is installed where the box runs (the development worker; on Windows the voice stays "not installed") | FU-2914 (G55) | Install whisper.cpp's command-line program on the worker and keep the model file in a folder of the Owner's choosing outside the repository; set `WS_WHISPER_MODEL` to the model file's path on that machine only (never in a committed file). Then `GET /api/v1/describe/engines` reads the transcriber as installed, and the AI CEO chat's "Speak to the AI CEO" is heard there and nowhere else | Nothing is committed: tell the cloud session the date and the model's size (base or small) by kind, so it can close FU-2914 | 15 min (estimate) |
+
+### Act 8, step by step (Windows, Docker Desktop; merged round G68)
+
+Optional, as the row says. About 45 minutes for each service; C: needs about 10 GB free. Everything runs on the
+Owner's own machine, from the services' own repositories, never inside the clone. `DIR` is the scratch folder outside
+the repository; `CLONE` is the clone. Each service is named by its repository's owner and name, as the protocol
+register does; the Owner opens its releases page from there. Only made-up details are typed anywhere: every address at
+example.invalid. If a screen named here is called something else in the release you run, use the nearest one and tell
+the cloud session afterwards (the steps are from memory, like the adapters).
+
+The CRM (Twenty, repository twentyhq/twenty):
+
+1. On the repository's releases page, choose the latest release and note its tag (for example `v1.2.3`): call it
+   RELEASE. From that release's source archive, copy only `packages/twenty-docker/docker-compose.yml` and
+   `packages/twenty-docker/.env.example` into `DIR\twenty`, and rename `.env.example` to `.env`.
+2. In `DIR\twenty\.env`: set `TAG=RELEASE` (the release's own image), `SERVER_URL=http://127.0.0.1:3000`, and give
+   `APP_SECRET` and `PG_DATABASE_PASSWORD` each a fresh random value, made in PowerShell with
+   `-join ((48..57)+(65..90)+(97..122) | Get-Random -Count 32 | ForEach-Object {[char]$_})`.
+3. In `DIR\twenty\docker-compose.yml`: give every published port the loopback address, so `"3000:3000"` becomes
+   `"127.0.0.1:3000:3000"`; do the same to any other `ports:` line (the database and Redis normally publish none).
+4. In PowerShell, in `DIR\twenty`: `docker compose config --format json > resolved.json`, then
+   `python CLONE\scripts\service_load.py ports resolved.json`. It must print `ports: ok`. If it names a port, fix that
+   line and repeat this step; do not start anything until it says ok.
+5. `docker compose up -d`, then wait until `docker compose ps` shows the server running (some minutes).
+6. In the browser open `http://127.0.0.1:3000` and sign up with made-up details only: email
+   `ardelo.mockridge@example.invalid`, a password of your own, name Ardelo Mockridge, workspace "Samplewood Joinery Ltd
+   (made up)". If the new workspace shows example companies or people, select them all in Companies and in People and
+   delete them (the loader refuses a service holding a record the fixture maker did not make).
+7. The API key: in Settings, open APIs & Webhooks (in some releases it is under Developers, shown once Advanced mode is
+   turned on at the foot of the Settings menu), create an API key named `g68-live` with the shortest expiry offered,
+   and copy the key it shows once. It is never written down, saved to a file or pasted into an AI session.
+8. Open a new PowerShell window: the one terminal for this service. `cd CLONE`, activate the clone's venv, then
+   `$env:SERVICE_TWENTY = "true"` and
+   `$env:SERVICE_TWENTY_KEY = [System.Net.NetworkCredential]::new("", (Read-Host -AsSecureString "Twenty API key")).Password`
+   and paste the key at the prompt (nothing shows). Both live only in this window; never set them with `setx` or in
+   the system settings.
+9. `python scripts\service_load.py check twenty` must print `twenty: empty`; then
+   `python scripts\service_load.py load twenty` prints `twenty: loaded; 9 record(s) written`. It writes only the fixture
+   maker's made-up companies and people, only to 127.0.0.1, and refuses (writing nothing) if the service holds anything
+   else.
+10. `$env:G39_LIVE_SERVICE = "twenty"`, then
+    `python -m pytest integration_tests\test_g39_products.py -k live_owner -s -p no:cacheprovider`. It reads each
+    endpoint the adapter calls and prints `twenty: read whole`, or each difference from the recording (endpoint, status
+    code, field name and kind; never a value).
+11. Tell the cloud session the date, RELEASE and the printed lines, by kind only.
+12. Removal, in the same window: `Remove-Item Env:SERVICE_TWENTY, Env:SERVICE_TWENTY_KEY, Env:G39_LIVE_SERVICE, Env:G39_LIVE_RECORD, Env:G39_LIVE_RELEASE -ErrorAction SilentlyContinue`,
+    then close the window. In `DIR\twenty`: `docker compose down --volumes --rmi all`, then delete `DIR\twenty`.
+13. Only if it read whole and the Owner wishes to keep it (before step 12): `$env:G39_LIVE_RECORD = "on"`,
+    `$env:G39_LIVE_RELEASE = "RELEASE"`, run step 10 again, then `python integration_tests\fixtures\migration\make.py write`.
+    The run record and the recording the maker rewrote from it (its basis becomes "read from live-twenty-RELEASE on
+    the date") go on a branch for the cloud session; nothing else is committed. A recording's basis is never edited by
+    hand.
+
+The ERP (ERPNext, repository frappe/frappe_docker):
+
+14. On the repository's releases page, choose the latest release (RELEASE) and copy only its `pwd.yml` into
+    `DIR\erpnext`.
+15. In `DIR\erpnext\pwd.yml`: the frontend's published port `"8080:8080"` becomes `"127.0.0.1:8080:8080"`, and any
+    other `ports:` line likewise; in the create-site command, replace the `--admin-password` value with a password of
+    your own.
+16. In `DIR\erpnext`: `docker compose -f pwd.yml -p erpnext config --format json > resolved.json`, then
+    `python CLONE\scripts\service_load.py ports resolved.json`: it must print `ports: ok` before anything starts.
+17. `docker compose -f pwd.yml -p erpnext up -d`; wait until `docker compose -p erpnext ps -a` shows create-site exited
+    (some minutes).
+18. In the browser open `http://127.0.0.1:8080`, sign in as Administrator with the password of step 15, and complete
+    the setup wizard with made-up details only: language English, country United Kingdom, time zone Europe/London,
+    currency GBP; the user Corvane Synthwick, `corvane.synthwick@example.invalid`; the company exactly
+    "Fixtureby Foods Ltd (made up)", abbreviation `FFL`, chart of accounts Standard, the financial year it offers. Add no
+    customer, supplier or item when it offers.
+19. The API key and secret: open the User list, then Administrator, then its API Access section, and press
+    Generate Keys. It shows the API Secret once; the API Key is shown in that section. Neither is written down or pasted into an
+    AI session.
+20. A new PowerShell window, the one terminal for this service: `cd CLONE`, activate the venv,
+    `$env:SERVICE_ERPNEXT = "true"` and
+    `$env:SERVICE_ERPNEXT_TOKEN = [System.Net.NetworkCredential]::new("", (Read-Host -AsSecureString "ERPNext <api key>:<api secret>")).Password`,
+    typing the key, a colon and the secret at the prompt.
+21. `python scripts\service_load.py check erpnext --port 8080` must print `erpnext: empty` (it refuses if the company is
+    not exactly the made-up one or the chart lacks an account its journals name); then
+    `python scripts\service_load.py load erpnext --port 8080` prints `erpnext: loaded; 8 record(s) written` (four made-up
+    customers, four journal entries, submitted).
+22. `$env:G39_LIVE_SERVICE = "erpnext"`, `$env:G39_LIVE_PORT = "8080"`, then
+    `python -m pytest integration_tests\test_g39_products.py -k live_owner -s -p no:cacheprovider`: `erpnext: read whole`
+    or each difference.
+23. Tell the cloud session the date, RELEASE and the printed lines, by kind only.
+24. Removal: `Remove-Item Env:SERVICE_ERPNEXT, Env:SERVICE_ERPNEXT_TOKEN, Env:G39_LIVE_SERVICE, Env:G39_LIVE_PORT, Env:G39_LIVE_RECORD, Env:G39_LIVE_RELEASE -ErrorAction SilentlyContinue`,
+    close the window, then in `DIR\erpnext`: `docker compose -f pwd.yml -p erpnext down --volumes --rmi all`, and delete
+    `DIR\erpnext`.
+25. Keeping a run that read whole is as step 13, with `live-erpnext`.
+
+Last, if the Owner wishes the disk back: Docker Desktop, Troubleshoot, Clean / Purge data.
 
 Not on the ruling's list for Sitting 1, and unchanged by it: the dependency check and capability search of the local
 notes' step 5 (G04), `docs/RESUME_ON_MY_MACHINE.md`.

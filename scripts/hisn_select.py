@@ -21,7 +21,8 @@ title, and writes nothing (the gate keeps its own day's counts, as for any reque
 What the run does, in order, every request through the one gate (agentic_core/science/egress.py fetch_source, the
 source-fetch lane, with all its refusals: the PERMITTED_USE row's admission with the Owner's dated decision, the Owner's
 stop of everything, the circuit, each operation's day's cap and the provider's):
-  1. reads the collection's list of books ONCE (hisn_books); exactly one book, or nothing is chosen;
+  1. reads the collection's list of books ONCE (hisn_books); exactly one book with entries (G67b: an introduction,
+     numberOfHadith 0 with start and end 0, is ignored; any other item refuses), or nothing is chosen;
   2. reads that book's chapters, the topics, in pages (hisn_topics: limit 100, page 1, then the page each answer's
      "next" names, until it is null; at most MAX_PAGES, each one counted request); all 132 chapters, each once, or
      nothing is chosen;
@@ -46,7 +47,8 @@ given. Nothing calls it: it is the Owner's command. The selection it writes is a
 the public is shown nothing until then.
 
 THE SHAPES, as recorded from the published source (sunnah-com/api) and not fetched in the round (G67 notes): a page is
-{"data": [...], "total", "limit", "previous", "next"}; a book {bookNumber (a string), book [{lang, name}], ...}; a
+{"data": [...], "total", "limit", "previous", "next"}; a book {bookNumber (a string), book [{lang, name}],
+hadithStartNumber, hadithEndNumber, numberOfHadith} (G67b: the list also holds an introduction with no entries); a
 chapter {bookNumber, chapterId, chapter [{lang, chapterNumber, chapterTitle, intro, ending}]}; an entry {collection,
 bookNumber, chapterId, hadithNumber (a string), hadith [{lang, chapterNumber, chapterTitle, urn, body, grades}]}.
 chapterId is taken as a whole number, a number with no fraction, or a string of digits with an optional ".0..." (the
@@ -161,18 +163,41 @@ def next_page(answer: Any, page: int, total: Optional[int] = None) -> Tuple[bool
     return True, nxt
 
 
-def the_book(answer: Any) -> Optional[str]:
-    """G67 - the one book's number (a string of digits, as the operating row's path takes it) from the list of books;
-    None unless the answer names exactly one book in the published shape, on one page."""
-    if not (isinstance(answer, dict) and isinstance(answer.get("data"), list) and len(answer["data"]) == 1):
-        return None
-    if answer.get("next") is not None or answer.get("total", 1) != 1:
-        return None
-    b = answer["data"][0]
+def _introduction(b: Any) -> bool:
+    """G67b - an item of the list of books holding no entries (an introduction): numberOfHadith 0 and its start and end
+    0, each a whole number, its bookNumber a string (whatever it says). Anything else is not ignored."""
+    return (isinstance(b, dict) and isinstance(b.get("bookNumber"), str)
+            and all(_whole(b.get(k)) and b.get(k) == 0
+                    for k in ("numberOfHadith", "hadithStartNumber", "hadithEndNumber")))
+
+
+def read_books(answer: Any) -> Tuple[Optional[str], int]:
+    """G67b (the Owner's laptop sitting of 2026-12-20, the third finding) - (the one book's number, a string of digits as
+    the operating row's path takes it, or None; how many introductions were ignored). The list, on one page (next null;
+    total, when given, the number of items), is any number of introductions (_introduction: no entries) and EXACTLY ONE
+    book with entries: its bookNumber a string of digits, its names a list of languages, numberOfHadith a whole number
+    above 0. Its count is NOT compared with its range (the source's book 1 counts 268 over 1 to 267: 75a is the one
+    more). None if no book or more than one has entries, or any item is neither shape."""
+    if not (isinstance(answer, dict) and isinstance(answer.get("data"), list)):
+        return None, 0
+    data = answer["data"]
+    if answer.get("next") is not None or answer.get("total", len(data)) != len(data):
+        return None, 0
+    intro = [b for b in data if _introduction(b)]
+    rest = [b for b in data if not _introduction(b)]
+    if len(rest) != 1:
+        return None, len(intro)
+    b = rest[0]
     if not (isinstance(b, dict) and isinstance(b.get("bookNumber"), str) and BOOK_NUMBER.fullmatch(b["bookNumber"])
-            and _langs(b.get("book"), "name")):
-        return None
-    return str(int(b["bookNumber"]))
+            and _langs(b.get("book"), "name") and _whole(b.get("numberOfHadith")) and b["numberOfHadith"] > 0):
+        return None, len(intro)
+    return str(int(b["bookNumber"])), len(intro)
+
+
+def the_book(answer: Any) -> Optional[str]:
+    """G67 - the one book's number from the list of books (G67b: an introduction with no entries ignored, read_books);
+    None unless the answer names exactly one book with entries in the published shape, on one page."""
+    return read_books(answer)[0]
 
 
 def source_topics(answer: Any) -> List[Tuple[int, str]]:
@@ -435,7 +460,10 @@ def probe(principal: Dict[str, Any]) -> Dict[str, Any]:
                          f"; hadithStartNumber {_num(b.get('hadithStartNumber'))}; hadithEndNumber "
                          f"{_num(b.get('hadithEndNumber'))}; numberOfHadith {_num(b.get('numberOfHadith'))}")
     book = the_book(bj)
-    checks.append(("exactly one book, its number a string of digits, on one page", book is not None))
+    ignored = [b for b in bdata if _introduction(b)]
+    lines.append(f"books: introductions with no entries ignored: {len(ignored)}; their item keys [{_keys(ignored)}]")
+    checks.append(("exactly one book with entries, its number a string of digits, on one page (an introduction with no "
+                   "entries ignored)", book is not None))
     if book is None:
         return done("probed: the list of books is not the one book expected; nothing more was asked")
     chapters, said, answers = _pages("hisn_topics", book, hisn.SOURCE_TOPICS, principal, count)
