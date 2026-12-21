@@ -37,7 +37,11 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.cmd == "ports":
         try:
-            resolved = json.loads(pathlib.Path(a.file).read_text(encoding="utf-8-sig"))
+            raw = pathlib.Path(a.file).read_bytes()
+            #  review 2 of G68: Windows PowerShell 5.1's `>` writes UTF-16 with a byte-order mark (PowerShell 7 and
+            #  cmd write UTF-8), so act 8 step 4's file is read by its mark
+            enc = "utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+            resolved = json.loads(raw.decode(enc))
         except (OSError, ValueError):
             print("ports: REFUSED - the file is not readable JSON (docker compose config --format json > FILE)")
             return 2

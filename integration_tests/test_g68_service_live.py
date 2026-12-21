@@ -515,6 +515,16 @@ def test_g68_loader_command_takes_no_credential_and_prints_none_and_the_ports_ch
         p = subprocess.run([sys.executable, str(ROOT / "scripts/service_load.py"), "ports", str(f)],
                            capture_output=True, text=True, timeout=120, cwd=str(tmp_path))
         assert p.returncode == code and said in p.stdout, (doc, p.stdout, p.stderr)
+    #  review 2: act 8 step 4 on Windows PowerShell 5.1, whose `>` writes UTF-16 with a byte-order mark (and
+    #  Out-File -Encoding utf8, which writes UTF-8 with one): the check still reads it, and still refuses a bad port
+    for i, (doc, code, said) in enumerate((cases[0], cases[2])):
+        for enc in ("utf-16", "utf-16-be", "utf-8-sig"):
+            f = tmp_path / f"w{i}-{enc}.json"
+            body = json.dumps(doc).encode(enc)
+            f.write_bytes((b"\xfe\xff" + body) if enc == "utf-16-be" else body)
+            p = subprocess.run([sys.executable, str(ROOT / "scripts/service_load.py"), "ports", str(f)],
+                               capture_output=True, text=True, timeout=120, cwd=str(tmp_path))
+            assert p.returncode == code and said in p.stdout, (enc, doc, p.stdout, p.stderr)
 
 
 # ── 3. the live run compares against the recordings ─────────────────────────────────────────────────────────────
