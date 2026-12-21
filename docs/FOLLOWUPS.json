@@ -45726,7 +45726,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs. NOT RUN at the laptop sitting of 20 Dec 2026, on the Owner's \"report first\": the live client sent no credential (Twenty and ERPNext would answer 401/403 at the first call), the live test compared nothing, and no made-up records could be loaded. Merged round G68 builds what the run needs: the live-only credential (SERVICE_TWENTY_KEY, SERVICE_ERPNEXT_TOKEN; read per request from the one terminal's environment, sent only to the loopback literal, never after a redirect, held nowhere), the made-up-record loader (scripts/service_load.py; the fixture maker's load files at example.invalid; checks first and writes only into an empty service), the live test's comparison against the recordings (status codes, field names, kinds; \"read whole\" or each difference; the basis changes only through a recorded live run) and act 8 rewritten as exact Windows steps (\"Act 8, step by step\": twentyhq/twenty packages/twenty-docker, frappe/frappe_docker pwd.yml, every port at 127.0.0.1). Its departures are FU-3000 (write shapes and the Trial Balance call from memory), FU-3001 (the ERP load is journals, not invoices and payments) and FU-3002 (a missing credential refused before anything opens). Stays open until the Owner's run.",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs. NOT RUN at the laptop sitting of 20 Dec 2026, on the Owner's \"report first\": the live client sent no credential (Twenty and ERPNext would answer 401/403 at the first call), the live test compared nothing, and no made-up records could be loaded. Merged round G68 builds what the run needs: the live-only credential (SERVICE_TWENTY_KEY, SERVICE_ERPNEXT_TOKEN; read per request from the one terminal's environment, sent only to the loopback literal, never after a redirect, held nowhere), the made-up-record loader (scripts/service_load.py; the fixture maker's load files at example.invalid; checks first and writes only into an empty service), the live test's comparison against the recordings (status codes, field names, kinds; \"read whole\" or each difference; the basis changes only through a recorded live run) and act 8 rewritten as exact Windows steps (\"Act 8, step by step\": twentyhq/twenty packages/twenty-docker, frappe/frappe_docker pwd.yml, every port at 127.0.0.1). Its departures are FU-2955 (write shapes and the Trial Balance call from memory), FU-2956 (the ERP load is journals, not invoices and payments) and FU-2957 (a missing credential refused before anything opens). Stays open until the Owner's run.",
       "tier": 3
     },
     {
@@ -47898,7 +47898,7 @@
       }
     },
     {
-      "id": "FU-3000",
+      "id": "FU-2955",
       "title": "The loader's write shapes and the ERP's Trial Balance call are from memory, verified only at the Owner's live run",
       "why": "G68 (merged round, FU-2845) writes the fixture maker's made-up records through each service's write API. What it sends and reads back is from memory, like the adapters: Twenty's create answers (the new record's id under data), ERPNext's Customer body (customer_group \"Commercial\", territory \"United Kingdom\") and its submitted Journal Entry, and whether the ERP's Trial Balance call (query_report.run) answers without date filters. A refusal reports the status and stops (nothing half-loaded is taken for the maker's). ACCEPT: at the Owner's live run (docs/OWNER_SITTINGS.md act 8) both loads complete and each service reads whole, or each write or read that differed is corrected in agentic_core/adapters/service_load.py, the load files (make.py) or the adapter, with its guard, and the run repeated.",
       "source": "G68 (FU-2845; P15.18)",
@@ -47923,9 +47923,9 @@
       }
     },
     {
-      "id": "FU-3001",
+      "id": "FU-2956",
       "title": "The ERP's made-up load is customers and four submitted journal entries, not invoices and payments, so its live ledger differs from the recording in values and voucher types",
-      "why": "G68 (merged round, FU-2845) loads ERPNext with the four made-up customers and four submitted Journal Entries on the standard chart's accounts (Cash, Capital Stock, Debtors with a customer party, Sales, Cost of Goods Sold), using the setup wizard's company and chart as made, rather than the sales invoices and payments the fixture maker's other ledgers carry. The live comparison is by status, field names and kinds, so the run can still read whole, but the GL Entry rows' values and voucher types are not the recording's. ACCEPT: after the Owner's run, either the load gains invoices and payments (with their write shapes verified, FU-3000) and a guard, or it is recorded that journals suffice for the GL adapter's shape.",
+      "why": "G68 (merged round, FU-2845) loads ERPNext with the four made-up customers and four submitted Journal Entries on the standard chart's accounts (Cash, Capital Stock, Debtors with a customer party, Sales, Cost of Goods Sold), using the setup wizard's company and chart as made, rather than the sales invoices and payments the fixture maker's other ledgers carry. The live comparison is by status, field names and kinds, so the run can still read whole, but the GL Entry rows' values and voucher types are not the recording's. ACCEPT: after the Owner's run, either the load gains invoices and payments (with their write shapes verified, FU-2955) and a guard, or it is recorded that journals suffice for the GL adapter's shape.",
       "source": "G68 (FU-2845; P15.18)",
       "found": "2026-12-21",
       "files": [
@@ -47948,7 +47948,7 @@
       }
     },
     {
-      "id": "FU-3002",
+      "id": "FU-2957",
       "title": "A missing live credential is refused before anything is opened (not sent bare for a 401), so G39's recorded stand-in run now sets a made-up key",
       "why": "The item text expected an uncredentialed live call to be answered 401 (Twenty) or 403 (ERPNext). G68 (merged round, FU-2845) refuses instead, before any connection, naming the missing variable (SERVICE_TWENTY_KEY or SERVICE_ERPNEXT_TOKEN), which tells the Owner what to set; a wrong or expired key still reaches the service and its status is reported. G39's stand-in live run (test_w3016_, L5) therefore sets a made-up key in its own process. ACCEPT: the Owner's live run (act 8) shows the refusal and, for a wrong key, the service's own status in the report, or the departure is revisited with a guard.",
       "source": "G68 (FU-2845; P15.18)",
