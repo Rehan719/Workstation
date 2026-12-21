@@ -327,10 +327,9 @@ def test_g68_review1_no_frame_of_a_failed_live_request_holds_the_credential(monk
             e = e.__cause__ or e.__context__
         return "\n".join(out)
 
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    closed = s.getsockname()[1]
-    s.close()                                           # nothing listens there: the connection is refused
+    #  G68 landing (W1133o's FU-1802 rule: no test reads a socket's name to hand a port on): port 1 on loopback is a
+    #  privileged port nothing in the suite or a runner listens on, so the connection is refused without a race
+    closed = 1
     with pytest.raises(SV.Refused) as r:
         SV.Client(tw, live=True, host="127.0.0.1", port=closed).get("/rest/people")
     assert r.value.status == 503 and r.value.__context__ is None and r.value.__cause__ is None
