@@ -1147,7 +1147,11 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   pages) and the first page of its entries, each counted against the same day's caps, and prints ONLY structure
   (counts, numbers, key names, each page's total, limit, previous and next, and which expected-shape checks PASS or
   FAIL); it prints no text of any entry and no title, and writes nothing. Only when every check passes, the run
-  (`python scripts/hisn_select.py --as <account>`) reads the one book, its chapters in pages of 100 and its entries in
+  (`python scripts/hisn_select.py --as <account>`) reads the one book (G67b, the same day's third finding: the list of
+  books also holds an introduction with no entries, numberOfHadith 0 with start and end 0, which is ignored and
+  reported by the probe; exactly one book with entries is taken, book 1, numberOfHadith 268 over 1 to 267 with 75a;
+  a second book with entries, none, or an introduction of any other shape still refuses), its chapters in pages of
+  100 and its entries in
   pages of 100 (each entry's chapter from its chapterId; the text passes through in transit only and is never kept),
   then chooses and fetches as before. The day's caps: the list of books 3, the chapters' pages 6, the entries' pages
   7 (a probe, a run and one retry), an entry 150; 166 of the provider's 200. When a check FAILS, the probe's output
