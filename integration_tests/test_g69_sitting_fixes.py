@@ -226,6 +226,31 @@ def test_g69_error_a_4xx_prints_the_answers_field_names_and_only_messages_holdin
     assert "answered 503" in out and "fields" not in out and "made-up outage" not in out, out
 
 
+
+def test_g69_review1_field_names_partial_credential_and_odd_hosts_are_never_said_or_written(monkeypatch):
+    """Review 1 of G69. R1 an error answer keyed by a record's value, or by part of the credential, has that field name
+    withheld and counted, never said. R2 a message holding a 6-character run of the credential inside a longer word is
+    withheld. R3 a web address whose host holds a backslash or a %-escape, a "//host" address, an upper-case scheme,
+    and a bare domain with a path are refused before anything is sent."""
+    from agentic_core.adapters import service as SV, service_load as L
+    tw = SV.SERVICES["twenty"]
+    key = "Rk" + uuid.uuid4().hex + "Zq"
+    monkeypatch.setenv(tw.credential_env, key)
+    body = json.loads(json.dumps(L.load_file("twenty")["writes"][0]["body"]))
+    word = body["name"].split()[0]
+    part = key[:10]                      # a field name starts with a letter
+    out = L.error_detail(tw, {"errors": {word: "bad", part: 1, "field": "x"}}, body)
+    assert word not in out and word.lower() not in out.lower() and part not in out, out
+    assert "[errors, field]" in out and "2 field name(s) withheld" in out, out
+    out = L.error_detail(tw, {"message": f"token xx{key[4:14]}"}, body)
+    assert key[4:14] not in out and "1 message(s) withheld" in out, out
+    for url in ("https://evil.test\\.example.com", "https://evil.test%2f.example.com", "//evil.test",
+                "HTTPS://samplewood.example.com", "evil.test/path", "samplewood.example.com/x"):
+        bad = json.loads(json.dumps(body))
+        bad["domainName"]["primaryLinkUrl"] = url
+        assert L.body_refusal(tw, bad) is not None, url
+
+
 # ── the workspace's demo records ─────────────────────────────────────────────────────────────────────────────────────
 def test_g69_demo_the_check_refusing_a_new_workspaces_demo_records_says_to_remove_them_first(monkeypatch, capsys):
     """D1 a CRM holding a demo person (a name off the fixture list): the check is refused by the synthetic screen and

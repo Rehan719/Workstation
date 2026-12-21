@@ -55,6 +55,8 @@ TWENTY_DEMO = (" (a new Twenty workspace comes with demo people, companies and o
 #  G69 - the only web addresses a load may hold: https on the names reserved for examples (RFC 2606)
 URL = re.compile(r"(?i)\b([a-z][a-z0-9+.-]{0,15})://([^/\s?#\"']{1,253})")
 URL_DOMAINS = ("example.com", "example.org")
+HOST_NAME = re.compile(r"[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})+")
+BARE_DOMAIN = re.compile(r"(?:[A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,63}(?:[/:?#\\].*)?", re.S)
 REFUSE_URL = ("every web address the loader writes is https on example.com or example.org (or a name under them); "
               "nothing was written")
 #  G69 - an error answer's parts that may be said: key names that are plain identifiers, and the values of these keys
@@ -109,13 +111,15 @@ def body_refusal(svc: S.Service, body: Any) -> Optional[str]:
         if not m.group(1).lower().endswith(".invalid"):
             return "every address the loader writes is at example.invalid; nothing was written"
     for m in URL.finditer(text):
-        host = m.group(2).split("@")[-1].split(":")[0].lower()
-        if m.group(1).lower() != "https" or "@" in m.group(2) or not any(
+        host = m.group(2).split(":")[0].lower()
+        #  review 1 of G69: the host is plain letters, digits, hyphens and dots only (a backslash or a %-escape in it
+        #  is read by URL parsers as the end of the host, so "evil.net\\.example.com" names evil.net)
+        if m.group(1) != "https" or "@" in m.group(2) or not HOST_NAME.fullmatch(host) or not any(
                 host == d or host.endswith("." + d) for d in URL_DOMAINS):
             return REFUSE_URL
     for v in _leaves(body):
-        if isinstance(v, str) and re.fullmatch(r"(?:[A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,63}/?", v):
-            return REFUSE_URL                                   # a bare domain name, with no scheme
+        if isinstance(v, str) and (BARE_DOMAIN.fullmatch(v.strip()) or re.search(r"(?<![a-z]:)//", v)):
+            return REFUSE_URL           # a domain name with no scheme (with or without a path), or a "//host" address
     return None
 
 
@@ -125,6 +129,21 @@ def _leaves(v: Any) -> List[Any]:
     if isinstance(v, list):
         return [x for i in v for x in _leaves(i)]
     return [v]
+
+
+def _secret_in(text: str, secret: str) -> bool:
+    """Review 1 of G69: whether TEXT holds any 6-character run of the credential, or a 6+ letter-or-digit word found in
+    it (a word that runs past the credential's part, "xx" + part, is caught by the first test)."""
+    if not secret:
+        return False
+    if any(secret[i:i + 6] in text for i in range(max(0, len(secret) - 5))) or secret in text:
+        return True
+    return any(t in secret for t in re.findall(r"[A-Za-z0-9]{6,}", text))
+
+
+def _record_words(body: Any) -> set:
+    return {w.lower() for v in _leaves(body) if isinstance(v, (str, int)) and not isinstance(v, bool)
+            for w in re.findall(r"[A-Za-z0-9]{4,}", str(v))}
 
 
 def _error_keys(v: Any, out: set, depth: int = 0) -> None:
@@ -146,12 +165,10 @@ def _sayable(text: str, body: Any, secret: str) -> bool:
     credential."""
     if not ERROR_TEXT.fullmatch(text) or "@" in text or "://" in text or re.search(r"[0-9]{5}", text):
         return False
-    if secret and (secret in text or any(t in secret for t in re.findall(r"[A-Za-z0-9]{6,}", text))):
+    if _secret_in(text, secret):
         return False
     low = text.lower()
-    words = {w.lower() for v in _leaves(body) if isinstance(v, (str, int)) and not isinstance(v, bool)
-             for w in re.findall(r"[A-Za-z0-9]{4,}", str(v))}
-    return not any(w in low for w in words)
+    return not any(w in low for w in _record_words(body))
 
 
 def error_detail(svc: S.Service, answer: Any, body: Any) -> str:
@@ -160,9 +177,14 @@ def error_detail(svc: S.Service, answer: Any, body: Any) -> str:
     credential."""
     if not isinstance(answer, (dict, list)):
         return "the error answer is not JSON (no detail)"
-    keys: set = set()
-    _error_keys(answer, keys)
+    found: set = set()
+    _error_keys(answer, found)
     secret = os.environ.get(svc.credential_env or "", "") if svc.credential_env else ""
+    #  review 1 of G69: a field name is said only when it holds no word of the record and nothing of the credential
+    #  (an answer may key its errors by the value refused); the others are counted
+    words = _record_words(body)
+    keys = {k for k in found if not _secret_in(k, secret) and not any(w in k.lower() for w in words)}
+    keys_withheld = len(found) - len(keys)
     said: List[str] = []
     withheld = 0
 
@@ -193,6 +215,8 @@ def error_detail(svc: S.Service, answer: Any, body: Any) -> str:
     parts = [f"the error answer's fields: [{', '.join(sorted(keys)[:30]) or '(none)'}]"]
     if said:
         parts.append("its codes and messages: " + "; ".join(said[:10]))
+    if keys_withheld:
+        parts.append(f"{keys_withheld} field name(s) withheld (they may hold a record's values or the credential)")
     if withheld:
         parts.append(f"{withheld} message(s) withheld (they may hold a record's values)")
     return "; ".join(parts)
