@@ -12,7 +12,12 @@ through the service's own write API, and nothing else:
 - ONLY THE NAMED WRITES: WRITES lists the (method, path) pairs per service; any other, and any path the service's row
   refuses (service.SERVICES[...].refused), is refused before anything is asked;
 - ONLY MADE-UP RECORDS: every body passes the kit's synthetic screen and every address in it is at a name ending
-  ".invalid", or the whole load is refused before the first write;
+  ".invalid", and every web address in it is https on example.com or example.org (or a name under them, the names
+  reserved for examples; G69: the Owner's sitting of 2026-12-21 got 400 for a domain with no scheme and a .invalid
+  name), or the whole load is refused before the first write;
+- G69: WHEN THE SERVICE REFUSES A WRITE (any 4xx), the refusal names the error answer's FIELD NAMES, and its error codes
+  and messages only when they hold no value of the record written, no address, no long run of digits and nothing of
+  the credential (each other one is counted as withheld): never a record's contents, never the credential;
 - IT CHECKS FIRST AND STOPS: before writing it reads what the service holds (through the adapter's own read endpoints)
   and writes only into a service that holds none of the kinds it loads ("empty"); one that holds exactly the maker's
   records already is left as it is ("already loaded", nothing written); anything else (a record the maker did not
@@ -25,7 +30,9 @@ deletes, updates or reads a record beyond the check. Nothing here calls a model 
 from __future__ import annotations
 
 import json
+import os
 import pathlib
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from agentic_core.adapters import recorded as R
@@ -41,6 +48,19 @@ WRITES: Dict[str, Tuple[Tuple[str, str], ...]] = {
 EMPTY, LOADED = "empty", "already loaded"
 REFUSE_NOT_MAKERS = ("the service holds {what}: the loader writes only into a service holding none of the kinds it "
                      "loads, or exactly the maker's; nothing was written")
+#  G69 (the Owner's sitting of 2026-12-21): a new Twenty workspace comes with demo people, companies and opportunities,
+#  which the check reads as records the maker did not make; act 8 removes or soft-deletes them first
+TWENTY_DEMO = (" (a new Twenty workspace comes with demo people, companies and opportunities: remove or soft-delete "
+               "them first, as docs/OWNER_SITTINGS.md act 8 says, then check again)")
+#  G69 - the only web addresses a load may hold: https on the names reserved for examples (RFC 2606)
+URL = re.compile(r"(?i)\b([a-z][a-z0-9+.-]{0,15})://([^/\s?#\"']{1,253})")
+URL_DOMAINS = ("example.com", "example.org")
+REFUSE_URL = ("every web address the loader writes is https on example.com or example.org (or a name under them); "
+              "nothing was written")
+#  G69 - an error answer's parts that may be said: key names that are plain identifiers, and the values of these keys
+ERROR_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,40}")
+ERROR_SAID_KEYS = ("statusCode", "status", "error", "errors", "code", "errorCode", "type", "message", "messages")
+ERROR_TEXT = re.compile(r"[A-Za-z0-9 _.,:;()'\[\]/-]{1,160}")
 
 
 class Refused(S.Refused):
@@ -84,10 +104,98 @@ def body_refusal(svc: S.Service, body: Any) -> Optional[str]:
     why = R.synthetic_refusal(body, svc.person_fields, svc.company_fields)
     if why:
         return f"synthetic data only: {why}; nothing was written"
-    for m in R.EMAIL.finditer(json.dumps(body, ensure_ascii=False)):
+    text = json.dumps(body, ensure_ascii=False)
+    for m in R.EMAIL.finditer(text):
         if not m.group(1).lower().endswith(".invalid"):
             return "every address the loader writes is at example.invalid; nothing was written"
+    for m in URL.finditer(text):
+        host = m.group(2).split("@")[-1].split(":")[0].lower()
+        if m.group(1).lower() != "https" or "@" in m.group(2) or not any(
+                host == d or host.endswith("." + d) for d in URL_DOMAINS):
+            return REFUSE_URL
+    for v in _leaves(body):
+        if isinstance(v, str) and re.fullmatch(r"(?:[A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,63}/?", v):
+            return REFUSE_URL                                   # a bare domain name, with no scheme
     return None
+
+
+def _leaves(v: Any) -> List[Any]:
+    if isinstance(v, dict):
+        return [x for k in v for x in _leaves(v[k])]
+    if isinstance(v, list):
+        return [x for i in v for x in _leaves(i)]
+    return [v]
+
+
+def _error_keys(v: Any, out: set, depth: int = 0) -> None:
+    if depth > 6:
+        return
+    if isinstance(v, dict):
+        for k, x in v.items():
+            if isinstance(k, str) and ERROR_KEY.fullmatch(k):
+                out.add(k)
+            _error_keys(x, out, depth + 1)
+    elif isinstance(v, list):
+        for x in v[:50]:
+            _error_keys(x, out, depth + 1)
+
+
+def _sayable(text: str, body: Any, secret: str) -> bool:
+    """Whether one error code or message may be printed: plain short text holding no word of the record written (a
+    word of 4 or more letters or digits from any of its values), no address, no run of 5 digits and nothing of the
+    credential."""
+    if not ERROR_TEXT.fullmatch(text) or "@" in text or "://" in text or re.search(r"[0-9]{5}", text):
+        return False
+    if secret and (secret in text or any(t in secret for t in re.findall(r"[A-Za-z0-9]{6,}", text))):
+        return False
+    low = text.lower()
+    words = {w.lower() for v in _leaves(body) if isinstance(v, (str, int)) and not isinstance(v, bool)
+             for w in re.findall(r"[A-Za-z0-9]{4,}", str(v))}
+    return not any(w in low for w in words)
+
+
+def error_detail(svc: S.Service, answer: Any, body: Any) -> str:
+    """What may be said of a service's error answer to one write: its field names, and its codes and messages that
+    hold no record value (see _sayable); the others counted as withheld. Never a value of the record or the
+    credential."""
+    if not isinstance(answer, (dict, list)):
+        return "the error answer is not JSON (no detail)"
+    keys: set = set()
+    _error_keys(answer, keys)
+    secret = os.environ.get(svc.credential_env or "", "") if svc.credential_env else ""
+    said: List[str] = []
+    withheld = 0
+
+    def visit(v: Any, depth: int = 0) -> None:
+        nonlocal withheld
+        if depth > 6:
+            return
+        if isinstance(v, dict):
+            for k, x in v.items():
+                if k in ERROR_SAID_KEYS and isinstance(x, (str, int)) and not isinstance(x, bool):
+                    if _sayable(str(x), body, secret):
+                        said.append(f"{k} {str(x)}")
+                    else:
+                        withheld += 1
+                elif k in ERROR_SAID_KEYS and isinstance(x, list) and all(isinstance(i, str) for i in x):
+                    for i in x[:10]:
+                        if _sayable(i, body, secret):
+                            said.append(f"{k}: {i}")
+                        else:
+                            withheld += 1
+                else:
+                    visit(x, depth + 1)
+        elif isinstance(v, list):
+            for x in v[:50]:
+                visit(x, depth + 1)
+    visit(answer)
+    secret = ""
+    parts = [f"the error answer's fields: [{', '.join(sorted(keys)[:30]) or '(none)'}]"]
+    if said:
+        parts.append("its codes and messages: " + "; ".join(said[:10]))
+    if withheld:
+        parts.append(f"{withheld} message(s) withheld (they may hold a record's values)")
+    return "; ".join(parts)
 
 
 class Writer:
@@ -112,15 +220,21 @@ class Writer:
         status, answer = S._live(self.svc, self.host, self.port, "POST", path, None, body)
         self.writes.append(("POST", path, int(status)))
         if status not in (200, 201):
+            detail = f"; {error_detail(self.svc, answer, body)}" if 400 <= int(status) < 500 else ""
             raise Refused(f"the service answered {int(status)} to POST {path}: the load stopped after "
-                          f"{len(self.writes) - 1} write(s)", 502)
+                          f"{len(self.writes) - 1} write(s){detail}", 502)
         return answer
 
 
 def _twenty_state(client: S.Client, doc: Dict[str, Any]) -> str:
     from agentic_core.adapters import twenty as TW
-    people = TW._pages(client, "/rest/people", "people")
-    companies = TW._pages(client, "/rest/companies", "companies")
+    try:
+        people = TW._pages(client, "/rest/people", "people")
+        companies = TW._pages(client, "/rest/companies", "companies")
+    except S.Refused as e:
+        if str(e).startswith("synthetic data only"):     # G69: the workspace's demo records read as a person's
+            raise Refused(str(e) + TWENTY_DEMO, e.status) from None
+        raise
     if not people and not companies:
         return EMPTY
     exp = doc["expect"]
@@ -131,7 +245,7 @@ def _twenty_state(client: S.Client, doc: Dict[str, Any]) -> str:
     other = sum(1 for n in names if n not in exp["companies"]) + sum(1 for e in emails if e not in exp["people"])
     what = (f"{other} record(s) the fixture maker did not make" if other else
             f"part of the maker's records ({len(companies)} companies, {len(people)} people)")
-    raise Refused(REFUSE_NOT_MAKERS.format(what=what), 409)
+    raise Refused(REFUSE_NOT_MAKERS.format(what=what) + TWENTY_DEMO, 409)
 
 
 def _erpnext_state(client: S.Client, doc: Dict[str, Any]) -> str:

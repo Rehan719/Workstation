@@ -1154,7 +1154,10 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   100 and its entries in
   pages of 100 (each entry's chapter from its chapterId; the text passes through in transit only and is never kept),
   then chooses and fetches as before. The day's caps: the list of books 3, the chapters' pages 6, the entries' pages
-  7 (a probe, a run and one retry), an entry 150; 166 of the provider's 200. When a check FAILS, the probe's output
+  7 (a probe, a run and one retry), an entry 150; 166 of the provider's 200. G69 (the sitting of 21 Dec 2026, retry 3:
+  the first entries page was larger than the row's 200000 bytes): the entries' operation carries its own size cap,
+  2000000 bytes (every other operation keeps 200000), and the probe prints a FAIL line for any step the gate refuses.
+  When a check FAILS, the probe's output
   (structure only) is brought to a round; nothing else is tried that day. The admission command writes the file in its
   own convention (indent 1, LF, one final newline) on Windows too, so `git diff` shows the admission fields only.
   Afterwards the decision is committed through a round, or the file restored as shipped
