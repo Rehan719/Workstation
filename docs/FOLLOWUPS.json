@@ -35010,7 +35010,7 @@
       "slot": "P6.18",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401).",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). LIC2 (2026-12-21): the Owner's licence check (the Owner's laptop session, read-only) read Tanzil's licence page again: CC BY 3.0 with Tanzil's stricter terms, verbatim copies only (changing the text is not allowed), commercial use allowed, crediting the Tanzil Project with a link and keeping its notice; verdict PASS, entered on row tanzil-text-licence (its licence_check). Nothing was fetched or pinned and nothing is released: the file and its pin are still the round's, and the scholar's review (H09, H16) still holds; the row stays open.",
       "slot_source": "the Owner chose the file on 4 Dec and ruled on 2026-12-11 (E6) that a round puts it in the tree and pins it: P6.18 clause 1's",
       "tier": 3
     },
@@ -36237,7 +36237,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E10: the labelled placeholder is kept and a licensed 3D model is deferred. Still the Owner's: supplying a model is the Owner's act, later; the row stays open. G28 (W2212, 2026-12-12): the equipment viewer (components/immersive/ModelViewer.tsx) also draws an authored placeholder, its own row equipment-placeholder-model of docs/SOURCES.json and the one row of docs/MODELS.json, labelled 'placeholder model: a licensed or authored model is the Owner's to supply (FU-2217)'. A supplied model becomes a row of docs/MODELS.json (local, licensed or authored, bounded, self-contained) with its SOURCES.json row; the viewer reads nothing else. Still the Owner's to supply; the row stays open.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E10: the labelled placeholder is kept and a licensed 3D model is deferred. Still the Owner's: supplying a model is the Owner's act, later; the row stays open. G28 (W2212, 2026-12-12): the equipment viewer (components/immersive/ModelViewer.tsx) also draws an authored placeholder, its own row equipment-placeholder-model of docs/SOURCES.json and the one row of docs/MODELS.json, labelled 'placeholder model: a licensed or authored model is the Owner's to supply (FU-2217)'. A supplied model becomes a row of docs/MODELS.json (local, licensed or authored, bounded, self-contained) with its SOURCES.json row; the viewer reads nothing else. Still the Owner's to supply; the row stays open. LIC2 (2026-12-21): the Owner's licence check (read-only) entered where a model or image may come from: Wikimedia Commons per file, on that file's own free licence only (row wikimedia-commons-licensing); Smithsonian Open Access for CC0 items only (row smithsonian-open-access); Sketchfab for models marked CC0 or CC BY only, CC BY credit shown to end users (row sketchfab-download-guidelines); Archnet is non-commercial and not usable without written permission (FU-3102). Nothing was fetched; supplying a model is still the Owner's; the row stays open.",
       "slot_source": "P6.9 clause 2 (the 3D form is an authored placeholder until an asset with a SOURCES.json row is supplied); it waits on the Owner supplying the model",
       "tier": 3
     },
@@ -47971,6 +47971,75 @@
         "by": "W3016",
         "on": "2026-12-21"
       }
+    },
+    {
+      "id": "FU-3100",
+      "title": "The Quranic Arabic Corpus morphology is under the GNU GPL, so legal advice is needed before it is mixed into anything",
+      "why": "Found by the Owner's licence check of 2026-12-21 (read-only, the Owner's laptop session; recorded in LIC2): the morphology the Quranic Universal Library offers comes from the Quranic Arabic Corpus under the GNU GPL; commercial use is allowed with credit and a link, but a derived work must be shared under the GPL. Its row quranic-arabic-corpus-morphology of docs/SOURCES.json permits nothing until advice is held. ACCEPT: the Owner, with a solicitor, rules whether and how the morphology may be used, and a round enters the ruling and the permits on the row.",
+      "source": "LIC2",
+      "found": "2026-12-21",
+      "files": [
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-3101",
+      "title": "EveryAyah recitations are not usable without written permission from each reciter or publisher",
+      "why": "Found by the Owner's licence check of 2026-12-21 (read-only, recorded in LIC2): no licence, terms or copyright statement is on its pages, and the rights stay with the reciters and publishers, with no commercial use. Row everyayah-audio of docs/SOURCES.json permits nothing. ACCEPT: written permission is held from each reciter or publisher whose recitation is wanted, and a round enters it on the row.",
+      "source": "LIC2",
+      "found": "2026-12-21",
+      "files": [
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-3102",
+      "title": "Archnet material is non-commercial (CC BY-NC 4.0), so it needs written permission if it is wanted",
+      "why": "Found by the Owner's licence check of 2026-12-21 (read-only, recorded in LIC2): Archnet is CC BY-NC 4.0, commercial use only with written permission, and Aga Khan Trust for Culture material may be restricted further. Row archnet-terms of docs/SOURCES.json permits nothing and its host is searched for in the code. ACCEPT: the Owner decides whether Archnet material is wanted; if it is, written permission is held and a round enters it on the row; if not, the row is dropped with that reason.",
+      "source": "LIC2",
+      "found": "2026-12-21",
+      "files": [
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-3103",
+      "title": "Wikipedia text is share-alike (CC BY-SA 4.0): wherever it is shown it is credited by a link and kept separate from this platform's own text",
+      "why": "Found by the Owner's licence check of 2026-12-21 (read-only, recorded in LIC2): row wikipedia-text-licence of docs/SOURCES.json permits showing article text credited by a link to the article, kept separate from the platform's own text, with changed or added text shared under CC BY-SA 4.0 or later. No page shows Wikipedia text yet. ACCEPT: the round that first shows Wikipedia text keeps it in its own marked block with the article link and the licence, never merged into the platform's own text, with a guard that fails if it is merged or uncredited.",
+      "source": "LIC2",
+      "found": "2026-12-21",
+      "files": [
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 (quote, do not compose): the item that shows outside text quoted, which is where Wikipedia text would be shown",
+      "tier": 3
     }
   ],
   "routes": [
