@@ -1,0 +1,478 @@
+{
+ "about": "G57 (FU-2482; Q01: W1960, P6.14 clause 4; P6.21): the preview's checklist. One row per hold of docs/HOLDS_REGISTER.json: the page that shows it in the Owner's local preview, the view to look as and what to try, with the preview's made-up people only; and a review checklist page per P6.16-P6.20 feature (steps: view, page, what to try, the made-up data, what to expect). Served by agentic_core/preview/checklist.py at /preview (the preview's index) while preview runs; read only.",
+ "holds": {
+  "H01": {
+   "page": "/children/self-check-in",
+   "view": "owner",
+   "try": "open the children's tools (self check-in, memorisation practice, teaching aids); each says it is held and shows the made-up child only"
+  },
+  "H02": {
+   "page": "/children/tajwid-companion",
+   "view": "owner",
+   "try": "open the tajwid companion and read one rule; no score is given"
+  },
+  "H03": {
+   "page": "/children/circle-total",
+   "view": "owner",
+   "try": "open the circle total: numbered children only, no names"
+  },
+  "H04": {
+   "page": null,
+   "view": "adult",
+   "try": "not built yet: the shared recording waits for its round"
+  },
+  "H05": {
+   "page": null,
+   "view": "owner",
+   "try": "not built yet: the educator's attestation waits for its round"
+  },
+  "H06": {
+   "page": null,
+   "view": "owner",
+   "try": "not built yet: the judged event waits for its round"
+  },
+  "H07": {
+   "page": "/my-week",
+   "view": "adult",
+   "try": "open my week and add one made-up entry; it stays private to this person"
+  },
+  "H08": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "play a reference recitation from the listening panel; the source and its terms are named"
+  },
+  "H09": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open a lesson or a dua; while no scholar is rostered each says it is a draft awaiting a scholar"
+  },
+  "H10": {
+   "page": null,
+   "view": "owner",
+   "try": "never opens: an outside identity provider waits for its release, and preview refuses one"
+  },
+  "H11": {
+   "page": "/qep",
+   "view": "owner",
+   "try": "open the teaching circle as the educator: the second educator and more circles say held"
+  },
+  "H12": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open the circle's effort board: adults only, opt-in, effort never recitation"
+  },
+  "H13": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open Reflection and the Fitrah aid: write in your own words; nothing is scored"
+  },
+  "H14": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "ask a question in Ask a Scholar by people; it waits in a rostered scholar's queue"
+  },
+  "H15": {
+   "page": "/messages",
+   "view": "owner",
+   "try": "open a meeting's live session; recording and transcription stay held"
+  },
+  "H16": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open the immersive scenes: the articulation view, the memory palace and the historical settings with their text equivalent"
+  },
+  "H17": {
+   "page": "/",
+   "view": "owner",
+   "try": "as the made-up child's guardian, open the guardian panel in the review band: the digest, limits, theme and a one-time code"
+  },
+  "H18": {
+   "page": "/qep",
+   "view": "owner",
+   "try": "open QEP's trust: the books, the donor statement and a gift in virtual WST booked to a purpose"
+  },
+  "H19": {
+   "page": null,
+   "view": "owner",
+   "try": "no page: a launch arrives from an institution's learning platform (made-up, in a test process)"
+  },
+  "H20": {
+   "page": "/qep",
+   "view": "owner",
+   "try": "open QEP's governance records: each is labelled proposed"
+  },
+  "H21": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "record one ayah in recitation scoring: the take stays in this tab and answers not assessed while no acoustic model is installed; the label names it AI-generated"
+  },
+  "H22": {
+   "page": null,
+   "view": "adult",
+   "try": "not built yet: AI Ask-a-Scholar lands with its round (G54)"
+  },
+  "H23": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "ask the study companion where to read about a theme; it quotes by reference and refuses a ruling"
+  },
+  "H24": {
+   "page": "/",
+   "view": "child",
+   "try": "look as the made-up child: child mode opens, under 13, with the Owner as guardian"
+  },
+  "H25": {
+   "page": null,
+   "view": "owner",
+   "try": "never opens: real money stays off"
+  },
+  "H26": {
+   "page": "/vsb-cockpit",
+   "view": "owner",
+   "try": "open an entity's seats and a virtual pay run; nothing is paid"
+  },
+  "H27": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open Hear yourself and the offline copy; a recording stays in this tab"
+  },
+  "H28": {
+   "page": "/qep",
+   "view": "owner",
+   "try": "open the teaching circle: one educator, one circle, assignments kept as dated facts"
+  },
+  "H29": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open the memorisation extras: the review map, a loop and a plan export"
+  },
+  "H30": {
+   "page": "/qep",
+   "view": "owner",
+   "try": "open the scholar review queue's screening: the sources attached to each withheld item"
+  },
+  "H31": {
+   "page": null,
+   "view": "owner",
+   "try": "no page yet: an entity owner's recorded choice of price terms is reached by its route only"
+  },
+  "H32": {
+   "page": "/qep",
+   "view": "owner",
+   "try": "open the circle extras: a note pinned to a word, the events and the circle total"
+  },
+  "H33": {
+   "page": "/vsb-cockpit",
+   "view": "owner",
+   "try": "open an entity's pending sections and its Domains tab; a section is composed only at your click"
+  },
+  "H34": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open a quoted ayah: the Arabic is the licensed dataset's bytes with its reference, never composed"
+  },
+  "H35": {
+   "page": "/qep",
+   "view": "owner",
+   "try": "open lesson authoring and an explanation request; a learner sees only a scholar-approved version"
+  },
+  "H36": {
+   "page": "/pricing",
+   "view": "owner",
+   "try": "open the pricing page and the estimator; terms are stated from the backend"
+  },
+  "H37": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open the four tracks and the lesson player; a completion record carries no credential"
+  },
+  "H38": {
+   "page": "/marketplace",
+   "view": "owner",
+   "try": "open a listing made from a deliverable and its price in virtual WST; nothing is charged"
+  },
+  "H39": {
+   "page": "/operations",
+   "view": "owner",
+   "try": "open ATS's mode: observe by default"
+  },
+  "H40": {
+   "page": "/operations",
+   "view": "owner",
+   "try": "open what ATS can see: services, readiness, alerts and incidents"
+  },
+  "H41": {
+   "page": "/settings",
+   "view": "owner",
+   "try": "switch the appearance between light and dark, and try focus mode"
+  },
+  "H42": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "search the sourced text for one word; every result names its source"
+  },
+  "H43": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open the companion on the Quran pages; spoken navigation stays on this device"
+  },
+  "H44": {
+   "page": "/messages",
+   "view": "owner",
+   "try": "open an organisation's channels and post one made-up message"
+  },
+  "H45": {
+   "page": "/notifications",
+   "view": "owner",
+   "try": "open the notification centre"
+  },
+  "H46": {
+   "page": "/science",
+   "view": "owner",
+   "try": "open Science's Discover and Verify tabs; in preview no outside request is made"
+  },
+  "H47": {
+   "page": "/science",
+   "view": "owner",
+   "try": "open Science's Explore tab: the scale navigator and the pattern explorer"
+  },
+  "H48": {
+   "page": "/science",
+   "view": "owner",
+   "try": "open Science's Review tab and start a made-up review"
+  },
+  "H49": {
+   "page": "/science",
+   "view": "owner",
+   "try": "open Science's Observatory and save a made-up topic"
+  },
+  "H50": {
+   "page": "/science",
+   "view": "owner",
+   "try": "open Science's library and the evidence atlas"
+  },
+  "H51": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open Reflection: a prompt and a private entry you can export and delete"
+  },
+  "H52": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open Worship: prayer times from a named method and a place you type, and the private deeds log"
+  },
+  "H53": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open duas and ayat by a topic you choose; each names its licensed source"
+  },
+  "H54": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open rights and relationships guidance; each text is a rostered scholar's words, or says it waits"
+  },
+  "H55": {
+   "page": null,
+   "view": "owner",
+   "try": "no page yet: an institution's space is reached by its routes (the admin console names it)"
+  },
+  "H56": {
+   "page": null,
+   "view": "owner",
+   "try": "no page yet: the MCP governance panel lands with its Centre page"
+  },
+  "H57": {
+   "page": "/settings",
+   "view": "adult",
+   "try": "state an age band, density and pacing in Settings; nothing is inferred"
+  },
+  "H58": {
+   "page": "/admin-console",
+   "view": "owner",
+   "try": "open the moderation queue: report a made-up post and decide it under the moderator's name"
+  },
+  "H59": {
+   "page": null,
+   "view": "owner",
+   "try": "no page: the flag-only assist adds a case to a moderator's queue and never hides or decides"
+  },
+  "H60": {
+   "page": null,
+   "view": "owner",
+   "try": "no page yet: the translator workflow is reached by its routes"
+  },
+  "H61": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "finish a made-up lesson and see its badge; badges are never compared"
+  },
+  "H62": {
+   "page": null,
+   "view": "adult",
+   "try": "no page yet: an adult's own opt-in streak is reached by its route"
+  },
+  "H63": {
+   "page": null,
+   "view": "owner",
+   "try": "no page: a teacher's link to a child is made only by the Owner's vetting command"
+  },
+  "H64": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open a community board, post and reply; every post can be reported"
+  },
+  "H65": {
+   "page": "/qep",
+   "view": "adult",
+   "try": "open community events and RSVP; an in-person address shows only after RSVP"
+  }
+ },
+ "features": {
+  "P6.16": {
+   "title": "Scoring a recitation (X1, X2)",
+   "holds": [
+    "H21",
+    "H24",
+    "H17"
+   ],
+   "steps": [
+    {
+     "view": "adult",
+     "page": "/qep",
+     "try": "open Recitation scoring and record one ayah",
+     "data": "your own voice in this tab only (a preview recording is never uploaded)",
+     "expect": "the answer says not assessed while no acoustic model is installed (FU-2163), and the label reads AI-generated, not reviewed by a teacher or scholar, with scope, confidence and sources"
+    },
+    {
+     "view": "owner",
+     "page": "/qep",
+     "try": "open a circle event's adult practice competition",
+     "data": "the made-up circle of the preview store",
+     "expect": "labelled AI-scored practice; prizes are judged by people; no rank"
+    },
+    {
+     "view": "owner",
+     "page": "/",
+     "try": "in the guardian panel, find the made-up child's recitation switch",
+     "data": "the made-up child (8-10), the Owner as guardian",
+     "expect": "the switch is off until the guardian turns it on, and can be turned off at any time"
+    },
+    {
+     "view": "child",
+     "page": "/",
+     "try": "as the made-up child, open recording",
+     "data": "the made-up child",
+     "expect": "the child's form in a child's words; nothing kept without consent; never a rank"
+    }
+   ]
+  },
+  "P6.17": {
+   "title": "AI Ask-a-Scholar (X8, first form)",
+   "holds": [
+    "H22"
+   ],
+   "steps": [
+    {
+     "view": "adult",
+     "page": "/qep",
+     "try": "look for Ask a Scholar (AI)",
+     "data": "none",
+     "expect": "not built yet: it lands with its round (G54); the study companion's ruling question points to Ask a Scholar by people"
+    }
+   ]
+  },
+  "P6.18": {
+   "title": "The AI quoting the Qur'an by reference (X9, text form)",
+   "holds": [
+    "H34",
+    "H23"
+   ],
+   "steps": [
+    {
+     "view": "adult",
+     "page": "/qep",
+     "try": "ask the study companion where to read about a theme",
+     "data": "a theme of your choosing, typed in English",
+     "expect": "every ayah is quoted by reference and shown as the licensed dataset's bytes; model-written Arabic is withheld until the text file is pinned (FU-2164)"
+    },
+    {
+     "view": "adult",
+     "page": "/qep",
+     "try": "ask the study companion for a ruling",
+     "data": "a made-up question about your own case",
+     "expect": "refused, pointing to a local scholar"
+    }
+   ]
+  },
+  "P6.19": {
+   "title": "Child accounts",
+   "holds": [
+    "H24",
+    "H17",
+    "H01",
+    "H02",
+    "H03",
+    "H63"
+   ],
+   "steps": [
+    {
+     "view": "child",
+     "page": "/",
+     "try": "look as the made-up child",
+     "data": "the made-up child (8-10), the Owner as guardian, consent recorded by the preview seed",
+     "expect": "child mode: the child's own screen and no other child; no password, sign-in only through the guardian"
+    },
+    {
+     "view": "owner",
+     "page": "/",
+     "try": "open the guardian panel",
+     "data": "the same made-up child",
+     "expect": "the digest, session limits, theme, a one-time code and the hand-over; never a score as a judgement"
+    },
+    {
+     "view": "owner",
+     "page": "/children/self-check-in",
+     "try": "open the children's tools",
+     "data": "the made-up child only",
+     "expect": "each tool says it is held from the public; no placing for a child"
+    },
+    {
+     "view": "owner",
+     "page": null,
+     "try": "a teacher's link to a child",
+     "data": "none in preview",
+     "expect": "made only by the Owner's vetting command (python -m agentic_core.auth.teacher_vetting); no route or page makes one"
+    }
+   ]
+  },
+  "P6.20": {
+   "title": "The Owner's review accounts and the holds register",
+   "holds": [
+    "H24"
+   ],
+   "steps": [
+    {
+     "view": "owner",
+     "page": null,
+     "try": "make, list and revoke the review accounts at the Owner's own terminal",
+     "data": "an adult learner and a made-up child under 13",
+     "expect": "python -m agentic_core.auth.review_accounts make-adult, make-child --guardian, list, revoke-all; no HTTP route makes or revokes one"
+    },
+    {
+     "view": "owner",
+     "page": "/preview",
+     "try": "read this checklist: every hold of the register, shown or not, with what the public waits for",
+     "data": "the register itself",
+     "expect": "H10 and H25 never open; nothing is released"
+    },
+    {
+     "view": "public",
+     "page": "/qep",
+     "try": "switch the banner to the public view",
+     "data": "none",
+     "expect": "every hold closed, as a user sees it today"
+    }
+   ]
+  }
+ }
+}

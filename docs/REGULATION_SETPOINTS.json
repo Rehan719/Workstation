@@ -1,0 +1,13 @@
+{
+ "about": "G57 (Q01: W1960; P6.14 clause 3): the cycle setpoints the regulation enforces (agentic_core/regulation.py), each STATED in the unit its cycle's binding measures (agentic_core/biomimicry/cycles/bindings.py), so a deviation is real. Enforced only while WORKSTATION_REGULATION holds the word true (off by default). A cycle with no row here is reported and not enforced. Each value is a stated default for review, not tuned from data; the Owner may restate it here.",
+ "setpoints": {
+  "water": {
+   "unit": "virtual WST",
+   "setpoint": 1000.0,
+   "tolerance": 0.05,
+   "reserve_step": 0.05,
+   "acts": "an entity's money cycle keeps 0.05 more in reserve while its liquidity (the sum of its waterfall pots) is more than 5% below the setpoint; the reserve never passes 0.6",
+   "stated_by": "G57's stated default for review (2026-12-21), not derived from data"
+  }
+ }
+}

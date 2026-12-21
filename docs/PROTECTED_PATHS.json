@@ -856,6 +856,22 @@
   {
    "glob": "integration_tests/fixtures/interop/acp/**",
    "why": "merged round G27 (W3322, W3010): the made-up ACP agent and the stub's recording the guard pins and runs in the box; a loop that could edit them could make the guard's escape attempts pass by not making them"
+  },
+  {
+   "glob": "agentic_core/regulation.py",
+   "why": "G57 (P6.14 clause 3): the regulation behind WORKSTATION_REGULATION (off) that takes an entity's money cycle's reserve through the circadian map and the stated setpoints; a loop that could edit it could change what an entity keeps back"
+  },
+  {
+   "glob": "docs/REGULATION_SETPOINTS.json",
+   "why": "G57 (P6.14 clause 3): the stated cycle setpoints the regulation enforces"
+  },
+  {
+   "glob": "docs/P6_RECORDS.json",
+   "why": "G57 (P6.14 clause 4): the Phase 6 records' stated parts, from which the completion records are rendered; a loop that could edit them could mark an item's state"
+  },
+  {
+   "glob": "agentic_core/preview/checklist.py",
+   "why": "G57 (FU-2482, P6.21): the preview's index, read only; it lists every hold and what the public waits for"
   }
  ],
  "settings": [
@@ -954,6 +970,10 @@
   {
    "name": "AGENT_GROK_BUILD",
    "why": "whether the grok_build coding-agent adapter may start, inside OS-03a's box against the stub local endpoint only (off; merged round G27, W3010/W3011/W3322; switching an agent on is the Owner's word after completion, P15.20)"
+  },
+  {
+   "name": "WORKSTATION_REGULATION",
+   "why": "whether the regulation applies its circadian and setpoint steps to an entity's money cycle (off; G57, P6.14 clause 3)"
   }
  ]
 }

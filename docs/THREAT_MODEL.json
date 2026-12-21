@@ -520,14 +520,17 @@
    "threats": [
     "preview started on a release or shared machine, or with a switch on",
     "a preview write reaching real users' data",
-    "an outbound call made while preview shows a held feature"
+    "an outbound call made while preview shows a held feature",
+    "the preview's checklist opening a hold the register does not show, or a page of another host"
    ],
    "controls": [
     "agentic_core/preview/guard.py (refusals, store_refusal, the outbound block)",
-    "agentic_core/preview/seed.py"
+    "agentic_core/preview/seed.py",
+    "agentic_core/preview/checklist.py (G57: read only; a see-link opens only a hold shown in preview, by its own answer; the preview walk refuses a server that is not the preview)"
    ],
    "guards": [
-    "test_w3400_"
+    "test_w3400_",
+    "test_g57_"
    ],
    "attack_census": {
     "partition": "OPS_ATTACK_CENSUS",

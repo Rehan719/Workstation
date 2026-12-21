@@ -69564,6 +69564,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/biomimicry/cycles/bindings.py",
+     "module:agentic_core/regulation.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py"
     ],
@@ -77266,7 +77267,8 @@
     "imports": [
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
-     "agentic_core/biomimicry/cycles/bindings.py"
+     "agentic_core/biomimicry/cycles/bindings.py",
+     "agentic_core/regulation.py"
     ],
     "stores": []
    },
@@ -80494,7 +80496,8 @@
      "agentic_core/economy/ventures.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/molecular/work_budget.py",
-     "agentic_core/organism/biobus.py"
+     "agentic_core/organism/biobus.py",
+     "agentic_core/regulation.py"
     ],
     "stores": [
      "store:economy_waterfall_overrides.json"
@@ -84059,6 +84062,15 @@
     "stores": []
    },
    {
+    "file": "agentic_core/preview/checklist.py",
+    "is": null,
+    "imports": [
+     "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/preview/guard.py",
     "is": null,
     "imports": [
@@ -84083,6 +84095,7 @@
     "imports": [
      "agentic_core/holds.py",
      "agentic_core/preview/__init__.py",
+     "agentic_core/preview/checklist.py",
      "agentic_core/preview/guard.py"
     ],
     "stores": []
@@ -84241,6 +84254,19 @@
     "file": "agentic_core/reactor/science/__init__.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/regulation.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/native/homeostasis.py",
+     "agentic_core/api/cycles.py",
+     "agentic_core/biomimicry/cycles/bindings.py",
+     "agentic_core/economy/metabolism.py",
+     "agentic_core/molecular/work_budget.py",
+     "agentic_core/organism/biobus.py"
+    ],
     "stores": []
    },
    {

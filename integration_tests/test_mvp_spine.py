@@ -71024,6 +71024,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (2026-12-06, W2705): the adviser demo's autopilot: it drives a browser
         #  through the demo's pages against the demo backend, and refuses any server that is not the demo launcher
         "scripts/demo_autopilot.py": "drives the adviser demo by itself in a browser against the demo backend",
+        #  CHANGED ON PURPOSE (2026-12-21, merged round G57, W1928): renders the Phase 6 records from their sources (and
+        #  --check refuses, exit 1, a stale rendering); it examines no set
+        "scripts/render_vision_carried.py": "renders the Phase 6 completion records and carried-at tables from their "
+                                            "sources (--check exits 1 when one is stale)",
         "scripts/run_auth_backend.py": "boots a backend", "scripts/init_data.py": "seeds a data store",
         "scripts/install_privacy_hook.py": "installs a git hook",
         "scripts/move_to_private_store.py": "moves files on the Owner's instruction",
@@ -178154,7 +178158,10 @@ def test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_
                 gone_to.append("".join(v.value if isinstance(v, ast.Constant) else "vsb-x1" for v in arg.values))
     assert len(gone_to) >= 9 and all(ap.page_allowed(p) for p in gone_to), gone_to
     assert {p.split("?")[0] for p in gone_to} >= set(ap.ALLOWED), gone_to
-    assert src.count(".goto(") == 2 and 'pilot.page.goto("about:blank")' in src
+    #  G57 (FU-2482) - CHANGED ON PURPOSE: the third is the preview walk's, which opens only the preview checklist's
+    #  pages on the Owner's local preview (preview_main; test_g57_ drives its gate)
+    assert src.count(".goto(") == 3 and 'pilot.page.goto("about:blank")' in src
+    assert "resp = page.goto(base + path, " in src and "urllib.parse.urlsplit(req.url).path not in allowed" in src
     assert 'ctx.route("**/*", gate)' in src and re.search(
         r"if not same_origin\(req\.url, base\):[^\n]*\n\s+return route\.abort\(\)\n", src)
     class Untouched:

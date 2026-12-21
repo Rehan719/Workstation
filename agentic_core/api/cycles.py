@@ -216,6 +216,10 @@ async def list_cycles(vsb_id: Optional[str] = None,
         "bound": _bound_n,
         "total": len(out),
         "vsb_id": vsb_id,
+        #  G57 (Q01: W1960; P6.14 clause 3) - the regulation's setpoints, stated in each cycle's measured unit where
+        #  one is stated (docs/REGULATION_SETPOINTS.json), compared by this surface's own rule, enforced only while
+        #  WORKSTATION_REGULATION is on; the cycle rows above are unchanged
+        "regulation": _regulation57(vsb_id),
         "coupling_matrix": None,
         "coupling_basis": (
             "NOT REPORTED: the archived orchestrator holds a 6x6 coupling matrix and a Lyapunov bound, "
@@ -227,3 +231,14 @@ async def list_cycles(vsb_id: Optional[str] = None,
             f"report the reader that would bind them. No figure here is stored by this surface — each is "
             f"read from the module that owns it at request time, so there is no second copy to diverge"),
     }
+
+
+def _regulation57(vsb_id: Optional[str]) -> Dict[str, Any]:
+    """G57 - the regulation's setpoints and switch, read (agentic_core/regulation.py); a failure is said."""
+    try:
+        from agentic_core import regulation
+        return {"switch": regulation.SWITCH, "on": regulation.enabled(),
+                "setpoints": regulation.cycle_setpoints(vsb_id)}
+    except Exception as e:                       # noqa: BLE001 - said, never substituted
+        return {"switch": "WORKSTATION_REGULATION", "on": None, "setpoints": [],
+                "said": f"the regulation could not be read ({e.__class__.__name__})"}
