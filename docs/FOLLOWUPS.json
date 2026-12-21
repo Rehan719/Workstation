@@ -45716,14 +45716,17 @@
       "found": "2026-12-13",
       "files": [
         "agentic_core/adapters/service.py",
-        "docs/OWNER_SITTINGS.md"
+        "agentic_core/adapters/service_load.py",
+        "agentic_core/adapters/shapes.py",
+        "docs/OWNER_SITTINGS.md",
+        "scripts/service_load.py"
       ],
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs.",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs. NOT RUN at the laptop sitting of 20 Dec 2026, on the Owner's \"report first\": the live client sent no credential (Twenty and ERPNext would answer 401/403 at the first call), the live test compared nothing, and no made-up records could be loaded. Merged round G68 builds what the run needs: the live-only credential (SERVICE_TWENTY_KEY, SERVICE_ERPNEXT_TOKEN; read per request from the one terminal's environment, sent only to the loopback literal, never after a redirect, held nowhere), the made-up-record loader (scripts/service_load.py; the fixture maker's load files at example.invalid; checks first and writes only into an empty service), the live test's comparison against the recordings (status codes, field names, kinds; \"read whole\" or each difference; the basis changes only through a recorded live run) and act 8 rewritten as exact Windows steps (\"Act 8, step by step\": twentyhq/twenty packages/twenty-docker, frappe/frappe_docker pwd.yml, every port at 127.0.0.1). Stays open until the Owner's run.",
       "tier": 3
     },
     {

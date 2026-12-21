@@ -1,0 +1,209 @@
+{
+ "kit": "made-up-load/1",
+ "service": "twenty",
+ "marker": "synthetic: made up by the fixture maker from invented records; no real person, business, address or account",
+ "basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "about": "three made-up companies, then six made-up people, each at one of them (POST /rest/...)",
+ "tag": "G68-MADE-UP-LOAD",
+ "expect": {
+  "companies": [
+   "Samplewood Joinery Ltd (made up)",
+   "Mockridge Cycles Ltd (made up)",
+   "Fixtureby Foods Ltd (made up)"
+  ],
+  "people": [
+   "ardelo.mockridge@example.invalid",
+   "bexima.dummerfield@example.invalid",
+   "corvane.synthwick@example.invalid",
+   "delphix.placeholt@example.invalid",
+   "elowyn.fictionsby@example.invalid",
+   "faradel.fixtureby@example.invalid"
+  ]
+ },
+ "writes": [
+  {
+   "method": "POST",
+   "path": "/rest/companies",
+   "ref": "c1",
+   "body": {
+    "name": "Samplewood Joinery Ltd (made up)",
+    "domainName": {
+     "primaryLinkUrl": "samplewood.invalid"
+    },
+    "employees": 4,
+    "address": {
+     "addressCity": "Exampletown"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/rest/companies",
+   "ref": "c2",
+   "body": {
+    "name": "Mockridge Cycles Ltd (made up)",
+    "domainName": {
+     "primaryLinkUrl": "mockridge.invalid"
+    },
+    "employees": 7,
+    "address": {
+     "addressCity": "Sampleford"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/rest/companies",
+   "ref": "c3",
+   "body": {
+    "name": "Fixtureby Foods Ltd (made up)",
+    "domainName": {
+     "primaryLinkUrl": "fixtureby.invalid"
+    },
+    "employees": 10,
+    "address": {
+     "addressCity": "Mockbury"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/rest/people",
+   "body": {
+    "name": {
+     "firstName": "Ardelo",
+     "lastName": "Mockridge"
+    },
+    "emails": {
+     "primaryEmail": "ardelo.mockridge@example.invalid",
+     "additionalEmails": []
+    },
+    "phones": {
+     "primaryPhoneNumber": "7700900120",
+     "primaryPhoneCountryCode": "+44"
+    },
+    "jobTitle": "Buyer",
+    "city": "Exampletown",
+    "companyId": {
+     "$ref": "c1"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/rest/people",
+   "body": {
+    "name": {
+     "firstName": "Bexima",
+     "lastName": "Dummerfield"
+    },
+    "emails": {
+     "primaryEmail": "bexima.dummerfield@example.invalid",
+     "additionalEmails": []
+    },
+    "phones": {
+     "primaryPhoneNumber": "7700900127",
+     "primaryPhoneCountryCode": "+44"
+    },
+    "jobTitle": "Planner",
+    "city": "Sampleford",
+    "companyId": {
+     "$ref": "c2"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/rest/people",
+   "body": {
+    "name": {
+     "firstName": "Corvane",
+     "lastName": "Synthwick"
+    },
+    "emails": {
+     "primaryEmail": "corvane.synthwick@example.invalid",
+     "additionalEmails": []
+    },
+    "phones": {
+     "primaryPhoneNumber": "7700900134",
+     "primaryPhoneCountryCode": "+44"
+    },
+    "jobTitle": "Director",
+    "city": "Mockbury",
+    "companyId": {
+     "$ref": "c3"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/rest/people",
+   "body": {
+    "name": {
+     "firstName": "Delphix",
+     "lastName": "Placeholt"
+    },
+    "emails": {
+     "primaryEmail": "delphix.placeholt@example.invalid",
+     "additionalEmails": []
+    },
+    "phones": {
+     "primaryPhoneNumber": "7700900141",
+     "primaryPhoneCountryCode": "+44"
+    },
+    "jobTitle": "Buyer",
+    "city": "Fixton",
+    "companyId": {
+     "$ref": "c1"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/rest/people",
+   "body": {
+    "name": {
+     "firstName": "Elowyn",
+     "lastName": "Fictionsby"
+    },
+    "emails": {
+     "primaryEmail": "elowyn.fictionsby@example.invalid",
+     "additionalEmails": []
+    },
+    "phones": {
+     "primaryPhoneNumber": "7700900148",
+     "primaryPhoneCountryCode": "+44"
+    },
+    "jobTitle": "Planner",
+    "city": "Placeham",
+    "companyId": {
+     "$ref": "c2"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/rest/people",
+   "body": {
+    "name": {
+     "firstName": "Faradel",
+     "lastName": "Fixtureby"
+    },
+    "emails": {
+     "primaryEmail": "faradel.fixtureby@example.invalid",
+     "additionalEmails": []
+    },
+    "phones": {
+     "primaryPhoneNumber": "7700900155",
+     "primaryPhoneCountryCode": "+44"
+    },
+    "jobTitle": "Director",
+    "city": "Exampletown",
+    "companyId": {
+     "$ref": "c3"
+    }
+   }
+  }
+ ]
+}

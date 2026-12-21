@@ -71076,6 +71076,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  nothing written) a list of topics that does not name all 132, and prints counts only
         "scripts/hisn_select.py": "chooses the kept selection of Hisn al-Muslim by the Owner's criteria on the "
                                   "development worker (exits 2, writing nothing, on a topic list it cannot read whole)",
+        #  CHANGED ON PURPOSE (merged round G68, FU-2845, 2026-12-20): the Owner's made-up-record loader and ports check
+        #  for the separate services (act 8), not a census; check and load exit 2 on any refusal (nothing written), ports
+        #  exits 1 when a published port is off the loopback address and 2 on a file it cannot read
+        "scripts/service_load.py": "loads the fixture maker's made-up records into an empty separate service at "
+                                   "the loopback address, and checks a resolved compose file's ports (exits 2, "
+                                   "writing nothing, on any refusal; ports exits 1 on a port off the loopback)",
         #  CHANGED ON PURPOSE (G66 review 1, 2026-12-20): the Owner's terminal command recording the dated fetch-admission
         #  decision, not a census; it refuses (exit 2, nothing written) an AI session, a stdin not a terminal, a name not
         #  typed back, a row outside the source-fetch lane, and a register that is a link or another user's

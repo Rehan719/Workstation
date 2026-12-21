@@ -1,0 +1,164 @@
+{
+ "kit": "made-up-load/1",
+ "service": "erpnext",
+ "marker": "synthetic: made up by the fixture maker from invented records; no real person, business, address or account",
+ "basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "about": "four made-up customers, then four journal entries of the made-up company, submitted (POST /api/resource/...); the company and its chart are the setup wizard's (act 8)",
+ "tag": "G68-MADE-UP-LOAD",
+ "expect": {
+  "company": "Fixtureby Foods Ltd (made up)",
+  "accounts": [
+   "Capital Stock - FFL",
+   "Cash - FFL",
+   "Cost of Goods Sold - FFL",
+   "Debtors - FFL",
+   "Sales - FFL"
+  ],
+  "customers": [
+   "Samplewood Joinery Ltd (made up)",
+   "Mockridge Cycles Ltd (made up)",
+   "Placeholt Prints Ltd (made up)",
+   "Exampleson Logistics Ltd (made up)"
+  ],
+  "journal_entries": 4
+ },
+ "writes": [
+  {
+   "method": "POST",
+   "path": "/api/resource/Customer",
+   "body": {
+    "customer_name": "Samplewood Joinery Ltd (made up)",
+    "customer_type": "Company",
+    "customer_group": "Commercial",
+    "territory": "United Kingdom"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/resource/Customer",
+   "body": {
+    "customer_name": "Mockridge Cycles Ltd (made up)",
+    "customer_type": "Company",
+    "customer_group": "Commercial",
+    "territory": "United Kingdom"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/resource/Customer",
+   "body": {
+    "customer_name": "Placeholt Prints Ltd (made up)",
+    "customer_type": "Company",
+    "customer_group": "Commercial",
+    "territory": "United Kingdom"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/resource/Customer",
+   "body": {
+    "customer_name": "Exampleson Logistics Ltd (made up)",
+    "customer_type": "Company",
+    "customer_group": "Commercial",
+    "territory": "United Kingdom"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/resource/Journal Entry",
+   "body": {
+    "voucher_type": "Journal Entry",
+    "company": "Fixtureby Foods Ltd (made up)",
+    "posting_date": "2026-10-01",
+    "user_remark": "G68-MADE-UP-LOAD",
+    "docstatus": 1,
+    "accounts": [
+     {
+      "account": "Cash - FFL",
+      "debit_in_account_currency": 5000,
+      "credit_in_account_currency": 0
+     },
+     {
+      "account": "Capital Stock - FFL",
+      "debit_in_account_currency": 0,
+      "credit_in_account_currency": 5000
+     }
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/resource/Journal Entry",
+   "body": {
+    "voucher_type": "Journal Entry",
+    "company": "Fixtureby Foods Ltd (made up)",
+    "posting_date": "2026-10-05",
+    "user_remark": "G68-MADE-UP-LOAD",
+    "docstatus": 1,
+    "accounts": [
+     {
+      "account": "Debtors - FFL",
+      "debit_in_account_currency": 1250,
+      "credit_in_account_currency": 0,
+      "party_type": "Customer",
+      "party": "Samplewood Joinery Ltd (made up)"
+     },
+     {
+      "account": "Sales - FFL",
+      "debit_in_account_currency": 0,
+      "credit_in_account_currency": 1250
+     }
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/resource/Journal Entry",
+   "body": {
+    "voucher_type": "Journal Entry",
+    "company": "Fixtureby Foods Ltd (made up)",
+    "posting_date": "2026-10-08",
+    "user_remark": "G68-MADE-UP-LOAD",
+    "docstatus": 1,
+    "accounts": [
+     {
+      "account": "Cost of Goods Sold - FFL",
+      "debit_in_account_currency": 400.5,
+      "credit_in_account_currency": 0
+     },
+     {
+      "account": "Cash - FFL",
+      "debit_in_account_currency": 0,
+      "credit_in_account_currency": 400.5
+     }
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/resource/Journal Entry",
+   "body": {
+    "voucher_type": "Journal Entry",
+    "company": "Fixtureby Foods Ltd (made up)",
+    "posting_date": "2026-10-20",
+    "user_remark": "G68-MADE-UP-LOAD",
+    "docstatus": 1,
+    "accounts": [
+     {
+      "account": "Cash - FFL",
+      "debit_in_account_currency": 1250,
+      "credit_in_account_currency": 0
+     },
+     {
+      "account": "Debtors - FFL",
+      "debit_in_account_currency": 0,
+      "credit_in_account_currency": 1250,
+      "party_type": "Customer",
+      "party": "Samplewood Joinery Ltd (made up)"
+     }
+    ]
+   }
+  }
+ ]
+}

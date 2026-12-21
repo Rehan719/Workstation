@@ -84,7 +84,7 @@ def _services_off(monkeypatch, request):
     from agentic_core.adapters import service as SV
     if request.node.name.startswith("test_g39_live_owner_"):
         return
-    for sw in SV.switches():
+    for sw in SV.switches() + SV.credentials():
         monkeypatch.delenv(sw, raising=False)
 
 
@@ -315,6 +315,7 @@ def test_w3016_the_separate_service_kit_is_off_loopback_only_made_up_only_and_im
     srv, handler, port = _serve(rec)
     try:
         monkeypatch.setenv(tw.switch, "true")
+        monkeypatch.setenv(tw.credential_env, "made-up-key-" + uuid.uuid4().hex)     # G68: the live-only credential
         live = SV.Client(tw, live=True, host="127.0.0.1", port=port)
         got = TW.export(live)
         assert got == TW.export(SV.Client(tw, recording=rec))
@@ -764,12 +765,31 @@ def test_g39r1_the_field_refusals_hold_under_glued_names_look_alikes_and_a_relig
 
 def test_g39_live_owner_reads_each_endpoint_of_a_running_service_at_the_loopback_address():
     """docs/OWNER_SITTINGS.md Sitting 1, act 8: run by the Owner only, with the service started on the Owner's own machine,
-    G39_LIVE_SERVICE naming it and its switch set for that terminal. Never run by a round: skipped otherwise."""
-    from agentic_core.adapters import erpnext as EN, service as SV, twenty as TW
+    G39_LIVE_SERVICE naming it and its switch and credential (G68: SERVICE_TWENTY_KEY or SERVICE_ERPNEXT_TOKEN) set for
+    that terminal. Never run by a round: skipped otherwise.
+
+    G68: it compares every endpoint the adapter called against the recording (agentic_core/adapters/shapes.py: status
+    codes, field names and kinds of value, never a value) and prints "read whole" or each difference; it fails unless it
+    read whole. With G39_LIVE_RECORD=on and G39_LIVE_RELEASE=<the release run> a run that read whole is kept as a run
+    record, from which the fixture maker (make.py write) then writes the recording's basis: the only way it changes."""
+    from agentic_core.adapters import erpnext as EN, service as SV, shapes as SH, twenty as TW
     name = os.environ.get("G39_LIVE_SERVICE", "")
     if name not in SV.SERVICES or not SV.switch_on(SV.SERVICES[name]):
         pytest.skip("the Owner's live run (Sitting 1, act 8): not set up here")
     svc = SV.SERVICES[name]
+    rec = _recording(name)
     c = SV.Client(svc, live=True, host="127.0.0.1", port=int(os.environ.get("G39_LIVE_PORT") or svc.port))
-    got = {"twenty": TW, "erpnext": EN}[name].export(c)
-    assert got and all(m == "GET" for m, _ in c.calls)
+    stopped = None
+    try:
+        {"twenty": TW, "erpnext": EN}[name].export(c)
+    except SV.Refused as e:
+        stopped = str(e)
+    report = SH.compare(name, rec, c.shapes)
+    said = SH.lines(report) + ([f"{name}: the run stopped: {stopped}"] if stopped else [])
+    print("\n".join(said))
+    assert c.calls and all(m == "GET" for m, _ in c.calls)
+    if stopped is None and report["verdict"] == SH.READ_WHOLE and os.environ.get("G39_LIVE_RECORD") == "on":
+        kept = SH.write_run(SH.run_record(report, rec, os.environ.get("G39_LIVE_RELEASE", ""),
+                                          datetime.date.today().isoformat()))
+        print(f"{name}: run record kept in integration_tests/fixtures/services/{kept.name}; run make.py write")
+    assert stopped is None and report["verdict"] == SH.READ_WHOLE, "\n".join(said)

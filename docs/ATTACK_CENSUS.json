@@ -1393,6 +1393,27 @@
      "attack": "a formula-like cell of an imported record written back into a CSV or XLSX table, another person's mandate read through a run, a round trip or a table",
      "held": "written as text (no formula cell); another person meets the unknown mandate's answer",
      "driven_by": "test_w3117_"
+    },
+    {
+     "id": "MIG-11",
+     "boundary": "outside-service",
+     "attack": "the live-only credential (SERVICE_TWENTY_KEY, SERVICE_ERPNEXT_TOKEN) read with the switch off, sent to a host that is not the loopback literal or after a redirect, smuggling a header through its value, or kept in the client, a module, a log line, the printed output, a refusal or a frame of its traceback",
+     "held": "read from the process's environment per request only after the live checks pass and the URL opens that literal; an unredirected header and every redirect refused; a malformed value refused naming the variable; held nowhere (G68)",
+     "driven_by": "test_g68_credential_"
+    },
+    {
+     "id": "MIG-12",
+     "boundary": "outside-service",
+     "attack": "the made-up-record loader writing into a service that holds a record the fixture maker did not make (or part of the maker's, another company or a chart without the journals' accounts), to a host off the loopback literal, with the switch off, a body off the made-up screen or an address not at example.invalid, or on a path that is not a named write; or the command taking or printing the credential",
+     "held": "checked first and refused by kind and count with nothing written; refused before any socket is opened; the command has no credential argument and prints counts and status codes only; the ports check passes only loopback bindings (G68)",
+     "driven_by": "test_g68_loader_"
+    },
+    {
+     "id": "MIG-13",
+     "boundary": "outside-service",
+     "attack": "the Owner's live run passing without comparing against the recording, reporting a record's value, or a recording's basis changed by hand rather than by a recorded live run",
+     "held": "every endpoint compared by status code, field names and kinds; the run fails unless it read whole; the report holds no value; the maker writes a basis only from a run record that read whole against the same shapes (G68)",
+     "driven_by": "test_g68_compare_"
     }
    ]
   },
