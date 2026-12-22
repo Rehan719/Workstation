@@ -48190,6 +48190,22 @@
         "by": "W1960",
         "on": "2026-12-21"
       }
+    },
+    {
+      "id": "FU-2968",
+      "title": "The preview checklist's see-link redirect does not check that its target stays on this site",
+      "why": "G57 review: /preview's see-link for each hold redirects to a path read from the holds source without a same-site check. Low risk while that source is fixed and generated, but a later change could make it an open redirect.",
+      "source": "G57 review",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/preview/web.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.21",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
     }
   ],
   "routes": [
