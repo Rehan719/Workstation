@@ -698,6 +698,13 @@ def test_fu2814_a_restricted_customer_business_is_activated_only_by_a_persons_ra
     with pytest.raises(X.Refused) as e:
         X.activate(mid, own, cid, by={"username": "biobus", "user_id": "biobus", "role": "service"})
     assert e.value.status in (403, 404)
+    #    review 2 of G60: a machine on the representative's own account id (a service, a loop principal, the biobus's
+    #    name) meets the person check itself, not the unknown id: activate()'s person_refusal is driven red here
+    for machine in ({**rep, "account_kind": "service"}, {**rep, "username": "biobus"},
+                    {**rep, "role": "loop_principal"}):
+        with pytest.raises(X.Refused) as e:
+            X.activate(mid, own, cid, by=machine)
+        assert e.value.status == 403 and "person" in str(e.value) and V.is_restricted(own), str(e.value)[:300]
     ra = client.post(url, headers=H["a"], json={"mandate_id": mid, "vsb_id": own, "approval_id": cid})
     rn = client.post(url, headers=H["a"], json={"mandate_id": str(uuid.uuid4()), "vsb_id": own, "approval_id": cid})
     assert ra.status_code == rn.status_code == 404 and ra.json() == rn.json()
