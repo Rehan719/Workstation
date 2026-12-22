@@ -420,8 +420,10 @@ class _Log:
         h["migrated_from_sha256"] = sha
         top = max([doc["seq"]] + [m["seq"] for m in rows])
         if rows:
+            #  Review 2 (G71) - the stage starts at 0, so a segment left by a move cut off before its head is
+            #  dropped, not read beside the messages written again (which kept every message twice)
             stage = dict(h)
-            stage["seq"] = top
+            stage["seq"] = 0
             self.append(rows, stage)
         h["seq"] = top
         _write(self.head_path, h)

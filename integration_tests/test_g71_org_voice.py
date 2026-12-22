@@ -168,6 +168,25 @@ def test_fu2816_every_writer_reader_erasure_and_export_reach_each_segment(monkey
     moved = comms.read_messages(v, old_cid)
     assert [m["body"] for m in moved["messages"]] == ["g71 old one", "g71 old two"] and moved["marks"][B]["read"] == 1
     assert not legacy.exists() and comms.message_by_id(v, old_cid, "msg-aaaaaaaaaaa2")["seq"] == 2
+    #  L6 (review 2) - a move cut off before its head was written, then read again: every message once
+    cut_cid = "ch-" + uuid.uuid4().hex[:12]
+    cut = org / v / "messages" / f"{cut_cid}.json"
+    olds = [{"message_id": "msg-%012x" % i, "seq": i, "author": B, "body": f"g71 cut {i}",
+             "at": "2026-01-01T00:00:00Z", "versions": [], "acks": []} for i in range(1, 251)]
+    cut.write_text(json.dumps({"seq": 250, "marks": {}, "messages": olds}), encoding="utf-8")
+    real_w = comms._write
+
+    def _cut_at_head(p, d):
+        if p.name == "head.json":
+            raise comms.Refused(503, "cut off")
+        return real_w(p, d)
+    monkeypatch.setattr(comms, "_write", _cut_at_head)
+    with pytest.raises(comms.Refused):
+        comms.read_messages(v, cut_cid)
+    monkeypatch.setattr(comms, "_write", real_w)
+    again = comms.read_messages(v, cut_cid)
+    assert [m["seq"] for m in again["messages"]] == list(range(1, 251)), "L6: a cut-off move kept messages twice"
+    assert not cut.exists()
     bad_cid = "ch-" + uuid.uuid4().hex[:12]
     bad = org / v / "messages" / f"{bad_cid}.json"
     bad.write_bytes(b"{ not json")
