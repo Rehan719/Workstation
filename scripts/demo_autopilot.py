@@ -871,7 +871,7 @@ def preview_walk_plan(checklist: dict) -> list:
 def preview_walk(plan: list, set_view, open_page, read_status) -> list:
     """Walk the plan: for each stop, look as its view, open its page, then read the preview's status. A hold is
     reported shown on a page when the status, read on that page's view, lists it among the held features shown; the
-    page's own drawing of each section is for the Owner's eye (FU-3023). A page that does not open is said."""
+    page's own drawing of each section is for the Owner's eye (FU-2966). A page that does not open is said."""
     out = []
     for stop in plan:
         rec = {"page": stop["page"], "view": stop["view"], "opened": False, "shown": [], "not_shown": list(stop["holds"])}
