@@ -364,6 +364,35 @@ class _Log:
                 _write(path, {"keys": kept})
         return n
 
+    def drop_uncommitted(self, h: Dict[str, Any]) -> int:
+        """Review 1 of G71 - what a post cut off before its head left on disk (its row in a segment, possibly a segment
+        past the head's last, and its id and key entries) taken out now, inside the lock: such a row is not in the
+        channel, but its words and its author's id stayed in the file until the channel's next post, so an erasure
+        that walked only the committed segments left them there. The erasures call this first. How many rows."""
+        n = 0
+        seg = self.dir / "seg"
+        for p in sorted(seg.glob("*.json")) if seg.is_dir() else []:
+            rows = _read(p, {"messages": []}).get("messages")
+            if not isinstance(rows, list):
+                raise Refused(503, f"{self.label} could not be read whole. Nothing was written.")
+            kept = [m for m in rows if isinstance(m, dict) and isinstance(m.get("seq"), int)
+                    and 0 < m["seq"] <= h["seq"]]
+            if len(kept) != len(rows):
+                n += len(rows) - len(kept)
+                _write(p, {"messages": kept})
+        for kind in ("ids", "keys"):
+            folder = self.dir / kind
+            for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+                doc = self._bucket_doc(p, kind)
+
+                def committed(r: Any) -> bool:
+                    s = r.get("seq") if isinstance(r, dict) else r
+                    return isinstance(s, int) and not isinstance(s, bool) and 0 < s <= h["seq"]
+                kept_b = {t: r for t, r in doc[kind].items() if committed(r)}
+                if len(kept_b) != len(doc[kind]):
+                    _write(p, {kind: kept_b})
+        return n
+
     def _migrate(self) -> None:
         """A channel still in the one-document shape moved into its segments (inside the lock)."""
         import hashlib as _h
@@ -1090,6 +1119,7 @@ def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> 
         log = open_log(vsb_id, cid)
         with log.lock():
             h = log.head()
+            log.drop_uncommitted(h)                     # review 1 of G71: a cut-off batch's words are not left behind
             for seg in range(1, log.seg_of(h, h["seq"]) + 1 if h["seq"] else 1):
                 rows = log.segment(seg, h)
                 k = 0
@@ -1174,6 +1204,7 @@ def erase_messages(account_id: Optional[str]) -> int:
             with log.lock():
                 try:
                     h = log.head()
+                    n += log.drop_uncommitted(h)    # review 1 of G71: a cut-off post's words are not left behind
                     erased: Set[int] = set()
                     for seg in range(1, log.seg_of(h, h["seq"]) + 1 if h["seq"] else 1):
                         rows = log.segment(seg, h)

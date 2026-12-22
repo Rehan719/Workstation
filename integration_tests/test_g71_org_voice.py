@@ -193,6 +193,45 @@ def test_fu2816_every_writer_reader_erasure_and_export_reach_each_segment(monkey
     assert [m["seq"] for m in comms.read_messages(v, imp)["messages"]] == list(range(1, 13))
 
 
+def test_fu2816_r1_the_erasure_takes_a_cut_off_posts_words_too(monkeypatch, tmp_path):
+    """Review 1 of G71 (FU-2816): a post cut off before its head was written (a crash, or a disk that took the segment
+    but refused the head) is not in the channel, but its row - the words and the author's account id - and its key
+    entry stayed in the files until the channel's next post. An erasure walked the committed segments only, so it
+    left them: in a segment past the head's last, and in a committed segment where nothing else was erased. Now the
+    erasure (and the imported subject's) takes every uncommitted row and entry out first; the channel then goes on."""
+    comms, org, here, c, v = _channel(monkeypatch, tmp_path)
+    monkeypatch.setattr(comms, "SEG_SIZE", 3)
+    A, B = "acct-g71-a", "acct-g71-b"
+    real = comms._write
+
+    def cut_off(author, words, key):
+        def no_head(p, d):
+            if p.name == "head.json":
+                raise comms.Refused(503, "the disk refused the head (made-up)")
+            return real(p, d)
+        monkeypatch.setattr(comms, "_write", no_head)
+        with pytest.raises(comms.Refused):
+            comms.post(v, c, author, here, words, key, None, False, [])
+        monkeypatch.setattr(comms, "_write", real)
+    for i in range(3):
+        comms.post(v, c, A, here, f"g71 A's words {i}", f"a-{i}", None, False, [])
+    cut_off(B, "g71 B-CUT-OFF past the last segment", "b-1")          # opens segment 2, never committed
+    folder = org / v / "messages" / c["channel_id"]
+    assert any("B-CUT-OFF" in p.read_text("utf-8") for p in _files(folder)), "the stand-in did not cut a post off"
+    comms.erase_messages(B)
+    left = [p.name for p in _files(folder) if "B-CUT-OFF" in p.read_text("utf-8") or B in p.read_text("utf-8")]
+    assert not left, ("a cut-off post's words or author outlived the erasure", left)
+    toks = json.dumps([json.loads(p.read_text("utf-8")) for p in (folder / "keys").glob("*.json")])
+    assert comms._token(B, "b-1") not in toks, "a cut-off post's key entry outlived the erasure"
+    comms.post(v, c, A, here, "g71 A's fourth", "a-3", None, False, [])
+    cut_off(B, "g71 B-CUT-OFF inside a segment", "b-2")               # beside A's committed row in segment 2
+    comms.erase_messages(B)
+    assert not [p.name for p in _files(folder) if "B-CUT-OFF" in p.read_text("utf-8")]
+    m, new = comms.post(v, c, A, here, "g71 A goes on", "a-4", None, False, [])
+    assert new and m["seq"] == 5 and [x["seq"] for x in comms.read_messages(v, c["channel_id"])["messages"]] == [
+        1, 2, 3, 4, 5]
+
+
 def test_fu2816_the_store_rules_and_g42s_pair_channel(monkeypatch, tmp_path):
     """FU-2816 ACCEPT (L8): every file of a channel is written by the one whole-file writer under the channel's one lock
     (no append-only JSON-lines file, no second writer); a single post, edit, removal, acknowledgement and marker no longer

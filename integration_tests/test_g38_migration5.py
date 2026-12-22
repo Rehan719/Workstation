@@ -546,7 +546,7 @@ def test_w3112_assimilation_refuses_credentials_and_pay_keeps_authorship_and_rer
                  for i in range(6)])
     writes.clear()
     assert AS.batch(mid, "message", mix, by=rep)["written"] == 6
-    assert sorted(writes) == sorted({f"{c1}.json", f"{c2}.json"}), ("one write per channel per batch (FU-2259)", writes)
+    assert sorted(writes) == sorted({c1, c2}), ("one commit per channel per batch (FU-2259; G71 review 1)", writes)
     assert [m["body"].split()[3] for m in comms.read_messages(vid, c1)["messages"][-3:]] == ["0", "2", "4"]
     #  L5: every write asks the authority register (a stale fence refuses it, nothing written)
     projects = _land(mid, rep, "projects.csv", ["title", "description"], [["G38 made-up refit", "a made-up plan"]])
