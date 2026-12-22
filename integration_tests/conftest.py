@@ -176,6 +176,25 @@ def _the_app_is_loaded_under_this_workers_own_root(_assert_store_is_isolated):
     Which tests went red moved between runs with the worker's draw. In the product the app is imported at boot,
     under the one root; this does the same, once per process."""
     import agentic_core.app_mvp  # noqa: F401
+    #  G57 landing: a module the app imports lazily, and which binds data_path when imported, was first imported inside
+    #  a test that had replaced data_path (w818: economy.usage; w1671: auth.sign_in_days), and kept it. Every such module
+    #  is imported here too, once, under the worker's own root, as the product's boot would; one that cannot import
+    #  here is left to its own tests.
+    import importlib as _il
+    import re as _re
+    from pathlib import Path as _Path
+    _root = _Path(__file__).resolve().parents[1]
+    _binds = _re.compile(r"^from agentic_core\.config import [^\n]*\bdata_path\b", _re.M)
+    for _f in sorted((_root / "agentic_core").rglob("*.py")):
+        try:
+            if not _binds.search(_f.read_text(encoding="utf-8", errors="replace")):
+                continue
+            _name = ".".join(_f.relative_to(_root).with_suffix("").parts)
+            if _name.endswith(".__init__"):
+                _name = _name[: -len(".__init__")]
+            _il.import_module(_name)
+        except Exception:  # noqa: BLE001
+            continue
     yield
 
 
