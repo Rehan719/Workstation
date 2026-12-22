@@ -144,11 +144,12 @@ def receive(peer_id: Any, headers: Mapping[str, str], body: bytes) -> Dict[str, 
         at = datetime.datetime.fromtimestamp(int(ts), datetime.timezone.utc)
     except (ValueError, OverflowError, OSError):             # review 1 of G35: a far instant is refused, not a crash
         raise checkout.Refused("refused: the event's timestamp is outside the 5-minute window", 401) from None
-    if abs(t - at) > WINDOW:
+    from agentic_core.interop.commerce import safety         # G36 (W3330): the one set of checks
+    if not safety.fresh(at, t, WINDOW):
         raise checkout.Refused("refused: the event's timestamp is outside the 5-minute window", 401)
     if not isinstance(body, (bytes, bytearray)):
         raise checkout.Refused("refused: the event's body is bytes", 400)
-    if not hmac.compare_digest(signature(key, eid, ts, bytes(body)).encode("ascii"), sig.encode("ascii")):
+    if not safety.verify_hmac(key, eid.encode("ascii") + b"." + ts.encode("ascii") + b"." + bytes(body), sig):
         raise checkout.Refused("refused: the event's signature does not verify", 401)
     with checkout.lock():
         d = checkout.read()

@@ -119161,7 +119161,9 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  CHANGED ON PURPOSE (2026-12-18, merged round G35: W3325, W3326, W3328; B-5) 51 -> 59: every write under
     #  /api/v1/interop/commerce and /api/v1/interop/ap2 (a checkout made, changed, completed or cancelled, a refund, a
     #  dispute and its moves, an AP2 mandate signed) is refused to a reviewer, held by scripts/reviewer_money_census.py
-    assert len(floor) == 59 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE (2026-12-21, merged round G36: W3329) 59 -> 60: the trusted surface's request to sign an AP2
+    #  open mandate (POST /api/v1/interop/ap2/surface/requests) is refused to a reviewer, held by the money census
+    assert len(floor) == 60 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
             ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)
@@ -133234,6 +133236,7 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3308-W3312 (merged round G32, 2026-12-18), ON PURPOSE: G32's entry (Phase 17's A2A client) is above G26's, later
     #  too
     #  W3325, W3326, W3328 (merged round G35, 2026-12-18), ON PURPOSE: G35's entry (Phase 17's commerce) is above G32's
+    #  W3329, W3330 (merged round G36, 2026-12-21), ON PURPOSE: G36's entry (Phase 17's commerce 2) is above G35's
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
@@ -133241,6 +133244,7 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(W3306, W3307; merged round G26)" in h
                or "(W3308, W3309, W3312; merged round G32)" in h
                or "(W3325, W3326, W3328; merged round G35)" in h
+               or "(W3329, W3330; merged round G36)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -137924,6 +137928,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                                      "no account's tester field is read",
         "agentic_core/interop/ap2/mandates.py": "G35 (W3328) - AP2 runs in the synthetic mode only (simulation); no "
                                                 "account's tester field is read",
+        #  CHANGED ON PURPOSE (2026-12-21, merged round G36: W3330): the Agentic Commerce to AP2 mapping is made in
+        #  the synthetic money mode only
+        "agentic_core/interop/ap2/mapping.py": "G36 (W3330) - the ACP to AP2 mapping runs in the synthetic mode only; no "
+                                               "account's tester field is read",
         #  CHANGED ON PURPOSE (G48, W1910, 2026-12-18): counts read a tester's fields to leave the account out of every count
         "agentic_core/religious_domain/counts.py": "G48 (W1910, P6.5 cl 4) - an AI tester's or a tester-role account is "
                                                    "never counted; it reads to leave out",

@@ -44769,10 +44769,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.29",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3329",
       "note": "",
-      "slot_source": "W3301 charters P17.29 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.29 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G36 (W3329); every ACCEPT clause held by test_w3329_ in integration_tests/test_g36_commerce2.py, blinds red (S/plan/G36.blinds.md: B1-B6) Learned: nothing new was learned",
+      "closed_on": "2026-12-21",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2797",
@@ -44786,10 +44791,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3330",
       "note": "",
-      "slot_source": "W3301 charters P17.30 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.30 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G36 (W3330); every ACCEPT clause held by test_w3330_ in integration_tests/test_g36_commerce2.py, blinds red (S/plan/G36.blinds.md: B7-B12) Learned: nothing new was learned",
+      "closed_on": "2026-12-21",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2798",
@@ -46103,11 +46113,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P17.30",
+      "slot": "P17.36",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the round that builds P17.30 (G36, transaction safety and the ACP to AP2 mapping), which reads the vendored commerce schema"
+      "slot_source": "G36 (P17.30) found nothing vendored: the 2026-04-17 schema (seven files) is not in the tree and nothing is fetched in a round, so the reading waits for the Owner's sitting that vendors it; it rides P17.36, Phase 17's completion, so it is read before the final audit"
     },
     {
       "id": "FU-2886",
@@ -46120,11 +46130,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P17.29",
+      "slot": "P17.36",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the round that builds P17.29 (G36, the trusted payment surface and flows), before the flows rely on the mandate types"
+      "slot_source": "G36 (P17.29) built the flows on the mandate types as G35 wrote them; the SDK oracle needs the repository fetched at a pinned commit, which no round does, so the comparison waits for the Owner's sitting; it rides P17.36, Phase 17's completion, so it runs before the final audit"
     },
     {
       "id": "FU-2887",
@@ -46139,10 +46149,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3330",
       "note": "",
-      "slot_source": "the round that builds P17.30 (G36, transaction safety across commerce and AP2), where the commerce records' erasure belongs"
+      "slot_source": "the round that builds P17.30 (G36, transaction safety across commerce and AP2), where the commerce records' erasure belongs",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G36: the hook table's row interop_commerce (checkout.erase_hook) erases the label, blanks a dispute's words (in a kept idempotency answer too), takes out the fixture balance and the person's AP2 signing key; held by test_g36_a_persons_erasure_reaches_the_commerce_records, blind B13 red Learned: nothing new was learned",
+      "closed_on": "2026-12-21",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2888",
@@ -46274,11 +46289,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P17.30",
+      "slot": "P17.36",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "G35 (P17.25) landed before the several-files form of the register (G22, FU-2868), so it named the one pending file and read no schema; naming the seven files and reading them moves to the round that reads the vendored commerce schema (G36, P17.30), beside the wire schema's read",
+      "slot_source": "G36 (P17.30) found nothing vendored: the 2026-04-17 schema (seven files) is not in the tree and nothing is fetched in a round, so the reading waits for the Owner's sitting that vendors it; it rides P17.36, Phase 17's completion, so it is read before the final audit",
       "tier": 3
     },
     {
@@ -48219,6 +48234,25 @@
       "close_note": "Fixed at G57's landing: checklist._same_site; SEE redirects only to a same-site path, anything else is shown as a page; guard test_g57_landing_the_see_link_follows_only_a_path_on_this_site. Learned: nothing new was learned",
       "closed_on": "2026-12-22",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3060",
+      "title": "P17.35: the AP2 flows reached through the running application",
+      "why": "G36 (W3329) built the AP2 flows (interop/ap2/flows.py: human present, human not present in simulation, the processor fixture charging once per open mandate) as functions its guard drives; no route or job runs them, and the trusted payment page answers a signed mandate with a sentence only (the token is not kept for the person). The reference workflows (AP-36) drive a person's request, the decision, the signing and a flow through the running application: give the flows their route or ap2.flow job there, keep the signed mandate where the person's flow reads it, and hold both with the workflow's guard.",
+      "source": "W3329",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/interop/ap2/flows.py",
+        "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.35",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.35's reference workflows run the AP2 flow end to end through the running application; G36 built the flows as the item's library",
+      "tier": 2
     }
   ],
   "routes": [

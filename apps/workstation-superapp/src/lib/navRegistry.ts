@@ -157,6 +157,9 @@ export const NAV: NavEntry[] = [
   detail('economy',      '/economy',      'Economy',            'money', Coins,
     FINDER + 'simulated WST only: no real money moves, and an account with no enterprise has nothing in it yet', { reachedFrom: ['/'] }),
   page('marketplace',    '/marketplace',  'Marketplace',        'money', ShoppingBag),
+  //  merged round G36 (W3329) - the trusted payment surface: a person's requests to sign an AP2 mandate (simulation only)
+  detail('trusted-payment', '/payments/trusted', 'Trusted payments', 'money', ShieldCheck,
+    FINDER + 'requests to sign a payment mandate, in simulation only; reached from a request, not a destination'),
   page('pricing',        '/pricing',      'Pricing',            'money', Tag, { hold: H36 }),   // W1785 (M34)
   page('sole-trader',    '/sole-trader',  'Sole trader',        'money', Coins, { roles: 'admin',   // W1692
     signInOffOnly: 'with sign-in on the pack answers only where SOLE_TRADER_PACK_ENABLED turns it on, and no route says that setting without refusing' }),

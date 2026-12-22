@@ -13,12 +13,12 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 280,
-  "rendered_test_files": 389,
-  "testids_declared": 2628,
-  "testids_exercised": 1888,
-  "testids_not_exercised": 740,
-  "testid_templates": 144,
+  "pages": 281,
+  "rendered_test_files": 390,
+  "testids_declared": 2633,
+  "testids_exercised": 1891,
+  "testids_not_exercised": 742,
+  "testid_templates": 145,
   "testid_templates_exercised": 89
  },
  "overrides": {
@@ -8311,6 +8311,16 @@
    "rendered_tests": 5,
    "testids": 19,
    "testids_exercised": 16
+  },
+  "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 5,
+   "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/profile/Wallet.tsx": {
    "tests": 7,
@@ -43789,6 +43799,47 @@
    "exercised": false,
    "queried_by": []
   },
+  "trusted-amount": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.test.tsx"
+   ]
+  },
+  "trusted-console": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.test.tsx"
+   ]
+  },
+  "trusted-digest": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.test.tsx"
+   ]
+  },
+  "trusted-payment": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "trusted-status": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "twin-action-error": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/DigitalTwins.tsx"
@@ -45683,6 +45734,12 @@
     "apps/workstation-superapp/src/pages/support/Support.tsx"
    ],
    "exercised": true
+  },
+  "trusted-request-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx"
+   ],
+   "exercised": false
   },
   "vbs-limit-": {
    "pages": [

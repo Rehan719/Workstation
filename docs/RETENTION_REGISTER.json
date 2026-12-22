@@ -5137,10 +5137,10 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "the Agentic Commerce facade's records (W3325, W3326; merged round G35): checkout sessions, orders, refunds, disputes (each with its mode), webhook event ids (sha-256, ten minutes), idempotency records (sha-256 keys, 24 hours) and synthetic fixture balances. Of a person it keeps only an account id label (\"account:<id>\", or \"platform\" with sign-in off) as a session's, order's or dispute's buyer, and a dispute's words; never a name, an e-mail or an address (the specification's buyer object is read and kept nowhere). Reaching it from the erasure of a person is FU-2887",
+   "holds": "the Agentic Commerce facade's records (W3325, W3326; merged round G35): checkout sessions, orders, refunds, disputes (each with its mode), webhook event ids (sha-256, ten minutes), idempotency records (sha-256 keys, 24 hours) and synthetic fixture balances. Of a person it keeps only an account id label (\"account:<id>\", or \"platform\" with sign-in off) as a session's, order's or dispute's buyer, and a dispute's words; never a name, an e-mail or an address (the specification's buyer object is read and kept nowhere). Since G36 (W3329) it also keeps the AP2 flows' synthetic charges (one per open mandate), each naming its person by the same label",
    "erasure": {
-    "method": "none needed by account: it holds no account id (the key is kept as its digest only)",
-    "key": "none"
+    "method": "the hook table's row \"interop_commerce\" (G36, FU-2887): the person's account id label as a buyer, a preparer or an AP2 charge's person becomes \"an erased account\", the words of their disputes \"[erased]\" (in an idempotency record's kept answer too), and their synthetic fixture balance is taken out; amounts, modes and states are kept for the books and no record is removed",
+    "key": "the account's id (the label account:<id>)"
    }
   },
   {
@@ -5189,8 +5189,8 @@
    },
    "holds": "the stand-in AP2 test root (labelled, never a trust anchor), each person's mandate-signing key named by the sha-256 of their account id label, and the closer's key, each 0600 (W3328; merged round G35). A person's key is theirs: it is named by a digest of their label and holds no other data of them",
    "erasure": {
-    "method": "none needed by account: it holds no account id (the key is kept as its digest only)",
-    "key": "none"
+    "method": "the hook table's row \"interop_commerce\" (G36, FU-2887): the person's signing key (person-<digest of their label>.pem) is removed, so nothing is signed in their name again; the test root and the closer's key hold nothing of a person",
+    "key": "the digest of the account's id label"
    }
   },
   {

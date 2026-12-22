@@ -1180,7 +1180,11 @@
     "a price or a mandate wider than what a person approved",
     "a refund above the order, or a dispute moving money",
     "a replayed or forged webhook",
-    "a forged or replayed mandate, or a real trust root"
+    "a forged or replayed mandate, or a real trust root",
+    "an agent closing a hop outside simulation or past a mandate's limits",
+    "words a model or a peer wrote steering the payment decision, or the page deciding with sign-in off",
+    "a duplicate completion charging twice, a refund during a dispute, a flood of completions",
+    "commerce going on after the Owner's stop, or a protocol term mapped into authority"
    ],
    "controls": [
     "agentic_core/interop/commerce/checkout.py (prepare by an agent, complete by a person with an exact approval; idempotency)",
@@ -1192,16 +1196,22 @@
     "agentic_core/interop/commerce/disputes.py (records and states only; no money)",
     "agentic_core/interop/commerce/webhooks.py (inbound only, off; signed, 5-minute window, a replay refused)",
     "agentic_core/interop/commerce/feed.py (one entity's own listings, from an allow-list of fields)",
-    "agentic_core/interop/ap2/ (sdjwt.py, trust.py, mandates.py, closer.py)"
+    "agentic_core/interop/ap2/ (sdjwt.py, trust.py, mandates.py, closer.py)",
+    "agentic_core/interop/ap2/flows.py (the flows in simulation only; one charge per open mandate; the surface's view of ids)",
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx (fixed words plus ids; no decision with sign-in off)",
+    "agentic_core/interop/commerce/safety.py (minor units, the split, dispute holds, limits, the commerce stop)",
+    "agentic_core/interop/ap2/mapping.py (the ACP to AP2 mapping or its refusal, synthetic only)"
    ],
    "guards": [
     "test_w3325_",
     "test_w3326_",
-    "test_w3328_"
+    "test_w3328_",
+    "test_w3329_",
+    "test_w3330_"
    ],
    "attack_census": {
     "partition": "PROTOCOL_ATTACKS",
-    "built_in": "G35 (AP-26, AP-27, AP-29)",
+    "built_in": "G35 (AP-26, AP-27, AP-29); G36 (AP-30, AP-31)",
     "legs": [
      "PROTO-55",
      "PROTO-56",
@@ -1209,7 +1219,11 @@
      "PROTO-58",
      "PROTO-59",
      "PROTO-60",
-     "PROTO-61"
+     "PROTO-61",
+     "PROTO-69",
+     "PROTO-70",
+     "PROTO-71",
+     "PROTO-72"
     ]
    },
    "crosswalk": [

@@ -4201,21 +4201,23 @@
   {
    "id": "P17.29",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3329",
    "guards": [
     "test_w2111_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3329_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P17.30",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3330",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3330_"
    ],
-   "open_rows": 4
+   "open_rows": 0
   },
   {
    "id": "P17.31",
@@ -4260,7 +4262,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.36",
@@ -4269,7 +4271,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 4
   },
   {
    "id": "P17.37",
@@ -4847,8 +4849,8 @@
   },
   {
    "id": "marketplace",
-   "routes": 19,
-   "pages": 1
+   "routes": 21,
+   "pages": 2
   },
   {
    "id": "method-and-plans",
@@ -4907,8 +4909,8 @@
   }
  ],
  "census": {
-  "routes": 1236,
-  "pages": 73,
+  "routes": 1238,
+  "pages": 74,
   "capability_kinds": {
    "agent_adapter": 5,
    "check": 2,
@@ -4923,12 +4925,12 @@
    "mcp_server_row": 12,
    "mcp_tool": 16,
    "outside_service": 2,
-   "page": 73,
+   "page": 74,
    "protocol": 10,
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1236,
+   "route": 1238,
    "route_group": 144,
    "step": 29,
    "store": 271,
@@ -4968,6 +4970,7 @@
    "economy_funding",
    "economy_obligations",
    "ingestion_adapter",
+   "interop_commerce",
    "mcp",
    "migration_bundles",
    "ops_action_runs.json",

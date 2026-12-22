@@ -125,6 +125,7 @@ import { CircleTotal } from './pages/children/CircleTotal';
 import { Login } from './pages/Login';
 import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
 import { OutsideSignInCallback } from './pages/OutsideSignInCallback';   // G58 (FU-2862) - outside sign-in's return (H10)
+import { TrustedPayment } from './pages/payments/TrustedPayment';   // merged round G36 (W3329) - the trusted payment surface (never A2UI)
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
 import { WorkspaceSync } from './components/layout/WorkspaceSync';   // W1687 - the server workspace, once per sign-in
 import { PageSignInShell } from './components/PageSignInShell';   // W1750 - a page left open across another tab's sign-in
@@ -185,6 +186,7 @@ function App() {
           <Route path="/my-work"        element={<MyWork />} />
           <Route path="/my-week"        element={<MyWeek />} />
           <Route path="/composed"       element={<ComposedViews />} />
+          <Route path="/payments/trusted" element={<TrustedPayment />} />
           <Route path="/organism"       element={<OrganismHub />} />
           <Route path="/heartbeat"      element={<Navigate to="/organism?tab=heartbeat" replace />} />
           <Route path="/cognition"      element={<Navigate to="/organism?tab=cognition" replace />} />

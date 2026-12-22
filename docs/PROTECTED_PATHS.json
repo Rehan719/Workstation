@@ -627,7 +627,7 @@
   },
   {
    "glob": "agentic_core/interop/**",
-   "why": "the agent protocols (Phase 17): the compatibility register's reader, the one list of approved outside callers and their keys, the peer signature check and the separate listener, off (W3301, W3302; merged round G13); the A2A core types, bindings, card, server and tasks, the server off (W3306, W3307; merged round G26); the ACP agent, a thin face over MCP-A03 over stdio, off (W3323; merged round G34); the A2A client, the stream's event log and resubscribe, and push notifications, each off (W3308, W3309; merged round G32); the Agentic Commerce facade (checkout over the marketplace's purchase, orders, refunds, disputes, the feed, signed inbound webhooks, off) and AP2 mandates on stand-in test roots (W3325, W3326, W3328; merged round G35); the ACP client inside OS-03a (W3322; merged round G27): its file and terminal policies, the permission answered by policy or a person, the barred-class screen before a hosted agent and the cascade's run record, never promoted"
+   "why": "the agent protocols (Phase 17): the compatibility register's reader, the one list of approved outside callers and their keys, the peer signature check and the separate listener, off (W3301, W3302; merged round G13); the A2A core types, bindings, card, server and tasks, the server off (W3306, W3307; merged round G26); the ACP agent, a thin face over MCP-A03 over stdio, off (W3323; merged round G34); the A2A client, the stream's event log and resubscribe, and push notifications, each off (W3308, W3309; merged round G32); the Agentic Commerce facade (checkout over the marketplace's purchase, orders, refunds, disputes, the feed, signed inbound webhooks, off) and AP2 mandates on stand-in test roots (W3325, W3326, W3328; merged round G35); the ACP client inside OS-03a (W3322; merged round G27): its file and terminal policies, the permission answered by policy or a person, the barred-class screen before a hosted agent and the cascade's run record, never promoted; the AP2 flows in simulation and the five roles, the commerce safety checks and the commerce stop, and the ACP to AP2 mapping (W3329, W3330; merged round G36)"
   },
   {
    "glob": "agentic_core/api/agent_card.py",
@@ -639,7 +639,11 @@
   },
   {
    "glob": "agentic_core/api/ap2_surface.py",
-   "why": "the trusted surface's AP2 signing route, the only path that signs a person's open mandate (W3328; merged round G35)"
+   "why": "the trusted surface's AP2 signing route, the only path that signs a person's open mandate (W3328; merged round G35); its view of a person's requests and the filing of one (W3329; merged round G36)"
+  },
+  {
+   "glob": "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx",
+   "why": "the trusted payment surface: a deterministic page (never A2UI, no model text), fixed words plus ids; it decides nothing with sign-in off (W3329; merged round G36)"
   },
   {
    "glob": "scripts/reviewer_money_census.py",

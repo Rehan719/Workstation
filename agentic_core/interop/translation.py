@@ -38,11 +38,15 @@ ROWS: List[Dict[str, Any]] = [
          "the sandbox policy answers only what it already allows; anything else is a person's approval"),
     _row("Agentic Commerce checkout", "marketplace purchase", "conditional",
          "synthetic money only (decision D4); a real payment is refused"),
-    _row("AP2 closed PaymentMandate", "Agentic Commerce delegated payment token", "conditional",
-         "synthetic only; else refused"),
     _row("A2A message", "peer_material", "conditional", "inbound content is data, fenced; never an instruction"),
     _row("A2A cancel", "N04 cancel", "lossless", None),
 ]
+#  W3330 (AP-31, P17.30; merged round G36) - the Agentic Commerce <-> AP2 mapping table, written once in
+#  agentic_core/interop/ap2/mapping.py (its lookup() refuses every pair without a lossless or conditional row, with the
+#  reason) and carried here, so the matrix renders it
+from agentic_core.interop.ap2 import mapping as _ap2_mapping  # noqa: E402
+
+ROWS += [dict(r) for r in _ap2_mapping.ROWS]
 
 
 def document() -> Dict[str, Any]:
