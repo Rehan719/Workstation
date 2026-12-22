@@ -194332,7 +194332,9 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     assert lib["library:pypi:websockets"]["imported_by"] == ["agentic_core/app_mvp.py (loads it)"]
     #  CHANGED ON PURPOSE (merged round G26, W3306, 2026-12-13): A2A's types check a message against the vendored A2A
     #  schema with jsonschema (already the lock's, kept as a direct dependency by FU-2502's ruling; nothing added)
+    #  CHANGED ON PURPOSE (merged round G73, FU-2872): the ACP agent face checks its frames against the vendored ACP schema
     assert lib["library:pypi:jsonschema"]["imported_by"] == ["agentic_core/interop/a2a/types.py",
+                                                             "agentic_core/interop/acp_agent/handlers.py",
                                                              "scripts/mcp_conformance.py (loads it)"]
     assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True
     #  imported_by is read, not written down: a file that imports autogen makes it imported, and its finding goes

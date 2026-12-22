@@ -1,7 +1,7 @@
 // Merged round G22 (W3318, AP-19; P17.18) - THE A2UI CATALOGUE AND THE CLIENT'S VALIDATOR (D03-owned table).
 //
 // Each A2UI component in scope maps to what draws it (a packages/ui primitive, an app component or a native element,
-// as the rules' primitive_forms says; FU-2912 moves the native ones into packages/ui) with its allowed props (CATALOGUE, read from
+// as the rules' primitive_forms says; G73, FU-2912, drew the native ones through packages/ui/src/primitives.tsx) with its allowed props (CATALOGUE, read from
 // ./a2ui_rules.json, the byte-for-byte copy of agentic_core/interop/a2ui/rules.json that scripts/a2ui_rules.py --write
 // makes: one rules file for the server's validator and this one). validate() is the server's validate.py, step for
 // step, over the same rules; catalogue.test.ts replays the parity fixture (./a2ui_parity.fixture.json, the server's

@@ -45791,7 +45791,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "G26 (W3307, 2026-12-13) served A2A's first act through the order: a peer's task is a proposal admitted without a delegation and, once a person approves it, admitted again with the person's root delegation (zero spend, depth 1, no child). Its a2a.input clearance is claimed by the task's own give_input (a person's exact decision), not by a CLEARANCE row; A2A's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2851 (P17.11). Reslotted to P17.14 for AG-UI's and ACP's parts. G21 (W3313, W3317, 2026-12-18) served AG-UI's acts through the order: a remote run is admitted WITH the peer's delegation (admit.DELEGATED_ACTS: the delegation step, single use, the job agui.run enqueued, its switch off), its reads and re-checks as proposals (admit.PROPOSALS[\"AG_UI\"]); its agui.interrupt is claimed by the run's own re-check (adapter.recheck: a person's exact decision, single use), as A2A's a2a.input is, not by a CLEARANCE row. AG-UI's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2881 (P17.16). Reslotted to P17.22 for ACP's part (AP-23).",
+      "note": "G26 (W3307, 2026-12-13) served A2A's first act through the order: a peer's task is a proposal admitted without a delegation and, once a person approves it, admitted again with the person's root delegation (zero spend, depth 1, no child). Its a2a.input clearance is claimed by the task's own give_input (a person's exact decision), not by a CLEARANCE row; A2A's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2851 (P17.11). Reslotted to P17.14 for AG-UI's and ACP's parts. G21 (W3313, W3317, 2026-12-18) served AG-UI's acts through the order: a remote run is admitted WITH the peer's delegation (admit.DELEGATED_ACTS: the delegation step, single use, the job agui.run enqueued, its switch off), its reads and re-checks as proposals (admit.PROPOSALS[\"AG_UI\"]); its agui.interrupt is claimed by the run's own re-check (adapter.recheck: a person's exact decision, single use), as A2A's a2a.input is, not by a CLEARANCE row. AG-UI's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2881 (P17.16). Reslotted to P17.22 for ACP's part (AP-23). G73 (merged round, 2026-12-22) built ACP's part as far as an act is served: the chain's ceilings flow into every protocol job's N04 limits at the durable step (delegation.job_limits: work units the job's tool calls, seconds no later than the chain's deadline, never above the kind's), and into the spend ledger (ai/spend_ledger.reserve reads delegation.spend_max for a call commissioned by a delegation: the chain's budget in pence, nothing across currencies; it only lowers the commission's maximum, the cap untouched); ACP's run clearance row (admit.RUN_CLEARANCE: acp.turn -> acp.permission, claimed by the session's through_approvals, as agui.interrupt and a2a.input are by theirs; CLEARANCE at admission stays empty). Held by test_g73_fu2840_. NOT done: no ACP turn is yet admitted through the order (the cascade's legs run on the commission, not a delegation) and so no fabric registration is named for it: FU-3340.",
       "slot_source": "G19 placed it on P17.8; G26 reslotted it to P17.14 (AG-UI), the next round serving acts through the order, its A2A part done or carried by FU-2851; G21 reslotted it to P17.22 (ACP, AP-23), its A2A and AG-UI parts done or carried by FU-2851 and FU-2881"
     },
     {
@@ -46030,7 +46030,7 @@
       "slot": "P17.14",
       "status": "open",
       "closed_by": null,
-      "note": "G32 (W3309, 2026-12-18) built the clause's substance on its own per-task event log (agentic_core/interop/a2a/stream.py): every streamed event carries an id and tasks/resubscribe answers exactly the events after the caller's Last-Event-ID (test_w3309_a_kill_mid_stream_then_resubscribe_answers_exactly_the_missed_events). What remains is the ACCEPT's 'through AP-14's writer': folding this log into AP-14's event writer, so the row rides P17.14.",
+      "note": "G32 (W3309, 2026-12-18) built the clause's substance on its own per-task event log (agentic_core/interop/a2a/stream.py): every streamed event carries an id and tasks/resubscribe answers exactly the events after the caller's Last-Event-ID (test_w3309_a_kill_mid_stream_then_resubscribe_answers_exactly_the_missed_events). What remains is the ACCEPT's 'through AP-14's writer': folding this log into AP-14's event writer, so the row rides P17.14. G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: interop/a2a/stream.py writes each A2A event through AP-14's one writer (agui/log.py append, CUSTOM ws.a2a, ids kept), the task's own run under the peer's folder, ended at a terminal state; resubscribe reads the log; a run no longer kept refuses a resume (410); the task store keeps only the cursor. Held by test_g73_fu2853_ (integration_tests/test_g73_protocols.py); test_w3309_'s dropped-event leg changed on purpose (the log's own period).",
       "tier": 2,
       "slot_source": "G32 (W3309) built the stream's event ids and resubscribe on its own per-task event log (stream.py); what remains is folding that log into AP-14's event writer, which is P17.14's"
     },
@@ -46306,7 +46306,7 @@
       "slot": "P17.42",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: ACP_COMMERCE on peers.PROTOCOLS and LISTENER_PROTOCOLS; webhooks.receive requires the peer's trust to name ACP_COMMERCE and the event's type; POST /interop/v1/commerce/webhook mounted on the listener only while COMMERCE_WEBHOOKS is exactly \"true\" (it never starts a listener), behind the peer signature and @admitted (admit.PROPOSALS[\"ACP_COMMERCE\"], LISTENER_SWITCH), revalidated before the record. Held by test_g73_fu2888_; test_w3326_'s peers changed on purpose (approved for ACP_COMMERCE). No commerce peer is admitted before the outside engagement (FU-2809).",
       "tier": 2,
       "slot_source": "P17.42, the Owner's act (merchant onboarding with a commerce platform only as an outside engagement): no commerce peer is admitted before that gate"
     },
@@ -46484,7 +46484,7 @@
       "slot": "P17.37",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: every request, result and notification of the ACP agent face is held to the ACP v1 schema vendored at Sitting 1 (handlers.schema_refusal; refused params answered invalid_params, a result or notification off the schema never written); no model is asked, and the package imports no gateway, provider or local-model client (any model use would be through the native slot, W2909). Held by test_g73_fu2872_; test_w3323_'s empty authenticate leg changed on purpose (invalid_params).",
       "slot_source": "the ACP agent face's activation item (P17.37, the Owner's act): P17.23's build is done; what remains is before its switch. The check against the vendored ACP schema is built with merged round G27 (AP-23, W3322: the ACP client and fixtures/interop/acp/, which read the same schema), or at P17.37 if that comes first (G34 review 2)"
     },
     {
@@ -46502,7 +46502,7 @@
       "slot": "P17.37",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: docs/PERMITTED_USE.json acp_editor_host_owner_machine (an MCP host on the Owner's machine, the two metadata classes, held, admission false); the face starts only on it (mcp/__main__.serve_refusal takes the row), MCP-A03's serve only on its own. Held by test_g73_fu2873_.",
       "slot_source": "the ACP agent face's activation item (P17.37)"
     },
     {
@@ -47379,7 +47379,7 @@
       "slot": "P17.21",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: packages/ui/src/primitives.tsx (TextBlock, Heading, Picture, ItemList, Panel, Row, Column, Tabs with TabPanel, TextField, CheckBox, SelectField, DateField, Divider), exported by packages/ui's index; the rules name each as packages/ui:<Export> (a Tab drawn by its Tabs) and A2UISurface.tsx draws through them; test_w3318_'s guard and test_g73_fu2912_ hold it.",
       "slot_source": "AP-22 (P17.21) is the next round over the A2UI catalogue and its surface",
       "tier": 3,
       "batched_into": {
@@ -48019,7 +48019,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: acp_client/session.through_approvals files the raised permission as a W2111 acp.permission approval (MEDIUM, config_major; exact: run, tool call, kind, locations, agent), shown on the approvals path's own page (Change Control's decision page; the Owner's console with sign-in off), and the session WAITS for a person's decision (claimed exactly once; declined or no decision in time: rejected); open_session uses it by default. Held by test_g73_fu2952_.",
       "slot_source": "merged round G27: the clause this row carries is P17.22's"
     },
     {
@@ -48893,6 +48893,25 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P6.17 clause 2, the automatic check",
+      "tier": 2
+    },
+    {
+      "id": "FU-3340",
+      "title": "An ACP turn is not yet admitted through the one order, so no fabric registration is named for it",
+      "why": "G73 (FU-2840) carried the chain's ceilings into every protocol job's N04 limits and the spend ledger, and declared ACP's run clearance (acp.permission, claimed by the session's through_approvals). The ACP client's legs (acp_client/cascade.run) still run on a commission's own authority, not on a person's delegation through admit.admit, so the capability and appraisal steps read nothing for ACP: no acp.turn op names a fabric registration. ACCEPT: an ACP turn admitted through the one order (internal ingress, a person's protocol.delegate for the exact prompt's digest, job acp.turn) naming its own fabric registration (agentic_core/api/resource_fabric.py, with the census rows that registry's guards read), the capability and appraisal steps reading it, the turn's side effects revalidated (admit.run); driven red by its guard.",
+      "source": "G73 (merged round, 2026-12-22: agent protocols 3)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/interop/acp_client/cascade.py",
+        "agentic_core/interop/admit.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.22 (AP-23): FU-2840's remaining ACP part",
       "tier": 2
     }
   ],

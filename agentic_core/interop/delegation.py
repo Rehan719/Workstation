@@ -510,6 +510,65 @@ def check(delegation_id: Any, *, payload_digest: Any = None, protocol: Any = Non
     return None
 
 
+# ── G73 (FU-2840, P17.22): the chain's ceilings into the N04 job's limits and the spend ledger ─────────────────────
+#  one penny in the spend ledger's micro-units (1 pound = 1,000,000 micro-units): a whole-number product, no division
+MICRO_PER_PENNY = 10_000
+PENNY_CURRENCY = "GBP"
+NO_CONVERSION = ("refused: the delegation's budget is in pence and the spend ledger's price table is in another "
+                 "currency; nothing here converts a currency, so nothing is spent under the delegation")
+NO_BUDGET = "refused: the delegation's budget is nothing, so no outside call is made under it"
+
+
+def effective_ceilings(delegation_id: Any, now: Optional[datetime.datetime] = None) -> Dict[str, Any]:
+    """The chain's ceilings read whole from the ledger now: the least of each link's budget_pence and work_units and
+    the earliest deadline (a child never holds more than its parent). Refused when the delegation does not hold now."""
+    why = check(delegation_id, now=now)
+    if why:
+        raise Refused(why)
+    by_id = {r.get("id"): r for r in rows()}
+    chain = _chain(by_id, by_id[delegation_id])
+    out: Dict[str, Any] = {}
+    for k in ("budget_pence", "work_units"):
+        vals = [(link.get("ceilings") or {}).get(k) for link in chain]
+        if any(isinstance(v, bool) or not isinstance(v, int) or v < 0 for v in vals):
+            raise Refused("refused: a link of the delegation's chain carries no whole-number ceiling")
+        out[k] = min(vals)
+    dls = [_parse((link.get("ceilings") or {}).get("deadline")) for link in chain]
+    if any(d is None for d in dls):
+        raise Refused("refused: a link of the delegation's chain is past its deadline")
+    out["deadline"] = _stamp(min(dls))                  # type: ignore[type-var]
+    return out
+
+
+def job_limits(delegation_id: Any, kind: str, now: Optional[datetime.datetime] = None) -> Dict[str, Any]:
+    """The N04 job's limits under this delegation: the kind's own, lowered to the chain's ceilings (its work_units the
+    job's tool calls; its seconds no later than the chain's earliest deadline). Never raised above the kind's."""
+    from agentic_core.organism import jobs
+    eff = effective_ceilings(delegation_id, now)
+    base = dict(jobs.JOB_KINDS[kind]["limits"])
+    t = now or _now()
+    left = int((_parse(eff["deadline"]) - t).total_seconds())       # type: ignore[operator]
+    out = {"tool_calls": min(int(base.get("tool_calls") or 0), eff["work_units"]),
+           "seconds": max(0, min(int(base.get("seconds") or 0), left))}
+    return out
+
+
+def spend_max(delegation_id: Any, currency: Any, now: Optional[datetime.datetime] = None) -> Any:
+    """For the spend ledger (ai/spend_ledger.reserve): the most an outside call commissioned by this delegation may hold,
+    in the ledger's micro-units, or the fixed refusal (a str). The chain is read now; the budget is its least link's
+    budget_pence; a ledger in another currency than pounds is refused (no conversion). The ledger's own ceilings (the
+    Owner's period ceiling and balance: the 20 pound cap) still apply on top: this only ever lowers them."""
+    try:
+        eff = effective_ceilings(delegation_id, now)
+    except Refused as r:
+        return str(r)
+    if eff["budget_pence"] <= 0:
+        return NO_BUDGET
+    if currency != PENNY_CURRENCY:
+        return NO_CONVERSION
+    return eff["budget_pence"] * MICRO_PER_PENNY
+
+
 def side_effect(delegation_id: Any, **act: Any) -> None:
     """Called before EVERY side-effecting step of a job: the chain read again; Refused when it no longer holds."""
     why = check(delegation_id, **act)

@@ -731,7 +731,7 @@
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -1244,6 +1244,48 @@
      "attack": "a coding agent's run named as a commission's delivered work on its own recorded word: a FAIL run, another commission's run, a recorded verdict edited to PASS, or a run marked promoted",
      "held": "the delivered move reads the run now: this commission's, its verdict read again by the environment verifier from the recorded end state and equal to the verdict kept, PASS, still a lead; else NO_ARTEFACT with nothing written; the move keeps ids, leg, verdict and the made files' sha256 only (G71, FU-2953)",
      "driven_by": "test_fu2953_"
+  },
+  {
+     "id": "PROTO-90",
+     "boundary": "peer-a2a-stream",
+     "attack": "an A2A task's events kept in a second, unbounded log beside AG-UI's, or a resume answered with a gap after its events are gone",
+     "held": "every A2A event is written through AP-14's one writer (agui/log.py: bounded, swept, under the peer's digest folder); resubscribe reads that log, and a run no longer kept is refused 410, never a gap",
+     "driven_by": "test_g73_fu2853_"
+    },
+    {
+     "id": "PROTO-91",
+     "boundary": "peer-commerce-webhook",
+     "attack": "a commerce event received from a peer whose approval names another protocol or another event type, or the webhook reached on the listener without the peer signature",
+     "held": "ACP_COMMERCE is a listener namespace of its own; receive reads the peer's trust for ACP_COMMERCE and the event's type before anything is recorded; the route is mounted only while COMMERCE_WEBHOOKS is exactly \"true\", behind peer_checked and @admitted, revalidated before the record",
+     "driven_by": "test_g73_fu2888_"
+    },
+    {
+     "id": "PROTO-92",
+     "boundary": "agent-permission",
+     "attack": "an ACP agent's permission answered by the agent, its model or a loop, or answered once and replayed for another act",
+     "held": "a permission the policy does not cover is a W2111 acp.permission approval (MEDIUM, exact: run, tool call, kind, locations, agent); the session waits for a person's decision, claims it exactly once, and rejects on a decline, a timeout or anything not a person's",
+     "driven_by": "test_g73_fu2952_"
+    },
+    {
+     "id": "PROTO-93",
+     "boundary": "editor-acp-face",
+     "attack": "a frame off the ACP v1 schema answered or sent by the agent face, or the face started on MCP-A03's admission",
+     "held": "every request, result and notification is held to the vendored ACP v1 schema (refused params answered invalid_params; a result or notification off the schema never written; a schema not vendored refuses all); the face starts only on its own PERMITTED_USE row (acp_editor_host_owner_machine, admission false)",
+     "driven_by": "test_g73_fu2872_"
+    },
+    {
+     "id": "PROTO-94",
+     "boundary": "delegation-spend",
+     "attack": "a protocol job running past its delegation's work units or deadline, or spending outside money beyond the delegation's budget (or across currencies)",
+     "held": "the durable step enqueues the job with limits lowered to the chain (work units as tool calls, seconds to the deadline); the spend ledger reads the chain's budget for every call commissioned by a delegation (nothing for a budget of nothing, refused across currencies), lowering the commission's maximum only",
+     "driven_by": "test_g73_fu2840_"
+    },
+    {
+     "id": "PROTO-95",
+     "boundary": "platform-a2ui-surface",
+     "attack": "a generated surface drawing native controls of its own outside the shared primitives' rules (no focus ring, untokened colour)",
+     "held": "every A2UI component but the chart is drawn through a packages/ui primitive (packages/ui/src/primitives.tsx: tokens only, native controls at least 24 by 24 pixels, labelled); the rules name each as packages/ui:<Export>",
+     "driven_by": "test_g73_fu2912_"
     }
    ]
   },

@@ -71,8 +71,9 @@ THINKING_KEYS = ("thinking", "reasoning", "reasoning_content", "thoughts", "thou
 #  CUSTOM's allow-list: ws.frame carries one frame of a route's own answer, as the route wrote it (its pages read it,
 #  AP-16 projects the text onto the TEXT_MESSAGE family once no page reads the frames); ws.raw a frame that was not
 #  JSON (the client shows it as an error event, never drops it); ws.interrupt and ws.resumed an interrupt's record
-#  (the RUN_FINISHED interrupt outcome is the protocol's event); ws.queued a remote run waiting for its job's runner
-CUSTOM_NAMES = ("ws.frame", "ws.raw", "ws.interrupt", "ws.resumed", "ws.queued")
+#  (the RUN_FINISHED interrupt outcome is the protocol's event); ws.queued a remote run waiting for its job's runner;
+#  ws.a2a one event of an A2A task's stream (interop/a2a/stream.py writes through this writer: G73, FU-2853)
+CUSTOM_NAMES = ("ws.frame", "ws.raw", "ws.interrupt", "ws.resumed", "ws.queued", "ws.a2a")
 ROLES = ("assistant", "user", "system", "tool", "developer")
 OUTCOMES = ("success", "interrupt")
 TERMINAL = ("RUN_FINISHED", "RUN_ERROR")

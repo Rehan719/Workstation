@@ -116,6 +116,19 @@ def _approval(A, action_id, targets, args, high=False):
     return cid
 
 
+def _commerce_peer(g35, operations=("order.updated",), label="Peer A"):
+    """G73 (FU-2888): a commerce peer on the one list, listed for ACP_COMMERCE, approved by a person for ACP_COMMERCE
+    and these event types (the trust webhooks.receive reads)."""
+    from agentic_core.interop import peers as PE
+    pid = PE.add(label, "protocol_peer", ["ACP_COMMERCE"], [], ["interop.peer"], None)["id"]
+    PE.transition(pid, "assessed", by={"decided_by_kind": "person", "decided_by": "the Owner at the terminal"},
+                  why="read")
+    args = {"peer_id": pid, "protocols": ["ACP_COMMERCE"], "operations": sorted(operations)}
+    cid = _approval(g35["A"], "protocol.peer_approve", [pid], args)
+    PE.approve(pid, approval_id=cid, protocols=["ACP_COMMERCE"], operations=list(operations))
+    return pid
+
+
 def _k():
     # a fresh key each call: Windows' clock is too coarse for time_ns() to tell racing threads apart (PR 493)
     return "idem-" + secrets.token_hex(10)
@@ -487,7 +500,7 @@ def test_w3326_a_webhook_with_a_far_timestamp_is_refused_not_a_crash(g35):
     from agentic_core.interop.commerce import webhooks as W
     C = g35["C"]
     o = _order(g35, "synthetic")
-    pid = PE.add("Peer A", "protocol_peer", ["A2A"], [], ["interop.peer"], None)["id"]
+    pid = _commerce_peer(g35)                                  # CHANGED ON PURPOSE (G73, FU-2888): a commerce peer
     secret = W.set_key(pid, terminal_check=lambda: None).encode()
     g35["mp"].setenv("COMMERCE_WEBHOOKS", "true")
     body = json.dumps({"type": "order.updated", "mode": "synthetic", "order_id": o["id"], "data": {}}).encode()
@@ -539,7 +552,8 @@ def test_w3326_webhooks_are_off_signed_and_a_replay_is_refused(g35):
     from agentic_core.interop.commerce import webhooks as W
     C = g35["C"]
     o = _order(g35, "synthetic")
-    pid = PE.add("Peer A", "protocol_peer", ["A2A"], [], ["interop.peer"], None)["id"]
+    #  CHANGED ON PURPOSE (G73, FU-2888): the peer's trust names ACP_COMMERCE and the event's type
+    pid = _commerce_peer(g35)
     secret = W.set_key(pid, terminal_check=lambda: None)
     sealed = (g35["data"] / "keys" / "commerce_webhooks.json").read_text(encoding="utf-8")
     assert secret not in sealed

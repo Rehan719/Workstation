@@ -68,7 +68,7 @@ INGRESS = ("listener", "stdio", "internal", "outbound")
 #  the loopback: these two address literals and nothing else (never a name such as "localhost", which a resolver or a
 #  hosts file can point anywhere, and no other address of 127.0.0.0/8)
 LOOPBACK = ("127.0.0.1", "::1")
-LISTENER_SWITCH = {"A2A": "A2A_LISTEN", "AG_UI": "AGUI_LISTEN"}
+LISTENER_SWITCH = {"A2A": "A2A_LISTEN", "AG_UI": "AGUI_LISTEN", "ACP_COMMERCE": "COMMERCE_WEBHOOKS"}
 OUTBOUND_SWITCH = "PEER_OUTBOUND"
 #  the read-only operations a current peer may have answered without a delegation (its own listed scope)
 READ_ONLY = ("interop.peer",)
@@ -89,7 +89,12 @@ PROPOSALS: Dict[str, Tuple[str, ...]] = {"A2A": ("message/send", "message/stream
                                          #  G21 (W3317, P17.17): an AG-UI peer reads its OWN run's events and asks
                                          #  for a RE-CHECK of a person's decision (its "approved" decides nothing);
                                          #  neither runs anything
-                                         "AG_UI": ("agui.events", "agui.resume")}
+                                         "AG_UI": ("agui.events", "agui.resume"),
+                                         #  G73 (FU-2888, P17.42): a commerce peer's signed webhook event, a record a
+                                         #  person reads (it moves nothing); the operation is the event's type, which
+                                         #  the peer's trust names (interop/commerce/webhooks.py EVENT_TYPES)
+                                         "ACP_COMMERCE": ("order.created", "order.updated", "order.canceled",
+                                                          "dispute.opened", "dispute.updated")}
 #  G21 (W3317, P17.17): the protocol acts a peer makes on the listener UNDER ITS DELEGATION (never a proposal): the whole
 #  order with the delegation step (a person's root, bound to the act's exact digest), the single-use delegation taken
 #  and the act's N04 job enqueued (agui.run: its switch off, no runner in this round)
@@ -122,6 +127,14 @@ def proposal(op: Dict[str, Any]) -> bool:
 #  run's agui.interrupt is claimed by the run's own re-check (agui/adapter.recheck: a person's exact decision, single
 #  use, this run and reason), as A2A's a2a.input is by its task's give_input: neither is an admission-time clearance
 CLEARANCE: Tuple[Tuple[str, str], ...] = ()          # (operation, W2111 action id) pairs
+#  G73 (FU-2840, P17.22; ACP's part): the W2111 kinds an act's RUN claims, each a person's exact decision, single use,
+#  claimed by the named code as the need arises (never at admission, where nothing is yet known to decide): ACP's
+#  acp.permission by the client's session (acp_client/session.through_approvals), AG-UI's agui.interrupt by the run's
+#  re-check (agui/adapter.recheck), A2A's a2a.input by the task's give_input (a2a/tasks.give_input)
+RUN_CLEARANCE: Tuple[Tuple[str, str, str], ...] = (
+    ("acp.turn", "acp.permission", "agentic_core.interop.acp_client.session:through_approvals"),
+    ("agui.run", "agui.interrupt", "agentic_core.interop.agui.adapter:recheck"),
+    ("a2a.task", "a2a.input", "agentic_core.interop.a2a.tasks:give_input"))
 PER_PEER = 64
 PER_PROTOCOL = 256
 RETRY_AFTER = 30
@@ -417,7 +430,14 @@ def admit(op: Dict[str, Any]) -> Any:
             return no("durable", str(r))
         job = None
         if kind is not None:
-            job = jobs.enqueue(kind, commission_id=did)["id"]
+            #  G73 (FU-2840): the chain's ceilings into the job's limits (its work units its tool calls, its deadline
+            #  its seconds; never above the kind's own); the spend ledger reads the chain again for each outside call
+            #  commissioned by the delegation (ai/spend_ledger.reserve: delegation.spend_max)
+            try:
+                lim = delegation.job_limits(did, kind)
+            except delegation.Refused as r:
+                return no("durable", str(r))
+            job = jobs.enqueue(kind, commission_id=did, limits=lim)["id"]
         rows.append({"key": key, "digest": digest, "at": _stamp(now), "peer": op.get("peer_id"), "protocol": proto,
                      "entity": ent, "delegation": did, "job": job})
         atomic_write_json(p, rows)

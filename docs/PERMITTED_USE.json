@@ -515,6 +515,29 @@
    "changed_by": "the Owner, by editing this file through a round"
   },
   {
+   "id": "acp_editor_host_owner_machine",
+   "type": "MCP host on the Owner's machine",
+   "what": "an editor on the Owner's own machine that starts the platform's ACP agent face over stdio (W3323, AP-24) and hands what it answers (MCP-A03's surface) to its own model, usually an outside one; a row of its own (G73, FU-2873) so the Owner may admit an editor host without admitting an MCP host, or the other way",
+   "carries": [
+    "platform_metadata",
+    "entity_metadata"
+   ],
+   "terms": [
+    {
+     "document": "the editor's own terms (whichever editor the Owner chooses)",
+     "state": "not checked"
+    },
+    {
+     "document": "the terms of the model the editor hands the answers to",
+     "state": "not checked"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "status_basis": "held: admission is false until the Owner's dated decision (P17.37). What the face answers leaves the platform through the editor, outside the gateway, the external switch and the cap, so only the two non-personal classes may be carried; the ACP agent (python -m agentic_core.interop.acp_agent) refuses to start without this row's dated decision, whatever mcp_host_owner_machine says",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
    "id": "mcp_reference_synthetic",
    "type": "MCP server, not a model",
    "what": "the in-tree synthetic reference MCP servers the platform's outbound client is tested against (MCP-A04); they read nothing of a person's and are not a model",

@@ -1,6 +1,6 @@
 {
  "about": "W2400 (P11.1) - written by scripts/appearance_census.py --write, never by hand. Counts are the parse rules' own (the script's docstring states each); nothing here is a visual judgement.",
- "head": "62b37777",
+ "head": "4893b7dd",
  "denominator": {
   "pages": 75,
   "page_files": 72,
@@ -9,22 +9,22 @@
   "route_tags_declared": 96
  },
  "totals": {
-  "files": 342,
+  "files": 343,
   "files_by_kind": {
    "component": 180,
    "other": 84,
    "page": 72,
-   "ui": 6
+   "ui": 7
   },
   "names": 92,
-  "uses": 11854,
+  "uses": 11853,
   "uses_by_role": {
    "bg": 2110,
    "border": 1827,
    "fill_stroke": 5,
    "gradient": 11,
    "other": 72,
-   "text": 7829
+   "text": 7828
   },
   "animate": 271,
   "arbitrary_colour": 30,
@@ -44,18 +44,18 @@
   "names_outside_tokens": 0
  },
  "names": {
-  "ink-muted": 2929,
-  "ink": 1207,
-  "border-subtle": 1048,
+  "ink-muted": 2930,
+  "ink": 1205,
+  "border-subtle": 1049,
   "ink-secondary": 790,
   "accent": 719,
   "warn": 713,
   "highlight": 624,
-  "surface": 539,
+  "surface": 540,
   "danger": 421,
   "aura": 331,
   "overlay": 317,
-  "surface-raised": 231,
+  "surface-raised": 230,
   "ok": 224,
   "amber-500": 181,
   "white": 181,
@@ -69,7 +69,7 @@
   "amber-400": 41,
   "slate-600": 41,
   "sky-500": 39,
-  "border-strong": 36,
+  "border-strong": 35,
   "violet-500": 35,
   "slate-700": 30,
   "slate-900": 28,
@@ -369,7 +369,7 @@
   {"path": "apps/workstation-superapp/src/components/ValueView.tsx", "kind": "component", "names": {"ink-muted": {"text": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 1, "logical_sides": 0, "unresolved": [], "text_colours": {"ink-muted": 1}, "pairs": [], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/WaitingPanel.tsx", "kind": "component", "names": {"accent": {"text": 1}, "danger": {"text": 2}, "ink": {"text": 1}, "ink-muted": {"text": 3}, "ink-secondary": {"text": 1}, "surface-raised": {"bg": 1}, "warn": {"text": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 1, "font_black": 1, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {"accent": 1, "danger": 2, "ink": 1, "ink-muted": 3, "ink-secondary": 1, "warn": 1}, "pairs": [["accent", "surface-raised", false, 1]], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/WhereHelpIs.tsx", "kind": "component", "names": {"border-subtle": {"border": 1}, "danger": {"text": 1}, "info": {"text": 1}, "ink-muted": {"text": 6}, "ink-secondary": {"text": 5}, "surface": {"bg": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 2, "font_black": 2, "animate": 1, "physical_sides": 2, "logical_sides": 0, "unresolved": [], "text_colours": {"danger": 1, "info": 1, "ink-muted": 6, "ink-secondary": 5}, "pairs": [], "pinned": []},
-  {"path": "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx", "kind": "component", "names": {"border-strong": {"border": 6}, "border-subtle": {"border": 4}, "info": {"text": 1}, "ink": {"text": 11}, "ink-muted": {"text": 5}, "ink-secondary": {"text": 6}, "surface": {"bg": 2}, "surface-raised": {"bg": 4}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 1, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 1, "unresolved": [], "text_colours": {"info": 1, "ink": 11, "ink-muted": 5, "ink-secondary": 6}, "pairs": [["ink", "surface-raised", false, 4], ["ink-secondary", "surface", false, 1]], "pinned": []},
+  {"path": "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx", "kind": "component", "names": {"border-strong": {"border": 1}, "border-subtle": {"border": 2}, "info": {"text": 1}, "ink-muted": {"text": 3}, "ink-secondary": {"text": 2}, "surface": {"bg": 2}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 1, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {"info": 1, "ink-muted": 3, "ink-secondary": 2}, "pairs": [["ink-secondary", "surface", false, 1]], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/avatar/AvatarFace.tsx", "kind": "component", "names": {}, "arbitrary_colour": [], "raw_hex": 18, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 7, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {}, "pairs": [], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx", "kind": "component", "names": {"accent": {"text": 1}, "aura": {"border": 3, "gradient": 1}, "danger": {"text": 1}, "ink-muted": {"text": 2}, "red-500": {"bg": 1}, "slate-500": {"text": 1}}, "arbitrary_colour": ["from-[#9dffe9]", "to-[#1f9b85]"], "raw_hex": 2, "small_sizes": 1, "uppercase": 0, "font_black": 0, "animate": 2, "physical_sides": 2, "logical_sides": 0, "unresolved": [], "text_colours": {"accent": 1, "danger": 1, "ink-muted": 2, "slate-500": 1}, "pairs": [], "pinned": [{"test": "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly", "line": 179024, "in": "integration_tests/test_mvp_spine.py"}]},
   {"path": "apps/workstation-superapp/src/components/avatar/ClearConversationButton.tsx", "kind": "component", "names": {}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {}, "pairs": [], "pinned": []},
@@ -474,6 +474,7 @@
   {"path": "packages/ui/src/CommandCenter.tsx", "kind": "ui", "names": {"accent": {"bg": 7, "text": 15}, "accent-ink": {"text": 3}, "aura": {"border": 6, "other": 2}, "black": {"bg": 2}, "border-subtle": {"border": 4}, "danger": {"text": 4}, "emerald-500": {"bg": 2}, "highlight": {"text": 4}, "ink": {"text": 10}, "ink-muted": {"text": 14}, "ink-secondary": {"text": 4}, "ok": {"text": 1}, "overlay": {"bg": 5}, "slate-800": {"border": 1}, "slate-950": {"border": 1}, "surface": {"bg": 6}, "surface-raised": {"bg": 3}, "white": {"bg": 2, "border": 3}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 1, "uppercase": 14, "font_black": 11, "animate": 4, "physical_sides": 3, "logical_sides": 0, "unresolved": [], "text_colours": {"accent": 15, "accent-ink": 3, "danger": 4, "highlight": 4, "ink": 10, "ink-muted": 14, "ink-secondary": 4, "ok": 1}, "pairs": [["accent", "accent", false, 1], ["accent", "surface-raised", false, 1], ["accent-ink", "accent", false, 3], ["accent-ink", "surface-raised", false, 1], ["ink-muted", "surface", false, 2], ["ink-muted", "surface/70", false, 1]], "pinned": []},
   {"path": "packages/ui/src/RealmSelector.tsx", "kind": "ui", "names": {"accent": {"bg": 1}, "accent-ink": {"text": 1}, "aura": {"other": 1}, "border-subtle": {"border": 1}, "ink-muted": {"text": 1}, "ink-secondary": {"text": 1}, "overlay": {"bg": 1}, "surface": {"bg": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {"accent-ink": 1, "ink-muted": 1, "ink-secondary": 1}, "pairs": [["accent-ink", "accent", false, 1], ["ink-muted", "accent", false, 1]], "pinned": []},
   {"path": "packages/ui/src/index.tsx", "kind": "ui", "names": {"accent": {"bg": 2, "text": 2}, "accent-ink": {"text": 1}, "amber-400": {"bg": 1, "border": 1}, "aura": {"bg": 4, "border": 3, "other": 1, "text": 1}, "border-strong": {"border": 2}, "border-subtle": {"border": 1}, "danger": {"text": 1}, "emerald-400": {"bg": 1, "border": 1}, "highlight": {"bg": 1}, "ink": {"text": 7}, "ink-muted": {"text": 3}, "ok": {"text": 1}, "overlay": {"bg": 1}, "slate-700": {"bg": 1, "border": 3}, "slate-800": {"border": 1}, "slate-900": {"bg": 2, "border": 1}, "sovereign": {"bg": 1, "border": 1}, "surface-raised": {"bg": 4}, "unavailable": {"text": 4}, "vital": {"bg": 1, "border": 1}, "warn": {"text": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 4, "font_black": 4, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {"accent": 2, "accent-ink": 1, "aura": 1, "danger": 1, "ink": 7, "ink-muted": 3, "ok": 1, "unavailable": 4, "warn": 1}, "pairs": [["accent", "aura/10", false, 1], ["accent-ink", "accent", false, 1], ["aura", "slate-900", false, 1], ["danger", "vital/10", false, 1], ["ink", "sovereign/10", false, 1], ["ink", "surface-raised", false, 1], ["ok", "emerald-400/5", false, 1], ["unavailable", "surface-raised/60", false, 3], ["warn", "amber-400/10", false, 1]], "pinned": [{"test": "test_w2404_shared_components_say_their_state_in_words_from_tokens_and_keep_every_caller", "line": 182611, "in": "integration_tests/test_mvp_spine.py"}]},
+  {"path": "packages/ui/src/primitives.tsx", "kind": "ui", "names": {"border-strong": {"border": 4}, "border-subtle": {"border": 3}, "ink": {"text": 9}, "ink-muted": {"text": 3}, "ink-secondary": {"text": 4}, "surface": {"bg": 1}, "surface-raised": {"bg": 3}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 1, "unresolved": [], "text_colours": {"ink": 9, "ink-muted": 3, "ink-secondary": 4}, "pairs": [["ink", "surface-raised", false, 2]], "pinned": []},
   {"path": "packages/ui/src/states.tsx", "kind": "ui", "names": {"danger": {"text": 2}, "info": {"text": 1}, "ink-muted": {"text": 3}, "ink-secondary": {"text": 1}, "simulated": {"text": 1}, "unavailable": {"text": 1}, "warn": {"text": 2}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 1, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {"danger": 2, "info": 1, "ink-muted": 3, "ink-secondary": 1, "simulated": 1, "unavailable": 1, "warn": 2}, "pairs": [], "pinned": []},
   {"path": "packages/ui/src/toaster.tsx", "kind": "ui", "names": {"border-subtle": {"border": 1}, "ink": {"text": 2}, "ink-muted": {"text": 1}, "surface-raised": {"bg": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 1, "logical_sides": 0, "unresolved": [], "text_colours": {"ink": 2, "ink-muted": 1}, "pairs": [["ink", "surface-raised", false, 1]], "pinned": []},
   {"path": "apps/workstation-superapp/src/App.tsx", "kind": "other", "names": {"slate-500": {"text": 1}, "slate-600": {"text": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 1, "font_black": 1, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {"slate-500": 1, "slate-600": 1}, "pairs": [], "pinned": []},

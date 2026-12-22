@@ -211,7 +211,11 @@ def test_w3318_a_label_is_the_registrys_and_the_frame_and_the_runtime_check_are_
     # nothing is drawn from markup; no script; no outside address; images by id from this origin, no referrer
     for bad in ("dangerouslySetInnerHTML", "innerHTML", "eval(", "new Function", "href={", "window.open"):
         assert bad not in src, bad
-    assert 'referrerPolicy="no-referrer"' in src and "RULES.images[" in src
+    #  CHANGED ON PURPOSE (G73, FU-2912): the image is drawn by packages/ui's Picture, which sets no referrer itself
+    prim = (ROOT / "packages" / "ui" / "src" / "primitives.tsx").read_text(encoding="utf-8")
+    for bad in ("dangerouslySetInnerHTML", "innerHTML", "eval(", "new Function", "href={", "window.open"):
+        assert bad not in prim, bad
+    assert 'referrerPolicy="no-referrer"' in prim and "<Picture " in src and "RULES.images[" in src
     # the runtime check: never on a trusted page, never inside a trusted shell; the band outside the tree
     assert "isTrustedPage(where)" in src and "closest('[data-trusted-shell]')" in src
     assert src.index("data-a2ui-band") < src.index("data-a2ui-tree")

@@ -591,8 +591,9 @@ def test_w3323_off_and_no_signature_refused_at_the_first_non_initialize_call_wha
     mp.setenv("ACP_AGENT", "true")
     assert AM.main(["--grant", g["id"]], stdin=io.BytesIO(b""), isatty=lambda fd: True) == 2
     assert AM.main(["--grant", g["id"]], stdin=io.BytesIO(b""), isatty=lambda fd: False) == 2
-    assert "mcp_host_owner_machine" in err.getvalue() and sent.getvalue() == b""
-    mp.setattr(use_register, "mcp_admitted", lambda use_id: use_id == "mcp_host_owner_machine")
+    #  CHANGED ON PURPOSE (G73, FU-2873): the face starts on its own PERMITTED_USE row, not MCP-A03's
+    assert "acp_editor_host_owner_machine" in err.getvalue() and sent.getvalue() == b""
+    mp.setattr(use_register, "mcp_admitted", lambda use_id: use_id == "acp_editor_host_owner_machine")
     init = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": 1}})
     assert AM.main(["--grant", g["id"]], stdin=io.BytesIO(init.encode() + b"\n"), isatty=lambda fd: False) == 0
     first = json.loads(sent.getvalue().splitlines()[0])
@@ -616,7 +617,10 @@ def test_w3323_off_and_no_signature_refused_at_the_first_non_initialize_call_wha
            dict(H.sign_authenticate(pem, kid, g["id"]), methodId="token"),
            {"methodId": H.AUTH_METHOD}, {}]
     for b_ in bad:
-        assert a.ask("authenticate", b_)[0]["error"] == H.AUTH_REQUIRED, b_
+        #  CHANGED ON PURPOSE (G73, FU-2872): params the vendored ACP schema does not hold (no methodId) are answered
+        #  invalid_params before anything is read; the session stays unauthenticated either way
+        want = wire.ERRORS["invalid_params"][0] if b_ == {} else H.AUTH_REQUIRED["code"]
+        assert a.ask("authenticate", b_)[0]["error"]["code"] == want, b_
         assert a.ask("session/new", {"cwd": "/", "mcpServers": []})[0]["error"] == H.AUTH_REQUIRED
     good = H.sign_authenticate(pem, kid, g["id"])
     assert a.ask("authenticate", good)[0]["result"] == {}, "ACCEPT 4: a good signature, sign-in off"

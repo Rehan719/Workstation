@@ -49857,7 +49857,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 699 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 700 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50581,6 +50581,7 @@
     "packages/ui/src/CommandCenter.tsx",
     "packages/ui/src/RealmSelector.tsx",
     "packages/ui/src/index.tsx",
+    "packages/ui/src/primitives.tsx",
     "packages/ui/src/states.tsx",
     "packages/ui/src/toaster.tsx"
    ],
@@ -56614,7 +56615,7 @@
     "poetry.lock#jsonschema"
    ],
    "exists": true,
-   "reached": "agentic_core/interop/a2a/types.py, scripts/mcp_conformance.py (loads it)",
+   "reached": "agentic_core/interop/a2a/types.py, agentic_core/interop/acp_agent/handlers.py, scripts/mcp_conformance.py (loads it)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56639,6 +56640,7 @@
    "advisories": [],
    "imported_by": [
     "agentic_core/interop/a2a/types.py",
+    "agentic_core/interop/acp_agent/handlers.py",
     "scripts/mcp_conformance.py (loads it)"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -59466,7 +59468,7 @@
     "poetry.lock#starlette"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 9 more",
+   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 10 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -59499,6 +59501,7 @@
     "agentic_core/interop/admit.py",
     "agentic_core/interop/agui/adapter.py",
     "agentic_core/interop/agui/remote.py",
+    "agentic_core/interop/commerce/webhooks.py",
     "agentic_core/interop/listener_app.py",
     "agentic_core/sandbox_request_log.py",
     "agentic_core/site_hosts.py"
@@ -69455,6 +69458,7 @@
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/model_roles.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/interop/delegation.py",
      "module:agentic_core/organism/loop_stop.py",
      "route_group:agentic_core/ai/use_register.py",
      "route_group:agentic_core/api/commissions.py",
@@ -77757,6 +77761,7 @@
      "agentic_core/ai/use_register.py",
      "agentic_core/api/commissions.py",
      "agentic_core/config.py",
+     "agentic_core/interop/delegation.py",
      "agentic_core/organism/loop_stop.py"
     ],
     "stores": [
@@ -82455,7 +82460,8 @@
     "is": null,
     "imports": [
      "agentic_core/interop/a2a/tasks.py",
-     "agentic_core/interop/a2a/types.py"
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/agui/log.py"
     ],
     "stores": []
    },
@@ -82561,6 +82567,7 @@
      "agentic_core/interop/admit.py",
      "agentic_core/interop/peer_auth.py",
      "agentic_core/interop/peers.py",
+     "agentic_core/interop/versions.py",
      "agentic_core/mcp/dispatch.py",
      "agentic_core/mcp/grants.py",
      "agentic_core/mcp/server.py",
@@ -82605,10 +82612,12 @@
      "agentic_core/adapters/agents/kit.py",
      "agentic_core/ai/context_manifest.py",
      "agentic_core/ai/data_class.py",
+     "agentic_core/api/change_control.py",
      "agentic_core/capability_lifecycle.py",
      "agentic_core/interop/acp_client/fs_policy.py",
      "agentic_core/interop/acp_client/terminal.py",
      "agentic_core/interop/agui/events.py",
+     "agentic_core/ops/approvals.py",
      "agentic_core/religious_domain/subject_screen.py"
     ],
     "stores": []
@@ -82900,10 +82909,12 @@
     "is": null,
     "imports": [
      "agentic_core/config.py",
+     "agentic_core/interop/admit.py",
      "agentic_core/interop/commerce/checkout.py",
      "agentic_core/interop/commerce/modes.py",
      "agentic_core/interop/commerce/safety.py",
      "agentic_core/interop/commerce/types.py",
+     "agentic_core/interop/listener_app.py",
      "agentic_core/interop/peers.py",
      "agentic_core/interop/stop.py",
      "agentic_core/mcp/grants.py"
@@ -82947,6 +82958,7 @@
      "agentic_core/interop/a2a/server.py",
      "agentic_core/interop/admit.py",
      "agentic_core/interop/agui/remote.py",
+     "agentic_core/interop/commerce/webhooks.py",
      "agentic_core/interop/peer_auth.py",
      "agentic_core/interop/peers.py",
      "agentic_core/mcp/grants.py",

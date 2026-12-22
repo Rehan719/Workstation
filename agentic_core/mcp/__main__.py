@@ -54,13 +54,14 @@ REFUSE_BOTH = "mcp: refused: --reference reads no store and no grant, so it is n
 NO_MODEL = ("AI_DISABLE_LOCAL", "1")
 
 
-def serve_refusal(grant_id: Any, stdin_isatty: bool) -> Any:
-    """The grant to serve, or the fixed sentence that refuses serving (each start condition in order)."""
+def serve_refusal(grant_id: Any, stdin_isatty: bool, host_row: str = HOST_ROW, refuse_admission: str = REFUSE_ADMISSION) -> Any:
+    """The grant to serve, or the fixed sentence that refuses serving (each start condition in order). G73 (FU-2873):
+    the ACP agent face names its own PERMITTED_USE row (host_row) and its own refusal; MCP-A03's serve reads HOST_ROW."""
     if stdin_isatty:
         return REFUSE_TTY
     from agentic_core.ai import use_register
-    if not use_register.mcp_admitted(HOST_ROW):
-        return REFUSE_ADMISSION
+    if not use_register.mcp_admitted(host_row):
+        return refuse_admission
     from agentic_core.mcp import grants
     g = grants.current(grant_id)
     if g is None:
