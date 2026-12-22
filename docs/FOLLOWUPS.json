@@ -48236,7 +48236,7 @@
       "learned": "nothing new was learned"
     },
     {
-      "id": "FU-3060",
+      "id": "FU-2969",
       "title": "P17.35: the AP2 flows reached through the running application",
       "why": "G36 (W3329) built the AP2 flows (interop/ap2/flows.py: human present, human not present in simulation, the processor fixture charging once per open mandate) as functions its guard drives; no route or job runs them, and the trusted payment page answers a signed mandate with a sentence only (the token is not kept for the person). The reference workflows (AP-36) drive a person's request, the decision, the signing and a flow through the running application: give the flows their route or ap2.flow job there, keep the signed mandate where the person's flow reads it, and hold both with the workflow's guard. A departure to settle there: with sign-in off the page still draws 'Sign the mandate' for a request the Owner approved and ratified at the console (G36 read signing as carrying out that decision, not deciding; no decide or refuse control is drawn, and the signing route checks the approval's digest); confirm that reading, or draw the control with sign-in on only.",
       "source": "W3329",
