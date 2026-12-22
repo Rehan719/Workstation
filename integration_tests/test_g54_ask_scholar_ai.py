@@ -172,7 +172,17 @@ def test_w1954_drafts_only_from_the_licensed_corpus_every_sentence_cited_and_sup
                       #  blocked
                       ("Sahih Bukhari 1:1 says patience is praised as a virtue [E1].", "words"),
                       ("Al-Fatiha praises patience as a virtue [E1].", "words"),
-                      ("Patience is praised [E1]. " + arabic + " [E1].", "arabic")):
+                      ("Patience is praised [E1]. " + arabic + " [E1].", "arabic"),
+                      #  review 1 (G54): a word hidden from the a-z word check by another script's look-alike
+                      #  letters, full-width letters, invisible characters or combining marks (the page draws each as
+                      #  the word), and a source's modal turned into another
+                      ("Patience is praised as a virtue " + chr(0x3bf) + "f j" + chr(0x3b9) + "h" + chr(0x3b1) + "d [E1].",
+                       "script"),
+                      ("Patience is praised as a virtue " + "".join(chr(0xFEE0 + ord(c)) for c in "fight") + " [E1].",
+                       "script"),
+                      ("Patience in hardship brings reward; k" + chr(0x200b) + "il" + chr(0x200b) + "ls [E1].", "script"),
+                      ("Patience in hardship brings reward; wa" + chr(0x301) + "r [E1].", "script"),
+                      ("Patience in hardship should bring reward [E1].", "words")):
         planted["text"] = text
         r = client.post(A, json={"question": QUESTION}, headers=H["la"])
         b = r.json()
@@ -206,6 +216,15 @@ def test_w1954_drafts_only_from_the_licensed_corpus_every_sentence_cited_and_sup
         b = r.json()
         assert r.status_code == 200 and (b["refused"], b["said"], b["shown"]) == ("own_case", own_case.REFUSED, False)
         assert b["scholar_route"] and b["sentences"] == [], b
+    #  review 1 (G54): the asker's own case put in the third person or as a hypothetical is refused too
+    for q in ("If someone divorces his wife three times in one sitting, is it valid?",
+              "Asking for a friend: he wants to divorce his wife, is it allowed?",
+              "Hypothetically, could a woman skip fasting while pregnant?",
+              "Is it permissible for a man with diabetes to break his fast?",
+              "What is the ruling if a person misses prayers due to work?"):
+        assert own_case.is_own_case(q), q
+        b = client.post(A, json={"question": q}, headers=H["la"]).json()
+        assert (b["refused"], b["shown"]) == ("own_case", False), (q, b)
     for q in (QUESTION, "What does the Quran teach about patience?", "What is said of 1:1?"):
         assert not own_case.is_own_case(q), q
     assert len(planted["prompts"]) == n, "C3: a model was asked for a person's own case"
@@ -362,6 +381,14 @@ def test_w1955_the_childs_form_in_a_childs_words_behind_the_guardians_switch_lea
     a = client.post(f"{CH}/ask", json={"question": QUESTION}, headers=ch).json()
     assert (a["answered"], a["said"]) == (False, draft.CHILD_BLOCKED), a
     assert (tmp_path / "g54_answers.json").exists() == before, "K2: a child's question or answer was kept"
+    #  review 1 (G54): H22 holds the child's form too: a child not made up (once H24 is released) is not answered
+    #  while H22 is held, and no model is asked
+    import asyncio
+    real = {"username": "g54-real-child", "child": {"synthetic": False, "display_name": "x"}}
+    n = len(planted["prompts"])
+    a = asyncio.run(draft.child_answer(real, QUESTION))
+    assert (a["answered"], a["said"], a["kept"]) == (False, draft.CHILD_NOT_READY, False), a
+    assert len(planted["prompts"]) == n, "K2: a model was asked for a real child while H22 is held"
 
     #  K3
     sw = f"{CH}/guardian/{N['ch']}/feature/ask_a_scholar"

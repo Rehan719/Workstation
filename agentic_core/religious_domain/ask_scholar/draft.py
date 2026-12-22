@@ -209,6 +209,20 @@ def child_status() -> Dict[str, Any]:
     return {"ready": True, "child_said": "", "guardian_said": "built"}
 
 
+def child_held_open(acct: Any) -> bool:
+    """Review 1 (G54): H22 holds the child's form too. Until the Owner releases H22 it answers only a made-up child (a
+    review account, marked synthetic); a real child, once child accounts (H24) are released, is told it is not ready."""
+    from agentic_core import holds as _holds
+    from agentic_core.religious_domain import ask_scholar as _pkg
+    try:
+        if _holds.released(_pkg.HOLD):
+            return True
+    except Exception:                       # noqa: BLE001 - a register not read whole opens nothing
+        return False
+    c = acct.get("child") if isinstance(acct, dict) else None
+    return isinstance(c, dict) and c.get("synthetic") is True
+
+
 async def child_answer(acct: Dict[str, Any], question: Any) -> Dict[str, Any]:
     """Child mode has asked the child's consent, the guardian's switch and the personal-words check first. Nothing is
     kept: not the question, not the answer."""
@@ -218,6 +232,8 @@ async def child_answer(acct: Dict[str, Any], question: Any) -> Dict[str, Any]:
     st = child_status()
     if not st["ready"]:
         return {**out, "said": st["child_said"]}
+    if not child_held_open(acct):
+        return {**out, "said": CHILD_NOT_READY}
     try:
         q = read({"question": question})
     except _Refusal:

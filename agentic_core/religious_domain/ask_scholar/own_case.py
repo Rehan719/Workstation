@@ -5,7 +5,10 @@ circumstances, health - is refused before any model is asked or any source retri
 scholar (W1808's way to find one, as the where-help page holds it). It is read as the study companion reads a ruling
 question (companion.ruling_text: escapes read, format characters out, look-alike letters folded), and it is the
 asker's own case when the question speaks of the asker (FIRST_PERSON) and either asks for a ruling (companion.is_ruling)
-or names one of the circumstances (TOPICS). A question that cannot be read is treated as one (refused): over-sending a
+or names one of the circumstances (TOPICS). Review 1 (G54): a case put in the third person or as a hypothetical is read
+as the asker's own, since nothing tells them apart: a question naming one of the circumstances (TOPICS) is refused when
+it also asks for a ruling (companion.is_ruling) or puts a case (CASE: someone, a person, a man or woman, one, if,
+suppose, hypothetically, a friend). A question that cannot be read is treated as one (refused): over-sending a
 person to a scholar is the safe side. Routing is measured by calibration.py against people's labels.
 """
 from __future__ import annotations
@@ -22,6 +25,9 @@ TOPICS = re.compile(
     r"kaffarah?|period\w*|menstrua\w*|pregnan\w*|breastfeed\w*|ill|illness\w*|sick\w*|disease\w*|medic\w*|surgery|"
     r"operation|health\w*|doctor\w*|hospital\w*|disab\w*|depress\w*|anxiety|mental|abortion|contracept\w*|debt\w*|"
     r"loan\w*|mortgage\w*|interest|riba|salary|job|work\w*|travel\w*)\b", re.I)
+#  review 1 (G54): a case put in the third person or as a hypothetical
+CASE = re.compile(r"\b(?:some(?:one|body)|any(?:one|body)|a (?:person|man|woman|muslim|believer|wife|husband|couple)|"
+                  r"one|one's|if|suppose|supposing|hypothetic\w*|imagine|friend\w*|asking for)\b", re.I)
 REFUSED = ("This reads as a question asking for a ruling on your own case, and AI Ask-a-Scholar never gives one: a "
            "ruling on your own circumstances (marriage, divorce, inheritance, worship in your circumstances, health) "
            "needs a qualified scholar who knows them. No model was asked, no source was read and nothing was kept. "
@@ -35,7 +41,7 @@ def is_own_case(question: Any) -> bool:
     except Exception:                       # noqa: BLE001 - not read is not known to be clear
         return True
     if not FIRST_PERSON.search(t):
-        return False
+        return bool(TOPICS.search(t)) and (bool(CASE.search(t)) or _co.is_ruling(t))
     return bool(TOPICS.search(t)) or _co.is_ruling(t)
 
 

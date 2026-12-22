@@ -4,6 +4,9 @@ split(output) reads a model's draft into sentences, each with the span ids it ci
 citation, or a sentence ending before a citation group, is a sentence with no citation. check(sentence, cites, spans)
 says whether one sentence is supported by the spans it cites:
 - CITED: at least one citation, and every id it cites is a span retrieved for this answer;
+- PLAIN ENGLISH TEXT (review 1, G54): every character is printable ASCII or one of PLAIN_EXTRA's typographic marks;
+  a letter of another script (a Greek or Cyrillic look-alike, a full-width letter, Syriac, Thaana), a combining mark
+  or an invisible character would hide a word from the word check (which reads a-z only) while the page draws it;
 - NO ARABIC: no Arabic script at all (read as W1956's gate reads it); a passage is named only by reference, and a
   reference must name a verse one of its cited spans is of;
 - EVERY CONTENT WORD IN ITS SOURCES: each content word of the sentence (corpus.content_words) is in the cited spans,
@@ -30,6 +33,8 @@ LIMIT = ("a sentence is checked for a citation to a retrieved span, for every co
 REASONS = {
     "uncited": "a sentence carries no citation to a source",
     "unknown": "a sentence cites a source that was not retrieved for this answer",
+    "script": ("a sentence holds a character outside plain English text (another script, a look-alike or full-width "
+               "letter, a combining mark or an invisible character), which the word check cannot read"),
     "arabic": "a sentence holds Arabic script, which a model never writes: it was put through the Arabic gate",
     "reference": "a sentence names a passage that none of its cited sources is of",
     "words": "a sentence holds words its cited sources do not",
@@ -58,6 +63,15 @@ def split(output: Any) -> List[Tuple[str, List[str]]]:
     return out
 
 
+#  review 1 (G54): the typographic marks a plain English sentence may hold beyond printable ASCII
+PLAIN_EXTRA = frozenset("\u2018\u2019\u201c\u201d\u2013\u2014\u2026")
+
+
+def plain_english(text: Any) -> bool:
+    """Whether every character is printable ASCII (space included) or one of PLAIN_EXTRA."""
+    return all(" " <= c <= "~" or c in PLAIN_EXTRA for c in str(text or ""))
+
+
 def holds_arabic(text: Any) -> bool:
     from agentic_core.ai import quran_arabic_gate as _qag
     return any(_qag.is_arabic(c) for c in _qag.readable(text))
@@ -76,6 +90,8 @@ def check(sentence: str, cites: List[str], spans: Dict[str, Dict[str, Any]]) -> 
         return no("unknown")
     if holds_arabic(sentence):
         return no("arabic")
+    if not plain_english(sentence):
+        return no("script")
     cited = [spans[c] for c in cites]
     verses = {sp.get("verse") for sp in cited}
     for m in _qag.REFERENCE.finditer(sentence):

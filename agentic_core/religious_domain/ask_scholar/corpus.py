@@ -45,12 +45,15 @@ REFUSED = (
 STOP = frozenset((
     "the", "and", "for", "are", "was", "were", "with", "that", "this", "these", "those", "from", "into", "onto", "upon",
     "its", "their", "them", "they", "you", "your", "our", "who", "whom", "whose", "which",
-    "what", "when", "where", "why", "how", "has", "have", "had", "not", "but", "all", "any", "can", "may", "will",
-    "would", "should", "could", "shall", "also", "than", "then", "there", "here", "about", "does", "did", "doing",
-    "done", "been", "being", "such", "some", "one", "each", "very", "most", "more", "much", "many", "only", "own",
+    "what", "when", "where", "why", "how", "has", "have", "had", "not", "but", "all", "any",
+    "also", "than", "then", "there", "here", "about", "does", "did", "doing",
+    "done", "been", "being", "such", "some", "one", "each", "very", "most", "more", "much", "many", "own",
     "same", "other", "out", "over", "under", "per", "via", "said", "says", "say", "tell", "explain", "means", "mean",
     "meaning", "passage", "verse", "ayah", "source", "sources", "according",
 ))
+#  review 1 (G54): the modal words (can, may, must, should, shall, will, would, could) and "only" are not stop words: a
+#  source's "may" drafted as "should" turns what is allowed into what is required, so a sentence's modal must be its
+#  source's
 _WORD = re.compile(r"[a-z]+(?:'[a-z]+)?")
 
 
