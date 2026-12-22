@@ -569,6 +569,29 @@ def spend_max(delegation_id: Any, currency: Any, now: Optional[datetime.datetime
     return eff["budget_pence"] * MICRO_PER_PENNY
 
 
+def tree_budgets(delegation_id: Any, now: Optional[datetime.datetime] = None) -> List[Tuple[str, int, set]]:
+    """G73 review 1 (FU-2840): A BUDGET IS THE TREE'S, NOT EACH LEAF'S. A child may hold as much budget as its parent and
+    a parent with fan-out makes several children, each a commission of its own: the spend ledger's per-commission sum
+    alone lets the root's budget be spent once by each of them. For each link of this delegation's chain: (its id, its
+    budget in micro-units of pounds, every delegation whose chain holds it, the link included). The spend ledger holds
+    every call commissioned anywhere in a link's tree within that link's budget. Refused when the chain does not hold
+    now or the ledger cannot be read whole."""
+    why = check(delegation_id, now=now)
+    if why:
+        raise Refused(why)
+    recs = rows()
+    by_id = {r.get("id"): r for r in recs}
+    chain = _chain(by_id, by_id[delegation_id])
+    out: List[Tuple[str, int, set]] = []
+    for link in chain:
+        b = (link.get("ceilings") or {}).get("budget_pence")
+        if isinstance(b, bool) or not isinstance(b, int) or b < 0:
+            raise Refused("refused: a link of the delegation's chain carries no whole-number ceiling")
+        lid = link.get("id")
+        out.append((lid, b * MICRO_PER_PENNY, {r.get("id") for r in recs if lid in (r.get("chain") or [])} | {lid}))
+    return out
+
+
 def side_effect(delegation_id: Any, **act: Any) -> None:
     """Called before EVERY side-effecting step of a job: the chain read again; Refused when it no longer holds."""
     why = check(delegation_id, **act)

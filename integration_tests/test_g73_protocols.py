@@ -210,6 +210,48 @@ def test_g73_fu2840_the_chains_ceilings_reach_the_jobs_limits_and_the_spend_ledg
     assert S.PERMISSION_KIND == "acp.permission" and S.PERMISSION_LEVEL == "MEDIUM"
 
 
+def test_g73r1_fu2840_a_delegations_budget_is_its_whole_trees_not_each_commissions(g32, monkeypatch):
+    """Review 1 of G73: a root of budget 100p with fan-out 2 makes two children of 100p each (a child is never MORE
+    than its parent, but each is a commission of its own). A call of 100p under one child spends the root's whole
+    budget: the same again under the other child, or under the root itself, is refused by reserve() (without the fix
+    all three were admitted: 300p under a person's 100p). A commission that is not a delegation is untouched."""
+    M = g32
+    A, D = M["A"], M["D"]
+    from agentic_core.ai import spend_ledger as SL, use_register, model_roles
+    from agentic_core.organism import loop_stop
+    holder, exp, dg = "agent:fixture_acp", _in(1.0), "f" * 64
+    scope = {"protocols": ["ACP_CLIENT"], "operations": ["acp.turn"], "entities": [],
+             "data_classes": ["repository_text"]}
+    ceil = {"budget_pence": 100, "work_units": 2, "depth_left": 1, "fanout_left": 2}
+    args = D.root_args("platform", holder, D.norm_scope(scope), D.norm_ceilings(ceil, exp), dg, exp)
+    cid = _approval(A, "protocol.delegate", [holder], args)
+    root = D.issue_root(principal="platform", holder=holder, scope=scope, ceilings=ceil, payload_digest=dg,
+                        expires_at=exp, approval_id=cid)["id"]
+    c1 = D.issue(root, "agent:kid_one", by=holder)["id"]
+    c2 = D.issue(root, "agent:kid_two", by=holder)["id"]
+    now = datetime.datetime.now(datetime.timezone.utc)
+    rec = {"entered_at": SL.iso(now), "staleness_days": 30, "cycle_start_day": 1,
+           "expiry": (now.date() + datetime.timedelta(days=30)).isoformat(), "purchased_balance_zero": "yes",
+           "auto_reload_off": "yes", "bindings": {"runtime_small": {"model": "m", "row": "r"}}, "currency": "GBP",
+           "ceiling": 10 ** 9, "amount": 10 ** 9}
+    monkeypatch.setattr(SL, "read_record", lambda: {"ok": True, "record": rec})
+    monkeypatch.setattr(SL, "price_row", lambda ref: {"ok": True, "row": {"role": "runtime_small",
+                                                                           "provider": "anthropic", "currency": "GBP"}})
+    monkeypatch.setattr(SL, "exposure", lambda *a, **k: 100 * D.MICRO_PER_PENNY)
+    monkeypatch.setattr(use_register, "permitted", lambda *a, **k: True)
+    monkeypatch.setattr(use_register, "feature_approved", lambda *a, **k: True)
+    monkeypatch.setattr(model_roles, "model_for", lambda *a, **k: "m")
+    monkeypatch.setattr(loop_stop, "refuses_use", lambda *a, **k: False)
+
+    def res(c):
+        return SL.reserve(c, "runtime_answer_for_a_person", "runtime_small", 1, 1, data_class="person_entered")
+    got = [res(c) for c in (c1, c2, root)]
+    assert isinstance(got[0], str) and got[0].startswith("r-"), got
+    for bad in got[1:]:
+        assert isinstance(bad, SL.Refused) and "delegation's budget" in str(bad), got
+    assert isinstance(res(None), str), "a commission that is not a delegation is untouched"
+
+
 # ═══ FU-2952 (P17.22): acp.permission through the one approvals path ═════════════════════════════════════════════
 
 def test_g73_fu2952_a_raised_permission_waits_for_a_persons_w2111_decision_and_nothing_else_answers_it(g32, tmp_path):

@@ -573,6 +573,29 @@ def delegation_cap(commission: Any, currency: Any, commission_max: Optional[int]
     return dmax if commission_max is None else min(commission_max, dmax)
 
 
+def delegation_tree_refusal(commission: Any, st: Dict[str, Dict[str, Any]], amount: int,
+                            now: Optional[datetime.datetime] = None) -> Optional[str]:
+    """G73 review 1 (FU-2840): why a call commissioned by a protocol delegation would pass the budget of a link of its
+    chain, counting every call held or spent under that link's whole tree (its children and theirs, each a commission
+    of its own), or None. Any other commission: None. A chain not read whole admits nothing."""
+    if not (isinstance(commission, str) and commission.startswith("dlg-")):
+        return None
+    from agentic_core.interop import delegation as _dl73
+    try:
+        links = _dl73.tree_budgets(commission, now)
+    except Exception as exc:                     # noqa: BLE001 - a chain not read whole admits nothing
+        return str(exc) if isinstance(exc, _dl73.Refused) else (
+            f"the delegation ledger could not be read whole ({exc.__class__.__name__}), so nothing is admitted")
+    lo = datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
+    hi = (now or utc_now()) + datetime.timedelta(days=36600)
+    for lid, budget, members in links:
+        held = sum(totals(st, lo, hi, lambda s: s.get("commission") in members).values())
+        if held + amount > budget:
+            return (f"the delegation's budget: {held} held or spent under {lid}'s tree and {amount} more would pass "
+                    f"{budget}")
+    return None
+
+
 def reserve(commission: Optional[str], use_class: str, role: str, max_input_tokens: int, max_output_tokens: int,
             batch: bool = False, *, provider: str = "anthropic", data_class: Optional[str] = None,
             features: Tuple[str, ...] = ("messages",), caching: bool = False, commission_max: Optional[int] = None,
@@ -674,6 +697,11 @@ def reserve(commission: Optional[str], use_class: str, role: str, max_input_toke
                                   lambda s: s.get("commission") == commission).values())
                 if mine + amount > commission_max:
                     return Refused(f"the commission's maximum: {mine} and {amount} more would pass {commission_max}")
+            #  G73 review 1 (FU-2840) - a delegation's budget is its whole tree's: each link of the chain holds every
+            #  call commissioned anywhere under it (siblings and the link itself) within that link's budget
+            why_tree = delegation_tree_refusal(commission, st, amount, at)
+            if why_tree:
+                return Refused(why_tree)
             rid = "r-" + uuid.uuid4().hex
             _append({"kind": "reserve", "id": rid, "at": iso(at), "pid": os.getpid(),
                      "pid_start": _start_token(os.getpid()), "commission": commission, "use_class": use_class,
