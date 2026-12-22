@@ -70,7 +70,8 @@ RELIGION_CHILDREN_FILES = tuple("apps/workstation-superapp/src/" + f for f in (
     "components/immersive/Articulation.tsx", "components/immersive/MemoryPalace.tsx",
     "components/immersive/SceneTextEquivalent.tsx", "pages/domains/ReligionHub.tsx",
     "pages/domains/QEPReligionHub.tsx"))
-_ARABIC_NODE = re.compile(r"font-arabic|lang=\"ar\"")
+#  review 1 (merged round G31): lang in any quoting (lang='ar', lang={"ar-SA"}) and a right-to-left node are Arabic nodes too
+_ARABIC_NODE = re.compile(r"font-arabic|\blang\s*=\s*\{?\s*[\"'`]ar(?:-[A-Za-z]+)?[\"'`]|\bdir\s*=\s*\{?\s*[\"'`]rtl[\"'`]")
 _INTERRUPT = re.compile(r"ws\.interrupt|/resume\b|\brecheck\b")
 
 
@@ -95,7 +96,10 @@ def rule_refusals(rel: str, text: str) -> list[str]:
     return out
 
 
-_IMPORT = re.compile(r"import\s*\{[^}]*\b(aguiPost|aguiFeed)\b[^}]*\}\s*from\s*'(?:\.\.?/)+(?:lib/)?agui'")
+#  review 1 (merged round G31): the client imported in either quote, with or without an extension, by a renamed name
+#  (`aguiPost as post`) or as a namespace (`* as A`, then `A.aguiPost(`): each is a reader, so the rules reach it
+_IMPORT = re.compile(r"import\s*(\{[^}]*\}|\*\s*as\s+[A-Za-z_$][\w$]*)\s*from\s*[\"'](?:\.\.?/)+(?:lib/)?agui(?:\.tsx?|\.js)?[\"']")
+_NAMED = re.compile(r"\b(aguiPost|aguiFeed)\b(?:\s+as\s+([A-Za-z_$][\w$]*))?")
 _OWN = re.compile(r"\.getReader\(\)|new EventSource\(|text/event-stream")
 
 
@@ -135,9 +139,14 @@ def code_only(text: str) -> str:
 
 def column(text: str) -> str:
     code = code_only(text)
-    m = _IMPORT.search(code)
-    if m and re.search(r"\b" + m.group(1) + r"\s*(?:<[^>()]*>)?\s*\(", code[m.end():]):
-        return "yes"
+    for m in _IMPORT.finditer(code):
+        what, rest = m.group(1), code[m.end():]
+        if what.startswith("*"):
+            called = [re.escape(what.split()[-1]) + r"\s*\.\s*(?:aguiPost|aguiFeed)"]
+        else:
+            called = [re.escape(n.group(2) or n.group(1)) for n in _NAMED.finditer(what)]
+        if any(re.search(r"(?<![\w$.])" + c + r"\s*(?:<[^>()]*>)?\s*\(", rest) for c in called):
+            return "yes"
     if _OWN.search(code):
         return "no"
     return "not_streaming"

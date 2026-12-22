@@ -268,6 +268,29 @@ def test_w3315_every_streaming_reader_uses_the_one_ag_ui_client_and_the_religion
     _vitest("lib/agui.pages.g31.test.tsx", tmp_path, 16)
 
 
+
+def test_g31r1_a_religion_or_children_page_reading_ag_ui_meets_the_rules_however_it_imports_the_client():
+    """Review 1 (merged round G31, security): the census's reader test read only `import { aguiPost } from '../lib/agui'`
+    in single quotes, so a religion page importing the client in double quotes, with an extension, by a renamed name or
+    as a namespace was "not_streaming" and escaped the label and Arabic rules; and the Arabic rule read only
+    font-arabic and lang="ar", so lang='ar', lang={'ar'}, lang="ar-SA" and a right-to-left node beside a stream passed.
+    Each is now a reader held to the rules; a file importing only refusalOf stays no reader."""
+    ac = _module("scripts/agui_census.py", "_g31r1_agui_census")
+    qep = "apps/workstation-superapp/src/components/qep/PlantedResult.tsx"
+    readers = ('import { aguiPost } from "../../lib/agui";\nawait aguiPost<any>("/x", {}, f, d, e);\n',
+               "import { aguiFeed, NO_STREAM } from '../../lib/agui.ts';\naguiFeed('/x', f, o, e);\n",
+               "import { aguiPost as post } from '../../lib/agui';\nawait post('/x', {}, f, d, e);\n",
+               "import * as A from '../../lib/agui';\nawait A.aguiPost('/x', {}, f, d, e);\n")
+    for code in readers:
+        assert ac.column(code) == "yes", code
+        assert any(w.startswith("label:") for w in ac.rule_refusals(qep, code)), code
+    assert ac.column("import { refusalOf } from './agui';\nrefusalOf(r);\n") == "not_streaming"
+    labelled = readers[0] + "const b = aiLabelOf(d); return <AiLabel block={b} />;\n"
+    assert ac.rule_refusals(qep, labelled) == []
+    for node in ("<p lang='ar'>{t}</p>", "<p lang={'ar'}>{t}</p>", '<p lang="ar-SA">{t}</p>', '<p dir="rtl">{t}</p>'):
+        assert any(w.startswith("arabic:") for w in ac.rule_refusals(qep, labelled + node)), node
+    assert ac.rule_refusals(qep, labelled + '<p lang="en">{t}</p>') == []
+
 # ── the landing's registers ─────────────────────────────────────────────────────────────────────────────────────────
 def test_g31_the_registers_name_the_round_s_rows_and_files():
     """FOLLOWUPS: P17.16's row closed by W3315 (its two later rows open on the item); the two new rows on P11.17 open;
