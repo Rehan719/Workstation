@@ -561,9 +561,18 @@ def erase_hook(name: str, acct: Any) -> int:
         #  an idempotency record keeps the first answer for 24 hours: a dispute's answer carries its words too
         for r in d["idempotency"].values():
             res = r.get("result") if isinstance(r, dict) else None
-            if isinstance(res, dict) and res.get("id") in words_of:
+            if not isinstance(res, dict):
+                continue
+            hit = res.get("id") in words_of
+            if hit:
                 _blank_words(res)
-                n += 1
+            #  review 1 of G36: an AP2 flow's kept first answer is the charge itself, which names its person (and a
+            #  duplicate's answer is that charge again): the label is erased there too
+            for f in ("buyer", "prepared_by", "person"):
+                if res.get(f) == label:
+                    res[f] = ERASED
+                    hit = True
+            n += 1 if hit else 0
         buyers = d["synthetic_balances"].get("buyers")
         if isinstance(buyers, dict) and label in buyers:
             del buyers[label]

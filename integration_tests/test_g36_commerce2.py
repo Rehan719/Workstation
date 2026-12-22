@@ -465,6 +465,25 @@ def test_g36_a_persons_erasure_reaches_the_commerce_records(g35):
     assert EP.run_hook(target, "made-up", {"user_id": "g36-made-up-id"}) == 0
 
 
+def test_g36_a_persons_erasure_reaches_an_ap2_flows_kept_answer(g35):
+    """Review 1 of G36: an AP2 flow keeps its first answer (the charge, naming its person) under its idempotency key
+    for 24 hours; the erasure reached the charge but left the person's label in that kept answer."""
+    from agentic_core.interop.ap2 import flows as F
+    from agentic_core.interop.commerce import checkout as C
+    tok, _c = _signed(g35)
+    _fund()
+    F.human_present(tok, principal="platform", idempotency_key=_k(), cart=CART)
+    lab = "account:g36-r1-made-up-id"
+    with C.lock():                      # the records as the flow wrote them, for an account rather than the platform
+        C.write(json.loads(json.dumps(C.read()).replace('"platform"', json.dumps(lab))))
+    assert any(isinstance(r.get("result"), dict) and r["result"].get("person") == lab
+               for r in C.read()["idempotency"].values())
+    assert C.erase_hook("made-up", {"user_id": "g36-r1-made-up-id"}) >= 2
+    d = C.read()
+    assert lab not in json.dumps(d)
+    assert len(d["ap2_charges"]) == 1 and next(iter(d["ap2_charges"].values()))["amount"] == 700
+
+
 def test_g36_the_surface_routes_are_on_the_reviewers_floor_and_the_census():
     from agentic_core.api import ap2_surface as S
     from agentic_core.auth import core
