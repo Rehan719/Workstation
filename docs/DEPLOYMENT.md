@@ -1233,6 +1233,32 @@ THE GATEWAY'S PACING OVER HTTP (FU-2132): `GET /api/v1/organism/gateway-pacing`,
 gateway's wait record, so `scripts/release_caps_measure.py` reads it before and after a run and keeps the pacing apart
 from every route's time.
 
+THE CAPPED RUN (G63b, FU-1861), 2026-12-22: `scripts/release_caps_measure.py` was run against the platform held to the
+release machine's caps on a round's machine, not the release machine, and its record is kept whole in
+`docs/release_caps_2026-12-22.json`. The round's machine has no Docker daemon, so the tree's own process (uvicorn and
+every child, the floor only: AI_DISABLE_LOCAL=1, no torch installed, a fresh data root, sign-in off, GATEWAY_RPM unset
+so 20 a minute) was started inside control groups (cgroup v1) holding 1 GiB of memory, no swap beyond it, and
+0.25 of one CPU, the e2-micro's sustained share: Google's machine-types page (read 2026-12-22) says the e2-micro "sustains 2
+vCPUs, each for 12.5% of CPU time totaling 25% CPU time", and each vCPU may burst to 100% for short periods. The caps
+in the record are read from the groups, never typed (`--cgroup` and `--cpu-cgroup`; without them the script reads
+`docker stats` as before). Because the release machine may burst and the round's machine was shared with other work
+(load about 18 on 4 CPUs), every time here is an upper bound on the release machine's, not its measure.
+- Asked 5 times each, with a request timeout of 120 s (`--timeout 120`; the default 30 s gave up on the register's
+  read every time): the seven light reads answered in hundredths of a second; `/api/v1/plan` in a median of
+  14.407 s; `/api/v1/plan/followups` (the whole register, several MB) in a median of 72.3302 s, slowest
+  78.4294 s: the heaviest read, and the one the ramp asked.
+- Memory: 461.3 MiB at the most after a request, 465.4 MiB at the most over the whole run with boot, under the
+  1 GiB cap; no OOM kill.
+- Where it refuses work: refused or failed with 4 callers at once (4 of 4), on the register's read (each of the four ran past 120 s).
+- The gateway's pacing, apart: 0 calls through the gateway during the run, 0.0 s slept (read routes make
+  no model call), at a limit of 20 a minute.
+A request the script stops waiting for is still worked by the server, so the closing read of the pacing record waits
+until `/health` answers. To repeat it as root on Linux: make a memory group and a CPU group (v1: memory.limit_in_bytes
+and memory.memsw.limit_in_bytes 1073741824, cpu.cfs_quota_us 25000 over cpu.cfs_period_us 100000; v2: memory.max,
+memory.swap.max 0, cpu.max "25000 100000"), write the launching shell's process id into each group's cgroup.procs, start
+uvicorn from that shell, and run the script with `--cgroup` and `--cpu-cgroup` naming the two groups. The release
+machine itself is still the Owner's run (the production brief's part 7 done line).
+
 ## The Owner's local preview (W3400, P6.21): a command on the laptop, never a setting
 
 `python -m agentic_core.preview on` shows the Owner, on their own laptop only, every built feature held from the public
