@@ -46577,10 +46577,10 @@
       "tier": 3,
       "slot_source": "G47 places it on P6.10, whose clause 2 the guardian's view serves",
       "batched_into": {
-        "round": "W1960",
+        "round": "W3420",
         "file": "agentic_core/auth/child_accounts.py",
         "by": "W1955",
-        "on": "2026-12-22"
+        "on": "2026-12-23"
       }
     },
     {
@@ -47735,10 +47735,10 @@
       "slot_source": "P6.16 clause 5 names keeping only with the guardian's consent",
       "tier": 3,
       "batched_into": {
-        "round": "W1960",
+        "round": "W3420",
         "file": "agentic_core/auth/child_accounts.py",
         "by": "W1955",
-        "on": "2026-12-22"
+        "on": "2026-12-23"
       }
     },
     {
@@ -48294,10 +48294,10 @@
       "slot_source": "P6.14 clause 4, the phase's records",
       "tier": 3,
       "batched_into": {
-        "round": "W1955",
+        "round": "W3421",
         "file": "docs/P6_RECORDS.json",
-        "by": "W1928",
-        "on": "2026-12-21"
+        "by": "W1955",
+        "on": "2026-12-23"
       }
     },
     {

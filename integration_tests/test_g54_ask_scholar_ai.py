@@ -171,7 +171,9 @@ def test_w1954_drafts_only_from_the_licensed_corpus_every_sentence_cited_and_sup
                       #  by its numbers, a surah by its name) are words its cited source must hold, or the answer is
                       #  blocked
                       ("Sahih Bukhari 1:1 says patience is praised as a virtue [E1].", "words"),
-                      ("Al-Fatiha praises patience as a virtue [E1].", "words"),
+                      #  review 2 of G54: the surah's name is the only word its source lacks ("praises" was a
+                      #  second word the source lacks, so the leg did not rest on the name)
+                      ("Al-Fatiha says patience is praised as a virtue [E1].", "words"),
                       ("Patience is praised [E1]. " + arabic + " [E1].", "arabic"),
                       #  review 1 (G54): a word hidden from the a-z word check by another script's look-alike
                       #  letters, full-width letters, invisible characters or combining marks (the page draws each as
@@ -188,9 +190,18 @@ def test_w1954_drafts_only_from_the_licensed_corpus_every_sentence_cited_and_sup
         b = r.json()
         assert r.status_code == 200 and (b["shown"], b["blocked"], b["sentences"], b["kept"]) == (
             False, True, [], False), (why, b)
+        #  review 2 of G54: each leg is blocked for its own reason (the Arabic run is taken out by the gateway's gate
+        #  first, so its reason is whatever is left; the draft's own Arabic gate is driven directly below)
         assert b["said"] == draft.BLOCKED and b["why"], (why, b)
+        assert why == "arabic" or b["why"] == [support_check.REASONS[why]], (why, b["why"])
         assert "Patience" not in json.dumps(b["why"]) and not any(qag.is_arabic(c) for c in r.text), (why, r.text[:300])
     assert json.loads((tmp_path / "g54_answers.json").read_text(encoding="utf-8")) == kept_before
+    #  review 2 of G54: the same names pass where the cited source holds them (blocked only UNLESS the source holds them)
+    held = {"E1": {"text": "made up: Sahih Bukhari 1:1 says patience is praised as a virtue, and Al-Fatiha says so",
+                   "verse": None}}
+    for text in ("Sahih Bukhari 1:1 says patience is praised as a virtue.",
+                 "Al-Fatiha says patience is praised as a virtue."):
+        assert support_check.check(text, ["E1"], held)["supported"] is True, text
     #  the draft's own Arabic gate, behind the gateway's: a run that reaches the check is blocked as Arabic and logged
     n_logged = len((tmp_path / "g54_blocks.jsonl").read_text(encoding="utf-8").splitlines())
     sentences, why = draft.checked("Patience is praised [E1]. " + arabic + " [E1].", corpus.retrieve(QUESTION))
@@ -336,6 +347,12 @@ def test_w1955_labelled_with_sources_a_later_scholar_review_named_and_dated_ever
                                     for x in mine["reviews"]), mine["reviews"]
     assert [x["version"] for x in mine["versions"]] == [1, 2]
     assert client.get(f"{A}/answers/{aid}", headers=H["lb"]).status_code == 404
+    #  review 2 of G54: the administrator does not read AI answers (not the asker, not on the roster), and the record-id
+    #  census says so
+    from agentic_core import route_inventory
+    assert client.get(f"{A}/answers/{aid}", headers=H["adm"]).status_code in (404, 423)
+    assert aid not in json.dumps(client.get(f"{A}/answers", headers=H["adm"]).json())
+    assert "and the administrator;" not in route_inventory.KINDS["answer_id"][1], route_inventory.KINDS["answer_id"]
     assert [x["id"] for x in client.get(f"{A}/answers", headers=H["lb"]).json()["answers"]] == []
     assert aid in [x["id"] for x in client.get(f"{A}/answers", headers=H["sch"]).json()["answers"]]
     assert answers.VERDICTS == ("agrees", "corrected", "does_not_agree") and draft.SPOT_CHECK
