@@ -150695,7 +150695,10 @@ def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_sta
                                                                            r1060.get("status"))
     for title in W1739_FOUND:
         f = by_title.get(title)
-        assert f and f["status"] == "open" and f.get("slot") and f.get("severity") == "low", (
+        #  CHANGED ON PURPOSE (2026-12-22, merged round G61, FU-2111 and FU-2113): a found row may be closed by the round
+        #  that built it (closed_by and a close note); it is never dropped or left with no slot
+        assert f and (f["status"] == "open" or (f["status"] == "done" and f.get("closed_by") and f.get("close_note"))) \
+            and f.get("slot") and f.get("severity") == "low", (
             "(c) a gap FU-1060's measurement found has no open row", title)
         assert f["id"] in (r1060.get("note") or "") + (r1060.get("close_note") or ""), (
             "(c) FU-1060's note does not name its row", f["id"])

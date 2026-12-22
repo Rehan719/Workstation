@@ -21667,7 +21667,7 @@
       "slot": "P5.19",
       "status": "open",
       "closed_by": null,
-      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard.",
+      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A1), and the row stays open until that read is entered.",
       "slot_source": "chartered with the item in this round; it is the item's third clause",
       "tier": 3,
       "batched_into": {
@@ -31855,7 +31855,7 @@
       "slot": "P5.9",
       "status": "open",
       "closed_by": null,
-      "note": "W1975 (F05), read 2026-12-05 at the publisher: the self-employment (short) publication page (last updated 6 April 2026) lists the form and notes named (2026), for the 2025 to 2026 tax year, and none for 2026 to 2027; the deadlines page states the paper return (31 October 2026), the online return and the payment (31 January 2027) for 2025 to 2026 only. Not published yet, so nothing was read into the pack; the row stays open and batched.",
+      "note": "W1975 (F05), read 2026-12-05 at the publisher: the self-employment (short) publication page (last updated 6 April 2026) lists the form and notes named (2026), for the 2025 to 2026 tax year, and none for 2026 to 2027; the deadlines page states the paper return (31 October 2026), the online return and the payment (31 January 2027) for 2025 to 2026 only. Not published yet, so nothing was read into the pack; the row stays open and batched. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A2), and the row stays open until that read is entered. Whether the 2026 to 2027 pages are published at all is the first thing the check reports.",
       "slot_source": "P5.9, as the pack's row (W1683): the pack's records of what the pages give, for a calendar of what is owed and when that computes no tax and files nothing, are that item's clause 4",
       "tier": 3,
       "batched_into": {
@@ -32396,7 +32396,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it.",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A3), and the row stays open until that read is entered.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -32421,7 +32421,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so.",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A4), and the row stays open until that read is entered.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -33541,7 +33541,7 @@
       "slot": "P5.20",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A5), and the row stays open until that read is entered.",
       "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 7, the source re-read)",
       "tier": 3,
       "batched_into": {
@@ -33662,8 +33662,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6100",
       "note": "",
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
@@ -33672,7 +33672,12 @@
         "file": "docs/SOURCES.json",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G61: two patterns in docs/SOURCES.json (regulations and orders by name and year; S.I. and S.S.I. numbers); the check found six names with no row and each was given one (four names added to read rows, ecr-2002-reg6 entered from the pack's read, dp-charges-regulations-2018 named and not read); test_g61_sources_and_revisions.py drives a planted name of each kind. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2112",
@@ -33715,8 +33720,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6100",
       "note": "",
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
@@ -33725,7 +33730,12 @@
         "file": "docs/SOURCES.json",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G61: the three rows say why they are not read and what reading waits (not_read); the check refuses a row named and not read that says neither; the reading itself is FU-3180 (the Owner's laptop list). Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2114",
@@ -34322,7 +34332,7 @@
       "slot": "P5.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A6), and the row stays open until that read is entered.",
       "slot_source": "P5.13 (Care: routes and checks only, nothing only a clinician may write) (clause 3, the other nations)",
       "tier": 2,
       "batched_into": {
@@ -38200,7 +38210,7 @@
       "slot": "P10.6",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision C29: their hosts are allowed for one round's session so that the round reads the two terms pages and the API documentation. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P10.6, the item that builds it (W3401).",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision C29: their hosts are allowed for one round's session so that the round reads the two terms pages and the API documentation. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P10.6, the item that builds it (W3401). G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A7), and the row stays open until that read is entered.",
       "slot_source": "the Owner ruled on 2026-12-11 (C29): the hosts allowed for one round's session to read the terms; P10.6's round reads them"
     },
     {
@@ -38880,10 +38890,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6100",
       "note": "",
-      "slot_source": "W3024 charters P14.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.14 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G61: P14.14's record that the 2026-12-15 revision was not published (the item's second branch), each clause guarded in test_g61_sources_and_revisions.py; P14.14 stays open for its riders (FU-2865, FU-2866, FU-2946, FU-3181). Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2330",
@@ -43877,7 +43892,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered.",
       "slot_source": "BM-16 (P16.19, G39) delivers the profiles on fixtures by design; checking the finance profiles against current exports needs an account, so it rides the migration's completion (P16.25) with FU-2846, before any real record (P16.26)",
       "tier": 3
     },
@@ -43949,7 +43964,7 @@
       "slot": "P13.16",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks.",
       "slot_source": "P13.16's register: a row's primary source read and dated",
       "tier": 3
     },
@@ -44009,7 +44024,7 @@
       "slot": "P12.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A9), and the row stays open until that read is entered. The install-step time from the first CI runs is the coordinating session's read of the Actions API, not done here.",
       "slot_source": "G29 review 2: re-reading public pages and reading CI's own job times are a round's and the coordinator's work, not data the Owner supplies (P12.10 clause 2: not registered as an Owner row)",
       "tier": 2
     },
@@ -44243,10 +44258,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6100",
       "note": "",
-      "slot_source": "P14.14: MCP-F01 (W2915) delivers it; it waits for the revision's publication"
+      "slot_source": "P14.14: MCP-F01 (W2915) delivers it; it waits for the revision's publication",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G61: recorded as not published (checked on the Owner's laptop on 2026-12-20; next expected 2027-03-30, the roadmap's target); the platform stays on 2026-07-28 by OD-R2; docs/PROTOCOL_REGISTER.json MCP revision_watch, locks/worker/mcp_types.txt stays pending; the next move is FU-3181. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2770",
@@ -45771,7 +45791,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered.",
       "slot_source": "BM-16 (P16.19) delivers the profiles on fixtures by design; checking them against live exports needs an account, so it rides the migration's completion (P16.25), before any real record (P16.26)",
       "tier": 3
     },
@@ -45984,7 +46004,7 @@
       "slot": "P6.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A10), and the row stays open until that read is entered.",
       "slot_source": "G50's own find (W1913; P6.6 clause 5)",
       "tier": 2
     },
@@ -48392,6 +48412,44 @@
       "note": "",
       "slot_source": "page waves 2-3 (P11.17): the table the codemod reads",
       "tier": 3
+    },
+    {
+      "id": "FU-3180",
+      "title": "Three sources named and not read (the Care Act 2014, the Citizens Advice website terms, the Quran Foundation's commentary terms) are still to be read at their publishers' pages",
+      "why": "G61 closed FU-2113 by making each of the three rows say why it is not read and what reading it waits for (their not_read), and the sources check now refuses a row named and not read that says neither. The three pages were not read: this session's network does not reach the publishers. The read-only check for each is on the Owner's laptop list (plan G61.laptop_reads.md). ACCEPT: each page read at its publisher (the Owner's laptop, reported by kind, or a session whose network allows the host) and its row set current with page, read_on, read_by and says, or the row says why it stays unread; nothing of the Act or either publisher's text is quoted before that.",
+      "source": "G61 (merged round, 2026-12-22), FU-2113's rows",
+      "found": "2026-12-22",
+      "files": [
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10: FU-2113's three rows, which G61 made say why they are not read",
+      "tier": 3
+    },
+    {
+      "id": "FU-3181",
+      "title": "MCP-F01's next revision (the publisher's roadmap targets 2027-03-30) is not yet published: when it is, the move is built and the register's MCP row follows it",
+      "why": "G61 (MCP-F01, W2915) recorded on 2026-12-22 that the 2026-12-15 revision was not published by 21 Dec (the Owner's laptop read the protocol's releases on 2026-12-20: 2026-07-28 is the latest stable release; the roadmap targets 2027-03-30), so the platform stays on 2026-07-28 by the Owner's ruling OD-R2 (C22). docs/PROTOCOL_REGISTER.json's MCP row carries the record (revision_watch) and locks/worker/mcp_types.txt stays pending. ACCEPT: once a newer revision is published (the Owner's laptop checks the releases page at or after 2027-03-30), a round serves it and checks it against its pinned types (the worker environment pinned from the Owner's install), moves the register's MCP row and dispatch.MODERN together, and re-checks FU-2946's Task messages; docs/MCP_REGISTRY_ENTRY.json (prepared by G61, never sent) is checked against the registry's own published schema, read at its publisher, and its shape rewritten from that read; no code path sends the registry entry.",
+      "source": "G61 (merged round, 2026-12-22), MCP-F01 (W2915)",
+      "found": "2026-12-22",
+      "files": [
+        "docs/PROTOCOL_REGISTER.json",
+        "locks/worker/mcp_types.txt",
+        "docs/MCP_REGISTRY_ENTRY.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.14: the revision move G61 recorded as not published",
+      "tier": 2
     }
   ],
   "routes": [

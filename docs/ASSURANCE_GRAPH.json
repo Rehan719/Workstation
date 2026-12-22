@@ -1279,7 +1279,7 @@
     "test_w676_",
     "test_w1737_"
    ],
-   "open_rows": 8
+   "open_rows": 7
   },
   {
    "id": "P5.11",
@@ -3275,7 +3275,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 5
+   "open_rows": 4
   },
   {
    "id": "P14.15",
