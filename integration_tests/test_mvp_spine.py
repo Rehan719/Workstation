@@ -138731,7 +138731,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  placeholders H90 and H91 at the build, built and held as gates; H14 (Ask a Scholar by people) built and sited (found
     #  by their ids in test_g51_community.py's test_g51_)
     #  CHANGED ON PURPOSE (merged round G41): a round's placeholder hold (H100 and up) is renumbered at its landing
-    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 66)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-23, merged round G41: W3121, W3333): H66 (the one Centre page), held for the review
+    #  accounts like the rest
+    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 67)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
