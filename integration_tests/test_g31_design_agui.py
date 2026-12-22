@@ -225,6 +225,12 @@ def test_w3315_every_streaming_reader_uses_the_one_ag_ui_client_and_the_religion
     assert ac.column("const es = new EventSource('/api/v1/x');") == "no"
     assert ac.column("import { aguiPost } from '../lib/agui';\nawait aguiPost<E>('/api/v1/x', {}, f, d, e);") == "yes"
     assert ac.column("// await reader.getReader() and new EventSource( in a comment\nconst a = 1;") == "not_streaming"
+    #  G31 review 2: a walk that read nothing, or missed a named reader, is refused (exit 2) and writes nothing
+    assert ac.main(["--write"], root=tmp_path) == 2 and not (tmp_path / ac.OUT).exists()
+    part = tmp_path / "part"
+    (part / ac.APP / "pages").mkdir(parents=True)
+    (part / ac.APP / "pages/Other.tsx").write_text("const a = 1;\n", encoding="utf-8")
+    assert ac.main(["--write"], root=part) == 2 and not (part / ac.OUT).exists()
     assert not (SRC / "lib/stream.ts").exists()
     for f in SRC.rglob("*.ts*"):
         t = f.read_text(encoding="utf-8")

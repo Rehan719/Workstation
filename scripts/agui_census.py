@@ -195,17 +195,32 @@ def dump(doc: dict) -> str:
     return lines + ',\n "files": [\n' + body + "\n ]\n}\n"
 
 
-def main(argv=None) -> int:
+def refusal(doc: dict) -> str:
+    """Why a census must not be written or compared (G31 review 2, W749's census): a walk that read no file, or one
+    that did not find every named reader, examined nothing it can speak for; empty when the census may stand."""
+    if not doc["files"]:
+        return "REFUSING: examined nothing - no .ts or .tsx file was read under the app or packages/ui"
+    missing = [r["path"] for r in doc["readers"] if r["agui"] == "missing"]
+    if missing:
+        return f"REFUSING: examined nothing of {len(missing)} named reader(s), which were not read: {missing}"
+    return ""
+
+
+def main(argv=None, root: pathlib.Path = ROOT) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
-    doc = measure()
+    doc = measure(root)
+    why = refusal(doc)
+    if why:
+        print(why + " (exit 2, nothing written)", file=sys.stderr)
+        return 2
     text = dump(doc)
     print(json.dumps(doc["totals"]), [(r["path"].rsplit("/", 1)[-1], r["agui"]) for r in doc["readers"]])
     if a.write:
-        (ROOT / OUT).write_text(text, encoding="utf-8", newline="\n")
+        (root / OUT).write_text(text, encoding="utf-8", newline="\n")
         return 0
-    tracked = (ROOT / OUT).read_text(encoding="utf-8") if (ROOT / OUT).is_file() else ""
+    tracked = (root / OUT).read_text(encoding="utf-8") if (root / OUT).is_file() else ""
     if tracked != text:
         print("docs/AGUI_CENSUS.json is not the tree's: run scripts/agui_census.py --write", file=sys.stderr)
         return 1

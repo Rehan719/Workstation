@@ -70973,7 +70973,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/regulatory_register.py", "scripts/assurance_stale.py", "scripts/owner_briefing.py",
                     #  CHANGED ON PURPOSE (2026-12-18, merged round G35, W3325): the reviewer's money census refuses a
                     #  walk that found no commerce or AP2 route ("examined nothing", exit 2)
-                    "scripts/reviewer_money_census.py"]
+                    "scripts/reviewer_money_census.py",
+                    #  CHANGED ON PURPOSE (merged round G31, review 2, 2026-12-22): the AG-UI census refuses a walk that
+                    #  read no file or missed a named reader ("examined nothing", exit 2, nothing written)
+                    "scripts/agui_census.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
