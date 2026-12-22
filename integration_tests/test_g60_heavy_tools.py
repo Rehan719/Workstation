@@ -705,6 +705,13 @@ def test_fu2814_a_restricted_customer_business_is_activated_only_by_a_persons_ra
     cid_nr = approve(d1, ratify="asked, not ratified")
     r = client.post(url, headers=H["rep"], json={"mandate_id": mid, "vsb_id": own, "approval_id": cid_nr})
     assert r.status_code == 403 and "Board" in r.text and V.is_restricted(own), r.text[:300]
+    #    review 1 of G60 (B17's plant): were the kind's filed type ever not HIGH, approvals.authorise would ask no
+    #    ratification; activate()'s own check is then the only refusal of an unratified approval
+    monkeypatch.setitem(CC._TIER_MAP, A.action(X.ACTIVATE_KIND)["filed_as"], "MEDIUM")
+    cid_md = approve(d1, ratify=False)
+    r = client.post(url, headers=H["rep"], json={"mandate_id": mid, "vsb_id": own, "approval_id": cid_md})
+    assert r.status_code == 403 and "Board" in r.text and V.is_restricted(own), r.text[:300]
+    monkeypatch.setitem(CC._TIER_MAP, A.action(X.ACTIVATE_KIND)["filed_as"], "HIGH")
     #    a decision that is not a person's (the record's approval rewritten as the biobus's)
     cid_m = approve(d1)
     c = CC._load_change(cid_m)
