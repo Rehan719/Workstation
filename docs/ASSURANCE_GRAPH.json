@@ -4046,7 +4046,8 @@
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3310_"
    ],
    "open_rows": 2
   },
@@ -4239,20 +4240,22 @@
   {
    "id": "P17.31",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3331",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3331_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.32",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3332",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3332_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.33",
@@ -4262,7 +4265,7 @@
     "test_w3301_",
     "test_w3333_"
    ],
-   "open_rows": 4
+   "open_rows": 5
   },
   {
    "id": "P17.34",
@@ -4779,10 +4782,16 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H104",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 66,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 67,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -4942,7 +4951,7 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 66,
+   "hold": 67,
    "layer": 7,
    "library": 594,
    "mcp_projection": 12,
@@ -4957,7 +4966,7 @@
    "route": 1258,
    "route_group": 147,
    "step": 29,
-   "store": 276,
+   "store": 277,
    "volume": 1
   }
  },
@@ -4984,7 +4993,7 @@
   }
  },
  "retention": {
-  "rows": 276,
+  "rows": 277,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",

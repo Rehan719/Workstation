@@ -8,7 +8,8 @@ reserved keys of I9) is appended by the one writer of the entity store (agentic_
 assurance.entity.on_write), and it is written "at birth" only inside born(): assurance.entity.birth is entered here
 and nowhere else in the tree (test_g28_org2.py's census holds that; a second writer of the birth is refused). The
 rounds that fill a reserved key (AP-33's interop genome, OS-02b's capability reference) call into the profile through
-this hook, never beside it.
+this hook, never beside it: G42 (AP-33, W3332) writes the protocol fields inside the mcp_profile key at the same birth
+(assurance.entity.mcp_default), and genome() is the one call that reads them back for the census.
 
 WHAT A NEW ENTITY STARTS WITH (P9.14 clause 1): the organisation's CODE - every control the platform runs, named by
 file in assurance.entity.CONTROLS_INHERITED, the design's token version (D09, W2411, as the profile's design_tokens
@@ -39,8 +40,9 @@ INHERITED: Tuple[str, ...] = (
     "the routes every entity is served by, each with its own membership and isolation rule",
 )
 LAB = "lab: not eligible until the Owner says"
-INTER_ENTITY = ("Inter-entity channels are not built: they need both entity owners' recorded agreement and are held "
-                "(MQ16); a channel's members are members of one entity only.")
+INTER_ENTITY = ("Two entities share a channel only while an agreement both owners made at the terminal names it "
+                "(G42, P17.31): built and held (H104), off (A2A_ENTITIES); each side reads only that channel, and a "
+                "channel's members are members of one entity only.")
 
 
 @contextlib.contextmanager
@@ -117,6 +119,21 @@ def _agreements(vsb_id: str) -> int:
     return federation.naming(vsb_id)
 
 
+def _between(vsb_id: str) -> int:
+    from agentic_core.org import comms
+    return comms.between_count(vsb_id)
+
+
+def genome(vsb_id: str) -> Dict[str, Any]:
+    """G42 (AP-33, W3332; P17.32) - THE ONE CALL into the profile for the interop genome: the protocol fields the
+    entity's one profile carries now (written at birth by born(), through the entity store's one writer). Ids and
+    words only; {} for an id naming no entity."""
+    from agentic_core.assurance import entity as _ae
+    from agentic_core.mcp import grants
+    ent = grants._entity(vsb_id)
+    return dict((_ae.mcp_profile(ent) or {}).get("protocol") or {}) if isinstance(ent, dict) else {}
+
+
 STORES: Tuple[Tuple[str, Callable[[str], int]], ...] = (
     ("seats and their fills (members)", _seats),
     ("channels and communities", lambda v: _count_doc(_org(v, "channels.json"), "channels")),
@@ -135,7 +152,16 @@ STORES: Tuple[Tuple[str, Callable[[str], int]], ...] = (
     #  G34 (W2912, MCP-C01, P14.11): R10's census extended to the agreements between entities (records of the one
     #  grant ledger naming the entity on either side): a fresh entity, a mitosis child among them, reads zero
     ("MCP agreements naming the entity (P14.11)", _agreements),
+    #  G42 (W3331, AP-32, P17.31): the pair channels' messages naming the entity on either side (a fresh entity: zero)
+    ("messages of channels between entities (P17.31)", _between),
 )
+
+
+def _genome_said(vsb_id: str) -> Dict[str, Any]:
+    try:
+        return genome(vsb_id)
+    except Exception as e:                              # noqa: BLE001 - said, never guessed
+        return {"unreadable": type(e).__name__}
 
 
 def census(vsb_id: str) -> Dict[str, Any]:
@@ -147,7 +173,7 @@ def census(vsb_id: str) -> Dict[str, Any]:
         except Exception as e:                          # noqa: BLE001 - said, never read as empty
             rows.append({"store": what, "records": None, "unreadable": type(e).__name__})
     return {"vsb_id": vsb_id, "stores": rows, "inherited": list(INHERITED), "never_inherited": list(NEVER_INHERITED),
-            "lab": LAB, "inter_entity": INTER_ENTITY,
+            "lab": LAB, "inter_entity": INTER_ENTITY, "interop_genome": _genome_said(vsb_id),
             "fresh": all(r["records"] == 0 for r in rows)}
 
 

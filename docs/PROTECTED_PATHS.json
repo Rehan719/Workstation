@@ -956,6 +956,10 @@
    "why": "whether A2A push notifications are configured, sent or received (off; W3309, merged round G32; the peer row's own loopback endpoint only; its activation is P17.38, the Owner's)"
   },
   {
+   "name": "A2A_ENTITIES",
+   "why": "whether one entity's A2A reads and messages reach another entity of this instance, in-process, under an agreement both owners made (off; G42, W3310 and W3331, P17.11 and P17.31; switched on only by the Owner)"
+  },
+  {
    "name": "SERVICE_TWENTY",
    "why": "whether the CRM (Twenty), a separate AGPL or GPL service, is reached live at a loopback address (off; starting it is the Owner's act at Sitting 1, and its production use waits on the Owner's licence choice at release, OD-O4)"
   },

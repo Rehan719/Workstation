@@ -102,12 +102,67 @@ MCP_PROJECTIONS_ALLOWED = ("entity.overview", "entity.cascades", "resources.list
 MCP_PROTOCOL_REVISIONS = ("2026-07-28", "2025-11-25")
 
 
-def mcp_default() -> Dict[str, Any]:
+def mcp_default(entity: Any = None, derived_from: Optional[str] = None, state: str = "active") -> Dict[str, Any]:
+    """The MCP profile an entity is born with (no capability), carrying AP-33's protocol fields (PROTOCOL_FIELDS) under
+    "protocol": the interop genome is IN this key, never a second one (W3332, amended S-13)."""
     return {"profile_version": 1, "protocol_revisions": list(MCP_PROTOCOL_REVISIONS),
             "projections_allowed": list(MCP_PROJECTIONS_ALLOWED), "outbound_rows": [], "side_effect_ceiling": "S0",
             "delegation": "none", "transitive": False, "depth": 0, "secrets": "none",
             "grants": ("none inherited: only the entity's owner grants, at the platform machine's terminal "
-                       "(python -m agentic_core.mcp grant)")}
+                       "(python -m agentic_core.mcp grant)"),
+            "protocol": protocol_default(entity, derived_from, state)}
+
+
+#  W3332 (AP-33, P17.32; merged round G42) - THE INTEROP GENOME: the protocol fields of the one profile's mcp_profile
+#  key (no second key: RESERVED_KEYS' interop_genome stays reserved and is never filled; the amended brief S-13 put the
+#  fields in MCP-A03's key). Written at birth (the one birth, R10's genesis_hook.born), at clone, mitosis and succession
+#  (a fresh default naming the parent in derived_from: capability only), and a new entry appends each life-cycle
+#  state (dormant, active again on waking, retired). NEVER INHERITED: authority, credentials, delegations, peers or
+#  agreements - a child's agreements list is empty and its profile carries no parent key, grant or peer. NO ERASE AND NO
+#  DELETE PATH: retention.erase is a person's erasure and keeps entity records (decision 19); the profile names no
+#  person (ids only), so a person's erasure leaves every profile entry byte-identical (append-only, _write's check).
+#  Existing entities are given the fields by genome_migration() (dry run first; idempotent), the carried-by-clone row's
+#  migration (FU-2580's carry()).
+PROTOCOL_FIELDS: Tuple[Tuple[str, str], ...] = (
+    ("namespaces_allowed", "the protocol namespaces the entity may speak: A2A within this instance, under an agreement "
+                           "only; none for an entity of a domain kept on the platform (religion, care, education) or "
+                           "the QEP's; the coverage matrix (P17.33) opens no outward namespace"),
+    ("outward", "false: nothing of the entity is spoken outside this instance (P17.37/P17.38 are the Owner's)"),
+    ("listener", "false: no listener is the entity's"),
+    ("agreements", "ids only; none at birth: an agreement is made by both owners at the terminal, never inherited"),
+    ("derived_from", "the parent a clone, mitosis child or successor came from (capability only), else null"),
+    ("state", "active, dormant or retired: each a new entry, never a rewrite"),
+)
+PROTOCOL_STATES = ("active", "dormant", "retired")
+GENOME_INHERITS = "capability only: never authority, credentials, delegations, peers or agreements"
+QEP_ENTITY_TYPE = "qep_waqf_trust"
+
+
+def kept_realm(entity: Any) -> Optional[str]:
+    """Why this entity speaks no protocol namespace at all, or None: the QEP's entity (QEP content never crosses) or a
+    domain the one rule keeps on the platform (ai/data_class.kept_in)."""
+    if not isinstance(entity, dict):
+        return None
+    eco = entity.get("economy") if isinstance(entity.get("economy"), dict) else {}
+    et = entity.get("entity_type") or eco.get("entity_type")
+    if et == QEP_ENTITY_TYPE:
+        return "the QEP's entity: QEP content never crosses"
+    from agentic_core.ai import data_class as _dc
+    for d in (entity.get("domain"), entity.get("realm")):
+        if d and _dc.kept_in(d):
+            return f"its domain is kept on the platform ({_dc.kept_in(d)})"
+    return None
+
+
+def protocol_default(entity: Any = None, derived_from: Optional[str] = None, state: str = "active") -> Dict[str, Any]:
+    if state not in PROTOCOL_STATES:
+        raise Refused("a protocol state is active, dormant or retired")
+    kept = kept_realm(entity)
+    return {"profile_version": 1, "namespaces_allowed": [] if kept else ["A2A"],
+            "namespaces_basis": kept or "within this instance only, under an agreement naming the operation",
+            "outward": False, "listener": False, "agreements": [],
+            "derived_from": derived_from if valid_id(derived_from) else None, "state": state,
+            "inherits": GENOME_INHERITS}
 
 
 class Refused(ValueError):
@@ -198,7 +253,7 @@ def build_entry(entity: Dict[str, Any], written: str) -> Dict[str, Any]:
             "entity_review_gates": ENTITY_REVIEW_GATES,
             "entity_release": ENTITY_RELEASE,
             "parent_vsb": parent_of(entity),
-            "mcp_profile": mcp_default(),
+            "mcp_profile": mcp_default(entity, parent_of(entity)),
             "design_tokens": design_profile(entity),
             "capability_profile": capability_default(entity),
             **({"migration_profile": migration_profile_of(entity)} if migration_profile_of(entity) else {})}
@@ -334,7 +389,8 @@ def on_write(entity: Any) -> Dict[str, Any]:
         last = doc["profiles"][-1]
         if isinstance(last, dict) and "mcp_profile" not in last:
             e = {**copy.deepcopy(last), "written": "on its next write: the mcp_profile key added (MCP-A03, S11)",
-                 "at": _now(), "mcp_profile": mcp_default(), "design_tokens": design_profile(entity)}
+                 "at": _now(), "mcp_profile": mcp_default(entity, parent_of(entity)),
+                 "design_tokens": design_profile(entity)}
             if "capability_profile" not in last:             # OS-02b (W3007): the same entry carries its default
                 e["capability_profile"] = capability_default(entity)
             check_entry(e)
@@ -383,8 +439,11 @@ def current(entity: Dict[str, Any]) -> Dict[str, Any]:
         return {**e, "computed_on_read": True}
     e = copy.deepcopy(hist[-1])
     if "mcp_profile" not in e:
-        e["mcp_profile"] = mcp_default()
+        e["mcp_profile"] = mcp_default(entity, parent_of(entity))
         e["mcp_profile_defaulted"] = "read as the default: the key is appended on the entity's next write"
+    elif isinstance(e["mcp_profile"], dict) and "protocol" not in e["mcp_profile"]:     # W3332 (G42)
+        e["mcp_profile"] = {**e["mcp_profile"], "protocol": protocol_default(entity, parent_of(entity))}
+        e["protocol_defaulted"] = "read as the default: the fields are appended by the genome migration (AP-33)"
     if "capability_profile" not in e:                            # OS-02b (W3007, G29)
         e["capability_profile"] = capability_default(entity)
         e["capability_profile_defaulted"] = "read as the default: the key is appended on the entity's next write"
@@ -549,11 +608,96 @@ def carry(kind: str, entity: Dict[str, Any], parent: Optional[str] = None) -> Di
             last = doc["profiles"][-1] if doc["profiles"] else build_entry(entity, "computed at closure")
             e = {**copy.deepcopy(last), "written": "at closure: the entity ended; its history and evidence are kept",
                  "at": _now()}
+            mp = e.get("mcp_profile") if isinstance(e.get("mcp_profile"), dict) else mcp_default(entity)
+            e["mcp_profile"] = {**mp, "protocol": {**(mp.get("protocol") or protocol_default(entity)),
+                                                   "state": "retired"}}      # W3332 (G42): retirement keeps the record
         else:
             e = build_entry(entity, f"at {kind}: a new entity from {parent}; nothing of its parent's is copied")
             e["parent_vsb"] = parent
-            e["mcp_profile"] = mcp_default()
+            e["mcp_profile"] = mcp_default(entity, parent)
         check_entry(e)
         doc["profiles"].append(e)
         return {"appended": True, "written": e["written"], "parent_vsb": e.get("parent_vsb")}
     return _write(vid, change)
+
+
+# ── W3332 (AP-33, P17.32; merged round G42) - life-cycle states and the migration of existing entities ─────────────────
+def append_state(entity: Any, state: str) -> Dict[str, Any]:
+    """A new entry whose protocol fields carry this life-cycle state (dormant, active again on waking, retired), when
+    the newest entry's differs. Appended only; the entity and its records are kept. NEVER RAISES: the life-cycle move
+    already recorded is not undone by a profile not appended (said in the answer, read as before)."""
+    vid = entity.get("vsb_id") if isinstance(entity, dict) else None
+    if not valid_id(vid) or state not in PROTOCOL_STATES:
+        return {"appended": False, "why": "not an entity id this store keys, or not a protocol state"}
+
+    def change(doc: Dict[str, Any]) -> Dict[str, Any]:
+        last = doc["profiles"][-1] if doc["profiles"] else build_entry(entity, "computed at a life-cycle move")
+        mp = last.get("mcp_profile") if isinstance(last.get("mcp_profile"), dict) else mcp_default(entity)
+        proto = mp.get("protocol") if isinstance(mp.get("protocol"), dict) else protocol_default(entity,
+                                                                                                    parent_of(entity))
+        if doc["profiles"] and proto.get("state") == state:
+            return {"appended": False, "why": "the profile already says so"}
+        e = {**copy.deepcopy(last), "written": f"at a life-cycle move: {state} (AP-33)", "at": _now(),
+             "mcp_profile": {**mp, "protocol": {**proto, "state": state}}}
+        check_entry(e)
+        doc["profiles"].append(e)
+        return {"appended": True, "written": e["written"]}
+    try:
+        return _write(vid, change)
+    except Exception as exc:                                # noqa: BLE001 - see the docstring
+        return {"appended": False, "why": f"not appended ({type(exc).__name__})"}
+
+
+def _entity_record(vid: str) -> Dict[str, Any]:
+    try:
+        from agentic_core.mcp import grants
+        rec = grants._entity(vid)
+    except Exception:                                       # noqa: BLE001 - a record not read: its id alone
+        rec = None
+    return rec if isinstance(rec, dict) else {"vsb_id": vid}
+
+
+def genome_migration(apply: bool = False) -> Dict[str, Any]:
+    """Existing entities given the protocol fields: every assurance file whose newest entry's mcp_profile has none.
+    A DRY RUN unless apply: it names the entities it would append to and writes nothing. Applied, one entry each,
+    appended under the file's lock; run again it changes nothing (idempotent). A file not read whole is named, never
+    guessed. Ids and counts only."""
+    folder = _folder()
+    out: Dict[str, Any] = {"dry_run": not apply, "would_append" if not apply else "appended": [], "current": 0,
+                           "unreadable": []}
+    key = "would_append" if not apply else "appended"
+    for p in sorted(folder.glob("vsb-*.json")) if folder.is_dir() else []:
+        vid = p.stem
+        if not valid_id(vid):
+            continue
+        try:
+            hist = history(vid)
+        except Exception:                                   # noqa: BLE001 - named, never guessed
+            out["unreadable"].append(vid)
+            continue
+        last = hist[-1] if hist else None
+        mp = last.get("mcp_profile") if isinstance(last, dict) else None
+        if not isinstance(last, dict) or (isinstance(mp, dict) and isinstance(mp.get("protocol"), dict)):
+            out["current"] += 1
+            continue
+        if not apply:
+            out[key].append(vid)
+            continue
+        ent = _entity_record(vid)
+
+        def change(doc: Dict[str, Any]) -> Dict[str, Any]:
+            cur = doc["profiles"][-1]
+            m = cur.get("mcp_profile") if isinstance(cur.get("mcp_profile"), dict) else mcp_default(ent)
+            if isinstance(m.get("protocol"), dict):
+                return {"appended": False}
+            e = {**copy.deepcopy(cur), "written": "by the genome migration: the protocol fields added (AP-33)",
+                 "at": _now(), "mcp_profile": {**m, "protocol": protocol_default(ent, cur.get("parent_vsb"))}}
+            check_entry(e)
+            doc["profiles"].append(e)
+            return {"appended": True}
+        try:
+            if _write(vid, change).get("appended"):
+                out[key].append(vid)
+        except Exception:                                   # noqa: BLE001
+            out["unreadable"].append(vid)
+    return out

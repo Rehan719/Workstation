@@ -47,6 +47,20 @@ listener's caller is); its trust scoped by a person to ACP_CLIENT and that very 
 scope; the data class peer_material. A face op only READS (MCP-A03's projections) or PROPOSES (MCP-A03's propose tool,
 which saves and runs nothing): no delegation is taken, no job is enqueued, nothing acts.
 
+G42 (W3310 AP-11, W3331 AP-32; P17.11, P17.31) - THE ENTITY LANE (ENTITY_LANE): one entity's A2A task to another
+entity of THIS instance (agentic_core/interop/a2a/entities.py), and a message into the two entities' own channel
+(agentic_core/org/comms.py's A2A carrier), travel IN-PROCESS (ingress "internal"; no network, no peer) through this
+same order: the HEAD (and again for the sending entity's scoped stop); the lane's switch A2A_ENTITIES exactly "true"
+(off; the Owner's); the principal a PERSON (never the platform, a model, a loop, a peer or a machine): for a task the
+sending entity's owner, for a message a member of the sending entity now; both entity ids named, different, existing,
+neither bound to a child's account, neither a customer business (BM-03: reached only through its own owner's grants),
+neither the QEP's entity nor of a domain kept on the platform (QEP content never crosses); an MCP-C01 agreement in
+force naming EXACTLY that operation (federation.standing / message_allows: a lineage gives none, so a parent reaches
+no mitosis child and no child its parent without one); the data class declared (entity_metadata for a read,
+person_entered for a message; nothing barred). No delegation is taken and no job is enqueued: the agreement is both
+owners' standing decision for exactly these S0 reads and this channel, and a message is material that runs nothing.
+revalidate() reads the lane again (the switch, the HEAD, the agreement) before the step.
+
 Nothing here listens, connects, launches or reaches a model; nothing here approves anything."""
 from __future__ import annotations
 
@@ -100,6 +114,17 @@ PROPOSALS: Dict[str, Tuple[str, ...]] = {"A2A": ("message/send", "message/stream
 #  and the act's N04 job enqueued (agui.run: its switch off, no runner in this round)
 DELEGATED_ACTS: Dict[str, Tuple[str, ...]] = {"AG_UI": ("agui.run",)}
 PROPOSE_NEW = ("message/send", "message/stream")
+#  G42 (W3310, W3331): the entity lane's operations, in-process only (see the module), and its switch (off)
+ENTITY_LANE: Dict[str, Tuple[str, ...]] = {"A2A": ("entity.overview", "entity.cascades", "a2a.message")}
+ENTITY_SWITCH = "A2A_ENTITIES"
+ENTITY_DATA_CLASS = {"entity.overview": "entity_metadata", "entity.cascades": "entity_metadata",
+                     "a2a.message": "person_entered"}
+
+
+def entity_lane(op: Dict[str, Any]) -> bool:
+    """Whether an op is one entity's in-process act toward another (ENTITY_LANE): names its sending entity."""
+    return op.get("ingress") == "internal" and op.get("from_entity") is not None \
+        and op.get("operation") in ENTITY_LANE.get(str(op.get("protocol")), ())
 #  G34 (W3323, P17.23): the ACP agent's face over stdio - an editor's reads of MCP-A03's projections and its proposals
 #  through MCP-A03's propose tool (which saves and runs nothing). Admitted through this order without a delegation; the
 #  face's own switch is ACP_AGENT (off, a protected setting)
@@ -263,6 +288,8 @@ def admit(op: Dict[str, Any]) -> Any:
         return no("ingress", "not a protocol this platform names")
     if read_only and ingress != "listener":
         return no("ingress", "the read-only peer operation is answered on the listener only")
+    if entity_lane(op) or (ingress == "internal" and op.get("from_entity") is not None):
+        return _admit_entity(op, done)
     #  a protocol's act on the listener needs that protocol's own switch; the read-only peer operation is answered by a
     #  listener that runs at all (listener_app.start_refusal: never with every switch off, never with sign-in off)
     if ingress == "listener" and not read_only:
@@ -445,6 +472,86 @@ def admit(op: Dict[str, Any]) -> Any:
     return Admitted(op=op, key=key, digest=digest, job=job, epoch=delegation.epoch(), steps=done)
 
 
+def _entity_lane_refusal(op: Dict[str, Any]) -> Optional[Refused]:
+    """G42 - the entity lane's own steps (see the module), read at admission and again at revalidation. Refused or
+    None. Each answer is a fixed sentence: never another entity's name, owner or record."""
+    from agentic_core.assurance import entity as ae
+    from agentic_core.auth import owner_ids
+    from agentic_core.interop import delegation
+    from agentic_core.mcp import federation
+    proto, operation = op.get("protocol"), op.get("operation")
+    src, dst = op.get("from_entity"), op.get("entity")
+    if not entity_lane(op):
+        return Refused("ingress", "the entity lane carries an entity's A2A reads and messages only, in-process")
+    if os.environ.get(ENTITY_SWITCH) != "true":
+        return Refused("ingress", f"the entity lane's switch {ENTITY_SWITCH} is not \"true\"; the Owner sets it")
+    head = _perimeter.head_refusal(agent=AGENT, protocol=proto, peer=None, entity=src)
+    if head is not None:
+        return Refused(head.step, head.why)
+    if op.get("peer_id") is not None or op.get("delegation_id") is not None:
+        return Refused("principal", "the entity lane carries no peer and no delegation: an agreement is its authority")
+    if not isinstance(op.get("principal"), dict):
+        return Refused("principal", "an entity's act is asked by a person (never the platform, a model, a loop, a peer "
+                                    "or a machine)")
+    try:
+        _label, acct = delegation.principal_of(op.get("principal"))
+    except delegation.Refused as r:
+        return Refused("principal", str(r))
+    if not (isinstance(src, str) and delegation.ENTITY.match(src) and isinstance(dst, str)
+            and delegation.ENTITY.match(dst)) or src == dst:
+        return Refused("entity", "an entity's act names two different entity ids")
+    ents = {}
+    for v in (src, dst):
+        ent = federation._grants()._entity(v)
+        if ent is None:
+            return Refused("entity", "refused: no entity by that id", 404)
+        if delegation._entity_bound_to_child(ent):
+            return Refused("entity", "refused: an entity bound to a child's account is never reached by another")
+        if owner_ids.is_customer_entity(v):
+            return Refused("entity", "refused: a customer business's entity is reached only through its own owner's "
+                                     "grants (BM-03)")
+        if ae.kept_realm(ent):
+            return Refused("entity", "refused: QEP content never crosses between entities, and an entity of a domain "
+                                     "kept on the platform speaks no protocol")
+        ents[v] = ent
+    if operation == "a2a.message":
+        from agentic_core.org import comms
+        try:
+            here = comms.Here(src)
+        except comms.Refused:
+            return Refused("entity", "the sending entity's members could not be read, so nothing is carried", 503)
+        if owner_ids.account_id_of(acct) not in here.ids:
+            return Refused("entity", "refused: only a member of the sending entity now posts into its channel")
+        agreement = federation.message_allows(src, dst)
+    else:
+        why = delegation.entity_refusal(src, acct)
+        if why:
+            return Refused("entity", why)
+        agreement = federation.standing(src, dst, operation)
+    if agreement is None:
+        return Refused("agreement", "refused: no agreement in force between these two entities names this operation "
+                                    "(both owners agree at the terminal; a lineage gives none)")
+    op["agreement_id"] = agreement
+    from agentic_core.ai import data_class as dc
+    cls = op.get("data_class")
+    if cls != ENTITY_DATA_CLASS[str(operation)] or cls in dc.BARRED:
+        return Refused("data_class", f"this operation carries {ENTITY_DATA_CLASS[str(operation)]}, declared so; a "
+                                     "barred class (religious content among them) never crosses")
+    return None
+
+
+def _admit_entity(op: Dict[str, Any], done: List[str]) -> Any:
+    """G42 - the rest of the one order for the entity lane (see the module and _entity_lane_refusal)."""
+    why = _entity_lane_refusal(op)
+    if why is not None:
+        return why
+    if op.get("payload_digest") is not None and not (isinstance(op["payload_digest"], str)
+                                                     and len(op["payload_digest"]) == 64):
+        return Refused("idempotency", "a payload digest is a sha256")
+    return Admitted(op=op, key=idempotency_key(op, _who(op)), digest=op.get("payload_digest"),
+                    steps=done + ["ingress", "principal", "entity", "agreement", "data_class", "entity_lane"])
+
+
 def _admit_proposal(op: Dict[str, Any], done: List[str]) -> Any:
     """G26 (W3307): the rest of the one order for a peer's proposal (see PROPOSALS): the data class it carries is
     peer_material; a NEW proposal names its digest and key and is held to the idempotency key (the same key with another
@@ -531,6 +638,11 @@ def revalidate(adm: Any, *, presented_peer: Any = None, payload_digest: Any = No
             return Refused("revalidation", why)
     if stdio_face(op) and os.environ.get(STDIO_SWITCH.get(str(op.get("protocol")), "")) != "true":
         return Refused("revalidation", "the ACP agent's switch is not \"true\"")
+    if op.get("from_entity") is not None or op.get("ingress") == "internal" and entity_lane(op):   # G42
+        lane = _entity_lane_refusal(dict(op))
+        if lane is not None:
+            return Refused("revalidation", f"{lane.step}: {lane.why}", lane.status)
+        return None
     if op.get("operation") not in READ_ONLY and not proposal(op) and not stdio_face(op):
         why = delegation.check(op.get("delegation_id"), payload_digest=adm.digest, protocol=op.get("protocol"),
                                operation=op.get("operation"), entity=op.get("entity"),
@@ -560,7 +672,10 @@ def evidence(adm: Any, outcome: str) -> None:
         UEGLogger().log({"type": "interop.admit", "protocol": op.get("protocol"), "operation": op.get("operation"),
                          "ingress": op.get("ingress"), "peer": op.get("peer_id"), "delegation": op.get("delegation_id"),
                          "payload_sha256": getattr(adm, "digest", None), "job": getattr(adm, "job", None),
-                         "outcome": str(outcome)[:60]})
+                         "outcome": str(outcome)[:60],
+                         #  G42 (P17.11): the entity lane's every act carries BOTH entities' ids (and its agreement's)
+                         **({"from_entity": op.get("from_entity"), "to_entity": op.get("entity"),
+                             "agreement": op.get("agreement_id")} if op.get("from_entity") is not None else {})})
     except Exception:                                   # noqa: BLE001 - a fact not written never stops or sends
         pass
 

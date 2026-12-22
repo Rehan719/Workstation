@@ -31910,6 +31910,23 @@
    "nature": "not classified"
   },
   {
+   "id": "hold:H104",
+   "kind": "hold",
+   "owner": "agentic_core/api/comms.py",
+   "what": "two entities' own channel: messages between the members of two entities of this instance, only while an agreement both owners made names it",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H104",
+    "agentic_core/api/comms.py#holds.is_open(\"H104\", user)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier (no HTTP route serves it yet: FU-3120), after sign-in and child mode; then the one admission order's entity lane (A2A_ENTITIES off)",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "hold:H11",
    "kind": "hold",
    "owner": "agentic_core/religious_domain/teachers.py",
@@ -66088,6 +66105,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:org_between",
+   "kind": "store",
+   "owner": "agentic_core/org/comms.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#org_between"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/org/comms.py:_between_root"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:org_cascade_runs.json",
    "kind": "store",
    "owner": "agentic_core/api/board.py",
@@ -80174,10 +80222,12 @@
     "file": "agentic_core/assurance/entity.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/data_class.py",
      "agentic_core/capability_scope.py",
      "agentic_core/config.py",
      "agentic_core/design_tokens.py",
-     "agentic_core/economy/living_vsbs.py"
+     "agentic_core/economy/living_vsbs.py",
+     "agentic_core/mcp/grants.py"
     ],
     "stores": [
      "store:vsb_assurance"
@@ -81495,6 +81545,7 @@
     "is": null,
     "imports": [
      "agentic_core/api/vsb.py",
+     "agentic_core/assurance/entity.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
@@ -81702,6 +81753,7 @@
      "agentic_core/api/capital_fund.py",
      "agentic_core/api/change_control.py",
      "agentic_core/api/vsb.py",
+     "agentic_core/assurance/entity.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
@@ -82403,6 +82455,24 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/a2a/entities.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/assurance/entity.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/interop/a2a/card.py",
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/mcp/federation.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/mcp/projections.py",
+     "agentic_core/model_tag.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/a2a/http_json.py",
     "is": null,
     "imports": [
@@ -82638,13 +82708,16 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/api/resource_fabric.py",
+     "agentic_core/assurance/entity.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/interop/delegation.py",
      "agentic_core/interop/peers.py",
+     "agentic_core/mcp/federation.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/ops/approvals.py",
+     "agentic_core/org/comms.py",
      "agentic_core/organism/jobs.py"
     ],
     "stores": [
@@ -83411,6 +83484,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/use_register.py",
+     "agentic_core/assurance/entity.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/mcp/dispatch.py",
      "agentic_core/mcp/federation.py",
@@ -84851,12 +84925,15 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/a2a/entities.py",
+     "agentic_core/interop/admit.py",
      "agentic_core/org/membership.py",
      "agentic_core/projects/api.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/comms.py:_channels_path",
-     "store:computed:agentic_core/org/comms.py:_messages_path"
+     "store:computed:agentic_core/org/comms.py:_messages_path",
+     "store:org_between"
     ]
    },
    {
@@ -84880,6 +84957,7 @@
      "agentic_core/assurance/entity.py",
      "agentic_core/config.py",
      "agentic_core/mcp/federation.py",
+     "agentic_core/mcp/grants.py",
      "agentic_core/org/comms.py",
      "agentic_core/science/evidence.py"
     ],

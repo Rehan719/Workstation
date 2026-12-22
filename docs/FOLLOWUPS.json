@@ -43643,11 +43643,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3331",
       "note": "",
       "tier": 2,
-      "slot_source": "G28's own find (W2216): P9.4 clause 6 and MQ16, inter-entity channels only if R10 had room"
+      "slot_source": "G28's own find (W2216): P9.4 clause 6 and MQ16, inter-entity channels only if R10 had room",
+      "because": "built",
+      "close_note": "the pair channel exists only while an agreement both owners made names it, held behind its own row H104, each side reading only that channel, and R10's census extended to it (genesis_hook STORES: messages of channels between entities). test_w3331_; its route and page are a new row Learned: nothing new was learned",
+      "closed_on": "2026-12-21",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2735",
@@ -44554,10 +44559,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3310",
       "note": "",
-      "slot_source": "W3301 charters P17.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.11 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "close_note": "agentic_core/interop/a2a/entities.py: each entity's internal card and send(), in-process through admit.py's entity lane (A2A_ENTITIES off): a person owning the asking entity, an MCP-C01 agreement in force naming exactly the operation (federation.standing; a lineage gives none), no child's, customer business's or QEP's entity; the answer the provider's own projection; every act's UEG fact carries both entity ids. test_w3310_ Learned: nothing new was learned",
+      "learned": "nothing new was learned",
+      "closed_on": "2026-12-21",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2780",
@@ -44931,10 +44941,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.31",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3331",
       "note": "",
-      "slot_source": "W3301 charters P17.31 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.31 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "close_note": "agentic_core/org/comms.py between_post/between_read: the pair channel under an agreement naming a2a.message, through the entity lane; A2A Message shape, authorship and original time kept, shown as fenced material (instruction false), nothing acts on it; QEP content refused (religious-content screen, declared class, the QEP's entity). test_w3331_ Learned: nothing new was learned",
+      "learned": "nothing new was learned",
+      "closed_on": "2026-12-21",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2799",
@@ -44948,10 +44963,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3332",
       "note": "",
-      "slot_source": "W3301 charters P17.32 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.32 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "close_note": "assurance/entity.py: protocol fields inside mcp_profile (no second key) written at birth, mitosis, clone and succession (derived_from; agreements never inherited), states appended at dormancy, waking and retirement; genome_migration() dry run first, idempotent (python -m agentic_core.mcp genome-migrate); no erase or delete path (AST guard); a person's erasure leaves every profile byte-identical. test_w3332_ Learned: nothing new was learned",
+      "learned": "nothing new was learned",
+      "closed_on": "2026-12-21",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2800",
@@ -49136,6 +49156,72 @@
       "note": "",
       "slot_source": "a suite-isolation rider, beside the suite-reliability rows already on this item (FU-1085)",
       "tier": 2
+    },
+    {
+      "id": "FU-3120",
+      "title": "Two entities' own channel is served by no route and drawn on no page",
+      "why": "G42 (W3331, FU-2734) built the pair channel in agentic_core/org/comms.py (between_post, between_read): in-process through the one admission order's entity lane, only under an agreement naming a2a.message, held behind H104 and off behind A2A_ENTITIES. No HTTP route serves it and pages/Messages.tsx does not show it: the guard drives the module. ACCEPT: routes under /api/v1/org/{vsb_id}/between/{other} (read, post) behind sign-in, child mode, membership and H104, entered in the entity census, the allow-list and the route levels, answering another entity's id exactly as an unknown id; Messages.tsx shows the pair channel fenced as material, in both themes; a rendered test waits for text.",
+      "source": "G42 (merged round, 2026-12-21: entities on the protocols)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.4 clause 6 (inter-entity channels, MQ16): the pair channel's route and page, beside H44's routes",
+      "tier": 3
+    },
+    {
+      "id": "FU-3121",
+      "title": "An entity's namespaces_allowed is not yet read from the coverage matrix",
+      "why": "G42 (W3332) writes namespaces_allowed as A2A within this instance (none for the QEP's entity or a kept domain); the coverage matrix (docs/PROTOCOL_COVERAGE.json, merged round G41, AP-34) had not landed on G42's base, so the field is not computed from it. ACCEPT: namespaces_allowed is the matrix's in-instance namespaces intersected with the entity's realm, recorded with its basis at birth; existing profiles keep their entries (a change is a new entry); a guard plants a matrix row and reads it on a new entity.",
+      "source": "G42 (merged round, 2026-12-21: entities on the protocols)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/assurance/entity.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.33",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.33, the coverage matrix's item, which the genome's namespaces read once it lands (G41)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3333",
+        "file": "agentic_core/assurance/entity.py",
+        "by": "W3332",
+        "on": "2026-12-21"
+      }
+    },
+    {
+      "id": "FU-3122",
+      "title": "The P16 rider (migration.status on a customer entity's internal card) waits for G41's projection",
+      "why": "G42 (W3310) lists migration.status on a customer entity's internal A2A card only when agentic_core/mcp/projections.py carries migration_status (merged round G41, BM-20), which had not landed on G42's base; no guard drives the listing yet, and a customer business is refused by the entity lane (BM-03). ACCEPT: once G41 lands, test_w3310_ drives a customer entity's card listing migration.status (ids, counts and states only) and another entity's card never listing it.",
+      "source": "G42 (merged round, 2026-12-21: entities on the protocols)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/interop/a2a/entities.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.11's P16 rider, which waits on G41 (BM-20)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3121",
+        "file": "agentic_core/interop/a2a/entities.py",
+        "by": "W3310",
+        "on": "2026-12-21"
+      }
     }
   ],
   "routes": [

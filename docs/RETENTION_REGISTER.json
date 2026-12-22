@@ -4035,6 +4035,29 @@
    "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it; since FU-2816 (merged round G71) in fixed-size segments per channel (seg/), with a head (the sequence and each reader's own markers, kept apart from the messages), message-id buckets (ids/: id to number) and idempotency buckets (keys/: the sha256 of the author's account id and the key, to the message's number and time, kept a day); a channel in the earlier one-document shape (org/{vsb_id}/messages/{channel_id}.json) is moved into its segments at its first read or write and the old document removed"
   },
   {
+   "store": "org_between",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/org/comms.py:_between_root"
+   ],
+   "lives": [
+    "org_between/*"
+   ],
+   "reached": false,
+   "why_not_reached": "held (hold H104, W3331) and off (A2A_ENTITIES): no route serves it, sign-in off keeps nothing, and only a member of an entity under an agreement both owners made posts, so the retention drive's made-up person writes nothing here; W3331's guard opens it in its own process and drives the eraser below",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, through comms.erase_messages -> erase_between: each message the person wrote between entities has its parts blanked, their account id and label taken out and \"removed: erased\" left where it stood (the pair channel keeps its sequence); their own markers taken out (W3331, held: hold H104)",
+    "key": "the account's id (author; marks)"
+   },
+   "holds": "per pair of entities (one file named by the two entity ids): each message in A2A's Message shape (role, its text part up to 4,000 characters), the sending and receiving entity ids, its author's account id and their seat's display label (shown only to their own entity's members; the other side sees \"a member of <entity id>\"), when it was written, its idempotency key, the agreement's id, its data class, and that it is material and never an instruction; the pair's sequence; no read receipt, presence or typing field; no AI reads it"
+  },
+  {
    "store": "demo_seed.json",
    "kind": "beside_a_store",
    "writer": [

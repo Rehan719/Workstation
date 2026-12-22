@@ -30,6 +30,10 @@ own terminal. Nothing here listens on a port, connects outward, launches a proce
   W2913 (MCP-D01): python -m agentic_core.mcp task-start <intent-id> [--account NAME]
                                                         a person starts a recorded MCP task (tasks.py), once, at this
                                                         terminal; it queues one mcp_task job (its switch the Owner's)
+  W3332 (AP-33, merged round G42): python -m agentic_core.mcp genome-migrate [--apply]
+                                                        existing entities given the profile's protocol fields: a dry
+                                                        run (ids it would append to) unless --apply, which runs only at
+                                                        this terminal; run twice it changes nothing the second time
   With sign-in on, --account names the deciding owner, whose own password is asked (unshown); with sign-in off, the
   one person at the terminal decides. Each act types its agreement's words again before anything is written.
 
@@ -43,7 +47,7 @@ from typing import Any, Callable, List, Optional
 USAGE = ("usage: python -m agentic_core.mcp serve --reference | serve --grant ID | grant --scope "
          "platform|entity:VSB_ID|person --days N [--account NAME] | revoke ID | list | agree --provider VSB "
          "--consumer VSB --tools T[,T] --days N --side provider|consumer [--account NAME] | decide AGR --side "
-         "provider|consumer [--account NAME] | agreement-revoke AGR [--account NAME] | agreements | task-start INTENT [--account NAME]")
+         "provider|consumer [--account NAME] | agreement-revoke AGR [--account NAME] | agreements | task-start INTENT [--account NAME] | genome-migrate [--apply]")
 HOST_ROW = "mcp_host_owner_machine"
 REFUSE_TTY = "mcp: refused: serve is started by an MCP host over pipes, never at a terminal"
 REFUSE_ADMISSION = ("mcp: refused: the Owner's dated decision does not admit an MCP host on this machine "
@@ -271,6 +275,25 @@ def _task_start(intent_id: str, account: Optional[str]) -> int:
     return 0
 
 
+def _genome_migrate(apply: bool) -> int:
+    """W3332 (G42): the dry run by default; --apply only at the platform machine's terminal. Ids and counts only."""
+    from agentic_core.assurance import entity as ae
+    from agentic_core.mcp import grants
+    if apply:
+        why = grants.terminal_refusal()
+        if why:
+            print(f"mcp: refused: the genome migration is applied at the platform machine's terminal ({why})",
+                  file=sys.stderr)
+            return 2
+    out = ae.genome_migration(apply=apply)
+    ids = out.get("appended" if apply else "would_append") or []
+    print(("appended to " if apply else "dry run: would append to ") + f"{len(ids)} entities; {out['current']} "
+          f"current; {len(out['unreadable'])} not read whole")
+    for v in ids:
+        print(v)
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     cmd, rest = (args[0], args[1:]) if args else ("", [])
@@ -287,6 +310,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _agreements(cmd, rest)
     if cmd == "task-start" and rest and len(rest) in (1, 3) and (len(rest) == 1 or rest[1] == "--account"):
         return _task_start(rest[0], rest[2] if len(rest) == 3 else None)
+    if cmd == "genome-migrate" and rest in ([], ["--apply"]):
+        return _genome_migrate(bool(rest))
     if cmd == "list" and not rest:
         from agentic_core.mcp import grants
         for r in grants.read():

@@ -722,7 +722,7 @@ def test_fu2736_fu2580_seam_17_is_in_the_tree_and_a_lineage_writer_carries_the_p
     got = ae.carry("clone", {"vsb_id": child, "name": "made-up child"}, parent)
     h = ae.history(child)
     assert got["parent_vsb"] == parent and h[-1]["parent_vsb"] == parent and ae.evidence(child) == [], h
-    assert h[-1]["mcp_profile"] == ae.mcp_default()
+    assert h[-1]["mcp_profile"] == ae.mcp_default(None, parent)   # G42 (AP-33): derived_from names the parent
     n = len(ae.history(child))
     ae.carry("closure", {"vsb_id": child})
     assert len(ae.history(child)) == n + 1 and ae.history(child)[:n] == h and "closure" in ae.history(child)[-1][

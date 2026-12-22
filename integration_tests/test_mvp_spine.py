@@ -138780,7 +138780,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (merged round G41): a round's placeholder hold (H100 and up) is renumbered at its landing
     #  CHANGED ON PURPOSE (2026-12-23, merged round G41: W3121, W3333): H66 (the one Centre page), held for the review
     #  accounts like the rest
-    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 67)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G42: W3331, FU-2734): H104 (two entities' own channel; a placeholder,
+    #  numbered at the landing), built and held as a gate (found by its id in test_g42_entities.py's test_g42_)
+    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 68)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -193086,7 +193088,9 @@ def test_w2903_every_entity_has_mcp_profile_from_birth_children_carry_no_grant_a
     child = f"vsb-{uuid.uuid4().hex[:10]}"
     V._save_vsb({"vsb_id": child, "name": "G03 child", "born_of": {"parent": vid, "cca_id": "g03"}})
     ch = ae.history(child)
-    assert ch[0]["parent_vsb"] == vid and ch[0]["mcp_profile"] == ae.mcp_default(), ch
+    #  CHANGED ON PURPOSE (G42, AP-33 W3332; P17.32): the interop genome's protocol fields in mcp_profile name the parent
+    #  a child came from (derived_from: capability only); nothing else of the default changes
+    assert ch[0]["parent_vsb"] == vid and ch[0]["mcp_profile"] == ae.mcp_default(None, vid), ch
     assert not [r for r in grants.read() if child in json.dumps(r)], "L3: a grant names the child"
     with _g03_pytest.raises(Exception) as ex:
         server.PlatformSurface(gp).read(f"workstation://entity/{child}/overview")
