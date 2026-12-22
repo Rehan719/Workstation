@@ -48354,7 +48354,7 @@
       "tier": 3
     },
     {
-      "id": "FU-3040",
+      "id": "FU-2975",
       "title": "109 class literals in page waves 2-4 and lib/api.ts's class maps still draw palette names because a guard or a rendered test reads them by name",
       "why": "W2409 and W2410 (merged round G31, D07 and D08; P11.17, P11.18): scripts/token_codemod.py never edits a literal a spine guard pins (77), a class a rendered test of the file reads by name (25) or a string an integration test that names the file reads (7); its dry run over --wave 2 --wave 3 --wave 4 lists each with its reader. lib/api.ts (its provenance and status class maps, read by many pages and their tests) was kept whole. The 17 literals held because they sit on an Arabic node or its label stay as written on purpose (P11.18 clause 2). ACCEPT: each guard or rendered test reads what the page says or a data-testid instead of a class (changed on purpose, its reason said), lib/api.ts's maps draw the semantic names, the codemod is run again, and its dry run lists no skip but Arabic nodes and data-testids.",
       "source": "W2409, W2410 (merged round G31)",
@@ -48374,7 +48374,7 @@
       "tier": 3
     },
     {
-      "id": "FU-3041",
+      "id": "FU-2976",
       "title": "Brand and status fills have no semantic token, so page waves 2-4 keep about 840 palette uses (WAVE_2 fell 79.6%)",
       "why": "W2409 (merged round G31, D07; P11.17): DESIGN_TOKENS.json's roles table maps text, surfaces and hairlines; a status fill (bg-amber-500/10, bg-emerald-500/20), a status border, the second brand colour (highlight, as text, fill and border) and the accent's border (border-aura/30) have no semantic name with that role, so the codemod leaves them as written. D07's pages fell 80.1% over WAVE_2 and WAVE_3 together, WAVE_2 alone 79.6% (2,953 to 602), WAVE_4 82.4%. ACCEPT: the token file gains fill and border roles for ok, warn, danger and info and a role for the second brand colour, each at its floor in both themes in the contrast census, the table maps them, and the codemod is run again over every wave (WAVE_2's fall recorded at 80% or more).",
       "source": "W2409 (merged round G31)",
