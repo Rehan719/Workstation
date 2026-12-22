@@ -110,5 +110,6 @@
     "digest": "sha256:dd4a83613ab46b051f0986fcf553d4442d3a26734430052284336c2fbedfac2a"
    }
   }
- ]
+ ],
+ "note": "G76 (2026-12-22): WooCommerce's help page lists no columns, as the Owner's laptop session reported, so a real export's headers (the Owner's, by kind only) are what checks it (FU-2846)"
 }

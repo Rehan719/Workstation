@@ -21667,7 +21667,7 @@
       "slot": "P5.19",
       "status": "open",
       "closed_by": null,
-      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A1), and the row stays open until that read is entered.",
+      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A1), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read Regulation (EU) 2023/1230 at its publisher: it applies from 20 January 2027 (its first text said 14 January and was corrected); docs/SOURCES.json eu-machinery-regulation-2023-1230 is now current. Still open: the four ISO standards' catalogue pages were behind a bot check (a browser check), so they stay named and not read, and no UK primary source on a robot on a public footway was reported.",
       "slot_source": "chartered with the item in this round; it is the item's third clause",
       "tier": 3,
       "batched_into": {
@@ -31855,7 +31855,7 @@
       "slot": "P5.9",
       "status": "open",
       "closed_by": null,
-      "note": "W1975 (F05), read 2026-12-05 at the publisher: the self-employment (short) publication page (last updated 6 April 2026) lists the form and notes named (2026), for the 2025 to 2026 tax year, and none for 2026 to 2027; the deadlines page states the paper return (31 October 2026), the online return and the payment (31 January 2027) for 2025 to 2026 only. Not published yet, so nothing was read into the pack; the row stays open and batched. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A2), and the row stays open until that read is entered. Whether the 2026 to 2027 pages are published at all is the first thing the check reports.",
+      "note": "W1975 (F05), read 2026-12-05 at the publisher: the self-employment (short) publication page (last updated 6 April 2026) lists the form and notes named (2026), for the 2025 to 2026 tax year, and none for 2026 to 2027; the deadlines page states the paper return (31 October 2026), the online return and the payment (31 January 2027) for 2025 to 2026 only. Not published yet, so nothing was read into the pack; the row stays open and batched. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A2), and the row stays open until that read is entered. Whether the 2026 to 2027 pages are published at all is the first thing the check reports. G76 (2026-12-22): read again by the Owner's laptop session: no newer update, so no 2026 to 2027 form, notes or deadlines are published yet (recorded on gov-uk-sa103s-short-pages and gov-uk-self-assessment-deadlines). The row stays open: it waits on GOV.UK publishing them, which the read did not find.",
       "slot_source": "P5.9, as the pack's row (W1683): the pack's records of what the pages give, for a calendar of what is owed and when that computes no tax and files nothing, are that item's clause 4",
       "tier": 3,
       "batched_into": {
@@ -32396,7 +32396,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A3), and the row stays open until that read is entered.",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A3), and the row stays open until that read is entered. G76 (2026-12-22), in part: Cambridge IGCSE, the International Baccalaureate and the Montessori Method (the Association Montessori Internationale's page) were read at their publishers by the Owner's laptop session and their rows set current (no defining sentence was carried, so none is quoted). Understanding by Design was read in part only, so its row stays named and not read and this row stays open.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -32421,7 +32421,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A4), and the row stays open until that read is entered.",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A4), and the row stays open until that read is entered. G76 (2026-12-22): not asked at the Owner's sitting of 2026-12-22 (no repository question was found for it), so not read; the question goes with the next laptop list.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -33546,7 +33546,7 @@
       "slot": "P5.20",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A5), and the row stays open until that read is entered.",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A5), and the row stays open until that read is entered. G76 (2026-12-22), in part: the two reports (PDF files) were not read at the Owner's laptop sitting either; the row lsb-ai-consumer-expectations-2026 says so in its not_read. Open.",
       "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 7, the source re-read)",
       "tier": 3,
       "batched_into": {
@@ -34335,8 +34335,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6176",
       "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A6), and the row stays open until that read is entered.",
       "slot_source": "P5.13 (Care: routes and checks only, nothing only a clinician may write) (clause 3, the other nations)",
       "tier": 2,
@@ -34345,7 +34345,12 @@
         "file": "docs/SOURCES.json",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "learned": "nothing new was learned",
+      "close_note": "G76 (2026-12-22): the three nations' health service pages were read by the Owner's laptop session for their terms: Northern Ireland's are under the Open Government Licence; Scotland's and Wales's are to be linked to only, not copied. Each is a row of docs/SOURCES.json (nidirect-urgent-care-pages, nhs-inform-scotland-urgent-pages, nhs-111-wales-urgent-pages). Closed in part, honestly: the ACCEPT's quoted steps cannot be met for Scotland and Wales (link only), and Northern Ireland's steps were not carried in the report, so Care's routes are unchanged and the rest is FU-3016. Learned: nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2138",
@@ -38229,10 +38234,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P10.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6176",
       "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision C29: their hosts are allowed for one round's session so that the round reads the two terms pages and the API documentation. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P10.6, the item that builds it (W3401). G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A7), and the row stays open until that read is entered.",
-      "slot_source": "the Owner ruled on 2026-12-11 (C29): the hosts allowed for one round's session to read the terms; P10.6's round reads them"
+      "slot_source": "the Owner ruled on 2026-12-11 (C29): the hosts allowed for one round's session to read the terms; P10.6's round reads them",
+      "close_note": "G76 (2026-12-22): both terms rows entered from the Owner's laptop reads (docs/SOURCES.json crossref-rest-api-terms and europe-pmc-web-services-terms, now current): Crossref's public pool 5 a second for a single DOI and 1 a second for queries, the polite pool 10 and 3; Europe PMC: each article's licence governs, automated downloading only through its own services, no rate published. docs/SCHOLARLY_PROVIDERS.json carries the published figures. Closed in part, honestly: the terms' words on querying and keeping, a contact and the field names were not carried, so permits stays empty on both and nothing is sent; that rest is FU-3013. Learned: nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2299",
@@ -44005,7 +44015,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered.",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the finance products' help pages: QuickBooks Online's export differs (an Excel file, other column names: FU-3010), Sage's probably differs (FU-3011), and Xero's page lists no columns. Open: a real export of each (the Owner's, by kind only) is what checks them.",
       "slot_source": "BM-16 (P16.19, G39) delivers the profiles on fixtures by design; checking the finance profiles against current exports needs an account, so it rides the migration's completion (P16.25) with FU-2846, before any real record (P16.26)",
       "tier": 3
     },
@@ -44077,7 +44087,7 @@
       "slot": "P13.16",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks.",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks. G76 (2026-12-22), in part: the data protection fee Regulations read (the fee 52, 78 or 3,763 pounds; dp-charges-regulations-2018 current, named on uk-dp-fee) and the EU Cyber Resilience Act read (its rules apply from 11 December 2027; eu-cyber-resilience-act-2024-2847, named on eu-cyber-resilience); the UK cryptoasset regime's expected start of 25 October 2027 is in the tokenisation and custody rows' notes, its page to be named (FU-3014). Not read: the medical devices regulator's guidance (a PDF file), and the simulated WST and subscription rows' sources. Every row stays unresolved.",
       "slot_source": "P13.16's register: a row's primary source read and dated",
       "tier": 3
     },
@@ -44135,11 +44145,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6176",
       "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A9), and the row stays open until that read is entered. The install-step time from the first CI runs is the coordinating session's read of the Actions API, not done here.",
       "slot_source": "G29 review 2: re-reading public pages and reading CI's own job times are a round's and the coordinator's work, not data the Owner supplies (P12.10 clause 2: not registered as an Owner row)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "learned": "nothing new was learned",
+      "close_note": "G76 (2026-12-22): NIM's page re-read by the Owner's laptop session (free for prototyping and research and development on up to 16 GPUs; the licence modified on 14 December 2026, searched and not read whole); docs/SOURCES.json nvidia-nim-faq and docs/ACCELERATION_OPTIONS.md section 1 carry it, and not adopted stands (MQ40). Closed in part, honestly: NeMo's page, the licence read whole and the CI install-step time are FU-3017. Learned: nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2758",
@@ -45954,7 +45969,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered.",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: Shopify's help page matches its profile; QuickBooks Online differs (FU-3010) and Sage probably differs (FU-3011); Salesforce, Xero and WooCommerce list no columns; each profile's note says so. The other products were not reported. Open.",
       "slot_source": "BM-16 (P16.19) delivers the profiles on fixtures by design; checking them against live exports needs an account, so it rides the migration's completion (P16.25), before any real record (P16.26)",
       "tier": 3
     },
@@ -46172,7 +46187,7 @@
       "slot": "P6.6",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A10), and the row stays open until that read is entered.",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A10), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the Fiqh Council of North America's angles (15 and 15 for the USA, now 13 and 13 for Canada: OWNER/scholar row FU-3012) and secondary sites on Umm al-Qura's Isha in Ramadan (120 minutes: OWNER/scholar row FU-3015). No parameter is changed. The four other methods were read from a secondary source, so each still needs its body's own page; the row stays open.",
       "slot_source": "G50's own find (W1913; P6.6 clause 5)",
       "tier": 2
     },
@@ -48707,7 +48722,7 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G76 (2026-12-22), in part: the Care Act 2014 (the publisher's page shows it up to date to 16 December 2026) and the Citizens Advice website terms (personal, non-commercial use only, so this platform links and copies nothing) were read by the Owner's laptop session and their rows set current. The Quran Foundation's terms for each commentary were not read, so this row stays open on that row.",
       "slot_source": "P5.10: FU-2113's three rows, which G61 made say why they are not read",
       "tier": 3
     },
@@ -48727,7 +48742,7 @@
       "slot": "P14.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G76 (2026-12-22): the MCP registry's documentation was read by the Owner's laptop session: the registry is in preview, with no guarantees (docs/SOURCES.json mcp-registry-docs; docs/MCP_REGISTRY_ENTRY.json registry_read). Its entry schema's version and required fields were not carried, and the next revision check is at or after 2027-03-30, so this row stays open.",
       "slot_source": "P14.14: the revision move G61 recorded as not published",
       "tier": 2
     },
@@ -49408,6 +49423,176 @@
       "note": "",
       "tier": 2,
       "slot_source": "P14.8: its own completion record (G64's records pass)"
+    },
+    {
+      "id": "FU-3010",
+      "title": "The QuickBooks Online profile does not match QuickBooks Online's export: the export is an Excel file with other column names",
+      "why": "The Owner's laptop session read QuickBooks Online's own help pages and reported on 2026-12-22 that its export differs from agentic_core/migration/profiles/quickbooks_online.json: an Excel file, not CSV, with other column names. The report did not list the column names, so the profile is not corrected (a profile is changed only from names read). ACCEPT: the help page's column names quoted in order (or a real export's headers, the Owner's, by kind only), the profile and its fixture remade from them, and the reader takes the Excel file or refuses it by name.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/migration/profiles/quickbooks_online.json",
+        "agentic_core/migration/finance.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.25: the named-product profiles checked against current exports (FU-2750, FU-2846)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3011",
+      "title": "The Sage profile probably does not match Sage's export, as read on 2026-12-22: its columns are still to be read",
+      "why": "The Owner's laptop session reported on 2026-12-22 that Sage's export probably differs from agentic_core/migration/profiles/sage.json, without the columns. ACCEPT: Sage's own help page's column names quoted in order (or a real export's headers, the Owner's, by kind only), and the profile and its fixture corrected where they differ.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/migration/profiles/sage.json",
+        "agentic_core/migration/finance.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.25: the named-product profiles checked against current exports (FU-2750, FU-2846)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3012",
+      "title": "OWNER/scholar: Canada's prayer-time angles - the Fiqh Council of North America gives 13 and 13 degrees for Canada; this platform has 15 and 15 only",
+      "why": "The Owner's laptop session reported on 2026-12-22 that the Fiqh Council of North America gives Fajr and Isha at 15 and 15 degrees for the USA and now 13 and 13 for Canada; agentic_core/religious_domain/worship/prayer_times.py has the 15 and 15 method only. No parameter is changed by AI (H52): whether a Canadian method is added, and with what numbers, waits on a scholar's confirmation, recorded by the Owner.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/religious_domain/worship/prayer_times.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a scholar's confirmation, recorded by the Owner (H52): no prayer-time parameter is changed by AI",
+      "tier": 3
+    },
+    {
+      "id": "FU-3013",
+      "title": "The two scholarly providers' terms are read for their rates and licence only: their words on querying and keeping, a contact, and the field names are still to be read",
+      "why": "G76 entered the Owner's laptop reads of 2026-12-22 for crossref-rest-api-terms and europe-pmc-web-services-terms (docs/SOURCES.json): Crossref's rates (5 a second for a single DOI, 1 a second for queries; the polite pool's 10 and 3) and Europe PMC's (each article's licence governs; automated downloading only through its own services; no rate published). The chat report did not carry the terms' own words on querying, keeping metadata and abstracts and text and data mining, whether a contact or identifying User-Agent is asked for, or the documented field names, so permits stays empty on both (W948) and the adapters' shapes are as SC03 built them. ACCEPT: those words read and quoted, permits written no wider than them, the field names checked against agentic_core/science/providers/, and the Owner's dated decision (FU-2297) before anything is sent.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "docs/SOURCES.json",
+        "docs/SCHOLARLY_PROVIDERS.json",
+        "agentic_core/science/providers/crossref.py",
+        "agentic_core/science/providers/europepmc.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P10.6: FU-2298's rest, which G76 closed on the rates and licence read",
+      "tier": 2
+    },
+    {
+      "id": "FU-3014",
+      "title": "The UK cryptoasset regime's expected start (25 October 2027) has no source row: the page it was read from is to be named",
+      "why": "The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the report did not carry the page. docs/REGULATORY_APPLICABILITY.json's uk-money-tokenisation and uk-money-custody rows say so in their notes and name no source for it. ACCEPT: the publisher's page (the regulator's or the Treasury's own) read, entered as a row of docs/SOURCES.json with its date and words, and named on those rows (which stay unresolved: only the Owner's record resolves one).",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16: the regulatory register's primary sources (FU-2754)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3015",
+      "title": "OWNER/scholar: Umm al-Qura's Isha in Ramadan - secondary sites give 120 minutes after Maghrib; this platform has 90",
+      "why": "The Owner's laptop session reported on 2026-12-22 that secondary sites give Umm al-Qura's Isha in Ramadan as 120 minutes after Maghrib, where agentic_core/religious_domain/worship/prayer_times.py has 90 minutes all year. It was read from secondary sites, not the body's own page. No parameter is changed by AI (H52): whether a Ramadan rule is added waits on the body's own publication and a scholar's confirmation, recorded by the Owner.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/religious_domain/worship/prayer_times.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a scholar's confirmation, recorded by the Owner (H52): no prayer-time parameter is changed by AI",
+      "tier": 3
+    },
+    {
+      "id": "FU-3016",
+      "title": "Care's urgent routes name England's pages only: Scotland and Wales are to be linked to, not copied, and Northern Ireland's steps are still to be read",
+      "why": "The Owner's laptop session reported on 2026-12-22 the three nations' terms: Northern Ireland's pages are under the Open Government Licence; Scotland's and Wales's are to be linked to only, never copied (docs/SOURCES.json rows nidirect-urgent-care-pages, nhs-inform-scotland-urgent-pages, nhs-111-wales-urgent-pages). The steps and addresses of each urgent situation's page were not carried. ACCEPT: for Scotland and Wales, each urgent situation names the nation's page by a link only, nothing of it quoted; for Northern Ireland, each page read and its steps quoted, typed and never composed, with the 999 line first and the licence's attribution.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/legal/urgent.py",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.13: FU-2137's rest, which G76 closed on the terms read",
+      "tier": 3
+    },
+    {
+      "id": "FU-3017",
+      "title": "NeMo's page, NIM's licence read whole (modified 14 December 2026) and the first CI runs' install-step time are not in docs/ACCELERATION_OPTIONS.md",
+      "why": "G76 entered the Owner's laptop re-read of NIM (2026-12-22: free for prototyping and research and development on up to 16 GPUs; the licence modified on 14 December 2026, searched and not read whole; not adopted stands) and closed FU-2757 on it. Left: NeMo's own page, the NIM licence read whole, and the install-step time the coordinating session reads from the Actions API (section 2). Nothing is adopted either way (MQ40).",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "docs/ACCELERATION_OPTIONS.md",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P12.10: FU-2757's rest, which G76 closed on the NIM re-read",
+      "tier": 3
+    },
+    {
+      "id": "FU-3018",
+      "title": "Fourteen rows set current from the 22 Dec chat report carry the publisher's page as this register names it, not an address quoted from the report",
+      "why": "The text file attached to the Owner's report of 2026-12-22 did not reach the session, so G76 entered each read with the publisher's page as the register names it and says so on the row (page_basis): eu-machinery-regulation-2023-1230, framework-cambridge-igcse, framework-international-baccalaureate, framework-montessori, nidirect-urgent-care-pages, nhs-inform-scotland-urgent-pages, nhs-111-wales-urgent-pages, crossref-rest-api-terms, europe-pmc-web-services-terms, dp-charges-regulations-2018, eu-cyber-resilience-act-2024-2847, mcp-registry-docs, care-act-2014 and citizens-advice-terms. ACCEPT: at the next re-read of each (or from the attached text, if it is found), the address is confirmed or corrected and page_basis removed.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.13: the register of sources' own rows (W955)",
+      "tier": 3
     }
   ],
   "routes": [

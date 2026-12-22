@@ -67072,9 +67072,13 @@ def test_w723_quote_do_not_compose_is_chartered_with_its_boundaries_and_its_sour
         assert r["status"] == "current" and r["page"].startswith("https://") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["read_on"]), rid
         assert len(r["says"]) > 40 and len(r["not_read"]) > 10, rid
         assert "NOT re-read by a second reader" in r["read_by"], rid
-    for rid in ("citizens-advice-terms", "quran-foundation-tafsir-terms"):
+    #  G76 CHANGED ON PURPOSE: the Citizens Advice terms were read by the Owner's laptop session (reported
+    #  2026-12-22) and their row is current; the Quran Foundation's commentary terms are still not read
+    for rid in ("quran-foundation-tafsir-terms",):
         r = rows[rid]
         assert r["status"] == "named_not_read" and "read_on" not in r and "says" not in r, (rid, "a row not read carries a reading")
+    ca = rows["citizens-advice-terms"]
+    assert ca["status"] == "current" and ca["read_on"] == "2026-12-22" and "non-commercial" in ca["says"], ca
     assert "free of charge" in rows["tna-find-case-law-permission"]["says"] and "vector database" in rows["tna-find-case-law-permission"]["says"]
     assert "impermissible" in rows["dar-al-ifta-egypt-ai-fatwa-2025"]["says"]
 
@@ -82642,8 +82646,10 @@ def test_w955_p513_each_care_tool_points_at_its_rows_of_the_register_read_now(cl
             assert re.search(r"not (?:been )?read", t["standard"]), (t["id"], t["standard"])
         if not t["sources"]:
             assert re.search(r"no source|no single published standard", t["standard"]), (t["id"], t["standard"])
-    #  W1122: NG97 was read at its publisher's page on 2026-11-19; the Care Act 2014 is still named and not read
-    assert rows["nice-ng97"]["status"] == "current" and rows["care-act-2014"]["status"] == "named_not_read"
+    #  W1122: NG97 was read at its publisher's page on 2026-11-19. G76 CHANGED ON PURPOSE: the Care Act 2014 was read
+    #  by the Owner's laptop session (reported 2026-12-22), and no section of it is quoted
+    assert rows["nice-ng97"]["status"] == "current" and rows["care-act-2014"]["status"] == "current"
+    assert rows["care-act-2014"]["read_on"] == "2026-12-22" and "no section" in _care._TOOLS[-1]["standard"]
 
     #  2. the answer reads each row now and says it in one sentence
     r = client.get("/api/v1/care/tools")
@@ -82660,7 +82666,8 @@ def test_w955_p513_each_care_tool_points_at_its_rows_of_the_register_read_now(cl
     ng97 = cat["dementia_care"]["sources"][0]
     assert ng97["read"] is True and ng97["read_on"] == rows["nice-ng97"]["read_on"] == "2026-11-19", ng97
     act = cat["safeguarding"]["sources"][0]
-    assert act["read"] is False and act["status_said"] == "named only: not read at its publisher's page", act
+    #  G76 CHANGED ON PURPOSE: the Act's row is read (2026-12-22), so the entry says when
+    assert act["read"] is True and act["status_said"].startswith("current; its publisher's page was read on 2026-12-22"), act
     falls = {s["id"]: s for s in cat["falls_risk"]["sources"]}
     assert falls["nice-cg161"]["status"] == "replaced" and "replaced by nice-ng249" in falls["nice-cg161"]["status_said"]
     assert cat["mental_health"]["sources"] == [] and cat["discharge"]["sources"] == []
@@ -98101,6 +98108,20 @@ def test_w1170_p511_no_named_act_is_shown_in_a_law_answer_unless_it_resolves_aga
     monkeypatch.setattr(_tl, "_today", lambda: _dt.date(2026, 11, 20))
     MADE_UP = "Imaginary Tenancy Remedies Act 2031"          # no register row and no corpus line names it
     NOT_READ = "Care Act 2014"                                # the register names it and holds no reading of it
+    #  G76 CHANGED ON PURPOSE: the Care Act 2014 was read on 2026-12-22 (the Owner's laptop session), and no Act the
+    #  register names is now held unread; so the leg stands on the register as it was, with that one row unread
+    _reg_as_read = _tl._register
+
+    def _reg_unread():
+        rows = _reg_as_read()
+        if rows is None:
+            return None
+        rows = {k: dict(v) for k, v in rows.items()}
+        for k in ("page", "read_on", "read_by", "says"):
+            rows["care-act-2014"].pop(k, None)
+        rows["care-act-2014"]["status"] = "named_not_read"
+        return rows
+    monkeypatch.setattr(_tl, "_register", _reg_unread)
     HELD = "Employment Rights Act 1996"                       # the register holds it, read at its publisher
     text = (f"## Relevant Law\nThe {HELD} applies. The {MADE_UP} would also apply, and so would the {NOT_READ}.\n"
             f"## Conclusion\nUnder the {MADE_UP} the claim may be stronger.")
@@ -183099,8 +183120,10 @@ def test_w2304_scholarly_requests_leave_only_through_one_gate_admitted_per_provi
     res = sc.check(d)
     assert res["scholarly_problems"] == [] and res["not_to_be_used_but_reached"] == [] and not res["row_problems"], res
     named = {r["id"]: r for r in d["rows"]}
+    #  G76 CHANGED ON PURPOSE: both terms rows were read for their rates and licence by the Owner's laptop session
+    #  (reported 2026-12-22) and are current; their permits stay empty (the terms' words on use were not carried)
     for rid in ("crossref-rest-api-terms", "europe-pmc-web-services-terms"):
-        assert named[rid]["status"] == "named_not_read" and named[rid]["permits"] == [] and named[rid]["hosts"], rid
+        assert named[rid]["status"] == "current" and named[rid]["permits"] == [] and named[rid]["hosts"], rid
     plant = tmp_path / "sc03_plant"
     (plant / "agentic_core").mkdir(parents=True)
     (plant / "apps/workstation-superapp/src").mkdir(parents=True)
@@ -183589,14 +183612,18 @@ def test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduc
         #  W3401 (2026-12-11), ON PURPOSE: the Owner ruled on 11 Dec (C29): the two first providers, after their terms
         #  are read in one round's session; the rows are open at P10.5 and P10.6 with the Owner's words, and still
         #  admit nothing until a round enters them
-        assert len(rows) == 1 and rows[0]["status"] == "open" and (rows[0]["slot"] == "OWNER" or (
+        #  G76 CHANGED ON PURPOSE: the terms row (FU-2298) closed on the Owner's laptop reads of 2026-12-22 with its rest
+        #  carried to FU-3013 (open); permits stay empty, so still nothing is admitted
+        assert len(rows) == 1 and (rows[0]["status"] == "open" or (
+            rows[0]["closed_by"] == "W6176" and "FU-3013" in rows[0]["close_note"])) and (rows[0]["slot"] == "OWNER" or (
             rows[0]["slot"] in ("P10.5", "P10.6") and _W3401_WORDS in rows[0]["note"])), (title, rows)
     uses = {r["id"]: r for r in json.loads((root / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))["rows"]}
     srcs = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     for pid in ("retrieval_crossref", "retrieval_europe_pmc"):
         assert uses[pid]["admission"] is False and not uses[pid].get("admission_decision")
         s = srcs[uses[pid]["terms"][0]["sources_row"]]
-        assert s["status"] == "named_not_read" and s["permits"] == [] and s["permits_keeping"] == []
+        #  G76 CHANGED ON PURPOSE: the terms rows are read for their rates and licence (2026-12-22), and permit nothing
+        assert s["status"] in ("named_not_read", "current") and s["permits"] == [] and s["permits_keeping"] == []
     assert tried3 == [], ("a socket was asked to connect", tried3)
 
 

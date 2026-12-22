@@ -134,8 +134,13 @@
    "nation": [
     "England"
    ],
-   "status": "named_not_read",
-   "not_read": "the Act's text at its publisher's own page: no round has opened it. Care names the Act only as the framework its safeguarding form follows, and says so (agentic_core/api/care.py: 'named only: not read at its publisher's page'). G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-2981); until it is entered, no provision of the Act is quoted or stated"
+   "status": "current",
+   "not_read": "the safeguarding sections' numbers and headings and the duty to make enquiries, quoted: the chat report carried the version date only",
+   "page": "https://www.legislation.gov.uk/ukpga/2014/23/contents",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "says": "Reported 2026-12-22: the publisher's page shows the Act up to date with changes to 16 December 2026. No section is quoted here: the report carried no section's words.",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "equality-act-2010",
@@ -404,9 +409,10 @@
    "nation": [],
    "status": "current",
    "page": "https://docs.api.nvidia.com/nim/docs/product",
-   "read_on": "2026-10-12",
-   "read_by": "round W679, in a browser",
-   "says": "Models can be tried in the API catalog; the Developer Program gives access to hosted endpoints and a licence to self-host for research, application development and experimentation; production needs an enterprise licence, with a free 90-day evaluation. NOT READ: any free-credit figure or rate limit; what is kept of a request."
+   "read_on": "2026-12-22",
+   "read_by": "round W679, in a browser; read again on 2026-12-22 by the Owner's laptop session, reported 2026-12-22",
+   "says": "Models can be tried in the API catalog; the Developer Program gives access to hosted endpoints and a licence to self-host for research, application development and experimentation; production needs an enterprise licence, with a free 90-day evaluation. NOT READ: any free-credit figure or rate limit; what is kept of a request. Read again on 2026-12-22 by the Owner's laptop session (reported 2026-12-22): NIM is free for prototyping and research and development on up to 16 GPUs; the licence was modified on 14 December 2026 and was searched, not read whole. Not adopted (MQ40) stands.",
+   "not_read": "the licence modified on 14 December 2026, read whole; any free-credit figure or rate limit"
   },
   {
    "id": "google-colab-faq",
@@ -1057,7 +1063,7 @@
    "read_on": "2026-11-20",
    "read_by": "round W1148, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: Part 1, and regulation 2 to the new regulation 12A(3); first entered by a research reader of round W711 through a fetch that summarised the page",
    "says": "Made 22 July 2026, in force 20 January 2027; Part 2 applies to Great Britain and Part 3 to Northern Ireland. It amends the supply-side rules for machinery. In Great Britain it amends the Supply of Machinery (Safety) Regulations 2008 so that a responsible person who meets the obligations of the EU Machinery Regulation, Regulation (EU) 2023/1230 (its essential health and safety requirements, technical documentation in English kept for ten years, its conformity assessment, an EU declaration of conformity, the information and instructions it requires in English, and CE marking), is treated as meeting the requirements of regulation 7(2) of the 2008 Regulations (new reg.12A). The instrument does not mention robots.",
-   "not_read": "the rest of the new regulation 12A, and Part 3; the 2008 Regulations themselves; the EU machinery regulation's own text and date (the publisher's page could not be opened)"
+   "not_read": "the rest of the new regulation 12A, and Part 3; the 2008 Regulations themselves; the EU machinery regulation's own text (its date of application, 20 January 2027, is on its own row, eu-machinery-regulation-2023-1230, read on 2026-12-22)"
   },
   {
    "id": "pram-act-2025",
@@ -1316,7 +1322,7 @@
    "read_on": "2026-10-13",
    "read_by": "a research reader of round W723, through a fetch that summarises the page; NOT re-read by a second reader",
    "says": "Published 10 June 2026. A survey of 1,000 adults names five expectations: a minimum level of accuracy, no consequential action without informed consent, some human oversight, access to redress, protection of personal data. Standards are weakest at identifying vulnerable users, signposting to regulated help and routes to complain.",
-   "not_read": "the two reports themselves; any code, which does not yet exist"
+   "not_read": "the two reports themselves; any code, which does not yet exist; on 2026-12-22 the Owner's laptop session did not read the two reports (PDF files) either, so this row is still the summarising fetch's (FU-2106)"
   },
   {
    "id": "tna-find-case-law-permission",
@@ -1384,8 +1390,13 @@
     "England",
     "Wales"
    ],
-   "status": "named_not_read",
-   "not_read": "the charity's own website terms page: no round has opened it, and nothing here quotes or reuses the charity's pages. G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-2981): what the terms permit (linking, quoting, reuse) is entered from that read, and until then nothing of the charity's text is reproduced"
+   "status": "current",
+   "not_read": "the terms' own words on linking, quoting and reuse, and the page's date and address: the chat report carried the permitted use only",
+   "page": "https://www.citizensadvice.org.uk/",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "says": "Reported 2026-12-22: the charity's website terms permit personal, non-commercial use only. So this platform links to the charity's pages and copies nothing of them.",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "quran-foundation-tafsir-terms",
@@ -1397,7 +1408,7 @@
     "international"
    ],
    "status": "named_not_read",
-   "not_read": "the publisher's terms for each published commentary: no round has opened them, and the Owner's question to the publisher is open (FU-1081). G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-2981); until each commentary's terms are entered, no commentary text is reproduced"
+   "not_read": "the publisher's terms for each published commentary: no round has opened them, and the Owner's question to the publisher is open (FU-1081). G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-2981); until each commentary's terms are entered, no commentary text is reproduced. On 2026-12-22 the Owner's laptop session did not read them either, so the row stays open on FU-2981"
   },
   {
    "id": "help-gov-find-legal-advice",
@@ -1687,9 +1698,13 @@
    "nation": [
     "UK"
    ],
-   "status": "named_not_read",
-   "says": "NOT READ. Named only in the words the sole-trader pack quotes from the regulator's data protection fee page (DUE_PAGES['ico-fee'], read on 2026-11-28); the Regulations themselves were not opened, so nothing is stated from them.",
-   "not_read": "the Regulations' text at its publisher's own page: no round has opened it. It is the primary source the regulatory register's uk-dp-fee row lacks (FU-2754). G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-2754)"
+   "status": "current",
+   "says": "Reported 2026-12-22: the data protection fee is 52, 78 or 3,763 pounds, by the organisation's tier. The provision's own words and which tier each figure is for, as the Regulations word it, were not carried in the report.",
+   "not_read": "the provision quoted, the version date shown, and each tier's words: the chat report carried the three figures only",
+   "page": "https://www.legislation.gov.uk/uksi/2018/480/contents",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "si-2026-759",
@@ -2122,7 +2137,12 @@
    "page": "https://www.gov.uk/government/publications/self-assessment-self-employment-short-sa103s",
    "read_on": "2026-11-28",
    "read_by": "round W1692, its content record read at GOV.UK's content API on 2026-11-28, as agentic_core/api/sole_trader_pages.py records it; entered in this register by round W1696, not read again",
-   "says": "The content record gives it as first published 2014-04-23 and last updated 2026-04-06. It lists the self-employment (short) form and its notes for the tax years up to 2025 to 2026 and none for 2026 to 2027. The form and the notes themselves, PDF files on another host, were not read by that session: its network refused that host. The form and the notes were read the same day on the Owner's own machine (their own rows, gov-uk-sa103s-form-2025-26 and gov-uk-sa103s-notes-2025-26)."
+   "says": "The content record gives it as first published 2014-04-23 and last updated 2026-04-06. It lists the self-employment (short) form and its notes for the tax years up to 2025 to 2026 and none for 2026 to 2027. The form and the notes themselves, PDF files on another host, were not read by that session: its network refused that host. The form and the notes were read the same day on the Owner's own machine (their own rows, gov-uk-sa103s-form-2025-26 and gov-uk-sa103s-notes-2025-26). Read again on 2026-12-22 by the Owner's laptop session, reported 2026-12-22: no newer update, so nothing for 2026 to 2027 is listed or stated yet.",
+   "read_again": {
+    "on": "2026-12-22",
+    "by": "the Owner's laptop session, reported 2026-12-22",
+    "said": "no newer update than the reading above"
+   }
   },
   {
    "id": "gov-uk-expenses-self-employed",
@@ -2186,7 +2206,12 @@
    "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
    "read_on": "2026-11-28",
    "read_by": "round W1692, its content record read at GOV.UK's content API on 2026-11-28, as agentic_core/api/sole_trader_pages.py records it; entered in this register by round W1696, not read again",
-   "says": "The guide Self Assessment tax returns, its part Deadlines; the content record gives it as first published 2012-07-03 and last updated 2024-11-05. It states the deadlines for the tax year 2025 to 2026 only: 'HMRC must receive your paper tax return by 11:59pm on 31 October 2026'; 'You must submit your online tax return by 11:59pm on 31 January 2027'; 'You need to pay your Self Assessment tax by 11:59pm on 31 January 2027'; and a second payment deadline of 31 July, with no year given. None is stated for 2026 to 2027."
+   "says": "The guide Self Assessment tax returns, its part Deadlines; the content record gives it as first published 2012-07-03 and last updated 2024-11-05. It states the deadlines for the tax year 2025 to 2026 only: 'HMRC must receive your paper tax return by 11:59pm on 31 October 2026'; 'You must submit your online tax return by 11:59pm on 31 January 2027'; 'You need to pay your Self Assessment tax by 11:59pm on 31 January 2027'; and a second payment deadline of 31 July, with no year given. None is stated for 2026 to 2027. Read again on 2026-12-22 by the Owner's laptop session, reported 2026-12-22: no newer update, so nothing for 2026 to 2027 is listed or stated yet.",
+   "read_again": {
+    "on": "2026-12-22",
+    "by": "the Owner's laptop session, reported 2026-12-22",
+    "said": "no newer update than the reading above"
+   }
   },
   {
    "id": "gov-uk-ni-rates-and-allowances",
@@ -2423,7 +2448,7 @@
    "read_on": "2026-11-29",
    "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
    "says": "The page gives 'Page last reviewed: 3 February 2023' and 'Next review due: 3 February 2026', a date that has passed. '999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks.' Under how to help the ambulance crew: 'call 999 again if the person's condition changes'. Its footer gives Crown copyright and names no licence.",
-   "not_read": "the health service's pages for Wales, Scotland and Northern Ireland"
+   "not_read": "the steps of the health service's pages for Wales, Scotland and Northern Ireland (their terms of reuse, read 2026-12-22, are in their own rows: nidirect-urgent-care-pages, nhs-inform-scotland-urgent-pages, nhs-111-wales-urgent-pages)"
   },
   {
    "id": "nhs-urgent-help-mental-health",
@@ -2540,9 +2565,13 @@
    "nation": [
     "International"
    ],
-   "status": "named_not_read",
-   "says": "NOT READ. Education lists the framework 'Cambridge IGCSE' by name only (P5.12 clause 4); its publisher's page has not been read, so no page or date is given for it.",
-   "not_read": "its publisher's pages could not be read from this session: the host is refused by the session's network (W1720, 2026-11-28). What would change that: a session whose network allows the host, or the Owner's local session, reads the publisher's page for the framework and enters page, read_on and read_by here, and sets the row current"
+   "status": "current",
+   "says": "Read at its publisher's page (Cambridge's international education body) by the Owner's laptop session, reported 2026-12-22. The report did not carry the page's sentence saying what the framework is, so none is quoted: only the framework's name is held, as before.",
+   "not_read": "the page's own sentence saying what the framework is, and the page's date: neither was carried in the chat report",
+   "page": "https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-upper-secondary/cambridge-igcse/",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "framework-international-baccalaureate",
@@ -2556,9 +2585,13 @@
    "nation": [
     "International"
    ],
-   "status": "named_not_read",
-   "says": "NOT READ. Education lists the framework 'International Baccalaureate (IB)' by name only (P5.12 clause 4); its publisher's page has not been read, so no page or date is given for it.",
-   "not_read": "its publisher's pages could not be read from this session: the host is refused by the session's network (W1720, 2026-11-28). What would change that: a session whose network allows the host, or the Owner's local session, reads the publisher's page for the framework and enters page, read_on and read_by here, and sets the row current"
+   "status": "current",
+   "says": "Read at its publisher's page (the International Baccalaureate Organization) by the Owner's laptop session, reported 2026-12-22. The report did not carry the page's sentence saying what the framework is, so none is quoted: only the framework's name is held, as before.",
+   "not_read": "the page's own sentence saying what the framework is, and the page's date: neither was carried in the chat report",
+   "page": "https://www.ibo.org/",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "framework-montessori",
@@ -2572,9 +2605,13 @@
    "nation": [
     "International"
    ],
-   "status": "named_not_read",
-   "says": "NOT READ. Education lists the framework 'Montessori Method' by name only (P5.12 clause 4); its publisher's page has not been read, so no page or date is given for it.",
-   "not_read": "its publisher's pages could not be read from this session: the host is refused by the session's network (W1720, 2026-11-28). What would change that: a session whose network allows the host, or the Owner's local session, reads the publisher's page for the framework and enters page, read_on and read_by here, and sets the row current"
+   "status": "current",
+   "says": "Read at its publisher's page (the Association Montessori Internationale (AMI)) by the Owner's laptop session, reported 2026-12-22. The report did not carry the page's sentence saying what the framework is, so none is quoted: only the framework's name is held, as before.",
+   "not_read": "the page's own sentence saying what the framework is, and the page's date: neither was carried in the chat report",
+   "page": "https://montessori-ami.org/",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "framework-understanding-by-design",
@@ -2590,7 +2627,7 @@
    ],
    "status": "named_not_read",
    "says": "NOT READ. Education lists the framework 'Understanding by Design (UbD)' by name only (P5.12 clause 4); its publisher's page has not been read, so no page or date is given for it.",
-   "not_read": "its publisher's pages could not be read from this session: the host is refused by the session's network (W1720, 2026-11-28). What would change that: a session whose network allows the host, or the Owner's local session, reads the publisher's page for the framework and enters page, read_on and read_by here, and sets the row current"
+   "not_read": "its publisher's pages could not be read from this session: the host is refused by the session's network (W1720, 2026-11-28). What would change that: a session whose network allows the host, or the Owner's local session, reads the publisher's page for the framework and enters page, read_on and read_by here, and sets the row current. On 2026-12-22 the Owner's laptop session reported reading only part of its publisher's page, so it is not entered as read; the rest of the page is still to be read (FU-2061)"
   },
   {
    "id": "price-page-lovable",
@@ -2794,9 +2831,13 @@
    "nation": [
     "EU"
    ],
-   "status": "named_not_read",
-   "says": "NOT READ. Its application date is not stated here: EUR-Lex, its publisher, could not be opened on 2026-10-13, and on 2026-11-30 the session's network proxy refused the host (403). Secondary pages give a date; none is entered, and no answer states one.",
-   "not_read": "the regulation's text and its application date: the publisher's page was refused on 2026-11-30 (the network proxy, 403)"
+   "status": "current",
+   "says": "Applies from 20 January 2027, as the Owner's laptop session read it at the publisher's page and reported it on 2026-12-22 (that session's first text gave 14 January; it corrected the date to 20 January 2027 in the same report). The date of entry into force was not carried in the report, so none is stated here.",
+   "not_read": "the article on its dates of application, quoted word for word, and the date of entry into force: the chat report carried the date of application only",
+   "page": "https://eur-lex.europa.eu/eli/reg/2023/1230/oj",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "iso-10218-1",
@@ -2808,8 +2849,8 @@
     "International"
    ],
    "status": "named_not_read",
-   "says": "NOT READ. ISO 10218-1's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO 10218-1 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one.",
-   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403)"
+   "says": "NOT READ. ISO 10218-1's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO 10218-1 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one. On 2026-12-22 the Owner's laptop session found the page behind a bot check, so it could not be opened again.",
+   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403). On 2026-12-22 the Owner's laptop session found the standards body's catalogue page behind a bot check (a browser check), so it could not be opened then either (FU-1079)"
   },
   {
    "id": "iso-10218-2",
@@ -2821,8 +2862,8 @@
     "International"
    ],
    "status": "named_not_read",
-   "says": "NOT READ. ISO 10218-2's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO 10218-2 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one.",
-   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403)"
+   "says": "NOT READ. ISO 10218-2's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO 10218-2 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one. On 2026-12-22 the Owner's laptop session found the page behind a bot check, so it could not be opened again.",
+   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403). On 2026-12-22 the Owner's laptop session found the standards body's catalogue page behind a bot check (a browser check), so it could not be opened then either (FU-1079)"
   },
   {
    "id": "iso-13482",
@@ -2834,8 +2875,8 @@
     "International"
    ],
    "status": "named_not_read",
-   "says": "NOT READ. ISO 13482's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO 13482 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one.",
-   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403)"
+   "says": "NOT READ. ISO 13482's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO 13482 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one. On 2026-12-22 the Owner's laptop session found the page behind a bot check, so it could not be opened again.",
+   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403). On 2026-12-22 the Owner's laptop session found the standards body's catalogue page behind a bot check (a browser check), so it could not be opened then either (FU-1079)"
   },
   {
    "id": "iso-ts-15066",
@@ -2847,8 +2888,8 @@
     "International"
    ],
    "status": "named_not_read",
-   "says": "NOT READ. ISO/TS 15066's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO/TS 15066 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one.",
-   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403)"
+   "says": "NOT READ. ISO/TS 15066's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO/TS 15066 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one. On 2026-12-22 the Owner's laptop session found the page behind a bot check, so it could not be opened again.",
+   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403). On 2026-12-22 the Owner's laptop session found the standards body's catalogue page behind a bot check (a browser check), so it could not be opened then either (FU-1079)"
   },
   {
    "id": "recitation-acoustic-model",
@@ -3011,24 +3052,22 @@
    "nation": [
     "any"
    ],
-   "status": "named_not_read",
-   "page": null,
-   "read_on": null,
-   "read_by": "round W2304 (merged round SC03), on 2026-12-06: the round's environment refused the provider's hosts (its proxy answered that no rule allows them), so the page was NOT read; the Owner's reading, or a round given the hosts, enters what it says (FU-SCI-m)",
-   "to_read": [
-    "the REST API's documentation and its etiquette (the public, polite and plus pools)",
-    "the metadata's licence and the terms of use the provider publishes"
-   ],
+   "status": "current",
+   "page": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
    "hosts": [
     "api.crossref.org"
    ],
    "permits": [],
    "permits_keeping": [],
-   "says": "NOT READ. Named for W2304's gate: Crossref's REST API (published records' metadata, retraction and correction notices). Until its terms are read whole and entered here with the date, permits is empty, so nothing is sent to it and no code names its host (W948).",
+   "says": "Reported 2026-12-22: the public pool's rate limits are 5 requests a second for a single DOI and 1 a second for queries; the polite pool's are 10 and 3. Permits stays empty: the report did not carry the terms' own words on querying, keeping metadata, keeping abstracts or text and data mining, and a permit is written no wider than words read, so nothing is sent to the provider and no code names its host (W948).",
    "used_by": [
     "agentic_core/science/egress.py",
     "agentic_core/science/providers/crossref.py"
-   ]
+   ],
+   "not_read": "the terms' words on querying, keeping metadata and abstracts and text and data mining; whether a contact or identifying User-Agent is asked for; the JSON field names the documentation gives; the pages' dates",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "europe-pmc-web-services-terms",
@@ -3039,24 +3078,22 @@
    "nation": [
     "any"
    ],
-   "status": "named_not_read",
-   "page": null,
-   "read_on": null,
-   "read_by": "round W2304 (merged round SC03), on 2026-12-06: the round's environment refused the provider's hosts (its proxy answered that no rule allows them), so the page was NOT read; the Owner's reading, or a round given the hosts, enters what it says (FU-SCI-m)",
-   "to_read": [
-    "the RESTful web service's documentation and its terms of use",
-    "the licence note on abstracts and on open-access full text (text and data mining)"
-   ],
+   "status": "current",
+   "page": "https://europepmc.org/RestfulWebService",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
    "hosts": [
     "www.ebi.ac.uk"
    ],
    "permits": [],
    "permits_keeping": [],
-   "says": "NOT READ. Named for W2304's gate: Europe PMC's REST service (search, abstracts, open-access flags and licences, full text of open-access items). Until its terms are read whole and entered here with the date, permits is empty, so nothing is sent to it and no code names its host (W948).",
+   "says": "Reported 2026-12-22: each article's own licence governs its reuse; automated downloading is permitted only through Europe PMC's own services; no rate limit is published. Permits stays empty: the terms' words on querying and keeping were not carried in the report, and a permit is written no wider than words read, so nothing is sent and no code names its host (W948).",
    "used_by": [
     "agentic_core/science/egress.py",
     "agentic_core/science/providers/europepmc.py"
-   ]
+   ],
+   "not_read": "the terms' words on querying and keeping abstracts; whether a contact is asked for; the search result fields; the pages' dates",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "rob2-tool-terms",
@@ -3692,6 +3729,92 @@
     "bulk_and_api": "API downloads need the end user to sign in to Sketchfab, unless agreed with Sketchfab",
     "verdict": "PASS for CC0 and CC BY models only (permits); any other model is not usable"
    }
+  },
+  {
+   "id": "nidirect-urgent-care-pages",
+   "names": [
+    "nidirect urgent care pages (Northern Ireland)"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "Northern Ireland"
+   ],
+   "status": "current",
+   "page": "https://www.nidirect.gov.uk/",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "says": "Reported 2026-12-22: Northern Ireland's health pages are published under the Open Government Licence, so their words may be quoted with the attribution the licence asks. The steps for each urgent situation were not carried in the report, so none is quoted here.",
+   "not_read": "each of Care's three urgent situations' pages, its address, date and steps: the chat report carried the terms of reuse only (FU-2137)",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
+  },
+  {
+   "id": "nhs-inform-scotland-urgent-pages",
+   "names": [
+    "NHS inform urgent care pages (Scotland)"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "Scotland"
+   ],
+   "status": "current",
+   "page": "https://www.nhsinform.scot/",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "says": "Reported 2026-12-22: Scotland's health service pages are to be linked to only, not copied. Nothing of them is quoted here, and Care names the page by a link only.",
+   "not_read": "each of Care's three urgent situations' pages, its address, date and steps: the chat report carried the terms of reuse only (FU-2137)",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
+  },
+  {
+   "id": "nhs-111-wales-urgent-pages",
+   "names": [
+    "NHS 111 Wales urgent care pages"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "Wales"
+   ],
+   "status": "current",
+   "page": "https://111.wales.nhs.uk/",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "says": "Reported 2026-12-22: Wales's health service pages are to be linked to only, not copied. Nothing of them is quoted here, and Care names the page by a link only.",
+   "not_read": "each of Care's three urgent situations' pages, its address, date and steps: the chat report carried the terms of reuse only (FU-2137)",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
+  },
+  {
+   "id": "eu-cyber-resilience-act-2024-2847",
+   "names": [
+    "Regulation (EU) 2024/2847",
+    "the EU Cyber Resilience Act"
+   ],
+   "kind": "EU regulation (the regulatory applicability register's eu-cyber-resilience row)",
+   "nation": [
+    "EU"
+   ],
+   "status": "current",
+   "page": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "says": "Reported 2026-12-22: the Regulation's rules apply from 11 December 2027.",
+   "not_read": "the provisions' own words, any other date the Regulation sets, and the definition of a product with digital elements: the chat report carried the date of application only",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
+  },
+  {
+   "id": "mcp-registry-docs",
+   "names": [
+    "the MCP registry"
+   ],
+   "kind": "registry documentation",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://registry.modelcontextprotocol.io/",
+   "read_on": "2026-12-22",
+   "read_by": "the Owner's laptop session, reported 2026-12-22",
+   "says": "Reported 2026-12-22: the registry is in preview, with no guarantees. Nothing is sent to it (docs/MCP_REGISTRY_ENTRY.json is prepared and never sent).",
+   "not_read": "the published schema of a server's entry: its version, date and required fields were not carried in the chat report (FU-2982)",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   }
  ]
 }

@@ -24,10 +24,11 @@
     }
    },
    "rate_limit": {
-    "published_rps": null,
+    "published_rps": 1,
     "published_daily": null,
     "platform_rps": 1,
-    "platform_daily": 500
+    "platform_daily": 500,
+    "published_rps_basis": "the public pool's figure for queries, the lower of its two, reported 2026-12-22 (docs/SOURCES.json, crossref-rest-api-terms): 5 a second for a single DOI and 1 a second for queries; the polite pool's are 10 and 3. The platform's own rate (platform_rps) is not above it."
    },
    "full_text": "none",
    "timeouts": {
@@ -44,7 +45,7 @@
     "cooldown_s": 300
    },
    "abstract_may_be_stored": false,
-   "notes": "Shapes as known when SC03 was built; the works API's documentation was not read in the round (its hosts were refused on 2026-12-06): FU-SCI-m. No contact address is sent (the Owner's question 4).",
+   "notes": "Shapes as known when SC03 was built; the works API's documentation was not read in the round (its hosts were refused on 2026-12-06): FU-SCI-m. No contact address is sent (the Owner's question 4). G76 (2026-12-22): the rate limits were read by the Owner's laptop session and are entered above; the documented field names were not carried in the report, so the shapes are still as known when SC03 was built (FU-3013).",
    "auth": "none"
   },
   {
@@ -80,7 +81,8 @@
     "published_rps": null,
     "published_daily": null,
     "platform_rps": 1,
-    "platform_daily": 500
+    "platform_daily": 500,
+    "published_rps_basis": "no rate limit is published, as reported 2026-12-22 (docs/SOURCES.json, europe-pmc-web-services-terms), so published_rps stays empty"
    },
    "full_text": "oa_licensed_only",
    "timeouts": {
@@ -97,7 +99,7 @@
     "cooldown_s": 300
    },
    "abstract_may_be_stored": false,
-   "notes": "Shapes as known when SC03 was built; the REST service's documentation was not read in the round (its hosts were refused on 2026-12-06): FU-SCI-m. Full text only for an open-access item under a licence that permits text mining, on the request's flag (the Owner's question 6).",
+   "notes": "Shapes as known when SC03 was built; the REST service's documentation was not read in the round (its hosts were refused on 2026-12-06): FU-SCI-m. Full text only for an open-access item under a licence that permits text mining, on the request's flag (the Owner's question 6). G76 (2026-12-22): each article's own licence governs its reuse, and automated downloading is permitted only through Europe PMC's own services, as the Owner's laptop session reported; the search result fields were not carried (FU-3013).",
    "auth": "none"
   },
   {

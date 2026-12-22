@@ -88,5 +88,6 @@
     "digest": "sha256:ab2325c01ffa0a21ef41f615f7a8634d3d0fad35271f113c732d05cca51e04ac"
    }
   }
- ]
+ ],
+ "note": "G76 (2026-12-22): Salesforce's help page lists no columns, as the Owner's laptop session reported, so a real export's headers (the Owner's, by kind only) are what checks it (FU-2846)"
 }
