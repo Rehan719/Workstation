@@ -15,7 +15,9 @@ entries are numbered 1 to 267, with one more numbered "75a" (there is no 268).
 THE PROBE (--probe, G67) asks the smallest set of questions that shows the source's structure: the list of books (one
 request), that book's chapters (its pages, normally two) and the first page of its entries (one request), each counted
 against the same day's caps, through the same gate. It prints ONLY structure: counts, numbers, key names, the pages'
-total/limit/previous/next, and which of the expected-shape checks pass or fail. It prints no text of any entry and no
+total/limit/previous/next, and which of the expected-shape checks pass or fail. G69: every step it reaches prints a
+PASS or FAIL line; a step whose request the gate refused (the size cap, a day's cap, the circuit) prints FAIL with the
+gate's sentence, so a refusal never shows only in the headline. It prints no text of any entry and no
 title, and writes nothing (the gate keeps its own day's counts, as for any request). Run it first at a retry.
 
 What the run does, in order, every request through the one gate (agentic_core/science/egress.py fetch_source, the
@@ -83,6 +85,10 @@ NO_BOOK = ("refused: the collection's list of books is not the one book expected
 BOOK_NUMBER = re.compile(r"[0-9]{1,2}")
 _CHAPTER_ID = re.compile(r"([1-9][0-9]{0,2})(?:\.0+)?")
 _KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,40}")
+#  G69 - the probe's steps as its FAIL lines name them when the gate refuses a step's request
+STEP_BOOKS = "the list of books was read"
+STEP_CHAPTERS = "the chapters' pages were read"
+STEP_ENTRIES = "the first page of entries was read (hisn_book_entries, within its own size cap)"
 
 
 def where_refused() -> Optional[str]:
@@ -440,14 +446,18 @@ def probe(principal: Dict[str, Any]) -> Dict[str, Any]:
     checks: List[Tuple[str, bool]] = []
     count = [0]
 
-    def done(said: str, refused: bool = False) -> Dict[str, Any]:
+    def done(said: str, refused: bool = False, step: Optional[str] = None) -> Dict[str, Any]:
+        #  G69 (the Owner's laptop sitting of 2026-12-21, FU-2884): a refused step is a FAIL line of its own, so a
+        #  refusal never shows only in the headline beside the PASS lines of the steps before it
+        if refused and step:
+            checks.append((f"{step} (REFUSED: {said})", False))
         lines.append(f"requests to the source: {count[0]}")
         return {"ok": not refused and bool(checks) and all(ok for _c, ok in checks), "said": said, "lines": lines,
                 "checks": checks, "requests": count[0], "refused": refused}
     books = egress.fetch_source(hisn.PROVIDER, "hisn_books", {}, principal=principal)
     count[0] += 1
     if not books.get("ok"):
-        return done(books.get("said") or "unknown", True)
+        return done(books.get("said") or "unknown", True, STEP_BOOKS)
     bj = books.get("json")
     lines.append(_page_line("books", 1, bj))
     bdata = bj.get("data") if isinstance(bj, dict) and isinstance(bj.get("data"), list) else []
@@ -470,7 +480,7 @@ def probe(principal: Dict[str, Any]) -> Dict[str, Any]:
     for i, a in enumerate(answers, 1):
         lines.append(_page_line("chapters", i, a))
     if said:
-        return done(said, True)
+        return done(said, True, STEP_CHAPTERS)
     checks.append(("the chapters' pages follow next to null within 3 pages, total 132 when given", chapters is not None))
     cdata = chapters if chapters is not None else [x for a in answers if isinstance(a, dict)
                                                    for x in (a.get("data") if isinstance(a.get("data"), list) else [])]
@@ -492,7 +502,7 @@ def probe(principal: Dict[str, Any]) -> Dict[str, Any]:
     for i, a in enumerate(answers, 1):
         lines.append(_page_line("entries", i, a))
     if said:
-        return done(said, True)
+        return done(said, True, STEP_ENTRIES)
     checks.append(("the first page of entries is a page (total 268 when given, next the following page or null)",
                    rows is not None))
     edata = [h for a in answers if isinstance(a, dict) for h in (a.get("data") if isinstance(a.get("data"), list)

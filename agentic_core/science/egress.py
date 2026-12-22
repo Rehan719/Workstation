@@ -939,11 +939,27 @@ def _decoded(resp: httpx.Response, cap: int, started: float, total: float, sh, e
     return bytes(body)
 
 
+#  G69 (the Owner's laptop sitting of 2026-12-21, FU-2884) - AN OPERATION MAY CARRY ITS OWN SIZE CAP. The first page of
+#  a book's entries (100 entries, each with its Arabic and English texts) was larger than the provider's 200000 bytes.
+#  An operation's own max_bytes replaces the row's for that operation only, and only when it is a whole number from 1 to
+#  OP_MAX_BYTES_CEILING; any other value is ignored (the row's cap stands), so a mistyped figure never widens a cap.
+OP_MAX_BYTES_CEILING = 4_000_000
+
+
+def response_cap(op_row: Dict[str, Any], spec: Optional[Dict[str, Any]]) -> int:
+    """The most bytes one answer of this operation may hold: the operation's own max_bytes when it is a whole number from
+    1 to OP_MAX_BYTES_CEILING, else the operating row's (2000000 when the row names none)."""
+    own = (spec or {}).get("max_bytes") if isinstance(spec, dict) else None
+    if isinstance(own, int) and not isinstance(own, bool) and 1 <= own <= OP_MAX_BYTES_CEILING:
+        return own
+    return int(op_row.get("max_bytes") or 2_000_000)
+
+
 def _send(provider, op_row, url, query, headers, hosts, spec, sh, priority="interactive",
           follow: bool = True) -> Dict[str, Any]:
     t = op_row.get("timeouts") or {}
     connect, read, total = float(t.get("connect_s") or 5), float(t.get("read_s") or 15), float(t.get("total_s") or 30)
-    cap = int(op_row.get("max_bytes") or 2_000_000)
+    cap = response_cap(op_row, spec)
     bound = float(op_row.get("retry_after_max_s") or 30)
     ep = f"scholarly:{provider}"
     started = _clock()

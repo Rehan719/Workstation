@@ -12,7 +12,8 @@ person; nothing is fetched. Each product's files are written under products/<pro
 recordings under ../services/ (the recorded-fixture kit's own shape, the marker inside). products/MANIFEST.json carries
 the synthetic marker and every product file's sha256, so a file the maker did not make, or one changed by hand, is
 found (a CSV has no place of its own for the marker). The made-up records the loader writes into each separate service
-at the Owner's live run are made here too, under ../services/load/ (merged round G68), every address at example.invalid;
+at the Owner's live run are made here too, under ../services/load/ (merged round G68), every address at example.invalid
+and every company's domain an https URL under example.com (G69);
 a recording's basis is "from memory" unless the Owner's live run kept a run record that read whole against it
 (agentic_core/adapters/shapes.py), so it is never changed by hand. Every shape is from memory, unverified against the live product
 or service, as each profile and recording says. Bytes are written with LF line ends on every machine, and read
@@ -201,7 +202,9 @@ def _recording(service: str, exchanges: list) -> dict:
 
 #  G68 (FU-2845): THE MADE-UP RECORDS THE LOADER WRITES into each separate service at the Owner's live run
 #  (agentic_core/adapters/service_load.py; docs/OWNER_SITTINGS.md act 8), in the shapes of the services' own write
-#  APIs, from memory. Every value is invented here from the fixture lists; every address is at example.invalid.
+#  APIs, from memory. Every value is invented here from the fixture lists; every address is at example.invalid. G69 (the
+#  Owner's sitting of 2026-12-21: 400 to POST /rest/companies, likely a domain with no scheme and a .invalid name): each
+#  company's domain is an https URL under example.com, reserved for examples (RFC 2606), so still made up.
 LOAD_KIT = "made-up-load/1"
 
 
@@ -223,7 +226,8 @@ def twenty_load() -> dict:
     for i in range(3):
         writes.append({"method": "POST", "path": "/rest/companies", "ref": f"c{i + 1}",
                        "body": {"name": R.COMPANIES[i],
-                                "domainName": {"primaryLinkUrl": R.COMPANIES[i].split()[0].lower() + ".invalid"},
+                                "domainName": {"primaryLinkUrl": "https://" + R.COMPANIES[i].split()[0].lower()
+                                               + ".example.com"},
                                 "employees": 4 + i * 3, "address": {"addressCity": TOWNS[i]}}})
     for i, p in enumerate(P[:6]):
         writes.append({"method": "POST", "path": "/rest/people",

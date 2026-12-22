@@ -644,6 +644,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
     switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.
     Default if you say nothing: both stay off and their adapters run on recordings only.
+  - FU-2962 (G69, the sitting of 21 Dec 2026): act 8's ERP half (ERPNext) needs about 25 GB free disk and more than
+    8 GB of memory; choose another machine, or a cloud worker with Docker, for steps 14 to 25. Default if you say
+    nothing: the ERP stays off and its adapter runs on its recording only.
   - FU-2855 (G50, W1913; G65): the duas come from a kept selection of Hisn al-Muslim (the sunnah.com source row is
     current); it closes when a scholar on the roster approves the entries' exact texts. Default if you say nothing: no
     dua is shown, and the page says why.
@@ -692,6 +695,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2949 (G27, W3010, W3011): at sitting (1), fetch the five agent programs' pinned releases and record each
     version, sha256 and date in locks/worker/agents.json, and write the framework's lock with scripts/worker_lock.py.
     Default if you say nothing: every agent stays "not installed here"; a pin switches nothing on.
+  - FU-2958, FU-2959, FU-2960 (LIC2, your licence check of 21 December): the Quranic Arabic Corpus morphology
+    (GNU GPL) needs a solicitor's advice before use; EveryAyah needs written permission from each reciter or
+    publisher; Archnet (non-commercial) needs written permission if wanted. Default if you say nothing: none is
+    used; nothing is released.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

@@ -32,7 +32,10 @@ rows are in the register and the lab commands below (`python -m agentic_core.lab
 
 ### Act 8, step by step (Windows, Docker Desktop; merged round G68)
 
-Optional, as the row says. About 45 minutes for each service; C: needs about 10 GB free. Everything runs on the
+Optional, as the row says. About 45 minutes for each service. The CRM needs about 10 GB free on C:. The ERP needs about
+25 GB free (its image unpacks to about 10 GB more than it downloads) and more than 8 GB of memory: on the Owner's laptop
+(7.7 GB of memory) it waits for another machine, or a cloud worker with Docker (FU-2962; the sitting of 21 Dec 2026
+stopped its download at 1.67 GB free). Everything runs on the
 Owner's own machine, from the services' own repositories, never inside the clone. `DIR` is the scratch folder outside
 the repository; `CLONE` is the clone. Each service is named by its repository's owner and name, as the protocol
 register does; the Owner opens its releases page from there. Only made-up details are typed anywhere: every address at
@@ -41,22 +44,35 @@ the cloud session afterwards (the steps are from memory, like the adapters).
 
 The CRM (Twenty, repository twentyhq/twenty):
 
-1. On the repository's releases page, choose the latest release and note its tag (for example `v1.2.3`): call it
-   RELEASE. From that release's source archive, copy only `packages/twenty-docker/docker-compose.yml` and
-   `packages/twenty-docker/.env.example` into `DIR\twenty`, and rename `.env.example` to `.env`.
-2. In `DIR\twenty\.env`: set `TAG=RELEASE` (the release's own image), `SERVER_URL=http://127.0.0.1:3000`, and give
-   `APP_SECRET` and `PG_DATABASE_PASSWORD` each a fresh random value, made in PowerShell with
-   `-join ((48..57)+(65..90)+(97..122) | Get-Random -Count 32 | ForEach-Object {[char]$_})`.
+1. On the repository's releases page, choose the newest release whose tag is `twenty/v...` (for example
+   `twenty/v2.74.0`); the page's "Latest" label can sit on an `sdk/v...` tag, which is not the server, so go by the tag.
+   Call the version part (for example `v2.74.0`) RELEASE. From that release's source archive, copy only
+   `packages/twenty-docker/docker-compose.yml` and `packages/twenty-docker/.env.example` into `DIR\twenty`, and rename
+   `.env.example` to `.env`.
+2. In `DIR\twenty\.env`: set `TAG=RELEASE` (the release's own image) and `SERVER_URL=http://127.0.0.1:3000`. The
+   release's secret is `ENCRYPTION_KEY` (its `.env.example` calls `APP_SECRET` legacy; give it a value too). Make every
+   secret fresh and random without printing it, in PowerShell in `DIR\twenty`:
+   `function New-Secret { $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | ForEach-Object { $_.ToString('x2') }) }`
+   then
+   `foreach ($k in 'ENCRYPTION_KEY','APP_SECRET','PG_DATABASE_PASSWORD') { (Get-Content .env) -replace "^#?\s*$k=.*", "$k=$(New-Secret)" | Set-Content .env }`
+   and `(Select-String -Path .env -Pattern '^(ENCRYPTION_KEY|APP_SECRET|PG_DATABASE_PASSWORD)=.+').Count` must print
+   3 (it counts the lines; it shows no value). Never open `.env` on screen while sharing it.
 3. In `DIR\twenty\docker-compose.yml`: give every published port the loopback address, so `"3000:3000"` becomes
    `"127.0.0.1:3000:3000"`; do the same to any other `ports:` line (the database and Redis normally publish none).
 4. In PowerShell, in `DIR\twenty`: `docker compose config --format json > resolved.json`, then
    `python CLONE\scripts\service_load.py ports resolved.json`. It must print `ports: ok`. If it names a port, fix that
    line and repeat this step; do not start anything until it says ok.
-5. `docker compose up -d`, then wait until `docker compose ps` shows the server running (some minutes).
+5. `docker compose up -d --wait --wait-timeout 600`: it returns when every service is healthy (some minutes). If it
+   ends "dependency failed to start: container ... is unhealthy" while the server is still starting (the sitting of
+   21 Dec 2026 saw this), wait a minute and run `docker compose up -d` once more: it starts the worker once the server
+   is healthy. `docker compose ps` must show every service running.
 6. In the browser open `http://127.0.0.1:3000` and sign up with made-up details only: email
    `ardelo.mockridge@example.invalid`, a password of your own, name Ardelo Mockridge, workspace "Samplewood Joinery Ltd
-   (made up)". If the new workspace shows example companies or people, select them all in Companies and in People and
-   delete them (the loader refuses a service holding a record the fixture maker did not make).
+   (made up)".
+   The demo records, before step 9's check: a new workspace comes with demo people, companies and opportunities (5, 5
+   and 6 in v2.74.0). In Opportunities, then Companies, then People, select them all and delete them (a delete in
+   Twenty is soft: the records go to the deleted view, which the loader does not read). The loader refuses a service
+   holding a record the fixture maker did not make, and its refusal says to do this step.
 7. The API key: in Settings, open APIs & Webhooks (in some releases it is under Developers, shown once Advanced mode is
    turned on at the foot of the Settings menu), create an API key named `g68-live` with the shortest expiry offered,
    and copy the key it shows once. It is never written down, saved to a file or pasted into an AI session.
@@ -68,7 +84,10 @@ The CRM (Twenty, repository twentyhq/twenty):
 9. `python scripts\service_load.py check twenty` must print `twenty: empty`; then
    `python scripts\service_load.py load twenty` prints `twenty: loaded; 9 record(s) written`. It writes only the fixture
    maker's made-up companies and people, only to 127.0.0.1, and refuses (writing nothing) if the service holds anything
-   else.
+   else (then do step 6's demo records and check again). Each company's domain is an https address under example.com
+   (reserved for examples); every person's address stays at example.invalid. If the service refuses a write (a 4xx),
+   the loader stops and prints the error answer's field names, and its codes and messages only when they hold no value
+   of the record (the others are counted as withheld): tell the cloud session those lines.
 10. `$env:G39_LIVE_SERVICE = "twenty"`, then
     `python -m pytest integration_tests\test_g39_products.py -k live_owner -s -p no:cacheprovider`. It reads each
     endpoint the adapter calls and prints `twenty: read whole`, or each difference from the recording (endpoint, status
@@ -82,13 +101,17 @@ The CRM (Twenty, repository twentyhq/twenty):
     the date") go on a branch for the cloud session; nothing else is committed. A recording's basis is never edited by
     hand.
 
-The ERP (ERPNext, repository frappe/frappe_docker):
+The ERP (ERPNext, repository frappe/frappe_docker). It needs about 25 GB free on C: and more than 8 GB of memory, so
+on the Owner's laptop it waits for another machine or a cloud worker with Docker (FU-2962):
 
 14. On the repository's releases page, choose the latest release (RELEASE) and copy only its `pwd.yml` into
     `DIR\erpnext`.
 15. In `DIR\erpnext\pwd.yml`: the frontend's published port `"8080:8080"` becomes `"127.0.0.1:8080:8080"`, and any
-    other `ports:` line likewise; in the create-site command, replace the `--admin-password` value with a password of
-    your own.
+    other `ports:` line likewise; in the create-site command, replace the `--admin-password` value with
+    `${ERP_ADMIN_PASSWORD:?set it in this terminal}`, so the file holds no password and compose refuses to start
+    without it. In the PowerShell window of steps 16 and 17, type it once:
+    `$env:ERP_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host -AsSecureString "ERPNext admin password")).Password`
+    (nothing shows; a password of your own, kept in your password manager).
 16. In `DIR\erpnext`: `docker compose -f pwd.yml -p erpnext config --format json > resolved.json`, then
     `python CLONE\scripts\service_load.py ports resolved.json`: it must print `ports: ok` before anything starts.
 17. `docker compose -f pwd.yml -p erpnext up -d`; wait until `docker compose -p erpnext ps -a` shows create-site exited
@@ -113,7 +136,8 @@ The ERP (ERPNext, repository frappe/frappe_docker):
     `python -m pytest integration_tests\test_g39_products.py -k live_owner -s -p no:cacheprovider`: `erpnext: read whole`
     or each difference.
 23. Tell the cloud session the date, RELEASE and the printed lines, by kind only.
-24. Removal: `Remove-Item Env:SERVICE_ERPNEXT, Env:SERVICE_ERPNEXT_TOKEN, Env:G39_LIVE_SERVICE, Env:G39_LIVE_PORT, Env:G39_LIVE_RECORD, Env:G39_LIVE_RELEASE -ErrorAction SilentlyContinue`,
+24. Removal: `Remove-Item Env:SERVICE_ERPNEXT, Env:SERVICE_ERPNEXT_TOKEN, Env:G39_LIVE_SERVICE, Env:G39_LIVE_PORT, Env:G39_LIVE_RECORD, Env:G39_LIVE_RELEASE, Env:ERP_ADMIN_PASSWORD -ErrorAction SilentlyContinue`
+    (in the window of steps 16 and 17 too),
     close the window, then in `DIR\erpnext`: `docker compose -f pwd.yml -p erpnext down --volumes --rmi all`, and delete
     `DIR\erpnext`.
 25. Keeping a run that read whole is as step 13, with `live-erpnext`.

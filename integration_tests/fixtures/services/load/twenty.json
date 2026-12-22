@@ -29,7 +29,7 @@
    "body": {
     "name": "Samplewood Joinery Ltd (made up)",
     "domainName": {
-     "primaryLinkUrl": "samplewood.invalid"
+     "primaryLinkUrl": "https://samplewood.example.com"
     },
     "employees": 4,
     "address": {
@@ -44,7 +44,7 @@
    "body": {
     "name": "Mockridge Cycles Ltd (made up)",
     "domainName": {
-     "primaryLinkUrl": "mockridge.invalid"
+     "primaryLinkUrl": "https://mockridge.example.com"
     },
     "employees": 7,
     "address": {
@@ -59,7 +59,7 @@
    "body": {
     "name": "Fixtureby Foods Ltd (made up)",
     "domainName": {
-     "primaryLinkUrl": "fixtureby.invalid"
+     "primaryLinkUrl": "https://fixtureby.example.com"
     },
     "employees": 10,
     "address": {
