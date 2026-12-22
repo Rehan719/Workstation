@@ -3471,11 +3471,11 @@
    "page": "https://qul.tarteel.ai/faq",
    "read_on": "2026-12-21",
    "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the Quranic Universal Library's licence tab for the dataset, not at the corpus's own page",
-   "says": "The morphology the Quranic Universal Library offers comes from the Quranic Arabic Corpus, under the GNU GPL: commercial use is allowed with credit and a link to corpus.quran.com, and a derived work must be shared under the GPL. Read at the library's per-dataset licence tab, not at the corpus's own page. Verdict: needs legal advice before it is mixed into anything (FU-3100). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
+   "says": "The morphology the Quranic Universal Library offers comes from the Quranic Arabic Corpus, under the GNU GPL: commercial use is allowed with credit and a link to corpus.quran.com, and a derived work must be shared under the GPL. Read at the library's per-dataset licence tab, not at the corpus's own page. Verdict: needs legal advice before it is mixed into anything (FU-2958). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
    "not_read": "the corpus's own licence page",
    "hosts": [],
    "permits": [],
-   "permits_basis": "nothing until legal advice on the GPL's share-alike duty is held (FU-3100)",
+   "permits_basis": "nothing until legal advice on the GPL's share-alike duty is held (FU-2958)",
    "licence_check": {
     "read_on": "2026-12-21",
     "read_by": "the Owner's laptop session (read-only)",
@@ -3502,7 +3502,7 @@
    "page": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
    "read_on": "2026-12-21",
    "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the publisher's page",
-   "says": "Text is under CC BY-SA 4.0 (also GFDL); commercial use allowed. Credit by linking to the article; changed or added text is shared under CC BY-SA 4.0 or later and kept separate from this platform's own text. API: no fixed limit on reads, requests one at a time with an identifying User-Agent. Terms last edited 25 Oct 2026. Verdict: PASS (share-alike; kept separate; FU-3103). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
+   "says": "Text is under CC BY-SA 4.0 (also GFDL); commercial use allowed. Credit by linking to the article; changed or added text is shared under CC BY-SA 4.0 or later and kept separate from this platform's own text. API: no fixed limit on reads, requests one at a time with an identifying User-Agent. Terms last edited 25 Oct 2026. Verdict: PASS (share-alike; kept separate; FU-2961). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
    "hosts": [],
    "permits": [
     "show article text, credited by a link to the article, kept separate from this platform's own text, with any changed or added text shared under CC BY-SA 4.0 or later"
@@ -3535,7 +3535,7 @@
    "page": "https://www.archnet.org/pages/terms",
    "read_on": "2026-12-21",
    "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the publisher's page",
-   "says": "CC BY-NC 4.0: commercial use only with written permission; Aga Khan Trust for Culture material may be restricted further. No date shown. Verdict: FAIL (non-commercial), not usable without written permission (FU-3102). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
+   "says": "CC BY-NC 4.0: commercial use only with written permission; Aga Khan Trust for Culture material may be restricted further. No date shown. Verdict: FAIL (non-commercial), not usable without written permission (FU-2960). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
    "hosts": [
     "archnet.org"
    ],
