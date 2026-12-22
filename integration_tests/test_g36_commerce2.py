@@ -196,6 +196,16 @@ def test_w3329_with_signin_off_the_page_decides_nothing(g35, monkeypatch):
     assert "WORDS.decide" in block and "WORDS.refuse" in block
     assert len(re.findall(r"WORDS\.decide\b", src)) == 1 and len(re.findall(r"WORDS\.refuse\b", src)) == 1
     assert "/review`" in block and src.count("/review`") == 2
+    # G36 review 2: "Sign the mandate" is drawn whatever sign-in says, for an approved and ratified request only (it
+    # carries out the console's decision; it decides nothing). While it is, that departure is recorded in an open row
+    # for the Owner to confirm, so it is never taken as settled.
+    assert len(re.findall(r"WORDS\.sign\b", src)) == 1
+    assert "{r.status === 'ready_to_sign' && (" in src
+    if "{answer.decides_here && r.status === 'ready_to_sign'" not in src:
+        rows = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+        rows = rows["items"]
+        assert any(r.get("status") == "open" and "Sign the mandate" in str(r.get("why")) and "sign-in off"
+                   in str(r.get("why")) for r in rows), "the Sign control drawn with sign-in off is not recorded"
     # the request filed, undecided: the signing route refuses; once the console decides and ratifies, it signs
     c = _claims()
     filed = asyncio.run(F.request(c, principal="platform"))
