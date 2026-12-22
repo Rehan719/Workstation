@@ -677,6 +677,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     It covers all 132 topics (the daily essentials up to 3 each, at most 150 of 268). The selection is adopted by
     your rulings of 2026-12-18; a scholar confirms it before the public release. Default if
     you say nothing: the selection stays empty and no dua is shown.
+    G74 (your sitting of 22 Dec 2026, retry 4 done): your selection landed, 150 references, references only; the
+    texts are on your laptop only. Your admission commit was not taken: whether it lands is yours to decide.
+  - FU-3280 (G74): before the duas' public release, a scholar on the roster confirms your selection and approves each
+    entry's exact text (H09). Default if you say nothing: the public is shown no dua.
+  - FU-3281 (G74): whether, and when, the live server fetches the selected texts itself. Default if you say nothing:
+    nothing is fetched there and the server shows no dua.
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
     each list says it is empty.

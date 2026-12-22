@@ -376,8 +376,9 @@ def test_w1913_the_deeds_log_is_private_and_nothing_in_it_is_counted_or_watched(
 def test_w1913_duas_and_ayat_come_only_from_a_licensed_source_and_guidance_only_as_approved(
         client, monkeypatch, tmp_path):
     """W1913 (P6.6 clauses 5 and 6):
-    L1 DUAS fail closed: (G65) the source row is current and the kept selection is empty, so none is shown and that
-       is said; no dua is bundled in the tree;
+    L1 DUAS fail closed: (G65) the source row is current; (G74) the kept selection is the Owner's references and no
+       text is kept here (an empty selection says none is chosen), so none is shown and that is said; no dua is
+       bundled in the tree;
     L2 AYAT BY TOPIC: none supplied, said as empty; a planted topic is withheld while the roster is empty; approved and
        naming its scholar, its ayat are answered as references only (no Arabic in any answer), drawn through W1956's
        renderer, which withholds them while no dataset is pinned; a malformed reference drops the topic; a topic that
@@ -391,10 +392,21 @@ def test_w1913_duas_and_ayat_come_only_from_a_licensed_source_and_guidance_only_
     LA = H["la"]
 
     #  L1
-    #  G65 replaced the fail-closed source (FU-2855): the source row is current, and the kept selection is empty, so
-    #  still no dua is shown and that is said (test_g65_ drives the rest)
+    #  G65 replaced the fail-closed source (FU-2855): the source row is current. G74: the tree's selection is the
+    #  Owner's run of 2026-12-22, references only; no text is kept in this process's store, so still no dua is shown and
+    #  that is said; an empty selection still says none has been chosen (test_g65_ drives the rest)
+    from agentic_core.religious_domain.worship import hisn
+    assert len(hisn.read_selection()["entries"]) == 150
+    monkeypatch.setattr(hisn, "store_path", lambda: tmp_path / "w1913_store" / "entries.json")
     got = client.get(f"{Q}/worship/duas", headers=LA).json()
-    assert (got["duas"], got["duas_said"]) == ([], DU.NO_SELECTION) and DU.source_state() == DU.NO_SELECTION, got
+    assert (got["duas"], got["duas_said"]) == ([], DU.NOTHING_STORED) and DU.source_state() == DU.NOTHING_STORED, got
+    empty = json.loads(hisn.SELECTION.read_text(encoding="utf-8"))
+    empty["topics"], empty["entries"] = [], []
+    (tmp_path / "w1913_selection.json").write_text(json.dumps(empty), encoding="utf-8")
+    with monkeypatch.context() as mp:
+        mp.setattr(hisn, "SELECTION", tmp_path / "w1913_selection.json")
+        got = client.get(f"{Q}/worship/duas", headers=LA).json()
+        assert (got["duas"], got["duas_said"]) == ([], DU.NO_SELECTION) and DU.source_state() == DU.NO_SELECTION, got
     rows = json.loads((ROOT / "docs" / "SOURCES.json").read_text(encoding="utf-8"))["rows"]
     assert [r.get("status") for r in rows if r.get("id") == DU.SOURCE_ROW] == ["current"]
 
