@@ -557,6 +557,10 @@ app.include_router(qep_teaching_api.router)
 #  the Owner's spends a person approves, and X13's real-money rail built and held (H25): agentic_core/economy/qep_trust.py
 from agentic_core.economy import qep_trust as qep_trust_api
 app.include_router(qep_trust_api.router)
+#  G70 (FU-2921, P6.11) - approved, purpose-named grants and charges between QEP's trust and the Workstation, posted in
+#  both books (held: H18): agentic_core/economy/qep_movements.py
+from agentic_core.economy import qep_movements as qep_movements_api
+app.include_router(qep_movements_api.router)
 
 # 44. QEP — Quran Education Platform (Hifz SM-2 + Tajweed + Gamification)
 from agentic_core.religious_domain import api as qep_api

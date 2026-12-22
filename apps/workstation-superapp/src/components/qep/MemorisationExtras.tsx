@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiJson, errorMessage } from '../../lib/api';
+import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { readExtras, EXTRAS_HELD, type ExtrasHold } from '../../lib/memorisationExtras';
 import { ReviewMap } from './ReviewMap';
 import { PlanFile } from './PlanFile';
@@ -10,6 +10,42 @@ import { PlanFile } from './PlanFile';
 //  account and shown only in a scholar's approved exact text; a review account sees drafts banded, in a reviewer view.
 type Tip = { tip_id: string; version: number; text: string; where?: string; approved?: string; band?: string; withheld_because?: string };
 type Tips = { tips: Tip[]; said: string; drafts?: Tip[]; drafts_band?: string; review_view?: boolean };
+type Streak = { on: boolean; days_in_a_row?: number; since?: string; said: string };
+
+//  G70 (P6.4 clause 5, X4) - AN ADULT'S OWN STREAK (hold H62): off until the adult turns it on, read from their
+//  own review days only, shown to no one else, compared with no one. Never for a child: the server refuses a child's
+//  account (403) before anything is read, and then this draws nothing at all (no switch, no count, no sentence). A held
+//  answer (423) draws its sentence only. Every word is the server's.
+export const OwnStreak: React.FC<{ uid: string }> = ({ uid }) => {
+  const [streak, setStreak] = useState<Streak | null>(null);
+  const [held, setHeld] = useState('');
+  const [said, setSaid] = useState('');
+  const path = `/api/v1/qep/memorisation/streak/${encodeURIComponent(uid)}`;
+  useEffect(() => {
+    let live = true;
+    apiJson<Streak>(path).then(s => { if (live) setStreak(s); }).catch(e => {
+      if (!live) return;
+      if (e instanceof ApiError && e.status === 403) return;      // a child's account: nothing is drawn
+      setHeld(e instanceof ApiError ? e.detail : errorMessage(e));
+    });
+    return () => { live = false; };
+  }, [path]);
+  if (held) return <p data-testid="own-streak-held" className="text-[9px] text-ink-muted mt-2">{held}</p>;
+  if (!streak) return null;
+  const choose = (on: boolean) => apiJson<Streak>(path, { method: 'POST', body: { on } })
+    .then(s => { setStreak(s); setSaid(''); }).catch(e => setSaid(errorMessage(e)));
+  return (
+    <section data-testid="own-streak" aria-label="Your own streak" className="mt-2">
+      <label className="flex items-center gap-2 text-[10px] text-ink">
+        <input type="checkbox" data-testid="own-streak-switch" checked={streak.on} onChange={e => { void choose(e.target.checked); }} />
+        Show my own streak (only to me)
+      </label>
+      {streak.on && <p data-testid="own-streak-count" className="text-[10px] text-ink font-bold">{streak.days_in_a_row} day(s) in a row</p>}
+      <p data-testid="own-streak-said" className="text-[9px] text-ink-muted">{streak.said}</p>
+      {said && <p role="alert" className="text-[9px] text-danger">{said}</p>}
+    </section>
+  );
+};
 
 export const MemorisationExtras: React.FC<{ uid: string }> = ({ uid }) => {
   const [hold, setHold] = useState<ExtrasHold>(EXTRAS_HELD);
@@ -28,6 +64,7 @@ export const MemorisationExtras: React.FC<{ uid: string }> = ({ uid }) => {
         <>
           <ReviewMap uid={uid} />
           <PlanFile uid={uid} mostBytes={hold.plan_most_bytes ?? 16384} />
+          <OwnStreak uid={uid} />
         </>
       )}
       {tipsErr && <p data-testid="method-tips-unread" className="text-xs text-warn">Method tips could not be read: {tipsErr}</p>}

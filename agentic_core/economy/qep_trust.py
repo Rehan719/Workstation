@@ -9,11 +9,13 @@ accounting" (about 13:10 UTC).
    store, no waterfall, no owner share) and it keeps ITS OWN LEDGER (ledger_path(): data_path("qep_trust",
    "ledger.json")), which is never the Workstation's books (agentic_core/economy/ledger.py, one file a VSB) nor the
    shared Capital Fund (agentic_core/api/capital_fund.py). Nothing is posted between them: this ledger takes only its
-   own chart (CHART: held, given and spent, each by purpose) and its own sources (SOURCES), and the Workstation's
-   ledger refuses a posting sourced from here or made for TRUST_ID (ledger.posting_refusal; G56). The Capital Fund
-   takes nothing from QEP and allocates nothing to it (capital_fund.NEVER_JOINS_THE_FUND). A movement between the
-   trust and the Workstation would be an approved, purpose-named grant or charge (the ruling of 13:10); none is built
-   in this round, so none can be made.
+   own chart (CHART: held, given, spent, granted and charged, each by purpose) and its own sources (SOURCES), and the
+   Workstation's ledger refuses a posting sourced from here or made for TRUST_ID (ledger.posting_refusal; G56). The
+   Capital Fund takes nothing from QEP and allocates nothing to it (capital_fund.NEVER_JOINS_THE_FUND). A movement
+   between the trust and the Workstation is only an approved, purpose-named grant or charge (the ruling of 13:10):
+   merged round G70 (FU-2921) builds both in agentic_core/economy/qep_movements.py, the one module that names both
+   books (this module still imports neither the Workstation's ledger nor the fund). Here a movement is only proposed
+   and listed (MOVEMENTS); its two postings, each naming the other's, are made by a person's approval there.
 2. EACH GIFT IS BOOKED TO A PURPOSE AND SPENT ON THAT PURPOSE ALONE. The purposes are the two channels the existing
    routes give through (PURPOSES: Zakat-designated funds, Sponsor-a-Student). A gift posts Dr held:<purpose> /
    Cr given:<purpose>. A spend posts Dr spent:<purpose> / Cr held:<purpose>: the one posting function (_post) refuses a
@@ -36,6 +38,12 @@ accounting" (about 13:10 UTC).
 6. VIRTUAL WST ONLY; X13'S REAL-MONEY RAIL BUILT AND HELD (H25). real_money_gift() reads REAL_MONEY_ENABLED (False in
    the tree, never set by a round) and H25's release (never given), and in every case refuses before anything is read,
    kept or posted: no payment provider is connected and nothing connects outward. It never posts to this ledger.
+8. MERGED ROUND G70 (P6.11; FU-2919, FU-2920, FU-2923): a contributor's expression of interest BY INVITATION
+   (invite(), the Owner's command alone; the invited adult's words kept for the Owner only, erasable by them, held
+   under H20); a new gift through P3.23's channel to an entity of QEP's form is REDIRECTED here (give(redirected_from)),
+   booked to the channel's purpose and never posted in that entity's Workstation books; and MEASURED IMPACT figures
+   (impact(): learners active and courses completed, each closed month, aggregate only, a figure shown only on
+   MIN_COUNT learners, never naming one).
 7. NO STATUS IS CLAIMED. QEP's trust is how this platform keeps QEP's books apart; it holds no legal registration and
    claims none: forming a legal trust or charity is the Owner's act, after the solicitor (W1921 B4). CLAIM_WORDS is the
    census of the words a claim would use; no text here, no page and no export uses them.
@@ -79,9 +87,24 @@ PURPOSES = {
 }
 #  the channel of the existing routes (POST /api/v1/qep/contribute/<channel>) -> the purpose its gift is booked to
 CHANNEL_PURPOSE = {"zakat": "zakat", "sponsor_a_student": "sponsor_a_student"}
-KINDS = {"held": "asset", "given": "income", "spent": "expense"}
+#  G70 (FU-2921): granted (a grant from the Workstation, received) and charged (a charge paid to the Workstation, a spend
+#  of the purpose), each posted only by a person's approval in agentic_core/economy/qep_movements.py
+KINDS = {"held": "asset", "given": "income", "spent": "expense", "granted": "income", "charged": "expense"}
 CHART = {f"{k}:{p}": t for p in PURPOSES for k, t in KINDS.items()}
-SOURCES = ("trust_gift", "trust_spend")
+SOURCES = ("trust_gift", "trust_spend", "trust_grant", "trust_charge")
+MOVEMENT_KINDS = ("grant", "charge")
+MOVEMENTS_MOST = 2_000
+MOVEMENT_STATES = ("proposed", "approved", "declined")
+MOVEMENT_FIELDS = ("movement_id", "kind", "purpose", "amount_wst", "what_for", "state", "proposed_at", "decided_at",
+                   "trust_posting_id", "host_posting_id")
+#  G70 (FU-2919): a contributor's expression of interest, by invitation only (H20)
+INTEREST_WORDS_MOST = 1_000
+INVITES_MOST = 500
+INTEREST_SAID = ("You were invited by the Owner to say whether you would like to contribute to QEP. What you write is "
+                 "kept for the Owner only, is no application and no appointment, and you can erase it at any time. "
+                 "QEP's governance bodies are proposed, not established.")
+NOT_INVITED = "No invitation of that id is held for this account. Nothing was read or kept."
+INTEREST_ADULTS = "An expression of interest is an adult's own: a child's account is never invited. Nothing was kept."
 SPEND_STATES = ("proposed", "approved", "declined")
 
 SAID = ("QEP keeps its own books as a trust, hosted by the Workstation: its own ledger, never the Workstation's books "
@@ -94,8 +117,16 @@ PUBLISHED_SAID = ("Generated from QEP's own ledger, never typed: income and spen
                   f"A figure is shown only when at least {MIN_COUNT} givers (or {MIN_COUNT} spends) stand behind it, "
                   "and figures withheld together stand on as many; totals are the sums of the figures shown. No donor "
                   "or learner is named.")
-IMPACT_SAID = ("No impact figure is recorded for QEP yet, so none is shown and none is inferred: an impact figure is "
-               "published here only once it is measured.")
+IMPACT_SAID = ("Measured, never estimated: for each closed month, the learners active (a recorded review or a finished "
+               "lesson) and the courses completed (a record of completion kept). A figure is shown only when at least "
+               f"{MIN_COUNT} learners stand behind it; no learner is named, and review and demonstration accounts are "
+               "left out. Nothing is inferred from money given or spent.")
+IMPACT_NONE_SAID = ("No impact figure is measured for a closed month yet, so none is shown and none is inferred.")
+MOVEMENTS_SAID = ("Grants from the Workstation and charges paid to it, each approved by a person and booked to one "
+                  "purpose, shown whole: they name no person.")
+REDIRECT_SAID = ("This entity is of QEP's form, so the gift was given to QEP's trust: booked to this channel's purpose in "
+                 "QEP's own ledger, never posted in the entity's Workstation books. The entity's existing virtual balance "
+                 "stays where it is.")
 DONOR_REF_SAID = "A donor reference is not kept: QEP's books name no donor."
 OWNER_UNNAMED = "the Owner (sign-in off)"
 ERASED = "an erased account"
@@ -167,12 +198,13 @@ def governance_path():
 
 def _new() -> Dict[str, Any]:
     return {"api": "qep-trust-ledger/1", "trust_id": TRUST_ID, "currency": CURRENCY, "accounts": {}, "postings": [],
-            "gifts": [], "spends": []}
+            "gifts": [], "spends": [], "movements": []}
 
 
 def _read() -> Dict[str, Any]:
     doc = read_json_strict(ledger_path(), _new, expect=dict)
-    for k, t in (("accounts", dict), ("postings", list), ("gifts", list), ("spends", list)):
+    doc.setdefault("movements", [])          # G70 - a ledger written before movements existed holds none
+    for k, t in (("accounts", dict), ("postings", list), ("gifts", list), ("spends", list), ("movements", list)):
         if not isinstance(doc.get(k), t):
             raise StoreUnavailable(str(ledger_path()), f"not QEP's ledger's shape ({k})")
     if doc.get("trust_id") != TRUST_ID:
@@ -285,8 +317,10 @@ def _no_person_named(text: str) -> str:
 
 
 # ── giving (clause 1, through the existing routes) ───────────────────────────────────────────────────────────────
-def give(channel: str, amount_wst: Any, user) -> Dict[str, Any]:
-    """A gift through one of the existing routes, booked to that channel's purpose in QEP's own ledger."""
+def give(channel: str, amount_wst: Any, user, redirected_from: Optional[str] = None) -> Dict[str, Any]:
+    """A gift through one of the existing routes, booked to that channel's purpose in QEP's own ledger. G70 (FU-2920):
+    redirected_from names the entity of QEP's form the gift was sent to (an entity's id, never a person); the gift is
+    the trust's, and the entity's books are not touched."""
     purpose = CHANNEL_PURPOSE.get(channel)
     if purpose is None:
         raise TrustRefused(f"'{str(channel)[:40]}' is not a channel QEP takes a gift through.")
@@ -298,7 +332,8 @@ def give(channel: str, amount_wst: Any, user) -> Dict[str, Any]:
             raise TrustRefused(f"QEP's ledger holds {GIFTS_MOST} gifts, the most it keeps. Nothing was posted.", 409)
         p = _post(doc, f"held:{purpose}", f"given:{purpose}", amount, "trust_gift")
         gift = {"gift_id": "tg-" + uuid.uuid4().hex[:12], "at": p["at"], "purpose": purpose, "amount_wst": amount,
-                "channel": channel, "given_by": giver, "posting_id": p["posting_id"]}
+                "channel": channel, "given_by": giver, "posting_id": p["posting_id"],
+                **({"redirected_from": str(redirected_from)[:64]} if redirected_from else {})}
         doc["gifts"].append(gift)
         atomic_write_json(ledger_path(), doc)
     #  review 1 of G56 - the answer names the giver's own gift alone: a purpose's held balance here would let a giver
@@ -309,7 +344,8 @@ def give(channel: str, amount_wst: Any, user) -> Dict[str, Any]:
             "posting_id": p["posting_id"], "currency": "WST (virtual)",
             "donor_ref_kept": False, "donor_ref_said": DONOR_REF_SAID, "said": SAID, "status_said": NO_STATUS,
             "balance_basis": ("recorded in QEP's ledger as written, under its lock; no balance is answered, so no "
-                              "giver learns another's gift")}
+                              "giver learns another's gift"),
+            **({"redirected_from": str(redirected_from)[:64], "redirect_said": REDIRECT_SAID} if redirected_from else {})}
 
 
 def mine(user) -> Dict[str, Any]:
@@ -388,9 +424,10 @@ def ledger_view() -> Dict[str, Any]:
     by = {p: {k: doc["accounts"].get(f"{k}:{p}", 0.0) for k in KINDS} for p in PURPOSES}
     return {"trust_id": TRUST_ID, "postings": doc["postings"][-200:], "postings_count": len(doc["postings"]),
             "by_purpose_wst": by, "trial_balance": {"debits_wst": dr, "credits_wst": dr, "balanced": all(
-                round(v["held"] - v["given"] + v["spent"], 2) == 0 for v in by.values())},
+                round(v["held"] - v["given"] - v["granted"] + v["spent"] + v["charged"], 2) == 0 for v in by.values())},
             "spends": [{k: s[k] for k in ("spend_id", "purpose", "amount_wst", "what_for", "state", "proposed_at",
                                           "decided_at")} for s in doc["spends"]],
+            "movements": [{k: m.get(k) for k in MOVEMENT_FIELDS} for m in doc["movements"]],
             "currency": VIRTUAL, "said": SAID, "status_said": NO_STATUS}
 
 
@@ -421,9 +458,17 @@ def published(today: Optional[str] = None) -> Dict[str, Any]:
     this_month = (today or _today())[:7]
     gifts = {g["posting_id"]: g for g in doc["gifts"]}
     months: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    moved: Dict[str, Dict[str, Dict[str, float]]] = {}
     for p in doc["postings"]:
         m = str(p.get("at", ""))[:7]
         if not re.fullmatch(r"\d{4}-\d{2}", m) or m >= this_month:
+            continue
+        if p["source"] in ("trust_grant", "trust_charge"):
+            #  G70 (FU-2921) - a grant or a charge is the Workstation's movement, naming no person: shown whole, apart
+            #  from the givers' cells so that no gift can be worked out from it
+            side = "grants_in" if p["source"] == "trust_grant" else "charges_out"
+            cell = moved.setdefault(m, {"grants_in": {}, "charges_out": {}})[side]
+            cell[p["purpose"]] = round(cell.get(p["purpose"], 0.0) + p["amount_wst"], 2)
             continue
         row = months.setdefault(m, {"income": {}, "spending": {}})
         side = "income" if p["source"] == "trust_gift" else "spending"
@@ -432,14 +477,20 @@ def published(today: Optional[str] = None) -> Dict[str, Any]:
         c["count"] += 1
         c["keys"].add(gifts.get(p["posting_id"], {}).get("given_by") if side == "income" else p["posting_id"])
     out_months = []
-    totals = {"income": {q: 0.0 for q in PURPOSES}, "spending": {q: 0.0 for q in PURPOSES}}
-    for m in sorted(months):
+    totals = {s: {q: 0.0 for q in PURPOSES} for s in ("income", "spending", "grants_in", "charges_out")}
+    for m in sorted(set(months) | set(moved)):
         rec = {"month": m}
+        for side in ("grants_in", "charges_out"):
+            got = (moved.get(m) or {}).get(side) or {}
+            rec[side] = {"by_purpose": {q: {"amount_wst": got.get(q, 0.0)} for q in PURPOSES},
+                         "total_wst": round(sum(got.values()), 2)}
+            for q in PURPOSES:
+                totals[side][q] = round(totals[side][q] + got.get(q, 0.0), 2)
         for side in ("income", "spending"):
-            cells = {q: {"amount_wst": months[m][side].get(q, {}).get("amount_wst", 0.0),
-                         "count": months[m][side].get(q, {}).get("count", 0),
-                         "keys": set(months[m][side].get(q, {}).get("keys", ())),
-                         "n": len(months[m][side].get(q, {}).get("keys", ()))} for q in PURPOSES}
+            cells = {q: {"amount_wst": months.get(m, {}).get(side, {}).get(q, {}).get("amount_wst", 0.0),
+                         "count": months.get(m, {}).get(side, {}).get(q, {}).get("count", 0),
+                         "keys": set(months.get(m, {}).get(side, {}).get(q, {}).get("keys", ())),
+                         "n": len(months.get(m, {}).get(side, {}).get(q, {}).get("keys", ()))} for q in PURPOSES}
             _withhold(cells)
             shown = {q: ({"amount_wst": c["amount_wst"], "count": c["count"]} if c["shown"] else
                          {"withheld": True}) for q, c in cells.items()}
@@ -450,10 +501,93 @@ def published(today: Optional[str] = None) -> Dict[str, Any]:
                 if c["shown"]:
                     totals[side][q] = round(totals[side][q] + c["amount_wst"], 2)
         out_months.append(rec)
+    imp = impact(today)
     return {"trust_id": TRUST_ID, "purposes": {q: v["label"] for q, v in PURPOSES.items()}, "months": out_months,
             "totals_shown_wst": {s: {**t, "all": round(sum(t.values()), 2)} for s, t in totals.items()},
-            "open_month_shown": False, "minimum_count": MIN_COUNT, "impact": None, "impact_said": IMPACT_SAID,
+            "open_month_shown": False, "minimum_count": MIN_COUNT, "impact": imp,
+            "impact_said": IMPACT_SAID if imp["months"] else IMPACT_NONE_SAID, "movements_said": MOVEMENTS_SAID,
             "currency": VIRTUAL, "said": PUBLISHED_SAID, "status_said": NO_STATUS, "generated_from": "QEP's own ledger"}
+
+
+# ── G70 (FU-2923): measured impact, aggregate only ────────────────────────────────────────────────────────────────
+_MONTH_OF = re.compile(r"^(\d{4}-\d{2})-\d{2}")
+
+
+def _month(v: Any) -> Optional[str]:
+    m = _MONTH_OF.match(str(v or ""))
+    return m.group(1) if m else None
+
+
+def _learner_dirs() -> Dict[str, Any]:
+    """The two learner stores impact() reads, by their owning modules' names, beside each other under the data root.
+    Read only: nothing is written or made (completion._dir() would make its folder, and a reading route writes nothing,
+    W1737)."""
+    from agentic_core.religious_domain import api as _ra
+    from agentic_core.religious_domain.authored_lessons import completion as _cm
+    return {"hifz": _ra._HIFZ_STORE, "lessons": _ra._HIFZ_STORE.parent / _cm.COMPLETIONS_DIR}
+
+
+def _learner_files(d: Any) -> List[Any]:
+    return sorted(d.glob("*.json")) if d.is_dir() else []
+
+
+def _counted(doc: Any) -> bool:
+    """A learner's file counts unless it is a review account's or the demonstration learner's (W1950, W1772)."""
+    from agentic_core.auth import core as _core
+    return isinstance(doc, dict) and not doc.get(_core.REVIEW_MARK) and not doc.get("demo")
+
+
+def impact(today: Optional[str] = None) -> Dict[str, Any]:
+    """MEASURED IMPACT (FU-2923): read from the learners' own records, aggregate only, closed months only. Learners
+    active: distinct learner files with a recorded review (hifz_progress) or a finished lesson (qep_lesson_completions)
+    in the month. Courses completed: records of completion kept in the month. A figure is shown only when at least
+    MIN_COUNT learners stand behind it; a file that cannot be read whole is left out and counted as unread. It writes
+    nothing; no learner key, name or account reaches what it returns."""
+    import json as _json
+    this_month = (today or _today())[:7]
+    active: Dict[str, set] = {}
+    done: Dict[str, Dict[str, Any]] = {}
+    unread = 0
+    dirs = _learner_dirs()
+    for kind in ("hifz", "lessons"):
+        for f in _learner_files(dirs[kind]):
+            try:
+                doc = _json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                unread += 1
+                continue
+            if not _counted(doc):
+                continue
+            who = f"{kind}:{f.stem}"
+            if kind == "hifz":
+                for s in doc.get("sessions") or []:
+                    m = _month((s or {}).get("reviewed_at")) if isinstance(s, dict) else None
+                    if m and m < this_month:
+                        active.setdefault(m, set()).add(who)
+            else:
+                who = f"hifz:{f.stem}" if (dirs["hifz"] / f.name).exists() else who
+                for x in doc.get("facts") or []:
+                    m = _month((x or {}).get("finished_at")) if isinstance(x, dict) else None
+                    if m and m < this_month:
+                        active.setdefault(m, set()).add(who)
+                for r in doc.get("records") or []:
+                    m = _month((r or {}).get("recorded_at")) if isinstance(r, dict) else None
+                    if m and m < this_month:
+                        c = done.setdefault(m, {"count": 0, "who": set()})
+                        c["count"] += 1
+                        c["who"].add(who)
+    out = []
+    for m in sorted(set(active) | set(done)):
+        n_active = len(active.get(m, ()))
+        c = done.get(m, {"count": 0, "who": set()})
+        out.append({"month": m,
+                    "learners_active": ({"count": n_active, "measured": True} if n_active >= MIN_COUNT or not n_active
+                                        else {"withheld": True}),
+                    "courses_completed": ({"count": c["count"], "measured": True} if len(c["who"]) >= MIN_COUNT
+                                          else {"withheld": True} if c["count"] else {"count": 0, "measured": True})})
+    return {"months": out, "minimum_count": MIN_COUNT, "label": "measured", "unread_files": unread,
+            "source": "the learners' own records of reviews, finished lessons and records of completion",
+            "said": IMPACT_SAID}
 
 
 # ── governance (clause 2, H20) ────────────────────────────────────────────────────────────────────────────────────
@@ -529,7 +663,7 @@ def erase_hook(name: str, acct: Any) -> int:
             if g.get("given_by") in keys:
                 g["given_by"] = erased_key
                 n += 1
-        for s in doc["spends"]:
+        for s in doc["spends"] + doc["movements"]:
             for f in ("proposed_by", "decided_by"):
                 if s.get(f) in keys:
                     s[f] = ERASED
@@ -537,6 +671,114 @@ def erase_hook(name: str, acct: Any) -> int:
         if n:
             atomic_write_json(ledger_path(), doc)
     return n
+
+
+def erase_interest_hook(name: str, acct: Any) -> int:
+    """G70 (FU-2919): the erased account's invitations and expressions of interest taken out whole (they are the
+    person's own words, kept for the Owner only)."""
+    uid = (acct or {}).get("user_id") if isinstance(acct, dict) else None
+    if not (isinstance(uid, str) and uid) or not interest_path().exists():
+        return 0
+    with store_lock(interest_path()):
+        doc = _interest_read()
+        keep = [i for i in doc["invites"] if i.get("account_id") != uid]
+        n = len(doc["invites"]) - len(keep)
+        if n:
+            doc["invites"] = keep
+            atomic_write_json(interest_path(), doc)
+    return n
+
+
+# ── G70 (FU-2919): a contributor's expression of interest, by invitation (H20) ───────────────────────────────────────
+def interest_path():
+    return data_path("qep_trust", "interest.json")
+
+
+def _interest_read() -> Dict[str, Any]:
+    doc = read_json_strict(interest_path(), lambda: {"api": "qep-interest/1", "invites": []}, expect=dict)
+    if not isinstance(doc.get("invites"), list):
+        raise StoreUnavailable(str(interest_path()), "not QEP's invitations' shape")
+    return doc
+
+
+TIERS = {b["body_id"]: b["name"] for b in GOVERNANCE if b["kind"] == "collaboration tier"}
+
+
+def invite(account: str, tier: str) -> Dict[str, Any]:
+    """The Owner's command alone (python -m agentic_core.economy.qep_trust invite <account> <tier>): an invitation to
+    one adult's account to say whether they would like to contribute in a collaboration tier. No route reaches it."""
+    from agentic_core.auth import core as _core
+    if tier not in TIERS:
+        raise TrustRefused(f"A tier is one of {', '.join(TIERS)}.", field="tier")
+    users = _core._load_users_strict()
+    acct = (users or {}).get(account) if isinstance(account, str) else None
+    if not isinstance(acct, dict) or not acct.get("user_id"):
+        raise TrustRefused("No account of that name is held. Nothing was kept.", 404)
+    if _core.is_child_account(acct) or acct.get("review_mode") == "child":
+        raise TrustRefused(INTEREST_ADULTS, 403)
+    with store_lock(interest_path()):
+        doc = _interest_read()
+        if len(doc["invites"]) >= INVITES_MOST:
+            raise TrustRefused(f"At most {INVITES_MOST} invitations are kept.", 409)
+        if any(i.get("account_id") == acct["user_id"] and i.get("tier") == tier for i in doc["invites"]):
+            raise TrustRefused("This account is invited to this tier already; the invitation stands.", 409)
+        inv = {"invite_id": "qi-" + uuid.uuid4().hex[:12], "account_id": acct["user_id"], "tier": tier,
+               "invited_on": _today(), "invited_by": "the Owner's command", "words": None, "expressed_at": None}
+        doc["invites"].append(inv)
+        atomic_write_json(interest_path(), doc)
+    return inv
+
+
+def _invitee(user) -> str:
+    from agentic_core.auth import core as _core
+    from agentic_core.auth import owner_ids as _oi
+    u = user if isinstance(user, dict) else None
+    why = _oi.person_refusal(u)
+    if why:
+        raise TrustRefused(why, 403)
+    if _core.is_child_account(u) or (u or {}).get("review_mode") == "child":
+        raise TrustRefused(INTEREST_ADULTS, 403)
+    uid = _oi.account_id_of(u) if _signed_in() else None
+    if not uid:
+        raise TrustRefused("An invitation is answered by the signed-in adult it was sent to.", 401)
+    return uid
+
+
+def _shown_invite(i: Dict[str, Any]) -> Dict[str, Any]:
+    return {"invite_id": i["invite_id"], "tier": i["tier"], "tier_name": TIERS.get(i["tier"]),
+            "invited_on": i.get("invited_on"), "words": i.get("words"), "expressed_at": i.get("expressed_at")}
+
+
+def my_invitations(user) -> Dict[str, Any]:
+    uid = _invitee(user)
+    doc = _interest_read()
+    return {"invitations": [_shown_invite(i) for i in doc["invites"] if i.get("account_id") == uid],
+            "said": INTEREST_SAID, "status_said": NO_STATUS}
+
+
+def express(invite_id: Any, words: Any, user) -> Dict[str, Any]:
+    """The invited adult's own words (or None to erase them), kept for the Owner only."""
+    uid = _invitee(user)
+    if words is not None and (not isinstance(words, str) or not words.strip() or len(words) > INTEREST_WORDS_MOST):
+        raise TrustRefused(f"Your words are at most {INTEREST_WORDS_MOST} characters.", field="words")
+    if isinstance(words, str) and CLAIM_WORDS.search(words):
+        raise TrustRefused("QEP claims no registered status. Nothing was kept.", field="words")
+    with store_lock(interest_path()):
+        doc = _interest_read()
+        inv = next((i for i in doc["invites"] if i.get("invite_id") == invite_id and i.get("account_id") == uid), None)
+        if inv is None:
+            raise TrustRefused(NOT_INVITED, 404)
+        inv["words"] = words.strip() if isinstance(words, str) else None
+        inv["expressed_at"] = _now() if inv["words"] else None
+        atomic_write_json(interest_path(), doc)
+    return {"invitation": _shown_invite(inv), "said": INTEREST_SAID}
+
+
+def interest_for_owner() -> Dict[str, Any]:
+    """The Owner's view: each invitation and its words, by account id (the Owner knows whom they invited)."""
+    doc = _interest_read()
+    return {"invitations": [{**_shown_invite(i), "account_id": i.get("account_id")} for i in doc["invites"]],
+            "said": "Kept for the Owner only; no one else reads these.", "status_said": NO_STATUS}
 
 
 # ── routes ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -687,6 +929,47 @@ async def trust_decline_spend(spend_id: str, user: dict | None = Depends(get_cur
         raise http(e) from None
 
 
+class InterestIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    words: Optional[str] = None
+
+
+def _require_governance_open(user) -> None:
+    if not governance_open(user):
+        raise HTTPException(status_code=423, detail=HELD_GOVERNANCE)
+
+
+@router.get("/interest")
+async def trust_interest_mine(user: dict | None = Depends(get_current_user)):
+    """G70 (FU-2919) - the caller's own invitations to express interest, and their own words; held (H20)."""
+    _require_governance_open(user)
+    try:
+        return my_invitations(user)
+    except (StoreUnavailable, TrustRefused) as e:
+        raise http(e) from None
+
+
+@router.post("/interest/{invite_id}")
+async def trust_interest_express(invite_id: str, req: InterestIn, user: dict | None = Depends(get_current_user)):
+    """G70 (FU-2919) - the invited adult's words, kept for the Owner only; words null erases them; held (H20)."""
+    _require_governance_open(user)
+    try:
+        return express(invite_id, req.words, user)
+    except (StoreUnavailable, TrustRefused) as e:
+        raise http(e) from None
+
+
+@router.get("/interest/all")
+async def trust_interest_owner(user: dict | None = Depends(get_current_user)):
+    """G70 (FU-2919) - every invitation and its words, the Owner's alone; held (H20)."""
+    _require_governance_open(user)
+    try:
+        person_of(user, admin=True)
+        return interest_for_owner()
+    except (StoreUnavailable, TrustRefused) as e:
+        raise http(e) from None
+
+
 @router.post("/real-gift")
 async def trust_real_gift(req: RealGift, user: dict | None = Depends(get_current_user)):
     """W1921 clause 3 (X13) - real-money giving, built and held behind REAL_MONEY_ENABLED (H25): always refused 423
@@ -700,8 +983,17 @@ async def trust_real_gift(req: RealGift, user: dict | None = Depends(get_current
 def main(argv=None) -> int:
     import sys
     args = list(sys.argv[1:] if argv is None else argv)
+    if len(args) == 3 and args[0] == "invite":
+        try:
+            inv = invite(args[1], args[2])
+        except (TrustRefused, StoreUnavailable) as e:
+            print(f"refused: {e}")
+            return 1
+        print(f"invited: {args[1]} to {TIERS[inv['tier']]} ({inv['invite_id']})")
+        return 0
     if len(args) != 3 or args[0] != "established":
-        print("usage: python -m agentic_core.economy.qep_trust established <body_id> <YYYY-MM-DD>")
+        print("usage: python -m agentic_core.economy.qep_trust established <body_id> <YYYY-MM-DD>\n"
+              "       python -m agentic_core.economy.qep_trust invite <account> <tier_id>")
         return 2
     try:
         rec = record_dated(args[1], args[2])

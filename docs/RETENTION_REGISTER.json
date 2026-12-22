@@ -5935,9 +5935,9 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: QEP's giving is held (hold H18) and opens only for the Owner's review accounts and the administrator, and the drive's people are ordinary accounts (G56, W1921)",
-   "holds": "QEP's own ledger, kept as a trust (W1921, P6.11; merged round G56): its accounts and postings by purpose, each gift's purpose, amount, channel and the giver's account id (kept for the giver's own statement, never published), and each spend's purpose, amount, what it is for, its state and who proposed and decided it. No donor reference and no learner is kept",
+   "holds": "QEP's own ledger, kept as a trust (W1921, P6.11; merged round G56): its accounts and postings by purpose, each gift's purpose, amount, channel and the giver's account id (kept for the giver's own statement, never published), and each spend's purpose, amount, what it is for, its state and who proposed and decided it. No donor reference and no learner is kept; G70 (FU-2920, FU-2921): a redirected gift's entity id (an entity's, never a person's), and each grant or charge between the trust and the Workstation (kind, purpose, amount, what it is for, its state, who proposed and decided it, and both books' posting ids)",
    "erasure": {
-    "method": "agentic_core.retention.erase, the hook table's row qep_trust (agentic_core/auth/erase_person.py HOOKS): the giver's account id taken out of each gift, kept under one fresh erased key so a closed month's published figures do not change; who proposed or decided a spend shown as an erased account; the gifts stay in QEP's books (G56, W1921)",
+    "method": "agentic_core.retention.erase, the hook table's row qep_trust (agentic_core/auth/erase_person.py HOOKS): the giver's account id taken out of each gift, kept under one fresh erased key so a closed month's published figures do not change; who proposed or decided a spend or a movement shown as an erased account; the gifts stay in QEP's books (G56, W1921)",
     "key": "the account's id"
    },
    "period": {
@@ -5960,6 +5960,29 @@
    "why_not_reached": "not reached by the drive: written by the Owner's command alone (python -m agentic_core.economy.qep_trust established), no route reaches it",
    "holds": "the dates the Owner records that a proposed body of QEP's governance was established (W1921, P6.11 clause 2; hold H20); no person: recorded by \"the Owner's command\"",
    "kept": "holds no person's data: each record is a body's id and the date the Owner recorded it established, by the Owner's command; kept as QEP's governance record",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_trust/interest.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/qep_trust.py:interest_path"
+   ],
+   "lives": [
+    "qep_trust/interest.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: an invitation is made by the Owner's command alone (python -m agentic_core.economy.qep_trust invite) and the routes are held (hold H20), open only for the Owner's review accounts (G70, FU-2919)",
+   "holds": "each invitation to express interest in QEP (G70, FU-2919; hold H20): the invited adult's account id, the collaboration tier, the day invited, and the invited adult's own words and when they wrote them, kept for the Owner only",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row qep_trust/interest.json (agentic_core/auth/erase_person.py HOOKS): the account's invitations and words taken out whole; the invited adult can also erase their words themselves (POST /api/v1/qep/trust/interest/{invite_id} with words null)",
+    "key": "the account's id"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

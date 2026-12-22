@@ -827,7 +827,10 @@ def test_g58_fu2862_fu2190_the_callback_page_and_the_newcomers_preferences(clien
     app = _code("App.tsx")
     assert '<Route path="/signin/outside/callback" element={<OutsideSignInCallback />} />' in app
     cb = " ".join(_code("pages/OutsideSignInCallback.tsx").split())
-    assert "setToken(d.access_token); setRefreshToken(d.refresh_token); nav(returnPath(d.return_to ?? '/'));" in cb
+    #  G70 (FU-2928; CHANGED ON PURPOSE) - the pair is kept by one helper, from the callback's answer or, for an account
+    #  with a second factor, from the verify route's; the path back is only ever on this site (returnPath)
+    assert "setToken(d.access_token as string); setRefreshToken(d.refresh_token as string); nav(returnPath(to));" in cb
+    assert "signedIn(d, d.return_to ?? '/')" in cb and "signedIn(d, back.current)" in cb
     comp = _code("components/OutsideSignIn.tsx")
     assert comp.count("if (!st || st.held) return null;") == 2
     assert "<OutsideSignInStart back={back} />" in _code("pages/Login.tsx")

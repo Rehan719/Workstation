@@ -45250,18 +45250,24 @@ def test_w600_p311_the_qep_vsb_has_an_economic_model_that_is_its_own(client):
             "the established QEP entity carries an owner share, so it silently got the generic template",
             _econ["waterfall"])
 
+    #  G70 (FU-2920; CHANGED ON PURPOSE) - A NEW GIFT TO AN ENTITY OF QEP'S FORM IS REDIRECTED INTO QEP'S TRUST: booked to
+    #  the channel's purpose in QEP's own ledger, never posted in the entity's Workstation books. READ THE BOOKS BACK, not
+    #  the channel's own response (W439): QEP's ledger moved by the gifts, the entity's books did not.
     from agentic_core.economy.ledger import VirtualLedger
+    from agentic_core.economy import qep_trust as _qt600
     _before = VirtualLedger(_qid).balances()
+    _gifts_before = len(_qt600._read()["gifts"])
     for _path600, _amount in (("/api/v1/qep/contribute/zakat", 250.0),
                               ("/api/v1/qep/contribute/sponsor-a-student", 100.0)):
         _c = client.post(_path600, json={"vsb_id": _qid, "amount_wst": _amount})
         assert _c.status_code == 200, (_path600, _c.status_code, _c.text[:180])
-    #  READ THE BOOKS BACK, not the channel's own response: a route returning {"recorded": true} while
-    #  posting nothing is the W439 defect this platform already found once
-    _after = VirtualLedger(_qid).balances()
-    assert _after.get("revenue", 0.0) - _before.get("revenue", 0.0) == 350.0, (
-        "a contribution through the channels did not reach the entity's BOOKS; the routes answered but the "
-        "ledger did not move", _before.get("revenue"), _after.get("revenue"))
+        assert _c.json().get("redirected_from") == _qid and _c.json().get("trust_id") == "qep-trust", _c.json()
+    _new600 = _qt600._read()["gifts"][_gifts_before:]
+    assert [(g["purpose"], g["amount_wst"], g.get("redirected_from")) for g in _new600] == [
+        ("zakat", 250.0, _qid), ("sponsor_a_student", 100.0, _qid)], (
+        "a gift to an entity of QEP's form did not reach QEP's own ledger, to the channel's purpose", _new600)
+    assert VirtualLedger(_qid).balances() == _before, (
+        "a gift to an entity of QEP's form was posted in its Workstation books, not redirected into QEP's trust")
     #  the Zakat channel must NOT rule on anyone's zakat obligation — §11 forbids the platform ruling on a
     #  religious matter, and whether a donor's obligation is discharged is exactly such a ruling
     _z = client.post("/api/v1/qep/contribute/zakat", json={"vsb_id": _qid, "amount_wst": 1.0}).json()
@@ -45297,33 +45303,21 @@ def test_w600_p311_the_qep_vsb_has_an_economic_model_that_is_its_own(client):
         "a path segment in vsb_id was not refused, and it is interpolated into a ledger file path",
         _bad.status_code, _bad.text[:200])
 
-    #  THE DECLARED-TAG CONSUMER, DRIVEN. Posting a tag outside POSTING_SOURCES makes
-    #  postings_by_source() report it under `unknown_sources` with declared: False, and
-    #  /api/v1/economy/board-pack surfaces that to a donor as "a source nobody recognises".
-    _split = VirtualLedger(_qid).postings_by_source()
-    _bysrc = {r["source"]: r for r in _split["by_source"]}
+    #  THE DECLARED TAGS STAY DECLARED: qep_zakat and qep_sponsor_a_student remain in POSTING_SOURCES, so an entity's
+    #  postings made through the channels before G70 (FU-2920) still read as a recognised source on its board pack
     for _tag in ("qep_zakat", "qep_sponsor_a_student"):
-        assert _tag in _bysrc, (
-            f"the channel did not tag its posting {_tag}, so the money is in the books with nothing saying "
-            f"which channel brought it in", sorted(_bysrc))
-        assert _bysrc[_tag]["declared"] is True, (
-            f"{_tag} is emitted but NOT declared in POSTING_SOURCES, so a donor reading this entity's board "
-            f"pack is told its own channel is a source nobody recognises", _split["unknown_sources"])
+        assert _tag in VirtualLedger.POSTING_SOURCES, _tag
+    _split = VirtualLedger(_qid).postings_by_source()
     assert [s for s in _split["unknown_sources"] if str(s).startswith("qep_")] == [], (
         "a qep_ channel tag is undeclared", _split["unknown_sources"])
 
-    #  THE DONOR STATEMENT READS THE POSTINGS, NOT THE LEGACY ENTRIES. record() writes an entry carrying no
-    #  source at all - the tag goes on the balanced posting - so a statement built from `entries` reports
-    #  0.00 for every channel while the money sits in the books: silently empty, not honestly zero.
+    #  THE DONOR STATEMENT READS THE POSTINGS, NOT THE LEGACY ENTRIES: the entity's own books, where (G70) no new gift
+    #  lands, so its channels read 0.00, honestly, and the gifts are in QEP's trust's statement instead
     _st = client.get(f"/api/v1/qep/contribute/statement/{_qid}")
     assert _st.status_code == 200, (_st.status_code, _st.text[:200])
     _sj = _st.json()
-    assert _sj["contributions_by_channel_wst"].get("zakat") == 251.0, (
-        "the donor statement does not report the Zakat channel's real total; a statement built from the "
-        "legacy entries finds no source tag anywhere and reports zero",
-        _sj["contributions_by_channel_wst"])
-    assert _sj["contributions_by_channel_wst"].get("sponsor_a_student") == 101.0, (
-        _sj["contributions_by_channel_wst"])
+    assert sum(_sj["contributions_by_channel_wst"].values()) == 0.0, (
+        "the entity's statement shows a gift that G70 redirected into QEP's trust", _sj["contributions_by_channel_wst"])
     #  WOULD-ALLOCATE IS NOT A RECORD OF DISTRIBUTIONS MADE, and says so
     assert "not a record of distributions made" in _sj["allocation_basis"], _sj["allocation_basis"]
     assert _sj["would_allocate_wst"]["owner"] == 0.0, (
@@ -127119,6 +127113,11 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                                                      "the exact text it serves, once a scholar approved it, and says the "
                                                      "roster's role word, never the scholar"),
             "agentic_core/organism/selection.py": "it reads the satisfaction figure (summary), declared platform-wide",
+            #  CHANGED ON PURPOSE (2026-12-22, merged round G70: FU-2933's read side): the boards read one record, the
+            #  list of ruling phrases a rostered scholar approved at its own versioned key, through published_body
+            "agentic_core/religious_domain/community/boards.py": (
+                "it reads only the record at board-ruling-phrases:v<n>, the scholar-approved list of ruling phrases, "
+                "and only while published_body says it stands approved at its text; no person's item or queue"),
             "agentic_core/reactor/religion/qep_authoring/qep_authoring.py": (
                 "its get_pending task lists the queue, and no route reaches a reactor: the factory and registry that "
                 "build one are imported by nothing outside agentic_core/reactor"),
@@ -147199,6 +147198,19 @@ def _g08_w1719_grant(client, headers, full):
     return _AG.request(adm, vid, ["entity"], "read", _AG.PURPOSES[0], "w1719 a made-up support request", 1)["id"]
 
 
+def _g70_w1719_invite(a_name):
+    """G70 (FU-2919) - an invitation to A's account (the Owner's command), one a tier: a tier A is not yet invited to,
+    else A's invitation already kept (the recipe is asked once a route)."""
+    from agentic_core.economy import qep_trust as qt
+    for tier in qt.TIERS:
+        try:
+            return qt.invite(a_name, tier)["invite_id"]
+        except qt.TrustRefused as e:
+            if e.status != 409:
+                raise
+    return qt._interest_read()["invites"][-1]["invite_id"]
+
+
 def _g58_w1719_offer(a_name, can):
     """G58 (FU-2424) - an administrator's offer to A of a record that is no one's, kept as record_returns keeps it."""
     import uuid as _u
@@ -148115,6 +148127,14 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         #  under A's account id, approved and declined as B; QEP's ledger's bytes held unchanged
         "spend_id": (lambda: __import__("agentic_core.economy.qep_trust", fromlist=["x"]).propose_spend(
             {"purpose": "zakat", "amount_wst": 1.0, "what_for": f"w1719 made up {can}"}, full["a"] + "-id")["spend_id"],
+            None, lambda i: digest(__import__("agentic_core.economy.qep_trust", fromlist=["x"]).ledger_path())),
+        #  CHANGED ON PURPOSE (2026-12-22, merged round G70: FU-2919, FU-2921): an invitation to A's account to express
+        #  interest in QEP (the Owner's command), written to and read as B; a grant between QEP's trust and the
+        #  Workstation proposed under A's account id, approved and declined as B; the stores' bytes held unchanged
+        "invite_id": (lambda: _g70_w1719_invite(full["a"]), None, lambda i: digest(__import__("agentic_core.economy.qep_trust", fromlist=["x"]).interest_path())),
+        "movement_id": (lambda: __import__("agentic_core.economy.qep_movements", fromlist=["x"]).propose(
+            {"kind": "grant", "purpose": "zakat", "amount_wst": 1.0, "what_for": f"w1719 made up {can}"},
+            full["a"] + "-id")["movement_id"],
             None, lambda i: digest(__import__("agentic_core.economy.qep_trust", fromlist=["x"]).ledger_path())),
         #  CHANGED ON PURPOSE (2026-12-19, merged round G58: FU-2424): an offer to A of a record that is no one's,
         #  confirmed and declined as B: answered as for no offer; the offers' bytes held unchanged

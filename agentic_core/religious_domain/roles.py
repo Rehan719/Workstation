@@ -245,6 +245,14 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/trust/spends/{{spend_id}}/approve": "platform",
     f"POST {_Q}/trust/spends/{{spend_id}}/decline": "platform",
     f"POST {_Q}/trust/real-gift": "platform",
+    #  G70 (FU-2919, FU-2921): an invited adult's own expression of interest (H20) and the trust's movements (H18)
+    f"GET {_Q}/trust/interest": "platform",
+    f"POST {_Q}/trust/interest/{{invite_id}}": "platform",
+    f"GET {_Q}/trust/interest/all": "platform",
+    f"GET {_Q}/trust/movements": "platform",
+    f"POST {_Q}/trust/movements": "platform",
+    f"POST {_Q}/trust/movements/{{movement_id}}/approve": "platform",
+    f"POST {_Q}/trust/movements/{{movement_id}}/decline": "platform",
     # api/qep_intelligence.py
     f"GET {_Q}/xai/explanations": "platform",
     f"POST {_Q}/recommendation/update": "platform",

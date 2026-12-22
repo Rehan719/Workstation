@@ -35020,7 +35020,7 @@
       "slot": "P6.18",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). LIC2 (2026-12-21): the Owner's licence check (the Owner's laptop session, read-only) read Tanzil's licence page again: CC BY 3.0 with Tanzil's stricter terms, verbatim copies only (changing the text is not allowed), commercial use allowed, crediting the Tanzil Project with a link and keeping its notice; verdict PASS, entered on row tanzil-text-licence (its licence_check). Nothing was fetched or pinned and nothing is released: the file and its pin are still the round's, and the scholar's review (H09, H16) still holds; the row stays open.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). G70 (merged round, 2026-12-22) did NOT pin the file: no licensed Tanzil file is in the tree yet (the Owner places it; the licence check of 21 Dec reads PASS, verbatim with credit). The 0.25-day rider runs once the file is placed.",
       "slot_source": "the Owner chose the file on 4 Dec and ruled on 2026-12-11 (E6) that a round puts it in the tree and pins it: P6.18 clause 1's",
       "tier": 3
     },
@@ -46790,7 +46790,7 @@
       "slot": "P6.7",
       "status": "open",
       "closed_by": null,
-      "note": "G51 (2026-12-19): the report control is drawn on each post and each event (components/qep/CommunityLinks.tsx ReportControl, rendered in Community.test.tsx with a blind); child mode's tell-someone button and the translator's page remain, so the row stays open (tier 2: no later round names its file).",
+      "note": "G51 (2026-12-19): the report control is drawn on each post and each event (components/qep/CommunityLinks.tsx ReportControl, rendered in Community.test.tsx with a blind); child mode's tell-someone button and the translator's page remain, so the row stays open (tier 2: no later round names its file). G70 (merged round, 2026-12-22) BUILT the rest: child mode's TellAModerator (POST /api/v1/child-mode/moderation/tell-someone, held H58, in the server's words) beside the safeguarding lead's Tell someone, and the translator's page components/qep/TranslatorWork.tsx (held H60), mounted in QEPStudio; rendered tests TellAModerator.test.tsx, TranslatorWork.test.tsx. To close at G70's landing under its round id.",
       "slot_source": "the report control's place is G51's posts (P6.7 cl 1)",
       "tier": 2,
       "batched_into": {
@@ -46886,7 +46886,7 @@
       "slot": "P6.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G70 (merged round, 2026-12-22) BUILT it: pages/OutsideSignInCallback.tsx takes the 401 step token and asks for the code (or a recovery code) as the sign-in page does; rendered test OutsideSignInCallback.test.tsx (G70 block). To close at G70's landing under its round id.",
       "slot_source": "G46 placed outside sign-in on P6.1 clause 2",
       "tier": 2
     },
@@ -46958,7 +46958,7 @@
       "slot": "P6.8",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G70 (merged round, 2026-12-22) BUILT it: Breakouts on TeachingSession.tsx (the teacher's split by peer ids and its end; a learner's breakout found, moved into with ?room=breakout through useLiveRoom's new query, and back); rendered test TeachingSession.breakouts.test.tsx. To close at G70's landing under its round id.",
       "tier": 2,
       "slot_source": "G52's own departure on P6.8, the item whose clauses it leaves unbuilt"
     },
@@ -47133,7 +47133,7 @@
       "slot": "P6.4",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G70 (merged round, 2026-12-22) BUILT it: OwnStreak on MemorisationExtras.tsx (the adult's own switch and count in the server's words; a child's 403 draws nothing; a held 423 its sentence only); rendered test OwnStreak.test.tsx. To close at G70's landing under its round id.",
       "slot_source": "the streak's page is P6.4's own (memorisation extras)",
       "tier": 3
     },
@@ -47442,7 +47442,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: an invitation by the Owner's command alone (python -m agentic_core.economy.qep_trust invite <account> <tier>; never a child's account), the invited adult's words kept for the Owner only (qep_trust/interest.json), erasable by them and by the account's erasure (hook qep_trust/interest.json), held under H20 (GET/POST /api/v1/qep/trust/interest, GET /interest/all the Owner's alone); guard test_g70_trust_money.py::test_fu2919_, blinds B9-B12. To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47461,7 +47461,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "Not the Owner's (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a build row paired with FU-2921; new gifts redirected into qep-trust booked to the channel's purpose; existing virtual balances stay until FU-2921's approved grants exist. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
+      "note": "Not the Owner's (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a build row paired with FU-2921; new gifts redirected into qep-trust booked to the channel's purpose; existing virtual balances stay until FU-2921's approved grants exist. G70 (merged round, 2026-12-22) BUILT it: a new gift through P3.23's channel to an entity of form qep_waqf_trust is booked in QEP's trust to the channel's purpose (redirected_from: the entity's id), held (H18), never posted in the entity's Workstation books; existing balances stay; guard test_g70_trust_money.py::test_fu2920_, blinds B1-B2; test_w600_ changed on purpose. To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): paired with FU-2921, it rides merged round G57 as a rider with it (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47480,7 +47480,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: agentic_core/economy/qep_movements.py - a grant (Workstation to trust) and a charge (trust to Workstation, a spend of a purpose), proposed by the Owner, posted only on a person's approval, in QEP's ledger and in the Workstation's host books (ledger.QEP_HOST_ID, which take these two sources alone, and no entity's ledger takes them), each naming the other's posting; guard test_g70_trust_money.py::test_fu2921_, blinds B3-B8. The host books start empty and no host balance is checked (FU-3200). To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47517,7 +47517,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: qep_trust.impact() - learners active and courses completed per closed month, from the learners' own records, review and demonstration records left out, a figure shown only on MIN_COUNT learners, labelled measured, naming no learner, in the published books; guard test_g70_trust_money.py::test_fu2923_, blinds B13-B15. A person counted under two different keys in the two stores counts twice (FU-3201). To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47576,7 +47576,7 @@
       "slot": "P6.7",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G70 (merged round, 2026-12-22) built the READ SIDE: boards.approved_phrases() reads the list a rostered scholar approved at board-ruling-phrases:v1 through the review gate (a changed text not read), adding to the fixed list, never removing from it; guard test_g70_trust_money.py::test_fu2933_, blinds B16-B17. The row stays open for the scholar's approved list (Scholar).",
       "slot_source": "P6.7 clause 1's ACCEPT (the ruling routed to Ask a Scholar)",
       "tier": 2
     },
@@ -47617,7 +47617,7 @@
       "slot": "P6.7",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G70 (merged round, 2026-12-22) BUILT it: SharedWithMe on Boards.tsx lists GET /api/v1/qep/community/shares/mine; rendered test Boards.shared.test.tsx. To close at G70's landing under its round id.",
       "slot_source": "P6.7 clause 1's in-platform sharing",
       "tier": 2
     },
@@ -48570,6 +48570,61 @@
         "by": "W3124",
         "on": "2026-12-22"
       }
+    },
+    {
+      "id": "FU-3200",
+      "title": "The Workstation's host books for QEP's trust start empty and a grant to the trust checks no host balance",
+      "why": "G70 (FU-2921) posts an approved grant in the Workstation's host books (ledger.QEP_HOST_ID) as Dr qep_trust_grant / Cr cash and an approved charge as Dr cash / Cr qep_trust_charge. Nothing funds the host books and no host balance is checked, so their virtual cash stands below zero after a grant (the answer says so). ACCEPT: a round funds the host books from a stated source and refuses a grant above their virtual cash, with a guard and a blind (the Owner may rule instead that they may stand below zero, recorded on this row).",
+      "source": "G70 (FU-2921; P6.11)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/economy/qep_movements.py",
+        "agentic_core/economy/ledger.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "P6.11's movements between the trust and the Workstation (FU-2921), which G70 built"
+    },
+    {
+      "id": "FU-3201",
+      "title": "QEP's measured impact counts a learner once per store key, so a learner kept under different keys in the two stores counts twice",
+      "why": "G70 (FU-2923) counts learners active as distinct files in hifz_progress and qep_lesson_completions, joined by the file's key. The two stores key a learner the same way in the usual case (religious_domain/api.py _learner_key and plans.key_for), but an account whose name needed W3102's account-id suffix may be kept under different keys, and is then counted twice. ACCEPT: both stores read through one key function for the account, or the figure says it is an upper bound; a guard drives the case.",
+      "source": "G70 (FU-2923; P6.11)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/economy/qep_trust.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "P6.11 clause 1's dashboard of impact (FU-2923, built by G70)"
+    },
+    {
+      "id": "FU-3202",
+      "title": "G70's new pages were not re-read by the token and contrast census, and the teaching page's breakout keeps the main room's audio",
+      "why": "G70 drew the second factor on the outside sign-in's callback, the adult's own streak, the posts shared with a person, breakouts, child mode's tell-a-moderator and the translator's page with the existing semantic tokens. G31 and G62 (the token and contrast census on these pages) have not landed, so no census re-read them. A learner who moves into a breakout stays joined to the session's room (the server needs them there), so the main room's audio still plays. ACCEPT: G31/G62's census reads these pages in light and dark; the breakout mutes the main room's audio while the learner is in it, with a rendered test.",
+      "source": "G70 (P6.1, P6.4, P6.7, P6.8)",
+      "found": "2026-12-22",
+      "files": [
+        "apps/workstation-superapp/src/components/qep/TeachingSession.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "P6.8's teaching page (FU-2896, drawn by G70) and the pages G70 drew"
     }
   ],
   "routes": [

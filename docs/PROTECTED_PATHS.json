@@ -818,6 +818,10 @@
    "why": "QEP's own books as a trust (G56, W1921, P6.11; holds H18, H20, H25): its own ledger, never the Workstation's books or the Capital Fund; each gift spent on its purpose alone, a person approving each spend; the published books aggregate only; the real-money rail held"
   },
   {
+   "glob": "agentic_core/economy/qep_movements.py",
+   "why": "grants and charges between QEP's trust and the Workstation (G70, FU-2921, P6.11; hold H18): each proposed by the Owner and posted only on a person's approval, in both books, each naming the other's, booked to one purpose; virtual WST only; a loop that could edit it could move the trust's money or let a machine approve"
+  },
+  {
    "glob": "agentic_core/customers/**",
    "why": "an entity's own customers (G56, W1926, P6.15): made-up parties only; a second entity reads none of them; a rating is only what the customer gave"
   },
