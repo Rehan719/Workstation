@@ -58,6 +58,9 @@ OWNERS_RUN = {"on": "2026-12-22", "entries": 150, "topics": 132, "core_topics": 
 _TOP_KEYS = {"about", "collection", "source_row", "provider", "collection_size", "cap", "cap_reasoning",
              "core_topic_cap", "other_topic_cap", "per_topic_reasoning", "criteria", "english", "topics", "entries",
              "changed_by"}
+_ENGLISH_KEYS = {"review_accounts", "review_ruling", "public", "public_ruling", "why"}
+_CRITERIA_KEYS = {"ruling", "reasoning", "coverage", "order", "topics", "max_entries", "max_per_core_topic",
+                  "max_per_other_topic", "source_topics", "prefer", "how_matched", "scholar_confirms", "adopted_by"}
 
 
 def owners_selection(sel=None):
@@ -70,10 +73,20 @@ def owners_selection(sel=None):
     closed to the public. Returns the selection."""
     from agentic_core.religious_domain.worship import hisn
     tree = ROOT / "docs/HISN_SELECTION.json"
-    assert not _ARABIC.search(tree.read_text(encoding="utf-8")), "Arabic script in the selection"
+    raw = tree.read_text(encoding="utf-8")
+    assert not _ARABIC.search(raw), "Arabic script in the selection"
+    assert raw.isascii(), "a script other than plain ASCII in the selection (no text of an entry, in any script)"
     sel = hisn.read_selection(tree) if sel is None else sel
     hisn.check(sel)
     assert set(sel) == _TOP_KEYS, sorted(set(sel) ^ _TOP_KEYS)
+    assert json.dumps(sel, ensure_ascii=False).isascii(), "a script other than ASCII in the selection (escaped)"
+    #  G74 review 1: no text tucked under a nested key either (the record's check leaves these blocks open)
+    assert set(sel["english"]) == _ENGLISH_KEYS and set(sel["english"]["review_ruling"]) == {"by", "on"}, \
+        sorted(set(sel["english"]) ^ _ENGLISH_KEYS)
+    assert set(sel["criteria"]) == _CRITERIA_KEYS and set(sel["criteria"]["ruling"]) == {"by", "on", "words"}, \
+        sorted(set(sel["criteria"]) ^ _CRITERIA_KEYS)
+    assert all(set(t) == {"id", "label", "match"} for t in sel["criteria"]["topics"])
+    assert set(sel["collection_size"]) == {"topics", "entries"}
     crit = {t["id"]: t["label"] for t in sel["criteria"]["topics"]}
     topics, entries = sel["topics"], sel["entries"]
     assert len(topics) == OWNERS_RUN["topics"] == sel["collection_size"]["topics"]
