@@ -95,8 +95,9 @@ describe('G62 - the website preview is drawn inert', () => {
     const doc = frame.getAttribute('srcdoc') ?? '';
     expect(routesLeft(doc)).toEqual([]);
     expect(doc).toContain(WITHHELD_MARK);
+    // review 1, CHANGED ON PURPOSE (tighter): the policy is the document's first element, straight after its doctype
     expect(doc.indexOf(`<meta http-equiv="Content-Security-Policy" content="${PREVIEW_POLICY}">`))
-      .toBe(doc.indexOf('<head>') + '<head>'.length);
+      .toBe('<!DOCTYPE html>'.length);
     expect(PREVIEW_POLICY).toContain("default-src 'none'");
     expect(PREVIEW_POLICY).not.toMatch(/script-src/);
     for (const kept of ['G62 made-up heading', 'G62 made-up words', 'justify-content:center']) expect(doc).toContain(kept);
@@ -107,5 +108,18 @@ describe('G62 - the website preview is drawn inert', () => {
     const bare = previewDocument('<p>plain</p><script>x()</script>');
     expect(bare.startsWith('<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy"')).toBe(true);
     expect(routesLeft(bare)).toEqual([]);
+  });
+
+  it('review 1: no "<head>" in a comment or attribute moves the policy, and no removal joins an Arabic reference', () => {
+    const meta = `<meta http-equiv="Content-Security-Policy" content="${PREVIEW_POLICY}">`;
+    for (const page of ['<!-- <head> --><p>x</p>', '<p title="<head>">x</p>', '<!doctype html><p title="<head>">x</p>']) {
+      const doc = previewDocument(page);
+      expect(doc.indexOf(meta)).toBe(/^<!doctype html>/i.test(page) ? '<!doctype html>'.length : 0);
+    }
+    // a removed element joined '&#x6' and '27;' into a reference to an Arabic letter W738's rule never read
+    const joined = inert('<p>&#x6<script>x</script>27;&#x6<template></template>44;&#160<base>8;</p>');
+    expect(joined).not.toMatch(/&#x0*6[0-9a-f]{2};|&#1[56][0-9]{2};/i);
+    // an event attribute after a slash is an attribute too
+    expect(inert('<svg/onload="x()"></svg><img src="x"/onerror="y()">')).not.toMatch(/on(load|error)/i);
   });
 });

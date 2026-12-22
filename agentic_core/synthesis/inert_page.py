@@ -28,8 +28,8 @@ _RUNNING = ("script", "iframe", "object", "embed", "frame", "frameset", "applet"
 _PAIRED = re.compile(r"<\s*(" + "|".join(_RUNNING) + r")\b[^>]*>.*?<\s*/\s*\1\s*>", re.I | re.S)
 _SINGLE = re.compile(r"<\s*/?\s*(?:" + "|".join(_RUNNING) + r"|base)\b[^>]*>", re.I)
 _REFRESH = re.compile(r"<\s*meta\b[^>]*http-equiv\s*=\s*['\"]?\s*refresh[^>]*>", re.I)
-#  an event attribute, quoted or not
-_ON_ATTR = re.compile(r"""\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", re.I)
+#  an event attribute, quoted or not, after white space or a slash (<svg/onload=...> is an attribute too)
+_ON_ATTR = re.compile(r"""[\s/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", re.I)
 #  an address that runs code or is a document of its own
 _BAD_URL = re.compile(r"""(\s(?:href|src|action|formaction|xlink:href|data|poster|background)\s*=\s*)("|')?\s*"""
                       r"""(?:javascript|vbscript|data\s*:\s*text/html)\s*:?[^"'\s>]*("|')?""", re.I)
@@ -62,9 +62,11 @@ def inert(html: str) -> str:
     generated style content (module docstring). Idempotent."""
     s = str(html or "")
     for _ in range(4):      # a nest (<scr<script></script>ipt>) is peeled one layer each pass
-        t = _PAIRED.sub("", s)
-        t = _SINGLE.sub("", t)
-        t = _REFRESH.sub("", t)
+        #  review 1 - a removed element leaves a space, never nothing: "&#x6<script></script>27;" joined to "&#x627;",
+        #  an Arabic reference W738's rule (which read the page before this) never saw
+        t = _PAIRED.sub(" ", s)
+        t = _SINGLE.sub(" ", t)
+        t = _REFRESH.sub(" ", t)
         t = _ON_ATTR.sub("", t)
         t = _BAD_URL.sub(lambda m: m.group(1) + '"#"', t)
         if t == s:

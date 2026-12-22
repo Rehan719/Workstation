@@ -146,7 +146,24 @@ def test_fu2186_the_synthesis_website_is_kept_inert_where_it_is_stored_and_where
     assert "setPreviewHtml(previewDocument(content));" in st and st.count("setPreviewHtml(") == 2
     assert "const blob = new Blob([previewHtml], { type: 'text/html' });" in st
     assert "PREVIEW_POLICY = \"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:\"" in page
-    _vitest("pages/synthesis/SynthesisStudio.preview.g62.test.tsx", tmp_path, 3)
+    _vitest("pages/synthesis/SynthesisStudio.preview.g62.test.tsx", tmp_path, 4)
+
+
+def test_fu2186_review1_no_removal_joins_an_arabic_reference_and_no_slashed_event_attribute_stays():
+    """G62 review 1 (FU-2186; religious content). W738's rule reads the website BEFORE inert() (on /generate and in the
+    stream's filter), so a removal that joins two halves of an HTML reference makes Arabic the rule never saw:
+    '&#x6<script>x</script>27;' became '&#x627;', and the preview drew the letter (checked in Chromium). A removed
+    element now leaves a space. An event attribute after a slash (<svg/onload=...>) is an attribute too: it stayed."""
+    import html as _html
+    from agentic_core.synthesis.inert_page import inert
+    from agentic_core.religious_domain.composed_text import ARABIC_SCRIPT_RE, withhold_arabic
+    page = "<p>&#x6<script>x</script>27;&#x6<template></template>44;&#160<base>8;&#x6<meta http-equiv=refresh>2a;</p>"
+    seen, _ = withhold_arabic(page)
+    assert seen == page, "the probe must be one W738's rule passes as it stands"
+    out = inert(seen)
+    assert not ARABIC_SCRIPT_RE.search(_html.unescape(out)), out
+    out = inert('<svg/onload="x()"></svg><img src="x"/onerror="y()"><a href=/onboarding>k</a>')
+    assert "onload" not in out and "onerror" not in out and "/onboarding" in out, out
 
 
 def _inline_scripts(html: str) -> list:

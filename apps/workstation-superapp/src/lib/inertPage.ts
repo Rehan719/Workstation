@@ -12,7 +12,7 @@ const RUNNING = ['script', 'iframe', 'object', 'embed', 'frame', 'frameset', 'ap
 const PAIRED = new RegExp(`<\\s*(${RUNNING.join('|')})\\b[^>]*>[\\s\\S]*?<\\s*/\\s*\\1\\s*>`, 'gi');
 const SINGLE = new RegExp(`<\\s*/?\\s*(?:${RUNNING.join('|')}|base)\\b[^>]*>`, 'gi');
 const REFRESH = /<\s*meta\b[^>]*http-equiv\s*=\s*['"]?\s*refresh[^>]*>/gi;
-const ON_ATTR = /\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
+const ON_ATTR = /[\s/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
 const BAD_URL =
   /(\s(?:href|src|action|formaction|xlink:href|data|poster|background)\s*=\s*)("|')?\s*(?:javascript|vbscript|data\s*:\s*text\/html)\s*:?[^"'\s>]*("|')?/gi;
 const COUNTER_STYLE = /@counter-style\b[^{]*\{[^}]*\}/gi;
@@ -43,9 +43,10 @@ export function inert(html: string): string {
   let s = String(html ?? '');
   for (let i = 0; i < 4; i++) {
     const t = s
-      .replace(PAIRED, '')
-      .replace(SINGLE, '')
-      .replace(REFRESH, '')
+      // review 1 - a removed element leaves a space: '&#x6<script></script>27;' never joins into an Arabic reference
+      .replace(PAIRED, ' ')
+      .replace(SINGLE, ' ')
+      .replace(REFRESH, ' ')
       .replace(ON_ATTR, '')
       .replace(BAD_URL, (_m, pre: string) => `${pre}"#"`);
     if (t === s) break;
@@ -59,11 +60,15 @@ export function inert(html: string): string {
 /** The policy the drawn page carries: no script, no frame, no address but its own inline styles and data images. */
 export const PREVIEW_POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:";
 
-/** The inert page with the policy as the first thing in its head, ready for the preview frame or a tab. */
+/** The inert page with the policy as the first element of the document, ready for the preview frame or a tab.
+ *  Review 1: the policy goes before everything but a leading doctype, never after the first text reading "<head":
+ *  a "<head>" in a comment or an attribute put it where it governed nothing, and the tab (a blob of the app's
+ *  origin) ran an event attribute the transform missed wherever the app's own policy was not sent (the dev server). */
 export function previewDocument(html: string): string {
   const meta = `<meta http-equiv="Content-Security-Policy" content="${PREVIEW_POLICY}">`;
   const page = inert(html);
-  const head = /<\s*head\b[^>]*>/i.exec(page);
-  if (head) return page.slice(0, head.index + head[0].length) + meta + page.slice(head.index + head[0].length);
-  return `<!DOCTYPE html><html><head>${meta}</head><body>${page}</body></html>`;
+  if (!/<\s*head\b/i.test(page)) return `<!DOCTYPE html><html><head>${meta}</head><body>${page}</body></html>`;
+  const doctype = /^\s*<!doctype\b[^>]*>/i.exec(page);
+  const at = doctype ? doctype[0].length : 0;
+  return page.slice(0, at) + meta + page.slice(at);
 }
