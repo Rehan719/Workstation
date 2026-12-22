@@ -36768,7 +36768,7 @@
       "slot": "P11.15",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "page wave 1 (P11.15) moves the pages that draw these pairs to semantic tokens",
       "tier": 2
     },
@@ -36787,7 +36787,7 @@
       "slot": "P11.14",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "the shell at 320px and 375px is P11.14's (merged round D05); the appearance smoke found it",
       "tier": 2
     },
@@ -36807,7 +36807,7 @@
       "slot": "P11.8",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "packages/ui's Button is P11.8's (shared components on tokens, merged round D03); the smoke found it",
       "tier": 2
     },
@@ -36830,7 +36830,7 @@
       "slot": "P11.15",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "a page wave's token work (P11.15) or the shell's (P11.11-P11.12) moves each; the smoke found them",
       "tier": 2
     },
@@ -43038,7 +43038,7 @@
       "slot": "P11.17",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "page waves 2-3 (P11.17) run the same codemod over the pages that keep these reads",
       "tier": 3
     },
