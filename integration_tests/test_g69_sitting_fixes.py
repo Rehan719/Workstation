@@ -290,8 +290,8 @@ def test_g69_census_act_8_follows_the_owners_sitting_and_the_rows_record_it():
     """A1 act 8: the twenty/v tags (not an sdk/ tag), ENCRYPTION_KEY (APP_SECRET legacy) with every secret made and
     counted without printing, up -d --wait with a longer timeout or one re-run, the demo records removed before the
     check, the ERP admin password from the terminal as ${ERP_ADMIN_PASSWORD:?...}, the ERP's disk and memory needs
-    and FU-3010; no web host but the loopback literal. A2 FU-2884 and FU-2845 record the sitting and G69, open;
-    FU-3010 open, the Owner's."""
+    and FU-2962; no web host but the loopback literal. A2 FU-2884 and FU-2845 record the sitting and G69, open;
+    FU-2962 open, the Owner's."""
     sit = (ROOT / "docs/OWNER_SITTINGS.md").read_text(encoding="utf-8")
     sec = sit[sit.index("### Act 8, step by step"):]
     sec = sec[:sec.index("\n## ")]
@@ -305,7 +305,7 @@ def test_g69_census_act_8_follows_the_owners_sitting_and_the_rows_record_it():
     assert "${ERP_ADMIN_PASSWORD:?" in step[15] and "Read-Host -AsSecureString" in step[15]
     assert "Env:ERP_ADMIN_PASSWORD" in step[24]
     erp = sec[sec.index("The ERP (ERPNext"):]
-    assert "25 GB" in erp[:400] and "8 GB" in erp[:400] and "FU-3010" in erp[:400]
+    assert "25 GB" in erp[:400] and "8 GB" in erp[:400] and "FU-2962" in erp[:400]
     assert "example.com" in step[9] and "field names" in step[9]
     hosts = re.findall(r"https?://([^/\s:`]+)", sec)
     assert set(hosts) <= {"127.0.0.1"}, hosts
@@ -313,4 +313,4 @@ def test_g69_census_act_8_follows_the_owners_sitting_and_the_rows_record_it():
     for i in ("FU-2884", "FU-2845"):
         assert fu[i]["status"] == "open" and "2026-12-21" in fu[i]["note"] and "G69" in fu[i]["note"], i
     assert "2000000" in fu["FU-2884"]["note"] and "example.com" in fu["FU-2845"]["note"]
-    assert fu["FU-3010"]["status"] == "open" and fu["FU-3010"]["owner_gated"] is True and fu["FU-3010"]["slot"] == "OWNER"
+    assert fu["FU-2962"]["status"] == "open" and fu["FU-2962"]["owner_gated"] is True and fu["FU-2962"]["slot"] == "OWNER"

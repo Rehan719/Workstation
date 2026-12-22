@@ -644,7 +644,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
     switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.
     Default if you say nothing: both stay off and their adapters run on recordings only.
-  - FU-3010 (G69, the sitting of 21 Dec 2026): act 8's ERP half (ERPNext) needs about 25 GB free disk and more than
+  - FU-2962 (G69, the sitting of 21 Dec 2026): act 8's ERP half (ERPNext) needs about 25 GB free disk and more than
     8 GB of memory; choose another machine, or a cloud worker with Docker, for steps 14 to 25. Default if you say
     nothing: the ERP stays off and its adapter runs on its recording only.
   - FU-2855 (G50, W1913; G65): the duas come from a kept selection of Hisn al-Muslim (the sunnah.com source row is

@@ -34,7 +34,7 @@ rows are in the register and the lab commands below (`python -m agentic_core.lab
 
 Optional, as the row says. About 45 minutes for each service. The CRM needs about 10 GB free on C:. The ERP needs about
 25 GB free (its image unpacks to about 10 GB more than it downloads) and more than 8 GB of memory: on the Owner's laptop
-(7.7 GB of memory) it waits for another machine, or a cloud worker with Docker (FU-3010; the sitting of 21 Dec 2026
+(7.7 GB of memory) it waits for another machine, or a cloud worker with Docker (FU-2962; the sitting of 21 Dec 2026
 stopped its download at 1.67 GB free). Everything runs on the
 Owner's own machine, from the services' own repositories, never inside the clone. `DIR` is the scratch folder outside
 the repository; `CLONE` is the clone. Each service is named by its repository's owner and name, as the protocol
@@ -102,7 +102,7 @@ The CRM (Twenty, repository twentyhq/twenty):
     hand.
 
 The ERP (ERPNext, repository frappe/frappe_docker). It needs about 25 GB free on C: and more than 8 GB of memory, so
-on the Owner's laptop it waits for another machine or a cloud worker with Docker (FU-3010):
+on the Owner's laptop it waits for another machine or a cloud worker with Docker (FU-2962):
 
 14. On the repository's releases page, choose the latest release (RELEASE) and copy only its `pwd.yml` into
     `DIR\erpnext`.
