@@ -589,9 +589,13 @@
     }
    ],
    "status": "held",
-   "admission": false,
+   "admission": true,
    "status_basis": "held: admission is false until the Owner's dated decision; the source-fetch lane of agentic_core/science/egress.py admits only from this row, and only with SOURCE_FETCH set on the machine",
-   "changed_by": "the Owner, by editing this file through a round"
+   "changed_by": "the Owner, by editing this file through a round",
+   "admission_decision": {
+    "by": "the Owner",
+    "on": "2026-12-22"
+   }
   },
   {
    "id": "agent_hosted_gemini_cli",
