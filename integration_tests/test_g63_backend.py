@@ -215,6 +215,24 @@ def test_fu2511_the_demo_launcher_reads_its_small_model_from_the_machine_and_nam
     assert '"scripts/demo_backend.py"' not in kept
 
 
+def test_fu2511_the_owners_laptop_step_is_an_open_owner_row_the_local_notes_name():
+    """G63 review 2: closing FU-2511 moved one step to the Owner's laptop (the small model's tag is held there, never
+    in the tree): `remember-model <tag>` once, or the role setting. That step is an open OWNER row, owner-gated, saying
+    the command, and docs/RESUME_ON_MY_MACHINE.md and the prompt's STILL WITH THE OWNER list name it, so it is not
+    left only in a closed row's close note."""
+    reg = json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    rows = [r for r in reg if "FU-2511" in r["why"] and "remember-model" in r["why"]]
+    assert len(rows) == 1, [r["id"] for r in rows]
+    row = rows[0]
+    assert (row["status"], row["slot"], row["owner_gated"]) == ("open", "OWNER", True), row
+    assert "ACCEPT" in row["why"] and (row.get("slot_source") or "").strip()
+    notes = (ROOT / "docs/RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
+    assert re.search(re.escape(row["id"]) + r"(?!\d)", notes), (row["id"], "the local notes do not name the row")
+    fable = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+    assert re.search(re.escape(row["id"]) + r"(?!\d)", still), (row["id"], "the Owner's list does not name the row")
+
+
 # ── FU-2765 (P10.3): the Observatory watches a dossier; a run proposes, the person accepts or dismisses ────────────
 class _QuietProvider:
     """A stand-in provider that finds nothing (the run is about the dossier's own records)."""

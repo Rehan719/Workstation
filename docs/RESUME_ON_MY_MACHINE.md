@@ -709,6 +709,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (GNU GPL) needs a solicitor's advice before use; EveryAyah needs written permission from each reciter or
     publisher; Archnet (non-commercial) needs written permission if wanted. Default if you say nothing: none is
     used; nothing is released.
+  - FU-6300 (G63, FU-2511): the demo's launcher no longer names its small model; at your next laptop sitting run
+    `python scripts/demo_backend.py remember-model <the small model's tag>` once (or set WS_MODEL_RUNTIME_SMALL),
+    then `python scripts/demo_backend.py check`. Default if you do nothing: the demo there reads no small model.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

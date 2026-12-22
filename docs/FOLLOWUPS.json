@@ -29208,7 +29208,7 @@
       "slot": "P5.17",
       "status": "open",
       "closed_by": null,
-      "note": "2026-11-29, W1773 (merged round M24, with W1774): built - scripts/qep_journey.mjs drives the adult journey at 375px and 1280px, keyboard only, every control found by its accessible name, the eight steps and the three failure cases (422, 503, 503), the publisher stood in by the app's own captures; Spine CI runs it as one step of the browser smoke job, bounded at 3 minutes; the coverage row qep-adult-memorisation-journey is a journey (held by test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven, S3). Driven green at both widths on the build machine only. Review 1 (2026-11-29) held the close: this row closes on the journey step's first green run in Spine CI, citing that run's log, and stays open until then. G63 (2026-12-22): not closable here: its close is the journey step's first green run in Spine CI, read from that run's log; no browser and no CI runner are reached from this round's machine (Playwright is not installed here, and none was installed).",
+      "note": "2026-11-29, W1773 (merged round M24, with W1774): built - scripts/qep_journey.mjs drives the adult journey at 375px and 1280px, keyboard only, every control found by its accessible name, the eight steps and the three failure cases (422, 503, 503), the publisher stood in by the app's own captures; Spine CI runs it as one step of the browser smoke job, bounded at 3 minutes; the coverage row qep-adult-memorisation-journey is a journey (held by test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven, S3). Driven green at both widths on the build machine only. Review 1 (2026-11-29) held the close: this row closes on the journey step's first green run in Spine CI, citing that run's log, and stays open until then. G63 (2026-12-22): not closable here: its close is the journey step's first green run in Spine CI, read from that run's log; no CI runner is reached from this round's machine. Review 2 of G63: a browser IS available here (Node's Playwright with Chromium), so a follow-up round can run scripts/qep_journey.mjs locally against the built app on loopback as evidence; the row still closes on the Spine CI run.",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
       "batched_into": {
         "round": "W2407",
@@ -48735,6 +48735,25 @@
       "note": "",
       "slot_source": "P4.1 owns the served headers (FU-2189's slot)",
       "tier": 2
+    },
+    {
+      "id": "FU-6300",
+      "title": "The demo's small model is read from the machine: on the laptop, run remember-model once with the small model's tag",
+      "why": "G63 (FU-2511, P12.7) took the small model's tag out of scripts/demo_backend.py: the launcher now reads the runtime role's setting WS_MODEL_RUNTIME_SMALL, else the demo store's sidecar written by 'python scripts/demo_backend.py remember-model <tag>'. Neither is set on the Owner's laptop, so until one is, the demo there no longer picks the small model the 14 Dec demo used (it reads no model; DEMO_MODEL still overrides for one run). The tag is on the laptop only; no round types it. ACCEPT: at the next laptop sitting the Owner runs 'python scripts/demo_backend.py remember-model <the small model's tag>' once (or sets the role setting) and 'python scripts/demo_backend.py check' answers READY; a round records it and closes this row.",
+      "source": "G63 review 2 (FU-2511's Owner step)",
+      "found": "2026-12-22",
+      "files": [
+        "scripts/demo_backend.py",
+        "docs/RESUME_ON_MY_MACHINE.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the step is on the Owner's laptop (the small model's tag is held there, never in the tree): only the Owner can run it",
+      "tier": 3
     }
   ],
   "routes": [
