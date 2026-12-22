@@ -153,6 +153,14 @@ def feature_page(item: str) -> Optional[bytes]:
     return _page(f"{item}: {f['title']}", body)
 
 
+def _same_site(page: Any) -> bool:
+    """FU-2968 (G57 review) - SEE redirects only to a path on this site: one '/', then no second '/' or '\\', no
+    scheme, no control or space character; anything else is shown as a page, never followed."""
+    return (isinstance(page, str) and page.startswith("/") and not page.startswith(("//", "/\\"))
+            and "\\" not in page and ":" not in page.split("?", 1)[0]
+            and not any(ord(c) < 33 or ord(c) == 127 for c in page))
+
+
 def see(hold_id: str) -> Dict[str, Any]:
     """Where SEE sends the browser: {'go': page, 'view': view} for a shown hold with a page, else {'page': bytes}."""
     if not HOLD_ID.match(hold_id or ""):
@@ -164,7 +172,7 @@ def see(hold_id: str) -> Dict[str, Any]:
     x = next((y for y in r["rows"] if y["id"] == hold_id), None)
     if x is None:
         return {"page": None}
-    if x["shown_in_preview"] and x["page"] and x["view"] in _pv.VIEWS:
+    if x["shown_in_preview"] and _same_site(x["page"]) and x["view"] in _pv.VIEWS:
         return {"go": x["page"], "view": x["view"]}
     why = (x["why_not"] if not x["shown_in_preview"] else "no page draws it yet")
     body = (f"<p><a href=\"{INDEX_PAGE}#{_e(hold_id)}\">The preview's checklist</a></p>"

@@ -374,3 +374,13 @@ def test_g57_the_p6_records_are_rendered_fresh_and_cite_every_guard(tmp_path, mo
     written = []
     monkeypatch.setattr(pathlib.Path, "write_bytes", lambda self, b: written.append(self))
     assert rv.main(["--check"]) == 1 and written == []
+
+
+def test_g57_landing_the_see_link_follows_only_a_path_on_this_site():
+    """FU-2968 (G57 review): SEE redirects only to a same-site path; any other target is never followed."""
+    from agentic_core.preview import checklist as C
+    for good in ("/genesis", "/law?x=1", "/a/b#c"):
+        assert C._same_site(good), good
+    for bad in ("//evil.example", "/\\evil.example", "https://evil.example", "/x\\y", "javascript:alert(1)",
+                "/a b", "", None, "relative", "/a\nb", "/p:q"):
+        assert not C._same_site(bad), bad

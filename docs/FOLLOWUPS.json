@@ -48204,8 +48204,8 @@
       "owner_gated": false,
       "slot": "P6.21",
       "slot_source": "P6.21 is the preview item whose page carries the see-link",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1960",
       "note": "",
       "tier": 3,
       "batched_into": {
@@ -48213,7 +48213,12 @@
         "file": "agentic_core/preview/web.py",
         "by": "W1960",
         "on": "2026-12-22"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Fixed at G57's landing: checklist._same_site; SEE redirects only to a same-site path, anything else is shown as a page; guard test_g57_landing_the_see_link_follows_only_a_path_on_this_site. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [
