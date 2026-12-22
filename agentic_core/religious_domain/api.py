@@ -2074,6 +2074,8 @@ from agentic_core.religious_domain import authored_lessons as _m1905; router.inc
 from agentic_core.religious_domain.authored_lessons import learning_api as _m1906; router.include_router(_m1906.router)  # noqa: E402,E702
 #  W1957 (P6.18 clause 3) - the study companion over the Qur'an's text (religious_domain/study_companion), held: one line
 from agentic_core.religious_domain import study_companion as _m1957; router.include_router(_m1957.router)  # noqa: E402,E702
+#  G54 (W1954, W1955; P6.17) - AI Ask-a-Scholar, labelled, every sentence checked against its source (held, H22)
+from agentic_core.religious_domain import ask_scholar as _g54; router.include_router(_g54.router)  # noqa: E402,E702
 #  W1918 (P6.9 clauses 1-4) - immersive learning: the articulation views and the memory palace (religious_domain/immersive)
 from agentic_core.religious_domain import immersive as _m1918; router.include_router(_m1918.router)  # noqa: E402,E702
 from agentic_core.religious_domain.immersive import articulation as _m1918a; router.include_router(_m1918a.router, prefix="/immersive")  # noqa: E402,E702,E501

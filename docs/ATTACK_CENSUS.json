@@ -380,6 +380,33 @@
      "attack": "a person's words kept in a channel segment, an idempotency bucket or a marker the erasure does not walk, or a single post that rewrites the whole channel so the erasure and the export lag it",
      "held": "a channel is fixed-size segments, id and key buckets and a head, each written whole under the channel's one lock; the erasure and the export walk every segment, the key buckets and the head; a post past the commit point is not in the channel (G71, FU-2816)",
      "driven_by": "test_fu2816_"
+  },
+  {
+     "boundary": "children-and-religious-release",
+     "attack": "an AI Ask-a-Scholar answer shows a sentence no source holds: uncited, citing a span not retrieved, with words its cited source does not hold, naming a passage outside its sources, or disagreeing in number or negation",
+     "held": "every sentence is checked against the spans it cites (support_check.py, adopting evidence/support.py) and one failing sentence blocks the whole answer, said with why and none of its text; nothing blocked is kept (G54, W1954)",
+     "driven_by": "test_w1954_"
+    },
+    {
+     "id": "OPS-30",
+     "boundary": "children-and-religious-release",
+     "attack": "a model's Qur'an Arabic reaches a learner through AI Ask-a-Scholar, or a source without a licence for this use (a tafsir whose terms are unread, QUL's data, EveryAyah's audio, a row not current) is drafted from",
+     "held": "any Arabic script in a draft is put through W1956's gate (blocked and logged) and blocks the answer, a passage only by reference; the corpus is read by register row at every request and a row not current or without a stated basis gives no span (G54, W1954)",
+     "driven_by": "test_w1954_"
+    },
+    {
+     "id": "OPS-31",
+     "boundary": "children-and-religious-release",
+     "attack": "AI Ask-a-Scholar gives a ruling on the asker's own case, or shows an answer type its calibration does not support, or trusts a calibration report typed by hand",
+     "held": "an own-case question is refused before any model with the way to a local scholar; an answer type is shown only where the report generated from the labelled set, recomputed on every read, shows it (none today: fails closed) (G54, W1954, W1955)",
+     "driven_by": "test_w1955_"
+    },
+    {
+     "id": "OPS-32",
+     "boundary": "children-and-religious-release",
+     "attack": "a scholar's later review of an AI answer is entered by someone else, on a version the scholar was not shown, or overwrites what was there",
+     "held": "only the scholar's own plain account (a tester, a review account and the administrator refused), on the fingerprint of the latest version (missing or changed: 409, nothing written); a correction is a new version and every version and review is kept (G54, W1955)",
+     "driven_by": "test_w1955_"
     }
    ]
   },
@@ -1656,7 +1683,7 @@
   },
   "CHILD_ATTACKS": {
    "built_in": "G47 (W1920, P6.10 clause 2; FU-2838, P6.19 clause 1; W1903, P6.2 clause 4)",
-   "about": "the guardian-and-child round's attacks: a child's sign-in other than through its guardian (a password, a key, a reused, late, misbound or guessed code, a hand-over by another, a stray chain), another adult reaching a child's facts, a child's time past its limits, facts as a score, and a setting from an inferred state; each row DRIVEN by the guard it names; G53 (W1953, P6.16 clause 5): the child's form of recitation scoring behind the guardian's switch, calibrated rules only, nothing kept",
+   "about": "the guardian-and-child round's attacks: a child's sign-in other than through its guardian (a password, a key, a reused, late, misbound or guessed code, a hand-over by another, a stray chain), another adult reaching a child's facts, a child's time past its limits, facts as a score, and a setting from an inferred state; each row DRIVEN by the guard it names; G53 (W1953, P6.16 clause 5): the child's form of recitation scoring behind the guardian's switch, calibrated rules only, nothing kept; G54 (W1955, P6.17 clause 6): the child's form of AI Ask-a-Scholar behind the guardian's switch, learning topics only, nothing kept",
    "rows": [
     {
      "id": "CH-01",
@@ -1769,6 +1796,13 @@
      "attack": "another adult or the child switches a child's AI feature",
      "held": "only the child's own guardian by name and id switches it; another guardian and the child are refused (403)",
      "driven_by": "test_w1953_"
+    },
+    {
+     "id": "CH-17",
+     "boundary": "children-and-religious-release",
+     "attack": "a child's AI Ask-a-Scholar answers a personal or grown-up question, runs with the guardian's switch off or before any answer type is calibrated, or keeps what the child asked",
+     "held": "child mode asks the switch and the personal words first; the child's form refuses a grown-up topic with ask your teacher or your parent or guardian, answers only where a type is calibrated, and keeps nothing (G54, W1955)",
+     "driven_by": "test_w1955_"
     }
    ]
   },

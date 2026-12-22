@@ -361,14 +361,18 @@
   {
    "id": "H22",
    "what": "AI Ask-a-Scholar drafts and answers",
-   "built_by": "P6.17",
-   "built": false,
-   "site": null,
+   "built_by": "P6.17; W1954, W1955 (merged round G54)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/ask_scholar/__init__.py",
+    "check": "_holds.is_open(\"H22\", u)",
+    "asked_by": "agentic_core/religious_domain/ask_scholar/api.py (GET and POST /api/v1/qep/ask-scholar-ai, and the asker's GET of its answers), read by components/qep/AskAScholarAI.tsx, mounted once in components/QEPStudio.tsx"
+   },
    "how": "gate",
-   "opens_to_the_public_when": "a named scholar rostered, the source corpus approved, the solicitor and the Owner's release",
+   "opens_to_the_public_when": "a named scholar rostered, the source corpus approved, the solicitor has read it and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "drafts only in the scholar-queue view",
+   "review_note": "a review account asks a question and reads the answer: drafted by the platform's own model only from the approved corpus (scholar-approved explanations, the named 1930 rendering as cached, the verified text by reference), every sentence cited and checked against its source or the whole answer blocked, labelled AI-generated with its sources; a ruling on the asker's own case refused with a pointer to a local scholar; an answer type the generated calibration report does not show is not shown (none is today); a scholar on the roster may review an answer later (name and date shown, every edit kept), never a gate; never a child's account here (a child asks only through child mode, behind the guardian's switch and H24); it approves, releases and edits nothing",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
    "delivery": "religious"
   },

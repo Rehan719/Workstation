@@ -1415,7 +1415,8 @@
     "test_w1826_",
     "test_w1828_",
     "test_w1829_",
-    "test_w1951_"
+    "test_w1951_",
+    "test_w1955_"
    ],
    "open_rows": 4
   },
@@ -1719,9 +1720,12 @@
    "phase": "P6",
    "done_by": null,
    "guards": [
-    "test_w1949_"
+    "test_w1949_",
+    "test_w1954_",
+    "test_w1955_",
+    "test_w1956_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.18",
@@ -1746,6 +1750,8 @@
     "test_w1949_",
     "test_w1950_",
     "test_w1953_",
+    "test_w1954_",
+    "test_w1955_",
     "test_w1958_",
     "test_w2808_"
    ],
@@ -2370,6 +2376,7 @@
    "phase": "P10",
    "done_by": "W2308",
    "guards": [
+    "test_w1954_",
     "test_w2308_",
     "test_w2600_"
    ],
@@ -4505,7 +4512,7 @@
   },
   {
    "id": "H22",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
@@ -4901,7 +4908,7 @@
   },
   {
    "id": "religion",
-   "routes": 209,
+   "routes": 214,
    "pages": 0
   },
   {
@@ -4926,7 +4933,7 @@
   }
  ],
  "census": {
-  "routes": 1253,
+  "routes": 1258,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -4947,10 +4954,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1253,
-   "route_group": 146,
+   "route": 1258,
+   "route_group": 147,
    "step": 29,
-   "store": 273,
+   "store": 276,
    "volume": 1
   }
  },
@@ -4977,10 +4984,11 @@
   }
  },
  "retention": {
-  "rows": 273,
+  "rows": 276,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
+   "ask_scholar_ai_answers.json",
    "child_facts.json",
    "commissions.json",
    "customers",

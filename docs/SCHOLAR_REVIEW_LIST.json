@@ -85,9 +85,9 @@
   },
   {
    "what": "AI Ask-a-Scholar drafts and answers",
-   "where": "not built yet: nothing shows",
-   "review": "a named scholar rostered, the source corpus approved, the solicitor and the Owner's release",
-   "built": false,
+   "where": "agentic_core/religious_domain/ask_scholar/api.py (GET and POST /api/v1/qep/ask-scholar-ai, and the asker's GET of its answers), read by components/qep/AskAScholarAI.tsx, mounted once in components/QEPStudio.tsx",
+   "review": "a named scholar rostered, the source corpus approved, the solicitor has read it and the Owner's dated release",
+   "built": true,
    "status": "awaiting scholar",
    "hold_ids": [
     "H22"

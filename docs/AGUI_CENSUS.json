@@ -71,11 +71,11 @@
  "totals": {
   "yes": 13,
   "no": 0,
-  "not_streaming": 326
+  "not_streaming": 327
  },
  "religion_children": {
   "about": "P17.16 ACCEPT (2): the religion, Qur'an and children's pages, each held to the label, Arabic and interrupt rules (see the script); 'applies when built': no page of the set streams today",
-  "files": 61,
+  "files": 62,
   "readers": [],
   "refusals": {}
  },
@@ -221,6 +221,7 @@
   {"path": "apps/workstation-superapp/src/components/qep/AiLabel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/AskAScholar.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/Boards.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx", "agui": "not_streaming"},

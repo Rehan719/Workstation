@@ -138845,6 +138845,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 #  sentence, in the two modules that ask it
                 p.name in ("articulation.py", "palace.py") and p.parent.name == "immersive"
                 and 'holds.is_open("H16", ' in t) or (
+                #  CHANGED ON PURPOSE (2026-12-22, merged round G54, W1954): H22's gate, AI Ask-a-Scholar; its routes
+                #  answer the standing 423 and ask the package's opens(), which holds is_open("H22", ...)
+                p.as_posix().endswith("religious_domain/ask_scholar/api.py") and "_pkg.opens(who)" in t and
+                'holds.is_open("H22", ' in (p.parent / "__init__.py").read_text(encoding="utf-8")) or (
                 #  moved on purpose 2026-12-05: W1975 (F05) review - H21's, H29's, H35's and H37's gates answer 423 as every hold does
                 p.as_posix().endswith("religious_domain/recitation_scoring/__init__.py") and 'is_open("H21", ' in t) or (
                 p.as_posix().endswith("religious_domain/memorisation_extras/__init__.py") and 'is_open("H29", ' in t) or (
@@ -142166,8 +142170,11 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     #  G53 (W1953, P6.16 clause 5), ON PURPOSE: recitation scoring's seam is filled - built, and on this machine (no
     #  acoustic model installed) it says so in a child's words instead of "coming"
     from agentic_core.religious_domain.recitation_scoring import pipeline as _rsp
+    #  G54 (W1955, P6.17 clause 6), ON PURPOSE: AI Ask-a-Scholar's seam is filled - built, and with no answer type
+    #  calibrated on this machine it says so in a child's words instead of "coming"
+    from agentic_core.religious_domain.ask_scholar import draft as _asd
     assert [(f["id"], f["on"], f["coming"], f["said"]) for f in home["learning"]] == [
-        ("recitation_scoring", True, False, _rsp.CHILD_NOT_READY), ("ask_a_scholar", True, True, ca.COMING_CHILD)]
+        ("recitation_scoring", True, False, _rsp.CHILD_NOT_READY), ("ask_a_scholar", True, False, _asd.CHILD_NOT_READY)]
     assert all("computer" in f["label"].lower() and "not" in f["label"] for f in home["learning"])
     ts = home["tell_someone"]
     #  W3402 (2026-12-12), ON PURPOSE: the Owner is the named safeguarding lead (the Owner's ruling of 12 Dec; FU-2076)
@@ -142211,8 +142218,9 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
         n = notice[f["id"]]
         assert "AI-generated" in n["ai"] and "teacher or scholar does not check" in n["ai"], n
         #  G53 (W1953), ON PURPOSE: recitation scoring is built; its notice says it does not work on this machine yet
-        assert n["calibrated"] and "switch this off" in n["switch"] and (
-            n["now"] == _rsp.GUARDIAN_NOT_READY if f["id"] == "recitation_scoring" else f["rounds"] in n["now"]), n
+        #  G54 (W1955), ON PURPOSE: AI Ask-a-Scholar is built too; its notice says no answer type is calibrated yet
+        assert n["calibrated"] and "switch this off" in n["switch"] and n["now"] == (
+            _rsp.GUARDIAN_NOT_READY if f["id"] == "recitation_scoring" else _asd.GUARDIAN_NOT_READY), n
     #  review 2 (2026-11-29): keeping is said as coming while scoring is, and nothing says a recording is scored today
     #  G53 (W1953), ON PURPOSE: scoring is built; this version keeps nothing of a child's recording, either way
     assert notice["keep_recordings"]["now"] == ca.KEEP_NOTHING_YET and "scored" not in notice["keep_recordings"]["does"]
@@ -142244,7 +142252,8 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
         a = client.post(f"{H}/ask", headers=heads["child"], json={"question": q}).json()
         assert (a["answered"], a["said"]) == (False, ca.PERSONAL) and ca.ASK_WORDS in a["said"].lower(), a
     a = client.post(f"{H}/ask", headers=heads["child"], json={"question": f"what is a long vowel {mark}"}).json()
-    assert (a["answered"], a["said"]) == (False, ca.COMING_CHILD), a
+    #  G54 (W1955), ON PURPOSE: the child's form answers that it is not ready (no answer type calibrated), not "coming"
+    assert (a["answered"], a["said"], a["kept"]) == (False, _asd.CHILD_NOT_READY, False), a
     audio = bytes(range(256)) * 40 + mark.encode()                     # a made-up signal, no voice
     for keep_on in (False, True):
         k = client.post(f"{H}/guardian/{N['child']}/keep-recordings", headers=heads["adult"], json={"on": keep_on})
@@ -142348,7 +142357,8 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     assert not re.search(r"complian", json.dumps(hd), re.I)
     #  review 2 (2026-11-29): no heading says a feature still coming works today
     #  G53 (W1953), ON PURPOSE: recitation scoring's seam is filled (the child's form); AI Ask-a-Scholar's waits
-    assert set(ca.SEAMS) == {"recitation_scoring"} and not re.search(r"is scored|are scored", json.dumps(hd["headings"]), re.I)
+    #  G54 (W1955), ON PURPOSE: AI Ask-a-Scholar's seam is filled too (its child's form)
+    assert set(ca.SEAMS) == {"recitation_scoring", "ask_a_scholar"} and not re.search(r"is scored|are scored", json.dumps(hd["headings"]), re.I)
     gate = (root / "apps/workstation-superapp/src/components/ChildModeGate.tsx").read_text(encoding="utf-8")
     assert "if (mode === 'held') return <Holding failed again={again} />;" in gate      # review 2: it fails closed
     assert ".catch(() => { if (live) setMode('held'); });" in gate
@@ -147300,6 +147310,18 @@ def _g51_w1719(kind, a_name, can):
     return rid
 
 
+def _g54_w1719_answer(a_name, can):
+    """G54 (W1955) - A's AI Ask-a-Scholar answer, kept as answers.keep keeps one. Returns its id."""
+    from agentic_core.religious_domain.ask_scholar import answers as _a54
+    return _a54.keep({"username": a_name, "user_id": a_name + "-id"}, f"w1719 {can}", "theme",
+                     [{"text": f"w1719 {can}", "cites": ["E1"]}], [])
+
+
+def _g54_w1719_store():
+    from agentic_core.religious_domain.ask_scholar import answers as _a54
+    return _a54._path()
+
+
 def _g51_w1719_store():
     from agentic_core.religious_domain import community as _c51
     return _c51._path()
@@ -148134,6 +148156,9 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "community_event_id": (lambda: _g51_w1719("event", full["a"], can), None,
                                lambda i: digest(_g51_w1719_store())),
         "question_id": (lambda: _g51_w1719("question", full["a"], can), None, lambda i: digest(_g51_w1719_store())),
+        #  CHANGED ON PURPOSE (2026-12-22, merged round G54: W1955): A's AI Ask-a-Scholar answer (kept as the module
+        #  keeps one), read and reviewed as B (not its asker, no scholar): answered as for no answer; bytes unchanged
+        "answer_id": (lambda: _g54_w1719_answer(full["a"], can), None, lambda i: digest(_g54_w1719_store())),
         #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): a live teaching session the circle's onboarded
         #  teacher schedules for A alone, read, joined, signalled and changed as B (a learner of the same circle, not in
         #  it); the sessions' store bytes held
@@ -158943,8 +158968,9 @@ def test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held
         "L2: a reviewer's account approved the wording", r.text[:200])
     assert client.get("/api/v1/qep/circle/teaching", headers=H[A]).json()["attestations"] == []
     panel = (root / "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx").read_text(encoding="utf-8")
-    assert "const WORDING_KEY = 'circle-attestation-wording:';" in panel and \
-        "(content_key.startsWith(TAJWID_KEY) || content_key.startsWith(WORDING_KEY)) && seen_hash" in panel, (
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G54, FU-2154's panel part): the panel sends the fingerprint the
+    #  queue lists for every item, the wording's among them, in place of a list of the keys that send one
+    assert "const seen = seen_hash ? { seen_hash } : {};" in panel and "...seen" in panel, (
             "L2: the panel does not send the fingerprint of the wording shown")
     assert _pn.WORDING_KEY.startswith(_sr.ATTESTATION_WORDING_PREFIX)
     r = client.post("/api/v1/scholar-review/decide", json={**ask, "seen_hash": _sr.body_hash(_pn.WORDING)},
@@ -173696,20 +173722,24 @@ def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_p
     #  L2 - a ruling question: no passage as its answer, "this needs a scholar", where Ask a Scholar is, nothing sent
     #  CHANGED ON PURPOSE (2026-12-19, merged round G51, W1915): Ask a Scholar by people is built (H14 built and sited),
     #  so the answer names it (ASK_BUILT); H22 (the AI draft) is still not built
-    built_said = ss.NEEDS_SCHOLAR + ss.ASK_BUILT.format(which="Ask a Scholar, answered by people")
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G54, W1954): AI Ask-a-Scholar is built too (H22 built and sited), so
+    #  the answer names both
+    _g54_which = "Ask a Scholar, answered by people; AI Ask-a-Scholar, every sentence checked against its source"
+    built_said = ss.NEEDS_SCHOLAR + ss.ASK_BUILT.format(which=_g54_which)
     for q in ("Is it haram to listen to music?", "patient in prayer: is it allowed"):
         r = client.post(S, json={"query": q}, headers=LA)
         got = r.json()
         assert r.status_code == 200 and got["passages"] == [] and got["matched"] == 0, json.dumps(got)[:300]
         assert got["ruling"]["said"] == built_said and got["ruling"]["sent"] is False
         assert got["ruling"]["built"] is True and got["ruling"]["which"] == [
-            {"hold": "H14", "what": "Ask a Scholar, answered by people"}], got["ruling"]
+            {"hold": "H14", "what": "Ask a Scholar, answered by people"},
+            {"hold": "H22", "what": "AI Ask-a-Scholar, every sentence checked against its source"}], got["ruling"]
         assert "Ask a Scholar is where this question goes" in got["said"] and en[(2, 5)] not in r.text
         r = client.post(C, json={"question": q}, headers=LA)
         got = r.json()
         assert r.status_code == 200 and got["ruling"]["said"] == got["said"] == built_said
         assert got["appearance"] == ss.APPEARANCE, got
-    assert _holds.row("H14")["built"] and not _holds.row("H22")["built"]
+    assert _holds.row("H14")["built"] and _holds.row("H22")["built"]     # CHANGED ON PURPOSE (2026-12-22, G54): H22 built
 
     #  L3 and L5 - the companion: only its constants, its appearance fixed; nothing of a question said back
     allowed = {v for v in vars(ss).values() if isinstance(v, str)} | {x for row in ss.LINKS for x in row}
@@ -190185,6 +190215,8 @@ W2808_RELEASED_CALLERS = {
     "agentic_core/religious_domain/screening.py": 1,
     "agentic_core/religious_domain/sourced_search.py": 2,
     "agentic_core/religious_domain/study_companion/__init__.py": 1,
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G54, W1954): AI Ask-a-Scholar's gate asks H22's dated release
+    "agentic_core/religious_domain/ask_scholar/__init__.py": 1,
 }
 W2808_CHILDREN_ROW = ("The children's tools are released to the public by their own gate (the Owner's children-release "
                       "record), which does not ask holds.released, so the release manifest does not yet refuse them")

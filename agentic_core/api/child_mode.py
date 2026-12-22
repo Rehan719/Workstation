@@ -92,8 +92,12 @@ async def child_home(user: dict | None = Depends(get_current_user)):
 @router.post("/ask")
 async def child_ask(req: AskRequest, user: dict | None = Depends(get_current_user)):
     """AI Ask-a-Scholar in child mode: a question about the child's own case goes to a person; nothing typed is kept."""
+    import inspect
     acct = _child(user if isinstance(user, dict) else None)
-    return _run(ca.ask, acct, req.question)
+    out = _run(ca.ask, acct, req.question)
+    if inspect.isawaitable(out):            # G54 (W1955) - the child's form drafts on this platform's own model
+        out = await out
+    return out
 
 
 @router.post("/recording")

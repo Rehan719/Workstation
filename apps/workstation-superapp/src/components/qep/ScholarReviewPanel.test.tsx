@@ -141,7 +141,8 @@ describe('ScholarReviewPanel, rendered against its routes\' own answers', () => 
     expect(sent.some(s => s.url === DECIDE)).toBe(false);   // W1798 (G14): decided only on the decision card
     fireEvent.click(screen.getByTestId('ask-choose-reject'));
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Rejection recorded.'));
-    expect(sent.find(s => s.url === DECIDE)).toEqual({ url: DECIDE, method: 'POST', body: captured.decide_ask });
+    //  G54 (FU-2154's panel part), ON PURPOSE: the decision carries the fingerprint the queue listed for the item
+    expect(sent.find(s => s.url === DECIDE)).toEqual({ url: DECIDE, method: 'POST', body: { ...captured.decide_ask, seen_hash: ITEM.body_hash } });
     const decided = captured.queue_decided.body.items[0];
     await waitFor(() => expect(screen.getByTestId('scholar-decision').textContent).toBe(
       `${decided.state} for ${SCHOLAR.name} on ${String(decided.reviewed_at).slice(0, 10)} — ${decided.attestation}`));

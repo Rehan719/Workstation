@@ -159,6 +159,7 @@
     "agentic_core.religious_domain.authored_lessons.api",
     "agentic_core.religious_domain.authored_lessons.learning_api",
     "agentic_core.religious_domain.study_companion.api",
+    "agentic_core.religious_domain.ask_scholar.api",
     "agentic_core.religious_domain.immersive",
     "agentic_core.religious_domain.immersive.articulation",
     "agentic_core.religious_domain.immersive.palace",
