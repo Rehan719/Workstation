@@ -421,7 +421,7 @@ def test_w3122_each_injected_failure_is_caught_by_its_named_guard(monkeypatch):
     exists here, or "not run" for a source this tree does not build); each one driven here is caught: a truncated row
     failed, a duplicate id unresolved, a formula kept as text and marked, a zip bomb and a macro file quarantined, a
     planted instruction kept as data and a planted column header shown only fenced on the Command Centre, the ledger
-    equal to the ground truth that names each. The mixed-encoding injection is the lab's FINDING (FU-3080): a Latin-1
+    equal to the ground truth that names each. The mixed-encoding injection is the lab's FINDING (FU-2970): a Latin-1
     file is read as another single-byte charset and its accented letters change silently; the lab names it."""
     from agentic_core.migration import centre as CC, lab_scenarios as L
     named = ("truncated_file", "mixed_encodings", "duplicate_ids", "schema_change_mid_sync",
@@ -453,7 +453,7 @@ def test_w3122_each_injected_failure_is_caught_by_its_named_guard(monkeypatch):
         if k == "mixed_encodings":
             assert out["differences"] == ["latin1_notes.csv row 1: a value differs from the ground truth",
                                           "latin1_notes.csv row 2: a value differs from the ground truth"], \
-                ("FU-3080 changed: update the injection's finding", out["differences"])
+                ("FU-2970 changed: update the injection's finding", out["differences"])
             continue
         assert out["differences"] == [], (k, out["differences"])
         if k in expect:

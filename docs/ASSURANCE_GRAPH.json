@@ -4833,7 +4833,7 @@
   },
   {
    "id": "fabric-and-operations",
-   "routes": 45,
+   "routes": 47,
    "pages": 1
   },
   {
@@ -4918,7 +4918,7 @@
   }
  ],
  "census": {
-  "routes": 1240,
+  "routes": 1242,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -4939,7 +4939,7 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1240,
+   "route": 1242,
    "route_group": 145,
    "step": 29,
    "store": 271,
