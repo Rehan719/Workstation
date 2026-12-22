@@ -377,6 +377,21 @@ def test_w3332_the_interop_genome_in_mcp_profile(g42):
     assert ae.history(EB)[-1]["mcp_profile"]["protocol"]["state"] == "active"
     snap = f.read_bytes()
     assert ae.genome_migration(apply=True)["appended"] == [] and f.read_bytes() == snap
+    # G42 review 2: an older entry with no mcp_profile at all is named by the dry run AND appended when applied (the
+    # dry run lists what --apply does), and a dormant or retired entity is migrated with its own life-cycle state
+    from agentic_core.economy import living_vsbs as LV
+    M["mp"].setattr(LV, "_STORE", M["tmp"] / "data" / "living_vsbs.json")
+    LV._save({EC: {"vsb_id": EC, "lifecycle_state": "dormant"}, EQ: {"vsb_id": EQ, "lifecycle_state": "retired"}})
+    older = {k2: v2 for k2, v2 in legacy.items() if k2 != "mcp_profile"}
+    for v in (EC, EQ):
+        (M["tmp"] / "data" / "vsb_assurance" / f"{v}.json").write_text(json.dumps(
+            {"vsb_id": v, "profiles": [{**older, "vsb_id": v}], "evidence": []}), encoding="utf-8")
+    assert ae.current(V._load_vsb(EC))["mcp_profile"]["protocol"]["state"] == "dormant"
+    assert sorted(ae.genome_migration()["would_append"]) == sorted([EC, EQ])
+    assert sorted(ae.genome_migration(apply=True)["appended"]) == sorted([EC, EQ]), "the dry run named what --apply skips"
+    assert ae.genome_migration()["would_append"] == []
+    assert {v: ae.history(v)[-1]["mcp_profile"]["protocol"]["state"] for v in (EC, EQ)} == {EC: "dormant",
+                                                                                            EQ: "retired"}
 
     # no delete and no erase path reaches a profile: nothing in the tree removes an assurance file or entry
     hits = []

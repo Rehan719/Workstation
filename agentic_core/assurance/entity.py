@@ -154,6 +154,26 @@ def kept_realm(entity: Any) -> Optional[str]:
     return None
 
 
+def life_state(entity: Any, load: bool = False) -> str:
+    """G42 review 2 - the protocol state an entity's life cycle says now (the living roster's lifecycle_state: dormant,
+    retired, else active), for the fields written where no move appended one: a legacy entry read as the default and
+    the genome migration. The roster is read through its own module: when that module is loaded, or when load (the
+    migration) - never imported by a plain read, as its paths are fixed at its import. A roster not read says active
+    (a migration never invents a retirement)."""
+    import sys
+    vid = entity.get("vsb_id") if isinstance(entity, dict) else entity
+    try:
+        lv = sys.modules.get("agentic_core.economy.living_vsbs")
+        if lv is None and load:
+            from agentic_core.economy import living_vsbs as lv
+        roster = lv._load() if lv is not None and valid_id(vid) else {}
+        rec = roster.get(vid) if isinstance(roster, dict) else None
+    except Exception:                                       # noqa: BLE001 - see the docstring
+        rec = None
+    st = rec.get("lifecycle_state") if isinstance(rec, dict) else None
+    return st if st in ("dormant", "retired") else "active"
+
+
 def protocol_default(entity: Any = None, derived_from: Optional[str] = None, state: str = "active") -> Dict[str, Any]:
     if state not in PROTOCOL_STATES:
         raise Refused("a protocol state is active, dormant or retired")
@@ -439,10 +459,11 @@ def current(entity: Dict[str, Any]) -> Dict[str, Any]:
         return {**e, "computed_on_read": True}
     e = copy.deepcopy(hist[-1])
     if "mcp_profile" not in e:
-        e["mcp_profile"] = mcp_default(entity, parent_of(entity))
+        e["mcp_profile"] = mcp_default(entity, parent_of(entity), life_state(entity))
         e["mcp_profile_defaulted"] = "read as the default: the key is appended on the entity's next write"
     elif isinstance(e["mcp_profile"], dict) and "protocol" not in e["mcp_profile"]:     # W3332 (G42)
-        e["mcp_profile"] = {**e["mcp_profile"], "protocol": protocol_default(entity, parent_of(entity))}
+        e["mcp_profile"] = {**e["mcp_profile"], "protocol": protocol_default(entity, parent_of(entity),
+                                                                             life_state(entity))}
         e["protocol_defaulted"] = "read as the default: the fields are appended by the genome migration (AP-33)"
     if "capability_profile" not in e:                            # OS-02b (W3007, G29)
         e["capability_profile"] = capability_default(entity)
@@ -687,11 +708,16 @@ def genome_migration(apply: bool = False) -> Dict[str, Any]:
 
         def change(doc: Dict[str, Any]) -> Dict[str, Any]:
             cur = doc["profiles"][-1]
-            m = cur.get("mcp_profile") if isinstance(cur.get("mcp_profile"), dict) else mcp_default(ent)
-            if isinstance(m.get("protocol"), dict):
+            m = cur.get("mcp_profile")
+            if isinstance(m, dict) and isinstance(m.get("protocol"), dict):
                 return {"appended": False}
+            #  G42 review 2: an entry older than the mcp_profile key gets the key and its fields here, as the dry run
+            #  said (mcp_default already carries the fields, so testing them first skipped it); the state is the
+            #  entity's life cycle now, not "active" for a dormant or retired one
+            m = {k: v for k, v in m.items() if k != "protocol"} if isinstance(m, dict) else mcp_default(ent)
             e = {**copy.deepcopy(cur), "written": "by the genome migration: the protocol fields added (AP-33)",
-                 "at": _now(), "mcp_profile": {**m, "protocol": protocol_default(ent, cur.get("parent_vsb"))}}
+                 "at": _now(), "mcp_profile": {**m, "protocol": protocol_default(ent, cur.get("parent_vsb"),
+                                                                                 life_state(ent, load=True))}}
             check_entry(e)
             doc["profiles"].append(e)
             return {"appended": True}

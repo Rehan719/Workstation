@@ -15361,6 +15361,12 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: before the final audit: a build item, wholly delivered before it; P5.22's gate waits for it (its dated
       line of W3301); its activation, where it has one, stays off until the Owner says.
       ROUNDS: AP-11 (two reviews), merged round G42; briefs W3310.
+      BUILT (G42, W3310, 2026-12-21): agentic_core/interop/a2a/entities.py: each entity's internal Agent Card (the S0
+      reads an agreement can name, its mcp_profile's protocol fields, the ids and states of the agreements naming it;
+      never published) and send(), one entity's task to another in-process through admit.py's entity lane
+      (A2A_ENTITIES off): the HEAD, a person owning the asking entity, no child's, customer business's or QEP's entity,
+      an MCP-C01 agreement in force naming exactly the operation (a lineage gives none); every act's UEG fact carries
+      both entity ids. Guard test_w3310_. Open: FU-2851 (the a2a.task runner), FU-3122 (the P16 rider after G41).
  P17.12 THE PRIVATE MESH (OPTION A'S FIRST STEP).
       [chartered W3301 · W3311, AP-12 · the agent-protocol design of 11 Dec 2026]
       STATEMENT: configured peer URLs plus a pre-shared key per peer (MESH_PRIVATE off); never discovery; tested
@@ -15691,6 +15697,11 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: before the final audit: a build item, wholly delivered before it; P5.22's gate waits for it (its dated
       line of W3301); its activation, where it has one, stays off until the Owner says.
       ROUNDS: AP-32 (two reviews), merged round G42; briefs W3331.
+      BUILT (G42, W3331, 2026-12-21): agentic_core/org/comms.py's A2A carrier, two entities' own channel only while an
+      agreement names a2a.message, through the same entity lane, gated in api/comms.py (sign-in, child mode, hold
+      H104): QEP content refused with nothing stored (the religious-content screen, a declared class, the QEP's or a
+      kept domain's entity); A2A Message shape, authorship and original time kept; shown across as fenced material
+      that runs nothing. Guard test_w3331_. No route or page yet (FU-3120, P9.4).
  P17.32 ✅ DONE W3332 THE INTEROP GENOME.
       [chartered W3301 · W3332, AP-33 · the agent-protocol design of 11 Dec 2026]
       STATEMENT: MCP-A03's V07 key mcp_profile extended with protocol fields (namespaces allowed, outward, listener,
@@ -15704,6 +15715,11 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: before the final audit: a build item, wholly delivered before it; P5.22's gate waits for it (its dated
       line of W3301); its activation, where it has one, stays off until the Owner says.
       ROUNDS: AP-33 (two reviews), merged round G42; briefs W3332.
+      BUILT (G42, W3332, 2026-12-21): agentic_core/assurance/entity.py: the protocol fields inside mcp_profile (no
+      second key), written at birth, mitosis, clone and succession (derived_from; agreements never inherited), states
+      appended at dormancy, waking and retirement; no erase or delete path; genome_migration (a dry run unless
+      --apply at the terminal; idempotent; a legacy entity gets its life-cycle state). Guard test_w3332_.
+      namespaces_allowed from the coverage matrix: FU-3121.
  P17.33 THE COLLABORATION CENTRE; THE COVERAGE MATRIX.
       [chartered W3301 · W3333, AP-34 · the agent-protocol design of 11 Dec 2026]
       STATEMENT: one D-shell page with the honest states, linking MCP-B04 and BM-20; docs/PROTOCOL_COVERAGE.json.
