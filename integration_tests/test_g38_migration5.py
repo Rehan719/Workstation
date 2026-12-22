@@ -515,14 +515,17 @@ def test_w3112_assimilation_refuses_credentials_and_pay_keeps_authorship_and_rer
     mr = _land(mid, rep, "messages.csv", ["channel", "author", "body", "at"], msgs)
     writes = []
     real = comms._write
-    monkeypatch.setattr(comms, "_write", lambda p, d: (writes.append(p.name), real(p, d))[1])
+    #  G71 (FU-2816), changed on purpose: a channel is segments now, and a batch is ONE COMMIT of its head (its segment
+    #  and buckets are written first, a bounded few files whatever the channel's length); the commits are counted
+    monkeypatch.setattr(comms, "_write", lambda p, d: (writes.append(p.parent.name) if p.name == "head.json" else None,
+                                                       real(p, d))[1])
     with pytest.raises(AS.Killed):
         AS.batch(mid, "message", mr, by=rep, crash_after=6)     # C2's one written; C1's five pending are lost
-    assert writes == [f"{comms.imported_channel_id(AS._read(mid)['channels'][AS._key(mid, 'channel', 'C2')])}.json"]
+    assert writes == [comms.imported_channel_id(AS._read(mid)['channels'][AS._key(mid, 'channel', 'C2')])]
     writes.clear()
     out = AS.batch(mid, "message", mr, by=rep)
     assert out["written"] == 7 and not out["refused"], out
-    assert sorted(writes) == sorted(set(writes)) and len(writes) == 1, "C1's six messages: ONE write (FU-2259)"
+    assert sorted(writes) == sorted(set(writes)) and len(writes) == 1, "C1's six messages: ONE commit (FU-2259)"
     c1 = comms.imported_channel_id(AS._read(mid)["channels"][AS._key(mid, "channel", "C1")])
     c2 = comms.imported_channel_id(AS._read(mid)["channels"][AS._key(mid, "channel", "C2")])
     got = comms.read_messages(vid, c1)["messages"]
@@ -682,7 +685,7 @@ def test_w3112_erasure_reaches_every_assimilated_record_and_the_knowledge_index_
     for word in (body0, names[0], f"made-up lesson body {o['run']}"):
         assert _bytes_under(org, word) == [] and _bytes_under(data_path("people"), word) == [], word
     assert _bytes_under(org, body1) and _bytes_under(data_path("people"), names[1]), "another person's records stay"
-    msgs = comms.read_messages(vid, comms._messages_path(vid, "x").parent.glob("*.json").__next__().stem)["messages"]
+    msgs = comms.read_messages(vid, comms.channel_ids_kept(vid)[0])["messages"]   # G71 (FU-2816): segments
     gone = [m for m in msgs if m.get("erased")]
     assert len(msgs) == 2 and len(gone) == 1 and gone[0]["tombstone"]["journal_id"] == line["id"]
     kdoc = knowledge._read(vid)
@@ -889,8 +892,7 @@ def test_g38_review1_a_subsidiary_never_takes_the_parents_assimilated_records(mo
                  [["C1", "U0", "made-up words of the parent", "2025-01-01T09:00:00Z"]])
     r = AS.batch(mid, "message", msgs, by=rep, vsb_id=sub)
     assert r["written"] == 0 and len(r["refused"]) == 1, r
-    folder = comms._messages_path(sub, "x").parent
-    assert not (folder.is_dir() and list(folder.glob("*.json"))), "the parent's channel reached the subsidiary"
+    assert not comms.channel_ids_kept(sub), "the parent's channel reached the subsidiary"   # G71 (FU-2816)
     mt = _land(mid, rep, "meetings.csv", ["title", "starts_at", "organiser", "attendees", "notes"],
                [["G38 made-up review", "2025-04-04T10:00Z", "U0", "U0", "made-up notes"]])
     assert AS.batch(mid, "meeting", mt, by=rep, vsb_id=sub)["written"] == 1

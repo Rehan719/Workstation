@@ -293,7 +293,7 @@
   ],
   "failing_count": 21,
   "unregistered_count": 0,
-  "passing_count": 283,
+  "passing_count": 282,
   "semantic": [
    {
     "fg": "accent",
@@ -903,7 +903,7 @@
   ],
   "failing_count": 18,
   "unregistered_count": 0,
-  "passing_count": 286,
+  "passing_count": 285,
   "semantic": [
    {
     "fg": "accent",

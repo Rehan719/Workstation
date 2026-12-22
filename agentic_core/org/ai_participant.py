@@ -161,11 +161,9 @@ def _material(vsb_id: str, channel: Dict[str, Any], message_ids: List[str]) -> L
     from agentic_core.org import comms
     if not message_ids or len(message_ids) > ASK_CAP:
         raise Refused(422, f"name 1 to {ASK_CAP} messages of this channel for the AI to read; nothing was sent")
-    doc = comms.read_messages(vsb_id, channel["channel_id"])
-    by_id = {m.get("message_id"): m for m in doc["messages"] if isinstance(m, dict)}
     out = []
     for mid in message_ids:
-        m = by_id.get(mid)
+        m = comms.message_by_id(vsb_id, channel["channel_id"], mid)     # FU-2816: read from its own segment
         if m is None or m.get("tombstone") or not isinstance(m.get("body"), str):
             raise Refused(422, NOT_THIS_CHANNEL.format(mid=str(mid)[:40]))
         #  review 1 of G38: a message assimilated from a customer business (BM-11) is the customer_import class,

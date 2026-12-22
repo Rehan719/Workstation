@@ -110,6 +110,27 @@ def runs() -> List[Dict[str, Any]]:
     return list(read_json_strict(store(), lambda: {"runs": []}, expect=dict).get("runs") or [])
 
 
+def run_of(run_id: Any) -> Optional[Dict[str, Any]]:
+    """FU-2953 (merged round G71) - one recorded run by its id, read now (None when it names none)."""
+    if not isinstance(run_id, str) or not run_id.startswith("acr-") or len(run_id) > 40:
+        return None
+    return next((r for r in runs() if isinstance(r, dict) and r.get("run_id") == run_id), None)
+
+
+def runs_for(commission_id: Any) -> List[Dict[str, Any]]:
+    """FU-2953 - the runs recorded for one commission, oldest first (its trace lists them)."""
+    return [r for r in runs() if isinstance(r, dict) and r.get("commission_id") == str(commission_id)]
+
+
+def verdict_again(rec: Dict[str, Any]) -> Dict[str, str]:
+    """FU-2953 - the environment verifier's verdict read again from what the run's record keeps of its end state (the
+    stop reason, the refusals' legs and the files made), never from the verdict the record states."""
+    rec = rec if isinstance(rec, dict) else {}
+    return verify_run({"stop_reason": rec.get("stop_reason"),
+                       "refusals": [{"leg": x} for x in rec.get("refused_legs") or []],
+                       "written": [m.get("file") for m in rec.get("made") or [] if isinstance(m, dict)]})
+
+
 def run(commission_id: str, agent: kit.Agent, prompt: str, *, open_session: Callable[[], S.Session],
         data_class: str = S.CLASS) -> Dict[str, Any]:
     """One ACP leg (see the module). Returns the record kept."""

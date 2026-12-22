@@ -29,19 +29,22 @@ it, after the connection took each frame, over the frames it took without a hole
 or messages stored before the stream opened and never fetched, stop it); the author's own post moves the author's
 markers only when they were caught up. A marker never claims a message nobody handed over.
 
-TWO STORES, each read whole (an unreadable store is refused, 503, nothing written) and written whole under its lock:
+TWO STORES, each file read whole (an unreadable one is refused, 503, nothing written) and written whole under its lock:
     org/{vsb_id}/channels.json               the entity's channels (_channels_path)
-    org/{vsb_id}/messages/{channel_id}.json  one channel's messages, its sequence and its readers' own markers
-                                             (_messages_path)
-A channel's messages are one JSON document written whole, as every store of this tree is (read_json_strict and
-atomic_write_json under store_lock), not an append-only JSON-lines file: an edit, a removal, an acknowledgement and a
-marker each change a record already written. Their retention entries are docs/RETENTION_REGISTER.json's; the erasure
+    org/{vsb_id}/messages/{channel_id}/      one channel's messages in fixed-size segments, its id and key buckets, and
+                                             its head (its sequence and its readers' own markers) (FU-2816, merged round
+                                             G71: see "A CHANNEL'S MESSAGES IN FIXED-SIZE SEGMENTS" below; the folder is
+                                             named from _messages_path, where the one document of earlier rounds stood)
+Every file is a JSON document written whole, as every store of this tree is (read_json_strict and atomic_write_json under
+store_lock), not an append-only JSON-lines file: an edit, a removal, an acknowledgement and a marker each change a
+record already written, in its own segment or the head only, so a single post's cost does not grow with the channel. Their retention entries are docs/RETENTION_REGISTER.json's; the erasure
 (agentic_core/retention.py) blanks a person's bodies and versions, leaving "removed: erased" where each stood, and
 takes their account id from every channel and marker. Nothing here passes a message's body to a log, the UEG chain,
 an attestation or an audit writer: the one log line names ids and an event's kind.
 """
 from __future__ import annotations
 
+import hashlib
 import logging
 import pathlib
 import re
@@ -173,11 +176,258 @@ def read_channels(vsb_id: str) -> List[Dict[str, Any]]:
 
 
 def read_messages(vsb_id: str, channel_id: str) -> Dict[str, Any]:
-    doc = _read(_messages_path(vsb_id, channel_id), _new_messages)
-    if not isinstance(doc.get("messages"), list) or not isinstance(doc.get("marks"), dict) \
-            or not isinstance(doc.get("seq"), int):
-        raise Refused(503, f"{channel_id}.json could not be read whole. Nothing was written.")
-    return doc
+    """The channel's messages assembled whole, {seq, messages, marks}: for a reader that walks every message (the
+    observation counts, the export, the erasure's census). A single post, edit, acknowledgement or marker never calls
+    it (FU-2816): those read and write the one segment, index bucket or head they touch."""
+    log = open_log(vsb_id, channel_id)
+    h = log.head()
+    return {"seq": h["seq"], "messages": log.all_messages(h), "marks": h["marks"]}
+
+
+# ── FU-2816 (merged round G71; P9.4 clause 3): A CHANNEL'S MESSAGES IN FIXED-SIZE SEGMENTS ────────────────────────────
+#  A single post no longer reads and writes its channel's whole document, so its cost does not grow with the channel.
+#  Each channel is a folder beside where its one document stood (org/{vsb_id}/messages/{channel_id}/), every file in it
+#  a small JSON store read whole and written whole by the one writer (atomic_write_json, W1517) under ONE lock per
+#  channel (store_lock on its head):
+#      head.json        {format, seg_size, seq, marks}: the channel's sequence (the COMMIT POINT: a message whose number
+#                       is above it is not in the channel) and each reader's own markers, kept apart from the messages
+#      seg/NNNNNN.json  the messages numbered (k-1)*seg_size+1 .. k*seg_size: a post appends to the last segment only
+#      ids/XX.json      message id -> number, in 256 buckets by the id's hash (a reply, an edit, a removal, an
+#                       acknowledgement and the versions find their message without reading the channel)
+#      keys/XX.json     the hash of (author, idempotency key) -> {seq, at}, kept a day: a repeat within a day returns
+#                       the first message; no account id or key is written here in the clear
+#  A post writes its segment, its id bucket, its key bucket and then the head: four bounded files whatever the channel's
+#  length. A post cut off before its head was written is not in the channel (readers stop at the head's sequence) and
+#  the next write under the lock drops it from its segment. A channel still in the one-document shape is moved into its
+#  segments under its lock at its first read or write (the head records the old document's sha256; the old document
+#  is then removed, so the erasure and the export have one shape to reach). An unreadable file is refused (503), never
+#  read as empty; a head missing beside segments is refused too (never read as a fresh channel).
+SEG_SIZE = 200
+LOG_FORMAT = "segments-1"
+
+
+def _new_head() -> Dict[str, Any]:
+    return {"format": LOG_FORMAT, "seg_size": SEG_SIZE, "seq": 0, "marks": {}}
+
+
+def _token(*parts: str) -> str:
+    return hashlib.sha256("\x00".join(str(p) for p in parts).encode("utf-8")).hexdigest()
+
+
+class _Log:
+    """One channel's segments, indexes and head (see above). Every write happens inside `with log.lock():`."""
+
+    def __init__(self, folder: pathlib.Path, legacy: Optional[pathlib.Path] = None, label: str = "the channel"):
+        self.dir = folder
+        self.legacy = legacy
+        self.label = label
+        self.head_path = folder / "head.json"
+
+    def lock(self):
+        return _lock(self.head_path)
+
+    def exists(self) -> bool:
+        return self.head_path.exists() or (self.dir / "seg").is_dir() or bool(self.legacy and self.legacy.exists())
+
+    # ── reading ──
+    def head(self) -> Dict[str, Any]:
+        if self.legacy is not None and self.legacy.exists():
+            with self.lock():
+                self._migrate()
+        if not self.head_path.exists() and (self.dir / "seg").is_dir() and any((self.dir / "seg").glob("*.json")):
+            raise Refused(503, f"{self.label}'s head is missing beside its messages; it is not read as empty. "
+                               "Nothing was written.")
+        h = _read(self.head_path, _new_head)
+        if not isinstance(h.get("seq"), int) or isinstance(h.get("seq"), bool) or h["seq"] < 0 \
+                or not isinstance(h.get("marks"), dict) or not isinstance(h.get("seg_size"), int) \
+                or h["seg_size"] < 1:
+            raise Refused(503, f"{self.label} could not be read whole. Nothing was written.")
+        return h
+
+    def _seg_path(self, k: int) -> pathlib.Path:
+        return self.dir / "seg" / f"{k:06d}.json"
+
+    @staticmethod
+    def seg_of(h: Dict[str, Any], seq: int) -> int:
+        return (int(seq) - 1) // h["seg_size"] + 1
+
+    def segment(self, k: int, h: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Segment k's committed messages (numbers at most the head's)."""
+        doc = _read(self._seg_path(k), {"messages": []})
+        rows = doc.get("messages")
+        if not isinstance(rows, list):
+            raise Refused(503, f"{self.label} could not be read whole. Nothing was written.")
+        return [m for m in rows if isinstance(m, dict) and isinstance(m.get("seq"), int) and 0 < m["seq"] <= h["seq"]]
+
+    def all_messages(self, h: Dict[str, Any]) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for k in range(1, self.seg_of(h, h["seq"]) + 1 if h["seq"] else 1):
+            out.extend(self.segment(k, h))
+        return out
+
+    def between(self, h: Dict[str, Any], lo: int, hi: int) -> List[Dict[str, Any]]:
+        """The messages numbered lo..hi (inclusive), oldest first, reading only the segments that hold them."""
+        hi = min(hi, h["seq"])
+        if hi < lo or hi < 1:
+            return []
+        lo = max(lo, 1)
+        out: List[Dict[str, Any]] = []
+        for k in range(self.seg_of(h, lo), self.seg_of(h, hi) + 1):
+            out.extend(m for m in self.segment(k, h) if lo <= m["seq"] <= hi)
+        return sorted(out, key=lambda m: m["seq"])
+
+    def _bucket(self, kind: str, token: str) -> pathlib.Path:
+        return self.dir / kind / f"{_token(token)[:2]}.json"
+
+    def _bucket_doc(self, path: pathlib.Path, key: str) -> Dict[str, Any]:
+        doc = _read(path, {key: {}})
+        if not isinstance(doc.get(key), dict):
+            raise Refused(503, f"{self.label} could not be read whole. Nothing was written.")
+        return doc
+
+    def seq_of(self, message_id: Any, h: Dict[str, Any]) -> Optional[int]:
+        if not isinstance(message_id, str) or not message_id:
+            return None
+        n = self._bucket_doc(self._bucket("ids", message_id), "ids")["ids"].get(message_id)
+        return n if isinstance(n, int) and 0 < n <= h["seq"] else None
+
+    def get(self, message_id: Any, h: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        n = self.seq_of(message_id, h)
+        if n is None:
+            return None
+        return next((m for m in self.segment(self.seg_of(h, n), h)
+                     if m.get("seq") == n and m.get("message_id") == message_id), None)
+
+    def by_key(self, author: str, key: str, h: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """The message this author first sent with this key within a day, or None."""
+        tok = _token(author, key)
+        row = self._bucket_doc(self._bucket("keys", tok), "keys")["keys"].get(tok)
+        if not isinstance(row, dict) or not isinstance(row.get("seq"), int) or not 0 < row["seq"] <= h["seq"]:
+            return None
+        m = next((x for x in self.segment(self.seg_of(h, row["seq"]), h) if x.get("seq") == row["seq"]), None)
+        if m is None or m.get("author") != author or m.get("idempotency_key") != key \
+                or _epoch(m.get("at")) < time.time() - IDEMPOTENCY_S:
+            return None
+        return m
+
+    # ── writing (inside the lock) ──
+    def append(self, rows: List[Dict[str, Any]], h: Dict[str, Any]) -> int:
+        """Append messages numbered h.seq+1.. in order: their segments, id and key buckets, then the head (the commit).
+        How many files were written."""
+        if not rows:
+            return 0
+        writes = 0
+        by_seg: Dict[int, List[Dict[str, Any]]] = {}
+        for m in rows:
+            by_seg.setdefault(self.seg_of(h, m["seq"]), []).append(m)
+        for k, ms in sorted(by_seg.items()):
+            have = self.segment(k, h)               # a post cut off before its head was written is dropped here
+            _write(self._seg_path(k), {"messages": have + ms})
+            writes += 1
+        ids: Dict[pathlib.Path, Dict[str, int]] = {}
+        keys: Dict[pathlib.Path, Dict[str, Dict[str, Any]]] = {}
+        for m in rows:
+            ids.setdefault(self._bucket("ids", m["message_id"]), {})[m["message_id"]] = m["seq"]
+            if m.get("author") and m.get("idempotency_key"):
+                tok = _token(m["author"], m["idempotency_key"])
+                keys.setdefault(self._bucket("keys", tok), {})[tok] = {"seq": m["seq"], "at": m["at"]}
+        for path, add in ids.items():
+            doc = self._bucket_doc(path, "ids")
+            doc["ids"].update(add)
+            _write(path, doc)
+            writes += 1
+        cut = time.time() - IDEMPOTENCY_S
+        for path, add in keys.items():
+            doc = self._bucket_doc(path, "keys")
+            doc["keys"] = {t: r for t, r in doc["keys"].items() if isinstance(r, dict) and _epoch(r.get("at")) >= cut}
+            doc["keys"].update(add)
+            _write(path, doc)
+            writes += 1
+        h["seq"] = rows[-1]["seq"]
+        _write(self.head_path, h)
+        return writes + 1
+
+    def put_segment(self, k: int, rows: List[Dict[str, Any]]) -> None:
+        _write(self._seg_path(k), {"messages": rows})
+
+    def put_head(self, h: Dict[str, Any]) -> None:
+        _write(self.head_path, h)
+
+    def forget_keys(self, seqs: Set[int]) -> int:
+        """Take the idempotency entries of these messages out of every key bucket (the erasure). How many."""
+        n = 0
+        for path in sorted((self.dir / "keys").glob("*.json")) if (self.dir / "keys").is_dir() else []:
+            doc = self._bucket_doc(path, "keys")
+            kept = {t: r for t, r in doc["keys"].items() if not (isinstance(r, dict) and r.get("seq") in seqs)}
+            if len(kept) != len(doc["keys"]):
+                n += len(doc["keys"]) - len(kept)
+                _write(path, {"keys": kept})
+        return n
+
+    def _migrate(self) -> None:
+        """A channel still in the one-document shape moved into its segments (inside the lock)."""
+        import hashlib as _h
+        legacy = self.legacy
+        if legacy is None or not legacy.exists():
+            return
+        raw = legacy.read_bytes()
+        sha = _h.sha256(raw).hexdigest()
+        if self.head_path.exists():
+            h = _read(self.head_path, _new_head)
+            if h.get("migrated_from_sha256") == sha:  # moved already, cut off before the old document was removed
+                legacy.unlink()
+                return
+            raise Refused(503, f"{self.label} has an older document beside its segments that is not the one it was "
+                               "moved from; neither is read. Nothing was written.")
+        doc = _read(legacy, _new_messages)
+        if not isinstance(doc.get("messages"), list) or not isinstance(doc.get("marks"), dict) \
+                or not isinstance(doc.get("seq"), int):
+            raise Refused(503, f"{legacy.name} could not be read whole. Nothing was written.")
+        rows = sorted((m for m in doc["messages"] if isinstance(m, dict) and isinstance(m.get("seq"), int)
+                       and m["seq"] > 0), key=lambda m: m["seq"])
+        h = _new_head()
+        h["marks"] = doc["marks"]
+        h["seq"] = 0
+        h["migrated_from_sha256"] = sha
+        top = max([doc["seq"]] + [m["seq"] for m in rows])
+        if rows:
+            stage = dict(h)
+            stage["seq"] = top
+            self.append(rows, stage)
+        h["seq"] = top
+        _write(self.head_path, h)
+        legacy.unlink()
+        _log.info("org comms: a channel moved into segments (%s messages)", len(rows))
+
+
+def _log_dir(vsb_id: str, channel_id: str) -> pathlib.Path:
+    p = _messages_path(vsb_id, channel_id)
+    return p.with_name(p.stem)
+
+
+def open_log(vsb_id: str, channel_id: str) -> _Log:
+    """The channel's store (FU-2816): its folder of segments, and the one-document file it may still be moved from."""
+    return _Log(_log_dir(vsb_id, channel_id), _messages_path(vsb_id, channel_id), f"{channel_id}'s messages")
+
+
+def channel_ids_kept(vsb_id: str) -> List[str]:
+    """Every channel id the entity's message store holds, in either shape (the erasure and the census walk these)."""
+    folder = _messages_path(vsb_id, "x").parent
+    if not folder.is_dir():
+        return []
+    ids = {p.stem for p in folder.glob("*.json")} | {p.name for p in folder.iterdir() if p.is_dir()}
+    return sorted(ids)
+
+
+def message_by_id(vsb_id: str, channel_id: str, message_id: Any) -> Optional[Dict[str, Any]]:
+    """One message of the channel by its id, read from its own segment (None when it names none)."""
+    log = open_log(vsb_id, channel_id)
+    return log.get(message_id, log.head())
+
+
+def stored_in_channels(vsb_id: str) -> int:
+    """How many messages the entity's channels hold (R10's census): each channel's head, not its messages."""
+    return sum(open_log(vsb_id, cid).head()["seq"] for cid in channel_ids_kept(vsb_id))
 
 
 # ── who is here now ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -261,10 +511,9 @@ def known_here(vsb_id: str, user: Any) -> bool:
                 return True
     except Refused:
         pass
-    folder = _messages_path(vsb_id, "x").parent
-    for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+    for cid in channel_ids_kept(vsb_id):                # FU-2816: each channel's head and segments
         try:
-            doc = _read(path, _new_messages)
+            doc = read_messages(vsb_id, cid)
         except Refused:
             continue
         if me in (doc.get("marks") or {}) or any(isinstance(m, dict) and m.get("author") == me
@@ -504,29 +753,24 @@ def post(vsb_id: str, c: Dict[str, Any], me: str, here: Here, body: str, key: st
     links = _check_links(links)
     if len(links) > LINKS_CAP:
         raise Refused(422, f"at most {LINKS_CAP} links; nothing was written")
-    path = _messages_path(vsb_id, c["channel_id"])
-    with _lock(path):
-        doc = read_messages(vsb_id, c["channel_id"])
-        cut = time.time() - IDEMPOTENCY_S
-        first = next((m for m in doc["messages"] if isinstance(m, dict) and m.get("author") == me
-                      and m.get("idempotency_key") == key and _epoch(m.get("at")) >= cut), None)
+    log = open_log(vsb_id, c["channel_id"])
+    with log.lock():                                    # FU-2816: the last segment, two buckets and the head only
+        h = log.head()
+        first = log.by_key(me, key, h)
         if first is not None:
             return first, False
-        if reply_to is not None and not any(isinstance(m, dict) and m.get("message_id") == reply_to
-                                            for m in doc["messages"]):
+        if reply_to is not None and log.seq_of(reply_to, h) is None:
             raise Refused(422, "reply_to names no message of this channel; nothing was written")
         at = _now()
-        doc["seq"] += 1
-        m = {"message_id": f"msg-{uuid.uuid4().hex[:12]}", "channel_id": c["channel_id"], "seq": doc["seq"],
+        m = {"message_id": f"msg-{uuid.uuid4().hex[:12]}", "channel_id": c["channel_id"], "seq": h["seq"] + 1,
              "author": me, "author_kind": "person", "author_label": here.label(me), "body": body,
              "reply_to": reply_to, "idempotency_key": key, "versions": [{"body": body, "at": at}],
              "tombstone": None, "needs_ack": bool(needs_ack), "acks": [], "links": links, "at": at}
-        doc["messages"].append(m)
-        mk = doc["marks"].setdefault(me, {"read": 0, "delivered": 0})
+        mk = h["marks"].setdefault(me, {"read": 0, "delivered": 0})
         for field in ("delivered", "read"):
             if int(mk.get(field) or 0) == m["seq"] - 1:
                 mk[field] = m["seq"]
-        _write(path, doc)
+        log.append([m], h)
     _log.info("org comms: message stored %s/%s seq %s", vsb_id, c["channel_id"], m["seq"])
     return m, True
 
@@ -545,20 +789,18 @@ def post_ai_draft(vsb_id: str, c: Dict[str, Any], me: str, here: Here, body: str
     body = str(body)
     if not body.strip() or len(body) > BODY_CAP:
         raise Refused(422, f"a message's body is 1 to {BODY_CAP} characters; nothing was written")
-    path = _messages_path(vsb_id, c["channel_id"])
-    with _lock(path):
-        doc = read_messages(vsb_id, c["channel_id"])
+    log = open_log(vsb_id, c["channel_id"])
+    with log.lock():
+        h = log.head()
         at = _now()
-        doc["seq"] += 1
-        m = {"message_id": f"msg-{uuid.uuid4().hex[:12]}", "channel_id": c["channel_id"], "seq": doc["seq"],
+        m = {"message_id": f"msg-{uuid.uuid4().hex[:12]}", "channel_id": c["channel_id"], "seq": h["seq"] + 1,
              "author": None, "author_kind": "ai", "author_label": label, "body": body, "reply_to": None,
              "idempotency_key": None, "versions": [{"body": body, "at": at}], "tombstone": None, "needs_ack": False,
              "acks": [], "links": [], "at": at, "sent_by": me, "ai_label": label,
              "ai_read": [{"message_id": r.get("message_id"), "seq": r.get("seq")} for r in read],
              "ai_call": {k: call.get(k) for k in ("route", "use", "data_class", "served_by", "is_external",
                                                    "manifest_digest", "correlation_id")}}
-        doc["messages"].append(m)
-        _write(path, doc)
+        log.append([m], h)
     _log.info("org comms: AI draft sent %s/%s seq %s", vsb_id, c["channel_id"], m["seq"])
     return m
 
@@ -568,22 +810,22 @@ def page(vsb_id: str, c: Dict[str, Any], me: str, since_seq: int, limit: int) ->
     """The messages after since_seq, oldest first, at most `limit`: (messages, last_seq, more, marks). The caller's own
     "delivered up to" moves to the last one returned (one write, only when it moves), and only when the page starts at
     or below it (review 2): a page that starts above it leaves a run nobody handed over, so the marker stays."""
-    doc = read_messages(vsb_id, c["channel_id"])
-    after = [m for m in doc["messages"] if isinstance(m, dict) and isinstance(m.get("seq"), int)
-             and m["seq"] > since_seq]
-    got = after[:limit]
+    log = open_log(vsb_id, c["channel_id"])
+    h = log.head()
+    since_seq = max(0, int(since_seq))
+    got = log.between(h, since_seq + 1, since_seq + max(0, int(limit)))   # FU-2816: only the segments it needs
+    more = (got[-1]["seq"] if got else since_seq) < h["seq"]
     if got:
         top = got[-1]["seq"]
-        mine = doc["marks"].get(me) if isinstance(doc["marks"].get(me), dict) else {}
+        mine = h["marks"].get(me) if isinstance(h["marks"].get(me), dict) else {}
         if since_seq <= int(mine.get("delivered") or 0) < top:
-            path = _messages_path(vsb_id, c["channel_id"])
-            with _lock(path):
-                doc = read_messages(vsb_id, c["channel_id"])
-                mk = doc["marks"].setdefault(me, {"read": 0, "delivered": 0})
+            with log.lock():
+                h = log.head()
+                mk = h["marks"].setdefault(me, {"read": 0, "delivered": 0})
                 if since_seq <= int(mk.get("delivered") or 0) < top:
                     mk["delivered"] = top
-                    _write(path, doc)
-    return got, doc["seq"], len(after) > len(got), doc["marks"]
+                    log.put_head(h)
+    return got, h["seq"], more, h["marks"]
 
 
 def mark_delivered(vsb_id: str, channel_id: str, taken: Dict[str, List[int]]) -> int:
@@ -591,9 +833,9 @@ def mark_delivered(vsb_id: str, channel_id: str, taken: Dict[str, List[int]]) ->
     "delivered up to" moves over the unbroken run that starts just above it, and no further (a dropped frame, or a
     message stored before the stream opened and never fetched, stops it). One write for every reader named, only
     when a marker moves. How many markers moved."""
-    path = _messages_path(vsb_id, channel_id)
-    with _lock(path):
-        doc = read_messages(vsb_id, channel_id)
+    log = open_log(vsb_id, channel_id)
+    with log.lock():                                    # FU-2816: the head (the readers' markers) only
+        doc = log.head()
         moved = 0
         for aid, seqs in taken.items():
             mk = doc["marks"].get(aid) if isinstance(doc["marks"].get(aid), dict) else {"read": 0, "delivered": 0}
@@ -608,22 +850,27 @@ def mark_delivered(vsb_id: str, channel_id: str, taken: Dict[str, List[int]]) ->
                 doc["marks"][aid] = mk
                 moved += 1
         if moved:
-            _write(path, doc)
+            log.put_head(doc)
     return moved
 
 
 def _change(vsb_id: str, c: Dict[str, Any], message_id: str, act):
     if not valid_id(message_id, "msg"):
         raise NotYours()
-    path = _messages_path(vsb_id, c["channel_id"])
-    with _lock(path):
-        doc = read_messages(vsb_id, c["channel_id"])
-        m = next((x for x in doc["messages"] if isinstance(x, dict) and x.get("message_id") == message_id), None)
+    log = open_log(vsb_id, c["channel_id"])
+    with log.lock():                                    # FU-2816: the message's own segment only
+        h = log.head()
+        n = log.seq_of(message_id, h)
+        if n is None:
+            raise NotYours()
+        k = log.seg_of(h, n)
+        rows = log.segment(k, h)
+        m = next((x for x in rows if x.get("seq") == n and x.get("message_id") == message_id), None)
         if m is None:
             raise NotYours()
         changed = act(m)
         if changed:
-            _write(path, doc)
+            log.put_segment(k, rows)
     return m
 
 
@@ -690,29 +937,28 @@ def acknowledge(vsb_id: str, c: Dict[str, Any], message_id: str, me: str, here: 
 def versions(vsb_id: str, c: Dict[str, Any], message_id: str) -> List[Dict[str, Any]]:
     if not valid_id(message_id, "msg"):
         raise NotYours()
-    doc = read_messages(vsb_id, c["channel_id"])
-    m = next((x for x in doc["messages"] if isinstance(x, dict) and x.get("message_id") == message_id), None)
+    m = message_by_id(vsb_id, c["channel_id"], message_id)
     if m is None:
         raise NotYours()
     return [{"body": v.get("body"), "at": v.get("at")} for v in m.get("versions") or [] if isinstance(v, dict)]
 
 
 def mark_read(vsb_id: str, c: Dict[str, Any], me: str, seq: int) -> Dict[str, int]:
-    path = _messages_path(vsb_id, c["channel_id"])
-    with _lock(path):
-        doc = read_messages(vsb_id, c["channel_id"])
+    log = open_log(vsb_id, c["channel_id"])
+    with log.lock():
+        doc = log.head()
         if seq > doc["seq"]:
             raise Refused(422, f"seq is at most this channel's last, {doc['seq']}; nothing was written")
         mk = doc["marks"].setdefault(me, {"read": 0, "delivered": 0})
         if seq > int(mk.get("read") or 0):
             mk["read"] = seq
             mk["delivered"] = max(int(mk.get("delivered") or 0), seq)
-            _write(path, doc)
+            log.put_head(doc)
     return {"read_up_to": int(mk.get("read") or 0), "delivered_up_to": int(mk.get("delivered") or 0)}
 
 
 def marks_of(vsb_id: str, c: Dict[str, Any], me: str) -> Dict[str, int]:
-    doc = read_messages(vsb_id, c["channel_id"])
+    doc = open_log(vsb_id, c["channel_id"]).head()
     mk = doc["marks"].get(me) if isinstance(doc["marks"].get(me), dict) else {}
     return {"read_up_to": int(mk.get("read") or 0), "delivered_up_to": int(mk.get("delivered") or 0),
             "last_seq": doc["seq"]}
@@ -806,21 +1052,21 @@ def append_batch(vsb_id: str, channel_id: str, rows: List[Dict[str, Any]]) -> Di
         if not re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$", str(r.get("at") or "")):
             raise Refused(422, "an imported message keeps its original time (UTC, e.g. 2026-01-02T03:04:05Z); nothing "
                                "was written")
-    path = _messages_path(vsb_id, channel_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    log = open_log(vsb_id, channel_id)
     added = kept = 0
-    with _lock(path):
-        doc = read_messages(vsb_id, channel_id)
-        have = {m.get("message_id") for m in doc["messages"] if isinstance(m, dict)}
+    writes = 0
+    with log.lock():                                    # FU-2816: the touched segments and buckets, then the head
+        h = log.head()
+        have: Set[str] = set()
+        new: List[Dict[str, Any]] = []
         for r in rows:
             mid = imported_message_id(r["ws_id"])
-            if mid in have:
+            if mid in have or log.seq_of(mid, h) is not None:
                 kept += 1
                 continue
-            doc["seq"] += 1
             body = str(r["body"])
-            doc["messages"].append({
-                "message_id": mid, "channel_id": channel_id, "seq": doc["seq"], "author": None,
+            new.append({
+                "message_id": mid, "channel_id": channel_id, "seq": h["seq"] + len(new) + 1, "author": None,
                 "author_kind": "imported", "author_ref": r.get("author_ref"),
                 "author_label": str(r.get("author_label") or "an imported person")[:120], "body": body,
                 "reply_to": None, "idempotency_key": None, "versions": [{"body": body, "at": r["at"]}],
@@ -828,10 +1074,10 @@ def append_batch(vsb_id: str, channel_id: str, rows: List[Dict[str, Any]]) -> Di
                 "ws_id": r["ws_id"], "source_ref": r.get("source_ref"), "mandate_id": r.get("mandate_id")})
             have.add(mid)
             added += 1
-        if added:
-            _write(path, doc)
-    _log.info("org comms: %s imported message(s) appended %s/%s in one write", added, vsb_id, channel_id)
-    return {"added": added, "kept": kept, "writes": 1 if added else 0}
+        if new:
+            writes = log.append(new, h)
+    _log.info("org comms: %s imported message(s) appended %s/%s in one commit", added, vsb_id, channel_id)
+    return {"added": added, "kept": kept, "writes": 1 if added else 0, "files": writes}
 
 
 def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> int:
@@ -840,20 +1086,22 @@ def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> 
     reference taken out. Every record keeps its place."""
     want = set(ws_ids)
     n = 0
-    folder = _messages_path(vsb_id, "x").parent
-    for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
-        with _lock(path):
-            doc = read_messages(vsb_id, path.stem)
-            k = 0
-            for m in doc["messages"]:
-                if isinstance(m, dict) and m.get("imported") and (m.get("ws_id") in want or m.get("author_ref") in want) \
-                        and not m.get("erased"):
-                    m.update({"author_ref": None, "author_label": ERASED_LABEL, "body": None, "versions": [],
-                              "erased": True, "tombstone": {"by_role": "erased", **dict(tomb)}})
-                    k += 1
-            if k:
-                _write(path, doc)
-            n += k
+    for cid in channel_ids_kept(vsb_id):                # FU-2816: every segment of every channel
+        log = open_log(vsb_id, cid)
+        with log.lock():
+            h = log.head()
+            for seg in range(1, log.seg_of(h, h["seq"]) + 1 if h["seq"] else 1):
+                rows = log.segment(seg, h)
+                k = 0
+                for m in rows:
+                    if m.get("imported") and (m.get("ws_id") in want or m.get("author_ref") in want) \
+                            and not m.get("erased"):
+                        m.update({"author_ref": None, "author_label": ERASED_LABEL, "body": None, "versions": [],
+                                  "erased": True, "tombstone": {"by_role": "erased", **dict(tomb)}})
+                        k += 1
+                if k:
+                    log.put_segment(seg, rows)
+                n += k
     path = _channels_path(vsb_id)
     if path.exists():
         with _lock(path):
@@ -921,34 +1169,39 @@ def erase_messages(account_id: Optional[str]) -> int:
         return 0
     n = 0
     for ent in _entities_here():
-        folder = ent / "messages"
-        for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
-            with _lock(path):
+        for cid in channel_ids_kept(ent.name):          # FU-2816: every segment, the key buckets and the head
+            log = open_log(ent.name, cid)
+            with log.lock():
                 try:
-                    doc = _read(path, _new_messages)
+                    h = log.head()
+                    erased: Set[int] = set()
+                    for seg in range(1, log.seg_of(h, h["seq"]) + 1 if h["seq"] else 1):
+                        rows = log.segment(seg, h)
+                        k = 0
+                        for m in rows:
+                            if m.get("author") == account_id:
+                                m.update({"author": None, "author_label": ERASED_LABEL, "body": None, "versions": [],
+                                          "idempotency_key": None, "links": [],
+                                          "tombstone": {"by_role": "erased", "at": _now()}})
+                                erased.add(m["seq"])
+                                k += 1
+                            if m.get("sent_by") == account_id:  # W2206 (G17) - who sent an AI's draft is taken out
+                                m["sent_by"] = None
+                                k += 1
+                            acks = [a for a in m.get("acks") or [] if isinstance(a, dict)]
+                            kept = [a for a in acks if a.get("account_id") != account_id]
+                            if len(kept) != len(acks):
+                                m["acks"] = kept
+                                k += 1
+                        if k:
+                            log.put_segment(seg, rows)
+                        n += k
+                    if erased:
+                        log.forget_keys(erased)
+                    if account_id in h["marks"]:
+                        del h["marks"][account_id]
+                        log.put_head(h)
+                        n += 1
                 except Refused as e:
-                    raise StoreUnavailable(path, e.detail) from None
-                k = 0
-                for m in doc.get("messages") or []:
-                    if not isinstance(m, dict):
-                        continue
-                    if m.get("author") == account_id:
-                        m.update({"author": None, "author_label": ERASED_LABEL, "body": None, "versions": [],
-                                  "idempotency_key": None, "links": [],
-                                  "tombstone": {"by_role": "erased", "at": _now()}})
-                        k += 1
-                    if m.get("sent_by") == account_id:  # W2206 (G17) - who sent an AI's draft is taken out
-                        m["sent_by"] = None
-                        k += 1
-                    acks = [a for a in m.get("acks") or [] if isinstance(a, dict)]
-                    kept = [a for a in acks if a.get("account_id") != account_id]
-                    if len(kept) != len(acks):
-                        m["acks"] = kept
-                        k += 1
-                if isinstance(doc.get("marks"), dict) and account_id in doc["marks"]:
-                    del doc["marks"][account_id]
-                    k += 1
-                if k:
-                    _write(path, doc)
-                n += k
+                    raise StoreUnavailable(log.head_path, e.detail) from None
     return n

@@ -74,11 +74,8 @@ def _module_path(mod: str, vsb_id: str) -> pathlib.Path:
 
 
 def _messages(vsb_id: str) -> int:
-    from agentic_core.config import read_json_strict
     from agentic_core.org import comms
-    folder = comms._messages_path(vsb_id, "x").parent
-    return sum(len(read_json_strict(p, dict, expect=dict).get("messages") or [])
-               for p in sorted(folder.glob("*.json"))) if folder.is_dir() else 0
+    return comms.stored_in_channels(vsb_id)                  # FU-2816 (G71): each channel's head, either shape
 
 
 def _seats(vsb_id: str) -> int:

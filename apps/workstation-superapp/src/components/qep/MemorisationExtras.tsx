@@ -30,19 +30,19 @@ export const OwnStreak: React.FC<{ uid: string }> = ({ uid }) => {
     });
     return () => { live = false; };
   }, [path]);
-  if (held) return <p data-testid="own-streak-held" className="text-[9px] text-ink-muted mt-2">{held}</p>;
+  if (held) return <p data-testid="own-streak-held" className="text-xs text-ink-muted mt-2">{held}</p>;
   if (!streak) return null;
   const choose = (on: boolean) => apiJson<Streak>(path, { method: 'POST', body: { on } })
     .then(s => { setStreak(s); setSaid(''); }).catch(e => setSaid(errorMessage(e)));
   return (
     <section data-testid="own-streak" aria-label="Your own streak" className="mt-2">
-      <label className="flex items-center gap-2 text-[10px] text-ink">
+      <label className="flex items-center gap-2 text-xs text-ink">
         <input type="checkbox" data-testid="own-streak-switch" checked={streak.on} onChange={e => { void choose(e.target.checked); }} />
         Show my own streak (only to me)
       </label>
-      {streak.on && <p data-testid="own-streak-count" className="text-[10px] text-ink font-bold">{streak.days_in_a_row} day(s) in a row</p>}
-      <p data-testid="own-streak-said" className="text-[9px] text-ink-muted">{streak.said}</p>
-      {said && <p role="alert" className="text-[9px] text-danger">{said}</p>}
+      {streak.on && <p data-testid="own-streak-count" className="text-xs text-ink font-bold">{streak.days_in_a_row} day(s) in a row</p>}
+      <p data-testid="own-streak-said" className="text-xs text-ink-muted">{streak.said}</p>
+      {said && <p role="alert" className="text-xs text-danger">{said}</p>}
     </section>
   );
 };

@@ -4015,7 +4015,10 @@
     "agentic_core/org/comms.py:_messages_path"
    ],
    "lives": [
-    "org/{vsb_id}/messages/{channel_id}.json"
+    "org/{vsb_id}/messages/{channel_id}/head.json",
+    "org/{vsb_id}/messages/{channel_id}/seg/*.json",
+    "org/{vsb_id}/messages/{channel_id}/ids/*.json",
+    "org/{vsb_id}/messages/{channel_id}/keys/*.json"
    ],
    "reached": false,
    "why_not_reached": "held (hold H44, W2204): every route answers 423 with sign-in off and to every account that is not one of the Owner's review accounts, so the retention drive's made-up person writes nothing here; W2204's guard opens it in its own process and drives the eraser below",
@@ -4026,10 +4029,10 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "erasure": {
-    "method": "agentic_core.retention.erase: each body and every version the person wrote blanked, their account id and label taken out and \"removed: erased\" left where each message stood (the thread keeps its sequence and its replies); their acknowledgements and their own markers taken out (W2204, held: hold H44)",
+    "method": "agentic_core.retention.erase: in every segment of every channel, each body and every version the person wrote blanked, their account id and label taken out and \"removed: erased\" left where each message stood (the thread keeps its sequence and its replies); their acknowledgements taken out; their idempotency entries taken out of the key buckets; their own markers taken out of the head (W2204, held: hold H44; the segments FU-2816, merged round G71)",
     "key": "the account's id (author; acks; marks)"
    },
-   "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it"
+   "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it; since FU-2816 (merged round G71) in fixed-size segments per channel (seg/), with a head (the sequence and each reader's own markers, kept apart from the messages), message-id buckets (ids/: id to number) and idempotency buckets (keys/: the sha256 of the author's account id and the key, to the message's number and time, kept a day); a channel in the earlier one-document shape (org/{vsb_id}/messages/{channel_id}.json) is moved into its segments at its first read or write and the old document removed"
   },
   {
    "store": "demo_seed.json",
@@ -5512,6 +5515,25 @@
    "holds": "per entity: each challenge (title, criteria in words, the account ids of its judges and maker), the artefacts linked to it by id and who linked them, each judge's words, and each member's own statement that their team reached a milestone (shown only as counts at or above five people); no score, rating or rank"
   },
   {
+   "store": "computed:agentic_core/org/observations.py:_kept_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/observations.py:_kept_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/observations.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows runs the scheduled observation (its job kind organisation_observation is off by default; G71's guard writes it in its own folder); whether a person's data reaches it in another flow is not measured",
+   "holds": "per entity: the AI CEO's latest scheduled reading (FU-2945, merged round G71; P9.13), counts by kind (vacant seats, assignments blocked or overdue, announcements awaiting acknowledgement, held meetings with no adopted minutes, knowledge past review), when it was taken and by what (\"the AI CEO (observations, counts only)\"); no person, account id, name or record's words. Each scheduled run replaces it",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "computed:agentic_core/org/pathways.py:_path",
    "kind": "computed",
    "writer": [
@@ -5896,7 +5918,7 @@
     "$.requests.*.recorded_by",
     "$.requests.*.what"
    ],
-   "holds": "an entity's own customers, made-up parties only (W1926, P6.15; merged round G56): each customer's made-up name and note, each request's words, state and moves with their notes, and the rating the customer gave (score, the date, how given, their own words); the account id of who recorded each. A second entity reads none of it",
+   "holds": "an entity's own customers, made-up parties only (W1926, P6.15; merged round G56): each customer's made-up name and note, each request's words, state and moves with their notes, and the rating the customer gave (score, the date, how given, their own words); the account id of who recorded each. A second entity reads none of it; FU-2922 (merged round G71): one customer's record erased at the entity's word with the customer's name typed back - the name (\"[erased]\"), note, request words, move notes and the words of a rating blanked, a tombstone left with the account id of who asked and when (taken out by the same erasure row), the record and the scores given kept",
    "kept": "an entity's customer records are the entity's own business records of its made-up customers, kept with the entity: not decided: the Owner's (decision 19; to the solicitor, FU-1817). The one erasure journal's row customers (agentic_core/auth/erase_person.py HOOKS) takes the erased account's id out of every record, move and rating it recorded (\"an erased account\"; G56, W1926)",
    "period": {
     "decided": false,

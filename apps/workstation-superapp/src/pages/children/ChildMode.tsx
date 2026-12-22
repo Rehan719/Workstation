@@ -85,16 +85,16 @@ export function TellAModerator() {
   return (
     <div data-testid="tell-a-moderator" className="pt-2 border-t border-sky-800 space-y-2">
       <button type="button" data-testid="tell-a-moderator-open" onClick={() => setOpen(o => !o)}
-        className="px-3 py-2 rounded-xl bg-sky-800 text-white text-sm font-bold">Tell someone about something I saw here</button>
+        className="px-3 py-2 rounded-xl bg-sky-800 text-ink text-sm font-bold">Tell someone about something I saw here</button>
       {open && (
         <div className="space-y-2">
           <textarea data-testid="tell-a-moderator-words" value={words} maxLength={300} onChange={e => setWords(e.target.value)} rows={2}
             className="w-full rounded-xl p-2 bg-white text-slate-900" aria-label="What did you see? (you can leave this empty)" />
           <button type="button" data-testid="tell-a-moderator-send" onClick={() => { void send(); }}
-            className="px-4 py-2 rounded-xl bg-sky-700 text-white font-bold">Send to a grown-up</button>
+            className="px-4 py-2 rounded-xl bg-sky-700 text-ink font-bold">Send to a grown-up</button>
         </div>
       )}
-      {said && <p data-testid="tell-a-moderator-said" role="status" className="text-sm text-white">{said}</p>}
+      {said && <p data-testid="tell-a-moderator-said" role="status" className="text-sm text-ink">{said}</p>}
     </div>
   );
 }

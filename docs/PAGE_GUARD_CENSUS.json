@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 283,
-  "rendered_test_files": 397,
-  "testids_declared": 2686,
-  "testids_exercised": 1921,
-  "testids_not_exercised": 765,
-  "testid_templates": 148,
-  "testid_templates_exercised": 91
+  "pages": 285,
+  "rendered_test_files": 399,
+  "testids_declared": 2691,
+  "testids_exercised": 1923,
+  "testids_not_exercised": 768,
+  "testid_templates": 151,
+  "testid_templates_exercised": 93
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -6182,6 +6182,16 @@
    "testids": 7,
    "testids_exercised": 7
   },
+  "apps/workstation-superapp/src/components/LocalVoiceButton.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 0,
+   "testids_exercised": 0
+  },
   "apps/workstation-superapp/src/components/MatterAssemblyPanel.tsx": {
    "tests": 3,
    "seen": 2,
@@ -6642,6 +6652,16 @@
    "testids": 6,
    "testids_exercised": 6
   },
+  "apps/workstation-superapp/src/components/enterprise/CustomersPanel.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 2,
+   "testids_exercised": 1
+  },
   "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx": {
    "tests": 0,
    "seen": 0,
@@ -6739,7 +6759,7 @@
    "unclassified": 1,
    "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 5,
+   "testids": 7,
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/governance/LoopPanel.tsx": {
@@ -6990,6 +7010,16 @@
    "driving_a_route": 0,
    "rendered_tests": 1,
    "testids": 4,
+   "testids_exercised": 1
+  },
+  "apps/workstation-superapp/src/components/org/Observations.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 1,
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/org/OrganisationView.tsx": {
@@ -8043,9 +8073,9 @@
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx": {
-   "tests": 20,
+   "tests": 19,
    "seen": 13,
-   "source": 1,
+   "source": 0,
    "unclassified": 6,
    "driving_a_route": 18,
    "rendered_tests": 1,
@@ -13661,6 +13691,7 @@
     "apps/workstation-superapp/src/components/DictateButton.tsx",
     "apps/workstation-superapp/src/components/HearYourself.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.tsx",
+    "apps/workstation-superapp/src/components/LocalVoiceButton.tsx",
     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.tsx",
@@ -13681,6 +13712,7 @@
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
+    "apps/workstation-superapp/src/components/LocalVoiceButton.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
@@ -14311,7 +14343,6 @@
     "apps/workstation-superapp/src/components/DictateButton.tsx",
     "apps/workstation-superapp/src/components/DomainTool.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
    ],
@@ -14333,7 +14364,6 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.blank.test.tsx",
@@ -23475,6 +23505,7 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/KeptQuestions.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/CustomersPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
@@ -27584,6 +27615,20 @@
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx"
    ]
   },
+  "commission-drafts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "commission-start-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "commission-trace": {
    "pages": [
     "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
@@ -28093,6 +28138,22 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx"
+   ]
+  },
+  "customers-panel": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/CustomersPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "customers-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/CustomersPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/CustomersPanel.test.tsx"
    ]
   },
   "cycle-from-recorded": {
@@ -36132,6 +36193,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "observations-scheduled": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/Observations.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/Observations.test.tsx"
+   ]
   },
   "observatory-new": {
    "pages": [
@@ -45636,6 +45706,18 @@
    ],
    "exercised": false
   },
+  "commission-draft-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true
+  },
+  "commission-start-job-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
+   ],
+   "exercised": true
+  },
   "commission-trace-": {
    "pages": [
     "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx"
@@ -45689,6 +45771,12 @@
     "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
    ],
    "exercised": true
+  },
+  "customer-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/CustomersPanel.tsx"
+   ],
+   "exercised": false
   },
   "deliverable-screened-": {
    "pages": [

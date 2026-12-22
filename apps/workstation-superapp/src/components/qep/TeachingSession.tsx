@@ -71,13 +71,13 @@ export const Breakouts: React.FC<{ base: string; teacher: boolean; group: boolea
         <>
           <p className={small}>People in the room now (peer ids): {peers.join(', ') || 'none yet'}</p>
           <form className="space-y-1" onSubmit={doSplit} aria-label="Split into breakouts">
-            <label className="block text-[11px] text-slate-300">Groups: one line a group, peer ids separated by commas
+            <label className="block text-xs text-ink-secondary">Groups: one line a group, peer ids separated by commas
               <textarea aria-label="Breakout groups" value={groups} rows={3} onChange={e => setGroups(e.target.value)} className={`${field} block w-full`} />
             </label>
             <button type="submit" className={act}>Split into breakouts</button>
           </form>
           {split && (
-            <ul data-testid="breakouts-split">{split.breakouts.map(b => <li key={b.breakout_id} className="text-[11px] text-slate-300">Breakout {b.breakout_id}: {b.peers.join(', ')}</li>)}</ul>
+            <ul data-testid="breakouts-split">{split.breakouts.map(b => <li key={b.breakout_id} className="text-xs text-ink-secondary">Breakout {b.breakout_id}: {b.peers.join(', ')}</li>)}</ul>
           )}
           <button type="button" className={act} onClick={() => { void end(); }}>End the breakouts</button>
         </>

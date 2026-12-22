@@ -7,8 +7,9 @@
   POST /api/v1/describe/web      {address}: a web page fetched by its address, OFF unless the machine's
                                  DESCRIBE_WEB_FETCH is exactly "true", through the one perimeter's HEAD, public
                                  addresses only, no redirect followed (agentic_core/describe/web.py)
-  POST /api/v1/describe/voice    the AI CEO chat's voice (review 2 of G55: the Chief's instruction is not reached by
-                                 voice yet, FU-2918): one recording (form field "file") turned into words by
+  POST /api/v1/describe/voice    the AI CEO chat's voice, and the Chief's instruction fields' (merged round G71,
+                                 FU-2918: components/LocalVoiceButton.tsx on the Board of Directors and the cockpit's
+                                 Chief tab): one recording (form field "file") turned into words by
                                  the LOCAL transcriber only (whisper.cpp in the namespace box), or 503 saying it is not
                                  installed. Never an outside service. The recording is not kept: it lives in a
                                  temporary folder for the call and is removed in every case. Words in Arabic script

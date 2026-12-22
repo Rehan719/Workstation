@@ -55576,15 +55576,17 @@ def test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold(client, mon
         "the basis is not rendered as body text")
     assert "title={boardResult.status_basis" not in _form, "the basis is a tooltip"
 
-    # -- 3. C3 (R3.14) DICTATION IS MOUNTED ON BOTH INSTRUCTION BOXES (mounted, not driven - see the docstring)
-    assert "import { DictateButton } from '../../components/DictateButton';" in _bd
+    # -- 3. C3 (R3.14) VOICE IS MOUNTED ON BOTH INSTRUCTION BOXES (mounted, not driven - see the docstring)
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2918): the voice is the LOCAL transcriber's
+    #  (components/LocalVoiceButton.tsx), no longer the browser's dictation; test_fu2918_ drives what it is
+    assert "import { LocalVoiceButton } from '../../components/LocalVoiceButton';" in _bd
     _box = _between(_bd, 'placeholder="Give your Chief an instruction', "Delegate a timelined action plan")
-    assert "<DictateButton" in _box and "setInstruction(prev => (prev ? prev + ' ' : '') + text)" in _box, (
-        "the Board page's instruction box has no dictation, or it does not append to the instruction")
-    assert "import { DictateButton } from '../../components/DictateButton';" in _ck
+    assert "<LocalVoiceButton" in _box and "setInstruction(prev => (prev ? prev + ' ' : '') + text)" in _box, (
+        "the Board page's instruction box has no voice, or it does not append to the instruction")
+    assert "import { LocalVoiceButton } from '../../components/LocalVoiceButton';" in _ck
     _cbox = _between(_ck, "Instruct this entity's Chief", "Issue instruction")
-    assert "<DictateButton" in _cbox and "setChiefText(prev => (prev ? prev + ' ' : '') + text)" in _cbox, (
-        "the Cockpit's instruction box has no dictation, or it does not append to the instruction")
+    assert "<LocalVoiceButton" in _cbox and "setChiefText(prev => (prev ? prev + ' ' : '') + text)" in _cbox, (
+        "the Cockpit's instruction box has no voice, or it does not append to the instruction")
 
     # -- 4. C4 (R3.9) THE ACTION-PLAN LAYER REACHES THE PLAN PAYLOAD AND THE PAGE, with what wrote it ---------
     from agentic_core.organism import cadence as _cad
@@ -104880,7 +104882,10 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     CU = "/api/v1/vsb/{vsb_id}/customers"
     HELD_G56 = {("POST", CU + "/{customer_id}/requests"): ("test_w1926", "test_w1207"),
                 ("POST", CU + "/requests/{request_id}/move"): ("test_w1926", "test_w1207"),
-                ("POST", CU + "/requests/{request_id}/rating"): ("test_w1926", "test_w1207")}
+                ("POST", CU + "/requests/{request_id}/rating"): ("test_w1926", "test_w1207"),
+                #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2922): one customer's erasure, behind the same
+                #  owner check (test_fu2922_ drives another entity's owner and a second entity), driven here (B2c) too
+                ("POST", CU + "/{customer_id}/erase"): ("test_fu2922", "test_w1207")}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56))
     assert mixed == HELD_ALL, (
@@ -104891,7 +104896,8 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g18_ops.py"),
                                                            here.with_name("test_g28_org2.py"),
                                                            here.with_name("test_g30_books.py"),
-                                                           here.with_name("test_g56_trust_customers.py")))
+                                                           here.with_name("test_g56_trust_customers.py"),
+                                                           here.with_name("test_g71_org_voice.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values())
@@ -119255,6 +119261,11 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
             "(W2204); a reviewer is answered by the channel's membership and hold"),
         #  CHANGED ON PURPOSE (2026-12-12, G17: W2206, W2209, W2214): an AI role's removal from a channel, a knowledge
         #  record's withdrawal and a participant's removal of their own part of a meeting's records
+        #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2922): one made-up customer's record erased
+        ("POST", "/api/v1/vsb/{vsb_id}/customers/{customer_id}/erase"): (
+            "erases one made-up customer's record of the caller's own entity with the customer's name typed back "
+            "(FU-2922): their words blanked, the record kept; it moves no money, setting or account, and anyone but the "
+            "entity's owner or an administrator is answered as for no entity"),
         ("POST", "/api/v1/org/{vsb_id}/channels/{channel_id}/ai/{role_id}/remove"): (
             "takes the organisation's AI drafter out of one channel (W2206), kept as a record; it moves no money, "
             "setting or account; a reviewer is answered by the channel's membership and hold"),
@@ -152966,9 +152977,14 @@ _M29_LISTENERS = {
     #  useLiveRoom.ts), which a live teaching session uses, asks for the microphone when its teacher or learner joins and
     #  sends it browser to browser only (no relay, no ICE server, host candidates only, never a child's account), held
     #  by H15; nothing records or transcribes it; held by test_w1917_. The Quran platform's own files still never listen
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2918): the Chief's instruction fields (the Board of
+    #  Directors' and the cockpit's Chief tab) take the same local voice through components/LocalVoiceButton.tsx: a WAV
+    #  at the person's click, posted to /api/v1/describe/voice only where the local transcriber is installed, never kept
+    #  and never the browser's speech recognition (test_fu2918_ holds it)
     "getusermedia": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "components/org/LiveMeeting.tsx",
-                     "components/live/useLiveRoom.ts", "pages/CEOChat.tsx"},
-    "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "pages/CEOChat.tsx"},
+                     "components/live/useLiveRoom.ts", "pages/CEOChat.tsx", "components/LocalVoiceButton.tsx"},
+    "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "pages/CEOChat.tsx",
+                      "components/LocalVoiceButton.tsx"},
     "speechrecognition": {"components/DictateButton.tsx", "hooks/useAvatarSession.ts", "pages/enterprise/VSBCockpit.tsx",
                           "pages/Settings.tsx"},
 }
@@ -161621,8 +161637,10 @@ def test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice():
             continue
         app_files[p.relative_to(src).as_posix()] = p.read_text(encoding="utf-8")
     drawers = sorted(rel for rel, t in app_files.items() if _w1971_tags(_code_only(t), "DictateButton"))
-    assert drawers == ["components/DomainTool.tsx", "pages/enterprise/BoardOfDirectors.tsx",
-                       "pages/enterprise/VSBCockpit.tsx", "pages/synthesis/GenesisJourney.tsx"], drawers
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2918): the Board's Chief instruction takes the local voice
+    #  (LocalVoiceButton), not the browser's dictation; the cockpit keeps dictation on its other box
+    assert drawers == ["components/DomainTool.tsx", "pages/enterprise/VSBCockpit.tsx",
+                       "pages/synthesis/GenesisJourney.tsx"], drawers
     religious = re.compile(r"(^pages/children/|^components/qep/|QEP|Qep|Hifz|HearYourself|Religion|Quran|Tajwid)")
     for rel, t in app_files.items():
         if religious.search(rel):
@@ -175640,7 +175658,7 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         a2 = got(msg("bo", ch, "w2204 the first words again", "k-1"))
         assert a1["said"] is None and a2["said"] == _cm.ALREADY, (a1, a2)
         assert a1["message"]["message_id"] == a2["message"]["message_id"] and a1["message"]["seq"] == 1
-        stored = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))
+        stored = _cm.read_messages(ea, ch)  # G71 (FU-2816): the channel's segments read whole
         assert [m["seq"] for m in stored["messages"]] == [1] and stored["messages"][0]["author"] == N["bo_id"]
         assert stored["messages"][0]["body"] == "w2204 the first words", "L2: a repeat key replaced the first"
         q1 = got(msg("q", ch, "w2204 a reply", "q-1", reply_to=a1["message"]["message_id"]))
@@ -175663,7 +175681,7 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         assert no.status_code == 409 and "typed back" in no.json()["detail"], no.text[:200]
         gone = got(client.post(f"{base}/{ch}/messages/{mid}/remove", headers=H["bo"], json={"confirm_seq": 1}))
         assert gone["message"]["body"] is None and gone["message"]["removed"] == "removed by its author", gone
-        kept_now = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))["messages"][0]
+        kept_now = _cm.read_messages(ea, ch)["messages"][0]  # G71 (FU-2816)
         assert kept_now["body"] is None and len(kept_now["versions"]) == 2, "L2: a removal kept the body in the record's view"
         view = got(client.get(f"{base}/{ch}/messages", headers=H["q"]))
         first = view["messages"][0]
@@ -176037,7 +176055,7 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
             assert ("is_open(\"H" in t) == (p_.parent.name == "api"), p_     # review 2: the gate in the routes only
         assert [f for a in seen_answers for f in _no_person_metadata(a)] == [], "L7: per-person metadata in an answer"
         q_view = got(client.get(base, headers=H["q"]))
-        stored = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))
+        stored = _cm.read_messages(ea, ch)  # G71 (FU-2816): changed on purpose, segments not one file
         qch = [c for c in q_view["channels"] if c["channel_id"] == ch][0]
         assert qch["yours"] == {"read_up_to": stored["marks"][N["q_id"]]["read"],
                                 "delivered_up_to": stored["marks"][N["q_id"]]["delivered"]}, qch
@@ -176056,7 +176074,7 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         assert _rt.ERASERS["computed:agentic_core/org/comms.py:_channels_path"][2](N["bo"], U[N["bo"]]) >= 1
         n = _rt.ERASERS["computed:agentic_core/org/comms.py:_messages_path"][2](N["bo"], U[N["bo"]])
         assert n >= 2, n
-        after = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))
+        after = _cm.read_messages(ea, ch)  # G71 (FU-2816): changed on purpose, segments not one file
         assert [m["seq"] for m in after["messages"]] == [m["seq"] for m in stored["messages"]], "L7: the thread's shape"
         er = [m for m in after["messages"] if m["seq"] == 1][0]
         assert (er["author"], er["body"], er["versions"], er["tombstone"]["by_role"], er["author_label"]) == (

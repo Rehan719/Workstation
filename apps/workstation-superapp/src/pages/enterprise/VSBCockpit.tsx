@@ -14,6 +14,7 @@ import { EntityChip } from '../../components/EntityChip';   // W2411 (G14; P11.2
 import { DecisionCard } from '../../components/DecisionCard';   // W1798 (G14) - a review gate is decided on a decision card
 import { layerSource } from './BusinessPlan';                  // W822 (FU-830) - one helper, both pages
 import { DictateButton } from '../../components/DictateButton';   // P3.30 (ledger v16 R3.14, R2.9)
+import { LocalVoiceButton } from '../../components/LocalVoiceButton';   // FU-2918 (G71) - the Chief's instruction by the local voice
 import { getPrefs } from '../../lib/userPrefs';
 import { domainLabel } from '../../lib/taxonomy';                 // P3.30 (ledger v16 R5.7)
 import { EntitySpecialists } from '../../components/EntitySpecialists';   // W933 (P5.15 clause 6, FU-1178)
@@ -23,6 +24,7 @@ import { PayRunsPanel } from '../../components/enterprise/PayRunsPanel';   // W1
 import { PostingReversal } from '../../components/enterprise/PostingReversal';         // W1803 (P5.9 clause 3)
 import { EntityProfilePanel } from '../../components/enterprise/EntityProfilePanel';   // W1803 (P5.9 clause 1)
 import { InvoicesPanel } from '../../components/enterprise/InvoicesPanel';             // W1804 (P5.9 clause 2)
+import { CustomersPanel } from '../../components/enterprise/CustomersPanel';           // FU-2922 (G71; P6.15)
 import { EntityBooksView } from '../../components/enterprise/EntityBooksView';         // G30 (W1805, W1806; P5.9 clauses 4-6)
 import { converseDraft, dropDraft, keepDraft, takeDraft } from '../../lib/drafts';   // W1253 - Converse keeps what is written
 import { RichText } from '../../components/RichText';   // W1255 - a composed answer is rendered, never raw markdown
@@ -1231,9 +1233,10 @@ export const VSBCockpit: React.FC = () => {
                 <textarea value={chiefText} onChange={e => setChiefText(e.target.value)} rows={2}
                   placeholder="Give the Chief an instruction — it is recorded on THIS entity's living plan and passed to its AI CEO. The result says what came back."
                   className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none" />
-                {/* P3.30 (ledger v16 R3.14) — dictation into the instruction; appended, never sent on its own */}
+                {/* FU-2918 (G71; P6.13 clause 2, ledger v16 R3.14) — the Chief's instruction by voice heard on this platform
+                    only (the local transcriber); appended, never sent on its own */}
                 <div data-testid="cockpit-chief-dictate">
-                  <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'}
+                  <LocalVoiceButton testId="cockpit-chief-voice"
                     onTranscript={text => setChiefText(prev => (prev ? prev + ' ' : '') + text)} />
                 </div>
                 <Button type="button" onClick={instructChief} disabled={chiefBusy || !chiefText.trim()}
@@ -1546,6 +1549,7 @@ export const VSBCockpit: React.FC = () => {
               {selected && <Card className="p-6"><PayRunsPanel vsbId={selected} /></Card>}{/* W1801 (P5.8 clause 2) */}
               {selected && <Card className="p-6"><EntityProfilePanel vsbId={selected} /></Card>}{/* W1803 (P5.9 clause 1) */}
               {selected && <Card className="p-6"><InvoicesPanel vsbId={selected} /></Card>}{/* W1804 (P5.9 clause 2) */}
+              {selected && <Card className="p-6"><CustomersPanel vsbId={selected} /></Card>}{/* FU-2922 (G71; P6.15): customers, and one customer's erasure */}
               {selected && <Card className="p-6"><EntityBooksView vsbId={selected} /></Card>}{/* G30 (W1805, W1806; P5.9 clauses 4-6) */}
               {selected && <Card className="p-6"><CommissionTrace entity={selected} /></Card>}{/* W2013, W2014 (P7.14, P7.12): the founder's own commissions */}
               {selected && <Card className="p-6"><OpsEntitySupport vsbId={selected} /></Card>}{/* G18 (W2116, W2117; P8.15): the entity's own support */}

@@ -198,6 +198,11 @@
     ],
     "label": "measured"
    },
+   "acp_runs": {
+    "value": [],
+    "label": "not available",
+    "why": "no ACP run is recorded for this commission"
+   },
    "verification": {
     "value": null,
     "label": "not available",
@@ -264,6 +269,11 @@
     "value": [],
     "label": "not available",
     "why": "no package"
+   },
+   "acp_runs": {
+    "value": [],
+    "label": "not available",
+    "why": "no ACP run is recorded for this commission"
    },
    "verification": {
     "value": null,

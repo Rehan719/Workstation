@@ -373,6 +373,13 @@
      "attack": "a historical setting or the virtual mosque shows a narrative no scholar approved, one not from a current source row, an edited one, or one an AI wrote",
      "held": "a setting is served only in the exact form a rostered scholar approved, every paragraph from a current register row and no Arabic; an edit or a lapsed row withholds it; none is written in the tree, so every setting fails closed today (W1919, merged round G53)",
      "driven_by": "test_w1919_"
+    },
+    {
+     "id": "OPS-29",
+     "boundary": "erasure-journal",
+     "attack": "a person's words kept in a channel segment, an idempotency bucket or a marker the erasure does not walk, or a single post that rewrites the whole channel so the erasure and the export lag it",
+     "held": "a channel is fixed-size segments, id and key buckets and a head, each written whole under the channel's one lock; the erasure and the export walk every segment, the key buckets and the head; a post past the commit point is not in the channel (G71, FU-2816)",
+     "driven_by": "test_fu2816_"
     }
    ]
   },
@@ -589,6 +596,20 @@
      "attack": "an AI role's proposal taken as a screen passed or a decision",
      "held": "a proposal row derives proposed and nothing else; a proposal carrying a state, a screen or a decision is refused",
      "driven_by": "test_w3007_"
+    },
+    {
+     "id": "CAP-31",
+     "boundary": "entity-entity",
+     "attack": "an entity's commission job started by a person who is not its founder, with a kind taken from the request (a code kind), or its delivered draft read by another member or another entity's owner",
+     "held": "the founder's route fixes the kind (entity.commission, never a code kind; a kind in the request is refused 422), answers anyone else as an id that names nothing before anything is queued, and the drafts route is the founder's alone (G71, FU-2944)",
+     "driven_by": "test_fu2944_"
+    },
+    {
+     "id": "CAP-32",
+     "boundary": "entity-entity",
+     "attack": "one entity's kept scheduled reading written into another's store, or read by a member who is not the owner",
+     "held": "the reading is kept in the entity's own organisation store (counts only) and shown on the owner's route alone; a seat holder, another person and another entity's owner are answered as for an id that names nothing (G71, FU-2945)",
+     "driven_by": "test_fu2945_"
     }
    ]
   },
@@ -1189,6 +1210,13 @@
      "attack": "commerce or AP2 work going on after the Owner's stop, or an Agentic Commerce term mapped into AP2 authority (a refund, a dispute, an open mandate or a WST session read as a payment)",
      "held": "the commerce stop records ACP_COMMERCE and AP2 stops (or one entity's, one peer's), cancels their queued jobs and is read at every call of every commerce and AP2 path; the mapping table refuses every pair without a lossless or conditional row with its reason, synthetic only, and no row carries authority",
      "driven_by": "test_w3330_"
+  },
+  {
+     "id": "PROTO-76",
+     "boundary": "protocol-acp-agent-stdio",
+     "attack": "a coding agent's run named as a commission's delivered work on its own recorded word: a FAIL run, another commission's run, a recorded verdict edited to PASS, or a run marked promoted",
+     "held": "the delivered move reads the run now: this commission's, its verdict read again by the environment verifier from the recorded end state and equal to the verdict kept, PASS, still a lead; else NO_ARTEFACT with nothing written; the move keeps ids, leg, verdict and the made files' sha256 only (G71, FU-2953)",
+     "driven_by": "test_fu2953_"
     }
    ]
   },
@@ -2059,6 +2087,13 @@
      "attack": "many describe uploads at once holding memory and reader processes beyond the thread pool",
      "held": "the file and voice routes share UPLOADS_AT_ONCE slots; a request finding them full is refused 429 before its body is read, and every slot is given back on every path",
      "driven_by": "test_g55_review1_"
+    },
+    {
+     "id": "DS-15",
+     "boundary": "chief-voice",
+     "attack": "the Chief's instruction taken by the browser's own speech recognition (the voice sent to its maker), or a microphone opened where no local transcriber is installed",
+     "held": "the Board of Directors' and the cockpit's Chief fields take components/LocalVoiceButton.tsx only: a WAV made in the tab and posted to /api/v1/describe/voice (the local transcriber, the recording not kept), words in Arabic script not entered, appended and never sent on their own; where no transcriber is installed it says so and opens no microphone (G71, FU-2918)",
+     "driven_by": "test_fu2918_"
     }
    ]
   },
@@ -2170,6 +2205,13 @@
      "attack": "a real person's record kept as a customer",
      "held": "a record is refused unless made_up: true",
      "driven_by": "test_w1926_an_entitys"
+    },
+    {
+     "id": "CU-13",
+     "boundary": "entity-customers",
+     "attack": "a customer's record erased on a general yes, by another entity's owner, or under a second entity's id",
+     "held": "the erasure asks the customer's name typed back exactly (W1797; nothing, the wrong case or a trailing space refused 409, nothing changed); another entity's owner and a second entity's id are answered 404 before anything is asked; the words are blanked and the record and the scores given kept (G71, FU-2922)",
+     "driven_by": "test_fu2922_"
     }
    ]
   },

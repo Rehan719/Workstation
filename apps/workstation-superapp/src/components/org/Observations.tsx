@@ -7,7 +7,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
 
 interface Observation { kind: string; count: number | string; said: string; may_propose: boolean }
-interface ObservationsAnswer { by: string; observations: Observation[]; never: string[] }
+//  FU-2945 (merged round G71) - the latest scheduled reading, kept in the entity's own store, shown dated beside the
+//  counts read now (counts only); absent until the scheduled job has run for this entity
+interface Scheduled { kept: boolean; at?: string; counts?: Record<string, number>; said: string }
+interface ObservationsAnswer { by: string; observations: Observation[]; never: string[]; scheduled?: Scheduled }
 
 const head = 'text-xs font-semibold text-highlight';
 const small = 'text-xs text-ink-muted leading-relaxed';
@@ -37,6 +40,16 @@ export const Observations: React.FC<{ vsbId: string }> = ({ vsbId }) => {
           </li>
         ))}
       </ul>
+      {answer.scheduled && (
+        <div data-testid="observations-scheduled" className="rounded-lg border border-subtle p-2 space-y-1">
+          <p className="text-xs font-bold text-ink">{answer.scheduled.said}</p>
+          {answer.scheduled.kept && answer.scheduled.counts && (
+            <ul className="text-xs text-ink-muted">
+              {Object.entries(answer.scheduled.counts).map(([k, n]) => <li key={k}>{k.replace(/_/g, ' ')}: {n}</li>)}
+            </ul>
+          )}
+        </div>
+      )}
       <p className={small}>It never: {answer.never.join('; ')}.</p>
       <p role="status" aria-live="polite" className={small}>{said}</p>
     </section>

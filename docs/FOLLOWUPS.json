@@ -45195,7 +45195,7 @@
       "slot": "P9.4",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) BUILT it: agentic_core/org/comms.py keeps each channel as fixed-size segments (SEG_SIZE 200 messages, seg/NNNNNN.json), message-id and idempotency buckets (ids/, keys/: 256 each, the key hashed with its author) and a head (the sequence, the commit point, and each reader's own markers, kept apart), every file written whole under the channel's one lock (W1517); post, the AI draft's send, edit, removal, acknowledgement, both markers, a page and the batched import read and write only the files they touch; the erasure, the export, the imported-subject tombstone, the census and known_here walk every segment; a channel in the one-document shape is moved into its segments at its first read or write. Guards test_g71_org_voice.py::test_fu2816_ (10,000 posts, the bytes written per post and the median time flat; every writer, reader, erasure and export; the store rules), blinds B1-B7. G42's pair channel (org_between) is not on it yet: FU-3260. To close at G71's landing under its round id.",
       "slot_source": "FU-2259's own item (P9.4 clause 3): the part of it the batched append did not close",
       "tier": 2
     },
@@ -47364,7 +47364,7 @@
       "slot": "P6.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) did NOT build it: moving the footer companion (hooks/useAvatarSession.ts) off the browser's recognition and /api/v1/avatar/transcribe rewrites the guards W1700, F03 (W1972) and M29 hold on that hook (test_mvp_spine's speech and transcribe legs and AvatarWidget.voice.test.tsx) and did not fit beside the round's other rows; components/LocalVoiceButton.tsx (FU-2918) is the piece it can reuse. The row stays open.",
       "slot_source": "G55 places it on P6.13, whose clause 2 the Chief by voice and the avatar serve",
       "tier": 3
     },
@@ -47424,7 +47424,7 @@
       "slot": "P6.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) BUILT it: components/LocalVoiceButton.tsx (a WAV to /api/v1/describe/voice, the local transcriber only, nothing Arabic entered, the recording not kept, appended and never sent on its own; where no transcriber is installed it says so and opens no microphone) on the Board of Directors' and the cockpit's Chief instruction fields, in place of the browser's dictation there; the avatar's 'speak to the Chief' lands on /ceo?tab=board, where the Chief is instructed. Guard test_fu2918_, blinds B17-B18; rendered test LocalVoiceButton.test.tsx. To close at G71's landing under its round id.",
       "slot_source": "review 2 of G55 places it on P6.13, whose clause 2 the Chief by voice serves",
       "tier": 3
     },
@@ -47499,7 +47499,7 @@
       "slot": "P6.15",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): slotted to merged round G58.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): slotted to merged round G58. G71 (merged round, 2026-12-22) BUILT the ERASURE part: POST /api/v1/vsb/{vsb_id}/customers/{customer_id}/erase?confirm=<the customer's name> (W1797's list; the page components/enterprise/CustomersPanel.tsx asks it through AskPerson in the cockpit): the name, note, request words, move notes and a rating's words blanked, a tombstone left, the record and the scores kept; another entity's owner and a second entity's id 404 before anything is asked. Guard test_fu2922_, blinds B15-B16. The row stays open for the Owner's ruling on real customers after sign-in and the customer's own rating route.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G58 (P6.15's unbuilt part)",
       "tier": 2
     },
@@ -47779,7 +47779,7 @@
       "slot": "P9.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) BUILT it: POST /api/v1/organism/commissions/{commission_id}/entity-job (the founder alone; the kind fixed to entity.commission, a kind in the body refused 422; queued only for an authorised commission, then moved to in_progress naming the job through the one transition) and GET /api/v1/organism/commissions/entity/{vsb_id}/drafts (the founder alone: each delivered draft labelled with the level it rests on); the cockpit's CommissionTrace starts the job and shows the drafts. Guard test_fu2944_, blinds B10-B11; rendered test CommissionTrace.test.tsx. To close at G71's landing under its round id.",
       "slot_source": "P9.14 (R10, W2216): the entity commission's start and its shown draft",
       "tier": 2
     },
@@ -47797,7 +47797,7 @@
       "slot": "P9.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) BUILT it: observations.scheduled() keeps each entity's counts as its latest scheduled reading in the entity's own store (org/{vsb_id}/observations.json: counts, when, by; no person), replacing the one before; GET /api/v1/org/{vsb_id}/observations shows it dated beside the counts read now (components/org/Observations.tsx); the owner only. Guard test_fu2945_ (owner, seat holder, another person, another entity's owner; an unreadable store said, never overwritten), blinds B8-B9. To close at G71's landing under its round id.",
       "slot_source": "P9.13, the AI CEO's item: the scheduled reading kept and shown",
       "tier": 2
     },
@@ -47953,7 +47953,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) BUILT it: a builder's delivered move may name acp_run:<run id>; api/commissions.py acp_run_read reads the run now (this commission's, its verdict read again by cascade.verdict_again from the recorded end state and equal to the verdict kept, PASS, still a lead; else NO_ARTEFACT) and keeps ids, leg, verdict and the made files' sha256; the trace lists the commission's runs (acp_runs) and which one the move named. Guard test_fu2953_, blinds B12-B14. To close at G71's landing under its round id.",
       "slot_source": "merged round G27: the clause this row carries is P17.22's"
     },
     {
@@ -48625,6 +48625,24 @@
       "note": "",
       "tier": 3,
       "slot_source": "P6.8's teaching page (FU-2896, drawn by G70) and the pages G70 drew"
+    },
+    {
+      "id": "FU-3260",
+      "title": "Two entities' own channel (G42's pair channel) still rewrites its whole document on each post",
+      "why": "G71 (FU-2816) moved every channel of an entity onto fixed-size segments with a head and buckets (agentic_core/org/comms.py _Log). G42 (W3331, reviewed, not landed when G71 was built) keeps the pair channel as one document per pair (data_path(\"org_between\", \"<a>__<b>.json\")), read and written whole by between_post, between_read, between_count and erase_between. ACCEPT: at G42's landing, or the first round after it, the pair channel is a _Log folder per pair (legacy None), its post through log.by_key and log.append, its read through log.between, its census through the heads, its erasure through every segment and forget_keys, and test_fu2816_'s flat-cost leg run on it.",
+      "source": "G71 (FU-2816; P9.4)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "P9.4 clause 3, the channel store FU-2816 built (G71)"
     }
   ],
   "routes": [
