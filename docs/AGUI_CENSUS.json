@@ -71,7 +71,7 @@
  "totals": {
   "yes": 13,
   "no": 0,
-  "not_streaming": 320
+  "not_streaming": 322
  },
  "religion_children": {
   "about": "P17.16 ACCEPT (2): the religion, Qur'an and children's pages, each held to the label, Arabic and interrupt rules (see the script); 'applies when built': no page of the set streams today",
@@ -330,6 +330,7 @@
   {"path": "apps/workstation-superapp/src/pages/SoleTraderDue.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/TransformationDashboard.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/pages/centre/Centre.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/children/ChildMode.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/children/CircleTotal.tsx", "agui": "not_streaming"},
@@ -391,6 +392,7 @@
   {"path": "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/organism/OrganismHub.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/profile/Wallet.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/projects/ProjectsHub.tsx", "agui": "yes"},
   {"path": "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx", "agui": "not_streaming"},
