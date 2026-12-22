@@ -25,13 +25,13 @@ export const AdultLearnersConfirm: React.FC<{
   what?: 'request' | 'journey';
   testId?: string;
 }> = ({ checked, onChange, what = 'request', testId = 'adult-learners' }) => (
-  <div data-testid={testId} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-1 max-w-2xl">
+  <div data-testid={testId} className="rounded-xl border border-subtle bg-overlay/60 p-3 space-y-1 max-w-2xl">
     <label className="flex items-start gap-2 cursor-pointer select-none">
       <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)}
         data-testid={`${testId}-box`} aria-describedby={`${testId}-said`} className="accent-highlight w-4 h-4 mt-0.5 shrink-0" />
-      <span className="text-[11px] font-bold text-slate-200 leading-relaxed">{ADULT_LEARNERS_CONFIRMATION}</span>
+      <span className="text-xs font-bold text-ink-secondary leading-relaxed">{ADULT_LEARNERS_CONFIRMATION}</span>
     </label>
-    <p id={`${testId}-said`} data-testid={`${testId}-said`} className="text-[10px] text-slate-500 leading-relaxed">
+    <p id={`${testId}-said`} data-testid={`${testId}-said`} className="text-xs text-ink-muted leading-relaxed">
       {adultLearnersSaid(checked, what)}
     </p>
   </div>

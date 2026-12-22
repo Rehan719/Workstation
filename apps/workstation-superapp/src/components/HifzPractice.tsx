@@ -31,7 +31,7 @@ interface Pair { a: string; b: string; shared_words: number; shared: string; a_c
 interface Similar { pairs: Pair[]; pairs_found: number; pairs_returned: number; verses_examined: number; verses_not_available: number; complete_for_these_surahs: boolean; basis: string; scholar_reviewed_basis: string }
 
 const TRACK_LABEL: Record<string, string> = { new_lesson: 'New lesson', recent_revision: 'Recent revision', old_revision: 'Old revision' };
-const inputCls = 'text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300';
+const inputCls = 'text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink-secondary';
 //  W1826 (M40, P5.17 clause 6) - where a similar verse continues: the sourced Arabic hidden from assistive technology and
 //  labelled with its passage and the human recitation; "(ends)" where the verse ends there
 const Continues: React.FC<{ text: string | null; at: string }> = ({ text, at }) => (text
@@ -149,22 +149,22 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
     <div className="space-y-4" data-testid="hifz-practice">
 
       <Card className="p-5">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><ListChecks size={14} /> Your plan — three tracks</h3>
-        {planErr && <p role="alert" data-testid="hifz-plan-error" className="text-[10px] text-vital mb-2">{planErr}</p>}
-        {plan && <p data-testid="hifz-plan-defaults" className="text-[9px] text-slate-500 mb-3 leading-relaxed">{plan.defaults_basis}</p>}
+        <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><ListChecks size={14} /> Your plan — three tracks</h3>
+        {planErr && <p role="alert" data-testid="hifz-plan-error" className="text-xs text-danger mb-2">{planErr}</p>}
+        {plan && <p data-testid="hifz-plan-defaults" className="text-xs text-ink-muted mb-3 leading-relaxed">{plan.defaults_basis}</p>}
         {/* W686 (OWNER RULING 2026-10-12) — whose record this is, in the server's words: the id is typed, not a login */}
         {plan && plan.identity_verified === false && plan.identity_basis && (
-          <p data-testid="hifz-plan-identity" className="text-[9px] text-amber-300/90 mb-3 leading-relaxed">{plan.identity_basis}</p>
+          <p data-testid="hifz-plan-identity" className="text-xs text-warn mb-3 leading-relaxed">{plan.identity_basis}</p>
         )}
         <div className="grid sm:grid-cols-3 gap-2 mb-3">
           {(plan?.tracks ?? []).map(t => {
             const p = plan?.portions[t];
             return (
-              <div key={t} data-testid={`hifz-track-${t}`} className="p-2 rounded-lg border border-slate-900">
-                <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">{TRACK_LABEL[t] ?? t}</p>
-                {p ? <p className="text-[11px] text-white">{p.unit.replace('_', ' ')} {String(p.start)}{String(p.start) !== String(p.end) ? ` to ${String(p.end)}` : ''} <span data-testid="hifz-track-set-by" className="text-[9px] text-slate-500">· {plan?.set_by_said?.[t] ?? p.set_by}</span></p>
-                   : <p className="text-[11px] text-slate-500">not set</p>}
-                {p && plan?.portion_mappings?.[t]?.said && <p data-testid="hifz-track-mapping" className="text-[9px] text-slate-500 leading-relaxed">{plan.portion_mappings[t]?.said}</p>}
+              <div key={t} data-testid={`hifz-track-${t}`} className="p-2 rounded-lg border border-subtle">
+                <p className="text-xs font-semibold text-ink-muted">{TRACK_LABEL[t] ?? t}</p>
+                {p ? <p className="text-xs text-ink">{p.unit.replace('_', ' ')} {String(p.start)}{String(p.start) !== String(p.end) ? ` to ${String(p.end)}` : ''} <span data-testid="hifz-track-set-by" className="text-xs text-ink-muted">· {plan?.set_by_said?.[t] ?? p.set_by}</span></p>
+                   : <p className="text-xs text-ink-muted">not set</p>}
+                {p && plan?.portion_mappings?.[t]?.said && <p data-testid="hifz-track-mapping" className="text-xs text-ink-muted leading-relaxed">{plan.portion_mappings[t]?.said}</p>}
               </div>
             );
           })}
@@ -178,23 +178,23 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
           </select>
           <input aria-label="From" value={start} onChange={e => setStart(e.target.value)} placeholder={unit === 'ayah_range' ? '2:1' : 'from'} className={`${inputCls} w-20`} />
           <input aria-label="To" value={end} onChange={e => setEnd(e.target.value)} placeholder={unit === 'ayah_range' ? '2:5' : 'to'} className={`${inputCls} w-20`} />
-          <Button onClick={savePortion} disabled={busy === 'portion' || !start || !end} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[10px]">
+          <Button onClick={savePortion} disabled={busy === 'portion' || !start || !end} className="flex items-center gap-1.5 bg-surface text-accent text-xs">
             {busy === 'portion' ? <Loader2 size={11} className="animate-spin" /> : <ListChecks size={11} />} Set portion
           </Button>
         </div>
       </Card>
 
       <Card className="p-5">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><Eye size={14} /> Hidden verse</h3>
+        <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><Eye size={14} /> Hidden verse</h3>
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <input aria-label="Surah" type="number" min={1} max={114} value={surah} onChange={e => setSurah(Number(e.target.value))} className={`${inputCls} w-16`} />
           <input aria-label="Ayah" type="number" min={1} value={ayah} onChange={e => setAyah(Number(e.target.value))} className={`${inputCls} w-16`} />
-          <Button onClick={() => openHidden(false)} disabled={busy === 'hidden'} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[10px]">
+          <Button onClick={() => openHidden(false)} disabled={busy === 'hidden'} className="flex items-center gap-1.5 bg-surface text-accent text-xs">
             {busy === 'hidden' ? <Loader2 size={11} className="animate-spin" /> : <BookOpen size={11} />} Begin
           </Button>
         </div>
-        {hiddenErr && <p role="alert" data-testid="hifz-hidden-error" className="text-[10px] text-vital mb-2">{hiddenErr}</p>}
-        {factMsg && <p data-testid="hifz-fact-message" className="text-[9px] text-amber-300/90 mb-2">{factMsg}</p>}
+        {hiddenErr && <p role="alert" data-testid="hifz-hidden-error" className="text-xs text-danger mb-2">{hiddenErr}</p>}
+        {factMsg && <p data-testid="hifz-fact-message" className="text-xs text-warn mb-2">{factMsg}</p>}
         {hidden && (
           <div data-testid="hifz-hidden">
             {/* W1826 (M40, P5.17 clause 6) - hidden from assistive technology, labelled with its passage and the recitation */}
@@ -202,60 +202,60 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
             <p aria-hidden="true" dir="rtl" lang="ar" data-testid="hifz-hidden-text" className="text-xl text-white leading-loose mb-2">
               {hidden.revealed && hidden.text ? hidden.text : seen.join(' ')}{!hidden.revealed && !ended ? ' …' : ''}
             </p>
-            <p data-testid="hifz-hidden-count" className="text-[9px] text-slate-500 mb-2">
+            <p data-testid="hifz-hidden-count" className="text-xs text-ink-muted mb-2">
               {hidden.ref} · {hidden.revealed ? hidden.total_words : seen.length} of {hidden.total_words} words shown
               {hidden.source ? ` · ${hidden.source}` : ''}{hidden.edition ? ` · ${hidden.edition}` : ''}{hidden.riwayah ? ` · ${hidden.riwayah}` : ''}
             </p>
             {/* W1725 (FU-1921) - the credit; W1726 (FU-1922) - the numbering and the source's juz and page, all from the answer */}
             {hidden.credit && <p data-testid="hifz-hidden-credit" className="text-[9px] text-slate-600 mb-1 leading-relaxed">{hidden.credit}</p>}
             {hidden.correspondence?.numbering?.said && <p data-testid="hifz-hidden-numbering" className="text-[9px] text-slate-600 mb-1 leading-relaxed">{hidden.correspondence.numbering.said}</p>}
-            {hidden.juz_page_basis && <p data-testid="hifz-hidden-juz-page" className="text-[9px] text-slate-600 mb-2 leading-relaxed">juz {hidden.juz ?? 'not given'} · page {hidden.page ?? 'not given'} · {hidden.juz_page_basis}</p>}
+            {hidden.juz_page_basis && <p data-testid="hifz-hidden-juz-page" className="text-xs text-ink-muted mb-2 leading-relaxed">juz {hidden.juz ?? 'not given'} · page {hidden.page ?? 'not given'} · {hidden.juz_page_basis}</p>}
             <div className="flex flex-wrap gap-2 mb-2">
-              <Button onClick={nextWord} disabled={busy === 'next' || ended || hidden.revealed} className="bg-slate-900 text-slate-200 text-[10px]">Next word</Button>
-              <Button onClick={() => openHidden(true)} disabled={busy === 'hidden' || hidden.revealed} className="bg-slate-900 text-slate-200 text-[10px]">Show the whole verse</Button>
+              <Button onClick={nextWord} disabled={busy === 'next' || ended || hidden.revealed} className="bg-surface text-ink-secondary text-xs">Next word</Button>
+              <Button onClick={() => openHidden(true)} disabled={busy === 'hidden' || hidden.revealed} className="bg-surface text-ink-secondary text-xs">Show the whole verse</Button>
             </div>
-            <p data-testid="hifz-hidden-judged" className="text-[9px] text-slate-600 leading-relaxed">{hidden.judged_basis}</p>
+            <p data-testid="hifz-hidden-judged" className="text-xs text-ink-muted leading-relaxed">{hidden.judged_basis}</p>
             {/* W1774 (FU-1925) - the same player as the review card; it is given no text, so listening reveals nothing */}
-            {practising && <div className="pt-2 mt-2 border-t border-slate-900"><ReferencePlayer verseRef={`${practising.surah}:${practising.ayah}`} /></div>}
+            {practising && <div className="pt-2 mt-2 border-t border-subtle"><ReferencePlayer verseRef={`${practising.surah}:${practising.ayah}`} /></div>}
             {/* W1773 (FU-1936) - the lessons about this verse, through the same passage catalogue; every sentence is the answer's */}
             {hidden.passage_id && (
-              <div data-testid="hifz-lessons" className="pt-2 mt-2 border-t border-slate-900">
+              <div data-testid="hifz-lessons" className="pt-2 mt-2 border-t border-subtle">
                 <button type="button" onClick={readLessons} disabled={busy === 'lessons'}
-                  className="text-[9px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2">Lessons about this verse</button>
+                  className="text-xs font-bold text-info hover:text-info underline underline-offset-2">Lessons about this verse</button>
                 {lessons && (
                   <div className="mt-1 space-y-1">
-                    <p data-testid="hifz-lessons-said" className="text-[10px] text-slate-300">{lessons.said}</p>
+                    <p data-testid="hifz-lessons-said" className="text-xs text-ink-secondary">{lessons.said}</p>
                     {lessons.lessons.map(l => (
-                      <p key={l.lesson_id} data-testid="hifz-lesson" className="text-[10px] text-white">{l.objective} · {l.activity} · {l.tradition} · version {l.version}, approved by {l.decision.scholar_id}</p>
+                      <p key={l.lesson_id} data-testid="hifz-lesson" className="text-xs text-ink">{l.objective} · {l.activity} · {l.tradition} · version {l.version}, approved by {l.decision.scholar_id}</p>
                     ))}
                     {(lessons.drafts ?? []).map(d => (
-                      <p key={d.lesson_id} data-testid="hifz-lesson-draft" className="text-[10px] text-amber-300/90">{d.objective} · {d.marked}{lessons.band ? ` · ${lessons.band}` : ''}</p>
+                      <p key={d.lesson_id} data-testid="hifz-lesson-draft" className="text-xs text-warn">{d.objective} · {d.marked}{lessons.band ? ` · ${lessons.band}` : ''}</p>
                     ))}
-                    <p data-testid="hifz-lessons-basis" className="text-[8px] text-slate-500 leading-relaxed">{lessons.basis}</p>
+                    <p data-testid="hifz-lessons-basis" className="text-xs text-ink-muted leading-relaxed">{lessons.basis}</p>
                   </div>
                 )}
               </div>
             )}
             {/* W1727 (FU-1923) - written recall of the verse being practised; every sentence below is the answer's */}
-            <div className="pt-2 mt-2 border-t border-slate-900">
+            <div className="pt-2 mt-2 border-t border-subtle">
               <textarea aria-label="Your written recall of this verse" dir="rtl" lang="ar" rows={2} value={recallText} onChange={e => setRecallText(e.target.value)}
                 placeholder="type the verse from memory, in Arabic" className={`${inputCls} w-full mb-1.5`} />
-              <Button onClick={compareRecall} disabled={busy === 'recall' || !recallText.trim() || !practising} className="bg-slate-900 text-aura text-[10px]">
+              <Button onClick={compareRecall} disabled={busy === 'recall' || !recallText.trim() || !practising} className="bg-surface text-accent text-xs">
                 {busy === 'recall' ? <Loader2 size={11} className="animate-spin" /> : 'Compare my written recall'}
               </Button>
               {recall && (
                 <div data-testid="hifz-recall" className="mt-2 space-y-1">
-                  {recall.measures && <p data-testid="hifz-recall-measures" className="text-[9px] text-slate-400 leading-relaxed">{recall.measures}</p>}
+                  {recall.measures && <p data-testid="hifz-recall-measures" className="text-xs text-ink-muted leading-relaxed">{recall.measures}</p>}
                   {recall.comparison.comparable ? (
                     <>
-                      <p data-testid="hifz-recall-letters" className="text-[11px] text-white">letters {Math.round((recall.comparison.text_similarity ?? 0) * 100)}% <span className="text-[9px] text-slate-500">· {recall.comparison.similarity_basis}</span></p>
+                      <p data-testid="hifz-recall-letters" className="text-xs text-ink">letters {Math.round((recall.comparison.text_similarity ?? 0) * 100)}% <span className="text-xs text-ink-muted">· {recall.comparison.similarity_basis}</span></p>
                       {recall.comparison.exact_similarity != null && (
-                        <p data-testid="hifz-recall-exact" className="text-[9px] text-slate-500">every mark {Math.round(recall.comparison.exact_similarity * 100)}% · {recall.comparison.exact_similarity_basis}</p>
+                        <p data-testid="hifz-recall-exact" className="text-xs text-ink-muted">every mark {Math.round(recall.comparison.exact_similarity * 100)}% · {recall.comparison.exact_similarity_basis}</p>
                       )}
-                      {recall.comparison.scope && <p data-testid="hifz-recall-scope" className="text-[8px] text-slate-600 italic">{recall.comparison.scope}</p>}
+                      {recall.comparison.scope && <p data-testid="hifz-recall-scope" className="text-xs text-ink-muted italic">{recall.comparison.scope}</p>}
                     </>
-                  ) : <p data-testid="hifz-recall-reason" className="text-[10px] text-amber-400">{recall.comparison.reason}</p>}
-                  {recall.stored_basis && <p data-testid="hifz-recall-not-stored" className="text-[8px] text-slate-500 leading-relaxed">{recall.stored_basis}</p>}
+                  ) : <p data-testid="hifz-recall-reason" className="text-xs text-warn">{recall.comparison.reason}</p>}
+                  {recall.stored_basis && <p data-testid="hifz-recall-not-stored" className="text-xs text-ink-muted leading-relaxed">{recall.stored_basis}</p>}
                 </div>
               )}
             </div>
@@ -264,36 +264,36 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
       </Card>
 
       <Card className="p-5">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><GitCompare size={14} /> Similar verses, side by side</h3>
+        <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><GitCompare size={14} /> Similar verses, side by side</h3>
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <input aria-label="Surahs to compare" value={surahs} onChange={e => setSurahs(e.target.value)} placeholder="one to three surah numbers, e.g. 55 or 2,3" className={`${inputCls} w-72`} />
-          <Button onClick={findSimilar} disabled={busy === 'similar' || !surahs.trim()} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[10px]">
+          <Button onClick={findSimilar} disabled={busy === 'similar' || !surahs.trim()} className="flex items-center gap-1.5 bg-surface text-accent text-xs">
             {busy === 'similar' ? <Loader2 size={11} className="animate-spin" /> : <GitCompare size={11} />} Compare
           </Button>
         </div>
-        {similarErr && <p role="alert" data-testid="hifz-similar-error" className="text-[10px] text-vital mb-2">{similarErr}</p>}
+        {similarErr && <p role="alert" data-testid="hifz-similar-error" className="text-xs text-danger mb-2">{similarErr}</p>}
         {similar && (
           <div data-testid="hifz-similar">
-            <p data-testid="hifz-similar-basis" className="text-[9px] text-slate-500 leading-relaxed">{similar.basis}</p>
-            <p data-testid="hifz-similar-scholar" className="text-[9px] text-amber-300/90 leading-relaxed mb-2">{similar.scholar_reviewed_basis}</p>
+            <p data-testid="hifz-similar-basis" className="text-xs text-ink-muted leading-relaxed">{similar.basis}</p>
+            <p data-testid="hifz-similar-scholar" className="text-xs text-warn leading-relaxed mb-2">{similar.scholar_reviewed_basis}</p>
             {!similar.complete_for_these_surahs && (
-              <p data-testid="hifz-similar-incomplete" className="text-[9px] text-vital mb-2">{similar.verses_not_available} verse(s) could not be fetched, so this list does not cover the whole of these surahs.</p>
+              <p data-testid="hifz-similar-incomplete" className="text-xs text-danger mb-2">{similar.verses_not_available} verse(s) could not be fetched, so this list does not cover the whole of these surahs.</p>
             )}
-            <p className="text-[9px] text-slate-500 mb-2">{similar.pairs_returned} of {similar.pairs_found} pair(s) shown · {similar.verses_examined} verse(s) examined</p>
+            <p className="text-xs text-ink-muted mb-2">{similar.pairs_returned} of {similar.pairs_found} pair(s) shown · {similar.verses_examined} verse(s) examined</p>
             <div className="space-y-2">
               {similar.pairs.map(p => (
-                <div key={`${p.a}-${p.b}`} data-testid={`hifz-pair-${p.a}-${p.b}`} className="p-2 rounded-lg border border-slate-900">
-                  <p className="text-[10px] font-mono text-slate-400">{p.a} and {p.b} · {p.shared_words} words shared{p.whole_verse_identical ? ' · the whole verse is the same' : ''}</p>
+                <div key={`${p.a}-${p.b}`} data-testid={`hifz-pair-${p.a}-${p.b}`} className="p-2 rounded-lg border border-subtle">
+                  <p className="text-xs font-mono text-ink-muted">{p.a} and {p.b} · {p.shared_words} words shared{p.whole_verse_identical ? ' · the whole verse is the same' : ''}</p>
                   <ArabicLabel passage={`${passageWords(p.a)} and ${passageWords(p.b)}`} what="The words shared by" />
                   <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-loose">{p.shared}</p>
                   {!p.whole_verse_identical && (continuing[`${p.a}-${p.b}`] ? (
-                    <p data-testid="hifz-pair-continues" className="text-[9px] text-slate-500">
+                    <p data-testid="hifz-pair-continues" className="text-xs text-ink-muted">
                       then {p.a} continues <Continues text={p.a_continues} at={p.a} /> and {p.b} continues <Continues text={p.b_continues} at={p.b} />
                     </p>
                   ) : (
                     <button type="button" aria-label={`Show where ${p.a} and ${p.b} each continue`}
                       onClick={() => setContinuing(c => ({ ...c, [`${p.a}-${p.b}`]: true }))}
-                      className="text-[9px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2">Show where each continues</button>
+                      className="text-xs font-bold text-info hover:text-info underline underline-offset-2">Show where each continues</button>
                   ))}
                 </div>
               ))}

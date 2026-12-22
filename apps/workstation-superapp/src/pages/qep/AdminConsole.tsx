@@ -57,17 +57,17 @@ export const AdminConsole: React.FC = () => {
   if (readError) {
     return (
       <div className="space-y-6 pb-24">
-        <h1 className="text-3xl font-black text-white tracking-tighter">Admin console</h1>
-        <p data-testid="console-read-failed" className="text-sm text-amber-400 break-words">The console could not be read: {readError}</p>
+        <h1 className="text-3xl font-black text-ink tracking-tighter">Admin console</h1>
+        <p data-testid="console-read-failed" className="text-sm text-warn break-words">The console could not be read: {readError}</p>
       </div>
     );
   }
-  if (data === null) return <p className="text-sm text-slate-500">Reading the console…</p>;
+  if (data === null) return <p className="text-sm text-ink-muted">Reading the console…</p>;
   if (!data.auth_enabled) {
     return (
       <div className="space-y-6 pb-24">
-        <h1 className="text-3xl font-black text-white tracking-tighter">Admin console</h1>
-        <p data-testid="console-sign-in-off" className="text-sm text-amber-300">{data.said}</p>
+        <h1 className="text-3xl font-black text-ink tracking-tighter">Admin console</h1>
+        <p data-testid="console-sign-in-off" className="text-sm text-warn">{data.said}</p>
       </div>
     );
   }
@@ -75,20 +75,20 @@ export const AdminConsole: React.FC = () => {
   return (
     <div className="space-y-8 pb-24">
       <header className="space-y-2">
-        <h1 className="text-3xl font-black text-white tracking-tighter">Admin console</h1>
-        <p data-testid="console-said" className="text-xs text-slate-500 font-semibold">{data.said}</p>
+        <h1 className="text-3xl font-black text-ink tracking-tighter">Admin console</h1>
+        <p data-testid="console-said" className="text-xs text-ink-muted font-semibold">{data.said}</p>
       </header>
       {result && (
-        <p data-testid="console-result" className={`text-xs break-words ${result.done ? 'text-emerald-400' : 'text-amber-400'}`}>{result.text}</p>
+        <p data-testid="console-result" className={`text-xs break-words ${result.done ? 'text-ok' : 'text-warn'}`}>{result.text}</p>
       )}
 
       <section className="space-y-3">
-        <h2 className="text-sm font-black text-white uppercase tracking-wide">Accounts and roles</h2>
+        <h2 className="text-sm font-black text-ink uppercase tracking-wide">Accounts and roles</h2>
         <ul className="space-y-3">
           {data.accounts.map(a => (
-            <li key={a.username} data-testid={`console-account-${a.username}`} className="rounded-xl border border-slate-800 p-4 space-y-2">
-              <p className="text-sm font-black text-white break-words">{a.username}</p>
-              <p className="text-xs text-slate-400">
+            <li key={a.username} data-testid={`console-account-${a.username}`} className="rounded-xl border border-subtle p-4 space-y-2">
+              <p className="text-sm font-black text-ink break-words">{a.username}</p>
+              <p className="text-xs text-ink-muted">
                 Role {a.role}{a.review_kind ? `; review account (${a.review_kind} ${a.review_mode ?? ''})` : ''};{' '}
                 {a.suspended ? `suspended ${a.suspended_at ?? ''} by ${a.suspended_by ?? '-'}` : a.access_revoked ? 'access revoked' : 'can sign in'};{' '}
                 second factor {a.second_factor_enrolled === null ? 'not read' : a.second_factor_enrolled ? 'enrolled' : 'not enrolled'}
@@ -99,35 +99,35 @@ export const AdminConsole: React.FC = () => {
                   {!a.review_kind && (
                     <select aria-label={`Role of ${a.username}`} value={a.role} disabled={busy}
                       onChange={e => act(acct(a.username, 'role'), { role: e.target.value }, `${a.username}'s role is now ${e.target.value}.`)}
-                      className="bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-xs text-white">
+                      className="bg-surface border border-subtle rounded-lg p-1.5 text-xs text-ink">
                       {(data.assignable_roles ?? []).includes(a.role) ? null : <option value={a.role}>{a.role}</option>}
                       {(data.assignable_roles ?? []).map(r => <option key={r} value={r}>{r}</option>)}
                     </select>
                   )}
                   {a.suspended ? (
                     <button type="button" disabled={busy} onClick={() => act(acct(a.username, 'unsuspend'), undefined, `${a.username}'s suspension is lifted: it signs in again.`)}
-                      className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-400">Lift the suspension</button>
+                      className="text-xs font-black uppercase tracking-[0.2em] text-ok">Lift the suspension</button>
                   ) : asking === `suspend:${a.username}` ? (
                     <span data-testid="suspend-ask" className="flex gap-3 items-center">
-                      <span className="text-xs text-slate-300">Suspend {a.username}? Every sign-in ends; nothing is removed; you can lift it.</span>
+                      <span className="text-xs text-ink-secondary">Suspend {a.username}? Every sign-in ends; nothing is removed; you can lift it.</span>
                       <button type="button" onClick={() => act(acct(a.username, 'suspend'), undefined, `${a.username} is suspended under your name. Nothing was removed.`)}
-                        className="text-[10px] font-black uppercase tracking-[0.2em] text-vital">Yes, suspend</button>
-                      <button type="button" onClick={() => setAsking(null)} className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Keep</button>
+                        className="text-xs font-black uppercase tracking-[0.2em] text-danger">Yes, suspend</button>
+                      <button type="button" onClick={() => setAsking(null)} className="text-xs font-black uppercase tracking-[0.2em] text-ink-muted">Keep</button>
                     </span>
                   ) : (
                     <button type="button" disabled={busy} onClick={() => setAsking(`suspend:${a.username}`)}
-                      className="text-[10px] font-black uppercase tracking-[0.2em] text-vital">Suspend</button>
+                      className="text-xs font-black uppercase tracking-[0.2em] text-danger">Suspend</button>
                   )}
                   {a.second_factor_enrolled && (asking === `reset:${a.username}` ? (
                     <span className="flex gap-3 items-center">
-                      <span className="text-xs text-slate-300">Reset {a.username}'s second factor? Every sign-in ends.</span>
+                      <span className="text-xs text-ink-secondary">Reset {a.username}'s second factor? Every sign-in ends.</span>
                       <button type="button" onClick={() => act(acct(a.username, 'second-factor/reset'), undefined, `${a.username}'s second factor is reset.`)}
-                        className="text-[10px] font-black uppercase tracking-[0.2em] text-vital">Yes, reset</button>
-                      <button type="button" onClick={() => setAsking(null)} className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Keep</button>
+                        className="text-xs font-black uppercase tracking-[0.2em] text-danger">Yes, reset</button>
+                      <button type="button" onClick={() => setAsking(null)} className="text-xs font-black uppercase tracking-[0.2em] text-ink-muted">Keep</button>
                     </span>
                   ) : (
                     <button type="button" disabled={busy} onClick={() => setAsking(`reset:${a.username}`)}
-                      className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Reset second factor</button>
+                      className="text-xs font-black uppercase tracking-[0.2em] text-ink-muted">Reset second factor</button>
                   ))}
                 </div>
               )}
@@ -137,27 +137,27 @@ export const AdminConsole: React.FC = () => {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-black text-white uppercase tracking-wide">Platform settings</h2>
+        <h2 className="text-sm font-black text-ink uppercase tracking-wide">Platform settings</h2>
         <ul className="space-y-2">
           {settings.map(s => (
-            <li key={s.key} data-testid={`console-setting-${s.key}`} className="text-xs text-slate-400 space-y-1">
-              <p><span className="text-white font-bold">{s.key}</span>: {s.value ?? 'not set'} ({s.says})</p>
+            <li key={s.key} data-testid={`console-setting-${s.key}`} className="text-xs text-ink-muted space-y-1">
+              <p><span className="text-ink font-bold">{s.key}</span>: {s.value ?? 'not set'} ({s.says})</p>
               {may && (
                 <span className="flex gap-2 items-center">
                   {s.kind === 'choice' ? (
                     <select aria-label={`New value for ${s.key}`} value={draft[s.key] ?? s.value ?? ''} onChange={e => setDraft({ ...draft, [s.key]: e.target.value })}
-                      className="bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-xs text-white">
+                      className="bg-surface border border-subtle rounded-lg p-1.5 text-xs text-ink">
                       <option value="">choose</option>
                       {(s.choices ?? []).map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
                   ) : (
                     <input aria-label={`New value for ${s.key}`} value={draft[s.key] ?? ''} maxLength={s.max}
                       onChange={e => setDraft({ ...draft, [s.key]: e.target.value })}
-                      className="bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-xs text-white" />
+                      className="bg-surface border border-subtle rounded-lg p-1.5 text-xs text-ink" />
                   )}
                   <button type="button" disabled={busy || !(draft[s.key] ?? '').trim()}
                     onClick={() => act('/api/v1/qep/admin/settings', { key: s.key, value: draft[s.key] }, `${s.key} is changed.`)}
-                    className="text-[10px] font-black uppercase tracking-[0.2em] text-sky-300">Save</button>
+                    className="text-xs font-black uppercase tracking-[0.2em] text-info">Save</button>
                 </span>
               )}
             </li>
@@ -170,13 +170,13 @@ export const AdminConsole: React.FC = () => {
       <IdentityRecords />
 
       <section className="space-y-3">
-        <h2 className="text-sm font-black text-white uppercase tracking-wide">Audit history</h2>
+        <h2 className="text-sm font-black text-ink uppercase tracking-wide">Audit history</h2>
         {acts.length === 0 ? (
-          <p data-testid="console-history-none" className="text-xs text-slate-500">No administrator's act is recorded yet.</p>
+          <p data-testid="console-history-none" className="text-xs text-ink-muted">No administrator's act is recorded yet.</p>
         ) : (
           <ul data-testid="console-history" className="space-y-1">
             {acts.map((x, i) => (
-              <li key={`${x.at}-${i}`} className="text-xs text-slate-400 break-words">
+              <li key={`${x.at}-${i}`} className="text-xs text-ink-muted break-words">
                 {x.at}: {x.by} - {x.act} - {x.on} ({said(x.before)} to {said(x.after)})
               </li>
             ))}

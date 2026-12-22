@@ -43,13 +43,13 @@ export const StatedSettings: React.FC<{ prefs: UserPrefs; update: (patch: Partia
   };
   return (
     <div data-testid="stated-settings" className="pt-2 border-t border-slate-800/60 space-y-2">
-      <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Settings from what you state</p>
+      <p className="text-xs font-semibold text-ink-muted">Settings from what you state</p>
       <div className="grid grid-cols-1 @[480px]:grid-cols-2 gap-2">
         {FIELDS.map(f => (
-          <label key={f.key} className="text-xs text-slate-300">{f.label}
+          <label key={f.key} className="text-xs text-ink-secondary">{f.label}
             <select data-testid={`stated-${f.key}`} value={stated[f.key]}
               onChange={e => { setWorked(null); update({ stated: { ...stated, [f.key]: e.target.value } }); }}
-              className="block w-full mt-1 text-xs bg-slate-900 border border-slate-800 rounded-lg text-slate-300 px-2 py-1.5">
+              className="block w-full mt-1 text-xs bg-surface border border-subtle rounded-lg text-ink-secondary px-2 py-1.5">
               <option value="">Choose</option>
               {(opts.options[f.key] ?? []).map(o => <option key={o} value={o}>{o}</option>)}
             </select>
@@ -57,18 +57,18 @@ export const StatedSettings: React.FC<{ prefs: UserPrefs; update: (patch: Partia
         ))}
       </div>
       <button type="button" data-testid="stated-work" disabled={!all} onClick={() => void work()}
-        className="text-[10px] font-black uppercase px-2 py-1 rounded border border-aura/40 text-aura">Work out my settings</button>
+        className="text-xs font-black uppercase px-2 py-1 rounded border border-aura/40 text-accent">Work out my settings</button>
       {worked && (
         <div data-testid="stated-worked" className="space-y-1">
           {Object.entries(worked.settings).map(([k, v]) => (
-            <p key={k} className="text-xs text-slate-300"><span className="font-bold">{k}: {v.value}</span> (from {v.from})</p>
+            <p key={k} className="text-xs text-ink-secondary"><span className="font-bold">{k}: {v.value}</span> (from {v.from})</p>
           ))}
           <button type="button" data-testid="stated-use" onClick={() => update(prefsFrom(worked.settings))}
-            className="text-[10px] font-black uppercase px-2 py-1 rounded border border-aura/40 text-aura">Use these settings</button>
+            className="text-xs font-black uppercase px-2 py-1 rounded border border-aura/40 text-accent">Use these settings</button>
         </div>
       )}
-      <p data-testid="stated-said" className="text-[10px] text-slate-500">{opts.said}</p>
-      {said && <p role="alert" className="text-[10px] text-slate-400">{said}</p>}
+      <p data-testid="stated-said" className="text-xs text-ink-muted">{opts.said}</p>
+      {said && <p role="alert" className="text-xs text-ink-muted">{said}</p>}
     </div>
   );
 };

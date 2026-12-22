@@ -43,20 +43,20 @@ export const MemorisationPractice: React.FC = () => {
       {(p) => {
         const w = p.screen.wording;
         return (<>
-          <p data-testid="memorisation-say" className="text-sm text-white">{w[0]}</p>
-          <p className="text-xs text-slate-400">{w[1]}</p>
+          <p data-testid="memorisation-say" className="text-sm text-ink">{w[0]}</p>
+          <p className="text-xs text-ink-muted">{w[1]}</p>
           <span className="sr-only" data-testid="arabic-label">{`${passageWords(p.ref)}: ${w[5]}`}</span>
           <p data-testid="memorisation-shown" aria-hidden="true" lang="ar" dir="rtl" className="text-2xl text-white">
             {whole ?? [p.shown, ...more].join(' ')}
           </p>
           <div className="flex gap-2">
             <button type="button" onClick={() => { void next(p); }} disabled={whole !== null}
-              className="text-xs text-aura font-bold underline">{w[2]}</button>
+              className="text-xs text-accent font-bold underline">{w[2]}</button>
             <button type="button" onClick={() => { void reveal(); }}
-              className="text-xs text-aura font-bold underline">{w[3]}</button>
+              className="text-xs text-accent font-bold underline">{w[3]}</button>
           </div>
-          {said && <p role="alert" data-testid="memorisation-refused" className="text-xs text-vital">{said}</p>}
-          <p data-testid="memorisation-source" className="text-[10px] text-slate-500">{w[4]} {p.source} ({p.edition})</p>
+          {said && <p role="alert" data-testid="memorisation-refused" className="text-xs text-danger">{said}</p>}
+          <p data-testid="memorisation-source" className="text-xs text-ink-muted">{w[4]} {p.source} ({p.edition})</p>
         </>);
       }}
     </ChildrenToolScreen>

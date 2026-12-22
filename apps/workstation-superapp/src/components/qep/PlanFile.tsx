@@ -48,23 +48,23 @@ export const PlanFile: React.FC<{ uid: string; mostBytes: number }> = ({ uid, mo
     <section data-testid="plan-file" aria-label="Your portion plan as a file" className="mt-2 flex flex-col gap-1">
       <div className="flex gap-2 items-center">
         <button type="button" data-testid="plan-export" onClick={() => void exportPlan()}
-          className="text-[9px] text-sky-400 underline">Export my portion plan</button>
-        <label className="text-[9px] text-slate-300">
+          className="text-xs text-info underline">Export my portion plan</button>
+        <label className="text-xs text-ink-secondary">
           Import a portion plan
           <input type="file" accept="application/json,.json" data-testid="plan-import" disabled={busy}
-            onChange={e => void importPlan(e.target.files?.[0])} className="ml-1 text-[9px]" />
+            onChange={e => void importPlan(e.target.files?.[0])} className="ml-1 text-xs" />
         </label>
       </div>
-      {msg && <p role="alert" data-testid="plan-message" className="text-[9px] text-amber-300/90">{msg}</p>}
+      {msg && <p role="alert" data-testid="plan-message" className="text-xs text-warn">{msg}</p>}
       {dropped.length > 0 && (
-        <ul data-testid="plan-dropped" className="text-[9px] text-amber-200/90">
+        <ul data-testid="plan-dropped" className="text-xs text-warn">
           {dropped.map((d, i) => <li key={`${i}-${d.field}`}>{d.field}: {d.why}</li>)}
         </ul>
       )}
       {kept && (
-        <div data-testid="plan-kept" className="text-[9px] text-slate-300">
+        <div data-testid="plan-kept" className="text-xs text-ink-secondary">
           <p data-testid="plan-kept-said" className="font-bold">{kept.imported_said}</p>
-          <p className="text-slate-500">{kept.imported_basis}</p>
+          <p className="text-ink-muted">{kept.imported_basis}</p>
           <ul>{kept.portions.map(p => <li key={p.track}>{p.track}: {p.unit} {String(p.start)} to {String(p.end)}</li>)}</ul>
         </div>
       )}

@@ -21666,7 +21666,9 @@ def test_w492_the_page_says_what_the_engine_said(client):
     # ── FU-216 (S12.9): the error frame is not swallowed by the parse catch ────────────────────────
     ph = (app / "pages/projects/ProjectsHub.tsx").read_text(encoding="utf-8")
     assert "throw new Error(payload.error)" not in ph
-    assert "} catch { continue; }" in ph             # only the PARSE is tolerated
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the hub reads its run through lib/agui.ts, which
+    #  says a frame that is not JSON as an error (never dropped), so the page parses nothing itself
+    assert "await aguiPost<any>(`/api/v1/projects/${project.id}/run`" in ph and "JSON.parse(" not in ph
     assert "if (payload.error) {" in ph and "status: 'error'" in ph
     assert "The stream closed before the run reported completion" in ph
 
@@ -82950,7 +82952,9 @@ def test_w959_fu1181_no_call_ends_in_a_catch_that_returns_nothing_unclassified()
     #  res.ok is checked and said in the server's sentence)
     #  CHANGED ON PURPOSE (2026-12-19, merged round G55, W1923): + DescribeMedia and CEOChat (the Describe and the
     #  Chief's voice routes' refusals, each read after res.ok is checked and said in the server's sentence)
-    assert len(users) == 25, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): - Messages (its feed's refusal is now said by
+    #  lib/agui.ts's refusalOf, through aguiFeed)
+    assert len(users) == 24, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
     for f in users:
         code = _code_only(f.read_text(encoding="utf-8"))
         for m in re.finditer(r"bodyOrNull\((\w+)\)", code):
@@ -83059,13 +83063,17 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  CHANGED ON PURPOSE (2026-12-18, landing of G21): lib/agui.ts names one more, a .catch(silenceIsRight(...)): a
     #  stop pressed before RUN_STARTED named the run reads on only for that name, and that read cut by the stop itself
     #  has nothing for the page (50 -> 51)
-    assert len(in_catch) == 43, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 51 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the last three readers' silences on a frame that
+    #  is not JSON (CEOChat, GenesisJourney, SynthesisStudio) are gone with their readers: lib/agui.ts says such a frame
+    #  (51 -> 48; frames 3 -> 0); the Agent Hub's feed names its silence as aguiFeed's onProblem, no longer a catch
+    #  holding only it (43 -> 39)
+    assert len(in_catch) == 39, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 48 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
     seen = {k: sum(1 for _, w in in_catch if v in w) for k, v in kinds.items()}
-    assert seen == {"storage": 9, "event": 5, "clipboard": 3, "frame": 3}, seen
+    assert seen == {"storage": 9, "event": 5, "clipboard": 3, "frame": 0}, seen
     #  each file that names a silence imports the helper from the one place it is defined
     for rel in {f for f, _ in in_catch}:
         t = (src / rel).read_text(encoding="utf-8")
@@ -85914,8 +85922,8 @@ def test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachabl
     #  client: resume, dedupe, stop, a frame it cannot read said); lib/stream.ts re-exports it for one round (AP-16)
     reader = _code_only((src / "lib/agui.ts").read_text(encoding="utf-8"))
     assert "export async function aguiPost<E>(" in reader
-    assert "return aguiPost<E>(url, body, onChunk, onDone, onError);" in (src / "lib/stream.ts").read_text(
-        encoding="utf-8")
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the shim is removed (no importer remained)
+    assert not (src / "lib/stream.ts").exists()
     #  W1009 - the refusal is one sentence, refusalOf, which the pages that keep their own reader say too
     assert "if (!res.ok) { onError(await refusalOf(res)); return; }" in reader
     assert "return `Failed (HTTP ${res.status}): ${axiosDetail({ response: { data: d } }, 'no reason given')}`;" in reader
@@ -86112,7 +86120,9 @@ def test_w1012_a_refusal_read_by_hand_is_never_said_as_object_object(client):
     sites = {
         "components/QEPStudio.tsx": [
             "Promise.reject(new Error(bodyDetail(b, '') || `${url} → HTTP ${r.status}`)))))"],   # W1062 - whole
-        "pages/projects/ProjectsHub.tsx": ["if (!response.ok) throw new Error(await refusalOf(response));"],
+        #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the hub's run is read by lib/agui.ts, whose
+        #  refusalOf sentence it says (setError(failed)): the reason is never read by hand here
+        "pages/projects/ProjectsHub.tsx": ["why => { failed = why; },", "setError(failed);"],
         "pages/enterprise/BusinessPlan.tsx": [
             "setPlanErr(bodyDetail(data, `the plan could not be read (HTTP ${r.status})`));"],
         "pages/enterprise/VSBCockpit.tsx": [
@@ -86136,7 +86146,9 @@ def test_w1012_a_refusal_read_by_hand_is_never_said_as_object_object(client):
     assert cockpit.count("${String((r.data as any)?.detail?.basis ?? bodyDetail(r.data, 'no reason given'))}`);") == 2
     hub = _code_only((src / "pages/projects/ProjectsHub.tsx").read_text(encoding="utf-8"))
     #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
-    assert "import { refusalOf } from '../../lib/agui';" in hub and "await response.json()" not in hub
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the hub's run is read by aguiPost, which says a
+    #  refusal in refusalOf's sentence itself
+    assert "import { aguiPost } from '../../lib/agui';" in hub and "await response.json()" not in hub
 
     #  tree-wide: a whole `.detail` value turned into text as it came
     whole = re.compile(r"\.detail\b(?!\s*\??\.\w)(?!\s*\[)")
@@ -86474,7 +86486,9 @@ def test_w1015_a_caught_failure_is_said_as_what_it_was(client):
     assert scanned > 100, ("this scanned almost nothing, so it would pass on an empty tree", scanned)
     assert offenders == [], ("a catch says the caught error's own message (the browser's or axios's words); say the "
                              "failure through errorMessage", offenders)
-    assert sorted(named) == ["pages/CEOChat.tsx", "pages/Deliverables.tsx"], named
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the CEO chat's caught timeout is gone with its
+    #  own reader (lib/agui.ts never throws to the page; a timeout is the page's own stop, said as before)
+    assert sorted(named) == ["pages/Deliverables.tsx"], named
     #  a few of the fifty-four, read where they are
     vsb = _code_only((src / "pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8"))
     #  W1028 - and an eighth, whose fallback said a refusal with no reason as an unreachable server
@@ -86628,7 +86642,8 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     assert decl and set(re.findall(r"'(\w+)'", decl.group(1))) == set(_sa._COMPOSED_WHOLE_TYPES), (
         "the studio and the stream route name different types as composed whole", decl and decl.group(0))
     loop = studio[studio.index("    for (const type of outputTypes) {\n"):]
-    loop = loop[:loop.index("await fetch('/api/v1/synthesis/stream'")]
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the stream is read by lib/agui.ts's aguiPost
+    loop = loop[:loop.index("await aguiPost<any>('/api/v1/synthesis/stream'")]
     assert ("if (COMPOSED_WHOLE.includes(type)) {" in loop and "axios.post('/api/v1/synthesis/generate'" in loop
             and "continue;" in loop), ("a type composed whole is still streamed first", loop)
     assert "<BusinessModelDashboard data={data} servedBy={result.served_by} isExternal={result.is_external} />" in studio
@@ -86998,13 +87013,15 @@ def test_w1024_fu399_the_ceo_chat_is_rendered_and_says_a_refusal_by_its_reason(c
         k: frames[-1].get(k) for k in ("done", "served_by", "is_external")}, last
 
     chat = _code_only((src / "CEOChat.tsx").read_text(encoding="utf-8").replace("\r\n", "\n"))
-    block = chat[chat.index("      if (!response.ok) {"):]
-    block = block[:block.index("      }\n") + 8]
-    assert "const why = await refusalOf(response);" in block and "return;" in block, block
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the chat reads its answer through lib/agui.ts's
+    #  aguiPost, whose refusal is refusalOf's sentence (the status and the reason); the chat says it as "Not answered."
+    #  and says nothing of the AI being offline over it
+    block = chat[chat.index("    if (failed.startsWith('Failed (HTTP ')) {"):]
+    block = block[:block.index("    } else if")]
+    assert "content: `Not answered. ${failed}`" in block, block
     assert "setAiStatus" not in block, "a refusal says the AI is offline"
     assert "throw new Error(`HTTP ${response.status}`)" not in chat
-    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
-    assert "import { refusalOf } from '../lib/agui';" in chat
+    assert "import { aguiPost } from '../lib/agui';" in chat
     assert "setSentiment" not in chat and "getAvatarColor" not in chat, "a colour is chosen from the person's words"
     assert '<Bot size={28} className="text-aura relative z-10" />' in chat and 'data-testid="ceo-avatar"' in chat
     t = (src / "CEOChat.test.tsx").read_text(encoding="utf-8")
@@ -87067,7 +87084,9 @@ def test_w1025_a_refusal_is_said_by_its_reason_never_by_its_status_alone(client)
     #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
     assert hist.count("await refusalOf(res)") == 3 and "import { refusalOf } from './agui';" in hist
     gj = _code_only((src / "pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8"))
-    assert gj.count("await refusalOf(res)") == 4, gj.count("await refusalOf(res)")
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the establishment stream's refusal is said by
+    #  lib/agui.ts's aguiPost (refusalOf's sentence), so the page reads three refusals by hand, not four
+    assert gj.count("await refusalOf(res)") == 3, gj.count("await refusalOf(res)")
     spawn = _code_only((src / "pages/enterprise/VSBSpawnStudio.tsx").read_text(encoding="utf-8"))
     #  W1039 - said under the entity's own button
     assert "[vsbId]: `Orchestration failed: ${errorMessage(e)}` }));" in spawn and "backend unreachable or entity missing" not in spawn
@@ -88103,11 +88122,13 @@ def test_w1044_fu399_the_projects_hub_says_each_failure_as_what_it_was(client):
     assert "useEffect(() => { if (projectsData) setProjects(projectsData); }, [projectsData]);" in hub
     assert ("const fetchError = hasFetchError ? `The projects could not be read, so the list is not what is there: "
             "${errorMessage(listError)}` : '';") in hub and "Is the backend running" not in hub
-    assert ("            try {\n"
-            "              const updated = await axios.get<Project>(`/api/v1/projects/${project.id}`);\n"
-            "              onUpdate(updated.data);\n"
-            "            } catch (e) {\n"
-            "              onUpdate({ ...project, status: 'done' });\n") in hub
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the done frame's re-read moved out of the frame
+    #  loop (lib/agui.ts hands the frames on; the page re-reads once the run has ended), so it is indented less
+    assert ("        try {\n"
+            "          const updated = await axios.get<Project>(`/api/v1/projects/${project.id}`);\n"
+            "          onUpdate(updated.data);\n"
+            "        } catch (e) {\n"
+            "          onUpdate({ ...project, status: 'done' });\n") in hub
     t = (src / "pages/projects/ProjectsHub.test.tsx").read_text(encoding="utf-8")
     assert "import captured from './ProjectsHub.fixture.json';" in t and "<ProjectsHub />" in t
 
@@ -111850,7 +111871,8 @@ def test_w1242_with_the_switch_on_and_no_in_house_model_a_declared_call_tries_th
         and '@router.post("/establish")\n@_declares_journey_class ' in gsrc), "a route runs its calls undeclared"
     #  CHANGED ON PURPOSE by W1261 (the Owner's ruling 4 of 2026-11-27): the stream's class also reads the person's
     #  confirmation that the learners are adults, which only an education journey reads
-    assert ("StreamingResponse(_within_class(_stream(), journey_data_class(req.domain, req.problem, "
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the stream answers through the one AG-UI adapter
+    assert ("agui_respond(request, _within_class(_stream(), journey_data_class(req.domain, req.problem, "
             "req.adult_learners_confirmed)[\"data_class\"]),") in gsrc
     #    and the class is in force where the calls run: inside the decorated route, and inside the stream's body
 
@@ -146299,7 +146321,9 @@ def test_w1736_one_journey_establishes_one_entity_and_a_repeat_is_answered_with_
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[1]
     gj = (root / "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8")
-    assert "const detail = bodyDetail(await bodyOrNull(res), '');" in gj and gj.count("await refusalOf(res)") == 4
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the stream's refusal is aguiPost's (refusalOf's
+    #  sentence), so the page reads three by hand, not four
+    assert "const detail = bodyDetail(await bodyOrNull(res), '');" in gj and gj.count("await refusalOf(res)") == 3
     assert "alreadyEstablishedOf(await bodyOrNull(res.clone()))" in gj and 'data-testid="genesis-already-established"' in gj
     fx = json.loads((root / "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.fixture.json").read_text(
         encoding="utf-8"))

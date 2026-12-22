@@ -32,7 +32,9 @@ NEW_BUSINESS_PINS = {
         "JourneyRequest": "bec1ed17afd3be45", "genesis_status": "96bd142ebb7f2012",
         "genesis_journey": "a93f11c4d4668ea9", "EstablishRequest": "727e9a1b12246a20",
         "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "84f4011548487551",
-        "genesis_establish_stream": "955799683ae5ed41", "journey_summary1825": "11aa0d368000c6e3"},
+        #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the establish stream answers through the one
+        #  AG-UI adapter (agui_respond with the request); the journey's stages and machinery are unchanged
+        "genesis_establish_stream": "c2240bc268c1255c", "journey_summary1825": "11aa0d368000c6e3"},
     "agentic_core/api/vsb.py": {"_CONCEPT_TO_COMMERCIALISE_STAGES": "183a0fc842d14a4b"},
 }
 REAL_STAGES = ("intake", "research", "design", "build", "validate", "commercialise", "genome", "launch")

@@ -9,9 +9,9 @@ import { apiJson, errorMessage } from '../../lib/api';
 interface Observation { kind: string; count: number | string; said: string; may_propose: boolean }
 interface ObservationsAnswer { by: string; observations: Observation[]; never: string[] }
 
-const head = 'text-[10px] font-black uppercase tracking-widest text-highlight';
-const small = 'text-[11px] text-slate-400 leading-relaxed';
-const act = 'text-[10px] font-bold text-aura underline disabled:text-slate-600 disabled:no-underline';
+const head = 'text-xs font-semibold text-highlight';
+const small = 'text-xs text-ink-muted leading-relaxed';
+const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 
 export const Observations: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const base = `/api/v1/org/${encodeURIComponent(vsbId)}/observations`;
@@ -25,7 +25,7 @@ export const Observations: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       <h3 id="observations-head" className={head}>Observations ({answer.by})</h3>
       <ul className="space-y-1">
         {answer.observations.map(o => (
-          <li key={o.kind} className="text-xs text-slate-300">
+          <li key={o.kind} className="text-xs text-ink-secondary">
             {o.said}
             {o.may_propose && (
               <button type="button" className={`${act} ms-2`} onClick={() => {

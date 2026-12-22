@@ -53,17 +53,17 @@ export const CircleTeaching: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
   };
 
   if (!signedIn) return null;
-  if (held) return <p data-testid="qep-teaching-held" className="text-[10px] text-slate-400">{held}</p>;
+  if (held) return <p data-testid="qep-teaching-held" className="text-xs text-ink-muted">{held}</p>;
   if (!t) return null;
   const learners = Array.from(new Set((t.assignments ?? []).map(a => a.learner)));
 
   return (
     <div data-testid="qep-teaching" className="space-y-2">
-      {msg && <p role="status" data-testid="qep-teaching-msg" className="text-[10px] text-amber-300">{msg}</p>}
-      <p className="text-[10px] text-slate-400">{t.basis}</p>
+      {msg && <p role="status" data-testid="qep-teaching-msg" className="text-xs text-warn">{msg}</p>}
+      <p className="text-xs text-ink-muted">{t.basis}</p>
       {t.as === 'educator' && (
         <section data-testid="qep-teaching-educator" className="space-y-2">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">a note pinned to a word</p>
+          <p className="text-xs font-semibold text-ink-muted">a note pinned to a word</p>
           <select data-testid="qep-word-note-assignment" aria-label="the assigned passage" value={assignment} onChange={e => setAssignment(e.target.value)}>
             <option value="">choose an assigned passage</option>
             {(t.assignments ?? []).map(a => <option key={a.id} value={a.id}>{a.learner} · {a.passage}</option>)}
@@ -73,10 +73,10 @@ export const CircleTeaching: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
           <button data-testid="qep-word-note-pin" onClick={() => void act('/api/v1/qep/circle/word-notes', 'POST', bodyWithCircle({ assignment, word: Number(word), note }), 'The note is pinned for that learner.')}>Pin the note to the word</button>
           <ul data-testid="qep-word-notes-pinned">
             {t.word_notes.map(n => (
-              <li key={n.id} className="text-[10px] text-white">{n.learner} · {n.passage} · word {n.word} · {n.pinned_on}: <span className="text-slate-400">your words: {n.note}</span></li>
+              <li key={n.id} className="text-xs text-ink">{n.learner} · {n.passage} · word {n.word} · {n.pinned_on}: <span className="text-ink-muted">your words: {n.note}</span></li>
             ))}
           </ul>
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">an attestation, under your own name</p>
+          <p className="text-xs font-semibold text-ink-muted">an attestation, under your own name</p>
           <select data-testid="qep-attest-learner" aria-label="the learner" value={learner} onChange={e => setLearner(e.target.value)}>
             <option value="">choose a learner</option>
             {learners.map(x => <option key={x} value={x}>{x}</option>)}
@@ -86,10 +86,10 @@ export const CircleTeaching: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
           <button data-testid="qep-attest-record" onClick={() => void act('/api/v1/qep/circle/attestations', 'POST', bodyWithCircle({ learner, attested, on: on || null }), 'The attestation is kept under your name.')}>Record the attestation</button>
           <ul data-testid="qep-attestations-educator">
             {t.attestations.map(a => (
-              <li key={a.id} data-testid="qep-attestation" className="text-[10px] text-white">
-                <span className="block text-slate-400">{a.wording}</span>
+              <li key={a.id} data-testid="qep-attestation" className="text-xs text-ink">
+                <span className="block text-ink-muted">{a.wording}</span>
                 {a.learner} · {a.attested_on}: {a.attested}
-                <span data-testid="qep-attestation-said" className="block text-amber-300">{a.said}</span>
+                <span data-testid="qep-attestation-said" className="block text-warn">{a.said}</span>
               </li>
             ))}
           </ul>
@@ -97,11 +97,11 @@ export const CircleTeaching: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
       )}
       {t.as === 'learner' && (
         <section data-testid="qep-teaching-learner" className="space-y-2">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">notes from your educator, beside the passage</p>
+          <p className="text-xs font-semibold text-ink-muted">notes from your educator, beside the passage</p>
           <ul data-testid="qep-word-notes">
             {t.word_notes.map(n => (
-              <li key={n.id} data-testid="qep-word-note" className="text-[10px] text-white">
-                {n.passage} · word {n.word}: <span className="text-slate-400">your educator's words: {n.note}</span> ({n.from}, {n.pinned_on})
+              <li key={n.id} data-testid="qep-word-note" className="text-xs text-ink">
+                {n.passage} · word {n.word}: <span className="text-ink-muted">your educator's words: {n.note}</span> ({n.from}, {n.pinned_on})
                 <button data-testid="qep-word-note-delete" onClick={() => setAsking(n.id)}>Delete from my view</button>
                 {asking === n.id && (
                   <AskPerson question="Delete this note?" kind="confirmation"
@@ -119,10 +119,10 @@ export const CircleTeaching: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
           {t.attestations.length > 0 && (
             <ul data-testid="qep-attestations-learner">
               {t.attestations.map(a => (
-                <li key={a.id} className="text-[10px] text-white">
-                  <span className="block text-slate-400">{a.wording}</span>
+                <li key={a.id} className="text-xs text-ink">
+                  <span className="block text-ink-muted">{a.wording}</span>
                   {a.educator} · {a.attested_on}: {a.attested}
-                  <span className="block text-slate-500">{a.said}</span>
+                  <span className="block text-ink-muted">{a.said}</span>
                 </li>
               ))}
             </ul>

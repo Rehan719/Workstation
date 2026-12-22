@@ -28,18 +28,18 @@ export const TeachingAids: React.FC = () => {
       {(s) => {
         const said = s.screen.sentences || [];
         return (<>
-          <p data-testid="sheet-portion" className="text-sm text-white">{said[0]}</p>
-          <p data-testid="sheet-source" className="text-[10px] text-slate-500">{said[1]} {s.source} ({s.edition})</p>
-          {s.first_words && <p className="text-xs text-slate-300">{said[2]}</p>}
+          <p data-testid="sheet-portion" className="text-sm text-ink">{said[0]}</p>
+          <p data-testid="sheet-source" className="text-xs text-ink-muted">{said[1]} {s.source} ({s.edition})</p>
+          {s.first_words && <p className="text-xs text-ink-secondary">{said[2]}</p>}
           <ol className="space-y-1">
             {s.verses.map(v => (
-              <li key={v.ref} data-testid="sheet-verse" className="text-xs text-slate-400">
+              <li key={v.ref} data-testid="sheet-verse" className="text-xs text-ink-muted">
                 {v.ref} <span className="sr-only" data-testid="arabic-label">{`${passageWords(v.ref)}: ${said[4]}`}</span>
                 <span aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white">{v.text ?? v.shown}</span>
               </li>
             ))}
           </ol>
-          {s.missing.length > 0 && <p data-testid="sheet-missing" className="text-xs text-amber-400">{said[3]} {s.missing.join(', ')}</p>}
+          {s.missing.length > 0 && <p data-testid="sheet-missing" className="text-xs text-warn">{said[3]} {s.missing.join(', ')}</p>}
         </>);
       }}
     </ChildrenToolScreen>

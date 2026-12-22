@@ -385,21 +385,20 @@ def _sse_routes():
     return out
 
 
-#  AP-16's (W3315): genesis.py's and synthesis_studio.py's calls land after D07 touches those files; AG-UI's own routes
-#  (the adapter's replay and the remote endpoint's run and events), which read the run log itself. The A2A server's
-#  message/stream and tasks/resubscribe answer A2A's own SSE (a protocol's binding, not a page's run) through its
-#  _events helper since G32 (W3309), which is no route, so they are not in the census
-WITHOUT_THE_ADAPTER = {("agentic_core/api/genesis.py", "genesis_establish_stream"),
-                       ("agentic_core/interop/agui/remote.py", "run_route"),
+#  AG-UI's own routes (the adapter's replay and the remote endpoint's run and events), which read the run log itself.
+#  The A2A server's message/stream and tasks/resubscribe answer A2A's own SSE (a protocol's binding, not a page's run)
+#  through its _events helper since G32 (W3309), which is no route, so they are not in the census.
+#  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): genesis.py's and synthesis_studio.py's calls landed
+#  (they were named here as AP-16's two), so they answer through the adapter like every other streaming route
+WITHOUT_THE_ADAPTER = {("agentic_core/interop/agui/remote.py", "run_route"),
                        ("agentic_core/interop/agui/remote.py", "events_route"),
-                       ("agentic_core/api/synthesis_studio.py", "synthesise"),
                        ("agentic_core/interop/agui/adapter.py", "run_events")}
 
 
 def test_w3313_every_streaming_route_answers_through_the_one_adapter(g21):
     """P17.14: the census of streaming routes (an AST walk of text/event-stream): each calls adapter.respond (agui_
-    respond) once and makes no StreamingResponse of text/event-stream itself, save the named few (AP-16's two, A2A's
-    own binding, AG-UI's own routes); fifteen calls over nine modules."""
+    respond) once and makes no StreamingResponse of text/event-stream itself, save the named few (A2A's own binding,
+    AG-UI's own routes); seventeen calls over eleven modules (G31: AP-16's two, genesis.py and synthesis_studio.py)."""
     routes = _sse_routes()
     calls = {}
     for mod, fn in routes:
@@ -416,8 +415,9 @@ def test_w3313_every_streaming_route_answers_through_the_one_adapter(g21):
     assert {m for m, _f in calls} == {
         "agentic_core/api/products.py", "agentic_core/api/intelligence.py", "agentic_core/api/vsb.py",
         "agentic_core/api/v138/ceo.py", "agentic_core/api/v310/business.py", "agentic_core/api/comms.py",
-        "agentic_core/api/agent_hub.py", "agentic_core/projects/api.py", "agentic_core/synthesis/api.py"}, calls
-    assert sum(calls.values()) == 15, calls                # ceo_chat answers its reserved-help path through it too
+        "agentic_core/api/agent_hub.py", "agentic_core/projects/api.py", "agentic_core/synthesis/api.py",
+        "agentic_core/api/genesis.py", "agentic_core/api/synthesis_studio.py"}, calls
+    assert sum(calls.values()) == 17, calls                # ceo_chat answers its reserved-help path through it too
     assert WITHOUT_THE_ADAPTER <= routes
 
 
@@ -634,9 +634,9 @@ def test_w3314_the_seven_readers_use_the_one_client_and_stream_ts_is_a_shim(g21)
                  "method: 'GET'", "[STREAM_HEADER]: STREAM_VALUE", "/stop`, { method: 'POST' }",
                  "export function deltaRefusal(", "FORBIDDEN_SEGMENTS"):
         assert must in client, must
-    shim = _code((SRC / "lib" / "stream.ts").read_text(encoding="utf-8"))
-    assert "getReader" not in shim and "fetch(" not in shim and "export { refusalOf } from './agui';" in shim
-    assert "return aguiPost<E>(url, body, onChunk, onDone, onError);" in shim
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the shim was AP-16's to remove once no importer
+    #  remained, and it is gone (test_w3315_ holds that nothing imports it or streamPost)
+    assert not (SRC / "lib" / "stream.ts").exists()
     for rel in SEVEN:
         code = _code((SRC / rel).read_text(encoding="utf-8"))
         assert re.search(r"import \{ aguiPost \} from '(\.\./)+lib/agui';", code), rel

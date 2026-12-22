@@ -72,28 +72,28 @@ const ProposalsPanel: React.FC = () => {
     }
   };
 
-  if (loading) return <p className="text-xs text-slate-500 py-4">Loading proposals…</p>;
+  if (loading) return <p className="text-xs text-ink-muted py-4">Loading proposals…</p>;
   if (unread && proposals.length === 0) return (
-    <p className="text-xs font-bold text-amber-400/90 py-4" data-testid="proposals-unread">
+    <p className="text-xs font-bold text-warn py-4" data-testid="proposals-unread">
       The proposals could not be read ({unread}), so this is not a list of none.
     </p>
   );
   if (proposals.length === 0) return (
     <div className="py-8 text-center">
-      <Vote size={28} className="text-slate-700 mx-auto mb-2" />
-      <p className="text-xs text-slate-500">No proposals yet.</p>
-      <p className="text-[9px] text-slate-600 mt-1">In a Project, click <strong>Propose Advance</strong> to request a stage vote here.</p>
+      <Vote size={28} className="text-ink-muted mx-auto mb-2" />
+      <p className="text-xs text-ink-muted">No proposals yet.</p>
+      <p className="text-xs text-ink-muted mt-1">In a Project, click <strong>Propose Advance</strong> to request a stage vote here.</p>
     </div>
   );
 
   return (
     <div className="space-y-3">
       {proposals.map(p => (
-        <div key={p.id} className="p-4 rounded-2xl bg-slate-950 border border-slate-900 space-y-3">
+        <div key={p.id} className="p-4 rounded-2xl bg-overlay border border-subtle space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-black text-white">{p.project_title}</p>
-              <p className="text-[9px] text-slate-500 uppercase mt-0.5">
+              <p className="text-xs font-black text-ink">{p.project_title}</p>
+              <p className="text-xs text-ink-muted uppercase mt-0.5">
                 {p.from_stage} → {p.to_stage} &nbsp;·&nbsp; {new Date(p.created_at * 1000).toLocaleDateString()}
               </p>
             </div>
@@ -105,14 +105,14 @@ const ProposalsPanel: React.FC = () => {
             <div className="flex gap-2">
               <Button
                 onClick={() => setDeciding(deciding === p.id ? null : p.id)}
-                className="flex-1 bg-emerald-500 text-white font-black text-[9px] py-1.5 flex items-center justify-center gap-1"
+                className="flex-1 bg-emerald-500 text-ink font-black text-xs py-1.5 flex items-center justify-center gap-1"
               >
                 <ThumbsUp size={11} /> Approve
               </Button>
               <Button
                 onClick={() => setDeciding(deciding === p.id ? null : p.id)}
                 variant="outline"
-                className="flex-1 border-vital text-vital font-black text-[9px] py-1.5 flex items-center justify-center gap-1"
+                className="flex-1 border-vital text-danger font-black text-xs py-1.5 flex items-center justify-center gap-1"
               >
                 <ThumbsDown size={11} /> Reject
               </Button>
@@ -226,19 +226,19 @@ const AuditTab: React.FC = () => {
     <div className="space-y-10">
       <div className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
-          <h2 className="text-2xl font-black text-white uppercase tracking-tight">GaaS Audit Center</h2>
-          <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em] mt-1">Constitutional UEG chain · tamper-evidence recomputed on demand</p>
+          <h2 className="text-2xl font-black text-ink uppercase tracking-tight">GaaS Audit Center</h2>
+          <p className="text-accent font-black uppercase text-xs tracking-[0.3em] mt-1">Constitutional UEG chain · tamper-evidence recomputed on demand</p>
         </div>
         <div className="flex gap-3 flex-wrap shrink-0">
-          <Button onClick={() => navigate('/change-control')} variant="outline" className="border-slate-800"><History size={16} /> Full History</Button>
-          <Button onClick={runManualAudit} disabled={auditing} className="bg-white text-sovereign shadow-xl">
+          <Button onClick={() => navigate('/change-control')} variant="outline" className="border-subtle"><History size={16} /> Full History</Button>
+          <Button onClick={runManualAudit} disabled={auditing} className="bg-white text-accent-ink shadow-xl">
             <ShieldCheck size={16} /> {auditing ? 'Verifying chain...' : 'Run Manual Audit'}
           </Button>
         </div>
       </div>
 
       <ReadFailures failures={readFailures} />
-      {loadErr && <p className="text-vital text-xs font-bold" data-testid="audit-error">{loadErr}</p>}
+      {loadErr && <p className="text-danger text-xs font-bold" data-testid="audit-error">{loadErr}</p>}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
         {/* W492 (refutation) - an unreadable ledger returns events:null and root_hash:null, and a hash
@@ -246,7 +246,7 @@ const AuditTab: React.FC = () => {
             is shown for a ledger that was not read whole. */}
         <AuditStatCard label="UEG Events"
           value={typeof verify?.events === 'number' ? verify.events : '—'}
-          icon={CheckCircle2} color="text-aura" />
+          icon={CheckCircle2} color="text-accent" />
         <AuditStatCard label="Chain Integrity"
           value={!verify ? '—'
             : verify.outcome === 'unreadable' ? 'UNREADABLE'
@@ -260,7 +260,7 @@ const AuditTab: React.FC = () => {
         {/* W505 (FU-032) — faults and decisions counted apart. One "Flagged" number that added them
             together made every recorded refusal look like a defect in the platform. */}
         <AuditStatCard label="Faults (last loaded)" value={events.filter(e => nature(e) === 'fault').length} icon={XCircle} color="text-vital" />
-        <AuditStatCard label="Decisions recorded" value={events.filter(isDecision).length} icon={ShieldCheck} color="text-aura" />
+        <AuditStatCard label="Decisions recorded" value={events.filter(isDecision).length} icon={ShieldCheck} color="text-accent" />
         <AuditStatCard label="Root Hash"
           value={verify?.root_hash ? `${String(verify.root_hash).slice(0, 10)}…` : '—'}
           icon={AlertCircle} color="text-highlight" />
@@ -270,15 +270,15 @@ const AuditTab: React.FC = () => {
         <div className="@[440px]:col-span-8">
           <Card className="p-8 space-y-8">
             <div className="flex justify-between items-center">
-              <h3 className="text-xl font-black text-white uppercase tracking-tight">Constitutional Event Log</h3>
-              <div className="flex gap-2 p-1 rounded-xl bg-slate-900 border border-slate-800">
+              <h3 className="text-xl font-black text-ink uppercase tracking-tight">Constitutional Event Log</h3>
+              <div className="flex gap-2 p-1 rounded-xl bg-surface border border-subtle">
                 {(['ALL', 'FLAGGED'] as const).map(f => (
                   <button
                     key={f}
                     type="button"
                     onClick={() => setStatusFilter(f)}
                     {...({ 'aria-pressed': statusFilter === f ? 'true' : 'false' } as { 'aria-pressed': 'true' | 'false' })}
-                    className={`px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest transition-all ${statusFilter === f ? 'bg-slate-800 text-aura' : 'text-slate-500'}`}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${statusFilter === f ? 'bg-surface-raised text-accent' : 'text-ink-muted'}`}
                   >
                     {f === 'ALL' ? 'All' : 'Flagged + review'}
                   </button>
@@ -288,13 +288,13 @@ const AuditTab: React.FC = () => {
 
             {auditRuns.length > 0 && (
               <div className="space-y-2">
-                <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Audit runs (this session — each recomputed the full chain)</p>
+                <p className="text-xs font-semibold text-ink-muted">Audit runs (this session — each recomputed the full chain)</p>
                 {auditRuns.map((r, i) => (
-                  <div key={i} className={`p-3 rounded-xl border flex items-center justify-between text-[10px] font-black uppercase ${
-                    r.outcome === 'unreadable' ? 'bg-amber-500/5 border-amber-500/20 text-amber-400'
-                    : r.valid ? (r.anchorChecked ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-400'
-                                                 : 'bg-amber-500/5 border-amber-500/20 text-amber-400')
-                    : 'bg-vital/5 border-vital/20 text-vital'}`}>
+                  <div key={i} className={`p-3 rounded-xl border flex items-center justify-between text-xs font-black uppercase ${
+                    r.outcome === 'unreadable' ? 'bg-amber-500/5 border-amber-500/20 text-warn'
+                    : r.valid ? (r.anchorChecked ? 'bg-emerald-500/5 border-emerald-500/20 text-ok'
+                                                 : 'bg-amber-500/5 border-amber-500/20 text-warn')
+                    : 'bg-vital/5 border-vital/20 text-danger'}`}>
                     <span>{r.at}</span>
                     <span>{r.outcome === 'unreadable' ? 'NOT ASSESSED — LEDGER UNREADABLE'
                       : r.valid ? (r.anchorChecked ? 'CHAIN VALID' : 'HASHES OK · ANCHOR NOT CHECKED')
@@ -308,37 +308,37 @@ const AuditTab: React.FC = () => {
 
             <div className="space-y-3">
               {filteredEvents.length === 0 && (
-                <p className="text-sm text-slate-500 font-bold" data-testid="audit-events-none">{eventsUnread ? 'Event log unavailable — it could not be read, so this is not a log of none.' : statusFilter === 'FLAGGED' ? 'No flagged or review events among the events loaded.' : eventsListed && eventsListed.total !== 0
+                <p className="text-sm text-ink-muted font-bold" data-testid="audit-events-none">{eventsUnread ? 'Event log unavailable — it could not be read, so this is not a log of none.' : statusFilter === 'FLAGGED' ? 'No flagged or review events among the events loaded.' : eventsListed && eventsListed.total !== 0
                   ? `${eventsListed.total === null ? 'No event is listed for you' : `The ledger holds ${eventsListed.total} constitutional event(s), none of them listed for you`}. Listed for you: ${asClause(eventsListed.basis)}.`
                   : 'No constitutional events recorded yet.'}</p>
               )}
               {/* W1706 - the events listed, and whose they are in the route's words (sign-in on) */}
               {eventsListed && !eventsUnread && filteredEvents.length > 0 && (
-                <p className="text-xs text-slate-500 font-bold" data-testid="audit-events-listed">Listed for you: {asClause(eventsListed.basis)}.</p>
+                <p className="text-xs text-ink-muted font-bold" data-testid="audit-events-listed">Listed for you: {asClause(eventsListed.basis)}.</p>
               )}
               {filteredEvents.map((ev) => (
                 <motion.div key={ev.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
-                  className="p-5 rounded-2xl bg-slate-950 border border-slate-900 flex items-center justify-between group hover:border-aura/30 transition-all">
+                  className="p-5 rounded-2xl bg-overlay border border-subtle flex items-center justify-between group hover:border-aura/30 transition-all">
                   <div className="flex items-center gap-5">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isDecision(ev) ? 'bg-aura/10 text-aura' : flagLevel(ev) === 'flagged' ? 'bg-vital/10 text-vital' : flagLevel(ev) === 'review' ? 'bg-highlight/10 text-highlight' : 'bg-slate-800 text-slate-500'}`}>
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isDecision(ev) ? 'bg-accent/10 text-accent' : flagLevel(ev) === 'flagged' ? 'bg-vital/10 text-danger' : flagLevel(ev) === 'review' ? 'bg-highlight/10 text-highlight' : 'bg-surface-raised text-ink-muted'}`}>
                       {isDecision(ev) ? <ShieldCheck size={20} /> : isFlagged(ev) ? <AlertCircle size={20} /> : <Activity size={20} />}
                     </div>
                     <div>
-                      <p className="text-sm font-black text-white uppercase tracking-widest">{String(ev.data?.type ?? 'event')} · {ev.id}</p>
-                      <p className="text-[10px] text-slate-500 font-bold uppercase">{fmtTs(ev.timestamp)}</p>
+                      <p className="text-sm font-black text-ink uppercase tracking-widest">{String(ev.data?.type ?? 'event')} · {ev.id}</p>
+                      <p className="text-xs text-ink-muted font-bold uppercase">{fmtTs(ev.timestamp)}</p>
                       {/* W505 (FU-032) — the backend computed this sentence and the page discarded it. */}
                       {flagWhy(ev) && (
-                        <p className={`text-[10px] font-bold mt-0.5 ${isDecision(ev) ? 'text-aura' : 'text-slate-400'}`} data-testid="event-flag-why">{flagWhy(ev)}</p>
+                        <p className={`text-xs font-bold mt-0.5 ${isDecision(ev) ? 'text-accent' : 'text-ink-muted'}`} data-testid="event-flag-why">{flagWhy(ev)}</p>
                       )}
                       {/* W1705 - the event's own basis: why it is yours, or who asked for it */}
                       {typeof ev?.event_basis === 'string' && ev.event_basis && (
-                        <p className="text-[9px] font-bold text-slate-500 mt-0.5" data-testid="event-basis">{ev.event_basis}</p>
+                        <p className="text-xs font-bold text-ink-muted mt-0.5" data-testid="event-basis">{ev.event_basis}</p>
                       )}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <Badge color={levelBadge(ev).color} className="event-level">{levelBadge(ev).text}</Badge>
-                    <Button onClick={() => setSelectedEvent(ev)} variant="outline" className="px-3 py-1.5 text-[8px]">View Event</Button>
+                    <Button onClick={() => setSelectedEvent(ev)} variant="outline" className="px-3 py-1.5 text-xs">View Event</Button>
                   </div>
                 </motion.div>
               ))}
@@ -347,15 +347,15 @@ const AuditTab: React.FC = () => {
         </div>
 
         <div className="@[440px]:col-span-4 space-y-6">
-          <Card className="p-6 border-aura/20 bg-aura/5">
-            <h4 className="text-sm font-black text-white mb-3 uppercase tracking-tight flex items-center gap-2">
-              <Vote size={14} className="text-aura" /> Stage Proposals
+          <Card className="p-6 border-aura/20 bg-accent/5">
+            <h4 className="text-sm font-black text-ink mb-3 uppercase tracking-tight flex items-center gap-2">
+              <Vote size={14} className="text-accent" /> Stage Proposals
             </h4>
             <ProposalsPanel />
           </Card>
-          <Card className="p-8 bg-aura/5 border-aura/20">
-            <h4 className="text-base font-black text-white mb-4 uppercase tracking-tight">Audit Intelligence</h4>
-            <p className="text-sm text-slate-400 font-bold leading-relaxed mb-6">
+          <Card className="p-8 bg-accent/5 border-aura/20">
+            <h4 className="text-base font-black text-ink mb-4 uppercase tracking-tight">Audit Intelligence</h4>
+            <p className="text-sm text-ink-muted font-bold leading-relaxed mb-6">
               {/* W492 (FU-196) - verify.valid alone drove all three claims on this page. An
                   UNREADABLE ledger returns valid:false with only a reason, and this said the hashes did
                   not match - tampering that was never found. And a missing or corrupt tail anchor still
@@ -372,9 +372,9 @@ const AuditTab: React.FC = () => {
                 : loadErr || 'Verifying the constitutional ledger…'}
             </p>
             <div className="space-y-3">
-              <div className="flex justify-between items-center text-[10px] font-black uppercase text-slate-500">
+              <div className="flex justify-between items-center text-xs font-black uppercase text-ink-muted">
                 <span>Chain verified</span>
-                <span className="text-white" data-testid="chain-verified-figure"
+                <span className="text-ink" data-testid="chain-verified-figure"
                       title={verify?.verified_basis}>
                   {!verify ? '—'
                     : verify.outcome === 'unreadable' ? 'NOT ASSESSED'
@@ -382,11 +382,11 @@ const AuditTab: React.FC = () => {
                     : 'FAILED'}
                 </span>
               </div>
-              <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
                 <div className={`h-full ${!verify ? 'bg-slate-700 w-0'
                   : verify.outcome === 'unreadable' ? 'bg-amber-500 w-0'
                   : !verify.valid ? 'bg-vital w-1/4'
-                  : verify.anchor_checked ? 'bg-aura w-full' : 'bg-amber-500 w-3/4'}`} />
+                  : verify.anchor_checked ? 'bg-accent w-full' : 'bg-amber-500 w-3/4'}`} />
               </div>
             </div>
           </Card>
@@ -399,20 +399,20 @@ const AuditTab: React.FC = () => {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-6"
             onClick={() => setSelectedEvent(null)}>
-            <div className="bg-slate-950 border border-slate-800 rounded-3xl p-10 max-w-md w-full space-y-6 shadow-2xl"
+            <div className="bg-overlay border border-subtle rounded-3xl p-10 max-w-md w-full space-y-6 shadow-2xl"
               onClick={e => e.stopPropagation()}>
               <div className="flex justify-between items-start">
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">UEG Event</h3>
-                <button type="button" onClick={() => setSelectedEvent(null)} aria-label="Close report" title="Close" className="text-slate-500 hover:text-white transition-colors"><X size={20} /></button>
+                <h3 className="text-xl font-black text-ink uppercase tracking-tight">UEG Event</h3>
+                <button type="button" onClick={() => setSelectedEvent(null)} aria-label="Close report" title="Close" className="text-ink-muted hover:text-ink transition-colors"><X size={20} /></button>
               </div>
               <div className="space-y-3 text-sm font-bold">
-                <div className="flex justify-between"><span className="text-slate-500 uppercase tracking-widest text-[10px]">Event</span><span className="text-white font-mono">{selectedEvent.id}</span></div>
-                <div className="flex justify-between"><span className="text-slate-500 uppercase tracking-widest text-[10px]">Status</span><Badge color={levelBadge(selectedEvent).color}>{levelBadge(selectedEvent).text}</Badge></div>
-                <div className="flex justify-between"><span className="text-slate-500 uppercase tracking-widest text-[10px]">Time</span><span className="text-white">{fmtTs(selectedEvent.timestamp)}</span></div>
-                <div className="flex justify-between"><span className="text-slate-500 uppercase tracking-widest text-[10px]">Hash</span><span className="text-white font-mono">{String(selectedEvent.hash ?? '').slice(0, 16)}…</span></div>
-                <div className="pt-4 border-t border-slate-800">
-                  <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-2">Event data (verbatim)</p>
-                  <pre className="text-[10px] text-slate-400 font-mono whitespace-pre-wrap max-h-48 overflow-y-auto">{JSON.stringify(selectedEvent.data ?? {}, null, 2)}</pre>
+                <div className="flex justify-between"><span className="text-ink-muted uppercase tracking-widest text-xs">Event</span><span className="text-ink font-mono">{selectedEvent.id}</span></div>
+                <div className="flex justify-between"><span className="text-ink-muted uppercase tracking-widest text-xs">Status</span><Badge color={levelBadge(selectedEvent).color}>{levelBadge(selectedEvent).text}</Badge></div>
+                <div className="flex justify-between"><span className="text-ink-muted uppercase tracking-widest text-xs">Time</span><span className="text-ink">{fmtTs(selectedEvent.timestamp)}</span></div>
+                <div className="flex justify-between"><span className="text-ink-muted uppercase tracking-widest text-xs">Hash</span><span className="text-ink font-mono">{String(selectedEvent.hash ?? '').slice(0, 16)}…</span></div>
+                <div className="pt-4 border-t border-subtle">
+                  <p className="text-xs text-ink-muted uppercase tracking-widest mb-2">Event data (verbatim)</p>
+                  <pre className="text-xs text-ink-muted font-mono whitespace-pre-wrap max-h-48 overflow-y-auto">{JSON.stringify(selectedEvent.data ?? {}, null, 2)}</pre>
                 </div>
               </div>
             </div>
@@ -425,10 +425,10 @@ const AuditTab: React.FC = () => {
 
 const AuditStatCard = ({ label, value, icon: Icon, color }: any) => (
   <Card className="p-5 flex items-center gap-4 group hover:scale-[1.02] transition-transform cursor-default">
-    <div className={`p-3 rounded-xl bg-slate-900 border border-slate-800 ${color}`}><Icon size={20} /></div>
+    <div className={`p-3 rounded-xl bg-surface border border-subtle ${color}`}><Icon size={20} /></div>
     <div>
-      <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{label}</p>
-      <p className="text-xl font-black text-white">{value}</p>
+      <p className="text-xs font-black text-ink-muted uppercase tracking-widest">{label}</p>
+      <p className="text-xl font-black text-ink">{value}</p>
     </div>
   </Card>
 );
@@ -468,40 +468,40 @@ const VaultTab: React.FC = () => {
     <div className="space-y-10">
       <div className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
-          <h2 className="text-2xl font-black text-white uppercase tracking-tight">Sovereign Vault</h2>
-          <p className="text-vital font-black uppercase text-[10px] tracking-[0.3em] mt-1">Demo surface — no real secrets backend; real credentials live in server-side env/config only</p>
+          <h2 className="text-2xl font-black text-ink uppercase tracking-tight">Sovereign Vault</h2>
+          <p className="text-danger font-black uppercase text-xs tracking-[0.3em] mt-1">Demo surface — no real secrets backend; real credentials live in server-side env/config only</p>
         </div>
         <div className="flex gap-3 flex-wrap shrink-0">
-          <Button onClick={rotateAll} variant="outline" className="bg-vital/10 border-vital/30 text-vital"><RefreshCw size={16} /> Rotate All</Button>
-          <Button onClick={() => toast('No vault backend exists yet — this tab is a demo surface. Real credentials are server-side env/config.')} className="bg-white text-sovereign shadow-xl shadow-white/10"><Key size={16} /> Add Secret</Button>
+          <Button onClick={rotateAll} variant="outline" className="bg-vital/10 border-vital/30 text-danger"><RefreshCw size={16} /> Rotate All</Button>
+          <Button onClick={() => toast('No vault backend exists yet — this tab is a demo surface. Real credentials are server-side env/config.')} className="bg-white text-accent-ink shadow-xl shadow-white/10"><Key size={16} /> Add Secret</Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {secrets.map((s, i) => (
           <motion.div key={s.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
-            <Card className="group hover:border-vital/30 transition-all border-white/5 bg-slate-950/40">
+            <Card className="group hover:border-vital/30 transition-all border-white/5 bg-overlay/40">
               <div className="flex justify-between items-start mb-5">
-                <div className="p-3 rounded-xl bg-vital/20 text-vital"><Lock size={18} /></div>
+                <div className="p-3 rounded-xl bg-vital/20 text-danger"><Lock size={18} /></div>
                 <Badge color={s.status === 'ACTIVE' ? 'emerald-500' : 'highlight'}>{s.status}</Badge>
               </div>
-              <h3 className="text-base font-black text-white mb-1.5 uppercase tracking-widest">{s.name}</h3>
-              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Type: {s.type}</p>
+              <h3 className="text-base font-black text-ink mb-1.5 uppercase tracking-widest">{s.name}</h3>
+              <p className="text-xs font-bold text-ink-muted uppercase tracking-widest mb-2">Type: {s.type}</p>
               {revealed.has(s.id) && (
-                <p className="text-[10px] font-mono text-aura mb-3 break-all">{s.type}-••••-••••-{s.id.toString().padStart(4, '0')}</p>
+                <p className="text-xs font-mono text-accent mb-3 break-all">{s.type}-••••-••••-{s.id.toString().padStart(4, '0')}</p>
               )}
               <div className="flex justify-between items-center pt-5 border-t border-white/5">
-                <span className="text-[10px] font-mono text-slate-600">Sync: {s.lastSync}</span>
+                <span className="text-xs font-mono text-ink-muted">Sync: {s.lastSync}</span>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => toggleReveal(s.id)}
                     aria-label={revealed.has(s.id) ? 'Hide credential' : 'View credential'}
                     title={revealed.has(s.id) ? 'Hide credential' : 'View credential'}
-                    className="p-2 text-slate-500 hover:text-white transition-colors">
+                    className="p-2 text-ink-muted hover:text-ink transition-colors">
                     {revealed.has(s.id) ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
                   <button type="button" onClick={() => copyCredential(s)}
                     aria-label="Copy credential" title="Copy credential"
-                    className="p-2 text-slate-500 hover:text-white transition-colors">
+                    className="p-2 text-ink-muted hover:text-ink transition-colors">
                     {copiedId === s.id ? <Check size={15} className="text-emerald-500" /> : <Copy size={15} />}
                   </button>
                 </div>
@@ -513,16 +513,16 @@ const VaultTab: React.FC = () => {
 
       <Card className="p-8 bg-vital/5 border-vital/10">
         <div className="flex items-center gap-6">
-          <div className="w-16 h-16 rounded-2xl bg-vital flex items-center justify-center text-sovereign shadow-2xl shadow-vital/20">
+          <div className="w-16 h-16 rounded-2xl bg-vital flex items-center justify-center text-accent-ink shadow-2xl shadow-vital/20">
             <Shield size={32} />
           </div>
           <div className="flex-1">
-            <h3 className="text-xl font-black text-white mb-1.5 uppercase tracking-tight">Honest Security Posture</h3>
-            <p className="text-sm text-slate-400 font-bold leading-relaxed max-w-2xl">
+            <h3 className="text-xl font-black text-ink mb-1.5 uppercase tracking-tight">Honest Security Posture</h3>
+            <p className="text-sm text-ink-muted font-bold leading-relaxed max-w-2xl">
               Honest posture: this vault is a DEMO surface — there is no secrets backend, no PQC implementation, and no multi-sig council. Real credentials are held server-side in environment configuration; consequential changes route through the real Change Control Agency.
             </p>
           </div>
-          <Button onClick={() => navigate('/change-control')} variant="outline" className="border-vital/30 text-vital hover:bg-vital hover:text-white transition-all px-8 shrink-0">Audit Logs</Button>
+          <Button onClick={() => navigate('/change-control')} variant="outline" className="border-vital/30 text-danger hover:bg-vital hover:text-ink transition-all px-8 shrink-0">Audit Logs</Button>
         </div>
       </Card>
     </div>
@@ -627,11 +627,11 @@ const SanctumTab: React.FC = () => {
   if (!accessGranted) {
     return (
       <div className="h-64 flex flex-col items-center justify-center text-center gap-6">
-        <Lock size={48} className="text-slate-700" />
-        <h2 className="text-xl font-black text-slate-500 uppercase tracking-[0.4em]">The Sanctum</h2>
-        <p className="text-slate-600 font-bold max-w-xs text-sm">Verifying the constitutional ledger (UEG chain)…</p>
-        <div className="w-40 h-1 bg-slate-900 rounded-full overflow-hidden">
-          <div className={`h-full bg-aura animate-pulse ${progressWidthClass(65)}`} />
+        <Lock size={48} className="text-ink-muted" />
+        <h2 className="text-xl font-black text-ink-muted uppercase tracking-[0.4em]">The Sanctum</h2>
+        <p className="text-ink-muted font-bold max-w-xs text-sm">Verifying the constitutional ledger (UEG chain)…</p>
+        <div className="w-40 h-1 bg-surface rounded-full overflow-hidden">
+          <div className={`h-full bg-accent animate-pulse ${progressWidthClass(65)}`} />
         </div>
       </div>
     );
@@ -641,12 +641,12 @@ const SanctumTab: React.FC = () => {
     <div className="space-y-10">
       <header className="flex flex-col items-center text-center gap-4 py-10 border-b border-white/5 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(100,255,218,0.05)_0%,transparent_70%)]" />
-        <div className="p-4 bg-aura/20 rounded-full text-aura shadow-[0_0_40px_rgba(100,255,218,0.2)] relative z-10">
+        <div className="p-4 bg-accent/20 rounded-full text-accent shadow-[0_0_40px_rgba(100,255,218,0.2)] relative z-10">
           <Shield size={40} />
         </div>
         <div className="relative z-10">
           <h1 className="text-4xl font-black tracking-tighter neon-text">THE SANCTUM</h1>
-          <p className="text-slate-500 font-bold text-base mt-2 uppercase tracking-widest">The Seat of Constitutional Sovereignty</p>
+          <p className="text-ink-muted font-bold text-base mt-2 uppercase tracking-widest">The Seat of Constitutional Sovereignty</p>
         </div>
       </header>
 
@@ -654,27 +654,27 @@ const SanctumTab: React.FC = () => {
         <div className="@[440px]:col-span-2 space-y-6">
           <div className="flex items-center justify-between">
             <h3 className="text-xl font-black uppercase tracking-tight flex items-center gap-3">
-              <Sparkles size={20} className="text-aura" /> Awaiting an explicit decision
+              <Sparkles size={20} className="text-accent" /> Awaiting an explicit decision
             </h3>
             <button type="button" onClick={() => setShowProposalForm(v => !v)}
-              className="px-5 py-2 border border-aura/30 text-aura font-black rounded-xl text-xs uppercase tracking-widest hover:bg-aura/10 transition-all">
+              className="px-5 py-2 border border-aura/30 text-accent font-semibold rounded-xl text-xs hover:bg-accent/10 transition-all">
               {showProposalForm ? 'Cancel' : 'New Meta-Proposal'}
             </button>
           </div>
 
           {showProposalForm && (
-            <div className="p-6 bg-aura/5 border border-aura/20 rounded-2xl space-y-4">
+            <div className="p-6 bg-accent/5 border border-aura/20 rounded-2xl space-y-4">
               <input
                 value={proposalInput}
                 onChange={e => setProposalInput(e.target.value)}
                 placeholder="Amendment title (e.g. Evolve Article 1096: Post-Quantum Autonomy)..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-700 focus:outline-none focus:border-aura/50"
+                className="w-full bg-overlay border border-subtle rounded-xl px-4 py-3 text-sm text-ink placeholder-slate-700 focus:outline-none focus:border-aura/50"
               />
               <button
                 type="button"
                 onClick={submitMetaProposal}
                 disabled={submittingProposal || !proposalInput.trim()}
-                className="w-full py-3 bg-aura text-sovereign font-black rounded-xl text-xs uppercase tracking-widest disabled:opacity-50 transition-all"
+                className="w-full py-3 bg-accent text-accent-ink font-semibold rounded-xl text-xs disabled:opacity-50 transition-all"
               >
                 {submittingProposal ? 'Submitting…' : 'Submit to CCA'}
               </button>
@@ -683,19 +683,19 @@ const SanctumTab: React.FC = () => {
 
           {/* W459 — a refused vote or a failed load was silent (sanctumErr was set and never shown) */}
           {sanctumErr && (
-            <p className="text-xs font-bold text-vital" data-testid="sanctum-error">{sanctumErr}</p>
+            <p className="text-xs font-bold text-danger" data-testid="sanctum-error">{sanctumErr}</p>
           )}
 
           <div className="space-y-5">
             {proposals.map(p => (
-              <div key={p.id} className="p-7 glass-card border-aura/20 bg-aura/5 hover:bg-aura/10 transition-all">
+              <div key={p.id} className="p-7 glass-card border-aura/20 bg-accent/5 hover:bg-accent/10 transition-all">
                 <div className="flex justify-between items-start mb-5">
-                  <div className="text-[10px] font-black text-aura uppercase tracking-[0.2em] border border-aura/30 px-3 py-1 rounded-full">{p.status}</div>
-                  <span className="text-sm font-black text-vital">{p.tier ?? 'CRITICAL'} tier{p.change_type ? ` · ${String(p.change_type).replace(/_/g, ' ')}` : ''}</span>
+                  <div className="text-xs font-black text-accent uppercase tracking-[0.2em] border border-aura/30 px-3 py-1 rounded-full">{p.status}</div>
+                  <span className="text-sm font-black text-danger">{p.tier ?? 'CRITICAL'} tier{p.change_type ? ` · ${String(p.change_type).replace(/_/g, ' ')}` : ''}</span>
                 </div>
                 <h4 className="text-xl font-black mb-4 leading-tight">{p.title}</h4>
                 {(p.est != null || p.hold_reason || p.follows_rejection) && (
-                  <p className="text-[11px] font-bold text-slate-400 mb-4" data-testid="sanctum-hold-detail">
+                  <p className="text-xs font-bold text-ink-muted mb-4" data-testid="sanctum-hold-detail">
                     {/* W463 — an approval releases ONE later action of this kind of at most this amount (the backend's
                         rule); a rejection refuses exactly this action */}
                     {p.est != null ? `Amount: ${p.est} WST (virtual) — approving releases one action of at most this amount; rejecting refuses exactly this action` : ''}
@@ -707,16 +707,16 @@ const SanctumTab: React.FC = () => {
                 )}
                 <div className="flex gap-3">
                   <button type="button" onClick={() => castSovereignVote(p.id, 'approved')} disabled={votingId === p.id}
-                    className="flex-1 py-3 bg-aura text-sovereign font-black rounded-xl text-xs uppercase tracking-widest disabled:opacity-50">
+                    className="flex-1 py-3 bg-accent text-accent-ink font-semibold rounded-xl text-xs disabled:opacity-50">
                     {votingId === p.id ? 'Recording…' : 'Sovereign Approve'}
                   </button>
                   <button type="button" onClick={() => castSovereignVote(p.id, 'rejected')} disabled={votingId === p.id}
-                    className="py-3 px-4 bg-vital/15 text-vital border border-vital/30 font-black rounded-xl text-xs uppercase tracking-widest disabled:opacity-50">
+                    className="py-3 px-4 bg-vital/15 text-danger border border-vital/30 font-semibold rounded-xl text-xs disabled:opacity-50">
                     Reject
                   </button>
                   <button type="button" onClick={() => setExpandedProposal(expandedProposal === p.id ? null : p.id)}
                     aria-label="View proposal details" title="View proposal details"
-                    className="p-3 bg-white/5 border border-white/10 rounded-xl text-slate-400 hover:text-white transition-all">
+                    className="p-3 bg-white/5 border border-subtle rounded-xl text-ink-muted hover:text-ink transition-all">
                     <Eye size={18} />
                   </button>
                 </div>
@@ -724,9 +724,9 @@ const SanctumTab: React.FC = () => {
                   {expandedProposal === p.id && (
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
                       className="mt-4 pt-4 border-t border-aura/20 space-y-2 overflow-hidden">
-                      <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Proposal ID: {p.id}</p>
-                      <p className="text-sm text-slate-300 font-bold">{p.title}</p>
-                      <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Status: <span className="text-aura">{p.status}</span> • Submitted: <span className="text-aura">{p.submitted_at ?? 'unknown'}</span></p>
+                      <p className="text-xs text-ink-muted uppercase font-black tracking-widest">Proposal ID: {p.id}</p>
+                      <p className="text-sm text-ink-secondary font-bold">{p.title}</p>
+                      <p className="text-xs text-ink-muted uppercase font-black tracking-widest">Status: <span className="text-accent">{p.status}</span> • Submitted: <span className="text-accent">{p.submitted_at ?? 'unknown'}</span></p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -736,7 +736,7 @@ const SanctumTab: React.FC = () => {
         </div>
 
         <aside className="space-y-6">
-          <section className="p-7 glass-card border-white/5 bg-sovereign/40">
+          <section className="p-7 glass-card border-white/5 bg-canvas/40">
             <h3 className="text-lg font-bold mb-5 flex items-center gap-3">
               <Award size={18} className="text-highlight" /> Sovereign Authority
             </h3>
@@ -746,14 +746,14 @@ const SanctumTab: React.FC = () => {
                 counts come from the CCA store. No invented reputation economy. */}
             <div className="space-y-5">
               <div>
-                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Authority</p>
-                <p className="text-2xl font-black text-white">Owner · sovereign</p>
+                <p className="text-xs font-black text-ink-muted uppercase tracking-widest">Authority</p>
+                <p className="text-2xl font-black text-ink">Owner · sovereign</p>
               </div>
               <div>
-                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Awaiting an explicit decision</p>
-                <p className="text-xl font-black text-aura">{sanctumErr ? '—' : proposals.length}</p>
+                <p className="text-xs font-black text-ink-muted uppercase tracking-widest">Awaiting an explicit decision</p>
+                <p className="text-xl font-black text-accent">{sanctumErr ? '—' : proposals.length}</p>
               </div>
-              <div className="pt-4 border-t border-white/5 text-[10px] text-slate-500 font-bold leading-relaxed">
+              <div className="pt-4 border-t border-white/5 text-xs text-ink-muted font-bold leading-relaxed">
                 A sovereign vote here writes the Owner's decision straight onto the change request in the
                 Change Control Agency — a CRITICAL-tier change (every material economy action is one: only
                 your explicit decision here releases or refuses it), or one a review held for an explicit
@@ -785,23 +785,23 @@ export const GovernanceHub: React.FC = () => {
     <div className="space-y-8 pb-24">
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
-          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-5xl font-black text-white tracking-tighter uppercase italic break-words">Governance Hub</h1>
-          <p className="text-slate-500 font-black uppercase text-[10px] tracking-[0.3em] mt-1">Audit • Sovereign Vault • The Sanctum</p>
+          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-5xl font-black text-ink tracking-tighter uppercase italic break-words">Governance Hub</h1>
+          <p className="text-ink-muted font-black uppercase text-xs tracking-[0.3em] mt-1">Audit • Sovereign Vault • The Sanctum</p>
         </div>
       </header>
       <LoopPanel />
       <CommissionTrace />
 
       {/* Tab bar */}
-      <div className="flex gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800 w-fit">
+      <div className="flex gap-2 p-1 rounded-2xl bg-surface border border-subtle w-fit">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             onClick={() => setActiveTab(id)}
             {...({ 'aria-pressed': activeTab === id ? 'true' : 'false' } as { 'aria-pressed': 'true' | 'false' })}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-              activeTab === id ? 'bg-aura text-sovereign shadow-lg' : 'text-slate-500 hover:text-white'
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+              activeTab === id ? 'bg-accent text-accent-ink shadow-lg' : 'text-ink-muted hover:text-ink'
             }`}
           >
             <Icon size={14} />

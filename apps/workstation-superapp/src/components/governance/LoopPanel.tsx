@@ -38,10 +38,10 @@ async function read(url: string): Promise<Got> {
 
 const Row: React.FC<{ testid: string; label: string; what: string; value: React.ReactNode }> = (
   { testid, label, what, value }) => (
-  <div data-testid={testid} className="flex flex-col gap-0.5 py-1.5 border-b border-slate-800">
-    <span className="text-[9px] font-black uppercase tracking-widest text-slate-500">{what}</span>
-    <span className="text-xs text-white">{value}</span>
-    <span className="text-[9px] text-slate-500">{label}</span>
+  <div data-testid={testid} className="flex flex-col gap-0.5 py-1.5 border-b border-subtle">
+    <span className="text-xs font-semibold text-ink-muted">{what}</span>
+    <span className="text-xs text-ink">{value}</span>
+    <span className="text-xs text-ink-muted">{label}</span>
   </div>
 );
 
@@ -91,8 +91,8 @@ export const LoopPanel: React.FC = () => {
   const stopped = loop && loop.ok ? loop.body.stopped === true : null;
 
   return (
-    <section data-testid="loop-panel" className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
-      <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">The loop</h2>
+    <section data-testid="loop-panel" className="p-4 rounded-2xl bg-surface border border-subtle space-y-2">
+      <h2 className="text-xs font-black uppercase tracking-[0.3em] text-ink-muted">The loop</h2>
       <Row testid="loop-state" what="Loop"
         value={loop === null ? 'reading…' : loop.ok ? `${stopped ? 'Stopped' : 'Running'}${loop.body.basis ? ` - ${loop.body.basis}` : ''}` : `${NOT_AVAILABLE} (${loop.why})`}
         label={loop === null ? READING : loop.ok ? MEASURED : NOT_AVAILABLE} />
@@ -113,11 +113,11 @@ export const LoopPanel: React.FC = () => {
         label={ledger === null ? READING : entered?.weekly_allowance ? enteredOn(entered.entered_on) : `${NOT_AVAILABLE}: never fetched, only the Owner's entry is shown`} />
       <div className="flex flex-col gap-1 pt-1">
         <button type="button" data-testid="loop-stop" onClick={stop} disabled={stopping || stopped === true}
-          className="w-fit px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-slate-800 text-white disabled:opacity-50">
+          className="w-fit px-4 py-2 rounded-xl text-xs font-semibold bg-surface-raised text-ink disabled:opacity-50">
           {stopped ? 'The loop is stopped' : 'Stop the loop'}
         </button>
-        <p className="text-[9px] text-slate-500">Only the Owner's command on the machine resumes it.</p>
-        {said && <p data-testid="loop-stop-said" className="text-xs text-amber-400/90">{said}</p>}
+        <p className="text-xs text-ink-muted">Only the Owner's command on the machine resumes it.</p>
+        {said && <p data-testid="loop-stop-said" className="text-xs text-warn">{said}</p>}
       </div>
     </section>
   );

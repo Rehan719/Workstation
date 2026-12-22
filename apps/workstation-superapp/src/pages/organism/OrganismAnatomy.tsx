@@ -304,7 +304,7 @@ export const OrganismAnatomy: React.FC = () => {
             </div>
             <p className="text-xs text-ink-secondary mb-1">Readiness {pct(life.commercialisation_readiness)} <span className="text-ink-muted">· {life.projects.pipeline_health}</span></p>
             <p className="text-xs text-ink-muted leading-relaxed">{life.commercialisation_readiness_basis}</p>
-            <p className="text-xs text-amber-200/60 italic leading-relaxed mt-1.5">{life.stages_note}</p>
+            <p className="text-xs text-warn italic leading-relaxed mt-1.5">{life.stages_note}</p>
           </Card>
         )}
       </div>
@@ -469,7 +469,7 @@ export const OrganismAnatomy: React.FC = () => {
                 </Chip>
                 {selGenome.crossover_method && <Chip tone="dim">{selGenome.crossover_method} crossover</Chip>}
               </div>
-              {selGenome.encoding_note && <p className="text-xs text-amber-200/70 italic mb-2">{selGenome.encoding_note}</p>}
+              {selGenome.encoding_note && <p className="text-xs text-warn italic mb-2">{selGenome.encoding_note}</p>}
               {/* P3.26 clause (6) — a crossover yields a CANDIDATE constitution, never an entity */}
               {selGenome.candidate && <p data-testid="genome-candidate" className="text-xs text-ink-muted mb-2">{selGenome.candidate_basis}</p>}
               {/* W492 (FU-198) - mutate and crossover wrote no trait_provenance, so this pre-W438
@@ -477,7 +477,7 @@ export const OrganismAnatomy: React.FC = () => {
                   'analysed' colour. They carry their lineage now; this note is for genuinely old
                   records, and it says which case it is. */}
               {!selGenome.trait_provenance && (
-                <p className="text-xs text-amber-200/70 italic mb-2" data-testid="genome-provenance-unknown">
+                <p className="text-xs text-warn italic mb-2" data-testid="genome-provenance-unknown">
                   {selGenome.parent_genomes?.length
                     ? 'derived from a parent record that carries no provenance — whether these axes descend from analysed or defaulted values is unknown'
                     : 'encoded before provenance tracking (pre-W438) — whether these axes were analysed or defaulted is unknown; a flat all-0.5 vector here is almost certainly unencoded'}

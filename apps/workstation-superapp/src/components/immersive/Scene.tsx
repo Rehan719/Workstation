@@ -62,12 +62,12 @@ export function prefersReducedMotion(): boolean {
 
 const FlatView: React.FC<{ scene: SceneDescription; selected: string | null; onSelect: (id: string) => void }> = ({ scene, selected, onSelect }) => (
   <svg data-testid="scene-flat" role="img" aria-label={`${scene.title}: flat view`} viewBox={scene.viewBox ?? '0 0 200 160'}
-    className="w-full max-w-md h-auto border border-slate-800 rounded text-slate-600">
+    className="w-full max-w-md h-auto border border-subtle rounded text-ink-muted">
     <title>{`${scene.title}: flat view`}</title>
     {scene.outline && <path d={scene.outline} fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" />}
     {scene.objects.map(o => {
       const on = o.id === selected;
-      const tone = on ? 'text-amber-300' : o.emphasis ? 'text-amber-400' : 'text-slate-500';
+      const tone = on ? 'text-amber-300' : o.emphasis ? 'text-warn' : 'text-ink-muted';
       const common = { 'data-object': o.id, onClick: () => onSelect(o.id), className: tone };
       if (o.kind === 'region') {
         return (<ellipse key={o.id} {...common} cx={o.flat.x} cy={o.flat.y} rx={o.flat.rx ?? 10} ry={o.flat.ry ?? 10}
@@ -114,8 +114,8 @@ const ThreeView: React.FC<{ scene: SceneDescription; selected: string | null; re
       const world = new T.Scene();
       const camera = new T.PerspectiveCamera(45, w / h, 0.1, 100);
       camera.position.set(0, 2, 9);
-      const dim = tone('text-slate-500');
-      const strong = tone('text-amber-400');
+      const dim = tone('text-ink-muted');
+      const strong = tone('text-warn');
       const chosen = tone('text-amber-300');
       const meshes = new Map<string, import('three').Mesh>();
       for (const o of scene.objects) {
@@ -163,9 +163,9 @@ const ThreeView: React.FC<{ scene: SceneDescription; selected: string | null; re
   }, [scene, reduced]);
   useEffect(() => { aim.current(selected); }, [selected]);
   return (
-    <div data-testid="scene-3d" className="rounded border border-slate-800">
+    <div data-testid="scene-3d" className="rounded border border-subtle">
       <div ref={host} />
-      {failed && <p data-testid="scene-3d-failed" className="text-[10px] text-slate-400">The 3D view could not be drawn ({failed}); the flat view and the text equivalent below show the same scene.</p>}
+      {failed && <p data-testid="scene-3d-failed" className="text-xs text-ink-muted">The 3D view could not be drawn ({failed}); the flat view and the text equivalent below show the same scene.</p>}
     </div>
   );
 };
@@ -182,15 +182,15 @@ export const Scene: React.FC<{
   const order = sceneOrder(scene);
   return (
     <section data-testid="scene" data-scene={scene.id} data-motion={reduced ? 'reduced' : 'full'} aria-label={scene.title}
-      className="space-y-2 p-2 rounded border border-slate-800">
-      <h5 className="text-[10px] font-bold text-slate-200">{scene.title}</h5>
-      <p className="text-[10px] text-slate-400">{scene.summary}</p>
+      className="space-y-2 p-2 rounded border border-subtle">
+      <h5 className="text-xs font-bold text-ink-secondary">{scene.title}</h5>
+      <p className="text-xs text-ink-muted">{scene.summary}</p>
       {scene.label && <p data-testid="scene-placeholder-label" className="text-[9px] font-bold text-amber-300">{scene.label}</p>}
       {gl ? (
         <button type="button" data-testid="scene-show-3d" aria-pressed={show3d} onClick={() => setShow3d(v => !v)}
-          className="text-[10px] underline text-slate-300">{show3d ? 'Hide the 3D view' : 'Show the 3D view'}</button>
+          className="text-xs underline text-ink-secondary">{show3d ? 'Hide the 3D view' : 'Show the 3D view'}</button>
       ) : (
-        <p data-testid="scene-no-webgl" className="text-[9px] text-slate-500">This browser offers no 3D view (WebGL), so the flat view and the text equivalent show the scene.</p>
+        <p data-testid="scene-no-webgl" className="text-xs text-ink-muted">This browser offers no 3D view (WebGL), so the flat view and the text equivalent show the scene.</p>
       )}
       {gl && show3d && <ThreeView scene={scene} selected={current} reduced={reduced} />}
       <FlatView scene={scene} selected={current} onSelect={choose} />

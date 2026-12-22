@@ -16,20 +16,20 @@ export const SelfCheckIn: React.FC = () => {
       {(c) => {
         const w = c.screen.wording;
         return (<>
-          <p className="text-sm text-white">{w[0]}</p>
-          <p className="text-xs text-slate-400">{w[1]}</p>
+          <p className="text-sm text-ink">{w[0]}</p>
+          <p className="text-xs text-ink-muted">{w[1]}</p>
           {c.questions.map(q => (
             <div key={q.id} data-testid="checkin-question" className="space-y-1">
-              <p className="text-sm text-white">{q.question}</p>
+              <p className="text-sm text-ink">{q.question}</p>
               <div className="flex flex-wrap gap-2">
                 {q.answers.map(a => (
                   <button key={a} type="button" onClick={() => setChosen(m => ({ ...m, [q.id]: a }))}
-                    className="text-xs px-2 py-1 rounded bg-slate-900 text-slate-200">{a}</button>
+                    className="text-xs px-2 py-1 rounded bg-surface text-ink-secondary">{a}</button>
                 ))}
                 <button type="button" onClick={() => setChosen(m => ({ ...m, [q.id]: null }))}
-                  className="text-xs px-2 py-1 rounded text-slate-500">{w[2]}</button>
+                  className="text-xs px-2 py-1 rounded text-ink-muted">{w[2]}</button>
               </div>
-              {typeof chosen[q.id] === 'string' && <p data-testid="checkin-chosen" className="text-xs text-aura">{chosen[q.id]}</p>}
+              {typeof chosen[q.id] === 'string' && <p data-testid="checkin-chosen" className="text-xs text-accent">{chosen[q.id]}</p>}
             </div>
           ))}
         </>);

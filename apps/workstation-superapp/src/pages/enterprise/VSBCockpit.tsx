@@ -123,56 +123,56 @@ const EditCascade: React.FC<{ cascadeId: string; onSaved: () => void }> = ({ cas
   if (!open) {
     return (
       <button type="button" onClick={start} data-testid="cascade-edit-open"
-              className="mt-2 text-[10px] font-black uppercase tracking-widest text-aura hover:text-white transition-colors">
+              className="mt-2 text-xs font-semibold text-accent hover:text-ink transition-colors">
         Edit cascade
       </button>
     );
   }
 
   return (
-    <div className="mt-3 p-3 rounded-xl bg-slate-950 border border-slate-900" data-testid="cascade-edit">
-      <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-2">Reconfigure the delivery cascade</p>
-      {err && <p role="alert" data-testid="cascade-edit-error" className="text-[10px] font-bold text-vital mb-2">{err}</p>}
-      {stages === null && !err && <Loader2 size={13} className="animate-spin text-slate-500" />}
+    <div className="mt-3 p-3 rounded-xl bg-overlay border border-subtle" data-testid="cascade-edit">
+      <p className="text-xs font-semibold text-ink-muted mb-2">Reconfigure the delivery cascade</p>
+      {err && <p role="alert" data-testid="cascade-edit-error" className="text-xs font-bold text-danger mb-2">{err}</p>}
+      {stages === null && !err && <Loader2 size={13} className="animate-spin text-ink-muted" />}
       {(stages || []).map((st, i) => (
         <div key={i} className="flex gap-2 mb-2">
           <input value={st.role} placeholder="role"
                  onChange={e => setStages(stages!.map((x, j) => j === i ? { ...x, role: e.target.value } : x))}
-                 className="w-1/3 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-[10px] text-white focus:outline-none focus:border-aura/30" />
+                 className="w-1/3 bg-surface border border-subtle rounded-lg px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-aura/30" />
           <input value={st.instruction} placeholder="instruction"
                  onChange={e => setStages(stages!.map((x, j) => j === i ? { ...x, instruction: e.target.value } : x))}
-                 className="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-[10px] text-white focus:outline-none focus:border-aura/30" />
+                 className="flex-1 bg-surface border border-subtle rounded-lg px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-aura/30" />
           {st.model && (
-            <span data-testid="cascade-edit-stage-model" className="self-center text-[9px] font-mono text-slate-500">
+            <span data-testid="cascade-edit-stage-model" className="self-center text-xs font-mono text-ink-muted">
               asks for {st.model}
-              <span className="block font-sans text-slate-600" data-testid="cascade-edit-stage-model-where">
+              <span className="block font-sans text-ink-muted" data-testid="cascade-edit-stage-model-where">
                 kept when you save; change it in the cascade designer on the Native AI page
               </span>
             </span>
           )}
           <button type="button" aria-label="Remove this stage"
                   onClick={() => setStages(stages!.filter((_, j) => j !== i))}
-                  className="px-2 text-slate-600 hover:text-vital">×</button>
+                  className="px-2 text-ink-muted hover:text-danger">×</button>
         </div>
       ))}
       {stages !== null && (
         <div className="flex items-center gap-2 flex-wrap mt-2">
           <button type="button" onClick={() => setStages([...(stages || []), { role: '', instruction: '' }])}
-                  className="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white">+ stage</button>
+                  className="text-xs font-semibold text-ink-muted hover:text-ink">+ stage</button>
           <Button type="button" onClick={save} disabled={busy || blank || stages.length === 0}
-                  data-testid="cascade-edit-save" className="text-[10px]">
+                  data-testid="cascade-edit-save" className="text-xs">
             {busy ? <Loader2 size={12} className="animate-spin" /> : null} Save
           </Button>
           <button type="button" onClick={() => setOpen(false)}
-                  className="text-[10px] font-black uppercase tracking-widest text-slate-600 hover:text-white">Close</button>
+                  className="text-xs font-semibold text-ink-muted hover:text-ink">Close</button>
           {/* the refusal is stated BEFORE the request, not after it */}
-          {blank && <span className="text-[9px] text-amber-400 font-bold" data-testid="cascade-edit-blank">
+          {blank && <span className="text-xs text-warn font-bold" data-testid="cascade-edit-blank">
             every stage needs a role and an instruction — a cascade cannot be saved with a blank one
           </span>}
-          {stages.length === 0 && <span className="text-[9px] text-amber-400 font-bold">a cascade needs at least one stage</span>}
+          {stages.length === 0 && <span className="text-xs text-warn font-bold">a cascade needs at least one stage</span>}
         </div>
       )}
-      {msg && <p className="text-[10px] text-emerald-400 font-bold mt-2" data-testid="cascade-edit-saved">{msg}</p>}
+      {msg && <p className="text-xs text-ok font-bold mt-2" data-testid="cascade-edit-saved">{msg}</p>}
     </div>
   );
 };
@@ -840,9 +840,9 @@ export const VSBCockpit: React.FC = () => {
     <div className="space-y-8 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · VSB Enterprise</p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">VSB Cockpit</h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · VSB Enterprise</p>
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">VSB Cockpit</h1>
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           Interact with a generated VSB IDBO Enterprise — its organisational structure, the Chief
           &amp; Board, its business plan, the management systems (BMS · QMS · DCS · EMS),
           and an end-to-end transformation run. All live from Workstation's <span className="text-highlight">own</span> in-house systems.
@@ -884,9 +884,9 @@ export const VSBCockpit: React.FC = () => {
         // a real way out instead.
         if (vsbsState === 'error') {
           return (
-            <Card className="p-8 text-center border-dashed border-slate-800">
+            <Card className="p-8 text-center border-dashed border-subtle">
               {/* W1049 - with what happened: it said the backend was unreachable whatever the failure was */}
-              <p role="alert" data-testid="cockpit-list-error" className="text-amber-400 font-black text-xs">
+              <p role="alert" data-testid="cockpit-list-error" className="text-warn font-black text-xs">
                 The VSB list could not be read, so this is not &ldquo;no VSBs&rdquo;: the list is unknown. {vsbsErr}
               </p>
             </Card>
@@ -894,12 +894,12 @@ export const VSBCockpit: React.FC = () => {
         }
         if (vsbsState === 'ready' && vsbs.length === 0) {
           return (
-            <Card className="p-8 text-center border-dashed border-slate-800">
-              <Building2 size={26} className="mx-auto text-slate-700 mb-3" />
-              <p className="text-slate-300 font-black uppercase tracking-widest text-xs mb-2">
+            <Card className="p-8 text-center border-dashed border-subtle">
+              <Building2 size={26} className="mx-auto text-ink-muted mb-3" />
+              <p className="text-ink-secondary font-semibold text-xs mb-2">
                 No established VSB enterprises yet
               </p>
-              <p className="text-slate-500 text-xs font-semibold max-w-md mx-auto leading-relaxed mb-5">
+              <p className="text-ink-muted text-xs font-semibold max-w-md mx-auto leading-relaxed mb-5">
                 The cockpit opens a VSB IDBO enterprise — its Board, business plan and
                 management systems. Establish one first and it will appear here.
               </p>
@@ -911,7 +911,7 @@ export const VSBCockpit: React.FC = () => {
                   type="button"
                   variant="outline"
                   onClick={() => { window.location.href = '/genesis'; }}
-                  className="border-slate-800 text-slate-400"
+                  className="border-subtle text-ink-muted"
                 >
                   Start a Genesis journey
                 </Button>
@@ -925,17 +925,17 @@ export const VSBCockpit: React.FC = () => {
             {vsbs.length > 8 && (
               <input aria-label="Filter VSBs" value={vsbFilter} onChange={e => setVsbFilter(e.target.value)}
                 placeholder="Filter by name, domain, type, id…"
-                className="min-w-[180px] bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300" />
+                className="min-w-[180px] bg-overlay border border-subtle rounded-xl p-3 text-xs text-ink-secondary" />
             )}
             <select aria-label="Select VSB" value={selected} onChange={e => setSelected(e.target.value)}
-              className="flex-1 min-w-[240px] bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white">
+              className="flex-1 min-w-[240px] bg-surface border border-subtle rounded-xl p-3 text-sm text-ink">
               {vsbs.length === 0 && <option value="">No established VSBs yet — spawn one in the VSB Spawn Studio</option>}
               {vsbs.length > 0 && options.length === 0 && <option value="">No VSB matches “{vsbFilter}”</option>}
               {options.map(v => <option key={v.vsb_id} value={v.vsb_id}>{v.name || v.vsb_id}{v.domain ? ` · ${domainLabel(v.domain)}` : ''}{v.has_board ? ' ✓' : ''}</option>)}
             </select>
             {vsbs.length > 8 && (
               // Never truncate silently: a capped list that looks complete is worse than a long one.
-              <span className="text-[10px] font-black uppercase text-slate-500 shrink-0">
+              <span className="text-xs font-black uppercase text-ink-muted shrink-0">
                 {hiddenCount > 0
                   ? `newest ${capped.length} of ${filtered.length}${q ? '' : ` · ${vsbs.length} total`} — filter to narrow`
                   : q ? `${filtered.length} of ${vsbs.length}` : `${vsbs.length} VSBs`}
@@ -951,17 +951,17 @@ export const VSBCockpit: React.FC = () => {
           is not a dead end and CI (which has no VSBs) still exercises the panel. */}
       {!detail && vsbsState !== 'loading' && (
         <div className="space-y-3">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Platform management systems — operating now (no VSB required)</h4>
+          <h4 className="text-xs font-semibold text-ink-muted">Platform management systems — operating now (no VSB required)</h4>
           <VBSSystemsPanel />
         </div>
       )}
 
       {detail && (
         <>
-          <div className="flex gap-2 flex-wrap p-1 rounded-2xl bg-slate-900 border border-slate-800 w-fit">
+          <div className="flex gap-2 flex-wrap p-1 rounded-2xl bg-surface border border-subtle w-fit">
             {TABS.map(([id, label, Icon]) => (
               <button key={id} type="button" onClick={() => setTab(id)}
-                className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${tab === id ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>
+                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 ${tab === id ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>
                 <Icon size={13} /> {label}
               </button>
             ))}
@@ -973,7 +973,7 @@ export const VSBCockpit: React.FC = () => {
               {selected && <Card className="p-6"><SeatsPanel vsbId={selected} /></Card>}{/* W1800 (P5.8 clause 1) */}
               <Card className="p-6 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <h3 className="text-lg font-black text-white">{detail.name}{detail.name_pending && <span className="ml-2 align-middle text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400" title="a working slug from the founder's words — name it on the Genesis page">working name — pending the founder's</span>}</h3>
+                  <h3 className="text-lg font-black text-ink">{detail.name}{detail.name_pending && <span className="ml-2 align-middle text-xs font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-warn" title="a working slug from the founder's words — name it on the Genesis page">working name — pending the founder's</span>}</h3>
                   <div className="flex gap-2">
                     {/* P3.30 (ledger v16 R5.7) — a value outside the six domains is shown as itself and named as that */}
                     {detail.domain && <Badge color="highlight">{domainLabel(detail.domain)}</Badge>}
@@ -984,11 +984,11 @@ export const VSBCockpit: React.FC = () => {
                                     : String(detail.status).startsWith('held') ? 'vital' : 'slate-500'}>{detail.status}</Badge>
                     )}
                     {(detail as any).status_basis && (
-                      <span className="text-[9px] text-slate-500" data-testid="cockpit-status-basis">{(detail as any).status_basis}</span>
+                      <span className="text-xs text-ink-muted" data-testid="cockpit-status-basis">{(detail as any).status_basis}</span>
                     )}
                     {/* P3.30 r6 (ledger v16 R2.12) - what "operating" does and does not mean, from the server */}
                     {(detail as any).operating_means && (
-                      <span className="basis-full text-[9px] text-amber-400/80" data-testid="cockpit-operating-means">{(detail as any).operating_means}</span>
+                      <span className="basis-full text-xs text-warn" data-testid="cockpit-operating-means">{(detail as any).operating_means}</span>
                     )}
                     {/* W573 (M1 R2.1) — this badge printed "commercialise" on every entity ever
                         established, beside a status of "body pending" whose own basis named four
@@ -999,26 +999,26 @@ export const VSBCockpit: React.FC = () => {
                       ? <Badge color="aura">{detail.stage}</Badge>
                       : <Badge color="slate-500">no stage reached</Badge>}
                     {(detail as any).stage_basis && (
-                      <span className="text-[9px] text-slate-500" data-testid="cockpit-stage-basis">{(detail as any).stage_basis}</span>
+                      <span className="text-xs text-ink-muted" data-testid="cockpit-stage-basis">{(detail as any).stage_basis}</span>
                     )}
                   </div>
                 </div>
-                <p className="text-[11px] text-slate-500 leading-relaxed">{detail.challenge}</p>
-                <p className="text-[9px] font-mono text-slate-600">{detail.vsb_id} · realm: {detail.realm} · owner: {detail.owner_id}
+                <p className="text-xs text-ink-muted leading-relaxed">{detail.challenge}</p>
+                <p className="text-xs font-mono text-ink-muted">{detail.vsb_id} · realm: {detail.realm} · owner: {detail.owner_id}
                   {/* W753 (FU-1048) — an old record under the single-user label says so; the server gives the label at the read and does not store it */}
                   {detail.owner_stamp?.label && (
-                    <span className="ml-1 text-slate-500" data-testid="cockpit-owner-stamp" title={detail.owner_stamp?.basis || ''}>({detail.owner_stamp.label})</span>
+                    <span className="ml-1 text-ink-muted" data-testid="cockpit-owner-stamp" title={detail.owner_stamp?.basis || ''}>({detail.owner_stamp.label})</span>
                   )}
                 </p>
                 {/* W735 (FU-853) — which door established this entity, from its record; the server says when it is not recorded */}
-                <p className="text-[9px] text-slate-600" data-testid="cockpit-established-through">
+                <p className="text-xs text-ink-muted" data-testid="cockpit-established-through">
                   {(detail as any).established_through
                     ? `Established through the ${String((detail as any).established_through).replace(/_/g, ' ')}.`
                     : `Established through: ${String((detail as any).established_through_basis ?? 'not returned by the server')}`}
                 </p>
                 {/* W1757 (M19) - the entity's form is a template on this platform: the server's sentence, given at its read */}
                 {(detail as any).no_company_formed && (
-                  <p className="text-[9px] text-slate-500 leading-relaxed" data-testid="cockpit-no-company-formed">
+                  <p className="text-xs text-ink-muted leading-relaxed" data-testid="cockpit-no-company-formed">
                     {(detail as any).economy?.entity_name ? `Template: ${(detail as any).economy.entity_name}. ` : ''}{(detail as any).no_company_formed}
                   </p>
                 )}
@@ -1031,9 +1031,9 @@ export const VSBCockpit: React.FC = () => {
                   const names = Array.from(new Set([...Object.keys(pend).filter(k => !!pend[k]), ...Object.keys(absent).filter(k => !!absent[k])]));
                   if (names.length === 0) return null;
                   return (
-                    <div className="mt-3 pt-3 border-t border-slate-800 space-y-3" data-testid="cockpit-body-sections">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-amber-400">Sections of this entity's body that are not written ({names.length})</p>
-                      <p className="text-[10px] text-slate-500 leading-relaxed">Write any of them in your own words. The server records it as the founder's text, derives the status again, and marks a body that was already shipped as stale.</p>
+                    <div className="mt-3 pt-3 border-t border-subtle space-y-3" data-testid="cockpit-body-sections">
+                      <p className="text-xs font-semibold text-warn">Sections of this entity's body that are not written ({names.length})</p>
+                      <p className="text-xs text-ink-muted leading-relaxed">Write any of them in your own words. The server records it as the founder's text, derives the status again, and marks a body that was already shipped as stale.</p>
                       {/* W1767 (M31) - what each section waits on, and "Compose with the model" where the server says a model
                           serves it (the founder's click); "Write it yourself" opens the box below */}
                       <PendingSections vsbId={selected}
@@ -1041,21 +1041,21 @@ export const VSBCockpit: React.FC = () => {
                         onComposed={() => { const id = selected; axios.get(`/api/v1/vsb/${id}`).then(d => { if (id === selectedRef.current) setDetail(d.data); }).catch(noteRead('the entity, after a section was composed')); }} />
                       {names.map(sec => (
                         <div key={sec} className="space-y-1.5" data-testid={`cockpit-body-section-${sec}`}>
-                          <p className="text-[10px] font-bold text-slate-300">{sec} <span className="font-normal text-slate-500">— {pend[sec] ? 'awaiting the owned model' : 'never provided'}</span></p>
+                          <p className="text-xs font-bold text-ink-secondary">{sec} <span className="font-normal text-ink-muted">— {pend[sec] ? 'awaiting the owned model' : 'never provided'}</span></p>
                           <textarea id={`cockpit-body-text-${sec}`} aria-label={`Your own words for ${sec}`} value={bodyDraft[sec] ?? ''} onChange={e => setBodyDraft(d => ({ ...d, [sec]: e.target.value }))} rows={3}
                             placeholder={`Write the ${sec} in your own words`}
-                            className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50" />
+                            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
                           <div className="flex flex-wrap items-center gap-2">
                             <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'}
                               onTranscript={text => setBodyDraft(d => ({ ...d, [sec]: (d[sec] ? d[sec] + ' ' : '') + text }))} />
                             <Button type="button" data-testid={`cockpit-body-save-${sec}`} onClick={() => saveBodySection(sec)}
-                              disabled={bodyBusy === sec || !(bodyDraft[sec] ?? '').trim()} className="text-[10px] px-3 py-1">
+                              disabled={bodyBusy === sec || !(bodyDraft[sec] ?? '').trim()} className="text-xs px-3 py-1">
                               {bodyBusy === sec ? 'Recording…' : `Record my ${sec}`}
                             </Button>
                           </div>
                         </div>
                       ))}
-                      {bodyMsg && <p role="status" data-testid="cockpit-body-message" className="text-[11px] text-amber-400 font-bold">{bodyMsg}</p>}
+                      {bodyMsg && <p role="status" data-testid="cockpit-body-message" className="text-xs text-warn font-bold">{bodyMsg}</p>}
                     </div>
                   );
                 })()}
@@ -1069,22 +1069,22 @@ export const VSBCockpit: React.FC = () => {
                     structure — something the founder had or could have designed. What IS editable
                     is the delivery cascade below, and that is now the distinction the heading makes
                     rather than one a reader has to discover. */}
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><Workflow size={14} /> The platform's standing organisational structure (apex → operational delivery)</h4>
-                <p className="text-[10px] text-slate-500 mb-4 leading-relaxed">
+                <h4 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><Workflow size={14} /> The platform's standing organisational structure (apex → operational delivery)</h4>
+                <p className="text-xs text-ink-muted mb-4 leading-relaxed">
                   Identical for every VSB and not editable: these seven tiers and the officer roster behind
                   them are fixed in the platform. This entity has not designed them. The delivery cascade
-                  below <span className="text-aura">is</span> this entity's own and can be edited.
+                  below <span className="text-accent">is</span> this entity's own and can be edited.
                 </p>
-                <div className="flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-wider">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-wider">
                   {['Chief of Board', 'Board of Directors', 'AI CEO', 'C-Suite', 'Centres of Excellence', 'Business Transformation Office', 'Build-to-Order'].map((t, i, a) => (
                     <React.Fragment key={t}>
-                      <span className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">{t}</span>
+                      <span className="px-3 py-1.5 rounded-lg bg-surface border border-subtle text-ink-secondary">{t}</span>
                       {i < a.length - 1 && <span className="text-highlight">→</span>}
                     </React.Fragment>
                   ))}
                 </div>
                 {swarm.org && (
-                  <p className="text-[10px] text-slate-500 mt-4" data-testid="vsb-swarm-template-note">Native delivery swarm: <span className="text-aura font-bold">{swarm.name || swarm.cascade_id}</span> · {(swarm.stages || []).length} stages · posture {swarm.posture || 'in-house'} · {/* W627 (FU-532) */}started from the same fixed template every VSB receives — not synthesised or optimised for this solution; edit its stages to make it this entity's own</p>
+                  <p className="text-xs text-ink-muted mt-4" data-testid="vsb-swarm-template-note">Native delivery swarm: <span className="text-accent font-bold">{swarm.name || swarm.cascade_id}</span> · {(swarm.stages || []).length} stages · posture {swarm.posture || 'in-house'} · {/* W627 (FU-532) */}started from the same fixed template every VSB receives — not synthesised or optimised for this solution; edit its stages to make it this entity's own</p>
                 )}
                 {/* W508 (P2.8(2)) — EDIT CASCADE. The Cockpit showed the entity's delivery swarm and offered
                     no way to reconfigure it, while PUT /resources/swarm/{id} has done exactly that since
@@ -1103,21 +1103,21 @@ export const VSBCockpit: React.FC = () => {
               {/* W663 (FU-704) - the entity's review gates, decidable here after any reload */}
               {gates && Array.isArray(gates.statuses) && gates.statuses.some((g: any) => g?.gated) && (
                 <Card className="p-6 space-y-3" data-testid="cockpit-review-gates">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Review gates on this entity</h4>
+                  <h4 className="text-xs font-semibold text-ink-muted">Review gates on this entity</h4>
                   {/* T2B (row 4) - what a blocking gate holds, from the answer's own list (`holds`: one tuple in
                       api/vsb.py). The row below said three movers; the list has every one. */}
-                  <p className="text-[10px] text-slate-500 leading-relaxed" data-testid="cockpit-gate-holds">
+                  <p className="text-xs text-ink-muted leading-relaxed" data-testid="cockpit-gate-holds">
                     A pending or rejected gate holds: {Array.isArray(gates.holds) && gates.holds.length > 0 ? gates.holds.map((h: any) => String(h)).join(' · ') : 'the list was not returned with this response'}.{typeof gates.holds_basis === 'string' && gates.holds_basis ? ` ${gates.holds_basis}` : ''}
                   </p>
                   {gates.statuses.filter((g: any) => g?.gated).map((g: any) => (
-                    <div key={String(g.stage)} className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+                    <div key={String(g.stage)} className="flex flex-wrap items-center gap-3 text-xs text-ink-secondary">
                       <span className="font-black uppercase">{String(g.stage)}</span>
-                      <span data-testid="cockpit-gate-status" className={g.blocks_progress ? 'text-amber-400 font-bold' : 'text-slate-400'}>{String(g.status)}{g.blocks_progress ? ' — blocks every mover listed above' : ''}</span>
-                      {g.decision?.decided_by && <span className="text-[10px] text-slate-500">decided by: {String(g.decision.decided_by)}</span>}
+                      <span data-testid="cockpit-gate-status" className={g.blocks_progress ? 'text-warn font-bold' : 'text-slate-400'}>{String(g.status)}{g.blocks_progress ? ' — blocks every mover listed above' : ''}</span>
+                      {g.decision?.decided_by && <span className="text-xs text-ink-muted">decided by: {String(g.decision.decided_by)}</span>}
                       {g.blocks_progress && (
                         <>
-                          <Button type="button" data-testid="cockpit-gate-approve" onClick={() => setDecidingGate(String(g.stage))} className="text-[10px] px-3 py-1">Approve</Button>
-                          <Button type="button" variant="outline" onClick={() => setDecidingGate(String(g.stage))} className="text-[10px] px-3 py-1">Reject</Button>
+                          <Button type="button" data-testid="cockpit-gate-approve" onClick={() => setDecidingGate(String(g.stage))} className="text-xs px-3 py-1">Approve</Button>
+                          <Button type="button" variant="outline" onClick={() => setDecidingGate(String(g.stage))} className="text-xs px-3 py-1">Reject</Button>
                         </>
                       )}
                       {g.blocks_progress && decidingGate === String(g.stage) && (
@@ -1130,60 +1130,60 @@ export const VSBCockpit: React.FC = () => {
                   ))}
                 </Card>
               )}
-              {gateMsg && <p data-testid="cockpit-gate-message" className="text-[11px] text-amber-400 font-bold">{gateMsg}</p>}
+              {gateMsg && <p data-testid="cockpit-gate-message" className="text-xs text-warn font-bold">{gateMsg}</p>}
               {/* P3.30 (ledger v16 R3.10) — assemble the Board Pack here, and read its layers and history. Each layer
                   is a LINE with its basis in body text; the history is the server's list, newest first. */}
               <Card className="p-6 space-y-3" data-testid="cockpit-board-pack">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2"><ScrollText size={14} /> Board Pack (§17.3)</h4>
-                  <Button type="button" data-testid="cockpit-pack-assemble" onClick={assemblePack} disabled={packBusy} className="text-[10px] px-3 py-1 flex items-center gap-2">
+                  <h4 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><ScrollText size={14} /> Board Pack (§17.3)</h4>
+                  <Button type="button" data-testid="cockpit-pack-assemble" onClick={assemblePack} disabled={packBusy} className="text-xs px-3 py-1 flex items-center gap-2">
                     {packBusy ? <Loader2 size={12} className="animate-spin" /> : <ScrollText size={12} />} {packBusy ? 'Assembling…' : 'Assemble Board Pack'}
                   </Button>
                 </div>
-                {packMsg && <p role="alert" data-testid="cockpit-pack-message" className="text-[11px] text-amber-400 font-bold">{packMsg}</p>}
+                {packMsg && <p role="alert" data-testid="cockpit-pack-message" className="text-xs text-warn font-bold">{packMsg}</p>}
                 {pack ? (
                   <div className="space-y-2" data-testid="cockpit-pack-latest">
-                    <p className="text-[11px] text-slate-300 font-bold">
+                    <p className="text-xs text-ink-secondary font-bold">
                       Version {String(pack.version ?? 'not stated')} · assembled {String(pack.generated_at ?? 'at a time not recorded')}
                       {pack.unchanged && pack.unchanged_since ? ` · unchanged since ${String(pack.unchanged_since)}` : ''}
                     </p>
                     {(() => { const b = provenanceMapBadge(pack.ai_provenance?.served_by, pack.ai_provenance?.any_external);
-                      return <span data-testid="cockpit-pack-provenance" className={`inline-block text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
-                    <p className="text-[10px] text-slate-500" data-testid="cockpit-pack-dcs">
+                      return <span data-testid="cockpit-pack-provenance" className={`inline-block text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                    <p className="text-xs text-ink-muted" data-testid="cockpit-pack-dcs">
                       Document control: {pack.dcs_covers ? String(pack.dcs_covers) : (pack.dcs_registered ? 'registered' : 'NOT registered')}
                     </p>
                     {Object.entries((pack.layers_state && typeof pack.layers_state === 'object') ? pack.layers_state as Record<string, any> : {}).map(([k, v]) => (
-                      <p key={k} className="text-[10px] text-slate-400 leading-relaxed" data-testid={`cockpit-pack-layer-${k}`}>
-                        <span className="font-black uppercase text-slate-300">{k.replace('_', ' ')}</span>: holds {String(v?.holds ?? 'not stated')} — {String(v?.basis ?? 'no basis is recorded for this layer')}
+                      <p key={k} className="text-xs text-ink-muted leading-relaxed" data-testid={`cockpit-pack-layer-${k}`}>
+                        <span className="font-black uppercase text-ink-secondary">{k.replace('_', ' ')}</span>: holds {String(v?.holds ?? 'not stated')} — {String(v?.basis ?? 'no basis is recorded for this layer')}
                       </p>
                     ))}
                     {pack.layers?.constitutional && typeof pack.layers.constitutional === 'object' && (
-                      <p className="text-[10px] text-slate-500 leading-relaxed" data-testid="cockpit-pack-constitutional-sources">
+                      <p className="text-xs text-ink-muted leading-relaxed" data-testid="cockpit-pack-constitutional-sources">
                         Mission: {String(pack.layers.constitutional.mission_source ?? 'source not stated')}. Vision: {String(pack.layers.constitutional.vision_source ?? 'source not stated')}. Values: {String(pack.layers.constitutional.values_source ?? 'source not stated')}.
                       </p>
                     )}
                     {pack.entity_compliance && typeof pack.entity_compliance === 'object' && (
-                      <p className="text-[10px] text-slate-500">
+                      <p className="text-xs text-ink-muted">
                         Entity §11: {pack.entity_compliance.known === false ? 'not known' : String(pack.entity_compliance.verdict ?? 'never screened')} — {String(pack.entity_compliance.basis ?? '')}
                       </p>
                     )}
-                    {pack.concept_note && <p className="text-[10px] text-amber-400/80">{String(pack.concept_note)}</p>}
+                    {pack.concept_note && <p className="text-xs text-warn">{String(pack.concept_note)}</p>}
                     {/* W1255 - the pack's narrative, rendered by the shared renderer */}
-                    <div data-testid="cockpit-pack-narrative" className="text-[10px] text-slate-400 leading-relaxed max-h-48 overflow-y-auto space-y-1"><RichText text={String(pack.narrative ?? '').slice(0, 1200)} /></div>
+                    <div data-testid="cockpit-pack-narrative" className="text-xs text-ink-muted leading-relaxed max-h-48 overflow-y-auto space-y-1"><RichText text={String(pack.narrative ?? '').slice(0, 1200)} /></div>
                   </div>
                 ) : (
                   packList && Number(packList.total ?? 0) === 0 && (
-                    <p className="text-[11px] text-slate-500" data-testid="cockpit-pack-none">No board pack has been assembled for this entity.</p>
+                    <p className="text-xs text-ink-muted" data-testid="cockpit-pack-none">No board pack has been assembled for this entity.</p>
                   )
                 )}
                 {packList && Array.isArray(packList.board_packs) && packList.board_packs.length > 0 && (
-                  <div className="pt-2 border-t border-slate-800 space-y-1" data-testid="cockpit-pack-history">
-                    <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">
+                  <div className="pt-2 border-t border-subtle space-y-1" data-testid="cockpit-pack-history">
+                    <p className="text-xs font-semibold text-ink-muted">
                       History — {String(packList.total ?? packList.board_packs.length)} assembl{Number(packList.total ?? packList.board_packs.length) === 1 ? 'y' : 'ies'}, {String(packList.versions ?? 'an unstated number of')} distinct version(s)
                     </p>
-                    {packList.note && <p className="text-[9px] text-slate-600">{String(packList.note)}</p>}
+                    {packList.note && <p className="text-xs text-ink-muted">{String(packList.note)}</p>}
                     {(packList.board_packs as Dict[]).slice(0, 10).map((p, i) => (
-                      <p key={`${String(p.generated_at)}-${i}`} className="text-[10px] font-mono text-slate-500">
+                      <p key={`${String(p.generated_at)}-${i}`} className="text-xs font-mono text-ink-muted">
                         {String(p.generated_at ?? 'time not recorded')} · v{String(p.version ?? '?')} · {p.dcs_registered ? 'DCS-registered' : 'not DCS-registered'} · {String(p.content_hash ?? '').slice(0, 12) || 'no content hash'}
                       </p>
                     ))}
@@ -1192,78 +1192,78 @@ export const VSBCockpit: React.FC = () => {
               </Card>
               {/* W1715 (FU-1860) — this entity's own Board and its own work-budget figure, from its own routes */}
               <Card className="p-6 space-y-3" data-testid="cockpit-entity-board">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">This entity's Board</h4>
-                {boardErr && <p data-testid="cockpit-entity-board-error" role="alert" className="text-[10px] text-vital">{boardErr}</p>}
+                <h4 className="text-xs font-semibold text-ink-muted">This entity's Board</h4>
+                {boardErr && <p data-testid="cockpit-entity-board-error" role="alert" className="text-xs text-danger">{boardErr}</p>}
                 {entityBoard && (
                   <>
-                    <p data-testid="cockpit-entity-board-name" className="text-xs font-bold text-white">{String(entityBoard.board ?? '')}</p>
-                    <p className="text-[10px] text-slate-500">Chief: {String((entityBoard.chief as any)?.title ?? 'not recorded')}</p>
-                    <p data-testid="cockpit-entity-board-directors" className="text-[10px] text-slate-500">
+                    <p data-testid="cockpit-entity-board-name" className="text-xs font-bold text-ink">{String(entityBoard.board ?? '')}</p>
+                    <p className="text-xs text-ink-muted">Chief: {String((entityBoard.chief as any)?.title ?? 'not recorded')}</p>
+                    <p data-testid="cockpit-entity-board-directors" className="text-xs text-ink-muted">
                       Directors: {Array.isArray(entityBoard.directors) && entityBoard.directors.length > 0
                         ? entityBoard.directors.map((d: any) => String(d?.title ?? d?.id ?? '')).join(' · ') : 'none recorded'}
                     </p>
                     <div data-testid="cockpit-entity-board-directives" className="space-y-1">
                       {Array.isArray(entityBoard.recent_directives) && entityBoard.recent_directives.length > 0
                         ? entityBoard.recent_directives.map((r: any, i: number) => (
-                          <p key={`${String(r?.directive_id ?? i)}-${i}`} className="text-[10px] text-slate-400">
+                          <p key={`${String(r?.directive_id ?? i)}-${i}`} className="text-xs text-ink-muted">
                             {String(r?.created_at ?? 'time not recorded')} · {String(r?.instruction ?? r?.topic ?? r?.kind ?? '')}
                           </p>))
-                        : <p className="text-[10px] text-slate-500">No directive has been issued to this entity's Board.</p>}
+                        : <p className="text-xs text-ink-muted">No directive has been issued to this entity's Board.</p>}
                     </div>
-                    {typeof entityBoard.recent_directives_basis === 'string' && <p className="text-[9px] text-slate-600">{entityBoard.recent_directives_basis}</p>}
+                    {typeof entityBoard.recent_directives_basis === 'string' && <p className="text-xs text-ink-muted">{entityBoard.recent_directives_basis}</p>}
                   </>
                 )}
-                {budgetErr && <p data-testid="cockpit-entity-budget-error" role="alert" className="text-[10px] text-vital">{budgetErr}</p>}
+                {budgetErr && <p data-testid="cockpit-entity-budget-error" role="alert" className="text-xs text-danger">{budgetErr}</p>}
                 {entityBudget && (
                   <div data-testid="cockpit-entity-budget" className="space-y-1">
-                    <p className="text-[10px] font-bold text-slate-300">Work budget this window ({String(entityBudget.unit ?? '')})</p>
+                    <p className="text-xs font-bold text-ink-secondary">Work budget this window ({String(entityBudget.unit ?? '')})</p>
                     {Array.isArray(entityBudget.levels) && entityBudget.levels.map((l: any) => (
-                      <p key={String(l?.level)} className="text-[10px] font-mono text-slate-400">
+                      <p key={String(l?.level)} className="text-xs font-mono text-ink-muted">
                         {String(l?.level)}{l?.platform_wide ? ' (platform-wide)' : ''}: {String(l?.seconds_spent)} s of {String(l?.capacity_seconds)} s
                       </p>))}
-                    <p data-testid="cockpit-entity-budget-note" className="text-[9px] text-amber-400">{String(entityBudget.note ?? '')}</p>
+                    <p data-testid="cockpit-entity-budget-note" className="text-xs text-warn">{String(entityBudget.note ?? '')}</p>
                   </div>
                 )}
               </Card>
               {/* W300 — instruct THIS entity's Chief: apex delegation scoped to the VSB's own plan */}
               <Card className="p-6 space-y-3 border-highlight/30 bg-highlight/5">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight flex items-center gap-2"><Crown size={14} /> Instruct this entity's Chief</h4>
+                <h4 className="text-xs font-semibold text-highlight flex items-center gap-2"><Crown size={14} /> Instruct this entity's Chief</h4>
                 <textarea value={chiefText} onChange={e => setChiefText(e.target.value)} rows={2}
                   placeholder="Give the Chief an instruction — it is recorded on THIS entity's living plan and passed to its AI CEO. The result says what came back."
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50 resize-none" />
+                  className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none" />
                 {/* P3.30 (ledger v16 R3.14) — dictation into the instruction; appended, never sent on its own */}
                 <div data-testid="cockpit-chief-dictate">
                   <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'}
                     onTranscript={text => setChiefText(prev => (prev ? prev + ' ' : '') + text)} />
                 </div>
                 <Button type="button" onClick={instructChief} disabled={chiefBusy || !chiefText.trim()}
-                  className="bg-highlight text-sovereign text-xs flex items-center gap-2">
+                  className="bg-highlight text-accent-ink text-xs flex items-center gap-2">
                   {chiefBusy ? <Loader2 size={13} className="animate-spin" /> : <Crown size={13} />} Issue instruction
                 </Button>
                 {chiefResult && (
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300 space-y-1">
-                    {chiefResult.error ? <p data-testid="cockpit-chief-error" role="alert" className="text-vital">{String(chiefResult.error)}</p> : (
+                  <div className="p-3 rounded-xl bg-overlay border border-subtle text-xs text-ink-secondary space-y-1">
+                    {chiefResult.error ? <p data-testid="cockpit-chief-error" role="alert" className="text-danger">{String(chiefResult.error)}</p> : (
                       <>
                         {/* W490 (sweep S1.3, C7) — the directive below is often the floor's own framing of the
                     prompt and never mentions the Owner's instruction; the response already carried
                     ai_provenance {'{'}served_by: {'{'}native: 2{'}'}{'}'} and the panel rendered none of it. */}
                 {(() => { const b = provenanceMapBadge(chiefResult.ai_provenance?.served_by, chiefResult.ai_provenance?.any_external);
-                  return <span data-testid="chief-directive-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
-                <p className="text-slate-300 font-bold">{chiefResult.objectives_fallback === true
+                  return <span data-testid="chief-directive-provenance" className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                <p className="text-ink-secondary font-bold">{chiefResult.objectives_fallback === true
                   ? <span data-testid="cockpit-objectives-fallback">your instruction was recorded as ONE objective in place of a plan</span>
                   : <>{chiefResult.objectives_added ?? 0} objective(s) landed on this entity's plan</>} · {/* W505 (FU-158/FU-195) — what the gate screened, and no emerald: it compares the declared intent against a list and never reads the directive. */}
-                  intent gate: <span className={chiefResult.governance?.status === 'allowed' ? 'text-slate-400' : chiefResult.governance?.status ? 'text-amber-400' : 'text-slate-500'} title={chiefResult.governance?.basis ?? chiefResult.governance?.scope ?? 'the gaas.v5 pre-gate screens the declared intent, not the content'}>{chiefResult.governance?.status ?? '—'}{chiefResult.governance?.content_screened === false || chiefResult.governance?.covers_directive_content === false ? ' (intent only)' : ''}</span></p>
+                  intent gate: <span className={chiefResult.governance?.status === 'allowed' ? 'text-slate-400' : chiefResult.governance?.status ? 'text-warn' : 'text-ink-muted'} title={chiefResult.governance?.basis ?? chiefResult.governance?.scope ?? 'the gaas.v5 pre-gate screens the declared intent, not the content'}>{chiefResult.governance?.status ?? '—'}{chiefResult.governance?.content_screened === false || chiefResult.governance?.covers_directive_content === false ? ' (intent only)' : ''}</span></p>
                 {/* W490 — W488 gave the API a reason when the directive's objectives could NOT be
                     added (an unreadable plan); the reached page showed only the bare 0. */}
                 {/* W661 (FU-707) - the reasons the Board page shows, here too: what the directive and the plan ARE */}
                 {typeof chiefResult.directive_reason === 'string' && chiefResult.directive_reason && (
-                  <p data-testid="cockpit-directive-reason" className="text-[10px] font-bold text-amber-400">{chiefResult.directive_reason}</p>
+                  <p data-testid="cockpit-directive-reason" className="text-xs font-bold text-warn">{chiefResult.directive_reason}</p>
                 )}
                 {typeof chiefResult.ceo_plan_reason === 'string' && chiefResult.ceo_plan_reason && (
-                  <p data-testid="cockpit-ceo-plan-reason" className="text-[10px] font-bold text-amber-400">{chiefResult.ceo_plan_reason}</p>
+                  <p data-testid="cockpit-ceo-plan-reason" className="text-xs font-bold text-warn">{chiefResult.ceo_plan_reason}</p>
                 )}
                 {chiefResult.objectives_not_added_reason && (
-                  <p data-testid="objectives-not-added" className="text-[10px] font-bold text-amber-400">
+                  <p data-testid="objectives-not-added" className="text-xs font-bold text-warn">
                     {chiefResult.objectives_not_added_reason}
                   </p>
                 )}
@@ -1275,20 +1275,20 @@ export const VSBCockpit: React.FC = () => {
                 )}
               </Card>
               <Card className="p-6 space-y-2 border-aura/30">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-aura flex items-center gap-2"><Crown size={14} /> Chief of the Board (the founder's charter — no twin model is trained)</h4>
-                <p className="text-white font-black">{chief.title || chief.name || `Chief of the Board — ${board.owner || detail.owner_id || 'the founder'}'s charter and instructions (no twin model)`}</p>
-                {chief.role && <p className="text-[11px] text-slate-500">{chief.role}</p>}
-                {board.vision_summary && <p className="text-[11px] text-slate-400 leading-relaxed mt-2">{board.vision_summary}</p>}
-                {board.governance && <p className="text-[9px] font-mono text-slate-600 mt-2">{typeof board.governance === 'string' ? board.governance : JSON.stringify(board.governance)}</p>}
+                <h4 className="text-xs font-semibold text-accent flex items-center gap-2"><Crown size={14} /> Chief of the Board (the founder's charter — no twin model is trained)</h4>
+                <p className="text-ink font-black">{chief.title || chief.name || `Chief of the Board — ${board.owner || detail.owner_id || 'the founder'}'s charter and instructions (no twin model)`}</p>
+                {chief.role && <p className="text-xs text-ink-muted">{chief.role}</p>}
+                {board.vision_summary && <p className="text-xs text-ink-muted leading-relaxed mt-2">{board.vision_summary}</p>}
+                {board.governance && <p className="text-xs font-mono text-ink-muted mt-2">{typeof board.governance === 'string' ? board.governance : JSON.stringify(board.governance)}</p>}
               </Card>
               <Card className="p-6">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2"><Users size={14} /> Board of Directors ({directors.length})</h4>
+                <h4 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2"><Users size={14} /> Board of Directors ({directors.length})</h4>
                 <div className="grid grid-cols-1 @[560px]:grid-cols-2 gap-3">
-                  {directors.length === 0 && <p className="text-slate-600 text-xs">No directors recorded.</p>}
+                  {directors.length === 0 && <p className="text-ink-muted text-xs">No directors recorded.</p>}
                   {directors.map((d, i) => (
-                    <div key={i} className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                      <p className="font-black text-white text-sm">{d.title || d.name || d.role || `Director ${i + 1}`}</p>
-                      {(d.specialism || d.theme || d.focus) && <p className="text-[10px] text-slate-500 mt-1">{d.specialism || d.theme || d.focus}</p>}
+                    <div key={i} className="p-4 rounded-xl bg-surface border border-subtle">
+                      <p className="font-black text-ink text-sm">{d.title || d.name || d.role || `Director ${i + 1}`}</p>
+                      {(d.specialism || d.theme || d.focus) && <p className="text-xs text-ink-muted mt-1">{d.specialism || d.theme || d.focus}</p>}
                     </div>
                   ))}
                 </div>
@@ -1300,9 +1300,9 @@ export const VSBCockpit: React.FC = () => {
           {/* W488 — a plan that could not be read says so here, instead of an empty tab */}
           {tab === 'plan' && !plan && planErr && (
             <Card className="p-6 border-vital/50 bg-vital/5" data-testid="cockpit-plan-unreadable">
-              <h3 className="text-sm font-black text-vital uppercase tracking-wide">The plan was not read — and not replaced</h3>
-              <p className="text-xs text-slate-300 font-bold mt-2 leading-relaxed">{planErr}</p>
-              <p className="text-[11px] text-slate-500 font-bold mt-2">Nothing was overwritten. Fix or restore the file and reselect this VSB.</p>
+              <h3 className="text-sm font-black text-danger uppercase tracking-wide">The plan was not read — and not replaced</h3>
+              <p className="text-xs text-ink-secondary font-bold mt-2 leading-relaxed">{planErr}</p>
+              <p className="text-xs text-ink-muted font-bold mt-2">Nothing was overwritten. Fix or restore the file and reselect this VSB.</p>
             </Card>
           )}
           {tab === 'plan' && plan && (
@@ -1316,99 +1316,99 @@ export const VSBCockpit: React.FC = () => {
                            onSaved={reloadPlan} onError={setPlanErr} />
               {[['Mission', plan.mission], ['Strategy', plan.strategy]].map(([label, val]) => (
                 <Card key={label as string} className="p-6">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight mb-2">{label}</h4>
-                  <p className="text-sm text-slate-300 leading-relaxed">{(val as string) || <span className="text-slate-600">Not set.</span>}</p>
+                  <h4 className="text-xs font-semibold text-highlight mb-2">{label}</h4>
+                  <p className="text-sm text-ink-secondary leading-relaxed">{(val as string) || <span className="text-ink-muted">Not set.</span>}</p>
                 </Card>
               ))}
               {/* W822 (FU-830) - THE ACTION-PLAN LAYER, as the Business Plan page shows it: what wrote it, or its
                   absence said */}
               <div data-testid="cockpit-plan-action-plan">
                 <Card className="p-6">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight mb-2">Action plan (§17.3)</h4>
+                  <h4 className="text-xs font-semibold text-highlight mb-2">Action plan (§17.3)</h4>
                   {typeof plan.action_plan === 'string' && plan.action_plan.trim() ? (
                     <>
                       {/* W1255 - the action plan, rendered by the shared renderer */}
-                      <div data-testid="cockpit-plan-action-plan-text" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={plan.action_plan} /></div>
-                      <p className="text-[10px] text-amber-300/80 mt-1 leading-relaxed" data-testid="cockpit-plan-action-plan-source">
+                      <div data-testid="cockpit-plan-action-plan-text" className="text-sm text-ink-secondary leading-relaxed space-y-1"><RichText text={plan.action_plan} /></div>
+                      <p className="text-xs text-warn mt-1 leading-relaxed" data-testid="cockpit-plan-action-plan-source">
                         {layerSource(plan as any, 'action_plan') ?? 'No cadence refresh on record matches this text, so what composed it is not recorded here.'}
                       </p>
                     </>
                   ) : (
-                    <p className="text-[11px] text-slate-500" data-testid="cockpit-plan-action-plan-absent">No action plan is recorded for this scope: no action-plan refresh has been written to it.</p>
+                    <p className="text-xs text-ink-muted" data-testid="cockpit-plan-action-plan-absent">No action plan is recorded for this scope: no action-plan refresh has been written to it.</p>
                   )}
                 </Card>
               </div>
               {Array.isArray(plan.aims) && plan.aims.length > 0 && (
                 <Card className="p-6">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight mb-2">Aims</h4>
-                  <ul className="list-disc list-inside text-sm text-slate-300 space-y-1">{plan.aims.map((a: string, i: number) => <li key={i}>{a}</li>)}</ul>
+                  <h4 className="text-xs font-semibold text-highlight mb-2">Aims</h4>
+                  <ul className="list-disc list-inside text-sm text-ink-secondary space-y-1">{plan.aims.map((a: string, i: number) => <li key={i}>{a}</li>)}</ul>
                 </Card>
               )}
               {plan.roadmap && plan.roadmap.phases?.length > 0 && (
                 <Card className="p-6 border-highlight/30">
                   <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight flex items-center gap-2"><Workflow size={14} /> Living roadmap</h4>
-                    <span className="text-[9px] font-black uppercase text-slate-500">overall {plan.roadmap.overall_progress_pct}% · current: {plan.roadmap.current_phase || '—'}</span>
+                    <h4 className="text-xs font-semibold text-highlight flex items-center gap-2"><Workflow size={14} /> Living roadmap</h4>
+                    <span className="text-xs font-black uppercase text-ink-muted">overall {plan.roadmap.overall_progress_pct}% · current: {plan.roadmap.current_phase || '—'}</span>
                   </div>
                   <div className="space-y-3">
                     {plan.roadmap.phases.map((ph: Dict, i: number) => (
-                      <div key={i} className={`p-3 rounded-xl border ${ph.timeline === plan.roadmap.current_phase ? 'bg-highlight/5 border-highlight/40' : 'bg-slate-900 border-slate-800'}`}>
+                      <div key={i} className={`p-3 rounded-xl border ${ph.timeline === plan.roadmap.current_phase ? 'bg-highlight/5 border-highlight/40' : 'bg-surface border-subtle'}`}>
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-[11px] font-black uppercase tracking-wider text-white">{ph.timeline}</p>
-                          <span className="text-[9px] font-black text-highlight">{ph.progress_pct}% · {ph.count} objective{ph.count === 1 ? '' : 's'}{ph.complete ? ' ✓' : ''}</span>
+                          <p className="text-xs font-black uppercase tracking-wider text-ink">{ph.timeline}</p>
+                          <span className="text-xs font-black text-highlight">{ph.progress_pct}% · {ph.count} objective{ph.count === 1 ? '' : 's'}{ph.complete ? ' ✓' : ''}</span>
                         </div>
-                        <div className="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden"><div className="h-full bg-highlight" style={{ width: `${ph.progress_pct}%` }} /></div>
+                        <div className="mt-2 h-1.5 rounded-full bg-surface-raised overflow-hidden"><div className="h-full bg-highlight" style={{ width: `${ph.progress_pct}%` }} /></div>
                         <div className="mt-2 flex flex-wrap gap-1.5">
-                          {(ph.objectives || []).map((o: Dict, j: number) => <span key={j} className="text-[9px] text-slate-400">· {o.title}</span>)}
+                          {(ph.objectives || []).map((o: Dict, j: number) => <span key={j} className="text-xs text-ink-muted">· {o.title}</span>)}
                         </div>
                       </div>
                     ))}
                   </div>
-                  {plan.roadmap.next_milestone && <p className="text-[10px] text-slate-500 mt-3">Next milestone: <span className="text-white font-bold">{plan.roadmap.next_milestone.title}</span> ({plan.roadmap.next_milestone.phase})</p>}
-                  <p className="text-[9px] text-slate-600 italic mt-2">{plan.roadmap.note}</p>
+                  {plan.roadmap.next_milestone && <p className="text-xs text-ink-muted mt-3">Next milestone: <span className="text-ink font-bold">{plan.roadmap.next_milestone.title}</span> ({plan.roadmap.next_milestone.phase})</p>}
+                  <p className="text-xs text-ink-muted italic mt-2">{plan.roadmap.note}</p>
                 </Card>
               )}
               <Card className="p-6">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight mb-3">Objectives ({(plan.objectives || []).length})</h4>
+                <h4 className="text-xs font-semibold text-highlight mb-3">Objectives ({(plan.objectives || []).length})</h4>
                 <div className="space-y-3">
                   {(plan.objectives || []).map((o: Dict, i: number) => (
-                    <div key={o.id || i} className="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                    <div key={o.id || i} className="p-4 rounded-xl bg-surface border border-subtle">
                       <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <p className="font-black text-white text-sm">{o.title}</p>
+                        <p className="font-black text-ink text-sm">{o.title}</p>
                         <div className="flex items-center gap-2">
-                          {o.timeline && <span className="text-[9px] font-black uppercase text-slate-500">{o.timeline}</span>}
+                          {o.timeline && <span className="text-xs font-black uppercase text-ink-muted">{o.timeline}</span>}
                           {o.status && <Badge color={o.status === 'done' ? 'emerald-500' : 'aura'}>{o.status}</Badge>}
                         </div>
                       </div>
-                      <div className="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div className="mt-2 h-1.5 rounded-full bg-surface-raised overflow-hidden">
                         <div className="h-full bg-highlight" style={{ width: `${Math.max(0, Math.min(100, o.progress_pct || 0))}%` }} />
                       </div>
                       <button type="button" onClick={() => orchestrateObjective(o.id)} disabled={objOrch === o.id}
-                        className="mt-2 text-[9px] font-black uppercase tracking-widest text-aura border border-aura/30 px-2 py-1 rounded flex items-center gap-1 disabled:opacity-50">
+                        className="mt-2 text-xs font-semibold text-accent border border-aura/30 px-2 py-1 rounded flex items-center gap-1 disabled:opacity-50">
                         {objOrch === o.id ? <Loader2 size={10} className="animate-spin" /> : <Crown size={10} />} Chief: deliver via tree
                       </button>
-                      {orchErr[o.id] && <p data-testid="cockpit-orchestration-error" role="alert" className="text-[10px] font-bold text-vital mt-1">{orchErr[o.id]}</p>}
+                      {orchErr[o.id] && <p data-testid="cockpit-orchestration-error" role="alert" className="text-xs font-bold text-danger mt-1">{orchErr[o.id]}</p>}
                       {objOrchResult[o.id] && (
-                        <div className="mt-2 p-2 rounded-lg bg-aura/5 border border-aura/20">
+                        <div className="mt-2 p-2 rounded-lg bg-accent/5 border border-aura/20">
                           <div className="flex items-center flex-wrap gap-1.5">
-                            <span className="text-[8px] font-black uppercase tracking-widest text-aura">Chief workflow-tree</span>
+                            <span className="text-xs font-semibold text-accent">Chief workflow-tree</span>
                             {/* W490 (sweep S1.4, C7) — what served each node of the tree whose `final`
                                 text is shown below as the delivered decision. */}
                             {(() => { const t = objOrchResult[o.id];
                               const b = provenanceMapBadge(provenanceMapFromTrace(t.nodes), t.any_external);
-                              return <span data-testid="tree-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
-                            <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-highlight/15 text-highlight">decision: {objOrchResult[o.id].decision?.recommendation ?? '—'}</span>
-                            <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${objOrchResult[o.id].consensus?.choice === 'proceed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-400'}`}>consensus: {objOrchResult[o.id].consensus?.choice ?? 'none'}</span>
-                            <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-900 text-slate-400">{objOrchResult[o.id].node_count} nodes</span>
-                            {objOrchResult[o.id].ueg_hash && <span className="text-[8px] font-mono text-slate-600" title={objOrchResult[o.id].ueg_hash}>UEG {String(objOrchResult[o.id].ueg_hash).slice(0, 12)}…</span>}
+                              return <span data-testid="tree-provenance" className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                            <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-highlight/15 text-highlight">decision: {objOrchResult[o.id].decision?.recommendation ?? '—'}</span>
+                            <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${objOrchResult[o.id].consensus?.choice === 'proceed' ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>consensus: {objOrchResult[o.id].consensus?.choice ?? 'none'}</span>
+                            <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface text-ink-muted">{objOrchResult[o.id].node_count} nodes</span>
+                            {objOrchResult[o.id].ueg_hash && <span className="text-xs font-mono text-ink-muted" title={objOrchResult[o.id].ueg_hash}>UEG {String(objOrchResult[o.id].ueg_hash).slice(0, 12)}…</span>}
                           </div>
                           {/* W1255 - the delivered decision, rendered by the shared renderer; it scrolls where it was cut at three lines */}
-                          {objOrchResult[o.id].final && <div data-testid="cockpit-tree-final" className="text-[10px] text-slate-400 leading-relaxed max-h-24 overflow-y-auto mt-1 space-y-1"><RichText text={objOrchResult[o.id].final} /></div>}
+                          {objOrchResult[o.id].final && <div data-testid="cockpit-tree-final" className="text-xs text-ink-muted leading-relaxed max-h-24 overflow-y-auto mt-1 space-y-1"><RichText text={objOrchResult[o.id].final} /></div>}
                         </div>
                       )}
                     </div>
                   ))}
-                  {(plan.objectives || []).length === 0 && <p className="text-slate-600 text-xs">No objectives yet.</p>}
+                  {(plan.objectives || []).length === 0 && <p className="text-ink-muted text-xs">No objectives yet.</p>}
                 </div>
               </Card>
             </div>
@@ -1426,13 +1426,13 @@ export const VSBCockpit: React.FC = () => {
                       {/* opened through the authenticated fetch (openExport), never a raw link (the D-BEARER class) */}
                       <button type="button" data-testid="cockpit-website-open"
                         onClick={() => { setSiteErr(''); openExport(`/api/v1/vsb/${encodeURIComponent(selected)}/website/page/index`).catch(e => setSiteErr(errorMessage(e))); }}
-                        className="text-[11px] font-bold underline text-highlight">
+                        className="text-xs font-bold underline text-highlight">
                         Open its website (a new tab)
                       </button>
-                      {siteErr && <p role="alert" data-testid="cockpit-website-error" className="text-[10px] text-amber-400">{siteErr}</p>}
+                      {siteErr && <p role="alert" data-testid="cockpit-website-error" className="text-xs text-warn">{siteErr}</p>}
                     </>
                   ) : (
-                    <p data-testid="cockpit-website-none" className="text-[10px] text-slate-400">No website has been made for this enterprise yet.</p>
+                    <p data-testid="cockpit-website-none" className="text-xs text-ink-muted">No website has been made for this enterprise yet.</p>
                   )}
                 </Card>
               )}
@@ -1441,34 +1441,34 @@ export const VSBCockpit: React.FC = () => {
               {/* W935 (P5.15 clauses 5 and 6) - the review each of its deliverables has reached, and the signing */}
               {selected && <Card className="p-6"><EntityWorkReview vsbId={selected} /></Card>}
               <Card className="p-6">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight mb-3 flex items-center gap-2"><ScrollText size={14} /> Produce a living deliverable for this VSB</h4>
+                <h4 className="text-xs font-semibold text-highlight mb-3 flex items-center gap-2"><ScrollText size={14} /> Produce a living deliverable for this VSB</h4>
                 <div className="grid grid-cols-1 @[560px]:grid-cols-4 gap-2 mb-2">
-                  <select value={delivType} onChange={e => setDelivType(e.target.value)} aria-label="Deliverable type" className="bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-slate-300">
+                  <select value={delivType} onChange={e => setDelivType(e.target.value)} aria-label="Deliverable type" className="bg-overlay border border-subtle rounded-lg p-2.5 text-sm text-ink-secondary">
                     {['report', 'presentation', 'website', 'brief', 'service', 'app_spec'].map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
-                  <input value={delivBrief} onChange={e => setDelivBrief(e.target.value)} placeholder="Brief — what should it cover?" className="bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white @[560px]:col-span-2" />
-                  <Button onClick={produceDeliverable} disabled={delivProducing || !delivBrief.trim()} className="bg-highlight text-sovereign text-xs flex items-center gap-2">
+                  <input value={delivBrief} onChange={e => setDelivBrief(e.target.value)} placeholder="Brief — what should it cover?" className="bg-overlay border border-subtle rounded-lg p-2.5 text-sm text-ink @[560px]:col-span-2" />
+                  <Button onClick={produceDeliverable} disabled={delivProducing || !delivBrief.trim()} className="bg-highlight text-accent-ink text-xs flex items-center gap-2">
                     {delivProducing ? <Loader2 size={14} className="animate-spin" /> : <ScrollText size={14} />} Produce
                   </Button>
                 </div>
-                {delivErr && <p data-testid="cockpit-deliverable-error" role="alert" className="text-[10px] font-bold text-vital mb-2">{delivErr}</p>}
-                <p className="text-[9px] text-slate-600">Filed under this VSB. Each row says what composed it — the
+                {delivErr && <p data-testid="cockpit-deliverable-error" role="alert" className="text-xs font-bold text-danger mb-2">{delivErr}</p>}
+                <p className="text-xs text-ink-muted">Filed under this VSB. Each row says what composed it — the
                   deterministic floor arranges headings and supplies no analysis.</p>
               </Card>
               <Card className="p-6">
                 <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight">Outputs ({delivReadErr ? 'not read' : deliverables.length})</h4>
-                  <select value={delivFormat} onChange={e => setDelivFormat(e.target.value)} aria-label="Export format" className="text-[10px] bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-slate-300">
+                  <h4 className="text-xs font-semibold text-highlight">Outputs ({delivReadErr ? 'not read' : deliverables.length})</h4>
+                  <select value={delivFormat} onChange={e => setDelivFormat(e.target.value)} aria-label="Export format" className="text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink-secondary">
                     {delivFormats.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}
                   </select>
                 </div>
-                {delivReadErr && <p data-testid="cockpit-deliverables-unread" role="alert" className="text-[10px] font-bold text-vital mb-2">{delivReadErr}</p>}
+                {delivReadErr && <p data-testid="cockpit-deliverables-unread" role="alert" className="text-xs font-bold text-danger mb-2">{delivReadErr}</p>}
                 <div className="space-y-2">
                   {deliverables.map((d: Dict) => (
-                    <div key={d.id} className="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800">
+                    <div key={d.id} className="flex items-center justify-between gap-2 p-3 rounded-xl bg-surface border border-subtle">
                       <div className="min-w-0">
-                        <p className="text-sm font-black text-white truncate">{d.title}</p>
-                        <p className="text-[9px] text-slate-500 uppercase tracking-widest flex items-center gap-1.5 flex-wrap">
+                        <p className="text-sm font-black text-ink truncate">{d.title}</p>
+                        <p className="text-xs text-ink-muted uppercase tracking-widest flex items-center gap-1.5 flex-wrap">
                           <span>{d.type} · {d.versions} version{d.versions === 1 ? '' : 's'}</span>
                           {/* W490 (refutation) — the SECOND deliverables list. It printed the raw
                               served_by token with a 'native' DEFAULT (so a record with none claimed the
@@ -1481,14 +1481,14 @@ export const VSBCockpit: React.FC = () => {
                             (the screen could not RUN — no screenable text, an unreadable store), which must
                             not collapse into "not screened yet". A broken screen is not a young
                             deliverable, and the clause's own words are "never a blank". */}
-                        <p data-testid={`deliverable-screened-${d.id}`} className="text-[9px] text-slate-500 leading-relaxed">
+                        <p data-testid={`deliverable-screened-${d.id}`} className="text-xs text-ink-muted leading-relaxed">
                           {d.last_screened
                             ? `last screened ${String(d.last_screened)}${d.last_screened_verdict ? ` — ${String(d.last_screened_verdict)}` : ''}`
                             : d.last_screened_error
                               ? `COULD NOT BE SCREENED: ${String(d.last_screened_error)}`
                               : 'not screened yet — the compliance beat screens one deliverable per beat and has not reached this one. That is not a clean verdict.'}
                         </p>
-                        {delivDlErr && delivDlErr.id === d.id && <p data-testid="cockpit-export-error" role="alert" className="text-[10px] font-bold text-vital mt-1">{delivDlErr.msg}</p>}
+                        {delivDlErr && delivDlErr.id === d.id && <p data-testid="cockpit-export-error" role="alert" className="text-xs font-bold text-danger mt-1">{delivDlErr.msg}</p>}
                       </div>
                       {/* W338 — bearer-carrying export (a raw anchor 401s under auth) */}
                       <button type="button" onClick={async () => {
@@ -1497,10 +1497,10 @@ export const VSBCockpit: React.FC = () => {
                           //  W1054 - under its row: a browser alert said nothing on the page about which row failed
                           catch (e: any) { setDelivDlErr({ id: d.id, msg: errorMessage(e) }); }
                         }}
-                        className="shrink-0 text-[10px] font-black uppercase text-sovereign bg-aura px-3 py-1.5 rounded-lg flex items-center gap-1 hover:opacity-90"><Download size={11} /> Export</button>
+                        className="shrink-0 text-xs font-black uppercase text-accent-ink bg-accent px-3 py-1.5 rounded-lg flex items-center gap-1 hover:opacity-90"><Download size={11} /> Export</button>
                     </div>
                   ))}
-                  {deliverables.length === 0 && !delivReadErr && <p className="text-slate-600 text-xs">No deliverables yet — produce one above.</p>}
+                  {deliverables.length === 0 && !delivReadErr && <p className="text-ink-muted text-xs">No deliverables yet — produce one above.</p>}
                 </div>
               </Card>
             </div>
@@ -1510,26 +1510,26 @@ export const VSBCockpit: React.FC = () => {
           {tab === 'systems' && (
             <div className="space-y-4">
               <Card className="p-6">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 flex items-center gap-2"><ShieldCheck size={14} /> Standards the generators can draft against</h4>
+                <h4 className="text-xs font-semibold text-ink-muted mb-4 flex items-center gap-2"><ShieldCheck size={14} /> Standards the generators can draft against</h4>
                 {/* W491 (sweep S1.16, C10) — this heading used to name four management systems in the
                     present tense over a CONSTANT catalogue the API itself calls "supported management
                     standards" — nine rows including ISO 27001, ISO 45001, CMMI and Cyber Essentials
                     Plus, identical for every entity, none of them operated or certified for this VSB.
                     One of the four it named is not in that list at all. The systems that genuinely
                     operate are in the panel below. */}
-                <p className="text-[10px] text-slate-600 mb-3" data-testid="standards-catalogue-basis">
+                <p className="text-xs text-ink-muted mb-3" data-testid="standards-catalogue-basis">
                   A catalogue of standards the document generators can draft against. None of these is
                   operated or certified for this entity — the systems that actually run are below.
                 </p>
                 <div className="grid grid-cols-1 @[560px]:grid-cols-2 @[900px]:grid-cols-3 gap-3">
                   {standards.map((s, i) => (
-                    <div key={s.id || i} className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                      <p className="font-black text-white text-sm">{s.name || s.id}</p>
-                      {s.standard && <p className="text-[10px] font-mono text-aura/60 mt-1">{s.standard}</p>}
-                      {s.description && <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">{s.description}</p>}
+                    <div key={s.id || i} className="p-4 rounded-xl bg-surface border border-subtle">
+                      <p className="font-black text-ink text-sm">{s.name || s.id}</p>
+                      {s.standard && <p className="text-xs font-mono text-accent mt-1">{s.standard}</p>}
+                      {s.description && <p className="text-xs text-ink-muted mt-1 leading-relaxed">{s.description}</p>}
                     </div>
                   ))}
-                  {standards.length === 0 && <p className="text-slate-600 text-xs">Management systems unavailable.</p>}
+                  {standards.length === 0 && <p className="text-ink-muted text-xs">Management systems unavailable.</p>}
                 </div>
               </Card>
 
@@ -1551,38 +1551,38 @@ export const VSBCockpit: React.FC = () => {
               {selected && <Card className="p-6"><OpsEntitySupport vsbId={selected} /></Card>}{/* G18 (W2116, W2117; P8.15): the entity's own support */}
               <Card className="p-6 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2"><Coins size={14} /> Economic model — {economy.entity_name || economy.entity_type || 'entity'}</h4>
-                  <span className="text-[8px] font-black uppercase px-2 py-1 rounded bg-amber-500/15 text-amber-400">{economy.currency || 'WST (virtual)'}</span>
+                  <h4 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><Coins size={14} /> Economic model — {economy.entity_name || economy.entity_type || 'entity'}</h4>
+                  <span className="text-xs font-black uppercase px-2 py-1 rounded bg-amber-500/15 text-warn">{economy.currency || 'WST (virtual)'}</span>
                 </div>
                 {/* W493 (FU-193, sweep S1.23, C4) - this said the endowment base "is protected". The
                     only thing capital_preserved enforces is that the waterfall's capital_fund share is
                     greater than zero (metabolism.py): no endowment base is recorded, and nothing guards
                     one. The rule that exists is stated, and the one that does not is named. */}
                 {economy.capital_preserved && (
-                  <p className="text-[10px] text-emerald-400 font-bold" data-testid="capital-preserved-basis">
+                  <p className="text-xs text-ok font-bold" data-testid="capital-preserved-basis">
                     Capital-preserving (waqf principle): this entity form requires a non-zero capital_fund
                     share in its waterfall, and that is the whole of what is enforced — no endowment base
                     is recorded or guarded yet.
                   </p>
                 )}
                 <div>
-                  <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-2">Profit waterfall</p>
+                  <p className="text-xs font-semibold text-ink-muted mb-2">Profit waterfall</p>
                   <div className="space-y-1.5">
                     {Object.entries(waterfall).map(([k, v]) => (
                       <div key={k} className="flex items-center gap-3">
-                        <span className="text-[10px] font-bold text-slate-400 w-32 capitalize">{k.replace(/_/g, ' ')}</span>
-                        <div className="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden"><div className="h-full bg-highlight" style={{ width: `${Math.round((v as number) * 100)}%` }} /></div>
-                        <span className="text-[10px] font-black text-highlight w-10 text-right">{Math.round((v as number) * 100)}%</span>
+                        <span className="text-xs font-bold text-ink-muted w-32 capitalize">{k.replace(/_/g, ' ')}</span>
+                        <div className="flex-1 h-2 rounded-full bg-surface-raised overflow-hidden"><div className="h-full bg-highlight" style={{ width: `${Math.round((v as number) * 100)}%` }} /></div>
+                        <span className="text-xs font-black text-highlight w-10 text-right">{Math.round((v as number) * 100)}%</span>
                       </div>
                     ))}
-                    {Object.keys(waterfall).length === 0 && <p className="text-slate-600 text-xs">No waterfall configured.</p>}
+                    {Object.keys(waterfall).length === 0 && <p className="text-ink-muted text-xs">No waterfall configured.</p>}
                   </div>
                 </div>
               </Card>
 
               <Card className="p-6">
                 <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Virtual ledger {ledger?.currency ? `· ${ledger.currency}` : ''}</h4>
+                  <h4 className="text-xs font-semibold text-ink-muted">Virtual ledger {ledger?.currency ? `· ${ledger.currency}` : ''}</h4>
                   <input
                     type="number"
                     min="0"
@@ -1590,34 +1590,34 @@ export const VSBCockpit: React.FC = () => {
                     onChange={e => setCycleRevenue(e.target.value)}
                     placeholder="Revenue this cycle (WST)"
                     aria-label="Revenue for this economic cycle in virtual WST"
-                    className="w-52 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"
+                    className="w-52 bg-overlay border border-subtle rounded-xl px-3 py-2 text-xs text-ink"
                   />
-                  <Button type="button" onClick={runCycle} disabled={cycling} className="bg-highlight text-sovereign flex items-center gap-2 text-xs">
+                  <Button type="button" onClick={runCycle} disabled={cycling} className="bg-highlight text-accent-ink flex items-center gap-2 text-xs">
                     {cycling ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />} Run economic cycle
                   </Button>
                 </div>
-                {cycleErr && <p data-testid="cockpit-cycle-error" role="alert" className="text-[10px] font-bold text-vital">{cycleErr}</p>}
+                {cycleErr && <p data-testid="cockpit-cycle-error" role="alert" className="text-xs font-bold text-danger">{cycleErr}</p>}
                 {ledger ? (
                   <>
                     <div className="grid grid-cols-2 @[560px]:grid-cols-4 gap-3">
                       {Object.entries(ledger.balances || {}).map(([k, v]) => (
-                        <div key={k} className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                          <p className="text-[9px] font-black uppercase tracking-wider text-slate-500 capitalize">{k.replace(/_/g, ' ')}</p>
-                          <p className="text-sm font-black text-white mt-0.5">{Number(v).toLocaleString()}</p>
+                        <div key={k} className="p-3 rounded-xl bg-surface border border-subtle">
+                          <p className="text-xs font-black uppercase tracking-wider text-ink-muted capitalize">{k.replace(/_/g, ' ')}</p>
+                          <p className="text-sm font-black text-ink mt-0.5">{Number(v).toLocaleString()}</p>
                         </div>
                       ))}
                     </div>
-                    <p className="text-[10px] text-slate-500 mt-3">Total revenue (the pots' cumulative view): <span className="text-white font-bold">{Number(ledger.total_revenue || 0).toLocaleString()}</span> · distributed: <span className="text-white font-bold">{Number(ledger.total_distributed || 0).toLocaleString()}</span> · entries: {ledger.entry_count ?? 0}</p>
+                    <p className="text-xs text-ink-muted mt-3">Total revenue (the pots' cumulative view): <span className="text-ink font-bold">{Number(ledger.total_revenue || 0).toLocaleString()}</span> · distributed: <span className="text-ink font-bold">{Number(ledger.total_distributed || 0).toLocaleString()}</span> · entries: {ledger.entry_count ?? 0}</p>
                     {/* W862 (FU-1004) - the book of record is the double-entry book; the two are reconciled, never blended */}
                     {ledger.revenue_reconciliation && (
                       <div className="mt-1 space-y-0.5" data-testid="ledger-book-of-record" title={ledger.revenue_reconciliation.basis}>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-xs text-ink-muted">
                           Book of record: {String(ledger.book_of_record ?? ledger.revenue_reconciliation.book_of_record ?? '').replace('_', '-')} - the totals above are the {String(ledger.totals_book ?? 'pots')}'.
-                          {' '}Revenue on the book of record: <span className="text-white font-bold">{Number(ledger.revenue_reconciliation.revenue_double_entry_wst || 0).toLocaleString()}</span>
+                          {' '}Revenue on the book of record: <span className="text-ink font-bold">{Number(ledger.revenue_reconciliation.revenue_double_entry_wst || 0).toLocaleString()}</span>
                           {' '}· on the pots: {Number(ledger.revenue_reconciliation.revenue_pots_wst || 0).toLocaleString()}
                         </p>
                         {Number(ledger.revenue_reconciliation.difference_wst || 0) !== 0 && (
-                          <p className="text-[10px] text-amber-400/90" data-testid="ledger-reconciliation-gap">
+                          <p className="text-xs text-warn" data-testid="ledger-reconciliation-gap">
                             The pots hold {Number(ledger.revenue_reconciliation.difference_wst).toLocaleString()} more:
                             {' '}{Number(ledger.revenue_reconciliation.pots_revenue_before_double_entry_wst || 0).toLocaleString()} recorded before double-entry began{ledger.revenue_reconciliation.double_entry_began ? ` (${ledger.revenue_reconciliation.double_entry_began})` : ''}
                             {' '}and {Number(ledger.revenue_reconciliation.pots_revenue_unposted_since_wst || 0).toLocaleString()} since then with no posting
@@ -1628,44 +1628,44 @@ export const VSBCockpit: React.FC = () => {
                     )}
                     {/* W881 (FU-1010) - where this ledger's revenue entered, as each cycle's intake recorded it */}
                     {ledger.revenue_entered?.basis && (
-                      <p data-testid="ledger-revenue-entered" className="text-[10px] text-slate-400 mt-1">{String(ledger.revenue_entered.basis)}</p>
+                      <p data-testid="ledger-revenue-entered" className="text-xs text-ink-muted mt-1">{String(ledger.revenue_entered.basis)}</p>
                     )}
                     {/* W503 (FU-169, S1.19 C5) — the tiles above are the CUMULATIVE view. The server has
                         said so since W442 (`balances_note`, `reserve_fund_wst`) and this page printed
                         neither, so a tile read "reserves 2,020" while the fund held 2,019 after a 1 WST
                         transfer left it. The live balance is named whenever it differs from its tile. */}
                     {ledger.reserve_fund_wst != null && Number(ledger.reserve_fund_wst) !== Number((ledger.balances || {}).reserves ?? ledger.reserve_fund_wst) && (
-                      <p className="text-[10px] text-amber-400/90 mt-1" data-testid="ledger-reserve-split">
+                      <p className="text-xs text-warn mt-1" data-testid="ledger-reserve-split">
                         The reserve fund holds {Number(ledger.reserve_fund_wst).toLocaleString()} WST now — the tile
                         above is cumulative. {String(ledger.balances_note ?? '')}
                       </p>
                     )}
                   </>
-                ) : ledgerErr ? <p role="alert" className="text-vital text-xs font-bold" data-testid="ledger-error">{ledgerErr}</p>
-                  : <p className="text-slate-600 text-xs">No ledger yet — run an economic cycle to seed it.</p>}
-                {ledger?.disclaimer && <p className="text-[9px] text-slate-600 italic mt-3">{ledger.disclaimer}</p>}
+                ) : ledgerErr ? <p role="alert" className="text-danger text-xs font-bold" data-testid="ledger-error">{ledgerErr}</p>
+                  : <p className="text-ink-muted text-xs">No ledger yet — run an economic cycle to seed it.</p>}
+                {ledger?.disclaimer && <p className="text-xs text-ink-muted italic mt-3">{ledger.disclaimer}</p>}
                 {selected && <PostingReversal vsbId={selected} />}{/* W1803 (P5.9 clause 3) */}
               </Card>
 
               {cycleHold && (
                 <Card className="p-6 border-amber-500/40" data-testid="cockpit-cycle-hold">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-amber-400 mb-2">No cycle ran</h4>
-                  <p className="text-[11px] text-slate-300">
-                    The cycle was held: <span className="font-bold text-amber-400">{String(cycleHold.status ?? 'reason not reported')}</span>
+                  <h4 className="text-xs font-semibold text-warn mb-2">No cycle ran</h4>
+                  <p className="text-xs text-ink-secondary">
+                    The cycle was held: <span className="font-bold text-warn">{String(cycleHold.status ?? 'reason not reported')}</span>
                     {cycleHold.note ? <> — {String(cycleHold.note)}</> : null}
                   </p>
-                  <p className="text-[9px] text-slate-500 mt-2">
+                  <p className="text-xs text-ink-muted mt-2">
                     Nothing was distributed and nothing was posted to the books. Recognised revenue stays pending.
                   </p>
                 </Card>
               )}
               {lastCycle && (
                 <Card className="p-6 border-highlight/30">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight mb-3">Latest metabolic cycle</h4>
-                  <div className="grid grid-cols-2 @[560px]:grid-cols-3 gap-3 text-[11px]">
+                  <h4 className="text-xs font-semibold text-highlight mb-3">Latest metabolic cycle</h4>
+                  <div className="grid grid-cols-2 @[560px]:grid-cols-3 gap-3 text-xs">
                     {/* W1139 (FU-1281) - P5.16 clauses 3 and 4: the platform's fee, taken first, and what the entity's split was over */}
                     {[['Intake revenue', lastCycle.intake_revenue], ['Operating costs', lastCycle.operating_costs], ['Reserve', lastCycle.homeostasis_reserves], ['Distributable profit', lastCycle.distributable_profit], ['Platform fee', lastCycle.platform_fee?.fee_wst], ['Split over', lastCycle.split_base_wst], [lastCycle.metabolic_energy_basis ? 'Metabolic energy' : 'Metabolic energy (simulated, not measured)', lastCycle.metabolic_energy]].map(([label, val]) => val != null && (
-                      <div key={label as string}><span className="text-slate-500">{label}: </span><span className="text-white font-bold">{typeof val === 'number' ? Number(val).toLocaleString() : String(val)}</span></div>
+                      <div key={label as string}><span className="text-ink-muted">{label}: </span><span className="text-ink font-bold">{typeof val === 'number' ? Number(val).toLocaleString() : String(val)}</span></div>
                     ))}
                     {/* W503 (FU-169, S1.20 C10) — `giving_back` is charity.allocate's dict
                         ({budget_wst, grants, excluded_by_compliance}) and went through the generic
@@ -1675,22 +1675,22 @@ export const VSBCockpit: React.FC = () => {
                         generosity. */}
                     {lastCycle.giving_back && (
                       <div data-testid="cockpit-giving-back">
-                        <span className="text-slate-500">Giving back: </span>
-                        <span className="text-white font-bold">{Number(lastCycle.giving_back.budget_wst ?? 0).toLocaleString()}</span>
-                        <span className="text-slate-500"> across {(lastCycle.giving_back.grants || []).length} grant(s)</span>
+                        <span className="text-ink-muted">Giving back: </span>
+                        <span className="text-ink font-bold">{Number(lastCycle.giving_back.budget_wst ?? 0).toLocaleString()}</span>
+                        <span className="text-ink-muted"> across {(lastCycle.giving_back.grants || []).length} grant(s)</span>
                         {(lastCycle.giving_back.excluded_by_compliance || []).length > 0 && (
-                          <span className="text-amber-400"> · {(lastCycle.giving_back.excluded_by_compliance || []).length} cause(s) withheld by the compliance screen</span>
+                          <span className="text-warn"> · {(lastCycle.giving_back.excluded_by_compliance || []).length} cause(s) withheld by the compliance screen</span>
                         )}
                       </div>
                     )}
                   </div>
                   {/* W1139 (FU-1281) - the fee's own sentence, as the cycle said it and the economy page says it */}
                   {lastCycle.platform_fee?.basis && (
-                    <p className="text-[10px] text-slate-400 mt-3" data-testid="cockpit-platform-fee">Platform fee: {String(lastCycle.platform_fee.basis)}.</p>
+                    <p className="text-xs text-ink-muted mt-3" data-testid="cockpit-platform-fee">Platform fee: {String(lastCycle.platform_fee.basis)}.</p>
                   )}
                   {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
-                  {lastCycle.metabolic_energy_scope_said && <p className="text-[10px] text-slate-400 mt-3" data-testid="cockpit-energy-scope">Metabolic energy: {String(lastCycle.metabolic_energy_scope_said)}</p>}
-                  {lastCycle.disclaimer && <p className="text-[9px] text-slate-600 italic mt-3">{lastCycle.disclaimer}</p>}
+                  {lastCycle.metabolic_energy_scope_said && <p className="text-xs text-ink-muted mt-3" data-testid="cockpit-energy-scope">Metabolic energy: {String(lastCycle.metabolic_energy_scope_said)}</p>}
+                  {lastCycle.disclaimer && <p className="text-xs text-ink-muted italic mt-3">{lastCycle.disclaimer}</p>}
                 </Card>
               )}
             </div>
@@ -1703,8 +1703,8 @@ export const VSBCockpit: React.FC = () => {
                   action right beside it. Amber = the shipped body lags the living record. */}
               {shipState?.stale && (
                 <Card className="p-4 border-amber-500/40 bg-amber-500/5">
-                  <p className="text-[11px] font-black uppercase tracking-widest text-amber-400">Shipped body is STALE</p>
-                  <p className="text-[10px] text-slate-400 mt-1">
+                  <p className="text-xs font-semibold text-warn">Shipped body is STALE</p>
+                  <p className="text-xs text-ink-muted mt-1">
                     The living record moved since the last ship{shipState?.stale_reason ? <> — {String(shipState.stale_reason)}</> : null}
                     {shipState?.stale_since ? <> (since {String(shipState.stale_since)})</> : null}.
                     Use “Ship the repo” below to regenerate every surface from the current life.
@@ -1712,9 +1712,9 @@ export const VSBCockpit: React.FC = () => {
                 </Card>
               )}
               {shipState && !shipState.stale && (
-                <p className="text-[9px] font-black uppercase tracking-widest text-emerald-500/80">Shipped body is current (shipped {String(shipState.shipped_at ?? '')})</p>
+                <p className="text-xs font-semibold text-ok">Shipped body is current (shipped {String(shipState.shipped_at ?? '')})</p>
               )}
-              {shipErr && <p role="alert" data-testid="cockpit-ship-error" className="text-[10px] font-bold text-vital">{shipErr}</p>}
+              {shipErr && <p role="alert" data-testid="cockpit-ship-error" className="text-xs font-bold text-danger">{shipErr}</p>}
               {/* W503 (FU-264) — THE EVOLUTION LIFECYCLE, WHICH REACHED NO SURFACE. The record has
                   carried all of this since W493 and no page read any of it: a founder could run ten
                   cycles and see no trace, and an entity that never applied a mutation looked the same as
@@ -1726,26 +1726,26 @@ export const VSBCockpit: React.FC = () => {
                   failure case ("a page showing 0 cycles for an entity that has run") was not even
                   reachable — there was no cycle count here to be wrong. Every figure comes from the roster;
                   each of the three not-a-number states is SAID rather than printed as a zero or a blank. */}
-              <Card className="p-6 border-slate-800" data-testid="cockpit-operating-state">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">
+              <Card className="p-6 border-subtle" data-testid="cockpit-operating-state">
+                <h4 className="text-xs font-semibold text-ink-muted mb-3">
                   What the organism has done to this entity
                 </h4>
                 {operatingErr && (
-                  <p data-testid="cockpit-operating-unavailable" className="text-[10px] text-amber-400/90 leading-relaxed">
+                  <p data-testid="cockpit-operating-unavailable" className="text-xs text-warn leading-relaxed">
                     {operatingErr}
                   </p>
                 )}
                 {operating && (
                   <>
                     {/* last_operated: None is NEVER OPERATED, not an empty cell */}
-                    <p data-testid="cockpit-last-operated" className="text-[11px] text-slate-200 font-bold">
+                    <p data-testid="cockpit-last-operated" className="text-xs text-ink-secondary font-bold">
                       {operating.last_operated
                         ? `Last operated ${String(operating.last_operated)}`
                         : 'NEVER OPERATED — the organism has not run a cycle for this entity yet.'}
                     </p>
                     {/* BOTH counts: operating_cycles counts only what THIS roster ran, so showing it alone
                         produces the clause's own failure case for an entity cycled another way. */}
-                    <p data-testid="cockpit-cycle-counts" className="text-[11px] text-slate-300 mt-1 font-medium">
+                    <p data-testid="cockpit-cycle-counts" className="text-xs text-ink-secondary mt-1 font-medium">
                       {Number(operating.operating_cycles ?? 0)} cycle(s) run by the roster's operate step
                       {Number(operating.establishment_cycles ?? 0) > 0
                         ? ` (${Number(operating.establishment_cycles)} of them at establishment, not by the autonomous beat)` : ''}
@@ -1756,20 +1756,20 @@ export const VSBCockpit: React.FC = () => {
                     </p>
                     {/* a ledger that could not be READ is not zero, and it says why */}
                     {operating.ledger_cycles_unavailable && (
-                      <p data-testid="cockpit-ledger-unavailable" className="text-[9px] text-vital mt-1 leading-relaxed">
+                      <p data-testid="cockpit-ledger-unavailable" className="text-xs text-danger mt-1 leading-relaxed">
                         The ledger count is NOT zero — it could not be read: {String(operating.ledger_cycles_unavailable)}
                       </p>
                     )}
-                    <p data-testid="cockpit-cycle-counts-basis" className="text-[9px] text-slate-500 mt-1 leading-relaxed">
+                    <p data-testid="cockpit-cycle-counts-basis" className="text-xs text-ink-muted mt-1 leading-relaxed">
                       {String(operating._counts_basis ?? operating.operating_cycles_basis ?? '')}
                     </p>
                     {/* P3.26 clause (2) — the life cycle; dormancy is self-service and reversible */}
-                    <p data-testid="cockpit-lifecycle" className="text-[10px] text-slate-300 mt-2">
+                    <p data-testid="cockpit-lifecycle" className="text-xs text-ink-secondary mt-2">
                       Life cycle: {operating.lifecycle_state ? String(operating.lifecycle_state) : 'UNRECORDED (registered before the life cycle existed; operated as before)'}
                       {' '}
                       {operating.lifecycle_state !== 'retired' && (
                         <button type="button" data-testid="cockpit-lifecycle-toggle"
-                          className="ml-2 px-2 py-0.5 rounded border border-slate-700 text-[9px] text-slate-300 hover:bg-slate-800"
+                          className="ml-2 px-2 py-0.5 rounded border border-subtle text-xs text-ink-secondary hover:bg-surface-raised"
                           onClick={async () => {
                             const to = operating.lifecycle_state === 'dormant' ? 'awake' : 'dormant';
                             setLifecycleMsg('');
@@ -1785,16 +1785,16 @@ export const VSBCockpit: React.FC = () => {
                         </button>
                       )}
                     </p>
-                    {lifecycleMsg && <p role="alert" data-testid="cockpit-lifecycle-error" className="text-[10px] font-bold text-vital">{lifecycleMsg}</p>}
-                    {operating.lifecycle_basis && <p className="text-[9px] text-slate-600 leading-relaxed">{String(operating.lifecycle_basis)}</p>}
+                    {lifecycleMsg && <p role="alert" data-testid="cockpit-lifecycle-error" className="text-xs font-bold text-danger">{lifecycleMsg}</p>}
+                    {operating.lifecycle_basis && <p className="text-xs text-ink-muted leading-relaxed">{String(operating.lifecycle_basis)}</p>}
                     {/* FU-869 (W833) - a retired entity can be brought back: the Owner proposes a restore through Change Control */}
                     {operating.lifecycle_state === 'retired' && (
                       <div data-testid="cockpit-restore" className="mt-2 space-y-1">
                         <div className="flex gap-2">
                           <input value={restoreWhy} onChange={e => setRestoreWhy(e.target.value)} placeholder="Why restore it?"
-                            className="flex-1 text-[10px] bg-slate-950 border border-slate-800 rounded px-2 py-1 text-slate-200" />
+                            className="flex-1 text-xs bg-overlay border border-subtle rounded px-2 py-1 text-ink-secondary" />
                           <button type="button" data-testid="cockpit-restore-propose" disabled={!restoreWhy.trim()}
-                            className="px-2 py-0.5 rounded border border-slate-700 text-[9px] text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+                            className="px-2 py-0.5 rounded border border-subtle text-xs text-ink-secondary hover:bg-surface-raised disabled:opacity-40"
                             onClick={async () => {
                               setRestoreNote('');
                               try {   // W1053 - a call that reached no server is said, as above
@@ -1807,15 +1807,15 @@ export const VSBCockpit: React.FC = () => {
                             Propose a restore
                           </button>
                         </div>
-                        {restoreNote && <p data-testid="cockpit-restore-note" className="text-[9px] text-slate-400 leading-relaxed">{restoreNote}</p>}
-                        <p className="text-[9px] text-slate-600 leading-relaxed">
+                        {restoreNote && <p data-testid="cockpit-restore-note" className="text-xs text-ink-muted leading-relaxed">{restoreNote}</p>}
+                        <p className="text-xs text-ink-muted leading-relaxed">
                           A restore is filed through Change Control and applied only when it is approved and implemented. It returns
                           the entity to the state it was retired from; the balance its retirement moved to the Capital Fund stays in the fund.
                         </p>
                       </div>
                     )}
                     {/* FU-470 — the lineage: whom this entity descends from, and how deep it sits */}
-                    <p data-testid="cockpit-lineage" className="text-[9px] text-slate-500 mt-2 leading-relaxed">
+                    <p data-testid="cockpit-lineage" className="text-xs text-ink-muted mt-2 leading-relaxed">
                       {operating.lineage_state === 'resolved'
                         ? <>Lineage: child of {String(operating.parent_vsb)} · lineage depth {String(operating.lineage_generation ?? operating.generation ?? 'unrecorded')} (depth from its founder, NOT the number of evolutions applied)</>
                         : operating.lineage_state === 'no_parent'
@@ -1823,18 +1823,18 @@ export const VSBCockpit: React.FC = () => {
                           : operating.lineage_state === 'unresolved'
                             ? <>Lineage: a parent was stated and could not be resolved, so the depth is UNKNOWN</>
                             : <>Lineage: not recorded (this entity predates the lineage field)</>}
-                      {operating.lineage_basis && <span className="block text-slate-600">{String(operating.lineage_basis)}</span>}
+                      {operating.lineage_basis && <span className="block text-ink-muted">{String(operating.lineage_basis)}</span>}
                     </p>
                     {/* P3.28 clause (4) — the last money cycle's governance, with what the gate did NOT read */}
-                    <p data-testid="cockpit-last-governance" className="text-[9px] text-slate-500 mt-2 leading-relaxed">
+                    <p data-testid="cockpit-last-governance" className="text-xs text-ink-muted mt-2 leading-relaxed">
                       {operating.last_governance && typeof operating.last_governance === 'object'
                         ? <>Last cycle governance: {String((operating.last_governance as Dict).status ?? 'unrecorded')} by {String((operating.last_governance as Dict).gate ?? 'an unnamed gate')}
                             {(operating.last_governance as Dict).screened ? ` · screened: ${String((operating.last_governance as Dict).screened)} ("${String((operating.last_governance as Dict).label_screened ?? '')}")` : ''}
-                            {(operating.last_governance as Dict).coverage_limit ? <span className="block text-slate-600">Limit: {String((operating.last_governance as Dict).coverage_limit)}</span> : null}</>
+                            {(operating.last_governance as Dict).coverage_limit ? <span className="block text-ink-muted">Limit: {String((operating.last_governance as Dict).coverage_limit)}</span> : null}</>
                         : <>No governed cycle is recorded for this entity yet, so no governance status is shown.</>}
                     </p>
                     {/* the governing flags, per entity, with ABSENT distinguished from stated-off */}
-                    <p data-testid="cockpit-tending-flags" className="text-[9px] text-slate-500 mt-2 leading-relaxed">
+                    <p data-testid="cockpit-tending-flags" className="text-xs text-ink-muted mt-2 leading-relaxed">
                       Tending: auto_economy {operating.auto_economy === false ? 'OFF' : 'on'}
                       {' · '}auto_compliance {operating.auto_compliance === false ? 'OFF' : 'on'} (recorded; the re-screen does not read it)
                       {operating.auto_economy === undefined && operating.auto_compliance === undefined
@@ -1848,12 +1848,12 @@ export const VSBCockpit: React.FC = () => {
                     <div className="flex items-center gap-2 mt-1">
                       <Button type="button" data-testid="cockpit-tending-toggle" disabled={tendingBusy}
                         onClick={() => setTending(operating.auto_economy === false)}
-                        className="text-[9px] bg-slate-800 text-slate-200">
+                        className="text-xs bg-surface-raised text-ink-secondary">
                         {operating.auto_economy === false ? 'Turn tending on' : 'Turn tending off'}
                       </Button>
-                      {tendingMsg && <span data-testid="cockpit-tending-message" className="text-[9px] text-slate-400">{tendingMsg}</span>}
+                      {tendingMsg && <span data-testid="cockpit-tending-message" className="text-xs text-ink-muted">{tendingMsg}</span>}
                     </div>
-                    <p data-testid="cockpit-tending-basis" className="text-[9px] text-slate-600 mt-1 leading-relaxed">
+                    <p data-testid="cockpit-tending-basis" className="text-xs text-ink-muted mt-1 leading-relaxed">
                       The economy cycle needs BOTH: the organism beating with its own lever on, and this entity's
                       auto_economy flag. The §11 re-screen reads no entity flag: an entity may not opt out of being
                       re-screened, so it takes every living entity in turn while the organism's re-screen lever is on.
@@ -1865,21 +1865,21 @@ export const VSBCockpit: React.FC = () => {
 
               {detail && (
                 <Card className="p-6 border-emerald-500/20" data-testid="cockpit-evolution-timeline">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-emerald-400 mb-3">Evolution so far</h4>
-                  <div className="grid grid-cols-1 @[560px]:grid-cols-3 gap-3 text-[11px]">
+                  <h4 className="text-xs font-semibold text-ok mb-3">Evolution so far</h4>
+                  <div className="grid grid-cols-1 @[560px]:grid-cols-3 gap-3 text-xs">
                     <div>
-                      <p className="text-slate-500">Cycles run</p>
-                      <p className="text-white font-bold">{Number(detail.evolution_cycles_run ?? 0).toLocaleString()}</p>
-                      <p className="text-[9px] text-slate-600">a cycle FILES proposals; it does not change the traits</p>
+                      <p className="text-ink-muted">Cycles run</p>
+                      <p className="text-ink font-bold">{Number(detail.evolution_cycles_run ?? 0).toLocaleString()}</p>
+                      <p className="text-xs text-ink-muted">a cycle FILES proposals; it does not change the traits</p>
                     </div>
                     <div>
-                      <p className="text-slate-500">Last cycle</p>
-                      <p className="text-white font-bold">{detail.last_evolution_cycle ? String(detail.last_evolution_cycle) : 'never run'}</p>
+                      <p className="text-ink-muted">Last cycle</p>
+                      <p className="text-ink font-bold">{detail.last_evolution_cycle ? String(detail.last_evolution_cycle) : 'never run'}</p>
                     </div>
                     <div>
-                      <p className="text-slate-500">Generation</p>
-                      <p className="text-white font-bold">{Number(detail.generation ?? 0)}</p>
-                      <p className="text-[9px] text-slate-600">
+                      <p className="text-ink-muted">Generation</p>
+                      <p className="text-ink font-bold">{Number(detail.generation ?? 0)}</p>
+                      <p className="text-xs text-ink-muted">
                         {detail.last_evolved
                           ? <>a mutation was last APPLIED {String(detail.last_evolved)}</>
                           : <>no mutation has ever been applied{Number(detail.evolution_cycles_run ?? 0) > 0 ? ' — the cycles above only filed proposals' : ''}</>}
@@ -1887,25 +1887,25 @@ export const VSBCockpit: React.FC = () => {
                     </div>
                   </div>
                   {/* P3.2 clause (5) — the per-instance living-plan pillar, re-scored only after an APPLIED evolution */}
-                  <p className="text-[10px] text-slate-500 mt-3" data-testid="cockpit-living-pillar">
+                  <p className="text-xs text-ink-muted mt-3" data-testid="cockpit-living-pillar">
                     {detail.living_pillar && typeof detail.living_pillar === 'object'
                       ? <>Living-plan pillar: {String((detail.living_pillar as Dict).status ?? 'unrecorded')} at generation {String((detail.living_pillar as Dict).scored_at_generation ?? '—')}, scored {String((detail.living_pillar as Dict).scored_at ?? 'at an unrecorded time')} · {String((detail.living_pillar as Dict).basis ?? '')}</>
                       : <>Living-plan pillar: not scored. It is re-scored only after an approved evolution is applied, and {Number(detail.generation ?? 0) > 0 ? 'none has been scored since this instance evolved' : 'this instance has not evolved yet'}.</>}
                   </p>
                   {detail.evolution_pending_cca ? (
-                    <p className="text-[10px] text-amber-400 mt-3" data-testid="cockpit-evolution-pending">
+                    <p className="text-xs text-warn mt-3" data-testid="cockpit-evolution-pending">
                       A review is pending: change record {String(detail.evolution_pending_cca)} is awaiting your decision
                       in Change Control. Approve it there, then use “Apply an approved evolution” below — approval
                       alone does not mutate the genome.
                     </p>
                   ) : (
-                    <p className="text-[10px] text-slate-500 mt-3">No evolution review is pending.</p>
+                    <p className="text-xs text-ink-muted mt-3">No evolution review is pending.</p>
                   )}
                   {(detail.evolution_proposals || []).length > 0 && (
                     <ul className="mt-2 space-y-1">
                       {(detail.evolution_proposals || []).map((p: any, i: number) => (
-                        <li key={i} className="text-[10px] text-slate-400">
-                          <span className="text-slate-300 font-bold">{String(p.trait ?? '?')}</span>: {String(p.proposed_change ?? '')}
+                        <li key={i} className="text-xs text-ink-muted">
+                          <span className="text-ink-secondary font-bold">{String(p.trait ?? '?')}</span>: {String(p.proposed_change ?? '')}
                         </li>
                       ))}
                     </ul>
@@ -1918,29 +1918,29 @@ export const VSBCockpit: React.FC = () => {
                   have none, never drawn as an empty tree. */}
               <Card className="p-6 border-sky-500/30" data-testid="cockpit-repo">
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-sky-300">The repository (§13)</h4>
+                  <h4 className="text-xs font-semibold text-info">The repository (§13)</h4>
                   {repoTree && repoTree.length > 0 && (
                     <Button type="button" onClick={downloadRepoZip} disabled={!!repoBusy}
                       data-testid="cockpit-repo-zip"
-                      className="bg-sky-500/15 text-sky-300 text-[10px] flex items-center gap-1.5">
+                      className="bg-sky-500/15 text-info text-xs flex items-center gap-1.5">
                       {repoBusy === 'zip' ? <Loader2 size={12} className="animate-spin" /> : null}
                       Download all {repoTree.length} file(s) as a zip
                     </Button>
                   )}
                 </div>
-                {repoErr && <p role="alert" data-testid="cockpit-repo-error" className="text-[10px] font-bold text-vital">{repoErr}</p>}
+                {repoErr && <p role="alert" data-testid="cockpit-repo-error" className="text-xs font-bold text-danger">{repoErr}</p>}
                 {/* P3.7 (W586) — §12 × §13: this entity's own products onto the marketplace, UNPRICED.
                     Nothing here sets a price: what an entity charges is the Owner's to decide, and a
                     default would read as a price somebody chose. */}
-                <div className="flex items-center gap-2 flex-wrap border-t border-slate-900 pt-2 mt-1">
+                <div className="flex items-center gap-2 flex-wrap border-t border-subtle pt-2 mt-1">
                   <Button type="button" onClick={listEntityProducts} disabled={!!repoBusy}
                     data-testid="cockpit-list-products"
-                    className="bg-aura/10 text-aura text-[10px] flex items-center gap-1.5">
+                    className="bg-accent/10 text-accent text-xs flex items-center gap-1.5">
                     {repoBusy === 'listing' ? <Loader2 size={12} className="animate-spin" /> : null}
                     List this entity's products on the marketplace (§12)
                   </Button>
                   {listedResult && (
-                    <p data-testid="cockpit-listed-result" className="text-[9px] font-bold text-slate-400 leading-relaxed">
+                    <p data-testid="cockpit-listed-result" className="text-xs font-bold text-ink-muted leading-relaxed">
                       {String(listedResult.basis ?? '')}
                     </p>
                   )}
@@ -1948,10 +1948,10 @@ export const VSBCockpit: React.FC = () => {
                 {/* NO EMPTY TREE HERE, BY DESIGN — the backend's own sentence, which distinguishes
                     "never generated" from "a manifest whose files are gone". */}
                 {repoNone && (
-                  <p data-testid="cockpit-repo-none" className="text-[10px] font-bold text-amber-400 leading-relaxed">{repoNone}</p>
+                  <p data-testid="cockpit-repo-none" className="text-xs font-bold text-warn leading-relaxed">{repoNone}</p>
                 )}
                 {!repoNone && !repoErr && repoTree === null && (
-                  <p className="text-[10px] font-bold text-slate-500 animate-pulse">Reading the repository…</p>
+                  <p className="text-xs font-bold text-ink-muted animate-pulse">Reading the repository…</p>
                 )}
                 {repoTree && (
                   <div className="grid grid-cols-1 @[820px]:grid-cols-2 gap-3">
@@ -1959,24 +1959,24 @@ export const VSBCockpit: React.FC = () => {
                       {repoTree.map(p => (
                         <button key={p} type="button" onClick={() => openRepoFile(p)} disabled={!!repoBusy}
                           data-testid={`repo-file-${p}`}
-                          className={`w-full text-left px-2 py-1 rounded text-[10px] font-mono transition-colors ${repoFile?.path === p ? 'bg-sky-500/10 text-sky-300' : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'}`}>
+                          className={`w-full text-left px-2 py-1 rounded text-xs font-mono transition-colors ${repoFile?.path === p ? 'bg-sky-500/10 text-info' : 'text-ink-muted hover:bg-surface hover:text-ink-secondary'}`}>
                           {repoBusy === p ? '… ' : ''}{p}
                         </button>
                       ))}
                       {repoTree.length === 0 && (
-                        <p className="text-[10px] font-bold text-amber-400">This repository declares no files at all — a fact about the manifest, not a view of an empty folder.</p>
+                        <p className="text-xs font-bold text-warn">This repository declares no files at all — a fact about the manifest, not a view of an empty folder.</p>
                       )}
                     </div>
-                    <div className="p-2 rounded-lg bg-slate-950 border border-slate-900 min-h-[6rem]">
+                    <div className="p-2 rounded-lg bg-overlay border border-subtle min-h-[6rem]">
                       {repoFile ? (
                         <>
-                          <p className="text-[9px] font-black uppercase tracking-widest text-sky-300 mb-1">
+                          <p className="text-xs font-semibold text-info mb-1">
                             {repoFile.path}{repoFile.bytes ? ` · ${repoFile.bytes} bytes` : ''}
                           </p>
-                          <pre data-testid="cockpit-repo-preview" className="text-[9px] text-slate-400 whitespace-pre-wrap break-all max-h-44 overflow-y-auto">{repoFile.text.slice(0, 4000)}</pre>
+                          <pre data-testid="cockpit-repo-preview" className="text-xs text-ink-muted whitespace-pre-wrap break-all max-h-44 overflow-y-auto">{repoFile.text.slice(0, 4000)}</pre>
                         </>
                       ) : (
-                        <p className="text-[10px] font-bold text-slate-600">Select a file to preview it. Its contents are fetched from this entity's repo, not rendered from the manifest.</p>
+                        <p className="text-xs font-bold text-ink-muted">Select a file to preview it. Its contents are fetched from this entity's repo, not rendered from the manifest.</p>
                       )}
                     </div>
                   </div>
@@ -1985,32 +1985,32 @@ export const VSBCockpit: React.FC = () => {
 
               {/* W299 — §13 growth machinery, now reachable for THIS entity (previously API-only) */}
               <Card className="p-6 border-emerald-500/30">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-emerald-400 mb-2">Grow this enterprise (§13)</h4>
+                <h4 className="text-xs font-semibold text-ok mb-2">Grow this enterprise (§13)</h4>
                 <div className="flex flex-wrap gap-2">
                   <Button type="button" onClick={() => runGrowth('ship')} disabled={!!growthBusy}
-                    className="bg-emerald-500/15 text-emerald-300 text-[11px] flex items-center gap-1.5">
+                    className="bg-emerald-500/15 text-ok text-xs flex items-center gap-1.5">
                     {growthBusy === 'ship' ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} Ship the repo (all surfaces, one whole)
                   </Button>
                   <Button type="button" onClick={() => runGrowth('cascade')} disabled={!!growthBusy}
-                    className="bg-emerald-500/15 text-emerald-300 text-[11px] flex items-center gap-1.5">
+                    className="bg-emerald-500/15 text-ok text-xs flex items-center gap-1.5">
                     {growthBusy === 'cascade' ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} Run the repo's cascade
                   </Button>
                   <Button type="button" onClick={() => runGrowth('evolve')} disabled={!!growthBusy}
-                    className="bg-emerald-500/15 text-emerald-300 text-[11px] flex items-center gap-1.5">
+                    className="bg-emerald-500/15 text-ok text-xs flex items-center gap-1.5">
                     {growthBusy === 'evolve' ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} Evolve (re-ships the repo)
                   </Button>
                   {/* W503 (FU-263) — apply an evolution the Owner has already APPROVED in Change Control.
                       Filing a proposal is not a mutation: the genome advances only when this runs. */}
                   <Button type="button" onClick={() => runGrowth('apply')} disabled={!!growthBusy}
                     data-testid="cockpit-apply-evolution"
-                    className="bg-emerald-500/15 text-emerald-300 text-[11px] flex items-center gap-1.5">
+                    className="bg-emerald-500/15 text-ok text-xs flex items-center gap-1.5">
                     {growthBusy === 'apply' ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} Apply an approved evolution
                   </Button>
                 </div>
                 {growthResult && (
-                  <div className="mt-3 p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300 space-y-1">
+                  <div className="mt-3 p-3 rounded-xl bg-overlay border border-subtle text-xs text-ink-secondary space-y-1">
                     {growthResult.error ? (
-                      <p className="text-vital">{String(growthResult.error)}</p>
+                      <p className="text-danger">{String(growthResult.error)}</p>
                     ) : growthResult.kind === 'apply' ? (
                       /* W503 (FU-263) — `applied` and `generation_advanced` are the facts that separate a
                          real mutation from a filing, which is the distinction W493 found the old counter
@@ -2021,9 +2021,9 @@ export const VSBCockpit: React.FC = () => {
                               {growthResult.generation_advanced
                                 ? ' (advanced by this apply)'
                                 : ' (NOT advanced)'}
-                              {growthResult.generation_basis && <span className="block text-slate-500">{String(growthResult.generation_basis)}</span>}
+                              {growthResult.generation_basis && <span className="block text-ink-muted">{String(growthResult.generation_basis)}</span>}
                               {growthResult.living_pillar_rescore && (
-                                <span className="block text-slate-500" data-testid="cockpit-apply-pillar">
+                                <span className="block text-ink-muted" data-testid="cockpit-apply-pillar">
                                   Living-plan pillar: {growthResult.living_pillar_rescore.rescored ? 're-scored' : `not re-scored (${String(growthResult.living_pillar_rescore.refused ?? 'no reason reported')})`} · {String(growthResult.living_pillar_rescore.basis ?? '')}
                                 </span>
                               )}
@@ -2048,21 +2048,21 @@ export const VSBCockpit: React.FC = () => {
                           {' · '}repo: {growthResult.repo_refresh?.action ?? 'no repo yet'}
                         </p>
                         {growthResult.outcome_basis && (
-                          <p className="text-[9px] text-slate-500 leading-relaxed" data-testid="evolve-outcome-basis">
+                          <p className="text-xs text-ink-muted leading-relaxed" data-testid="evolve-outcome-basis">
                             {growthResult.outcome_basis}
                           </p>
                         )}
                         {/* the API also says what the generation counter MEANS; the self-check found this
                             field was produced and rendered nowhere */}
                         {growthResult.generation_basis && (
-                          <p className="text-[9px] text-slate-600 leading-relaxed" data-testid="evolve-generation-basis">
+                          <p className="text-xs text-ink-muted leading-relaxed" data-testid="evolve-generation-basis">
                             {growthResult.generation_basis}
                           </p>
                         )}
                         {/* W493 (self-check) - both of these were produced by the API and reached no
                             page until the corrected `keys` check named them. */}
                         {growthResult.pending_cca_is_from_an_earlier_cycle && (
-                          <p className="text-[9px] text-amber-400/80 leading-relaxed" data-testid="evolve-inherited-cca">
+                          <p className="text-xs text-warn leading-relaxed" data-testid="evolve-inherited-cca">
                             This cycle proposed nothing — the pending review is from an EARLIER cycle, not this one.
                           </p>
                         )}
@@ -2074,60 +2074,60 @@ export const VSBCockpit: React.FC = () => {
               <Card className="p-6">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div>
-                    <h4 className="text-sm font-black text-white uppercase tracking-wide">End-to-end Transformation</h4>
+                    <h4 className="text-sm font-black text-ink uppercase tracking-wide">End-to-end Transformation</h4>
                     {/* W493 (refutation) - "simulated on a digital twin" names a twin model that does
                         not exist; the cascade runs as staged prompts on the in-house fabric. */}
-                    <p className="text-[11px] text-slate-500 mt-1">Run the whole org cascade for this VSB: Chief of the Board → Board → AI CEO → C-Suite → CoE → BTO → Build-to-Order, governed arms-length and run as staged prompts on the in-house fabric — no twin model is simulated.</p>
+                    <p className="text-xs text-ink-muted mt-1">Run the whole org cascade for this VSB: Chief of the Board → Board → AI CEO → C-Suite → CoE → BTO → Build-to-Order, governed arms-length and run as staged prompts on the in-house fabric — no twin model is simulated.</p>
                   </div>
-                  <Button type="button" onClick={runTransformation} disabled={txRunning} className="bg-highlight text-sovereign flex items-center gap-2 text-xs shrink-0">
+                  <Button type="button" onClick={runTransformation} disabled={txRunning} className="bg-highlight text-accent-ink flex items-center gap-2 text-xs shrink-0">
                     {txRunning ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />} Run transformation
                   </Button>
                 </div>
-                {txErr && <p data-testid="cockpit-transformation-error" role="alert" className="text-[10px] font-bold text-vital mt-2">{txErr}</p>}
+                {txErr && <p data-testid="cockpit-transformation-error" role="alert" className="text-xs font-bold text-danger mt-2">{txErr}</p>}
               </Card>
               {tx && (
                 <>
                   <Card className="p-6">
                     {/* W481 (FU-122) — 'validated' is three-state and a presence check is never a verification */}
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Cascade ({(tx.cascade || []).length} stages · {tx.validation?.verified_stages ?? 0}/{tx.validation?.assessable_stages ?? '—'} assessable verified · {tx.validation?.validated === true ? 'validated' : tx.validation?.validated === false ? 'not validated' : 'not assessable'})</h4>
+                    <h4 className="text-xs font-semibold text-ink-muted mb-3">Cascade ({(tx.cascade || []).length} stages · {tx.validation?.verified_stages ?? 0}/{tx.validation?.assessable_stages ?? '—'} assessable verified · {tx.validation?.validated === true ? 'validated' : tx.validation?.validated === false ? 'not validated' : 'not assessable'})</h4>
                     {tx.validation?.validated_basis && (
-                      <p className="text-[10px] text-amber-400/90 font-semibold mb-3 leading-relaxed">{tx.validation.validated === true ? 'Validated — ' : tx.validation.validated === false ? 'Not validated — ' : 'Not assessable — '}{tx.validation.validated_basis}</p>
+                      <p className="text-xs text-warn font-semibold mb-3 leading-relaxed">{tx.validation.validated === true ? 'Validated — ' : tx.validation.validated === false ? 'Not validated — ' : 'Not assessable — '}{tx.validation.validated_basis}</p>
                     )}
                     <div className="space-y-2">
                       {(tx.cascade || []).map((s: Dict, i: number) => (
-                        <div key={i} title={s.basis ?? ''} className="flex items-start gap-3 text-[11px]">
+                        <div key={i} title={s.basis ?? ''} className="flex items-start gap-3 text-xs">
                           <span className="text-highlight font-black shrink-0">{s.step}.</span>
                           <div>
-                            <span className="text-white font-black uppercase tracking-wide">{s.tier}</span>
-                            {s.delegates_to && <span className="text-slate-600"> → {s.delegates_to}</span>}
-                            <p className="text-slate-500">{s.action}</p>
-                            {s.basis && <p className="text-slate-600 text-[10px] leading-relaxed">{s.checks === 'presence' ? 'presence check: ' : ''}{s.basis}</p>}
+                            <span className="text-ink font-black uppercase tracking-wide">{s.tier}</span>
+                            {s.delegates_to && <span className="text-ink-muted"> → {s.delegates_to}</span>}
+                            <p className="text-ink-muted">{s.action}</p>
+                            {s.basis && <p className="text-ink-muted text-xs leading-relaxed">{s.checks === 'presence' ? 'presence check: ' : ''}{s.basis}</p>}
                           </div>
                           {/* W461 — three states: verified · not assessable (nothing is checked) · checked and failed */}
                           {s.verified === true ? (s.checks === 'delivery'
-                              ? <ShieldCheck size={12} className="text-emerald-400 ml-auto shrink-0 mt-0.5" />
-                              : <ShieldCheck size={12} className="text-slate-400 ml-auto shrink-0 mt-0.5" aria-label={`${s.checks} check only`} />)
-                            : s.verified === null ? <span className="text-slate-500 ml-auto shrink-0 font-black" aria-label="not assessable">—</span>
-                            : <span className="text-amber-400 ml-auto shrink-0 font-black" aria-label="checked and not verified">○</span>}
+                              ? <ShieldCheck size={12} className="text-ok ml-auto shrink-0 mt-0.5" />
+                              : <ShieldCheck size={12} className="text-ink-muted ml-auto shrink-0 mt-0.5" aria-label={`${s.checks} check only`} />)
+                            : s.verified === null ? <span className="text-ink-muted ml-auto shrink-0 font-black" aria-label="not assessable">—</span>
+                            : <span className="text-warn ml-auto shrink-0 font-black" aria-label="checked and not verified">○</span>}
                         </div>
                       ))}
                     </div>
                   </Card>
                   <div className="grid grid-cols-1 @[700px]:grid-cols-2 gap-4">
                     <Card className="p-6">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2"><Boxes size={14} /> Operational delivery resources</h4>
-                      <div className="flex flex-wrap gap-1.5">{(tx.operational_delivery_resources || []).map((r: string, i: number) => <span key={i} className="px-2 py-1 rounded-md bg-slate-800 text-[9px] font-black uppercase text-slate-300">{r}</span>)}</div>
+                      <h4 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2"><Boxes size={14} /> Operational delivery resources</h4>
+                      <div className="flex flex-wrap gap-1.5">{(tx.operational_delivery_resources || []).map((r: string, i: number) => <span key={i} className="px-2 py-1 rounded-md bg-surface-raised text-xs font-black uppercase text-ink-secondary">{r}</span>)}</div>
                     </Card>
                     <Card className="p-6">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2"><ScrollText size={14} /> Products / Services catalogue ({(tx.products_services_catalogue || []).length})</h4>
-                      <ul className="text-[11px] text-slate-300 space-y-1">{(tx.products_services_catalogue || []).slice(0, 10).map((p: Dict, i: number) => <li key={i}>· {p.name}</li>)}</ul>
+                      <h4 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2"><ScrollText size={14} /> Products / Services catalogue ({(tx.products_services_catalogue || []).length})</h4>
+                      <ul className="text-xs text-ink-secondary space-y-1">{(tx.products_services_catalogue || []).slice(0, 10).map((p: Dict, i: number) => <li key={i}>· {p.name}</li>)}</ul>
                     </Card>
                   </div>
                   {tx.digital_twin?.projection && (
                     <Card className="p-6">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Structural twin · projection (not a simulation)</h4>
-                      <p className="text-[11px] text-slate-400">API-surface coverage projected: <span className="text-highlight font-black">{String(tx.digital_twin.projection.projected ?? '—')}</span> (current {String(tx.digital_twin.projection.current ?? '—')}, {tx.digital_twin.projection.formula}) · intent gate: {tx.governance?.status}{tx.governance?.content_screened === false ? ' (the intent only — not this projection)' : ''}</p>
-                      <p className="text-[10px] text-amber-400/90 font-semibold mt-1.5 leading-relaxed">{tx.digital_twin.projection.note}</p>
+                      <h4 className="text-xs font-semibold text-ink-muted mb-2">Structural twin · projection (not a simulation)</h4>
+                      <p className="text-xs text-ink-muted">API-surface coverage projected: <span className="text-highlight font-black">{String(tx.digital_twin.projection.projected ?? '—')}</span> (current {String(tx.digital_twin.projection.current ?? '—')}, {tx.digital_twin.projection.formula}) · intent gate: {tx.governance?.status}{tx.governance?.content_screened === false ? ' (the intent only — not this projection)' : ''}</p>
+                      <p className="text-xs text-warn font-semibold mt-1.5 leading-relaxed">{tx.digital_twin.projection.note}</p>
                     </Card>
                   )}
                 </>
@@ -2135,36 +2135,36 @@ export const VSBCockpit: React.FC = () => {
 
               {/* Build-to-Order configurator — assemble the entity's components into a build blueprint */}
               <Card className="p-6 space-y-4">
-                <h4 className="text-sm font-black text-white uppercase tracking-wide flex items-center gap-2"><Boxes size={15} className="text-aura" /> Build-to-Order configurator</h4>
-                <p className="text-[11px] text-slate-500">Select the components to assemble into this entity's build blueprint.</p>
+                <h4 className="text-sm font-black text-ink uppercase tracking-wide flex items-center gap-2"><Boxes size={15} className="text-accent" /> Build-to-Order configurator</h4>
+                <p className="text-xs text-ink-muted">Select the components to assemble into this entity's build blueprint.</p>
                 <div className="flex flex-wrap gap-2">
                   {btoComponents.map(comp => {
                     const on = btoSel.includes(comp.id);
                     return (
                       <button key={comp.id} type="button"
                         onClick={() => setBtoSel(s => on ? s.filter(x => x !== comp.id) : [...s, comp.id])}
-                        className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${on ? 'bg-aura/20 text-aura border border-aura/40' : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'}`}>
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${on ? 'bg-accent/20 text-accent border border-aura/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
                         {comp.label || comp.id}
                       </button>
                     );
                   })}
                 </div>
-                <Button type="button" onClick={configureBto} disabled={btoBusy || btoSel.length === 0} className="bg-aura text-sovereign flex items-center gap-2 text-xs">
+                <Button type="button" onClick={configureBto} disabled={btoBusy || btoSel.length === 0} className="bg-accent text-accent-ink flex items-center gap-2 text-xs">
                   {btoBusy ? <Loader2 size={14} className="animate-spin" /> : <Boxes size={14} />} Configure build ({btoSel.length})
                 </Button>
-                {btoErr && <p data-testid="cockpit-configuration-error" role="alert" className="text-[10px] font-bold text-vital">{btoErr}</p>}
+                {btoErr && <p data-testid="cockpit-configuration-error" role="alert" className="text-xs font-bold text-danger">{btoErr}</p>}
                 {btoBlueprint && (
-                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-                    <p className="text-[11px] text-slate-300"><span className="text-white font-black">{btoBlueprint.entity_name}</span> — {btoBlueprint.component_count} components · {btoBlueprint.resource_count} product resources</p>
+                  <div className="p-4 rounded-xl bg-surface border border-subtle space-y-2">
+                    <p className="text-xs text-ink-secondary"><span className="text-ink font-black">{btoBlueprint.entity_name}</span> — {btoBlueprint.component_count} components · {btoBlueprint.resource_count} product resources</p>
                     {((btoBlueprint.unknown_slugs?.length ?? 0) + (btoBlueprint.unknown_components?.length ?? 0)) > 0 && (
-                      <p data-testid="cockpit-bto-unknown" className="text-[10px] text-amber-400">
+                      <p data-testid="cockpit-bto-unknown" className="text-xs text-warn">
                         Not recognised, and in neither count: {[...(btoBlueprint.unknown_components ?? []), ...(btoBlueprint.unknown_slugs ?? [])].map(String).join(' · ')}
                       </p>
                     )}
                     <div className="flex flex-wrap gap-1.5">
-                      {Object.keys(btoBlueprint.components || {}).map(k => <span key={k} className="px-2 py-0.5 rounded-md bg-slate-800 text-[9px] font-black uppercase text-slate-300">{k}</span>)}
+                      {Object.keys(btoBlueprint.components || {}).map(k => <span key={k} className="px-2 py-0.5 rounded-md bg-surface-raised text-xs font-black uppercase text-ink-secondary">{k}</span>)}
                     </div>
-                    <p className="text-[8px] font-mono text-slate-600">blueprint {String(btoBlueprint.blueprint_id).slice(0, 8)}</p>
+                    <p className="text-xs font-mono text-ink-muted">blueprint {String(btoBlueprint.blueprint_id).slice(0, 8)}</p>
                   </div>
                 )}
               </Card>
@@ -2186,17 +2186,17 @@ export const VSBCockpit: React.FC = () => {
 
           {tab === 'chat' && (
             <Card className="p-6 space-y-4">
-              <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                <MessageCircle size={14} /> Converse with {detail.name} <span className="text-slate-600 normal-case font-bold">— grounded in this entity's record, in-house</span>
+              <h4 className="text-xs font-semibold text-ink-muted flex items-center gap-2">
+                <MessageCircle size={14} /> Converse with {detail.name} <span className="text-ink-muted normal-case font-bold">— grounded in this entity's record, in-house</span>
               </h4>
               <div className="space-y-3 max-h-[440px] overflow-y-auto">
                 {messages.length === 0 && (
-                  <p className="text-[11px] text-slate-600">Ask the enterprise about its mission, plan, next steps, or risks — its avatar answers grounded in this VSB, on Workstation's own fabric.</p>
+                  <p className="text-xs text-ink-muted">Ask the enterprise about its mission, plan, next steps, or risks — its avatar answers grounded in this VSB, on Workstation's own fabric.</p>
                 )}
                 {messages.map((m, i) => (
                   <div key={i} className={m.role === 'you' ? 'text-right' : ''}>
-                    <div className={`inline-block max-w-[85%] text-left p-3 rounded-2xl text-[12px] leading-relaxed ${m.role === 'you' ? 'bg-highlight/15 text-slate-200' : 'bg-slate-900 border border-slate-800 text-slate-300'}`}>
-                      {m.attached && <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase text-aura mb-1"><Paperclip size={10} /> image attached</span>}
+                    <div className={`inline-block max-w-[85%] text-left p-3 rounded-2xl text-[12px] leading-relaxed ${m.role === 'you' ? 'bg-highlight/15 text-ink-secondary' : 'bg-surface border border-subtle text-ink-secondary'}`}>
+                      {m.attached && <span className="inline-flex items-center gap-1 text-xs font-black uppercase text-accent mb-1"><Paperclip size={10} /> image attached</span>}
                       {/* W1255 - the enterprise's reply is rendered by the shared renderer: set in a paragraph as it came, the
                           floor's frame reached the person as raw markdown. A person's own words are shown as typed. */}
                       {m.role === 'vsb'
@@ -2204,17 +2204,17 @@ export const VSBCockpit: React.FC = () => {
                         : <p className="whitespace-pre-wrap font-sans">{m.text}</p>}
                       <div className="flex flex-wrap gap-1.5 mt-2">
                         {m.role === 'vsb' && m.served_by && (
-                          (() => { const b = provenanceBadge(m.served_by, m.is_external); return <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()
+                          (() => { const b = provenanceBadge(m.served_by, m.is_external); return <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()
                         )}
                         {/* W490 (refutation) — a badge naming the provider is only true when it READ the
                             image. On the failure path image_served_by is set (transmission was attempted)
                             while image_understood stays false, so the badge said 'vision · via openai'
                             about an analysis that never happened. */}
                         {m.role === 'vsb' && m.image_served_by && m.image_understood && (
-                          (() => { const b = provenanceBadge(m.image_served_by, m.image_is_external); return <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${b.cls}`} title={b.title}>vision · {b.label}</span>; })()
+                          (() => { const b = provenanceBadge(m.image_served_by, m.image_is_external); return <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${b.cls}`} title={b.title}>vision · {b.label}</span>; })()
                         )}
                         {m.role === 'vsb' && m.attached_requested && m.image_understood === false && (
-                          <span data-testid="cockpit-image-not-read" className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">
+                          <span data-testid="cockpit-image-not-read" className="text-xs font-black uppercase px-2 py-0.5 rounded bg-amber-500/20 text-warn">
                             {m.image_status === 'failed_external'
                               ? 'image SENT externally and not read'
                               : m.image_status === 'blocked_by_policy'
@@ -2228,55 +2228,55 @@ export const VSBCockpit: React.FC = () => {
                 ))}
               </div>
               {pendingImage && (
-                <div className="flex items-center gap-2 text-[10px] text-aura">
+                <div className="flex items-center gap-2 text-xs text-accent">
                   <Paperclip size={11} /> {pendingImage.name}
-                  <button type="button" onClick={() => setPendingImage(null)} className="text-slate-500 hover:text-white">✕</button>
+                  <button type="button" onClick={() => setPendingImage(null)} className="text-ink-muted hover:text-ink">✕</button>
                 </div>
               )}
               <div className="flex items-center gap-2">
                 <input aria-label="Message the VSB" value={chatInput} onChange={e => { setChatInput(e.target.value); keepDraft(converseDraft(selected), e.target.value); }}
                   onKeyDown={e => { if (e.key === 'Enter') sendChat(); }}
                   placeholder={listening ? 'Listening…' : 'Ask about this enterprise…'}
-                  className="flex-1 text-xs bg-slate-950 border border-slate-900 rounded-xl p-3 text-slate-300" />
+                  className="flex-1 text-xs bg-overlay border border-subtle rounded-xl p-3 text-ink-secondary" />
                 <label aria-label="Attach an image" title="Attach an image (analysed by the in-house vision model)"
-                  className="p-3 rounded-xl shrink-0 bg-slate-800 text-slate-400 hover:text-white cursor-pointer transition-all">
+                  className="p-3 rounded-xl shrink-0 bg-surface-raised text-ink-muted hover:text-ink cursor-pointer transition-all">
                   <Paperclip size={14} />
                   <input type="file" accept="image/*" className="hidden" onChange={e => attachImage(e.target.files?.[0])} />
                 </label>
                 {SpeechRec && (
                   <button type="button" onClick={listenVoice} aria-label={listening ? 'Stop listening' : 'Speak to the enterprise'}
                     title="Voice input (browser-native, in-house)"
-                    className={`p-3 rounded-xl shrink-0 transition-all ${listening ? 'bg-vital/20 text-vital animate-pulse' : 'bg-slate-800 text-slate-400 hover:text-white'}`}>
+                    className={`p-3 rounded-xl shrink-0 transition-all ${listening ? 'bg-vital/20 text-danger animate-pulse' : 'bg-surface-raised text-ink-muted hover:text-ink'}`}>
                     <Mic size={14} />
                   </button>
                 )}
                 {canSpeak && (
                   <button type="button" onClick={() => setSpeakReplies(s => !s)} aria-label="Toggle spoken replies"
                     title="Speak the enterprise's replies aloud (browser-native)"
-                    className={`p-3 rounded-xl shrink-0 transition-all ${speakReplies ? 'bg-aura/20 text-aura' : 'bg-slate-800 text-slate-400 hover:text-white'}`}>
+                    className={`p-3 rounded-xl shrink-0 transition-all ${speakReplies ? 'bg-accent/20 text-accent' : 'bg-surface-raised text-ink-muted hover:text-ink'}`}>
                     <Volume2 size={14} />
                   </button>
                 )}
                 <select aria-label="Response language" value={chatLang} onChange={e => setChatLang(e.target.value)}
                   title="Respond in this language (in-house)"
-                  className="text-[10px] font-black uppercase bg-slate-800 border border-slate-800 rounded-xl text-slate-300 px-2 py-3 shrink-0">
+                  className="text-xs font-black uppercase bg-surface-raised border border-subtle rounded-xl text-ink-secondary px-2 py-3 shrink-0">
                   {['', 'Arabic', 'Urdu', 'French', 'Spanish', 'Hindi', 'Bengali', 'Mandarin', 'Turkish', 'Malay', 'Swahili'].map(l => (
                     <option key={l || 'en'} value={l}>{l || 'English'}</option>
                   ))}
                 </select>
-                <Button type="button" onClick={() => sendChat()} disabled={chatting || (!chatInput.trim() && !pendingImage)} className="bg-highlight text-sovereign flex items-center gap-2 text-xs shrink-0">
+                <Button type="button" onClick={() => sendChat()} disabled={chatting || (!chatInput.trim() && !pendingImage)} className="bg-highlight text-accent-ink flex items-center gap-2 text-xs shrink-0">
                   {chatting ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Send
                 </Button>
               </div>
-              {chatErr && <p role="alert" data-testid="cockpit-chat-error" className="text-[10px] font-bold text-vital">{chatErr}</p>}
+              {chatErr && <p role="alert" data-testid="cockpit-chat-error" className="text-xs font-bold text-danger">{chatErr}</p>}
               {/* W1253 - what was being written to this enterprise before is back in the box, and said so */}
               {keptMsg && chatInput === keptMsg && (
-                <p role="status" data-testid="cockpit-draft-restored" className="text-[10px] font-semibold text-sky-300">
+                <p role="status" data-testid="cockpit-draft-restored" className="text-xs font-semibold text-info">
                   What you were writing to this enterprise before is back in the box. It is kept in this browser tab until a
                   reply comes. Press Send when you are ready.
                 </p>
               )}
-              <p className="text-[9px] text-slate-600">Voice (browser-native, in-house) + image (analysed in-house by a local Ollama vision model, with honest provenance) — no external service required.</p>
+              <p className="text-xs text-ink-muted">Voice (browser-native, in-house) + image (analysed in-house by a local Ollama vision model, with honest provenance) — no external service required.</p>
             </Card>
           )}
         </>

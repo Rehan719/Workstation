@@ -238,7 +238,7 @@ export const DigitalReactor: React.FC = () => {
               </div>
             ) : (
               log.map((line, i) => {
-                const cls = line.startsWith('[ERROR]') ? 'text-red-400'
+                const cls = line.startsWith('[ERROR]') ? 'text-danger'
                   : line.startsWith('[SYSTEM]') ? 'text-accent'
                   : line.includes('[INIT]') || line.includes('[PROCESS]') ? 'text-highlight'
                   : line.includes('[VALIDATE]') ? 'text-warn'

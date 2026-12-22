@@ -2729,9 +2729,10 @@
     "test_w1900_",
     "test_w1922_",
     "test_w1927_",
+    "test_w2409_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P11.18",
@@ -2743,6 +2744,7 @@
     "test_w1953_",
     "test_w1957_",
     "test_w1958_",
+    "test_w2410_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -4080,9 +4082,10 @@
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3315_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P17.17",

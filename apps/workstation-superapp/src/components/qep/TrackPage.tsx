@@ -46,26 +46,26 @@ export const TrackPage: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   if (!signedIn) return null;
   return (
     <section data-testid="track-page" aria-label="Tracks" className="space-y-2">
-      {held && <p data-testid="track-page-held" className="text-[10px] text-slate-400">{held}</p>}
+      {held && <p data-testid="track-page-held" className="text-xs text-ink-muted">{held}</p>}
       {tracks?.delivered && <p data-testid="track-page-delivered" className="text-[10px] text-amber-300">{tracks.delivered}</p>}
       {next && (
-        <div data-testid="next-lesson" className="p-2 rounded border border-slate-800">
-          <p data-testid="next-lesson-why" className="text-[10px] text-slate-300">{next.why}</p>
+        <div data-testid="next-lesson" className="p-2 rounded border border-subtle">
+          <p data-testid="next-lesson-why" className="text-xs text-ink-secondary">{next.why}</p>
           {next.lesson && (
             <button type="button" data-testid="next-lesson-play" onClick={() => setPlaying(next.lesson?.id ?? '')}
-              className="text-[10px] underline">Play: {next.lesson.objective}</button>
+              className="text-xs underline">Play: {next.lesson.objective}</button>
           )}
         </div>
       )}
       {tracks && (
         <ol data-testid="track-list" className="space-y-2">
           {tracks.tracks.map(t => (
-            <li key={t.id} data-testid="track" className="p-2 rounded border border-slate-800">
-              <h4 className="text-[11px] font-bold text-slate-200">{t.order}. {t.name}</h4>
-              <p data-testid="track-state" className="text-[10px] text-slate-400">{t.said}</p>
+            <li key={t.id} data-testid="track" className="p-2 rounded border border-subtle">
+              <h4 className="text-xs font-bold text-ink-secondary">{t.order}. {t.name}</h4>
+              <p data-testid="track-state" className="text-xs text-ink-muted">{t.said}</p>
               {t.open && (
                 <>
-                  <ul className="text-[10px] text-slate-300">
+                  <ul className="text-xs text-ink-secondary">
                     {t.course.map(c => (
                       <li key={c.id}>
                         <button type="button" data-testid="track-lesson-play" onClick={() => setPlaying(c.id)} className="underline">
@@ -75,8 +75,8 @@ export const TrackPage: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
                     ))}
                   </ul>
                   <button type="button" data-testid="track-record-ask" onClick={() => void askRecord(t.id)}
-                    className="text-[10px] underline">Ask for the record of completion</button>
-                  {records[t.id] && <p role="status" data-testid="track-record-said" className="text-[10px] text-amber-300">{records[t.id]}</p>}
+                    className="text-xs underline">Ask for the record of completion</button>
+                  {records[t.id] && <p role="status" data-testid="track-record-said" className="text-xs text-warn">{records[t.id]}</p>}
                 </>
               )}
             </li>

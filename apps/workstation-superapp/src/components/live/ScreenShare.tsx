@@ -8,8 +8,8 @@ import { apiJson, errorMessage } from '../../lib/api';
 
 interface ScreenState { sharing: string | null; yours: boolean; said: string; relay: string }
 
-const small = 'text-[11px] text-slate-400 leading-relaxed';
-const act = 'text-[10px] font-bold text-aura underline disabled:text-slate-600 disabled:no-underline';
+const small = 'text-xs text-ink-muted leading-relaxed';
+const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 
 export const ScreenShare: React.FC<{ base: string; query?: string; onTrack?: (s: MediaStream | null) => void }> = ({ base, query = '', onTrack }) => {
   const [state, setState] = useState<ScreenState | null>(null);

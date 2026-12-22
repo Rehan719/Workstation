@@ -2610,12 +2610,13 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
 
 
 @router.post("/establish/stream")
-async def genesis_establish_stream(req: EstablishRequest, user: dict | None = Depends(get_current_user)):
+async def genesis_establish_stream(req: EstablishRequest, request: Request,
+                                   user: dict | None = Depends(get_current_user)):
     """SSE-streamed establishment — users WATCH the VSB being born: naming → constitutional
     attestation → genome encoding → Board + Chief → living economy → living-entity registration →
     business plan → delivery swarm → operational. Every event reflects a REAL completed step (the
     same machinery as the blocking /establish; nothing is narrated that did not happen)."""
-    from fastapi.responses import StreamingResponse
+    from agentic_core.interop.agui.adapter import respond as agui_respond   # W3315 (AP-16, G31): the one adapter call
     import json as _json
     import uuid as _uuid
     import time as _time
@@ -2871,9 +2872,10 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
     _stream = _released_after1736(_stream, _claim1736)   # W1736 - the claim let go at the end unless its entity was saved
     _stream = _kept_in_stream1242c(_stream, req)
     #  W1242 - the stream's calls carry the class its request declares, declared where the stream runs
-    return StreamingResponse(_within_class(_stream(), journey_data_class(req.domain, req.problem, req.adult_learners_confirmed)["data_class"]),
-                             media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    #  W3315 (AP-16, G31) - answered through the one adapter: the pages' form is the frames as written, each with its id;
+    #  the Genesis page asks for AG-UI (lib/agui.ts), so its run is kept in the founder's own run log and resumes
+    return agui_respond(request, _within_class(_stream(), journey_data_class(req.domain, req.problem, req.adult_learners_confirmed)["data_class"]),
+                        route="/api/v1/genesis/establish/stream", user=user)
 
 
 #  W1825 (merged round M45; P5.1's ACCEPT, the summary) - THE ONE-TENANT JOURNEY'S SUMMARY, STAGE BY STAGE. What each

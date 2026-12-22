@@ -275,7 +275,7 @@ export const CreatorStudio: React.FC = () => {
               </button>
             </div>
             {error && (
-              <p className="text-xs text-red-400 px-1">{error}</p>
+              <p className="text-xs text-danger px-1">{error}</p>
             )}
             {/* W1038 - the question is here, under the button a generation is asked from; it was only beside the
                 canvas's own button, and the intent bar's button asked nothing */}

@@ -35,7 +35,7 @@ const TOP_TABS: Array<[string, string]> = [['discover', 'Discover'], ['review', 
 //  many sources were retrieved for it. One line for the four tools; an answer that says neither draws nothing.
 const WhatThisIs: React.FC<{ result: any }> = ({ result }) => (
   typeof result?.what_this_is === 'string' && result.what_this_is ? (
-    <p data-testid="science-what-this-is" className="text-[10px] text-amber-400 leading-relaxed border border-amber-500/30 rounded-lg p-2">
+    <p data-testid="science-what-this-is" className="text-xs text-warn leading-relaxed border border-amber-500/30 rounded-lg p-2">
       {result.what_this_is}
       {typeof result?.sources_retrieved === 'number' ? ` Sources retrieved: ${result.sources_retrieved}.` : ''}
     </p>
@@ -85,22 +85,22 @@ export const ScienceHub: React.FC = () => {
     <div className="space-y-12 pb-24">
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
-          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter italic break-words">Frontier of Discovery</h1>
+          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-ink tracking-tighter italic break-words">Frontier of Discovery</h1>
           <div className="flex items-center gap-4">
-             <p className="text-highlight font-black uppercase text-[10px] tracking-[0.3em]">Science Hub • the tools are in the tabs below</p>
+             <p className="text-highlight font-black uppercase text-xs tracking-[0.3em]">Science Hub • the tools are in the tabs below</p>
              {/* W493 (FU-154, sweep S10.5, C4) - these read "GUIDED MODE" / "ENCOURAGING TONE" as
                  though the hub adapted to them. Nothing does: only this badge reads the values.
                  No affordance is gated on the mode and no request carries the tone. They are
                  saved preferences, and the badges now say so. */}
-             <Badge color="highlight" className="text-[8px]"
+             <Badge color="highlight" className="text-xs"
                     title="a saved preference - no affordance on this hub is gated on it yet">{layout} MODE (saved pref.)</Badge>
-             <Badge color="aura" className="text-[8px]"
+             <Badge color="aura" className="text-xs"
                     title="a saved preference - no request from this hub carries it yet">{emotionalAdjustment} TONE (saved pref.)</Badge>
           </div>
         </div>
         <div className="flex gap-4 flex-wrap shrink-0">
            <Button type="button" onClick={() => navigate('/projects?realm=science&domain=research')} variant="outline"><History size={18} /> Science projects</Button>
-           <Button type="button" onClick={() => navigate('/reactor?domain=science')} className="bg-highlight text-sovereign shadow-xl shadow-highlight/20">
+           <Button type="button" onClick={() => navigate('/reactor?domain=science')} className="bg-highlight text-accent-ink shadow-xl shadow-highlight/20">
               <Microscope size={18} /> Open the Reactor (science)
            </Button>
         </div>
@@ -109,34 +109,34 @@ export const ScienceHub: React.FC = () => {
 
       <Card className="p-10 space-y-10">
          <div className="flex justify-between items-center border-b border-white/5 pb-8">
-            <h3 className="text-2xl font-black text-white flex items-center gap-4 uppercase tracking-tight">
+            <h3 className="text-2xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
                <Layers size={24} className="text-highlight" />
                Scholarly Engines
             </h3>
-            <div role="tablist" aria-label="Science Hub" className="flex flex-wrap gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800">
+            <div role="tablist" aria-label="Science Hub" className="flex flex-wrap gap-2 p-1 rounded-2xl bg-surface border border-subtle">
                {TOP_TABS.map(([id, name]) => {
                  const on = id === 'research' ? investigating : activeTab === id;
                  return (
                    <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setActiveTab(id)}
-                           className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${on ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>{name}</button>
+                           className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${on ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>{name}</button>
                  );
                })}
             </div>
          </div>
          {investigating && (
-            <div className="flex flex-wrap gap-4 p-1 rounded-2xl bg-slate-900 border border-slate-800 w-fit">
-               <button type="button" onClick={() => setActiveTab('research')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'research' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Research</button>
+            <div className="flex flex-wrap gap-4 p-1 rounded-2xl bg-surface border border-subtle w-fit">
+               <button type="button" onClick={() => setActiveTab('research')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'research' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Research</button>
                {/* P3.30 (ledger v16 R5.10) — POST /api/v1/science/hypothesis had no screen */}
-               <button type="button" onClick={() => setActiveTab('hypothesis')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'hypothesis' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Hypotheses</button>
-               <button type="button" onClick={() => setActiveTab('design')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'design' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Experiment Design</button>
-               <button type="button" onClick={() => setActiveTab('literature')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'literature' ? 'bg-slate-800 text-highlight shadow-lg' : 'text-slate-500 hover:text-white'}`}>Literature</button>
+               <button type="button" onClick={() => setActiveTab('hypothesis')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'hypothesis' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Hypotheses</button>
+               <button type="button" onClick={() => setActiveTab('design')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'design' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Experiment Design</button>
+               <button type="button" onClick={() => setActiveTab('literature')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'literature' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Literature</button>
             </div>
          )}
 
          <div className="space-y-12">
-            {methodsNote && <p className="text-[10px] text-amber-400" data-testid="science-methods-note">{methodsNote}</p>}
+            {methodsNote && <p className="text-xs text-warn" data-testid="science-methods-note">{methodsNote}</p>}
             {/* W824 (FU-862) - A STATED ABSENCE. The manufacturing-record gate has routes and no screen. */}
-            <p className="text-[10px] text-slate-500 leading-relaxed" data-testid="science-gmp-absent">
+            <p className="text-xs text-ink-muted leading-relaxed" data-testid="science-gmp-absent">
               Not on this page: the manufacturing-record (GMP) gate - a roster of named signatories, batch records, and
               their signing. Its routes exist (/api/v1/science/gmp/...) and no screen calls them.
             </p>
@@ -187,7 +187,7 @@ export const ScienceHub: React.FC = () => {
             ) : activeTab === 'literature' ? (
               <DomainTool
                 title={T['literature'].title}
-                description={<>Pose a research question — you get a themed outline and search strategy for a review you would run (themes, search terms, gaps). Workstation's <span className="text-aura">own</span> AI composes it, in-house; no search or review is run here.</>}
+                description={<>Pose a research question — you get a themed outline and search strategy for a review you would run (themes, search terms, gaps). Workstation's <span className="text-accent">own</span> AI composes it, in-house; no search or review is run here.</>}
                 endpoint="/api/v1/science/literature"
                 resultKey="outline"
                 renderAfter={whatThisIs}
@@ -201,7 +201,7 @@ export const ScienceHub: React.FC = () => {
             ) : (
               <DomainTool
                 title={T['research'].title}
-                description={<>Pose a research question — you get a structured draft composed by the model, with no sources retrieved, seen through the methodology you choose as a lens. Workstation's <span className="text-aura">own</span> AI composes it, in-house.</>}
+                description={<>Pose a research question — you get a structured draft composed by the model, with no sources retrieved, seen through the methodology you choose as a lens. Workstation's <span className="text-accent">own</span> AI composes it, in-house.</>}
                 endpoint="/api/v1/science/synthesise"
                 resultKey="report"
                 renderAfter={whatThisIs}

@@ -11,8 +11,8 @@ interface Item { seq: number; kind: 'stroke' | 'text'; points?: number[][]; text
 interface Board { page: number; seq: number; items: Item[]; said: string }
 
 const COLOUR: Record<string, string> = { ink: 'currentColor', accent: 'var(--color-aura, currentColor)', highlight: 'var(--color-highlight, currentColor)', vital: 'var(--color-vital, currentColor)' };
-const small = 'text-[11px] text-slate-400 leading-relaxed';
-const act = 'text-[10px] font-bold text-aura underline disabled:text-slate-600 disabled:no-underline';
+const small = 'text-xs text-ink-muted leading-relaxed';
+const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 
 /** base: the room's live routes; query: "" or "?room=breakout"; leads: the person leading may start a new page. */
 export const Whiteboard: React.FC<{ base: string; query?: string; leads?: boolean }> = ({ base, query = '', leads = false }) => {
@@ -41,7 +41,7 @@ export const Whiteboard: React.FC<{ base: string; query?: string; leads?: boolea
     <div className="space-y-1" aria-label="Whiteboard">
       <p className={small} data-testid="whiteboard-said">{board?.said ?? ''}</p>
       <svg ref={svg} role="img" aria-label={`Whiteboard page ${board?.page ?? 1}`} viewBox="0 0 100 60"
-        className="w-full h-40 rounded border border-slate-600 bg-transparent text-slate-200 touch-none"
+        className="w-full h-40 rounded border border-strong bg-transparent text-ink-secondary touch-none"
         onPointerDown={ev => { drawing.current = [point(ev)]; }}
         onPointerMove={ev => { if (drawing.current.length && drawing.current.length < 400) drawing.current.push(point(ev)); }}
         onPointerUp={() => { const pts = drawing.current; drawing.current = []; if (pts.length >= 2) void send({ kind: 'stroke', points: pts, colour: 'ink', width: 2 }); }}>
@@ -58,7 +58,7 @@ export const Whiteboard: React.FC<{ base: string; query?: string; leads?: boolea
         ))}
       </ul>
       <form className="flex gap-2 items-center" onSubmit={ev => { ev.preventDefault(); if (note.trim()) { void send({ kind: 'text', text: note, at: [0.05, 0.1] }); setNote(''); } }}>
-        <label className="text-xs text-slate-300">Note <input value={note} maxLength={200} onChange={e => setNote(e.target.value)} className="bg-transparent border border-slate-600 rounded px-1" /></label>
+        <label className="text-xs text-ink-secondary">Note <input value={note} maxLength={200} onChange={e => setNote(e.target.value)} className="bg-transparent border border-strong rounded px-1" /></label>
         <button type="submit" className={act}>Add to the board</button>
         {leads && <button type="button" className={act} onClick={() => apiJson(`${base}/board/page${query}`, { method: 'POST' }).then(load).catch(e => setSaid(errorMessage(e)))}>New page</button>}
       </form>

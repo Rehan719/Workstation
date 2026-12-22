@@ -16,9 +16,9 @@ interface Joined { peer_id: string; peers: string[]; mesh_cap: number; relay: st
 interface Signal { from: string; kind: string; payload: string }
 interface RecordItem { item_id: string; kind: string; participant_label: string | null; yours: boolean; text: string | null; label: string; removed: string | null; your_consent: string | null; expiry: { policy: string } }
 
-const head = 'text-[10px] font-black uppercase tracking-widest text-highlight';
-const small = 'text-[11px] text-slate-400 leading-relaxed';
-const act = 'text-[10px] font-bold text-aura underline disabled:text-slate-600 disabled:no-underline';
+const head = 'text-xs font-semibold text-highlight';
+const small = 'text-xs text-ink-muted leading-relaxed';
+const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 
 /** A candidate is passed on only when it is a host candidate (the platform's own network). */
 export function hostOnly(candidate: string): boolean {
@@ -116,7 +116,7 @@ export const LiveMeeting: React.FC<{ vsbId: string; meetingId: string }> = ({ vs
     apiJson(`${base}/live/leave`, { method: 'POST' }).then(load).catch(e => setSaid(errorMessage(e)));
   };
 
-  if (refused) return <p role="alert" className="text-xs text-vital">{refused}</p>;
+  if (refused) return <p role="alert" className="text-xs text-danger">{refused}</p>;
   if (!state) return null;
   return (
     <div className="space-y-2" aria-label="Live meeting">
@@ -132,7 +132,7 @@ export const LiveMeeting: React.FC<{ vsbId: string; meetingId: string }> = ({ vs
         </>
       ) : (
         <div className="flex gap-3 items-center">
-          <label className="text-xs text-slate-300"><input type="checkbox" checked={video} onChange={e => setVideo(e.target.checked)} /> Video too (audio first)</label>
+          <label className="text-xs text-ink-secondary"><input type="checkbox" checked={video} onChange={e => setVideo(e.target.checked)} /> Video too (audio first)</label>
           <button type="button" className={act} onClick={() => { void join(); }}>Join with audio</button>
         </div>
       )}
@@ -141,7 +141,7 @@ export const LiveMeeting: React.FC<{ vsbId: string; meetingId: string }> = ({ vs
       {items.length === 0 && <p className={small}>Nothing is kept for this meeting.</p>}
       <ul className="space-y-1">
         {items.map(it => (
-          <li key={it.item_id} className="text-[11px] text-slate-300">
+          <li key={it.item_id} className="text-xs text-ink-secondary">
             {it.kind} · {it.label}{it.participant_label ? ` · ${it.participant_label}` : ''} · kept: {it.expiry.policy}
             {it.removed ? ` · ${it.removed}` : it.text ? `: ${it.text}` : ''}
             {it.yours && !it.removed && (

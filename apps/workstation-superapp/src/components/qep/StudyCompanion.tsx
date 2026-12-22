@@ -40,9 +40,9 @@ const RenderingQuoted: React.FC<{ verse: string; rendering: Rendering }> = ({ ve
     return () => { live = false; };
   }, [url]);
   return (
-    <figure data-testid="study-companion-rendering" className="text-[10px] text-slate-300 mt-1">
+    <figure data-testid="study-companion-rendering" className="text-xs text-ink-secondary mt-1">
       {text && <blockquote data-testid="study-companion-rendering-text" className="whitespace-pre-line">{text.translation_text}</blockquote>}
-      <figcaption data-testid="study-companion-rendering-credit" className="text-[8px] text-slate-500">
+      <figcaption data-testid="study-companion-rendering-credit" className="text-xs text-ink-muted">
         {text ? `${text.translator ?? ''}${text.work ? `, ${text.work}` : ''} - ${text.label}` : (msg || rendering.said)}
       </figcaption>
     </figure>
@@ -76,29 +76,29 @@ export const StudyCompanion: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
 
   if (!signedIn) return null;
   return (
-    <section data-testid="study-companion" aria-label="Study companion" className="space-y-2 p-2 rounded border border-slate-800">
-      <h3 className="text-[11px] font-bold text-slate-200">Study companion</h3>
-      {held && <p data-testid="study-companion-held" className="text-[10px] text-slate-400">{held}</p>}
+    <section data-testid="study-companion" aria-label="Study companion" className="space-y-2 p-2 rounded border border-subtle">
+      <h3 className="text-xs font-bold text-ink-secondary">Study companion</h3>
+      {held && <p data-testid="study-companion-held" className="text-xs text-ink-muted">{held}</p>}
       {about && (
         <>
           {about.delivered && <p data-testid="study-companion-delivered" className="text-[10px] text-amber-300">{about.delivered}</p>}
-          <p data-testid="study-companion-what" className="text-[10px] text-slate-300">{about.what}</p>
-          <p data-testid="study-companion-never" className="text-[9px] text-slate-500">{about.never}</p>
+          <p data-testid="study-companion-what" className="text-xs text-ink-secondary">{about.what}</p>
+          <p data-testid="study-companion-never" className="text-xs text-ink-muted">{about.never}</p>
           <form className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); void ask({ question }); }}>
-            <label className="text-[10px] text-slate-300 flex-1">Theme or question
+            <label className="text-xs text-ink-secondary flex-1">Theme or question
               <input data-testid="study-companion-question" value={question} maxLength={about.most_question}
-                onChange={e => setQuestion(e.target.value)} className="w-full bg-transparent border border-slate-800 rounded px-1" />
+                onChange={e => setQuestion(e.target.value)} className="w-full bg-transparent border border-subtle rounded px-1" />
             </label>
             <button type="submit" data-testid="study-companion-ask" disabled={busy || !question.trim()}
-              className="text-[10px] underline">Select passages</button>
+              className="text-xs underline">Select passages</button>
           </form>
           <form className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); void ask({ passage }); }}>
-            <label className="text-[10px] text-slate-300 flex-1">Or a passage by its numbers (surah:ayah)
+            <label className="text-xs text-ink-secondary flex-1">Or a passage by its numbers (surah:ayah)
               <input data-testid="study-companion-passage" value={passage} maxLength={12}
-                onChange={e => setPassage(e.target.value)} className="w-full bg-transparent border border-slate-800 rounded px-1" />
+                onChange={e => setPassage(e.target.value)} className="w-full bg-transparent border border-subtle rounded px-1" />
             </label>
             <button type="submit" data-testid="study-companion-open" disabled={busy || !passage.trim()}
-              className="text-[10px] underline">Study this passage</button>
+              className="text-xs underline">Study this passage</button>
           </form>
         </>
       )}
@@ -107,37 +107,37 @@ export const StudyCompanion: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
           {/* review 2 (W1957): a ruling question's sentence is drawn once, with the way to a qualified scholar it points to */}
           {answer.ruling
             ? (
-              <div role="status" data-testid="study-companion-ruling" className="text-[10px] text-amber-300">
+              <div role="status" data-testid="study-companion-ruling" className="text-xs text-warn">
                 <p>{answer.ruling.said}</p>
                 {answer.ruling.scholar_route && (
-                  <div data-testid="study-companion-scholar-route" className="text-slate-300 mt-1">
+                  <div data-testid="study-companion-scholar-route" className="text-ink-secondary mt-1">
                     <p className="font-bold">{answer.ruling.scholar_route.heading}</p>
                     <ul className="list-disc pl-4">
                       {answer.ruling.scholar_route.steps.map(x => <li key={x}>{x}</li>)}
                     </ul>
-                    <p className="text-slate-400">{answer.ruling.scholar_route.this_platform}</p>
+                    <p className="text-ink-muted">{answer.ruling.scholar_route.this_platform}</p>
                   </div>
                 )}
               </div>
             )
-            : <p role="status" data-testid="study-companion-said" className="text-[10px] text-slate-300">{answer.said}</p>}
+            : <p role="status" data-testid="study-companion-said" className="text-xs text-ink-secondary">{answer.said}</p>}
           <ol className="space-y-2">
             {answer.passages.map(p => (
-              <li key={p.reference} data-testid="study-companion-item" className="p-2 rounded border border-slate-800">
-                <h4 className="text-[10px] font-bold text-slate-200">Surah {p.verse.replace(':', ', ayah ')}</h4>
+              <li key={p.reference} data-testid="study-companion-item" className="p-2 rounded border border-subtle">
+                <h4 className="text-xs font-bold text-ink-secondary">Surah {p.verse.replace(':', ', ayah ')}</h4>
                 {p.quote
-                  ? <QuotedText className="text-[11px] text-slate-200" text={p.quote} />
-                  : <p data-testid="study-companion-quote-withheld" className="text-[9px] text-slate-400">{p.quote_withheld}</p>}
+                  ? <QuotedText className="text-xs text-ink-secondary" text={p.quote} />
+                  : <p data-testid="study-companion-quote-withheld" className="text-xs text-ink-muted">{p.quote_withheld}</p>}
                 <RenderingQuoted verse={p.verse} rendering={p.rendering} />
                 {p.explanations.length > 0
                   ? <ApprovedExplanations items={p.explanations} />
-                  : <p data-testid="study-companion-no-explanation" className="text-[9px] text-slate-400">{p.explanation_said}</p>}
+                  : <p data-testid="study-companion-no-explanation" className="text-xs text-ink-muted">{p.explanation_said}</p>}
               </li>
             ))}
           </ol>
         </div>
       )}
-      {msg && <p role="alert" data-testid="study-companion-msg" className="text-[9px] text-amber-300">{msg}</p>}
+      {msg && <p role="alert" data-testid="study-companion-msg" className="text-xs text-warn">{msg}</p>}
     </section>
   );
 };

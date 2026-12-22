@@ -41,10 +41,10 @@ export function GuardianDigest() {
   }, []);
   if (!digest || digest.children.length === 0) return null;
   return (
-    <section data-testid="guardian-digest" className="p-3 rounded-lg border border-slate-700 space-y-1">
+    <section data-testid="guardian-digest" className="p-3 rounded-lg border border-subtle space-y-1">
       <p className="font-bold">The last seven days, as facts</p>
       {digest.children.map(c => c.lines.map((l, i) => <p key={`${c.child}-${i}`} data-testid="guardian-digest-line">{l}</p>))}
-      <p className="text-slate-400">{digest.not_a_score} {digest.sent}</p>
+      <p className="text-ink-muted">{digest.not_a_score} {digest.sent}</p>
     </section>
   );
 }
@@ -71,9 +71,9 @@ export function GuardianInsights({ child }: { child: string }) {
   if (!v) return said ? <p role="alert" data-testid="guardian-insights-said">{said}</p> : null;
   const n = (x: string) => Number.parseInt(x, 10);
   return (
-    <div data-testid="guardian-insights" className="space-y-2 pt-2 border-t border-slate-700">
+    <div data-testid="guardian-insights" className="space-y-2 pt-2 border-t border-subtle">
       <p className="font-semibold">What {v.display_name} did, day by day</p>
-      <table data-testid="guardian-days" className="text-[11px] w-full">
+      <table data-testid="guardian-days" className="text-xs w-full">
         <thead><tr><th className="text-left">Day</th><th className="text-left">Sittings</th><th className="text-left">Minutes</th><th className="text-left">Portions you noted</th></tr></thead>
         <tbody>
           {v.days.map(d => (
@@ -82,20 +82,20 @@ export function GuardianInsights({ child }: { child: string }) {
           ))}
         </tbody>
       </table>
-      <p className="text-slate-400" data-testid="guardian-not-a-score">{v.not_a_score} {v.sent}</p>
+      <p className="text-ink-muted" data-testid="guardian-not-a-score">{v.not_a_score} {v.sent}</p>
       <div className="flex flex-wrap gap-2 items-center">
         <label className="text-xs">Minutes a sitting
-          <select data-testid="guardian-sitting" value={v.limits.sitting_minutes} className="ml-1 bg-slate-900 border border-slate-700 rounded text-slate-300"
+          <select data-testid="guardian-sitting" value={v.limits.sitting_minutes} className="ml-1 bg-surface border border-subtle rounded text-ink-secondary"
             onChange={e => { void post('limits', { sitting_minutes: n(e.target.value), daily_minutes: v.limits.daily_minutes }); }}>
             {v.choices.sitting_minutes.map(m => <option key={m} value={m}>{m}</option>)}
           </select></label>
         <label className="text-xs">Minutes a day
-          <select data-testid="guardian-daily" value={v.limits.daily_minutes ?? ''} className="ml-1 bg-slate-900 border border-slate-700 rounded text-slate-300"
+          <select data-testid="guardian-daily" value={v.limits.daily_minutes ?? ''} className="ml-1 bg-surface border border-subtle rounded text-ink-secondary"
             onChange={e => { void post('limits', { sitting_minutes: v.limits.sitting_minutes, daily_minutes: e.target.value ? n(e.target.value) : null }); }}>
             {v.choices.daily_minutes.map(m => <option key={String(m)} value={m ?? ''}>{m ?? 'no daily limit'}</option>)}
           </select></label>
         <label className="text-xs">Theme
-          <select data-testid="guardian-theme" value={v.theme} className="ml-1 bg-slate-900 border border-slate-700 rounded text-slate-300"
+          <select data-testid="guardian-theme" value={v.theme} className="ml-1 bg-surface border border-subtle rounded text-ink-secondary"
             onChange={e => { void post('theme', { theme: e.target.value }); }}>
             {v.choices.themes.map(t => <option key={t} value={t}>{t}</option>)}
           </select></label>
@@ -103,16 +103,16 @@ export function GuardianInsights({ child }: { child: string }) {
       <div className="flex flex-wrap gap-2 items-center">
         {(['surah', 'from_ayah', 'to_ayah'] as const).map(k => (
           <input key={k} data-testid={`guardian-portion-${k}`} aria-label={k.replace('_', ' ')} inputMode="numeric" value={portion[k]}
-            onChange={e => setPortion(p => ({ ...p, [k]: e.target.value }))} className="w-20 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300" />
+            onChange={e => setPortion(p => ({ ...p, [k]: e.target.value }))} className="w-20 px-2 py-1 rounded bg-surface border border-subtle text-ink-secondary" />
         ))}
-        <button type="button" data-testid="guardian-portion-note" className="px-2 py-1 rounded bg-slate-800 text-sky-300"
+        <button type="button" data-testid="guardian-portion-note" className="px-2 py-1 rounded bg-surface-raised text-info"
           onClick={() => { void post('portions', { surah: n(portion.surah), from_ayah: n(portion.from_ayah), to_ayah: n(portion.to_ayah) }); }}>
           Note a portion practised today</button>
       </div>
       <div className="flex flex-wrap gap-2 items-center">
-        <button type="button" data-testid="guardian-code" onClick={() => { void issue(); }} className="px-2 py-1 rounded bg-slate-800 text-sky-300">Give a one-time code</button>
-        <p data-testid="guardian-hand-over-said" className="w-full text-xs text-slate-400">Handing this device to {v.display_name} signs you out on it: {v.display_name} is signed in instead, and you sign in again with your own password to take the device back.</p>
-        <button type="button" data-testid="guardian-hand-over" onClick={() => { void handOver(); }} className="px-2 py-1 rounded bg-slate-800 text-sky-300">Hand this device to {v.display_name}</button>
+        <button type="button" data-testid="guardian-code" onClick={() => { void issue(); }} className="px-2 py-1 rounded bg-surface-raised text-info">Give a one-time code</button>
+        <p data-testid="guardian-hand-over-said" className="w-full text-xs text-ink-muted">Handing this device to {v.display_name} signs you out on it: {v.display_name} is signed in instead, and you sign in again with your own password to take the device back.</p>
+        <button type="button" data-testid="guardian-hand-over" onClick={() => { void handOver(); }} className="px-2 py-1 rounded bg-surface-raised text-info">Hand this device to {v.display_name}</button>
         {code && <span data-testid="guardian-code-shown" className="font-mono text-base">{code}</span>}
       </div>
       {said && <p role="status" data-testid="guardian-insights-said">{said}</p>}
@@ -145,10 +145,10 @@ export function GuardianPanel() {
     try { await apiJson(url, { method: 'POST', body }); setSaid(''); await load(); } catch (e) { setSaid(errorMessage(e)); }
   };
   return (
-    <div data-testid="guardian-panel" className="mt-3 space-y-4 text-slate-200">
+    <div data-testid="guardian-panel" className="mt-3 space-y-4 text-ink-secondary">
       <GuardianDigest />
       {page.children.map(c => (
-        <section key={c.child} data-testid="guardian-child" className="p-3 rounded-lg border border-slate-700 space-y-2">
+        <section key={c.child} data-testid="guardian-child" className="p-3 rounded-lg border border-subtle space-y-2">
           <p className="font-bold">{c.display_name} (a made-up child, age band {c.age_band})</p>
           <p data-testid="guardian-consent">Consent recorded by {c.who} on {String(c.when).slice(0, 10)}; verified by {c.how_verified}. For: {c.what_for.join('; ')}.</p>
           {c.notice.map(n => (
@@ -158,13 +158,13 @@ export function GuardianPanel() {
               {n.ai && <p data-testid="guardian-feature-ai">{n.ai}</p>}
               {n.calibrated && <p>{n.calibrated}</p>}
               {n.now && n.now !== 'built' && <p data-testid="guardian-feature-coming">{n.now}</p>}
-              <p className="text-slate-400">{n.switch}</p>
+              <p className="text-ink-muted">{n.switch}</p>
               <button type="button" data-testid="guardian-switch" aria-pressed={n.on}
                 aria-label={`${n.name} for ${c.display_name}: ${n.on ? 'on; press to switch off' : 'off; press to switch on'}`}
                 onClick={() => { void act(n.feature === 'keep_recordings'
                   ? `/api/v1/child-mode/guardian/${encodeURIComponent(c.child)}/keep-recordings`
                   : `/api/v1/child-mode/guardian/${encodeURIComponent(c.child)}/feature/${n.feature}`, { on: !n.on }); }}
-                className="mt-1 px-2 py-1 rounded bg-slate-800 text-sky-300">{n.on ? 'Switch off' : 'Switch on'}</button>
+                className="mt-1 px-2 py-1 rounded bg-surface-raised text-info">{n.on ? 'Switch off' : 'Switch on'}</button>
             </div>
           ))}
           <GuardianInsights child={c.child} />
@@ -173,13 +173,13 @@ export function GuardianPanel() {
               onChange={e => setTyped(m => ({ ...m, [c.child]: e.target.value }))} className="px-2 py-1 rounded text-slate-900" />
             <button type="button" data-testid="guardian-withdraw"
               onClick={() => { void act(`/api/v1/child-mode/guardian/${encodeURIComponent(c.child)}/withdraw`, { display_name: typed[c.child] || '' }); }}
-              className="px-2 py-1 rounded bg-red-900 text-white">Withdraw consent and erase</button>
+              className="px-2 py-1 rounded bg-red-900 text-ink">Withdraw consent and erase</button>
           </div>
         </section>
       ))}
       {said && <p role="alert" data-testid="guardian-said">{said}</p>}
       <p>{page.no_ranking} {page.privacy}</p>
-      <table data-testid="childrens-code-headings" className="text-[11px] w-full">
+      <table data-testid="childrens-code-headings" className="text-xs w-full">
         <thead><tr><th className="text-left">The Children's Code: the fifteen standards, as headings</th><th className="text-left">What is built</th><th className="text-left">Test</th></tr></thead>
         <tbody>
           {page.headings.map(h => (

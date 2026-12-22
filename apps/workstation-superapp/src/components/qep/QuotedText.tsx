@@ -90,7 +90,7 @@ export const QuotedText: React.FC<{ text: string; className?: string }> = ({ tex
             <span key={i} data-testid="qep-quote">
               <ArabicLabel passage={passage} what="The quoted Arabic of" />
               <span lang="ar" dir="rtl" aria-hidden="true" className="font-arabic" data-testid="qep-quote-arabic">{q.arabic}</span>
-              {answer?.source && <span data-testid="qep-quote-source" className="text-[8px] text-slate-500"> ({answer.source.notice.split('\n').join(' · ')}; {answer.source.page})</span>}
+              {answer?.source && <span data-testid="qep-quote-source" className="text-xs text-ink-muted"> ({answer.source.notice.split('\n').join(' · ')}; {answer.source.page})</span>}
             </span>
           );
         }

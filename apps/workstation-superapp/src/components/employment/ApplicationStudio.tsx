@@ -349,7 +349,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
                     {slotFiles.map(f => (
                       <li key={f.file_id} className="flex items-center justify-between gap-2 text-xs text-ink-muted font-bold">
                         <span className="truncate">{f.filename}</span>
-                        <button type="button" onClick={() => setAsking({ file_id: f.file_id, filename: f.filename })} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-ink-muted hover:text-red-400 shrink-0">
+                        <button type="button" onClick={() => setAsking({ file_id: f.file_id, filename: f.filename })} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-ink-muted hover:text-danger shrink-0">
                           <Trash2 size={11} />
                         </button>
                       </li>
@@ -419,7 +419,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
                     {uncategorized.map(f => (
                       <li key={f.file_id} className="flex items-center justify-between gap-2 text-xs text-ink-muted font-bold">
                         <span className="truncate">{f.filename}</span>
-                        <button type="button" onClick={() => setAsking({ file_id: f.file_id, filename: f.filename })} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-ink-muted hover:text-red-400 shrink-0">
+                        <button type="button" onClick={() => setAsking({ file_id: f.file_id, filename: f.filename })} aria-label={`Remove ${f.filename}`} title={`Remove ${f.filename}`} className="text-ink-muted hover:text-danger shrink-0">
                           <Trash2 size={11} />
                         </button>
                       </li>
@@ -493,8 +493,8 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
           </Button>
         </div>
 
-        {jobSearchError && <p role="alert" data-testid="job-search-failed" className="text-xs text-red-400 font-bold">{jobSearchError}</p>}
-        {actionErr?.at === 'listing' && <p role="alert" data-testid="studio-listing-failed" className="text-xs text-red-400 font-bold">{actionErr.text}</p>}
+        {jobSearchError && <p role="alert" data-testid="job-search-failed" className="text-xs text-danger font-bold">{jobSearchError}</p>}
+        {actionErr?.at === 'listing' && <p role="alert" data-testid="studio-listing-failed" className="text-xs text-danger font-bold">{actionErr.text}</p>}
 
         {jobSearchMeta && (
           <div className="flex flex-wrap items-center gap-2">

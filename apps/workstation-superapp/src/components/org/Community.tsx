@@ -39,7 +39,7 @@ export const Community: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       .then(r => { setSaid(r.said); load(); }).catch(e => setSaid(errorMessage(e)));
   };
 
-  if (refused) return <p role="alert" className="text-xs text-vital">{refused}</p>;
+  if (refused) return <p role="alert" className="text-xs text-danger">{refused}</p>;
   if (!rows) return null;
   return (
     <section aria-labelledby="community-head" className="space-y-3 mt-6">

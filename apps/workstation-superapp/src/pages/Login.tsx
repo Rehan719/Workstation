@@ -151,7 +151,7 @@ export const Login: React.FC = () => {
       {ended && who?.mode !== 'authenticated' && (
         <Card className="p-5 border-sky-500/30 bg-sky-500/5">
           <div role="status" data-testid="session-ended" className="space-y-1">
-            <p className="text-sm text-sky-200 font-bold">{endedWhy ?? 'Your session ended. Sign in again to carry on.'}</p>
+            <p className="text-sm text-info font-bold">{endedWhy ?? 'Your session ended. Sign in again to carry on.'}</p>
             {back !== '/' && (
               <p data-testid="session-ended-back" className="text-xs text-ink-secondary leading-relaxed">
                 Once you are signed in you will go back to the page you were on. What you were typing in the Genesis idea

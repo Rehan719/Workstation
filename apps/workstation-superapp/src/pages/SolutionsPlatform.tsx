@@ -433,7 +433,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                         <Target size={9} className="text-violet-400 shrink-0" />
                         <span className="text-xs text-ink-secondary font-bold flex-1">{obj}</span>
                         <button type="button" onClick={() => setSpec(s => ({ ...s, objectives: s.objectives.filter((_, j) => j !== i) }))}
-                          className="text-ink-muted hover:text-red-400 transition-colors text-xs">✕</button>
+                          className="text-ink-muted hover:text-danger transition-colors text-xs">✕</button>
                       </div>
                     ))}
                   </div>

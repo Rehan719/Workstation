@@ -71,7 +71,7 @@ export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }
   };
 
   if (!signedIn) return null;
-  if (held) return <p data-testid="qep-compete-held" className="text-[10px] text-slate-400">{held}</p>;
+  if (held) return <p data-testid="qep-compete-held" className="text-xs text-ink-muted">{held}</p>;
   const criteriaOf = (text: string) => text.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
     const [name, most] = l.split('|').map(x => x.trim());
     return { name, most: Number(most) };
@@ -80,20 +80,20 @@ export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }
   return (
     <div data-testid="qep-compete" className="space-y-3">
       {ch?.delivered && <p data-testid="qep-compete-delivered" className="text-[10px] text-amber-300">{ch.delivered}</p>}
-      {msg && <p role="status" data-testid="qep-compete-msg" className="text-[10px] text-amber-300">{msg}</p>}
+      {msg && <p role="status" data-testid="qep-compete-msg" className="text-xs text-warn">{msg}</p>}
       {ch && (
         <section data-testid="qep-challenge" className="space-y-1">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your challenge · against your own past</p>
-          <p className="text-[10px] text-slate-400">{ch.basis}</p>
+          <p className="text-xs font-semibold text-ink-muted">your challenge · against your own past</p>
+          <p className="text-xs text-ink-muted">{ch.basis}</p>
           {ch.challenge && ch.this_week && (
-            <p data-testid="qep-challenge-said" className="text-[10px] text-white">
+            <p data-testid="qep-challenge-said" className="text-xs text-ink">
               {ch.challenge.fact_said}: {ch.this_week.count} this week, against {ch.challenge.against_said} ({ch.against_count})
               {ch.beaten ? ' · you have gone past it' : ''}
             </p>
           )}
           {ch.challenge && (
             <ul data-testid="qep-challenge-weeks">
-              {(ch.earlier_weeks ?? []).map(w => <li key={w.week_of} className="text-[10px] text-slate-400">week of {w.week_of}: {w.count}</li>)}
+              {(ch.earlier_weeks ?? []).map(w => <li key={w.week_of} className="text-xs text-ink-muted">week of {w.week_of}: {w.count}</li>)}
             </ul>
           )}
           <select data-testid="qep-challenge-fact" aria-label="what to count" value={fact} onChange={e => setFact(e.target.value)}>
@@ -108,28 +108,28 @@ export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }
       )}
       {total && (
         <section data-testid="qep-circle-total" className="space-y-1">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your circle's shared total</p>
-          <p className="text-[10px] text-slate-400">{total.basis}</p>
+          <p className="text-xs font-semibold text-ink-muted">your circle's shared total</p>
+          <p className="text-xs text-ink-muted">{total.basis}</p>
           {total.shown && total.this_week
-            ? <p data-testid="qep-circle-total-said" className="text-[10px] text-white">this week, the circle marked portions done: {portions(total.this_week)}; earlier weeks: {(total.earlier_weeks ?? []).map(portions).join(', ')}</p>
-            : <p data-testid="qep-circle-total-said" className="text-[10px] text-slate-400">{total.said}</p>}
+            ? <p data-testid="qep-circle-total-said" className="text-xs text-ink">this week, the circle marked portions done: {portions(total.this_week)}; earlier weeks: {(total.earlier_weeks ?? []).map(portions).join(', ')}</p>
+            : <p data-testid="qep-circle-total-said" className="text-xs text-ink-muted">{total.said}</p>}
         </section>
       )}
       {events && (
         <section data-testid="qep-events" className="space-y-2">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">judged events · nobody is ranked</p>
-          <p data-testid="qep-events-scheme" className="text-[10px] text-slate-400">{events.scheme_said}</p>
+          <p className="text-xs font-semibold text-ink-muted">judged events · nobody is ranked</p>
+          <p data-testid="qep-events-scheme" className="text-xs text-ink-muted">{events.scheme_said}</p>
           <ul>
             {events.events.map(ev => (
-              <li key={ev.id} data-testid="qep-event" className="text-[10px] text-white space-y-1">
+              <li key={ev.id} data-testid="qep-event" className="text-xs text-ink space-y-1">
                 <span className="block">{ev.title} · organised by {ev.organiser} · judges {ev.judges.join(', ')}</span>
-                <span className="block text-slate-400">{ev.criteria.map(c => `${c.name} (up to ${c.most})`).join(' · ')}</span>
-                <span data-testid="qep-event-said" className="block text-amber-300">{ev.said}</span>
+                <span className="block text-ink-muted">{ev.criteria.map(c => `${c.name} (up to ${c.most})`).join(' · ')}</span>
+                <span data-testid="qep-event-said" className="block text-warn">{ev.said}</span>
                 {ev.prize && <span data-testid="qep-event-prize" className="block">Prize: {ev.prize}</span>}
-                {ev.prizes_said && <span data-testid="qep-event-prizes-said" className="block text-slate-400">{ev.prizes_said}</span>}
+                {ev.prizes_said && <span data-testid="qep-event-prizes-said" className="block text-ink-muted">{ev.prizes_said}</span>}
                 {ev.practice_ai?.on && (
                   <span data-testid="qep-event-practice" className="block">
-                    <span className="block text-slate-300">{ev.practice_ai.said}</span>
+                    <span className="block text-ink-secondary">{ev.practice_ai.said}</span>
                     <AiLabel block={aiLabelOf(ev.practice_ai)} />
                   </span>
                 )}
@@ -159,11 +159,11 @@ export const Competitions: React.FC<{ signedIn: boolean; circleReads?: boolean }
             ))}
           </ul>
           <details>
-            <summary className="text-[10px] text-slate-400">organise a judged event (the circle's educator)</summary>
+            <summary className="text-xs text-ink-muted">organise a judged event (the circle's educator)</summary>
             <input data-testid="qep-event-title" aria-label="the event's title" value={title} onChange={e => setTitle(e.target.value)} />
             <textarea data-testid="qep-event-criteria" aria-label="the criteria, one per line: name | most" value={criteria} onChange={e => setCriteria(e.target.value)} />
             <input data-testid="qep-event-judges" aria-label="the judges' accounts, separated by commas" value={judges} onChange={e => setJudges(e.target.value)} />
-            <label className="block text-[10px] text-slate-300"><input type="checkbox" data-testid="qep-event-practice-ai" checked={practice} onChange={e => setPractice(e.target.checked)} /> a practice competition: each adult entrant may check their own takes with recitation scoring (AI-generated, shown to them only; prizes judged by people)</label>
+            <label className="block text-xs text-ink-secondary"><input type="checkbox" data-testid="qep-event-practice-ai" checked={practice} onChange={e => setPractice(e.target.checked)} /> a practice competition: each adult entrant may check their own takes with recitation scoring (AI-generated, shown to them only; prizes judged by people)</label>
             <input data-testid="qep-event-prize-input" aria-label="the prize, in your own words (judged by people)" value={prize} onChange={e => setPrize(e.target.value)} />
             <button data-testid="qep-event-make" onClick={() => void act('/api/v1/qep/circle/events', 'POST', bodyWithCircle({ title, criteria: criteriaOf(criteria), judges: judges.split(',').map(x => x.trim()).filter(Boolean), practice_ai: practice, ...(prize.trim() ? { prize: prize.trim() } : {}) }), 'The event is kept, held until a real marking scheme is read.')}>Keep the event</button>
           </details>

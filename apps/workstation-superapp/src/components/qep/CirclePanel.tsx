@@ -78,19 +78,19 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
   };
 
   if (!signedIn) return null;
-  if (held) return <p data-testid="qep-circle-held" className="text-[10px] text-slate-400">{held}</p>;
+  if (held) return <p data-testid="qep-circle-held" className="text-xs text-ink-muted">{held}</p>;
   const learners: { account: string; added_on: string }[] = circle?.circle?.learners ?? [];
 
   return (
     <div data-testid="qep-circle" className="space-y-3">
-      {msg && <p role="status" data-testid="qep-circle-msg" className="text-[10px] text-amber-300">{msg}</p>}
+      {msg && <p role="status" data-testid="qep-circle-msg" className="text-xs text-warn">{msg}</p>}
       {circle?.as === 'educator' && (
         <section data-testid="qep-circle-educator" className="space-y-2">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your circle</p>
-          <p className="text-[10px] text-slate-400">{circle.basis}</p>
+          <p className="text-xs font-semibold text-ink-muted">your circle</p>
+          <p className="text-xs text-ink-muted">{circle.basis}</p>
           {(circle.circles?.length ?? 0) > 1 && (
             //  G51 (FU-2907) - more than one circle of their own (H11): the educator picks which one this page shows
-            <label className="block text-[10px] text-slate-400">the circle shown
+            <label className="block text-xs text-ink-muted">the circle shown
               <select data-testid="qep-circle-pick" aria-label="the circle shown" value={circle.circle?.id ?? ''}
                 onChange={e => setViewedCircle(e.target.value || null)}>
                 {circle.circles!.map((x, i) => <option key={x.id} value={x.id}>{`circle ${i + 1} · made ${x.made_on} · ${x.learners} learner(s)`}</option>)}
@@ -102,7 +102,7 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
           )}
           {circle.circle && (<>
             <ul data-testid="qep-circle-learners">
-              {learners.map(x => <li key={x.account} className="text-[10px] text-white">{x.account} · added {x.added_on}</li>)}
+              {learners.map(x => <li key={x.account} className="text-xs text-ink">{x.account} · added {x.added_on}</li>)}
             </ul>
             <input data-testid="qep-circle-add-account" aria-label="the learner's account" value={account} onChange={e => setAccount(e.target.value)} />
             <button data-testid="qep-circle-add" onClick={() => void act('/api/v1/qep/circle/learners', 'POST', { account, ...(viewedCircle() ? { circle: viewedCircle() } : {}) }, 'The learner is added.')}>Add a learner</button>
@@ -113,18 +113,18 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
             <input data-testid="qep-circle-assign-passage" aria-label="the passage id" value={passage} onChange={e => setPassage(e.target.value)} />
             <textarea data-testid="qep-circle-assign-instruction" aria-label="your instruction, in your own words" value={instruction} onChange={e => setInstruction(e.target.value)} />
             <button data-testid="qep-circle-assign" onClick={() => void act('/api/v1/qep/circle/assignments', 'POST', { learner, passage, instruction: instruction || null }, 'The passage is assigned.')}>Assign the passage</button>
-            <p className="text-[10px] text-slate-400">{circle.facts_basis}</p>
+            <p className="text-xs text-ink-muted">{circle.facts_basis}</p>
             <ul data-testid="qep-circle-facts">
               {(circle.facts ?? []).map(f => (
-                <li key={f.id} data-testid="qep-circle-fact" className="text-[10px] text-white">
+                <li key={f.id} data-testid="qep-circle-fact" className="text-xs text-ink">
                   {f.learner} · {f.passage} · assigned {f.assigned_on} · opened {f.opened_on ?? 'not yet'} · marked done {f.done_on ?? 'not yet'}
-                  {f.instruction && <span className="block text-slate-400">your words: {f.instruction}</span>}
+                  {f.instruction && <span className="block text-ink-muted">your words: {f.instruction}</span>}
                 </li>
               ))}
             </ul>
             <ul data-testid="qep-circle-shared">
               {(circle.shared_with_you ?? []).map(s => (
-                <li key={s.id} className="text-[10px] text-white">
+                <li key={s.id} className="text-xs text-ink">
                   {s.from} shared {s.what} on {s.shared_on} ({s.until_said}){s.note ? `: ${s.note}` : ''}
                   {s.recording && <a href={s.recording.read} className="ml-1 underline">the recording</a>}
                 </li>
@@ -133,22 +133,22 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
           </>)}
         </section>
       )}
-      {circle?.closed && <p data-testid="qep-circle-closed" className="text-[10px] text-slate-400">{circle.closed.said}</p>}
+      {circle?.closed && <p data-testid="qep-circle-closed" className="text-xs text-ink-muted">{circle.closed.said}</p>}
       {circle?.circle && (
         <CircleCoursework key={circle.circle?.id ?? ''} learners={learners.map(x => x.account)}
           shares={(circle.shared_with_you ?? []).map(s => ({ id: s.id, from: s.from, what: s.what }))} />
       )}
       {circle?.as === 'learner' && circle.circle && (
         <section data-testid="qep-circle-learner" className="space-y-2">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your circle · educator {circle.circle?.educator}</p>
-          <p className="text-[10px] text-slate-400">{circle.facts_basis}</p>
+          <p className="text-xs font-semibold text-ink-muted">your circle · educator {circle.circle?.educator}</p>
+          <p className="text-xs text-ink-muted">{circle.facts_basis}</p>
           <ul data-testid="qep-circle-assignments">
             {(circle.assignments ?? []).map(a => {
               const ref = a.passage.split('/').pop() ?? '';
               return (
-                <li key={a.id} data-testid="qep-circle-assignment" className="text-[10px] text-white">
+                <li key={a.id} data-testid="qep-circle-assignment" className="text-xs text-ink">
                   {a.passage} · assigned {a.assigned_on} · opened {a.opened_on ?? 'not yet'} · marked done {a.done_on ?? 'not yet'}
-                  {a.instruction && <span className="block text-slate-400">your educator's words: {a.instruction}</span>}
+                  {a.instruction && <span className="block text-ink-muted">your educator's words: {a.instruction}</span>}
                   <button data-testid="qep-circle-open" onClick={() => { void act(`/api/v1/qep/circle/assignments/${a.id}/opened`, 'POST'); onPractise(ref); }}>Open the passage</button>
                   {!a.done_on && <button data-testid="qep-circle-done" onClick={() => void act(`/api/v1/qep/circle/assignments/${a.id}/done`, 'POST', undefined, 'Marked done.')}>Mark done</button>}
                   {a.practise_again && <button data-testid="qep-circle-practise-again" onClick={() => onPractise(a.practise_again!.ref)}>Practise again</button>}
@@ -159,10 +159,10 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
           </ul>
           <textarea data-testid="qep-circle-share-note" aria-label="a note for your educator" value={shareNote} onChange={e => setShareNote(e.target.value)} />
           <button data-testid="qep-circle-share-note-send" onClick={() => void act('/api/v1/qep/circle/shares', 'POST', { what: 'note', note: shareNote }, 'Shared with your educator.')}>Share this note with your educator</button>
-          <p data-testid="qep-circle-recording-said" className="text-[10px] text-slate-400">{circle.recording_said}</p>
+          <p data-testid="qep-circle-recording-said" className="text-xs text-ink-muted">{circle.recording_said}</p>
           <ul data-testid="qep-circle-shares">
             {(circle.shares ?? []).map(s => (
-              <li key={s.id} className="text-[10px] text-white">
+              <li key={s.id} className="text-xs text-ink">
                 {s.what} shared with {s.with} on {s.shared_on} · {s.until_said}
                 <button data-testid="qep-circle-stop" onClick={() => void act(`/api/v1/qep/circle/shares/${s.id}`, 'DELETE', undefined, 'You stopped sharing it.')}>Stop sharing</button>
               </li>
@@ -173,13 +173,13 @@ export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string
       )}
       {notes && (
         <section data-testid="qep-notes" className="space-y-2">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your private notes · only you read them</p>
+          <p className="text-xs font-semibold text-ink-muted">your private notes · only you read them</p>
           <input data-testid="qep-note-passage" aria-label="the passage id" value={notePassage} onChange={e => setNotePassage(e.target.value)} />
           <textarea data-testid="qep-note-text" aria-label="your note" value={noteText} onChange={e => setNoteText(e.target.value)} />
           <button data-testid="qep-note-pin" onClick={() => void act('/api/v1/qep/notes', 'POST', { passage: notePassage, note: noteText }, 'Your note is pinned.')}>Pin the note</button>
           <ul>
             {notes.map(n => (
-              <li key={n.id} data-testid="qep-note" className="text-[10px] text-white">
+              <li key={n.id} data-testid="qep-note" className="text-xs text-ink">
                 {n.passage} · {n.pinned_on} · {n.note}
                 <button data-testid="qep-note-delete" onClick={() => setAsking(n.id)}>Delete</button>
                 {asking === n.id && (

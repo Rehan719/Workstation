@@ -14,9 +14,9 @@ const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e)
 export const ApprovedExplanations: React.FC<{ items: Explanation[] }> = ({ items }) => (
   <>
     {items.map(x => (
-      <figure key={`${x.lesson}-${x.passage}-${x.version}`} data-testid="explanation-approved" className="text-[10px] text-slate-200 mt-1">
+      <figure key={`${x.lesson}-${x.passage}-${x.version}`} data-testid="explanation-approved" className="text-xs text-ink-secondary mt-1">
         <blockquote className="whitespace-pre-line">{x.body}</blockquote>
-        <figcaption data-testid="explanation-approved-by" className="text-[8px] text-slate-500">{x.passage} · {x.approved}</figcaption>
+        <figcaption data-testid="explanation-approved-by" className="text-xs text-ink-muted">{x.passage} · {x.approved}</figcaption>
       </figure>
     ))}
   </>
@@ -38,11 +38,11 @@ export const ExplainRequest: React.FC<{ passage: string; request?: ExplainAnswer
     <div data-testid="explain-request" className="mt-1">
       {!answer && (
         <button type="button" data-testid="explain-request-ask" disabled={busy} onClick={() => void ask()}
-          className="text-[9px] underline text-slate-300">Explain this passage ({passage})</button>
+          className="text-xs underline text-ink-secondary">Explain this passage ({passage})</button>
       )}
-      {answer && <p role="status" data-testid="explain-request-said" className="text-[9px] text-slate-400">{answer.said}</p>}
+      {answer && <p role="status" data-testid="explain-request-said" className="text-xs text-ink-muted">{answer.said}</p>}
       {answer && answer.state === 'answered' && <ApprovedExplanations items={answer.explanations} />}
-      {msg && <p role="alert" data-testid="explain-request-msg" className="text-[9px] text-amber-300">{msg}</p>}
+      {msg && <p role="alert" data-testid="explain-request-msg" className="text-xs text-warn">{msg}</p>}
     </div>
   );
 };

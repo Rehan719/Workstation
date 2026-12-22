@@ -25,12 +25,12 @@ export const ScienceExplore: React.FC = () => {
   if (read.state !== 'ok') return <TabState tab="explore" read={read} />;
   return (
     <div data-testid="science-explore" className="space-y-6">
-      <p data-testid="science-atlas" className="text-xs text-slate-500">{read.data.atlas}</p>
+      <p data-testid="science-atlas" className="text-xs text-ink-muted">{read.data.atlas}</p>
       {(read.data.instruments || []).map(ins => (
         <section key={ins.instrument} data-testid="science-instrument" className="space-y-2">
-          <h4 className="text-sm font-black text-white">{ins.instrument}</h4>
-          <p data-testid="science-instrument-status" className="text-xs text-amber-400">{ins.status}</p>
-          <ul className="text-[11px] text-slate-400 list-disc pl-4">
+          <h4 className="text-sm font-black text-ink">{ins.instrument}</h4>
+          <p data-testid="science-instrument-status" className="text-xs text-warn">{ins.status}</p>
+          <ul className="text-xs text-ink-muted list-disc pl-4">
             {(ins.rejected_and_refused || []).map((row, i) => (
               <li key={i} data-testid="science-instrument-row">{row.claim_status}: {row.wording}</li>
             ))}

@@ -114,54 +114,54 @@ export const ReferencePlayer: React.FC<{ verseRef: string; shownWords?: string[]
   return (
     <div data-testid="listen-reference" className="mb-2">
       <button type="button" onClick={() => startListening()} disabled={busy}
-        className="text-[9px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2">
+        className="text-xs font-bold text-info hover:text-info underline underline-offset-2">
         {busy ? 'Fetching…' : 'Listen to a reference recitation'}
       </button>
       {reciters && reciters.length > 1 && (
         <select aria-label="Reciter" value={reciterId ?? ''} onChange={e => startListening(Number(e.target.value))}
-          className="ml-2 text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
+          className="ml-2 text-xs bg-surface border border-subtle rounded text-ink-secondary">
           {reciters.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
         </select>
       )}
-      {listenRefusal && <p data-testid="listen-refusal" className="text-[9px] text-amber-300/90 mt-1">{listenRefusal}</p>}
+      {listenRefusal && <p data-testid="listen-refusal" className="text-xs text-warn mt-1">{listenRefusal}</p>}
       {listen && !listenVerse && (
-        <p data-testid="listen-no-timing" className="text-[9px] text-amber-300/90 mt-1">
+        <p data-testid="listen-no-timing" className="text-xs text-warn mt-1">
           The publisher gives no timing for {verseRef}, so this verse cannot be played by itself.
         </p>
       )}
       {listen && listenVerse && (
         <>
           {/* W1746 (M14) - before play, beside the player: what pressing play loads and who sees the address */}
-          <p data-testid="listen-play-notice" className="text-[9px] text-amber-200/90 mt-1">{listen.play_notice}</p>
+          <p data-testid="listen-play-notice" className="text-xs text-warn mt-1">{listen.play_notice}</p>
           {/* W1774 - the reciter, and the riwayah only as the publisher states it */}
-          <p data-testid="listen-reciter" className="text-[9px] text-slate-300 mt-1">
+          <p data-testid="listen-reciter" className="text-xs text-ink-secondary mt-1">
             Recited by {reciterName} · riwayah {reciter?.riwayah ? `${reciter.riwayah}, as the publisher states it` : 'not declared by the publisher'}
           </p>
           <audio ref={audioRef} src={listen.audio_url} controls preload="none" aria-label={`Reference recitation of ${verseRef} by ${reciterName}`}
             onLoadedMetadata={onAudioReady} onPlay={onAudioPlay} onTimeUpdate={onAudioTime} className="mt-1 w-full h-8" />
           {listen.human_recitation === true && (
-            <label className="text-[9px] text-slate-400 mt-1 flex items-center gap-1" title={listen.human_recitation_basis}>
+            <label className="text-xs text-ink-muted mt-1 flex items-center gap-1" title={listen.human_recitation_basis}>
               Playback speed
               <select aria-label="Playback speed" data-testid="listen-speed" value={speed} onChange={e => chooseSpeed(Number(e.target.value))}
-                className="text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
+                className="text-xs bg-surface border border-subtle rounded text-ink-secondary">
                 {SPEEDS.map(s => <option key={s} value={s}>{s}x</option>)}
               </select>
             </label>
           )}
           {extras?.open === true && listen.human_recitation === true && (
             <fieldset data-testid="listen-loop" disabled={!mayLoop} aria-label="Segment and loop"
-              className="text-[9px] text-slate-400 mt-1 flex flex-wrap items-center gap-1 border border-slate-800 rounded p-1">
+              className="text-xs text-ink-muted mt-1 flex flex-wrap items-center gap-1 border border-subtle rounded p-1">
               {segWords && (
                 <>
                   <label>From word
                     <select aria-label="From word" data-testid="listen-from-word" value={fromWord} onChange={e => setFromWord(Number(e.target.value))}
-                      className="ml-1 text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
+                      className="ml-1 text-xs bg-surface border border-subtle rounded text-ink-secondary">
                       {segWords.map((w, i) => <option key={w.word} value={i}>{i + 1}</option>)}
                     </select>
                   </label>
                   <label>to word
                     <select aria-label="To word" data-testid="listen-to-word" value={toWord ?? lastWord} onChange={e => setToWord(Number(e.target.value))}
-                      className="ml-1 text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
+                      className="ml-1 text-xs bg-surface border border-subtle rounded text-ink-secondary">
                       {segWords.map((w, i) => <option key={w.word} value={i}>{i + 1}</option>)}
                     </select>
                   </label>
@@ -169,22 +169,22 @@ export const ReferencePlayer: React.FC<{ verseRef: string; shownWords?: string[]
               )}
               <label>Through verse
                 <select aria-label="Through verse" data-testid="listen-until" value={untilKey} onChange={e => setUntilKey(e.target.value)}
-                  className="ml-1 text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
+                  className="ml-1 text-xs bg-surface border border-subtle rounded text-ink-secondary">
                   <option value="">{verseRef} only</option>
                   {laterVerses.map(v => <option key={v.verse_key} value={v.verse_key}>{v.verse_key}</option>)}
                 </select>
               </label>
               <label>Times to play
                 <select aria-label="Times to play" data-testid="listen-loops" value={mayLoop ? loops : 1} onChange={e => setLoops(Number(e.target.value))}
-                  className="ml-1 text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
+                  className="ml-1 text-xs bg-surface border border-subtle rounded text-ink-secondary">
                   {Array.from({ length: extras.loop?.most_loops ?? 1 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}
                 </select>
               </label>
-              <span data-testid="listen-loop-said" className="basis-full text-amber-200/90">{extras.loop?.said}</span>
+              <span data-testid="listen-loop-said" className="basis-full text-warn">{extras.loop?.said}</span>
             </fieldset>
           )}
-          {timings && !timings.matches && <p data-testid="listen-timings-differ" className="text-[9px] text-amber-300/90 mt-1">{timings.said}</p>}
-          <p data-testid="listen-basis" className="text-[9px] text-slate-500 mt-1">
+          {timings && !timings.matches && <p data-testid="listen-timings-differ" className="text-xs text-warn mt-1">{timings.said}</p>}
+          <p data-testid="listen-basis" className="text-xs text-ink-muted mt-1">
             {reciterName} · {listen.credit}{listen.environment ? ` · ${listen.environment} service` : ''} · {listen.assessed_basis}
           </p>
         </>

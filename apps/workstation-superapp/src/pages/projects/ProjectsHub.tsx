@@ -10,10 +10,10 @@ import { downloadExport } from '../../lib/download';
 // W495 (FU-131, S12.6) - the shared provenance helpers, so this page labels output the same way
 // every other surface does rather than inventing its own wording
 import { axiosDetail, provenanceBadge, provenanceLine } from '../../lib/api';   // W1011: axiosDetail
-import { refusalOf } from '../../lib/agui';   // W1012
+import { aguiPost } from '../../lib/agui';   // W1012 (refusalOf's sentence); W3315 (AP-16) - the one AG-UI client
 import { AskPerson } from '../../components/AskPerson';   // W968 (P5.14 clause 6)
 import {
-  Plus, Play, ChevronRight, Download, Loader2, Trash2,
+  Plus, Play, Square, ChevronRight, Download, Loader2, Trash2,
   Sparkles, FolderOpen, AlertCircle, CheckCircle2, Clock
 } from 'lucide-react';
 
@@ -70,9 +70,9 @@ const DOMAINS = [
 const STAGE_ORDER: Stage[] = ['concept', 'prototype', 'commercialise'];
 
 const STAGE_COLOUR: Record<Stage, string> = {
-  concept:       'text-sky-400 border-sky-400/40 bg-sky-400/10',
-  prototype:     'text-amber-400 border-amber-400/40 bg-amber-400/10',
-  commercialise: 'text-emerald-400 border-emerald-400/40 bg-emerald-400/10',
+  concept:       'text-info border-sky-400/40 bg-sky-400/10',
+  prototype:     'text-warn border-amber-400/40 bg-amber-400/10',
+  commercialise: 'text-ok border-emerald-400/40 bg-emerald-400/10',
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -83,7 +83,7 @@ const fmt = (ts: number) =>
 // ── Sub-components ─────────────────────────────────────────────────────────
 
 const StagePill: React.FC<{ stage: Stage }> = ({ stage }) => (
-  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-widest ${STAGE_COLOUR[stage]}`}>
+  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-semibold ${STAGE_COLOUR[stage]}`}>
     {stage}
   </span>
 );
@@ -91,10 +91,10 @@ const StagePill: React.FC<{ stage: Stage }> = ({ stage }) => (
 //  W1044 - the status is said in words as well as by its icon's colour
 const StatusDot: React.FC<{ status: Status }> = ({ status }) => {
   const said = { role: 'img', 'aria-label': `status: ${status}` };
-  if (status === 'running') return <Loader2 size={10} className="animate-spin text-aura" {...said} />;
-  if (status === 'done')    return <CheckCircle2 size={10} className="text-emerald-400" {...said} />;
-  if (status === 'error')   return <AlertCircle  size={10} className="text-red-400" {...said} />;
-  return <Clock size={10} className="text-slate-600" {...said} />;
+  if (status === 'running') return <Loader2 size={10} className="animate-spin text-accent" {...said} />;
+  if (status === 'done')    return <CheckCircle2 size={10} className="text-ok" {...said} />;
+  if (status === 'error')   return <AlertCircle  size={10} className="text-danger" {...said} />;
+  return <Clock size={10} className="text-ink-muted" {...said} />;
 };
 
 // ── Create-project form ────────────────────────────────────────────────────
@@ -140,27 +140,27 @@ const CreateForm: React.FC<CreateFormProps> = ({ onCreated, onCancel, initialRea
   };
 
   return (
-    <form onSubmit={handleSubmit} className="border border-aura/30 rounded-2xl bg-slate-950/80 p-6 space-y-4">
-      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-aura">New Project</p>
+    <form onSubmit={handleSubmit} className="border border-aura/30 rounded-2xl bg-overlay/80 p-6 space-y-4">
+      <p className="text-xs font-black uppercase tracking-[0.3em] text-accent">New Project</p>
 
       <div className="space-y-1">
-        <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">Title</label>
+        <label className="text-xs font-semibold text-ink-muted">Title</label>
         <input
           value={title}
           onChange={e => setTitle(e.target.value)}
           placeholder="e.g. AI-powered legal research assistant"
-          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-aura transition-colors"
+          className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura transition-colors"
         />
       </div>
 
       <div className="space-y-1">
-        <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">Description</label>
+        <label className="text-xs font-semibold text-ink-muted">Description</label>
         <textarea
           value={description}
           onChange={e => setDescription(e.target.value)}
           rows={3}
           placeholder="What does this project do, for whom, and why does it matter?"
-          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-aura transition-colors resize-none custom-scrollbar"
+          className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura transition-colors resize-none custom-scrollbar"
         />
       </div>
 
@@ -168,13 +168,13 @@ const CreateForm: React.FC<CreateFormProps> = ({ onCreated, onCancel, initialRea
         <div className="space-y-1">
           {/* W662 (FU-724) - this field holds a DOMAIN when a hub opened the form and a REALM when the picker
               did. It showed "Enterprise" while holding "care". It now shows what it holds. */}
-          <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">Subject</label>
+          <label className="text-xs font-semibold text-ink-muted">Subject</label>
           <select
             value={realm}
             onChange={e => setRealm(e.target.value)}
             aria-label="Project subject"
             data-testid="project-subject"
-            className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-aura transition-colors"
+            className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura transition-colors"
           >
             {!REALMS.some(r => r.value === initialRealm) && (
               <option key={initialRealm} value={initialRealm}>
@@ -184,31 +184,31 @@ const CreateForm: React.FC<CreateFormProps> = ({ onCreated, onCancel, initialRea
             {REALMS.map(r => <option key={r.value} value={r.value}>{r.label} (realm)</option>)}
           </select>
           {!REALMS.some(r => r.value === initialRealm) && realm !== initialRealm && (
-            <p data-testid="project-subject-note" className="text-[9px] text-amber-400">
+            <p data-testid="project-subject-note" className="text-xs text-warn">
               This project will be filed under the realm you chose, not under {DOMAIN_LABELS[initialRealm] ?? initialRealm}.
             </p>
           )}
         </div>
         <div className="space-y-1">
-          <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">Area</label>
+          <label className="text-xs font-semibold text-ink-muted">Area</label>
           <select
             value={domain}
             onChange={e => setDomain(e.target.value)}
             aria-label="Project area"
-            className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-aura transition-colors"
+            className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura transition-colors"
           >
             {DOMAINS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
           </select>
         </div>
       </div>
 
-      {error && <p data-testid="project-create-error" className="text-[9px] text-red-400 font-bold">{error}</p>}
+      {error && <p data-testid="project-create-error" className="text-xs text-danger font-bold">{error}</p>}
 
       <div className="flex gap-2 pt-1">
         <button
           type="submit"
           disabled={saving}
-          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-aura text-sovereign text-[10px] font-black uppercase tracking-widest disabled:opacity-40 hover:opacity-90 transition-opacity"
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent text-accent-ink text-xs font-semibold disabled:opacity-40 hover:opacity-90 transition-opacity"
         >
           {saving ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
           Create Project
@@ -216,7 +216,7 @@ const CreateForm: React.FC<CreateFormProps> = ({ onCreated, onCancel, initialRea
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-400 text-[10px] font-black uppercase tracking-widest hover:border-slate-600 transition-colors"
+          className="px-4 py-2.5 rounded-xl border border-subtle text-ink-muted text-xs font-semibold hover:border-strong transition-colors"
         >
           Cancel
         </button>
@@ -245,7 +245,8 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
   const [asking,     setAsking]       = useState(false);   // W968 - the question before a delete
   const [dlErr,      setDlErr]        = useState<{ id: string; msg: string } | null>(null);   // W1054 - a download's, under its row
   const streamRef = useRef<HTMLPreElement>(null);
-  const readerRef = useRef<ReadableStreamDefaultReader | null>(null);
+  //  W3315 (AP-16) - the run's stop: aborting it ends the read and asks the server to stop the run
+  const stopRef = useRef<AbortController | null>(null);
 
   const handleExportMarkdown = () => {
     if (!streamText) return;
@@ -270,8 +271,8 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
     }
   }, [streamText, streaming]);
 
-  // Cleanup reader on unmount
-  useEffect(() => () => { readerRef.current?.cancel(); }, []);
+  // Cleanup reader on unmount (the run is the server's: leaving lets its grace end it, as a stop does at once)
+  useEffect(() => () => { stopRef.current?.abort(); }, []);
 
   const handleRun = useCallback(async () => {
     setError('');
@@ -279,64 +280,63 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
     setStreaming(true);
     onUpdate({ ...project, status: 'running' });
 
-    try {
-      const response = await fetch(`/api/v1/projects/${project.id}/run`, { method: 'POST' });
-      //  W1012 - a refused run says the server's status and reason in lib/agui.ts's sentence (W3314: moved from lib/stream.ts): a field check's list
-      //  read "[object Object]", and a refusal whose body was not JSON said the parser's words
-      if (!response.ok) throw new Error(await refusalOf(response));
-      if (!response.body) throw new Error('No response body');
-
-      const reader = response.body.getReader();
-      readerRef.current = reader;
-      const decoder = new TextDecoder();
-      let buffer = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
-
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          // W492 (FU-216) — the error frame used to be re-raised INSIDE this try, so the page's
-          // own "malformed event — skip" catch swallowed the backend's error frame: the optimistic
-          // status 'running' was never corrected, the spinner kept turning and the Run button stayed
-          // disabled while the API had already persisted status 'error'. Only the PARSE is tolerated
-          // here; a well-formed error frame is handled outside it.
-          let payload: any = null;
-          try {
-            payload = JSON.parse(line.slice(6));
-          } catch { continue; }          // genuinely malformed event — skip
-          if (payload.error) {
-            setError(String(payload.error));
-            onUpdate({ ...project, status: 'error' });
-            setStreaming(false);
-            return;
-          }
-          if (payload.token !== undefined) {
-            setStreamText(prev => prev + String(payload.token).replace(/\\n/g, '\n'));
-          } else if (payload.done) {
-            setStreamServedBy(payload.served_by ?? null);
-            setStreamIsExternal(Boolean(payload.is_external));
-            // Reload full project to get outputs list updated
-            //  W1044 - the run completed and the server saved its output, so a failed re-read is said as that. It fell
-            //  to the catch below as the run's own failure, which marked the project as in error over a saved output
-            try {
-              const updated = await axios.get<Project>(`/api/v1/projects/${project.id}`);
-              onUpdate(updated.data);
-            } catch (e) {
-              onUpdate({ ...project, status: 'done' });
-              setError(`The run completed and its output was saved, but the project could not be read again to show it: ${errorMessage(e)}`);
-            }
-            setStreaming(false);
-            return;
-          }
+    //  W3315 (AP-16, P17.16; merged round G31) - the run is read by lib/agui.ts's aguiPost, the one AG-UI client: kept on
+    //  the server, a dropped connection resumed from the last event read, and the stop ends it.
+    //  W1012 - a refused run says the server's status and reason in lib/agui.ts's sentence (refusalOf): a field check's
+    //  list read "[object Object]", and a refusal whose body was not JSON said the parser's words
+    const ctl = new AbortController();
+    stopRef.current = ctl;
+    let ended: 'error' | 'done' | null = null;
+    let failed = '';
+    await aguiPost<any>(`/api/v1/projects/${project.id}/run`, {},
+      payload => {
+        if (ended || !payload || typeof payload !== 'object') return;
+        // W492 (FU-216) — the error frame used to be re-raised INSIDE the reader's try, so the page's
+        // own "malformed event — skip" catch swallowed the backend's error frame: the optimistic
+        // status 'running' was never corrected, the spinner kept turning and the Run button stayed
+        // disabled while the API had already persisted status 'error'. A frame that is not JSON is the
+        // client's to say (an error event, never dropped); a well-formed error frame is handled here.
+        if (payload.error) {
+          setError(String(payload.error));
+          onUpdate({ ...project, status: 'error' });
+          ended = 'error';
+          return;
         }
+        if (payload.token !== undefined) {
+          setStreamText(prev => prev + String(payload.token).replace(/\\n/g, '\n'));
+        } else if (payload.done) {
+          setStreamServedBy(payload.served_by ?? null);
+          setStreamIsExternal(Boolean(payload.is_external));
+          ended = 'done';
+        }
+      },
+      () => undefined,
+      why => { failed = why; },
+      { signal: ctl.signal },
+    );
+    if (stopRef.current === ctl) stopRef.current = null;
+    try {
+      if (ended === 'error') return;
+      if (ended === 'done') {
+        // Reload full project to get outputs list updated
+        //  W1044 - the run completed and the server saved its output, so a failed re-read is said as that. It fell
+        //  to the catch below as the run's own failure, which marked the project as in error over a saved output
+        try {
+          const updated = await axios.get<Project>(`/api/v1/projects/${project.id}`);
+          onUpdate(updated.data);
+        } catch (e) {
+          onUpdate({ ...project, status: 'done' });
+          setError(`The run completed and its output was saved, but the project could not be read again to show it: ${errorMessage(e)}`);
+        }
+        return;
+      }
+      if (failed && !ctl.signal.aborted) {
+        setError(failed);
+        onUpdate({ ...project, status: 'error' });
+        return;
       }
       // W492 (FU-216) — the reader can finish without a `done` frame ever arriving (a dropped or
-      // truncated stream). The optimistic status 'running' then stood forever, so re-read the
+      // truncated stream, or a stop). The optimistic status 'running' then stood forever, so re-read the
       // project and report whatever the API actually holds rather than leaving a spinner turning.
       //  W959 (FU-1181) - a failed re-read is said just below ("could not be re-read"), so it reads as no answer
       const after = await axios.get<Project>(`/api/v1/projects/${project.id}`).then(r => r, () => null);
@@ -352,9 +352,6 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
       } else {
         setError('The stream closed before completing, and the project could not be re-read.');
       }
-    } catch (err: any) {
-      setError(errorMessage(err));
-      onUpdate({ ...project, status: 'error' });
     } finally {
       setStreaming(false);
     }
@@ -402,32 +399,32 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
       {/* Header */}
       <div className="shrink-0 flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-sm font-black text-white truncate">{project.title}</h2>
-          <p className="text-[10px] text-slate-500 mt-0.5 leading-relaxed line-clamp-2">{project.description}</p>
+          <h2 className="text-sm font-black text-ink truncate">{project.title}</h2>
+          <p className="text-xs text-ink-muted mt-0.5 leading-relaxed line-clamp-2">{project.description}</p>
           {typeof project.first_description === 'string' && project.first_description !== project.description && (
-            <p data-testid="project-first-words" className="text-[10px] text-slate-400 mt-1 leading-relaxed">
+            <p data-testid="project-first-words" className="text-xs text-ink-muted mt-1 leading-relaxed">
               What you first wrote{typeof project.first_description_at === 'number' ? ` (${new Date(project.first_description_at * 1000).toLocaleDateString()})` : ''}: {project.first_description}
             </p>
           )}
           {project.first_description == null && (
-            <p data-testid="project-first-words-not-kept" className="text-[10px] text-slate-500 mt-1 leading-relaxed">
+            <p data-testid="project-first-words-not-kept" className="text-xs text-ink-muted mt-1 leading-relaxed">
               The words this project was first described in were not kept: it was made before they were recorded.
             </p>
           )}
           {/* W867 (FU-1043) - WHETHER THIS PROJECT WAITS ON A PERSON, as the server read it from the proposals pending
               for it. A state it could not read is said; nothing waiting prints nothing. */}
           {project.waiting_on_person?.waiting === true && (project.waiting_on_person.on ?? []).map(w => (
-            <p key={w.proposal_id} data-testid="project-waiting-on-person" className="text-[10px] font-bold text-amber-400 mt-1 leading-relaxed"
+            <p key={w.proposal_id} data-testid="project-waiting-on-person" className="text-xs font-bold text-warn mt-1 leading-relaxed"
                title={project.waiting_on_person?.basis}>
               Waiting on a person: {w.what}, raised {new Date(w.since * 1000).toLocaleString()}. It is decided in {project.waiting_on_person?.where}.
             </p>
           ))}
           {project.waiting_on_person?.waiting === null && (
-            <p data-testid="project-waiting-not-known" className="text-[10px] text-amber-400 mt-1 leading-relaxed">{project.waiting_on_person.basis}</p>
+            <p data-testid="project-waiting-not-known" className="text-xs text-warn mt-1 leading-relaxed">{project.waiting_on_person.basis}</p>
           )}
           <div className="flex items-center gap-2 mt-2">
             {/* W628 (FU-537) — a project's `realm` field holds the taxonomy DOMAIN and `domain` a sub-area; labelled as what they are */}
-            <span className="text-[9px] font-bold text-slate-600 uppercase" title="domain · area (the project record stores the domain in its 'realm' field)">{project.realm} · {project.domain}</span>
+            <span className="text-xs font-bold text-ink-muted uppercase" title="domain · area (the project record stores the domain in its 'realm' field)">{project.realm} · {project.domain}</span>
             <StagePill stage={project.stage} />
             <StatusDot status={project.status} />
           </div>
@@ -438,7 +435,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
           disabled={deleting || streaming}
           title="Delete project"
           aria-label="Delete project"
-          className="shrink-0 p-2 rounded-xl border border-slate-800 text-slate-600 hover:text-red-400 hover:border-red-400/30 transition-colors disabled:opacity-30"
+          className="shrink-0 p-2 rounded-xl border border-subtle text-ink-muted hover:text-danger hover:border-red-400/30 transition-colors disabled:opacity-30"
         >
           {deleting ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
         </button>
@@ -458,13 +455,13 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
       <div className="shrink-0 flex items-center gap-1">
         {STAGE_ORDER.map((s, i) => (
           <React.Fragment key={s}>
-            <span className={`text-[8px] font-black uppercase tracking-widest px-2 py-1 rounded-lg border transition-colors ${
-              i < currentStageIdx  ? 'text-emerald-400 border-emerald-400/30 bg-emerald-400/10' :
+            <span className={`text-xs font-semibold px-2 py-1 rounded-lg border transition-colors ${
+              i < currentStageIdx  ? 'text-ok border-emerald-400/30 bg-emerald-400/10' :
               i === currentStageIdx ? STAGE_COLOUR[s] :
-              'text-slate-700 border-slate-800 bg-transparent'
+              'text-ink-muted border-subtle bg-transparent'
             }`}>{s}</span>
             {i < STAGE_ORDER.length - 1 && (
-              <ChevronRight size={10} className={i < currentStageIdx ? 'text-emerald-400' : 'text-slate-700'} />
+              <ChevronRight size={10} className={i < currentStageIdx ? 'text-ok' : 'text-ink-muted'} />
             )}
           </React.Fragment>
         ))}
@@ -476,18 +473,24 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
           type="button"
           onClick={handleRun}
           disabled={streaming || project.status === 'running'}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-aura text-sovereign text-[9px] font-black uppercase tracking-widest disabled:opacity-40 hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-accent-ink text-xs font-semibold disabled:opacity-40 hover:opacity-90 transition-opacity"
         >
           {streaming ? <Loader2 size={11} className="animate-spin" /> : <Play size={11} />}
           {streaming ? 'Running…' : `Run ${project.stage}`}
         </button>
+        {streaming && (
+          <button type="button" onClick={() => stopRef.current?.abort()} aria-label="Stop the run"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl border border-subtle text-ink text-xs font-semibold">
+            <Square size={11} fill="currentColor" /> Stop
+          </button>
+        )}
 
         {canAdvance && (
           <button
             type="button"
             onClick={handleAdvance}
             disabled={advancing}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-aura/40 text-aura text-[9px] font-black uppercase tracking-widest disabled:opacity-40 hover:bg-aura/10 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-aura/40 text-accent text-xs font-semibold disabled:opacity-40 hover:bg-accent/10 transition-colors"
           >
             {advancing ? <Loader2 size={11} className="animate-spin" /> : <ChevronRight size={11} />}
             Propose Advance
@@ -497,25 +500,25 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
 
       {error && (
         <div className={`shrink-0 flex items-start gap-2 rounded-xl border px-3 py-2 ${error.startsWith('✓') ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-red-500/30 bg-red-500/10'}`}>
-          <AlertCircle size={12} className={`shrink-0 mt-0.5 ${error.startsWith('✓') ? 'text-emerald-400' : 'text-red-400'}`} />
-          <p data-testid="project-message" className={`text-[10px] leading-relaxed ${error.startsWith('✓') ? 'text-emerald-300' : 'text-red-300'}`}>{error}</p>
+          <AlertCircle size={12} className={`shrink-0 mt-0.5 ${error.startsWith('✓') ? 'text-ok' : 'text-danger'}`} />
+          <p data-testid="project-message" className={`text-xs leading-relaxed ${error.startsWith('✓') ? 'text-ok' : 'text-danger'}`}>{error}</p>
         </div>
       )}
 
       {/* Live stream output */}
       {(streaming || streamText) && (
         <div className="shrink-0 border border-aura/20 rounded-2xl overflow-hidden">
-          <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-aura/20 bg-aura/5">
+          <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-aura/20 bg-accent/5">
             <div className="flex items-center gap-2">
               {streaming
-                ? <><div className="w-5 h-5 rounded-full border-2 border-aura animate-spin border-t-transparent" /><span className="text-[9px] font-black uppercase tracking-[0.3em] text-aura">Generating…</span></>
-                : <><Sparkles size={12} className="text-aura" /><span className="text-[9px] font-black uppercase tracking-[0.3em] text-aura">Latest output</span></>
+                ? <><div className="w-5 h-5 rounded-full border-2 border-aura animate-spin border-t-transparent" /><span className="text-xs font-black uppercase tracking-[0.3em] text-accent">Generating…</span></>
+                : <><Sparkles size={12} className="text-accent" /><span className="text-xs font-black uppercase tracking-[0.3em] text-accent">Latest output</span></>
               }
               {/* W495 (FU-131, S12.6) - the stream's done frame carries served_by and is_external and
                   this panel ignored both, so floor-composed text read as a generated deliverable. */}
               {!streaming && streamServedBy !== undefined && (() => {
                 const b = provenanceBadge(streamServedBy, streamIsExternal);
-                return <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}
+                return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}
                              title={b.title} data-testid="project-stream-provenance">{b.label}</span>;
               })()}
             </div>
@@ -523,7 +526,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
               <button
                 type="button"
                 onClick={handleExportMarkdown}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-aura/30 text-aura text-[8px] font-black uppercase tracking-widest hover:bg-aura/10 transition-colors"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-aura/30 text-accent text-xs font-semibold hover:bg-accent/10 transition-colors"
               >
                 <Download size={9} /> Export .md
               </button>
@@ -531,10 +534,10 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
           </div>
           <pre
             ref={streamRef}
-            className="p-4 text-xs text-slate-300 font-mono whitespace-pre-wrap break-words max-h-72 overflow-y-auto custom-scrollbar leading-relaxed"
+            className="p-4 text-xs text-ink-secondary font-mono whitespace-pre-wrap break-words max-h-72 overflow-y-auto custom-scrollbar leading-relaxed"
           >
             {streamText}
-            {streaming && <span className="inline-block w-1.5 h-3 bg-aura animate-pulse ml-0.5" />}
+            {streaming && <span className="inline-block w-1.5 h-3 bg-accent animate-pulse ml-0.5" />}
           </pre>
         </div>
       )}
@@ -542,17 +545,17 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
       {/* Saved outputs */}
       {project.outputs.length > 0 && (
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-2">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mb-1">Saved Outputs ({project.outputs.length})</p>
+          <p className="text-xs font-semibold text-ink-muted mb-1">Saved Outputs ({project.outputs.length})</p>
           {[...project.outputs].reverse().map(out => (
-            <div key={out.output_id} className="border border-slate-800 rounded-xl p-3 space-y-2">
+            <div key={out.output_id} className="border border-subtle rounded-xl p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <StagePill stage={out.stage} />
-                  <span className="text-[8px] text-slate-600">{fmt(out.created_at)}</span>
+                  <span className="text-xs text-ink-muted">{fmt(out.created_at)}</span>
                   {/* W495 (FU-131, S12.6) - every saved output says what composed it */}
                   {(() => {
                     const b = provenanceBadge(out.served_by, out.is_external);
-                    return <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}
+                    return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}
                                  title={out.provenance_basis || b.title}
                                  data-testid={`project-output-provenance-${out.output_id}`}>{b.label}</span>;
                   })()}
@@ -567,13 +570,13 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
                     downloadExport(out.download_url, String(out.output_id ?? 'output'))
                       .catch((e: unknown) => setDlErr({ id: out.output_id, msg: errorMessage(e) }));
                   }}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-aura/30 text-aura text-[8px] font-black uppercase tracking-widest hover:bg-aura/10 transition-colors"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-aura/30 text-accent text-xs font-semibold hover:bg-accent/10 transition-colors"
                 >
                   <Download size={9} /> Download
                 </button>
               </div>
-              <p className="text-[10px] text-slate-400 leading-relaxed line-clamp-3">{out.preview}</p>
-              {dlErr && dlErr.id === out.output_id && <p data-testid="project-download-error" role="alert" className="text-[9px] text-red-400 font-bold">{dlErr.msg}</p>}
+              <p className="text-xs text-ink-muted leading-relaxed line-clamp-3">{out.preview}</p>
+              {dlErr && dlErr.id === out.output_id && <p data-testid="project-download-error" role="alert" className="text-xs text-danger font-bold">{dlErr.msg}</p>}
             </div>
           ))}
         </div>
@@ -581,11 +584,11 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
 
       {project.outputs.length === 0 && !streaming && !streamText && (
         <div className="flex-1 flex flex-col items-center justify-center gap-3 text-center py-8">
-          <Sparkles size={20} className="text-slate-700" />
-          <p className="text-[10px] text-slate-600 leading-relaxed max-w-[200px]">
+          <Sparkles size={20} className="text-ink-muted" />
+          <p className="text-xs text-ink-muted leading-relaxed max-w-[200px]">
             {/* W495 (FU-131, S12.6) - on the deterministic floor the run composes a structured
                 scaffold; the badge on each output says which it was. */}
-            Press <span className="text-aura font-black">Run {project.stage}</span> to produce this project's first stage document. Each output is labelled with what composed it.
+            Press <span className="text-accent font-black">Run {project.stage}</span> to produce this project's first stage document. Each output is labelled with what composed it.
           </p>
         </div>
       )}
@@ -659,22 +662,22 @@ export const ProjectsHub: React.FC = () => {
     <div className="flex h-full min-h-0 gap-0">
 
       {/* Left column — project list */}
-      <div className="w-72 shrink-0 flex flex-col h-full border-r border-slate-800 bg-slate-950/40">
+      <div className="w-72 shrink-0 flex flex-col h-full border-r border-subtle bg-overlay/40">
         <div className="shrink-0 px-4 pt-6 pb-3 flex items-center justify-between">
           <div>
-            <h1 className="text-xs font-black uppercase tracking-[0.3em] text-white">Projects</h1>
+            <h1 className="text-xs font-black uppercase tracking-[0.3em] text-ink">Projects</h1>
             {/* W620 (FU-483, M2 v8 R2.3) — a Project is not the §4 lifecycle and never becomes a VSB; it said neither */}
-            <p className="text-[9px] text-slate-500 mt-1" data-testid="projects-scope-note">
+            <p className="text-xs text-ink-muted mt-1" data-testid="projects-scope-note">
               AI deliverable projects (concept → prototype → commercialise). Not the §4 enterprise lifecycle: a project never becomes a living VSB — Genesis establishes those.
             </p>
-            <p className="text-[9px] text-slate-600 mt-0.5">AI-powered product workflows</p>
+            <p className="text-xs text-ink-muted mt-0.5">AI-powered product workflows</p>
           </div>
           <button
             type="button"
             onClick={() => { setShowCreate(true); setSelected(null); }}
             title="New project"
             aria-label="New project"
-            className="p-2 rounded-xl bg-aura text-sovereign hover:opacity-90 transition-opacity"
+            className="p-2 rounded-xl bg-accent text-accent-ink hover:opacity-90 transition-opacity"
           >
             <Plus size={13} />
           </button>
@@ -682,22 +685,22 @@ export const ProjectsHub: React.FC = () => {
 
         <div className="flex-1 overflow-y-auto custom-scrollbar px-2 pb-4 space-y-1">
           {loading && (
-            <div className="flex items-center gap-2 px-3 py-4 text-slate-600 text-[10px]">
+            <div className="flex items-center gap-2 px-3 py-4 text-ink-muted text-xs">
               <Loader2 size={12} className="animate-spin" /> Loading…
             </div>
           )}
 
           {fetchError && (
             <div className="px-3 py-3 rounded-xl border border-red-500/20 bg-red-500/10 mx-1">
-              <p data-testid="projects-unread" className="text-[9px] text-red-400 font-bold">{fetchError}</p>
+              <p data-testid="projects-unread" className="text-xs text-danger font-bold">{fetchError}</p>
             </div>
           )}
 
           {!loading && !fetchError && projects.length === 0 && (
             <div className="flex flex-col items-center gap-3 py-8 text-center">
-              <FolderOpen size={20} className="text-slate-700" />
-              <p className="text-[9px] text-slate-600 leading-relaxed max-w-[160px]">
-                No projects yet. Click <span className="text-aura font-black">+</span> to create your first AI project.
+              <FolderOpen size={20} className="text-ink-muted" />
+              <p className="text-xs text-ink-muted leading-relaxed max-w-[160px]">
+                No projects yet. Click <span className="text-accent font-black">+</span> to create your first AI project.
               </p>
             </div>
           )}
@@ -709,22 +712,22 @@ export const ProjectsHub: React.FC = () => {
               onClick={() => { setSelected(p); setShowCreate(false); }}
               className={`w-full text-left px-3 py-3 rounded-xl border transition-all ${
                 selected?.id === p.id
-                  ? 'border-aura/40 bg-aura/10'
-                  : 'border-slate-800/60 bg-slate-900/30 hover:border-slate-700 hover:bg-slate-900/60'
+                  ? 'border-aura/40 bg-accent/10'
+                  : 'border-slate-800/60 bg-surface/30 hover:border-subtle hover:bg-surface/60'
               }`}
             >
               <div className="flex items-start justify-between gap-1 mb-1">
-                <span className="text-[10px] font-black text-white line-clamp-1 flex-1">{p.title}</span>
+                <span className="text-xs font-black text-ink line-clamp-1 flex-1">{p.title}</span>
                 <StatusDot status={p.status} />
                 {p.waiting_on_person?.waiting === true && (
-                  <span data-testid="project-list-waiting" className="text-[8px] font-bold text-amber-400" title={p.waiting_on_person.basis}>waiting on a person</span>
+                  <span data-testid="project-list-waiting" className="text-xs font-bold text-warn" title={p.waiting_on_person.basis}>waiting on a person</span>
                 )}
               </div>
               <div className="flex items-center gap-1.5">
                 <StagePill stage={p.stage} />
-                <span className="text-[8px] text-slate-600">{p.realm}</span>
+                <span className="text-xs text-ink-muted">{p.realm}</span>
               </div>
-              <p className="text-[9px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">{p.description}</p>
+              <p className="text-xs text-ink-muted mt-1 line-clamp-2 leading-relaxed">{p.description}</p>
             </button>
           ))}
         </div>
@@ -757,13 +760,13 @@ export const ProjectsHub: React.FC = () => {
           <div className="h-full flex flex-col items-center justify-center gap-4 text-center">
             <Sparkles size={32} className="text-slate-800" />
             <div>
-              <p className="text-sm font-black text-slate-600 uppercase tracking-widest">Select a project</p>
-              <p className="text-[10px] text-slate-700 mt-1">or create a new one to start generating AI deliverables</p>
+              <p className="text-sm font-black text-ink-muted uppercase tracking-widest">Select a project</p>
+              <p className="text-xs text-ink-muted mt-1">or create a new one to start generating AI deliverables</p>
             </div>
             <button
               type="button"
               onClick={() => setShowCreate(true)}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-aura text-sovereign text-[10px] font-black uppercase tracking-widest hover:opacity-90 transition-opacity"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-accent-ink text-xs font-semibold hover:opacity-90 transition-opacity"
             >
               <Plus size={12} /> New Project
             </button>
