@@ -1459,7 +1459,9 @@ def _mount_pages(target, dist) -> bool:
         #  W1263 - under a listed name, the built page with that name's tags in its head; under any other host, the
         #  built file exactly as before
         page = _site_hosts.page_for(request, dist / "index.html")
-        return _FileResponse(str(dist / "index.html")) if page is None else _HTMLResponse(page)
+        #  G62 (FU-2189, P4.1) - the shell carries the SPA's Content-Security-Policy (agentic_core/spa_csp.py)
+        from agentic_core import spa_csp as _csp2189
+        return _csp2189.with_policy(_FileResponse(str(dist / "index.html")) if page is None else _HTMLResponse(page))
 
     @target.get("/", include_in_schema=False)
     async def _spa_root(request: _Request):

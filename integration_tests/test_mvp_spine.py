@@ -71099,7 +71099,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (merged round G22, W3318, 2026-12-19): a generator, not a census: it copies A2UI's one
         #  rules file to the client and writes the parity fixture; its check exits 1 when either is not current
         "scripts/a2ui_rules.py": "copies agentic_core/interop/a2ui/rules.json to packages/ui and writes the parity "
-                                 "fixture (check exits 1 when either is not current)"}
+                                 "fixture (check exits 1 when either is not current)",
+        #  CHANGED ON PURPOSE (merged round G62, FU-2700, 2026-12-22): a generator, not a census: it draws the installed
+        #  app's PNG icons from the favicon; its --check exits 1 when a written icon differs from what the mark draws
+        "scripts/render_app_icons.py": "draws public/icon-192.png and icon-512.png from public/favicon.svg (--check "
+                                       "exits 1 when either is not what the mark draws)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -164958,7 +164962,10 @@ def test_w2401_one_appearance_state_is_migrated_synced_and_set_before_paint_and_
 
     #  L4 - nothing dynamic in the script; the rows this round found
     assert not re.search(r"\$\{|`|%[A-Z_]+%|\{\{|<%", script), "L4: a dynamic value in the pre-paint script"
-    assert _d01_row("The SPA is served with no Content-Security-Policy")["status"] == "open"
+    #  CHANGED ON PURPOSE (merged round G62, FU-2189, 2026-12-22): the policy is sent (agentic_core/spa_csp.py), which
+    #  admits the pre-paint script by its hash; the row is closed by its round, and test_g62_design3.py holds the header
+    _r2189 = _d01_row("The SPA is served with no Content-Security-Policy")
+    assert _r2189["status"] == "open" or (_r2189["status"] == "done" and _r2189.get("closed_by")), _r2189
     #  CHANGED ON PURPOSE (2026-12-19, merged round G58): FU-2190 is built (the newcomer's stored preferences win over
     #  what the browser held for someone else; lib/outputHistory.prefs.test.ts), so the row is closed
     _r2190 = _d01_row("On a shared browser, the previous person's locally kept preferences (the appearance among them) "
@@ -182634,7 +182641,8 @@ def test_w2404_shared_components_say_their_state_in_words_from_tokens_and_keep_e
     for tid in ("image-not-read", "profile-applied", "avatar-not-cleared", "avatar-grounded-in", "profile-unreadable",
                 "profile-not-usable", "language-not-honoured", "suggested-areas-basis", "avatar-send-error"):
         assert f'data-testid="{tid}"' in view, ("L6: a host's test id was dropped", tid)
-    assert shell.count("useAvatarSession()") == 1, "L6: a second conversation store"
+    #  changed on purpose (G62, FU-2256): the shell passes whether the session may be asked about (not before sign-in)
+    assert shell.count("useAvatarSession(") == 1, "L6: a second conversation store"
 
     #  V1-V4 - the rendered tests
     for rel, n in (("components/ui/SharedPrimitives.w2404.test.tsx", 8), ("components/conversation/ConversationView.test.tsx", 4)):

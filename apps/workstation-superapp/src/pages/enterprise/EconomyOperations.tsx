@@ -175,6 +175,9 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
   // W466 (FU-023) — a transfer the server says DEBITED the sender without crediting the receiver: its id, and the
   // completion's own answer
   const [stranded, setStranded] = useState<string | null>(null);
+  // G62 (FU-2429) - a transfer the constitutional gate could not judge is refused (W3201: a 503, nothing debited by
+  // this attempt); the refusal is said as the gate's, in the route's own sentence, never as a generic failure
+  const [gateRefused, setGateRefused] = useState(false);
   const [completing, setCompleting] = useState(false);
   const [completeMsg, setCompleteMsg] = useState('');
   const [completeErr, setCompleteErr] = useState('');
@@ -226,7 +229,7 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
   const doTransfer = async () => {
     // W465 — the page is told while a transfer runs, so the entity picker stays locked and this panel (keyed by the
     // sending entity) is never replaced before the answer — a transfer id, a hold, or "do NOT re-run" — is shown
-    setBusy(true); onBusyChange?.(true); setErr(''); setResult(null); setHeld(null);
+    setBusy(true); onBusyChange?.(true); setErr(''); setResult(null); setHeld(null); setGateRefused(false);
     setStranded(null); setCompleteMsg(''); setCompleteErr('');
     try {
       const r = await fetch('/api/v1/economy/transfer', {
@@ -241,6 +244,7 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
           `The transfer failed (HTTP ${r.status}) and returned no details — it may have debited ${fromVsb}. Check its ledger before sending it again.`));
         const debited = r.headers.get('X-Transfer-Debited');
         const tid = r.headers.get('X-Transfer-Id');
+        setGateRefused(r.status === 503 && r.headers.get('X-Transfer-Refused-By') === 'gate');
         // Complete is offered only for a debit whose receiver credit is missing (or unknown), never for one that posted
         setStranded(debited === 'true' && tid && r.headers.get('X-Transfer-Receiver') !== 'credited' ? tid : null);
         return;
@@ -380,11 +384,10 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
             {result.amount_wst.toLocaleString()} WST → {result.to_vsb} · sender reserve after: {result.sender_reserve_fund_after_wst.toLocaleString()} WST
           </p>
           <p className="text-xs text-ink-muted mt-1">{result.settlement}</p>
-          {result.governance?.status === 'ungated_bypass_logged' && (
-            <p className="text-xs font-black text-danger mt-1.5">governance gate was unavailable — the transfer ran ungated and a loud UEG bypass event was logged.</p>
-          )}
-          {result.governance?.status === 'allowed_action_retried' && (
-            <p className="text-xs font-black text-warn mt-1.5">the gate allowed the transfer and it raised part-way; it was retried to completion outside the gate's post-execution check — a loud UEG event was logged.</p>
+          {/* G62 (FU-2429) - W3201 retired 'ungated_bypass_logged' (a gate that cannot answer refuses, below) and
+              'allowed_action_retried' (the retry runs inside the gate and answers the gate's own status) */}
+          {result.governance?.retried_inside_gate && (
+            <p className="text-xs font-black text-warn mt-1.5" data-testid="transfer-retried-inside-gate">the gate allowed the transfer and it raised part-way; it was retried once, inside the gate, and posted under the same transfer id — a loud UEG event was logged.</p>
           )}
           {result.governance?.status === 'gate_raised_after_execution' && (
             <p className="text-xs font-black text-warn mt-1.5">the transfer posted, then the governance gate raised while recording it — a loud UEG event was logged.</p>
@@ -392,7 +395,13 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
           <p className="text-xs text-warn italic mt-1">{result.disclaimer}</p>
         </div>
       )}
-      {err && <p className="text-danger text-xs font-bold mt-3 flex items-center gap-1.5"><AlertCircle size={12} /> {err}</p>}
+      {err && gateRefused && (
+        <div className="mt-3 p-3 rounded-2xl border border-vital/40 bg-vital/5" data-testid="transfer-gate-refused">
+          <p className="text-xs font-semibold text-danger flex items-center gap-1.5"><ShieldCheck size={12} /> Refused by the constitutional gate</p>
+          <p className="text-xs text-ink-muted mt-1.5 leading-relaxed">{err}</p>
+        </div>
+      )}
+      {err && !gateRefused && <p className="text-danger text-xs font-bold mt-3 flex items-center gap-1.5"><AlertCircle size={12} /> {err}</p>}
       {strandedIds.map(tid => {
         const leg = openLegs.find(l => l.transfer_id === tid);
         return (

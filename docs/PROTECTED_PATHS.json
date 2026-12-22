@@ -892,6 +892,18 @@
   {
    "glob": "integration_tests/fixtures/migration/heavy/**",
    "why": "merged round G60 (W3124-W3126): the heavy services' recordings and the made-up document, written only by the fixture maker; a loop that could edit them could put a non-loopback connector or a real-looking record in a recording"
+  },
+  {
+   "glob": "agentic_core/spa_csp.py",
+   "why": "merged round G62 (FU-2189, P4.1): the Content-Security-Policy the served shell carries, with the pre-paint script's hash; a loop that could edit it could admit any inline script or outside origin into every page"
+  },
+  {
+   "glob": "agentic_core/synthesis/inert_page.py",
+   "why": "merged round G62 (FU-2186, P2.41): the website a model writes kept with no script and no generated style content, so W738's Arabic rule reaches what the preview draws; a loop that could edit it could let a model's page build Arabic by code"
+  },
+  {
+   "glob": "apps/workstation-superapp/src/lib/inertPage.ts",
+   "why": "merged round G62 (FU-2186, P2.41): the same transform where the website preview is drawn, and the policy the preview carries"
   }
  ],
  "settings": [

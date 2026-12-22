@@ -40702,7 +40702,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 398 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 401 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -40900,6 +40900,7 @@
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
+    "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.reserved.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.test.tsx",
@@ -41022,6 +41023,7 @@
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
@@ -41124,6 +41126,7 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
     "apps/workstation-superapp/src/styles/legibility.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
@@ -43518,7 +43521,7 @@
     "package-lock.json#axios"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 127 more",
+   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 129 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43576,6 +43579,7 @@
     "apps/workstation-superapp/src/lib/session.othertab.test.ts",
     "apps/workstation-superapp/src/lib/session.race.test.ts",
     "apps/workstation-superapp/src/lib/session.test.ts",
+    "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
@@ -43670,6 +43674,7 @@
     "apps/workstation-superapp/src/pages/support/Support.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
    ],
@@ -49753,7 +49758,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 694 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 697 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50136,6 +50141,7 @@
     "apps/workstation-superapp/src/lib/i18n.tsx",
     "apps/workstation-superapp/src/lib/layoutMemory.ts",
     "apps/workstation-superapp/src/lib/listening.ts",
+    "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/lib/useIdentity.ts",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
@@ -50324,6 +50330,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyForAccount.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx",
@@ -50463,6 +50470,7 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
     "apps/workstation-superapp/src/styles/legibility.test.tsx",
@@ -50835,7 +50843,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 229 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 231 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50904,6 +50912,7 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.voice.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
+    "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/lib/useTab.ts",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
@@ -51089,6 +51098,7 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ],
@@ -53530,7 +53540,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 416 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 419 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53747,6 +53757,7 @@
     "apps/workstation-superapp/src/lib/session.othertab.test.ts",
     "apps/workstation-superapp/src/lib/session.race.test.ts",
     "apps/workstation-superapp/src/lib/session.test.ts",
+    "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.reserved.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.test.tsx",
@@ -53869,6 +53880,7 @@
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
@@ -53971,6 +53983,7 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
     "apps/workstation-superapp/src/styles/legibility.test.tsx",
     "apps/workstation-superapp/src/styles/tokens.test.ts",
@@ -73626,6 +73639,7 @@
      "module:agentic_core/request_guard.py",
      "module:agentic_core/sandbox_request_log.py",
      "module:agentic_core/site_hosts.py",
+     "module:agentic_core/spa_csp.py",
      "route_group:agentic_core/ai/spend_ledger.py",
      "route_group:agentic_core/ai/use_register.py",
      "route_group:agentic_core/api/a2ui.py",
@@ -75033,6 +75047,7 @@
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/religious_domain/composed_text.py",
      "module:agentic_core/store_paths.py",
+     "module:agentic_core/synthesis/inert_page.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/ingestion/api.py",
      "route_group:agentic_core/interop/agui/adapter.py",
@@ -79870,6 +79885,7 @@
      "agentic_core/request_guard.py",
      "agentic_core/sandbox_request_log.py",
      "agentic_core/site_hosts.py",
+     "agentic_core/spa_csp.py",
      "agentic_core/synthesis/api.py"
     ],
     "stores": []
@@ -86927,6 +86943,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/spa_csp.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/statement_text.py",
     "is": null,
     "imports": [],
@@ -87035,7 +87057,8 @@
      "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/religious_domain/composed_text.py",
-     "agentic_core/store_paths.py"
+     "agentic_core/store_paths.py",
+     "agentic_core/synthesis/inert_page.py"
     ],
     "stores": [
      "store:synthesis_outputs"
@@ -87082,6 +87105,14 @@
      "agentic_core/synthesis/__init__.py",
      "agentic_core/synthesis/cognitive_scraper.py",
      "agentic_core/ueg/ueg_manager.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/synthesis/inert_page.py",
+    "is": null,
+    "imports": [
+     "agentic_core/religious_domain/composed_text.py"
     ],
     "stores": []
    },

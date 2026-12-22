@@ -24,6 +24,8 @@ outputs_final/
 !requirements.txt
 # W3012 (merged round G09): the one set of pinned worker environments is tracked (the server reads it at boot)
 !locks/worker/*.txt
+# G62 (FU-2700) - the installed app's icons, drawn from the IDBO mark by scripts/render_app_icons.py
+!apps/workstation-superapp/public/icon-*.png
 # Python cache
 __pycache__/
 *.pyc

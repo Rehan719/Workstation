@@ -277,7 +277,29 @@ def _kept_in_stream1242c(stream_fn, req: Any):
                     _dc1242._DECLARED.reset(_tok)
                 except ValueError:                 # a close from another context never held the mark
                     pass
+            _unregistered_unsaved2089(req)         # G62 (FU-2089) - the stream's roster entry, undone if unsaved
     return _kept
+
+
+def _unregistered_unsaved2089(req: Any) -> None:
+    """G62 (FU-2089, P5.1) - AN ESTABLISHMENT THAT DOES NOT SAVE ITS ENTITY LEAVES NOTHING ON THE LIVING ROSTER.
+    Both establish paths register the newborn on the living roster (inside enrich_vsb_entity on the stream, directly on
+    the blocking path) before the plan seeding, the delivery swarm and the status derivation, and save the entity after
+    them. A raise between the two (or a claim lost at the save, W1736's 409) left a roster entry naming an id with no
+    entity, which the heartbeat then tended; W1736 releases the claim, so the retry made another under a new id and
+    the roster held both. Each path records the id it minted on the request (_g62_vsb_id); when the establishment ends,
+    however it ends, an id whose entity was not saved is taken off the roster (living_vsbs.deregister: it removes the
+    roster row only, and there is no entity to delete). An id whose entity was saved is left exactly as it is. Never
+    raises: a roster that cannot be written keeps the row, as before, and the heartbeat's own screen reads it."""
+    vsb_id = getattr(req, "__dict__", {}).get("_g62_vsb_id") if req is not None else None
+    if not vsb_id or _entity_saved1736(vsb_id):
+        return
+    try:
+        from agentic_core.economy import living_vsbs as _lv2089
+        if _lv2089.is_registered(vsb_id):
+            _lv2089.deregister(vsb_id)
+    except Exception:                        # noqa: BLE001 - see the docstring
+        pass
 
 
 def _journey_profile_kept1682(user: Any) -> Any:
@@ -2099,6 +2121,7 @@ def _claims_journey1736(fn):
         try:
             return await fn(*args, **kwargs)
         finally:
+            _unregistered_unsaved2089(req)   # G62 (FU-2089) - the roster entry of an entity not saved, undone
             _release_claim1736(claim)
     return _inner
 
@@ -2350,6 +2373,7 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
 
     #  W1736 - the id the journey's claim minted, when the request names a journey; a fresh one when it names none
     vsb_id = (req.__dict__.get("_w1736_claim") or {}).get("vsb_id") or f"vsb-{_uuid.uuid4().hex[:10]}"
+    req.__dict__["_g62_vsb_id"] = vsb_id     # G62 (FU-2089) - its roster entry is undone if the entity is not saved
     birth_gates = _birth_gates(req)                    # W452 — Mode 3 gates at birth (validated first)
     body_pending, body_absent = _resolve_body_fields(req)   # W450 — floor scaffold never becomes the body
     name, name_source = await _derive_name(req.problem, req.domain, req.name)
@@ -2647,6 +2671,7 @@ async def genesis_establish_stream(req: EstablishRequest, request: Request,
     async def _stream():
         from agentic_core.api import vsb as vsb_mod
         vsb_id = (_claim1736 or {}).get("vsb_id") or f"vsb-{_uuid.uuid4().hex[:10]}"   # W1736 - the claimed id
+        req.__dict__["_g62_vsb_id"] = vsb_id     # G62 (FU-2089) - its roster entry is undone if the entity is not saved
         yield _event("init", "Establishment Initiated",
                      f"Generating a living Enterprise IDBO for: {req.problem[:120]}", {"vsb_id": vsb_id})
 

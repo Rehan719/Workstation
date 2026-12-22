@@ -33099,8 +33099,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "",
       "slot_source": "P5.1 (one tenant's journey, driven and read back from its stores), the item this row is under",
       "tier": 3,
@@ -33109,7 +33109,12 @@
         "file": "agentic_core/api/genesis.py",
         "by": "W1767",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P5.1): both establish paths record the id they mint on the request; when the establishment ends (a raise, a lost claim, a stream cut), an id whose entity was not saved is taken off the living roster (living_vsbs.deregister: the row only). Guard: test_fu2089_ raises between the registration and the save on each path and reads the roster. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2090",
@@ -33698,7 +33703,7 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": "W1975 (F05, 2026-12-05): not reached in this round (21 typed descriptions on five pages need a served sentence each, the pages reading it and their pinned tests and fixtures moved); left open as it was batched.",
+      "note": "W1975 (F05, 2026-12-05): not reached in this round (21 typed descriptions on five pages need a served sentence each, the pages reading it and their pinned tests and fixtures moved); left open as it was batched. G62 (merged round, 2026-12-22): not built in G62 (21 typed descriptions on six domain pages, each needing a served sentence or a listed route behaviour with a driven guard; ScienceHub.tsx and ReligionHub.tsx are G31's files, reviewed and not landed). It stays open for the next round on the domain pages.",
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
       "batched_into": {
@@ -35138,7 +35143,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62 (VSBCockpit.tsx is G31's file, reviewed and not landed; the Cockpit's thirteen rendered tests read it as it is). It stays open for the round after G31 lands.",
       "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; the Genesis panel and the Cockpit are surfaces of the tenant's journey, which P5.1's rounds build",
       "tier": 3,
       "batched_into": {
@@ -35531,10 +35536,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.41",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "",
-      "slot_source": "P2.41: W738's faith-content rule on every door, found by review 2 of F03"
+      "slot_source": "P2.41: W738's faith-content rule on every door, found by review 2 of F03",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P2.41): the website a model writes is kept inert where it is stored (agentic_core/synthesis/inert_page.py, on /generate and on the stream's stored copy) and where it is drawn (lib/inertPage.ts): no script, no embedded document, no event attribute or code address, no generated style content (content, quotes, list markers, @counter-style), and a style sheet's escape for an Arabic-script letter withheld. The preview frame is sandboxed with no permission (no allow-scripts) and the page carries a policy that runs no script; Open in Tab opens the same inert page. Guards: test_g62_design3.py test_fu2186_ and SynthesisStudio.preview.g62.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2187",
@@ -35594,8 +35604,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "W2406 (merged round G12, D04, 2026-12-12): not built in G12. The merged plan's G12 row does not list this row, and its ACCEPT is a served header the perimeter sends and a guard reads from the served shell (a server change, P4.1's), with the synthesis studio's website preview and the preview's marked pages to be admitted by it; G12 changed index.html only to name the favicon. The pre-paint script is unchanged, so its hash in W2401's notes still holds. It rides P4.1 for the round that builds the served headers.",
       "slot_source": "the perimeter P4.1 closes before sign-in is switched on is where a served header belongs; no route owns index.html",
       "tier": 3,
@@ -35604,7 +35614,12 @@
         "file": "apps/workstation-superapp/index.html",
         "by": "W2401",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P4.1): the served shell (app_mvp._mount_pages, / and every page fallback, a listed name's page too) carries agentic_core/spa_csp.py's policy: scripts same-origin plus the pre-paint script by its SHA-256, reads same-origin, no eval or plugin objects, framed by itself; .gitattributes keeps index.html LF so the hash holds on Windows. Media admits https: for the recitation player's audio address (FU-3220 narrows it). Guard: test_fu2189_ reads the header from the served shell and fails on an inline script the policy does not name (driven with a planted one). Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2190",
@@ -36712,7 +36727,7 @@
     {
       "id": "FU-2237",
       "title": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface",
-      "why": "Found by W2402 (merged round D02): after the dark lift and the light values, scripts/contrast_census.py still lists these text and background pairs under their floor, each with the pages that write them in one class list. Most fail in both themes because the page draws its text in a colour meant for another fill (several are read across a template's branches, which the census reads together and may over-report); none is mended by a token value without breaking another pair: `dark: aura on aura` `light: aura on aura` (QEPFlagshipFeatures.tsx, Header.tsx, CommandCenter.tsx); `dark: black on slate-900` `light: black on slate-900` (NeuralLink.tsx); `dark: green-400 on green-400` `light: green-400 on green-400` (NeuralLink.tsx); `dark: slate-400 on aura` `light: slate-400 on aura` (BTOCatalog.tsx, Deliverables.tsx, GenesisJourney.tsx, SynthesisStudio.tsx); `dark: slate-400 on highlight` `light: slate-400 on highlight` (ReactorStudio.tsx); `dark: slate-500 on aura` `light: slate-500 on aura` (Sidebar.tsx, LivingOrganisationHub.tsx, NativeAI.tsx, QEPReligionHub.tsx, CapitalDashboard.tsx, EconomyCenter.tsx, ConstitutionalUI.tsx, GovernanceCenter.tsx, GovernanceHub.tsx, LivingMarketplace.tsx, OrganismHub.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, RealmSelector.tsx); `dark: slate-500 on highlight` `light: slate-500 on highlight` (GenesisJourney.tsx); `dark: slate-600 on amber-500` `light: slate-600 on amber-500` (SolutionsPlatform.tsx); `dark: slate-600 on aura` `light: slate-600 on aura` (ConversationPanel.tsx, BTOCatalog.tsx); `dark: slate-600 on emerald-500` `light: slate-600 on emerald-500` (SolutionsPlatform.tsx); `dark: slate-600 on sky-900` (ReviewMap.tsx); `dark: slate-600 on violet-500` `light: slate-600 on violet-500` (SolutionsPlatform.tsx); `dark: slate-600 on white` `light: slate-600 on white` (BTOCatalog.tsx, SynthesisStudio.tsx); `dark: sovereign on slate-800` `light: sovereign on slate-800` (ConversationPanel.tsx, Header.tsx, BTOCatalog.tsx, SolutionsPlatform.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, CommandCenter.tsx); `dark: sovereign on slate-900` `light: sovereign on slate-900` (QEPFlagshipFeatures.tsx, Deliverables.tsx, LivingMarketplace.tsx, ReactorStudio.tsx); `dark: sovereign on vital/20` `light: sovereign on vital/20` (Deliverables.tsx); `dark: vital on aura` `light: vital on aura` (Deliverables.tsx); `dark: white on emerald-500` `light: white on emerald-500` (GovernanceHub.tsx); `dark: white on emerald-600` (HeartbeatMonitor.tsx); `dark: white on sky-600` (ChildMode.tsx); `dark: white on violet-500` `light: white on violet-500` (SolutionsPlatform.tsx); `dark: white on vital` `light: white on vital` (CreatorStudio.tsx, DigitalReactor.tsx, Factory.tsx, NativeAI.tsx, CareHub.tsx). ACCEPT: each page draws text that clears its floor on what it sits on, its key removed from this row, and docs/CONTRAST_CENSUS.json re-written with no unregistered failure. W2408 (merged round G12, D06, 2026-12-12): page wave 1 moved these pages to the semantic tokens, so the census now says some of the same pairs by their new names (slate-400, -500 and -600 as text are ink-muted, white is ink, sovereign is accent-ink, aura is accent, vital and rose as text are danger, green-400 and emerald as text are ok; slate-900 behind is surface, slate-800 surface-raised): `dark: ink-muted on accent` `dark: accent-ink on surface-raised` `dark: ink on vital` `dark: accent-ink on surface` `dark: accent on accent` `dark: accent-ink on vital/20` `dark: black on surface` `dark: danger on accent` `dark: ink on emerald-600` `dark: ink on violet-500` `dark: ink-muted on amber-500` `dark: ink-muted on emerald-500` `dark: ink-muted on highlight` `dark: ink-muted on violet-500` `dark: ink-muted on white` `dark: ok on green-400` `light: ink-muted on accent` `light: accent-ink on surface-raised` `light: ink on vital` `light: accent-ink on surface` `light: accent on accent` `light: accent-ink on vital/20` `light: black on surface` `light: danger on accent` `light: ink on violet-500` `light: ink-muted on amber-500` `light: ink-muted on emerald-500` `light: ink-muted on highlight` `light: ink-muted on violet-500` `light: ink-muted on white` `light: ok on green-400`. G31 (merged round, 2026-12-21; D07 W2409, D08 W2410): page waves 2-4 moved these pages to the semantic names, so three keys are said by their new names (the same fill; the text now the token's): `dark: ink on emerald-500` `light: ink on emerald-500` (GovernanceHub.tsx, was white on emerald-500); `dark: ink on sky-600` (ChildMode.tsx, was white on sky-600); `dark: ink-muted on sky-900` (ReviewMap.tsx, was slate-600 on sky-900: 2.95 to 3.69). The light text values and the dark lift were proposed again by the census's own rule over the new pairs (a semantic text name's tints now count for the name it draws), so no new pair fails. G62 takes this row's pairs.",
+      "why": "Found by W2402 (merged round D02): after the dark lift and the light values, scripts/contrast_census.py still lists these text and background pairs under their floor, each with the pages that write them in one class list. Most fail in both themes because the page draws its text in a colour meant for another fill (several are read across a template's branches, which the census reads together and may over-report); none is mended by a token value without breaking another pair: `dark: aura on aura` `light: aura on aura` (QEPFlagshipFeatures.tsx, Header.tsx, CommandCenter.tsx); `dark: black on slate-900` `light: black on slate-900` (NeuralLink.tsx); `dark: green-400 on green-400` `light: green-400 on green-400` (NeuralLink.tsx); `dark: slate-400 on aura` `light: slate-400 on aura` (BTOCatalog.tsx, Deliverables.tsx, GenesisJourney.tsx, SynthesisStudio.tsx); `dark: slate-400 on highlight` `light: slate-400 on highlight` (ReactorStudio.tsx); `dark: slate-500 on aura` `light: slate-500 on aura` (Sidebar.tsx, LivingOrganisationHub.tsx, NativeAI.tsx, QEPReligionHub.tsx, CapitalDashboard.tsx, EconomyCenter.tsx, ConstitutionalUI.tsx, GovernanceCenter.tsx, GovernanceHub.tsx, LivingMarketplace.tsx, OrganismHub.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, RealmSelector.tsx); `dark: slate-500 on highlight` `light: slate-500 on highlight` (GenesisJourney.tsx); `dark: slate-600 on amber-500` `light: slate-600 on amber-500` (SolutionsPlatform.tsx); `dark: slate-600 on aura` `light: slate-600 on aura` (ConversationPanel.tsx, BTOCatalog.tsx); `dark: slate-600 on emerald-500` `light: slate-600 on emerald-500` (SolutionsPlatform.tsx); `dark: slate-600 on sky-900` (ReviewMap.tsx); `dark: slate-600 on violet-500` `light: slate-600 on violet-500` (SolutionsPlatform.tsx); `dark: slate-600 on white` `light: slate-600 on white` (BTOCatalog.tsx, SynthesisStudio.tsx); `dark: sovereign on slate-800` `light: sovereign on slate-800` (ConversationPanel.tsx, Header.tsx, BTOCatalog.tsx, SolutionsPlatform.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, CommandCenter.tsx); `dark: sovereign on slate-900` `light: sovereign on slate-900` (QEPFlagshipFeatures.tsx, Deliverables.tsx, LivingMarketplace.tsx, ReactorStudio.tsx); `dark: sovereign on vital/20` `light: sovereign on vital/20` (Deliverables.tsx); `dark: vital on aura` `light: vital on aura` (Deliverables.tsx); `dark: white on emerald-500` `light: white on emerald-500` (GovernanceHub.tsx); `dark: white on emerald-600` (HeartbeatMonitor.tsx); `dark: white on sky-600` (ChildMode.tsx); `dark: white on violet-500` `light: white on violet-500` (SolutionsPlatform.tsx); `dark: white on vital` `light: white on vital` (CreatorStudio.tsx, DigitalReactor.tsx, Factory.tsx, NativeAI.tsx, CareHub.tsx). ACCEPT: each page draws text that clears its floor on what it sits on, its key removed from this row, and docs/CONTRAST_CENSUS.json re-written with no unregistered failure. W2408 (merged round G12, D06, 2026-12-12): page wave 1 moved these pages to the semantic tokens, so the census now says some of the same pairs by their new names (slate-400, -500 and -600 as text are ink-muted, white is ink, sovereign is accent-ink, aura is accent, vital and rose as text are danger, green-400 and emerald as text are ok; slate-900 behind is surface, slate-800 surface-raised): `dark: ink-muted on accent` `dark: accent-ink on surface-raised` `dark: ink on vital` `dark: accent-ink on surface` `dark: accent on accent` `dark: accent-ink on vital/20` `dark: black on surface` `dark: danger on accent` `dark: ink on emerald-600` `dark: ink on violet-500` `dark: ink-muted on amber-500` `dark: ink-muted on emerald-500` `dark: ink-muted on highlight` `dark: ink-muted on violet-500` `dark: ink-muted on white` `dark: ok on green-400` `light: ink-muted on accent` `light: accent-ink on surface-raised` `light: ink on vital` `light: accent-ink on surface` `light: accent on accent` `light: accent-ink on vital/20` `light: black on surface` `light: danger on accent` `light: ink on violet-500` `light: ink-muted on amber-500` `light: ink-muted on emerald-500` `light: ink-muted on highlight` `light: ink-muted on violet-500` `light: ink-muted on white` `light: ok on green-400`.",
       "source": "W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7",
       "found": "2026-12-05",
       "files": [
@@ -36753,7 +36768,7 @@
       "slot": "P11.15",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke.",
       "slot_source": "page wave 1 (P11.15) moves the pages that draw these pairs to semantic tokens",
       "tier": 2
     },
@@ -36772,7 +36787,7 @@
       "slot": "P11.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke.",
       "slot_source": "the shell at 320px and 375px is P11.14's (merged round D05); the appearance smoke found it",
       "tier": 2
     },
@@ -36792,7 +36807,7 @@
       "slot": "P11.8",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke.",
       "slot_source": "packages/ui's Button is P11.8's (shared components on tokens, merged round D03); the smoke found it",
       "tier": 2
     },
@@ -36815,7 +36830,7 @@
       "slot": "P11.15",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke.",
       "slot_source": "a page wave's token work (P11.15) or the shell's (P11.11-P11.12) moves each; the smoke found them",
       "tier": 2
     },
@@ -37211,7 +37226,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): built in part. whoami (lib/auth.ts) now shares a read of /auth/me still out for the token held now (never one for another token; nothing kept after the answer), so the boot probe, the identity hook and the appearance hold's reader ask it once between them; the appearance hold is not asked when the session answers 401 (lib/appearanceHold.ts); the shell reads the session before the avatar and asks /avatar/status only once the session is read and is not 401 (useAvatarSession(asks)); the streams socket already waited for the session (W2704). Left open for the rest of 'the session read once': ChildModeGate.tsx and ReviewBand.tsx still fetch /auth/me themselves (two reads beside whoami's; ChildModeGate is G31's file); this row closes when they read it through whoami. Guards: test_g62_design3.py test_fu2256_ and lib/signedOut.g62.test.tsx.",
       "tier": 2
     },
     {
@@ -41000,11 +41015,17 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "",
       "slot_source": "W3201: the money and Board areas have no open owner (retired with P2.18); the fifteenth truth pass, which the final audit closes, carries it as it carries FU-2427",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P2.40): the transfer route's gate refusal (W3201's 503) is marked X-Transfer-Refused-By: gate, and the page says it as the gate's refusal in the route's own sentence; the dead branches are gone and a retry inside the gate is said by retried_inside_gate. Guards: test_fu2429_ and EconomyOperations.gate.g62.test.tsx. Learned: nothing new was learned",
+      "reachability_check": "grep of agentic_core for ungated_bypass_logged and allowed_action_retried as a returned status: none since W3201",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2430",
@@ -42959,8 +42980,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P11.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "",
       "slot_source": "P11.11 clause 1 (the mark as the PWA icon) is the clause this leaves open",
       "tier": 3,
@@ -42969,7 +42990,12 @@
         "file": "apps/workstation-superapp/index.html",
         "by": "W2411",
         "on": "2026-12-12"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P11.11 clause 1): public/manifest.webmanifest names the app and the mark (favicon.svg, and icon-192.png and icon-512.png drawn from it by scripts/render_app_icons.py); index.html links it. Nothing else of an install is claimed. Guard: test_fu2700_. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2701",
@@ -42985,11 +43011,17 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P11.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "",
       "slot_source": "the header's mode selector (P11.11 clause 2, MQ34) was the writer; its readers are left",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P11.11): currentMode, setCurrentMode and ModeType removed from packages/shared; the sidebar's and the dock launcher's REST greys removed. Learned: nothing new was learned",
+      "reachability_check": "grep of packages/ and apps/workstation-superapp/src for currentMode, setCurrentMode and ModeType: no writer since W2406 (G12) took the header's selector and the dock's Apply REST Mode out; test_fu2701_ holds that no file names them",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2702",
@@ -43006,7 +43038,7 @@
       "slot": "P11.17",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke.",
       "slot_source": "page waves 2-3 (P11.17) run the same codemod over the pages that keep these reads",
       "tier": 3
     },
@@ -45284,7 +45316,7 @@
       "slot": "P10.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. The panel needs GET routes the tree does not have (the roster and the records an administrator or a bound signatory may read: only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), a holds-register row (HS-7) with its site, the census, levels and allow-list rows for the new reads, and the panel on ScienceHub.tsx (G31's file, reviewed and not landed), driven with made-up accounts. It stays open (P10.25 reopened) for its own round.",
       "slot_source": "P10.25 clause 1 names the GMP panel, and P10.2 clause 5 says the panel is P10.25's",
       "tier": 2
     },
@@ -46578,8 +46610,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "G47 review 2: re-batched from W1904 (G48) to W1907 (G49). G48's brief is administration (moderation, counts, the translator workflow) and opens none of these files; G49 opens components/qep/LessonPlayer.tsx (W1907's quizzes), where pacing is read. The shell (layout) is G62's (components/layout/Shell.tsx): unless G49 or G62 reads layout there, the ACCEPT's other branch applies and layout is taken out of the settings worked out (api/stated_settings.py). G49 (merged round, 2026-12-19): pacing is done - the lesson player reads the person's pacing (components/qep/LessonPlayer.tsx: \"unhurried\" plays one part at a time; test_fu2140_fu2878_ and LessonQuiz.test.tsx). Layout remains, with G62 (components/layout/Shell.tsx reads it, or the ACCEPT's other branch takes it out of the settings worked out); the row stays open for it, and names Shell.tsx, where it rides G62's shell rows.",
       "tier": 3,
       "slot_source": "G47 places it on P6.2, whose clause 4 the settings worked out from what is stated serve",
@@ -46588,7 +46620,13 @@
         "file": "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx",
         "by": "W1903",
         "on": "2026-12-18"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P6.2): the ACCEPT's second branch: layout is no longer worked out from what an adult states (api/stated_settings.py SETTINGS and adapt; StatedSettings.tsx prefsFrom; lib/userPrefs.ts). Theme, density, pacing and navigation remain; the shell's own controls (focus mode, the dock) carry layout by hand. Learned: nothing new was learned",
+      "reachability_check": "grep of apps/workstation-superapp/src for a reader of the layout preference: none (the shell draws one layout for everyone); test_fu2878_ holds the settings worked out",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G21 (merged round, 2026-12-18: W3313, W3314, W3317)",
@@ -48643,6 +48681,25 @@
       "note": "",
       "tier": 2,
       "slot_source": "P9.4 clause 3, the channel store FU-2816 built (G71)"
+    },
+    {
+      "id": "FU-3220",
+      "title": "The SPA's Content-Security-Policy admits media from any https: host, because the recitation player's audio address is the one the publisher's API returns",
+      "why": "G62 (FU-2189) sent the shell's policy: scripts, reads, frames and objects are the app's own; media-src admits https: because the recitation player (qep/ReferencePlayer.tsx) plays the audio address the Quran Foundation's API returns (docs/PRIVACY_FACTS.json recitation_audio: not proxied, not fixed in the tree). ACCEPT: the audio host the publisher's API uses is pinned (a register row or the API module's constant, read by agentic_core/spa_csp.py) and media-src names it in place of https:, with a guard that the policy's media hosts are the pinned ones; or the audio is proxied by the server and media-src is 'self'.",
+      "source": "G62 (merged round, Design 3; FU-2189)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/spa_csp.py",
+        "agentic_core/religious_domain/quran_foundation.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1 owns the served headers (FU-2189's slot)",
+      "tier": 2
     }
   ],
   "routes": [

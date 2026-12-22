@@ -14,9 +14,9 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
   "pages": 285,
-  "rendered_test_files": 399,
-  "testids_declared": 2691,
-  "testids_exercised": 1923,
+  "rendered_test_files": 402,
+  "testids_declared": 2694,
+  "testids_exercised": 1926,
   "testids_not_exercised": 768,
   "testid_templates": 151,
   "testid_templates_exercised": 93
@@ -8148,9 +8148,9 @@
    "source": 2,
    "unclassified": 1,
    "driving_a_route": 10,
-   "rendered_tests": 3,
-   "testids": 15,
-   "testids_exercised": 11
+   "rendered_tests": 4,
+   "testids": 17,
+   "testids_exercised": 13
   },
   "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx": {
    "tests": 9,
@@ -8508,9 +8508,9 @@
    "source": 6,
    "unclassified": 1,
    "driving_a_route": 12,
-   "rendered_tests": 3,
-   "testids": 13,
-   "testids_exercised": 11
+   "rendered_tests": 4,
+   "testids": 14,
+   "testids_exercised": 12
   },
   "apps/workstation-superapp/src/theme/ThemeContext.tsx": {
    "tests": 2,
@@ -9481,6 +9481,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx"
    ],
@@ -9638,6 +9639,7 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ]
   },
@@ -9766,6 +9768,7 @@
     "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
@@ -9821,6 +9824,7 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.spec.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ]
   },
@@ -9894,6 +9898,7 @@
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ]
   },
@@ -9906,6 +9911,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ]
   },
@@ -9920,6 +9926,7 @@
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "held_by_render": [
@@ -10120,6 +10127,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ]
   },
@@ -11544,6 +11552,7 @@
     "apps/workstation-superapp/src/pages/developers/Generator.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/developers/Generator.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ]
   },
@@ -12020,6 +12029,7 @@
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.flags.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "held_by_render": [
@@ -13070,6 +13080,7 @@
     "apps/workstation-superapp/src/components/law/EquipmentPanel.test.tsx",
     "apps/workstation-superapp/src/components/law/PremisesPanel.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx"
    ],
@@ -14288,6 +14299,7 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.vetoed.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "held_by_render": [
@@ -14488,6 +14500,7 @@
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "held_by_render": [
@@ -15049,6 +15062,7 @@
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "held_by_render": [
@@ -15116,6 +15130,7 @@
     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ]
   },
@@ -15698,6 +15713,7 @@
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.records.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
@@ -15760,6 +15776,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
@@ -15796,6 +15813,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
@@ -15821,6 +15839,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx"
    ],
@@ -16361,6 +16380,7 @@
     "apps/workstation-superapp/src/pages/cognitive/Introspection.vitals.test.tsx",
     "apps/workstation-superapp/src/pages/cognitive/Introspection.window.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
@@ -16437,6 +16457,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -16712,6 +16733,7 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.spec.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -16915,6 +16937,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/CharityDirectives.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
@@ -17148,6 +17171,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
@@ -20198,6 +20222,7 @@
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/SolutionsPlatform.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ],
    "clause": "named by an open item (P2.41)"
@@ -20758,6 +20783,7 @@
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/CharityDirectives.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx"
    ],
@@ -22261,6 +22287,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
@@ -36073,6 +36100,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/developers/ForgePipeline.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
    ]
   },
@@ -44309,6 +44337,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "transfer-gate-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx"
+   ]
+  },
   "transfer-held-sanctum": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx"
@@ -44372,12 +44409,22 @@
    "exercised": false,
    "queried_by": []
   },
+  "transfer-retried-inside-gate": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx"
+   ]
+  },
   "transfer-stranded": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx"
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx"
    ]
@@ -45047,6 +45094,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx"
+   ]
+  },
+  "website-preview-frame": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx"
    ]
   },
   "where-help-basis": {

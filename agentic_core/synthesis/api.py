@@ -343,6 +343,9 @@ class SynthesisManager:
                 )
             else:
                 content = raw
+            #  G62 (FU-2186, P2.41) - kept inert: no script, no embedded document, no generated style content
+            from agentic_core.synthesis.inert_page import inert as _inert2186
+            content = _inert2186(content)
             metadata.update(format="html", title=f"Website: {topic}")
 
         # ── Buildable artifacts ──────────────────────────────────────────────────
@@ -603,6 +606,9 @@ async def stream_synthesis(request: SynthesisRequest, user: dict | None = Depend
         else:
             content, _faith659 = _withhold659(fin.get("output") or "")
         ext = "html" if otype == "website" else "md"      # W1021 - the stream streams a document or a website
+        if ext == "html":     # G62 (FU-2186, P2.41) - the stored page is kept inert, as /generate keeps its own
+            from agentic_core.synthesis.inert_page import inert as _inert2186s
+            content = _inert2186s(content)
         output_path = synthesis_manager.output_dir / f"{output_id}.{ext}"
         # W490 (refutation) — the STREAM path persists its own file too; it carries the provenance the
         # done frame already reports, so the downloaded copy says what the screen said.

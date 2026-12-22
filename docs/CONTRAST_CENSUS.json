@@ -180,7 +180,7 @@
     "files": [
      "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
     ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+    "registered_by": null
    },
    {
     "text": "ink",
@@ -204,7 +204,7 @@
     "files": [
      "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
     ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+    "registered_by": null
    },
    {
     "text": "ink",
@@ -252,7 +252,7 @@
     "files": [
      "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
     ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+    "registered_by": null
    },
    {
     "text": "ink-muted",
@@ -292,7 +292,7 @@
    }
   ],
   "failing_count": 21,
-  "unregistered_count": 0,
+  "unregistered_count": 3,
   "passing_count": 280,
   "semantic": [
    {
@@ -826,7 +826,7 @@
     "files": [
      "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
     ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+    "registered_by": null
    },
    {
     "text": "ink",
@@ -902,7 +902,7 @@
    }
   ],
   "failing_count": 18,
-  "unregistered_count": 0,
+  "unregistered_count": 1,
   "passing_count": 283,
   "semantic": [
    {
