@@ -99,11 +99,11 @@ const H44: NavHold = { id: 'H44', what: 'organisation channels and messages',
 const H45: NavHold = { id: 'H45', what: 'the notification centre',
   opensWhen: "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
   signInOff: 'held' };   // W2205 (merged round R04): its row found by its `what`
-const H101: NavHold = { id: 'H101',
+const H66: NavHold = { id: 'H66',
   what: 'the one Centre page: the Command Centre\'s migration states, the Collaboration Centre\'s protocol states and the coverage matrix, as ids, counts and three-valued words',
   opensWhen: "the page reviewed in both themes, the representative's acts on it built (their rows of docs/FOLLOWUPS.json), and the Owner's dated release",
   signInOff: 'held' };   // merged round G41 (W3121, W3333): its row found by its `what`
-export const NAV_HOLDS: NavHold[] = [H01, H02, H03, H07, H36, H44, H45, H101];
+export const NAV_HOLDS: NavHold[] = [H01, H02, H03, H07, H36, H44, H45, H66];
 
 const page = (id: string, path: string, label: string, group: NavGroupId, icon: any,
   more: Partial<NavEntry> = {}): NavEntry => ({ id, path, label, labelKey: `nav.${id}`, group, icon, kind: 'page',
@@ -133,7 +133,7 @@ export const NAV: NavEntry[] = [
   page('deliverables',   '/deliverables', 'Deliverables',       'work', FileText),
   page('genesis',        '/genesis',      'Genesis Journey',    'work', Rocket),
   detail('centre',       '/centre',       'Centre',             'work', Compass,
-    FINDER + 'held (H101): the Command Centre, the Collaboration Centre, MCP grants and capability, read-only; it opens for review accounts', { hold: H101 }),   // G41 (W3121, W3333)
+    FINDER + 'held (H66): the Command Centre, the Collaboration Centre, MCP grants and capability, read-only; it opens for review accounts', { hold: H66 }),   // G41 (W3121, W3333)
   detail('vsb-cockpit',  '/vsb-cockpit',  'VSB Cockpit',        'work', Crown,
     FINDER + 'empty until Genesis establishes an enterprise ("No established VSB enterprises yet")', { reachedFrom: ['/genesis', '/'] }),
   detail('vsb',          '/vsb',          'VSB Spawn Studio',   'work', Building2,

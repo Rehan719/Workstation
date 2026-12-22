@@ -35,7 +35,7 @@
   GET  /api/v1/migrations/{id}/centre         G41 (BM-20): the Command Centre's computed state (migration/centre.py):
                                               the ten steps and the five levels three-valued with their basis, the
                                               panels, imported identifiers fenced; no percentage or single score.
-                                              Both are held (H101, the one Centre page) for the review accounts
+                                              Both are held (H66, the one Centre page) for the review accounts
 Each bundle is handed to the person who asked, in the answer, and the server's copy is removed once sent: nothing is
 sent anywhere else. A restore is never a route: migration/restore.py, run on the machine into a fresh data root.
 
@@ -180,15 +180,15 @@ async def reopen_entity(vsb_id: str, body: Dict[str, Any], user: dict | None = D
     return {"api": M.API, "vsb_id": vsb_id, "state": state, "sentence": SENTENCE}
 
 
-# ── merged round G41 (BM-20 W3121; P16.23): the Command Centre's reads, held for the review accounts (H101) ─────
-CENTRE_HOLD = "H101"
+# ── merged round G41 (BM-20 W3121; P16.23): the Command Centre's reads, held for the review accounts (H66) ─────
+CENTRE_HOLD = "H66"
 CENTRE_HELD = ("held: the one Centre page is shown to the review accounts only while its hold stands "
                "(docs/HOLDS_REGISTER.json)")
 
 
 def _centre_hold(user: Any) -> None:
     from agentic_core import holds
-    if not holds.is_open("H101", user):              # CENTRE_HOLD
+    if not holds.is_open("H66", user):              # CENTRE_HOLD
         raise HTTPException(status_code=423, detail=CENTRE_HELD)
 
 

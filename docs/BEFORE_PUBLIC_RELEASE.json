@@ -473,12 +473,12 @@
   },
   {
    "what": "the one Centre page: the Command Centre's migration states, the Collaboration Centre's protocol states and the coverage matrix, as ids, counts and three-valued words",
-   "where": "pages/centre/Centre.tsx (/centre), reading GET /api/v1/migrations/centre, /api/v1/migrations/{id}/centre and /api/v1/interop/centre (hold H101; merged round G41)",
+   "where": "pages/centre/Centre.tsx (/centre), reading GET /api/v1/migrations/centre, /api/v1/migrations/{id}/centre and /api/v1/interop/centre (hold H66; merged round G41)",
    "condition": "the page reviewed in both themes, the representative's acts on it built (their rows of docs/FOLLOWUPS.json), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
-    "H101"
+    "H66"
    ]
   },
   {

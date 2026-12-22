@@ -325,6 +325,11 @@
    "page": "/qep",
    "view": "adult",
    "try": "open community events and RSVP; an in-person address shows only after RSVP"
+  },
+  "H66": {
+   "page": "/centre",
+   "view": "adult",
+   "try": "open the one Centre page: the Command Centre's migration states, the Collaboration Centre's protocol states and the coverage matrix, as ids, counts and met / not met / not run words"
   }
  },
  "features": {

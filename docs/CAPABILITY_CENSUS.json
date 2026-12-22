@@ -31596,23 +31596,6 @@
    "nature": "not classified"
   },
   {
-   "id": "hold:H101",
-   "kind": "hold",
-   "owner": "agentic_core/api/migrations.py",
-   "what": "the one Centre page: the Command Centre's migration states, the Collaboration Centre's protocol states and the coverage matrix, as ids, counts and three-valued words",
-   "sources": [
-    "docs/HOLDS_REGISTER.json#H101",
-    "agentic_core/api/migrations.py#holds.is_open(\"H101\", user)"
-   ],
-   "exists": true,
-   "reached": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), read by pages/centre/Centre.tsx",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified"
-  },
-  {
    "id": "hold:H11",
    "kind": "hold",
    "owner": "agentic_core/religious_domain/teachers.py",
@@ -32540,6 +32523,23 @@
    ],
    "exists": true,
    "reached": "agentic_core/api/qep_community.py (every route under /api/v1/qep/community/events and a board's events, through events.caller)",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H66",
+   "kind": "hold",
+   "owner": "agentic_core/api/migrations.py",
+   "what": "the one Centre page: the Command Centre's migration states, the Collaboration Centre's protocol states and the coverage matrix, as ids, counts and three-valued words",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H66",
+    "agentic_core/api/migrations.py#holds.is_open(\"H66\", user)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), read by pages/centre/Centre.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",

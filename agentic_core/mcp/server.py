@@ -203,7 +203,7 @@ class PlatformSurface:
             if "migration.status" in self.allowed:
                 out.append({"uri": f"{SCHEME}entity/{self.vsb_id}/migration", "name": "entity migration status",
                             "mimeType": "application/json",
-                            "description": "The granted entity's migration mandates: ids, counts and states."})
+                            "description": "The granted entity's migrations: ids, counts and states."})
             from agentic_core.mcp import federation
             for provider, tools in federation.opened_to(self.vsb_id):
                 for t in tools:

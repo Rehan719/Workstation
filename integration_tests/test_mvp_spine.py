@@ -175066,7 +175066,7 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
         + r",\s*signInOff: '(open|held)' \};", reg_ts)}
     used = set(re.findall(r"hold: (H\d\d+)\b", reg_ts))
     assert used and used <= set(defined), (sorted(used), sorted(defined))
-    #  merged round G41: a hold id past H99 (a placeholder H101 until the landing renumbers it), so ordered by number
+    #  merged round G41: a hold id past H99 (a placeholder H66 until the landing renumbers it), so ordered by number
     assert "export const NAV_HOLDS: NavHold[] = [" + ", ".join(sorted(defined, key=lambda h: int(h[1:]))) + "];" \
         in reg_ts
     for const, (hid, what, when, off) in defined.items():

@@ -5,7 +5,7 @@ import { apiJson, errorMessage } from '../../lib/api';
 
 // Merged round G41 (W3121 BM-20, P16.23; W3333 AP-34, P17.33; integration I11) - THE ONE CENTRE PAGE: the Command
 // Centre (Migration), the Collaboration Centre, the MCP grants tab (MCP-B04's governance panel) and the capability tab
-// (OS-02b's panel), one page in the shell with four tabs. Held (H101) for the review accounts.
+// (OS-02b's panel), one page in the shell with four tabs. Held (H66) for the review accounts.
 //
 // READ-ONLY. Every word, state and basis here is the server's: each step, level and protocol state is three-valued
 // (met / not met / not run; verified true / verified false / not assessed; true / false / not run) with the basis the

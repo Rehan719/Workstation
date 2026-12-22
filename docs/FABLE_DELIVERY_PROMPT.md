@@ -14827,7 +14827,7 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       line of W3024); its activation, where it has one, stays off until the Owner says.
       ROUNDS: BM-20 (one review); briefs W3121.
       BUILT (G41, merged round absorbing BM-20, AP-34 and BM-21, W3121, 2026-12-21): the one Centre page
-      (pages/centre/Centre.tsx; integration I11: Migration, Collaboration, MCP grants and capability tabs; held, H101)
+      (pages/centre/Centre.tsx; integration I11: Migration, Collaboration, MCP grants and capability tabs; held, H66)
       reads agentic_core/migration/centre.py through GET /api/v1/migrations/centre and /{id}/centre: the entry choice,
       the ten steps and the five levels each three-valued with its basis, the panels (mandate and versions, approvals
       waiting, sources with inspection, the ledger by disposition, exceptions, the authority register, the
@@ -15648,7 +15648,7 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       line of W3301); its activation, where it has one, stays off until the Owner says.
       ROUNDS: AP-34 (one review), merged round G41; briefs W3333.
       BUILT (G41, W3333, 2026-12-21): the Collaboration tab of the one Centre page reads agentic_core/interop/centre.py
-      through GET /api/v1/interop/centre (agentic_core/api/collaboration.py; held, H101): each spoken namespace's eight
+      through GET /api/v1/interop/centre (agentic_core/api/collaboration.py; held, H66): each spoken namespace's eight
       states (built, connected, enabled, native, live, verified, authorised, operational) three-valued with their
       basis, the peers (an address fenced, never fetched), the delegations live, the stops standing, the approvals
       waiting and docs/PROTOCOL_COVERAGE.json (agentic_core/interop/coverage.py), which the A2A Agent Card reads for its

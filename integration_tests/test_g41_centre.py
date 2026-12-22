@@ -189,7 +189,7 @@ def test_w3121_only_the_representative_reads_the_centre_others_meet_the_unknown_
                                                                                                     tmp_path):
     """Route guard (BM-20): GET /api/v1/migrations/centre lists the caller's own mandates (entry choice and state);
     GET /api/v1/migrations/{id}/centre answers the representative; another person, an administrator with no grant and a
-    guessed id meet the unknown id's 404 (the same body); a machine is refused 403; with the hold (H101) shut both
+    guessed id meet the unknown id's 404 (the same body); a machine is refused 403; with the hold (H66) shut both
     answer 423 and nothing of the mandate."""
     from agentic_core import holds
     from agentic_core.api import migrations as MA
@@ -226,9 +226,9 @@ def test_w3121_only_the_representative_reads_the_centre_others_meet_the_unknown_
     for path in ("/api/v1/migrations/centre", f"/api/v1/migrations/{mid}/centre"):
         r = c.get(path)
         assert (r.status_code, r.json()["detail"]) == (423, MA.CENTRE_HELD), path
-    assert MA.CENTRE_HOLD == "H101"
+    assert MA.CENTRE_HOLD == "H66"
     reg = json.loads((ROOT / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))
-    row = next(h for h in reg["holds"] if h["id"] == "H101")
+    row = next(h for h in reg["holds"] if h["id"] == "H66")
     assert row["built"] is True and row["released_on"] is None and row["opens_for_review_accounts"] is True
     #  the representative's mandate is still theirs and current: nothing was written by a read
     assert M.answer(M.current(mid))["state"] == "current" and len(M.current(mid)["versions"]) == 1
@@ -368,7 +368,7 @@ def test_w3333_the_collaboration_routes_are_held_refuse_a_machine_and_the_mcp_ta
     state = {"now": who["adm"]}
     c = _app(monkeypatch, state)
     real = holds.is_open
-    monkeypatch.setattr(holds, "is_open", lambda h, u: True if h == "H101" else (False if h == "H56" else real(h, u)))
+    monkeypatch.setattr(holds, "is_open", lambda h, u: True if h == "H66" else (False if h == "H56" else real(h, u)))
     r = c.get("/api/v1/interop/centre")
     assert r.status_code == 200 and r.json()["api"] == "collaboration/1"
     r = c.get("/api/v1/interop/centre/mcp")

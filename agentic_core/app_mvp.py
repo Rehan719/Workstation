@@ -861,7 +861,7 @@ app.include_router(access_grants_api.router, dependencies=[_Depends(_get_current
 #  Only the card's read is here: the protocol listener is its own app, never mounted in this one (W3302)
 from agentic_core.api import agent_card as agent_card_api
 app.include_router(agent_card_api.router, dependencies=[_Depends(_get_current_user)])
-#  W3333 (merged round G41; P17.33) - the Collaboration Centre's reads for the one Centre page (held: H101): the
+#  W3333 (merged round G41; P17.33) - the Collaboration Centre's reads for the one Centre page (held: H66): the
 #  protocols' computed states, the peers, delegations, stops, the coverage matrix and the MCP grants tab
 from agentic_core.api import collaboration as collaboration_api
 app.include_router(collaboration_api.router, dependencies=[_Depends(_get_current_user)])

@@ -7,7 +7,7 @@
   GET /api/v1/interop/centre/mcp    the MCP grants tab: MCP-B04's governance panel (agentic_core/mcp/projections.py
                                     governance_panel), held behind its own hold (H56) as well
 
-Both are held behind the one Centre page's hold (H101): the review accounts, the administrator signed in, and the one
+Both are held behind the one Centre page's hold (H66): the review accounts, the administrator signed in, and the one
 person with sign-in off on a machine that is not production (W2702). A machine (a loop principal, the biobus, a key)
 is refused. They read: nothing here sets a switch, listens, connects, fetches, sends or reaches a model."""
 from __future__ import annotations
@@ -29,7 +29,7 @@ def _gate(user: Any) -> None:
     why = owner_ids.person_refusal(user)
     if why:
         raise HTTPException(status_code=403, detail=why)
-    if not holds.is_open("H101", user):
+    if not holds.is_open("H66", user):
         raise HTTPException(status_code=423, detail=HELD)
 
 
