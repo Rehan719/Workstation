@@ -551,9 +551,9 @@
    ],
    "status": "current",
    "page": "https://tanzil.net/docs/text_license",
-   "read_on": "2026-10-12",
-   "read_by": "round W683, by the delivery assistant through a fetch that summarises the page",
-   "says": "Creative Commons Attribution 3.0 with added conditions: verbatim copies only - changing the text is not allowed; credit the Tanzil Project and link to tanzil.net; keep the copyright notice in copies and derived files. Bundling in an application is allowed on those conditions. The page does not mention commercial use. READ AGAIN 2026-11-28 (the Owner's local session, word for word): the notice reads, line by line, 'Tanzil Quran Text', 'Copyright (C) 2007-2021 Tanzil Project', 'License: Creative Commons Attribution 3.0'; its TERMS OF USE: verbatim copies only ('CHANGING IT IS NOT ALLOWED'); the source (Tanzil Project) clearly indicated, with a link to tanzil.net; the notice included in all verbatim copies, and reproduced appropriately in files derived from or containing a substantial portion of the text.",
+   "read_on": "2026-12-21",
+   "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the publisher's licence page; earlier: round W683, by the delivery assistant through a fetch that summarises the page; and the Owner's local session, 2026-11-28, word for word",
+   "says": "Creative Commons Attribution 3.0 with added conditions: verbatim copies only - changing the text is not allowed; credit the Tanzil Project and link to tanzil.net; keep the copyright notice in copies and derived files. Bundling in an application is allowed on those conditions. The page does not mention commercial use. READ AGAIN 2026-11-28 (the Owner's local session, word for word): the notice reads, line by line, 'Tanzil Quran Text', 'Copyright (C) 2007-2021 Tanzil Project', 'License: Creative Commons Attribution 3.0'; its TERMS OF USE: verbatim copies only ('CHANGING IT IS NOT ALLOWED'); the source (Tanzil Project) clearly indicated, with a link to tanzil.net; the notice included in all verbatim copies, and reproduced appropriately in files derived from or containing a substantial portion of the text. READ AGAIN 2026-12-21 (the Owner's laptop session, read-only): CC BY 3.0 with Tanzil's stricter terms, verbatim copies only; commercial use allowed; name the Tanzil Project, link to tanzil.net and keep its notice; bulk download offered (text, XML, SQL) with no limits stated; last text release v1.1, 12 Feb 2021. Verdict: PASS (verbatim only; attribution). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
    "not_read": "the Tanzil translations page's separate terms",
    "used_by": [
     "agentic_core/religious_domain/api.py",
@@ -568,7 +568,23 @@
    "notice_read_on": "2026-11-28",
    "notice_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)",
    "use_w1956": "the byte check and the renderer (W1956): an AI's Arabic quote is shown only as this text's own bytes for the words it cites, read from the one file dataset_pins names by its sha256 (the same pins as scripts/quran_content_scan.py's DATASET_PINS, under docs/, knowledge/ or agentic_core/, which the image copies), verbatim and with this notice; no file is pinned yet, so every quote is withheld",
-   "dataset_pins": {}
+   "dataset_pins": {},
+   "licence_check": {
+    "read_on": "2026-12-21",
+    "read_by": "the Owner's laptop session (read-only)",
+    "licence": "Creative Commons Attribution 3.0, with Tanzil's stricter terms",
+    "commercial_use": "allowed",
+    "duties": [
+     "name the Tanzil Project",
+     "link to tanzil.net",
+     "keep its copyright notice"
+    ],
+    "verbatim_only": "yes: verbatim copies only, changing the text is not allowed",
+    "bulk_and_api": "bulk download offered (text, XML, SQL); no limits stated; last text release v1.1, 12 Feb 2021",
+    "page_read": "https://tanzil.net/docs/Text_License",
+    "page_dated": "text release v1.1, 12 Feb 2021",
+    "verdict": "PASS: verbatim only, with attribution; usable on those terms (permits)"
+   }
   },
   {
    "id": "quran-foundation-developer-terms",
@@ -743,13 +759,51 @@
    "page": "https://qul.tarteel.ai/",
    "read_on": "2026-11-22",
    "read_by": "the Owner, on 2026-11-22: the code repository, its README and licence, the FAQ, 144 per-resource licence tabs and Tarteel's terms, recorded in round W1234 from the Owner's report; first read on 2026-10-12 by one research reader",
-   "says": "The library offers mushaf page layouts, recitations with word timings, similar-verse lists, morphology and fonts. Its code (https://github.com/TarteelAI/quranic-universal-library) is under the MIT licence, copyright Tarteel, Inc, covering the software and its documentation; the README states no licence for the data, and the MIT licence is not read as covering it. The FAQ (https://qul.tarteel.ai/faq) says commercial use is possible but rights vary by resource, some may be restricted or need attribution, and each resource's licensing is to be checked. All 144 per-resource licence tabs checked (12 Mushaf layouts, 1 mutashabihat, 1 similar-ayah and 130 recitations, audio and word timings) say: We don't have copyright information for this resource. The terms at https://tarteel.ai/terms (updated 2026-11-03) do not mention the library. Rights may sit with Mushaf publishers and reciters.",
+   "says": "The library offers mushaf page layouts, recitations with word timings, similar-verse lists, morphology and fonts. Its code (https://github.com/TarteelAI/quranic-universal-library) is under the MIT licence, copyright Tarteel, Inc, covering the software and its documentation; the README states no licence for the data, and the MIT licence is not read as covering it. The FAQ (https://qul.tarteel.ai/faq) says commercial use is possible but rights vary by resource, some may be restricted or need attribution, and each resource's licensing is to be checked. All 144 per-resource licence tabs checked (12 Mushaf layouts, 1 mutashabihat, 1 similar-ayah and 130 recitations, audio and word timings) say: We don't have copyright information for this resource. The terms at https://tarteel.ai/terms (updated 2026-11-03) do not mention the library. Rights may sit with Mushaf publishers and reciters. CHECKED AGAIN 2026-12-21 (the Owner's laptop session, read-only), per dataset: the library grants no rights itself and each dataset's licence tab is often marked Unverified. Text taken from Tanzil (for example Imlaei simple) passes on Tanzil's own terms; some other scripts (for example Indopak) need permission; the morphology (Quranic Arabic Corpus) is under the GNU GPL (row quranic-arabic-corpus-morphology); recitation audio fails (the reciter's and publisher's copyright, no commercial use); the word timings are the library's own with no licence stated, so unclear; translations go per translation (for example one published translation needs its publisher's permission). Bulk JSON or SQLite; no API yet. Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
    "not_read": "any terms for the data - none is stated. NOT TO BE USED until written permission is held (a letter was sent by the Owner on 2026-11-27, with no answer yet held, docs/letters/QUL_DATA_PERMISSION_REQUEST.md, asking where each resource came from and who holds its rights)",
    "hosts": [
     "qul.tarteel.ai"
    ],
    "permits": [],
-   "permits_basis": "nothing: no terms permitting a use were read, so it is not to be used until written permission is held or its terms are read and entered"
+   "permits_basis": "nothing: no terms permitting a use were read, so it is not to be used until written permission is held or its terms are read and entered",
+   "licence_check": {
+    "read_on": "2026-12-21",
+    "read_by": "the Owner's laptop session (read-only)",
+    "licence": "none granted by the library itself; each dataset's own licence tab, often marked Unverified",
+    "commercial_use": "per dataset",
+    "duties": [
+     "follow each dataset's own licence"
+    ],
+    "bulk_and_api": "bulk download as JSON or SQLite; no API yet",
+    "page_read": "https://qul.tarteel.ai/faq",
+    "datasets": [
+     {
+      "dataset": "text taken from Tanzil (for example Imlaei simple)",
+      "verdict": "PASS, on Tanzil's terms (verbatim; attribution)"
+     },
+     {
+      "dataset": "other scripts (for example Indopak)",
+      "verdict": "FAIL: permission required; not usable"
+     },
+     {
+      "dataset": "morphology (Quranic Arabic Corpus)",
+      "verdict": "UNCLEAR: GNU GPL; legal advice before any use (row quranic-arabic-corpus-morphology); not usable"
+     },
+     {
+      "dataset": "recitation audio",
+      "verdict": "FAIL: the reciter's and publisher's copyright, no commercial use; not usable"
+     },
+     {
+      "dataset": "word timings",
+      "verdict": "UNCLEAR: the library's own, no licence stated; not usable"
+     },
+     {
+      "dataset": "translations",
+      "verdict": "per translation; not usable without the rights holder's permission (for example one published translation needs its publisher's permission)"
+     }
+    ],
+    "verdict": "UNCLEAR as a whole: the library's host stays not to be used (permits empty); only Tanzil-derived text passes, on Tanzil's terms (row tanzil-text-licence)"
+   }
   },
   {
    "id": "kfgqpc-recitations-fonts",
@@ -784,16 +838,28 @@
     "any"
    ],
    "status": "current",
-   "page": "https://everyayah.com/",
-   "read_on": "2026-10-12",
-   "read_by": "one research reader; NOT re-read",
-   "says": "No licence, terms or statement of source was found on the home page. The rights in a recitation usually rest with the reciter or the recording company.",
-   "not_read": "any terms - none was found. NOT TO BE USED",
+   "page": "https://everyayah.com/recitations_ayat.html",
+   "read_on": "2026-12-21",
+   "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at its recitations page; first read on 2026-10-12 by one research reader",
+   "says": "No licence, terms or copyright statement was found on its pages, though ZIP downloads are offered (read again 2026-12-21). The Quranic Universal Library, which takes audio from it, says the rights stay with the reciters and publishers, with no commercial use. Verdict: UNCLEAR, not usable without written permission from each reciter or publisher. Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
+   "not_read": "any terms - none was found. NOT TO BE USED until written permission is held from each reciter or publisher",
    "hosts": [
     "everyayah.com"
    ],
    "permits": [],
-   "permits_basis": "nothing: no terms permitting a use were read, so it is not to be used until written permission is held or its terms are read and entered"
+   "permits_basis": "nothing: no terms permitting a use were read, so it is not to be used until written permission is held or its terms are read and entered",
+   "licence_check": {
+    "read_on": "2026-12-21",
+    "read_by": "the Owner's laptop session (read-only)",
+    "licence": "none stated",
+    "commercial_use": "not stated; the rights stay with the reciters and publishers (no commercial use, as QUL reports)",
+    "duties": [
+     "written permission from each reciter or publisher"
+    ],
+    "bulk_and_api": "ZIP downloads offered; no terms stated",
+    "page_read": "https://everyayah.com/recitations_ayat.html",
+    "verdict": "UNCLEAR: not usable without written permission (permits empty)"
+   }
   },
   {
    "id": "cpfair-quran-data",
@@ -3391,6 +3457,197 @@
    "permits_keeping": [
     "a selection of entries, by reference, each with its link and the time it was fetched"
    ]
+  },
+  {
+   "id": "quranic-arabic-corpus-morphology",
+   "names": [
+    "Quranic Arabic Corpus"
+   ],
+   "kind": "data licence",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://qul.tarteel.ai/faq",
+   "read_on": "2026-12-21",
+   "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the Quranic Universal Library's licence tab for the dataset, not at the corpus's own page",
+   "says": "The morphology the Quranic Universal Library offers comes from the Quranic Arabic Corpus, under the GNU GPL: commercial use is allowed with credit and a link to corpus.quran.com, and a derived work must be shared under the GPL. Read at the library's per-dataset licence tab, not at the corpus's own page. Verdict: needs legal advice before it is mixed into anything (FU-2958). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
+   "not_read": "the corpus's own licence page",
+   "hosts": [],
+   "permits": [],
+   "permits_basis": "nothing until legal advice on the GPL's share-alike duty is held (FU-2958)",
+   "licence_check": {
+    "read_on": "2026-12-21",
+    "read_by": "the Owner's laptop session (read-only)",
+    "licence": "GNU General Public Licence",
+    "commercial_use": "allowed, with credit and a link to corpus.quran.com",
+    "duties": [
+     "credit the corpus with a link",
+     "share a derived work under the GPL"
+    ],
+    "bulk_and_api": "through the library's bulk download (JSON or SQLite)",
+    "verdict": "UNCLEAR: recorded as needing legal advice before use; not usable until then (permits empty)"
+   }
+  },
+  {
+   "id": "wikipedia-text-licence",
+   "names": [
+    "Wikipedia"
+   ],
+   "kind": "data licence",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+   "read_on": "2026-12-21",
+   "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the publisher's page",
+   "says": "Text is under CC BY-SA 4.0 (also GFDL); commercial use allowed. Credit by linking to the article; changed or added text is shared under CC BY-SA 4.0 or later and kept separate from this platform's own text. API: no fixed limit on reads, requests one at a time with an identifying User-Agent. Terms last edited 25 Oct 2026. Verdict: PASS (share-alike; kept separate; FU-2961). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
+   "hosts": [],
+   "permits": [
+    "show article text, credited by a link to the article, kept separate from this platform's own text, with any changed or added text shared under CC BY-SA 4.0 or later"
+   ],
+   "licence_check": {
+    "read_on": "2026-12-21",
+    "read_by": "the Owner's laptop session (read-only)",
+    "licence": "CC BY-SA 4.0 (also GFDL)",
+    "commercial_use": "allowed",
+    "duties": [
+     "credit by linking to the article",
+     "share changed or added text under CC BY-SA 4.0 or later",
+     "keep it separate from this platform's own text"
+    ],
+    "bulk_and_api": "API: no fixed limit on reads; one request at a time with an identifying User-Agent",
+    "page_dated": "terms last edited 25 Oct 2026",
+    "verdict": "PASS: share-alike, kept separate; usable on those terms (permits)"
+   }
+  },
+  {
+   "id": "archnet-terms",
+   "names": [
+    "Archnet"
+   ],
+   "kind": "publisher terms",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://www.archnet.org/pages/terms",
+   "read_on": "2026-12-21",
+   "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the publisher's page",
+   "says": "CC BY-NC 4.0: commercial use only with written permission; Aga Khan Trust for Culture material may be restricted further. No date shown. Verdict: FAIL (non-commercial), not usable without written permission (FU-2960). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
+   "hosts": [
+    "archnet.org"
+   ],
+   "permits": [],
+   "permits_basis": "nothing: the licence is non-commercial; not to be used until written permission is held",
+   "licence_check": {
+    "read_on": "2026-12-21",
+    "read_by": "the Owner's laptop session (read-only)",
+    "licence": "CC BY-NC 4.0",
+    "commercial_use": "only with written permission",
+    "duties": [
+     "credit",
+     "no commercial use without written permission"
+    ],
+    "verdict": "FAIL: non-commercial; not usable without written permission (permits empty)"
+   }
+  },
+  {
+   "id": "wikimedia-commons-licensing",
+   "names": [
+    "Wikimedia Commons"
+   ],
+   "kind": "data licence",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+   "read_on": "2026-12-21",
+   "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the publisher's page",
+   "says": "Only free licences are accepted (commercial use and changes allowed; NC and ND are not). Each file page shows its licence tag; give the attribution it asks for (CC BY-SA adds share-alike); check trademark and personality rights separately. API as for Wikipedia. Last edited 11 Dec 2026. Verdict: PASS per file, on that file's own free licence only. Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
+   "hosts": [],
+   "permits": [
+    "use a file on its own free licence, as its file page tags it, with the attribution that licence asks for (share-alike where it is CC BY-SA), trademark and personality rights checked separately"
+   ],
+   "licence_check": {
+    "read_on": "2026-12-21",
+    "read_by": "the Owner's laptop session (read-only)",
+    "licence": "free licences only, per file (its licence tag)",
+    "commercial_use": "allowed by every accepted licence",
+    "duties": [
+     "the attribution the file's own licence asks for",
+     "share-alike where the file is CC BY-SA",
+     "check trademark and personality rights separately"
+    ],
+    "bulk_and_api": "API as for Wikipedia",
+    "page_dated": "last edited 11 Dec 2026",
+    "verdict": "PASS per file: usable only on the file's own free licence (permits)"
+   }
+  },
+  {
+   "id": "smithsonian-open-access",
+   "names": [
+    "Smithsonian Open Access"
+   ],
+   "kind": "publisher terms",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://npg.si.edu/open-access-frequently-asked-questions",
+   "read_on": "2026-12-21",
+   "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the National Portrait Gallery's open-access questions page, not at the main open-access page (behind a browser check)",
+   "says": "CC0 items may be used commercially with no credit or fee (credit is suggested); third-party rights may still apply. A CC0 item shows the CC0 icon; anything marked 'usage conditions apply' is not CC0. The API needs a key; no limit found stated. No date shown. Read at the National Portrait Gallery's page (the main site was behind a browser check that was not bypassed). Verdict: PASS for CC0 items only. Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
+   "not_read": "the main open-access page itself (behind a browser check)",
+   "hosts": [],
+   "permits": [
+    "use an item marked CC0 (the CC0 icon), credit suggested, third-party rights checked; nothing marked 'usage conditions apply'"
+   ],
+   "licence_check": {
+    "read_on": "2026-12-21",
+    "read_by": "the Owner's laptop session (read-only)",
+    "licence": "CC0 for items marked with the CC0 icon; others carry usage conditions",
+    "commercial_use": "allowed for CC0 items",
+    "duties": [
+     "none required for CC0 items (credit suggested)",
+     "check third-party rights"
+    ],
+    "bulk_and_api": "API needs a key; no limit found stated",
+    "verdict": "PASS for CC0 items only (permits); an item marked 'usage conditions apply' is not usable"
+   }
+  },
+  {
+   "id": "sketchfab-download-guidelines",
+   "names": [
+    "Sketchfab"
+   ],
+   "kind": "provider terms",
+   "nation": [
+    "any"
+   ],
+   "status": "current",
+   "page": "https://sketchfab.com/developers/download-api/guidelines",
+   "read_on": "2026-12-21",
+   "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the publisher's page",
+   "says": "Models marked CC0 or CC BY may be used: CC BY means crediting the creator and Sketchfab, linking to the model and showing its licence, visibly to end users too; CC0 needs no credit. NC, ND and share-alike models are on the same site and paid store licences differ, so each model is checked. API downloads need the end user to sign in to Sketchfab unless agreed with Sketchfab. No date shown. Verdict: PASS for CC0 and CC BY models only. Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
+   "hosts": [],
+   "permits": [
+    "use a model marked CC0, or CC BY with the creator and Sketchfab credited, a link to the model and its licence shown to end users; no NC, ND, share-alike or store-licensed model"
+   ],
+   "licence_check": {
+    "read_on": "2026-12-21",
+    "read_by": "the Owner's laptop session (read-only)",
+    "licence": "per model: CC0 or CC BY pass; NC, ND, share-alike and store licences do not",
+    "commercial_use": "allowed for CC0 and CC BY models",
+    "duties": [
+     "CC BY: credit the creator and Sketchfab, link to the model and show its licence, visibly to end users",
+     "CC0: no credit needed"
+    ],
+    "bulk_and_api": "API downloads need the end user to sign in to Sketchfab, unless agreed with Sketchfab",
+    "verdict": "PASS for CC0 and CC BY models only (permits); any other model is not usable"
+   }
   }
  ]
 }

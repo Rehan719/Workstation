@@ -86481,6 +86481,30 @@
      "commercial_use": "unknown",
      "permits_recorded": false,
      "basis": "the row's terms are recorded in prose as read (its says and permits); no class is guessed from them, and the Owner's reading governs each use"
+    },
+    {
+     "source": "docs/SOURCES.json#quranic-arabic-corpus-morphology",
+     "kind": "data licence",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "permits_recorded": false,
+     "basis": "the row's terms are recorded in prose as read (its says and permits); no class is guessed from them, and the Owner's reading governs each use"
+    },
+    {
+     "source": "docs/SOURCES.json#wikipedia-text-licence",
+     "kind": "data licence",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "permits_recorded": true,
+     "basis": "the row's terms are recorded in prose as read (its says and permits); no class is guessed from them, and the Owner's reading governs each use"
+    },
+    {
+     "source": "docs/SOURCES.json#wikimedia-commons-licensing",
+     "kind": "data licence",
+     "licence_class": "unknown",
+     "commercial_use": "unknown",
+     "permits_recorded": true,
+     "basis": "the row's terms are recorded in prose as read (its says and permits); no class is guessed from them, and the Owner's reading governs each use"
     }
    ],
    "model_files": "none named in a tracked file: a local model is the Owner's slot, its licence text read from the runtime at promotion (W1203) and kept by digest",

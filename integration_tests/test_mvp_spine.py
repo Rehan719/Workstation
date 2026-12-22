@@ -197021,3 +197021,29 @@ def test_w2014_the_owner_sees_each_commissions_chain_labelled_and_a_commission_s
     cases = _m02_vitest(root, "components/governance/CommissionTrace.test.tsx", "W2014", tmp_path)
     if cases is not None:
         assert len(cases) == 3 and set(cases.values()) == {"passed"}, cases
+
+
+#  ── LIC2 review - A ROW THAT SAYS IT WAS READ AT THE PUBLISHER'S PAGE WAS READ THERE ──
+def test_lic2r_a_row_read_elsewhere_does_not_say_it_was_read_at_the_publishers_page():
+    """LIC2 review: docs/SOURCES.json's quranic-arabic-corpus-morphology row (read at the Quranic Universal Library's
+    licence tab) and smithsonian-open-access row (read at the National Portrait Gallery's page; the main page was behind
+    a browser check) said read_by 'at the publisher's page' while their not_read named that page. A row's read_by never
+    claims the publisher's page when its not_read says the publisher's own or main page was not read; and the LIC2 rows
+    keep the Owner's 2026-12-21 verdicts (nothing usable that the check did not pass)."""
+    import json
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    rows = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    bad = [i for i, r in rows.items() if "at the publisher's page" in r.get("read_by", "")
+           and re.search(r"\b(own|main)\b.*page", r.get("not_read", ""))]
+    assert not bad, f"read_by claims the publisher's page that not_read says was not read: {bad}"
+    assert "corpus's own page" in rows["quranic-arabic-corpus-morphology"]["read_by"]
+    assert "National Portrait Gallery" in rows["smithsonian-open-access"]["read_by"]
+    for i in ("tarteel-qul-data", "everyayah-audio", "archnet-terms", "quranic-arabic-corpus-morphology"):
+        assert rows[i]["permits"] == [], i
+    for i in ("tanzil-text-licence", "wikipedia-text-licence", "wikimedia-commons-licensing",
+              "smithsonian-open-access", "sketchfab-download-guidelines"):
+        assert rows[i]["permits"] and rows[i]["licence_check"]["verdict"].startswith("PASS"), i
+    assert rows["archnet-terms"]["licence_check"]["verdict"].startswith("FAIL")
+    assert "verbatim" in rows["tanzil-text-licence"]["licence_check"]["verbatim_only"]
