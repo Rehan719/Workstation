@@ -135,7 +135,7 @@
     "England"
    ],
    "status": "named_not_read",
-   "not_read": "the Act's text at its publisher's own page: no round has opened it. Care names the Act only as the framework its safeguarding form follows, and says so (agentic_core/api/care.py: 'named only: not read at its publisher's page'). G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-3180); until it is entered, no provision of the Act is quoted or stated"
+   "not_read": "the Act's text at its publisher's own page: no round has opened it. Care names the Act only as the framework its safeguarding form follows, and says so (agentic_core/api/care.py: 'named only: not read at its publisher's page'). G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-2981); until it is entered, no provision of the Act is quoted or stated"
   },
   {
    "id": "equality-act-2010",
@@ -1385,7 +1385,7 @@
     "Wales"
    ],
    "status": "named_not_read",
-   "not_read": "the charity's own website terms page: no round has opened it, and nothing here quotes or reuses the charity's pages. G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-3180): what the terms permit (linking, quoting, reuse) is entered from that read, and until then nothing of the charity's text is reproduced"
+   "not_read": "the charity's own website terms page: no round has opened it, and nothing here quotes or reuses the charity's pages. G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-2981): what the terms permit (linking, quoting, reuse) is entered from that read, and until then nothing of the charity's text is reproduced"
   },
   {
    "id": "quran-foundation-tafsir-terms",
@@ -1397,7 +1397,7 @@
     "international"
    ],
    "status": "named_not_read",
-   "not_read": "the publisher's terms for each published commentary: no round has opened them, and the Owner's question to the publisher is open (FU-1081). G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-3180); until each commentary's terms are entered, no commentary text is reproduced"
+   "not_read": "the publisher's terms for each published commentary: no round has opened them, and the Owner's question to the publisher is open (FU-1081). G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-2981); until each commentary's terms are entered, no commentary text is reproduced"
   },
   {
    "id": "help-gov-find-legal-advice",

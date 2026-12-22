@@ -33733,7 +33733,7 @@
       },
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G61: the three rows say why they are not read and what reading waits (not_read); the check refuses a row named and not read that says neither; the reading itself is FU-3180 (the Owner's laptop list). Learned: nothing new was learned",
+      "close_note": "G61: the three rows say why they are not read and what reading waits (not_read); the check refuses a row named and not read that says neither; the reading itself is FU-2981 (the Owner's laptop list). Learned: nothing new was learned",
       "closed_on": "2026-12-22",
       "learned": "nothing new was learned"
     },
@@ -38896,7 +38896,7 @@
       "slot_source": "W3024 charters P14.14 and registers this row so the plan's tooling measures it; the item's own round closes it",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G61: P14.14's record that the 2026-12-15 revision was not published (the item's second branch), each clause guarded in test_g61_sources_and_revisions.py; P14.14 stays open for its riders (FU-2865, FU-2866, FU-2946, FU-3181). Learned: nothing new was learned",
+      "close_note": "G61: P14.14's record that the 2026-12-15 revision was not published (the item's second branch), each clause guarded in test_g61_sources_and_revisions.py; P14.14 stays open for its riders (FU-2865, FU-2866, FU-2946, FU-2982). Learned: nothing new was learned",
       "closed_on": "2026-12-22",
       "learned": "nothing new was learned"
     },
@@ -40108,7 +40108,7 @@
       "slot_source": "W3024 charters P16.34 and registers this row so the plan's tooling measures it; the item's own round closes it",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "agentic_core/migration/cdc.py on the kit's HEAVY_SERVICES cdc: no Java in any build file; the connector's configuration checked first (loopback literal, reference database, read only, no password in clear); SERVICE_CDC off and protected; changes land through staging.land as a polled cursor's checkpoint would move. test_w3124_; the live run is FU-3160 Learned: nothing new was learned",
+      "close_note": "agentic_core/migration/cdc.py on the kit's HEAVY_SERVICES cdc: no Java in any build file; the connector's configuration checked first (loopback literal, reference database, read only, no password in clear); SERVICE_CDC off and protected; changes land through staging.land as a polled cursor's checkpoint would move. test_w3124_; the live run is FU-2977 Learned: nothing new was learned",
       "closed_on": "2026-12-22",
       "learned": "nothing new was learned"
     },
@@ -40174,7 +40174,7 @@
       "slot_source": "W3024 charters P16.37 and registers this row so the plan's tooling measures it; the item's own round closes it",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "agentic_core/migration/lineage_export.py: an export of the one lineage record type, no transport; locks pending and the product's lock unchanged; the environment only with its switch on, its lock pinned and its lead promoted by a person. test_w3127_; the adapter is FU-3161 Learned: nothing new was learned",
+      "close_note": "agentic_core/migration/lineage_export.py: an export of the one lineage record type, no transport; locks pending and the product's lock unchanged; the environment only with its switch on, its lock pinned and its lead promoted by a person. test_w3127_; the adapter is FU-2978 Learned: nothing new was learned",
       "closed_on": "2026-12-22",
       "learned": "nothing new was learned"
     },
@@ -40196,7 +40196,7 @@
       "slot_source": "W3024 charters P16.38 and registers this row so the plan's tooling measures it; the item's own round closes it",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "agentic_core/migration/profile_large.py and lab/workers/duckdb_worker.py: a staged copy only, no zone written, no value returned; lock pending; a lead until a person promotes it. test_w3128_; the adapter's first run is FU-3162 Learned: nothing new was learned",
+      "close_note": "agentic_core/migration/profile_large.py and lab/workers/duckdb_worker.py: a staged copy only, no zone written, no value returned; lock pending; a lead until a person promotes it. test_w3128_; the adapter's first run is FU-2979 Learned: nothing new was learned",
       "closed_on": "2026-12-22",
       "learned": "nothing new was learned"
     },
@@ -44289,7 +44289,7 @@
       "slot_source": "P14.14: MCP-F01 (W2915) delivers it; it waits for the revision's publication",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G61: recorded as not published (checked on the Owner's laptop on 2026-12-20; next expected 2027-03-30, the roadmap's target); the platform stays on 2026-07-28 by OD-R2; docs/PROTOCOL_REGISTER.json MCP revision_watch, locks/worker/mcp_types.txt stays pending; the next move is FU-3181. Learned: nothing new was learned",
+      "close_note": "G61: recorded as not published (checked on the Owner's laptop on 2026-12-20; next expected 2027-03-30, the roadmap's target); the platform stays on 2026-07-28 by OD-R2; docs/PROTOCOL_REGISTER.json MCP revision_watch, locks/worker/mcp_types.txt stays pending; the next move is FU-2982. Learned: nothing new was learned",
       "closed_on": "2026-12-22",
       "learned": "nothing new was learned"
     },
@@ -48444,7 +48444,7 @@
       "tier": 3
     },
     {
-      "id": "FU-3180",
+      "id": "FU-2981",
       "title": "Three sources named and not read (the Care Act 2014, the Citizens Advice website terms, the Quran Foundation's commentary terms) are still to be read at their publishers' pages",
       "why": "G61 closed FU-2113 by making each of the three rows say why it is not read and what reading it waits for (their not_read), and the sources check now refuses a row named and not read that says neither. The three pages were not read: this session's network does not reach the publishers. The read-only check for each is on the Owner's laptop list (plan G61.laptop_reads.md). ACCEPT: each page read at its publisher (the Owner's laptop, reported by kind, or a session whose network allows the host) and its row set current with page, read_on, read_by and says, or the row says why it stays unread; nothing of the Act or either publisher's text is quoted before that.",
       "source": "G61 (merged round, 2026-12-22), FU-2113's rows",
@@ -48462,7 +48462,7 @@
       "tier": 3
     },
     {
-      "id": "FU-3181",
+      "id": "FU-2982",
       "title": "MCP-F01's next revision (the publisher's roadmap targets 2027-03-30) is not yet published: when it is, the move is built and the register's MCP row follows it",
       "why": "G61 (MCP-F01, W2915) recorded on 2026-12-22 that the 2026-12-15 revision was not published by 21 Dec (the Owner's laptop read the protocol's releases on 2026-12-20: 2026-07-28 is the latest stable release; the roadmap targets 2027-03-30), so the platform stays on 2026-07-28 by the Owner's ruling OD-R2 (C22). docs/PROTOCOL_REGISTER.json's MCP row carries the record (revision_watch) and locks/worker/mcp_types.txt stays pending. ACCEPT: once a newer revision is published (the Owner's laptop checks the releases page at or after 2027-03-30), a round serves it and checks it against its pinned types (the worker environment pinned from the Owner's install), moves the register's MCP row and dispatch.MODERN together, and re-checks FU-2946's Task messages; docs/MCP_REGISTRY_ENTRY.json (prepared by G61, never sent) is checked against the registry's own published schema, read at its publisher, and its shape rewritten from that read; no code path sends the registry entry.",
       "source": "G61 (merged round, 2026-12-22), MCP-F01 (W2915)",
@@ -48482,7 +48482,7 @@
       "tier": 2
     },
     {
-      "id": "FU-3160",
+      "id": "FU-2977",
       "title": "The three heavy services (change capture, document text, process mining) have never run live: their endpoints, the change log's shape and the connector checks are from memory",
       "why": "G60 (W3124-W3126; P16.34-P16.36) built the change-capture, text-extraction and process-mining modules on the separate-service kit, run only on the fixture maker's recordings. Each endpoint and answer shape is from memory and unverified; in particular the change log the change-capture module reads (GET /changes by table and offset) is the Owner's service bundle's, not an endpoint Kafka Connect serves, and the connector's read.only setting is read as Debezium is remembered to name it. Installing Java, the Tika server, Debezium on Kafka Connect with a loopback reference database of made-up records, and the process-mining service's image is the Owner's act at a Sitting. ACCEPT: at a Sitting, if the Owner chooses, each service runs on the Owner's own machine at a loopback literal with made-up records only, its switch set for one terminal, and each module is run against it; where an endpoint, shape or setting differed, a round corrects the module and its recording; the switches stay off in every committed file.",
       "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",
@@ -48500,7 +48500,7 @@
       "tier": 3
     },
     {
-      "id": "FU-3161",
+      "id": "FU-2978",
       "title": "The lineage library's worker adapter is not written, so its offline evaluation cannot run even once promoted",
       "why": "G60 (W3127; P16.37) exports the one lineage record type as OpenLineage-shaped events in the product (plain JSON, no library) and gates the library's own environment on its switch, a pinned lock and a person's promotion. locks/worker/openlineage.txt is pending and names no adapter: the library's API differs by version, and no version is present to write against. The events leave out the specification's schema URL (no outside host is named). ACCEPT: once the Owner pins the environment, an adapter under agentic_core/lab/workers/ validates exported events with the pinned library offline (network none), the lock names it, ext_runner's allow-list holds it, and a guard drives it on a recorded export; the schema URL is decided with it.",
       "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",
@@ -48524,7 +48524,7 @@
       }
     },
     {
-      "id": "FU-3162",
+      "id": "FU-2979",
       "title": "The DuckDB worker adapter has never run: its settings and its summary's column names are from memory",
       "why": "G60 (W3128; P16.38) wrote agentic_core/lab/workers/duckdb_worker.py (extension loads and remote file systems off, the configuration locked, SUMMARIZE over the one staged copy, no value returned), but locks/worker/duckdb.txt is pending, so it was never started; the guard drives profile_large with a stand-in runner. ACCEPT: once the Owner pins the environment, a guard runs the worker on a made-up staged file under ext_runner (network none) and checks its answer's columns, that a remote path and an extension load are refused, and that it writes nothing outside its work folder.",
       "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",
@@ -48548,7 +48548,7 @@
       }
     },
     {
-      "id": "FU-3163",
+      "id": "FU-2980",
       "title": "No route or page reaches the heavy tools: change capture, text extraction, process mining and profiling are code paths only, and the activation has a route but no page",
       "why": "G60 (W3124-W3128, FU-2814) built each heavy tool as a module the representative's code calls and the activation as POST /api/v1/genesis/established/activate. No route starts a change-capture landing, a text extraction or a profile, and no page shows them or offers the activation (which waits on the Owner's customer-import release in any case). The extracted text is returned, not kept in a zone. ACCEPT: the mandate's page offers each tool to the representative only, behind its switch (saying off when off), shows the result labelled made-up data, keeps an extracted text only as a record of the upload's own zone, and offers the activation with the approval it needs; each with a rendered test and another person's attempt.",
       "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",

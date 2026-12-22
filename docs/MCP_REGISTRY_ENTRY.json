@@ -1,5 +1,5 @@
 {
-  "about": "P14.14 (MCP-F01, W2915; merged round G61, 2026-12-22): the entry this platform would give the MCP registry, PREPARED AND NEVER SENT. No code path reads or sends it (integration_tests/test_g61_sources_and_revisions.py). Its shape is not checked against the registry's own published schema, which no round has read (the Owner's laptop list of G61, entry A12; FU-3181): a round that reads it rewrites this file's shape. Sending it is the Owner's act, after build complete, and never this platform's.",
+  "about": "P14.14 (MCP-F01, W2915; merged round G61, 2026-12-22): the entry this platform would give the MCP registry, PREPARED AND NEVER SENT. No code path reads or sends it (integration_tests/test_g61_sources_and_revisions.py). Its shape is not checked against the registry's own published schema, which no round has read (the Owner's laptop list of G61, entry A12; FU-2982): a round that reads it rewrites this file's shape. Sending it is the Owner's act, after build complete, and never this platform's.",
   "state": "prepared; never sent",
   "sent": false,
   "protocol_revision": "2026-07-28",
