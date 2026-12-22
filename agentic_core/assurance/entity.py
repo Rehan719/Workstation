@@ -216,6 +216,8 @@ def migration_profile_of(entity: Any) -> Optional[Dict[str, Any]]:
     if not isinstance(est, dict) or entity.get("customer_business") is not True:
         return None
     return {"profile_version": 1, **{k: est.get(k) for k in MIGRATION_PROFILE_KEYS},
+            #  G60 (FU-2814): a person's activation, once made, is carried here (an entity not activated has no key)
+            **({"activated": dict(est["activated"])} if isinstance(est.get("activated"), dict) else {}),
             "outward_acts": "refused while restricted (agentic_core/api/vsb.py RESTRICTED_SAID)",
             "mcp_outbound": "none: the entity's MCP profile holds no outbound row, and a restricted entity's call is "
                             "refused at the perimeter"}

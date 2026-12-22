@@ -880,6 +880,14 @@
   {
    "glob": "docs/PROTOCOL_COVERAGE.json",
    "why": "the coverage matrix (W3333, AP-34, merged round G41): which realm and domain may cross each protocol namespace outward; the A2A Agent Card reads its outward list from it, so a loop that could edit it could put a registration on the card"
+  },
+  {
+   "glob": "agentic_core/lab/workers/duckdb_worker.py",
+   "why": "DuckDB's adapter (merged round G60, W3128; P16.38): loaded only by the worker environment's own process under the block with the network none, extension loads and remote file systems off; a loop that could edit it could let the profile carry a record's values or read beyond its work folder"
+  },
+  {
+   "glob": "integration_tests/fixtures/migration/heavy/**",
+   "why": "merged round G60 (W3124-W3126): the heavy services' recordings and the made-up document, written only by the fixture maker; a loop that could edit them could put a non-loopback connector or a real-looking record in a recording"
   }
  ],
  "settings": [
@@ -982,6 +990,26 @@
   {
    "name": "WORKSTATION_REGULATION",
    "why": "whether the regulation applies its circadian and setpoint steps to an entity's money cycle (off; G57, P6.14 clause 3)"
+  },
+  {
+   "name": "SERVICE_CDC",
+   "why": "whether the database change-capture service (Debezium, a separate Java service) is reached live at a loopback address (off; merged round G60, BM-23 W3124, P16.34: only loopback reference databases of made-up records, read only; installing Java and starting it is the Owner's act at a Sitting)"
+  },
+  {
+   "name": "SERVICE_TIKA",
+   "why": "whether the document text-extraction service (the Apache Tika server, a separate Java service) is reached live at a loopback address (off; merged round G60, BM-24 W3125, P16.35: a file only after the migration screens; installing Java and starting it is the Owner's act at a Sitting)"
+  },
+  {
+   "name": "SERVICE_PM4PY",
+   "why": "whether the process-mining service (PM4Py, AGPL, a separate service never imported, linked or copied) is reached live at a loopback address (off; merged round G60, BM-25 W3126, P16.36: synthetic event logs only; its image is the Owner's, and production use waits on the Owner's licence choice at release, OD-O4)"
+  },
+  {
+   "name": "WORKER_OPENLINEAGE",
+   "why": "whether the lineage-event library's own pinned environment may be started for its offline evaluation (off; merged round G60, BM-26 W3127, P16.37: a lead until a person promotes it; nothing is emitted to any outside host)"
+  },
+  {
+   "name": "WORKER_DUCKDB",
+   "why": "whether the fast-profiling library's own pinned environment may be started on a staged file (off; merged round G60, BM-27 W3128, P16.38: reads staged files only, never writes a zone; a lead until a person promotes it)"
   }
  ]
 }

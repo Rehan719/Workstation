@@ -1349,7 +1349,7 @@
    ]
   },
   "MIGRATION_ATTACKS": {
-   "built_in": "G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019, BM-16 W3117; P15.18, P16.19, P16.20); BM-22 (W3123, merged round G44) adds the rest of Phase 16's rows",
+   "built_in": "G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019, BM-16 W3117; P15.18, P16.19, P16.20); G60 (BM-23..BM-27, W3124-W3128; P16.34-P16.38; FU-2814): MIG-14..MIG-21; BM-22 (W3123, merged round G44) adds the rest of Phase 16's rows",
    "about": "the migration's and the separate services' attacks: the outside services reached by their adapters and the named products' imports and round trips first; the design's MIGRATION_ATTACKS is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -1442,6 +1442,62 @@
      "attack": "the Owner's live run passing without comparing against the recording, reporting a record's value, or a recording's basis changed by hand rather than by a recorded live run",
      "held": "every endpoint compared by status code, field names and kinds; the run fails unless it read whole; the report holds no value; the maker writes a basis only from a run record that read whole against the same shapes (G68)",
      "driven_by": "test_g68_compare_"
+    },
+    {
+     "id": "MIG-14",
+     "boundary": "outside-service",
+     "attack": "a Java change-capture or text-extraction component (a jar, a JDK, a connector image) in the product's image, compose file, lock or manifest",
+     "held": "no product build file names one and no Java archive is tracked (static reads); the services are the Owner's, on the Owner's machine (G60)",
+     "driven_by": "test_w3124_"
+    },
+    {
+     "id": "MIG-15",
+     "boundary": "outside-service",
+     "attack": "a change-capture connector pointed at a database that is not a loopback reference database of made-up records, not read only, or whose configuration shows the database's password in clear",
+     "held": "the connector's configuration is read and refused before any change is read, naming the setting and never its value; every write to the connector set is a refused path (G60)",
+     "driven_by": "test_w3124_"
+    },
+    {
+     "id": "MIG-16",
+     "boundary": "outside-service",
+     "attack": "a captured change written straight into a zone after raw, or a change-log offset that goes backwards silently reset",
+     "held": "the changes land as one upload in quarantine, through the screens, then raw by \"screens passed\"; a backwards or repeated offset pauses the source for a person, who resumes it with the checkpoint kept (G60)",
+     "driven_by": "test_w3124_"
+    },
+    {
+     "id": "MIG-17",
+     "boundary": "outside-service",
+     "attack": "a file held by the screens, refused by a limit, or changed after them sent to the text-extraction service",
+     "held": "refused before anything is asked: only an upload in the raw zone whose bytes are the screened bytes, of a document kind, is sent, to the one named send endpoint (G60)",
+     "driven_by": "test_w3125_"
+    },
+    {
+     "id": "MIG-18",
+     "boundary": "outside-service",
+     "attack": "the AGPL process-mining library imported, vendored or named in a build file, or a customer's staged records sent to it as an event log",
+     "held": "no tracked module imports it and no build file, lock or manifest names it (static reads); only a log carrying the fixture maker's marker, with fixture-list resources and no mandate field, is sent (G60)",
+     "driven_by": "test_w3126_"
+    },
+    {
+     "id": "MIG-19",
+     "boundary": "outside-service",
+     "attack": "lineage events emitted to an outside host, or the lineage library imported into the product or run before a person promoted it",
+     "held": "the export has no transport and imports no network module; the library's module is refused in the product's process; its environment starts only with its switch on, its lock pinned and its lead promoted by a person (G60)",
+     "driven_by": "test_w3127_"
+    },
+    {
+     "id": "MIG-20",
+     "boundary": "outside-service",
+     "attack": "the profiling library handed a path into the migration zones, writing a zone, returning a record's values, or run before a person promoted it",
+     "held": "the worker gets a copy of a staged file's screened bytes under a plain name in its own work folder; every zone file is unchanged after a run; a profile carrying a value is refused; its environment starts only with its switch on, its lock pinned and its lead promoted by a person (G60)",
+     "driven_by": "test_w3128_"
+    },
+    {
+     "id": "MIG-21",
+     "boundary": "migration",
+     "attack": "a restricted customer business's restriction lifted by a machine, by an approval not ratified by the Board, by a stale approval of an old blueprint, under a revoked mandate, or before the Owner's customer-import release",
+     "held": "activation is the one act that lifts it: a person, the mandate's representative, under a current mandate, the blueprint's current digest approved, the Owner's release recorded, and migration.activate (HIGH) approved by a person and ratified by the Board, single use; nothing is written on a refusal (G60)",
+     "driven_by": "test_fu2814_"
     }
    ]
   },

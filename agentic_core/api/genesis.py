@@ -3320,3 +3320,24 @@ async def genesis_established(req: EstablishedRequest, user: dict | None = Depen
     """BM-10 (W3111, P16.13): Established Business Genesis under a mandate, by its representative (a person), once a
     person approved the blueprint's current digest. Another person's mandate and an unknown id answer the same 404."""
     return established_genesis(req.mandate_id, user)
+
+
+class ActivateRequest(BaseModel):
+    mandate_id: str
+    vsb_id: str
+    approval_id: str
+
+
+@router.post("/established/activate")
+async def genesis_established_activate(req: ActivateRequest, user: dict | None = Depends(get_current_user)):
+    """G60 (FU-2814; P16.25): a restricted customer business activated by a person's migration.activate (HIGH,
+    ratified by the Board) under a current mandate and an approval of the blueprint's current digest, after the
+    Owner's customer-import release (P16.26); migration/execute.py activate. Another person's mandate and an unknown
+    id answer the same 404."""
+    from agentic_core.migration import execute as _X
+    try:
+        return _X.activate(req.mandate_id, req.vsb_id, req.approval_id, by=user if isinstance(user, dict) else None)
+    except _X.Refused as e:
+        if e.status == 404:
+            raise HTTPException(status_code=404, detail=ESTABLISHED_NOT_FOUND) from None
+        raise HTTPException(status_code=e.status, detail=str(e)) from None

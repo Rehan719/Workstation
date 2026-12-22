@@ -15243,6 +15243,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/genesis/established/activate",
+   "kind": "route",
+   "owner": "agentic_core.api.genesis",
+   "sources": [
+    "agentic_core/api/genesis.py#POST /api/v1/genesis/established/activate",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/genesis/established/activate",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/genesis/journey",
    "kind": "route",
    "owner": "agentic_core.api.genesis",
@@ -60106,6 +60126,63 @@
    "nature_basis": "the register's status legacy_internal: an internal record named after a protocol; not spoken; 1 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
+   "id": "outside_service:cdc",
+   "kind": "outside_service",
+   "owner": "agentic_core.migration.cdc",
+   "what": "Debezium on Kafka Connect (database change capture): a separate service (P16.34), reached on a loopback address only",
+   "sources": [
+    "agentic_core/adapters/service.py#HEAVY_SERVICES cdc",
+    "agentic_core/migration/cdc.py"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: SERVICE_CDC is off and the module runs on recorded fixtures only; its runtime (Java) and the live run are the Owner's (a Sitting)",
+   "licence_declared": "Apache-2.0",
+   "licence_class": "permissive",
+   "licence_boundary": "a separate process from the product's own release, reached over HTTP on a loopback address only; none of its code, image, package or licence text is in this tree, the product's image or its locks; production use waits on the Owner's licence choice at release (OD-O4)",
+   "switch": "SERVICE_CDC",
+   "switch_default": "off",
+   "endpoints": [
+    "GET /connectors/workstation-reference/config",
+    "GET /connectors/workstation-reference/status",
+    "GET /changes"
+   ],
+   "item": "P16.34"
+  },
+  {
+   "id": "outside_service:duckdb",
+   "kind": "outside_service",
+   "owner": "agentic_core.migration.profile_large",
+   "what": "DuckDB (fast profiling of large staged files): a library in its own pinned worker environment (P16.38), never imported",
+   "sources": [
+    "agentic_core/adapters/service.py#WORKERS duckdb",
+    "agentic_core/migration/profile_large.py",
+    "locks/worker/duckdb.txt"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: WORKER_DUCKDB is off, its lock is pending and its lead (lead_library_duckdb) is not promoted; pinning its environment is the Owner's (a Sitting)",
+   "licence_declared": "MIT",
+   "licence_class": "permissive",
+   "licence_boundary": "its own pinned worker environment behind ext_runner's subprocess boundary (network none); never in the product's process, image or lock",
+   "switch": "WORKER_DUCKDB",
+   "switch_default": "off",
+   "lock": "locks/worker/duckdb.txt",
+   "lead_id": "lead_library_duckdb",
+   "state": "lead: not promoted",
+   "item": "P16.38"
+  },
+  {
    "id": "outside_service:erpnext",
    "kind": "outside_service",
    "owner": "agentic_core.adapters.erpnext",
@@ -60134,6 +60211,90 @@
     "GET /api/resource/GL Entry",
     "GET /api/method/frappe.desk.query_report.run"
    ]
+  },
+  {
+   "id": "outside_service:openlineage",
+   "kind": "outside_service",
+   "owner": "agentic_core.migration.lineage_export",
+   "what": "OpenLineage (lineage events): a library in its own pinned worker environment (P16.37), never imported",
+   "sources": [
+    "agentic_core/adapters/service.py#WORKERS openlineage",
+    "agentic_core/migration/lineage_export.py",
+    "locks/worker/openlineage.txt"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: WORKER_OPENLINEAGE is off, its lock is pending and its lead (lead_library_openlineage) is not promoted; pinning its environment is the Owner's (a Sitting)",
+   "licence_declared": "Apache-2.0",
+   "licence_class": "permissive",
+   "licence_boundary": "its own pinned worker environment behind ext_runner's subprocess boundary (network none); never in the product's process, image or lock",
+   "switch": "WORKER_OPENLINEAGE",
+   "switch_default": "off",
+   "lock": "locks/worker/openlineage.txt",
+   "lead_id": "lead_library_openlineage",
+   "state": "lead: not promoted",
+   "item": "P16.37"
+  },
+  {
+   "id": "outside_service:pm4py",
+   "kind": "outside_service",
+   "owner": "agentic_core.migration.process_mining",
+   "what": "PM4Py behind a small HTTP service (process mining): a separate service (P16.36), reached on a loopback address only",
+   "sources": [
+    "agentic_core/adapters/service.py#HEAVY_SERVICES pm4py",
+    "agentic_core/migration/process_mining.py"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: SERVICE_PM4PY is off and the module runs on recorded fixtures only; its runtime (Python, in its own image) and the live run are the Owner's (a Sitting)",
+   "licence_declared": "AGPL-3.0",
+   "licence_class": "network_copyleft",
+   "licence_boundary": "a separate process from the product's own release, reached over HTTP on a loopback address only; none of its code, image, package or licence text is in this tree, the product's image or its locks; production use waits on the Owner's licence choice at release (OD-O4)",
+   "switch": "SERVICE_PM4PY",
+   "switch_default": "off",
+   "endpoints": [
+    "GET /health",
+    "POST /discover"
+   ],
+   "item": "P16.36"
+  },
+  {
+   "id": "outside_service:tika",
+   "kind": "outside_service",
+   "owner": "agentic_core.migration.extract_text",
+   "what": "Apache Tika server (document text extraction): a separate service (P16.35), reached on a loopback address only",
+   "sources": [
+    "agentic_core/adapters/service.py#HEAVY_SERVICES tika",
+    "agentic_core/migration/extract_text.py"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: SERVICE_TIKA is off and the module runs on recorded fixtures only; its runtime (Java) and the live run are the Owner's (a Sitting)",
+   "licence_declared": "Apache-2.0",
+   "licence_class": "permissive",
+   "licence_boundary": "a separate process from the product's own release, reached over HTTP on a loopback address only; none of its code, image, package or licence text is in this tree, the product's image or its locks; production use waits on the Owner's licence choice at release (OD-O4)",
+   "switch": "SERVICE_TIKA",
+   "switch_default": "off",
+   "endpoints": [
+    "GET /version",
+    "PUT /rmeta/text"
+   ],
+   "item": "P16.35"
   },
   {
    "id": "outside_service:twenty",
@@ -70174,7 +70335,7 @@
    "id": "route_group:agentic_core/api/genesis.py",
    "kind": "route_group",
    "owner": "agentic_core.api.genesis",
-   "what": "7 route path(s) whose handlers are written in agentic_core/api/genesis.py",
+   "what": "8 route path(s) whose handlers are written in agentic_core/api/genesis.py",
    "sources": [
     "agentic_core/api/genesis.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -70211,6 +70372,7 @@
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/migration/__init__.py",
      "module:agentic_core/migration/blueprint.py",
+     "module:agentic_core/migration/execute.py",
      "module:agentic_core/migration/mandate.py",
      "module:agentic_core/migration/spec.py",
      "module:agentic_core/molecular/work_budget.py",
@@ -70236,6 +70398,7 @@
      "store:marketplace/receipts"
     ],
     "guards": [
+     "test_w1075_",
      "test_w1719_"
     ]
    },
@@ -76712,6 +76875,8 @@
     "imports": [
      "agentic_core/adapters/recorded.py",
      "agentic_core/adapters/shapes.py",
+     "agentic_core/capability_lifecycle.py",
+     "agentic_core/lab/ext_runner.py",
      "agentic_core/sandbox/contain.py"
     ],
     "stores": []
@@ -77770,6 +77935,7 @@
      "agentic_core/legal/specialist.py",
      "agentic_core/migration/__init__.py",
      "agentic_core/migration/blueprint.py",
+     "agentic_core/migration/execute.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
      "agentic_core/molecular/work_budget.py",
@@ -82361,6 +82527,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/lab/workers/duckdb_worker.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/lab/workers/ortools_worker.py",
     "is": null,
     "imports": [],
@@ -83034,6 +83206,21 @@
     ]
    },
    {
+    "file": "agentic_core/migration/cdc.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/service.py",
+     "agentic_core/adapters/service_load.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/contract.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/centre.py",
     "is": null,
     "imports": [
@@ -83090,15 +83277,30 @@
     "file": "agentic_core/migration/execute.py",
     "is": null,
     "imports": [
+     "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/migration/blueprint.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/extract_text.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/service.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py"
     ],
     "stores": []
    },
@@ -83147,6 +83349,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/lineage_export.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/service.py",
+     "agentic_core/lab/ext_runner.py",
+     "agentic_core/migration/fidelity.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/mandate.py",
     "is": null,
     "imports": [
@@ -83165,6 +83377,15 @@
      "store:migration_customer_import_release.json",
      "store:migrations"
     ]
+   },
+   {
+    "file": "agentic_core/migration/process_mining.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/service.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/migration/products.py",
@@ -83186,6 +83407,18 @@
      "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py",
      "agentic_core/religious_domain/subject_screen.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/profile_large.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/service.py",
+     "agentic_core/lab/ext_runner.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py"
     ],
     "stores": []
    },

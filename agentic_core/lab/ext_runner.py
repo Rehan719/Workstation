@@ -46,7 +46,8 @@ ADAPTER = re.compile(r"^(?:agentic_core/lab/workers|integration_tests/fixtures/l
 #  be one of these, and its resolved real path must be that same file inside the repo (no link out, nothing planted
 #  beside it). _ext_child.py keeps the same list (it imports nothing of the tree); the guard holds the two equal.
 ADAPTERS = ("integration_tests/fixtures/lab_ext/g09_stats_worker.py", "agentic_core/lab/workers/docling_worker.py",
-            "agentic_core/lab/workers/simpy_worker.py", "agentic_core/lab/workers/ortools_worker.py")   # G40 (W3014)
+            "agentic_core/lab/workers/simpy_worker.py", "agentic_core/lab/workers/ortools_worker.py",
+            "agentic_core/lab/workers/duckdb_worker.py")   # G40 (W3014); G60 (W3128) duckdb
 HEADER = re.compile(r"^#\s*([a-z_]+):\s*(.*)$")
 STATUSES = ("pinned", "pending")
 EXIT_NO_BLOCK = 3            # _ext_child.py's exits

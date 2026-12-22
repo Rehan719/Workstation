@@ -40102,10 +40102,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.34",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3124",
       "note": "",
-      "slot_source": "W3024 charters P16.34 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.34 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/cdc.py on the kit's HEAVY_SERVICES cdc: no Java in any build file; the connector's configuration checked first (loopback literal, reference database, read only, no password in clear); SERVICE_CDC off and protected; changes land through staging.land as a polled cursor's checkpoint would move. test_w3124_; the live run is FU-3160 Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2390",
@@ -40119,10 +40124,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.35",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3125",
       "note": "",
-      "slot_source": "W3024 charters P16.35 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.35 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/extract_text.py: a file only from the raw zone as its screened bytes, of a document kind, to one named send endpoint; SERVICE_TIKA off and protected; no Java in any build file. test_w3125_ Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2391",
@@ -40136,10 +40146,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.36",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3126",
       "note": "",
-      "slot_source": "W3024 charters P16.36 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.36 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/process_mining.py: never imported (static reads of every tracked module and build file); synthetic event logs with the maker's marker only; SERVICE_PM4PY off and protected. test_w3126_ Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2392",
@@ -40153,10 +40168,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.37",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3127",
       "note": "",
-      "slot_source": "W3024 charters P16.37 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.37 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/lineage_export.py: an export of the one lineage record type, no transport; locks pending and the product's lock unchanged; the environment only with its switch on, its lock pinned and its lead promoted by a person. test_w3127_; the adapter is FU-3161 Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2393",
@@ -40170,10 +40190,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.38",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3128",
       "note": "",
-      "slot_source": "W3024 charters P16.38 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.38 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/profile_large.py and lab/workers/duckdb_worker.py: a staged copy only, no zone written, no value returned; lock pending; a lead until a person promotes it. test_w3128_; the adapter's first run is FU-3162 Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2394",
@@ -45126,11 +45151,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.25",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3124",
       "note": "",
       "slot_source": "the migration's completion (P16.25) closes the established pathway end to end; activation is its last stage before launch",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/execute.py activate() and POST /api/v1/genesis/established/activate (merged round G60): a person, the representative, under a current mandate, the blueprint's current digest approved, after the Owner's customer-import release, with migration.activate approved by a person and ratified by the Board (single use); appends the activation to the record and its profile, lifts restricted, restores status. test_fu2814_ (before the release, a machine, unratified, the biobus's decision, stale, revoked, another person, twice) Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2815",
@@ -48450,6 +48480,96 @@
       "note": "",
       "slot_source": "P14.14: the revision move G61 recorded as not published",
       "tier": 2
+    },
+    {
+      "id": "FU-3160",
+      "title": "The three heavy services (change capture, document text, process mining) have never run live: their endpoints, the change log's shape and the connector checks are from memory",
+      "why": "G60 (W3124-W3126; P16.34-P16.36) built the change-capture, text-extraction and process-mining modules on the separate-service kit, run only on the fixture maker's recordings. Each endpoint and answer shape is from memory and unverified; in particular the change log the change-capture module reads (GET /changes by table and offset) is the Owner's service bundle's, not an endpoint Kafka Connect serves, and the connector's read.only setting is read as Debezium is remembered to name it. Installing Java, the Tika server, Debezium on Kafka Connect with a loopback reference database of made-up records, and the process-mining service's image is the Owner's act at a Sitting. ACCEPT: at a Sitting, if the Owner chooses, each service runs on the Owner's own machine at a loopback literal with made-up records only, its switch set for one terminal, and each module is run against it; where an endpoint, shape or setting differed, a round corrects the module and its recording; the switches stay off in every committed file.",
+      "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/migration/cdc.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's Sitting: the heavy services' runtimes and live run (G60)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3161",
+      "title": "The lineage library's worker adapter is not written, so its offline evaluation cannot run even once promoted",
+      "why": "G60 (W3127; P16.37) exports the one lineage record type as OpenLineage-shaped events in the product (plain JSON, no library) and gates the library's own environment on its switch, a pinned lock and a person's promotion. locks/worker/openlineage.txt is pending and names no adapter: the library's API differs by version, and no version is present to write against. The events leave out the specification's schema URL (no outside host is named). ACCEPT: once the Owner pins the environment, an adapter under agentic_core/lab/workers/ validates exported events with the pinned library offline (network none), the lock names it, ext_runner's allow-list holds it, and a guard drives it on a recorded export; the schema URL is decided with it.",
+      "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/migration/lineage_export.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.37's evaluation step: the worker adapter against the pinned version",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3127",
+        "file": "agentic_core/migration/lineage_export.py",
+        "by": "W3127",
+        "on": "2026-12-22"
+      }
+    },
+    {
+      "id": "FU-3162",
+      "title": "The DuckDB worker adapter has never run: its settings and its summary's column names are from memory",
+      "why": "G60 (W3128; P16.38) wrote agentic_core/lab/workers/duckdb_worker.py (extension loads and remote file systems off, the configuration locked, SUMMARIZE over the one staged copy, no value returned), but locks/worker/duckdb.txt is pending, so it was never started; the guard drives profile_large with a stand-in runner. ACCEPT: once the Owner pins the environment, a guard runs the worker on a made-up staged file under ext_runner (network none) and checks its answer's columns, that a remote path and an extension load are refused, and that it writes nothing outside its work folder.",
+      "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/lab/workers/duckdb_worker.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.38's adapter, run once its environment is pinned",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3128",
+        "file": "agentic_core/lab/workers/duckdb_worker.py",
+        "by": "W3128",
+        "on": "2026-12-22"
+      }
+    },
+    {
+      "id": "FU-3163",
+      "title": "No route or page reaches the heavy tools: change capture, text extraction, process mining and profiling are code paths only, and the activation has a route but no page",
+      "why": "G60 (W3124-W3128, FU-2814) built each heavy tool as a module the representative's code calls and the activation as POST /api/v1/genesis/established/activate. No route starts a change-capture landing, a text extraction or a profile, and no page shows them or offers the activation (which waits on the Owner's customer-import release in any case). The extracted text is returned, not kept in a zone. ACCEPT: the mandate's page offers each tool to the representative only, behind its switch (saying off when off), shows the result labelled made-up data, keeps an extracted text only as a record of the upload's own zone, and offers the activation with the approval it needs; each with a rendered test and another person's attempt.",
+      "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/api/genesis.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.25, the migration's completion: the heavy tools and the activation reached from the mandate's page",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3123",
+        "file": "agentic_core/api/genesis.py",
+        "by": "W3124",
+        "on": "2026-12-22"
+      }
     }
   ],
   "routes": [

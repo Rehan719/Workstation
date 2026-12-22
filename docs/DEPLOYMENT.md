@@ -1271,6 +1271,30 @@ The immune reflex's defences are held for a person (FU-2476, the Owner's decisio
 held list at their own terminal with `python -m agentic_core.ops.immune_approvals approve-day` (sign-in off; with
 sign-in on, a person decides each on Change Control's decision page).
 
+## The migration's heavy tools added in G60: five switches, each off until the Owner turns it on
+
+Each heavy tool is a separate service on a loopback address, or a library in its own pinned worker environment, and
+nothing of any of them is in the product's image, venv or locks (merged round G60, P16.34-P16.38). Installing a
+runtime (Java for the change-capture and text services, the process-mining service's image, the two pinned
+environments) and starting a service are the Owner's acts at a Sitting; no round installs, downloads or starts one.
+Each switch is a protected setting, among `contain.SWITCHES` (never handed to a contained process), read as exactly
+`true` and nothing else, and off by default; with it off the tool's recorded fixtures are the only thing read.
+
+- `SERVICE_CDC` (P16.34): the database change-capture service (Debezium on Kafka Connect, Java), reached at
+  127.0.0.1 or ::1 only. The connector's configuration is checked before any change is read: a loopback reference
+  database of made-up records, `read.only` true, and its password only through a configuration provider, never in
+  clear (the database's credentials never pass through the product). Captured changes land in staging through the
+  screens, as a polled cursor's would.
+- `SERVICE_TIKA` (P16.35): the document text-extraction service (the Apache Tika server, Java), loopback only; a file
+  is sent only after the migration screens passed it (or a person released it), as its screened bytes.
+- `SERVICE_PM4PY` (P16.36): the process-mining service (PM4Py, AGPL), loopback only, never imported, linked or copied;
+  synthetic event logs only. Production use waits on the Owner's licence choice at release (OD-O4).
+- `WORKER_OPENLINEAGE` (P16.37): the lineage-event library's own environment (`locks/worker/openlineage.txt`,
+  pending), started only for an offline evaluation of the ledger's own lineage export, and only once a person has
+  promoted its lead; nothing is emitted to any outside host.
+- `WORKER_DUCKDB` (P16.38): the fast-profiling library's own environment (`locks/worker/duckdb.txt`, pending),
+  started only on a copy of a staged file, and only once a person has promoted its lead; it never writes a zone.
+
 ## Payments & money safety (READ BEFORE LAUNCH)
 
 The payments rails (`agentic_core/api/v310/payments.py`) operate in modes

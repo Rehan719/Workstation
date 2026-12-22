@@ -942,7 +942,7 @@
   },
   {
    "id": "outside-service",
-   "from": "a separate AGPL or GPL service (the CRM, the ERP) or its recording",
+   "from": "a separate AGPL or GPL service (the CRM, the ERP; G60's change-capture, text-extraction and process-mining services) or its recording",
    "to": "the platform's adapters and a migration's staging zones",
    "crosses": "JSON answers over HTTP on a loopback address, or a recorded fixture",
    "threats": [
@@ -954,7 +954,11 @@
     "an ERP figure read through a float, a second company, or a difference absorbed into the native ledger",
     "the live-only credential read with the switch off, sent off the loopback literal or after a redirect, or kept, logged, printed or put in a refusal",
     "made-up records loaded into a service holding someone else's records, or written off the loopback literal",
-    "a live run that compares nothing, or a recording's basis changed by hand"
+    "a live run that compares nothing, or a recording's basis changed by hand",
+    "a Java or AGPL heavy tool entering the product, its image or its locks (G60)",
+    "a change-capture connector reaching a database off the loopback literal, writing, or showing its password in clear (G60)",
+    "an unscreened file sent for its text, or a customer's records sent as a process-mining event log (G60)",
+    "a heavy tool's own environment started before a person promoted its lead, emitting lineage outward, or writing a zone (G60)"
    ],
    "controls": [
     "agentic_core/adapters/service.py (the separate-service kit: loopback only, one protected switch each, off; every endpoint named)",
@@ -964,17 +968,27 @@
     "agentic_core/adapters/service.py (G68, _authorization: the live-only credential, per request, to the loopback literal only, unredirected)",
     "agentic_core/adapters/service_load.py (G68: the made-up-record loader: checks first, named writes only, loopback only)",
     "scripts/service_load.py (G68: the loader's command: no credential argument, counts and statuses only; the ports check)",
-    "agentic_core/adapters/shapes.py (G68: the live run compared against the recording by status, field names and kinds; the basis only from a recorded live run)"
+    "agentic_core/adapters/shapes.py (G68: the live run compared against the recording by status, field names and kinds; the basis only from a recorded live run)",
+    "agentic_core/migration/cdc.py (G60: the connector's configuration checked before any change is read; changes land through the screens; a backwards offset pauses)",
+    "agentic_core/migration/extract_text.py (G60: a file only after the screens, its screened bytes, one named send endpoint)",
+    "agentic_core/migration/process_mining.py (G60: synthetic event logs only; the AGPL library never imported)",
+    "agentic_core/migration/lineage_export.py (G60: an export of the one lineage record type; no transport; its environment only once promoted)",
+    "agentic_core/migration/profile_large.py (G60: a copy of a staged file's bytes only; its environment only once promoted)"
    ],
    "guards": [
     "test_w3016_",
     "test_w3018_",
     "test_w3019_",
-    "test_g68_"
+    "test_g68_",
+    "test_w3124_",
+    "test_w3125_",
+    "test_w3126_",
+    "test_w3127_",
+    "test_w3128_"
    ],
    "attack_census": {
     "partition": "MIGRATION_ATTACKS",
-    "built_in": "G39 (OS-07, BM-16) first; G44 (BM-22); G68 (FU-2845)",
+    "built_in": "G39 (OS-07, BM-16) first; G44 (BM-22); G68 (FU-2845); G60 (BM-23..BM-27)",
     "legs": [
      "MIG-01",
      "MIG-02",
@@ -984,7 +998,14 @@
      "MIG-06",
      "MIG-11",
      "MIG-12",
-     "MIG-13"
+     "MIG-13",
+     "MIG-14",
+     "MIG-15",
+     "MIG-16",
+     "MIG-17",
+     "MIG-18",
+     "MIG-19",
+     "MIG-20"
     ]
    },
    "crosswalk": [
