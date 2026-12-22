@@ -205,6 +205,9 @@ def _recording(service: str, exchanges: list) -> dict:
 #  APIs, from memory. Every value is invented here from the fixture lists; every address is at example.invalid. G69 (the
 #  Owner's sitting of 2026-12-21: 400 to POST /rest/companies, likely a domain with no scheme and a .invalid name): each
 #  company's domain is an https URL under example.com, reserved for examples (RFC 2606), so still made up.
+#  G75 (the Owner's sitting D of 2026-12-22, Twenty v2.74.0: 400 to POST /rest/companies): the release's company has no
+#  "employees" field and its person no "city" field (unknown fields are refused), and a phone's country is the ISO code
+#  "GB" with the calling code "+44" apart ("+44" as the country is refused); the load and the recording follow.
 LOAD_KIT = "made-up-load/1"
 
 
@@ -228,14 +231,14 @@ def twenty_load() -> dict:
                        "body": {"name": R.COMPANIES[i],
                                 "domainName": {"primaryLinkUrl": "https://" + R.COMPANIES[i].split()[0].lower()
                                                + ".example.com"},
-                                "employees": 4 + i * 3, "address": {"addressCity": TOWNS[i]}}})
+                                "address": {"addressCity": TOWNS[i]}}})
     for i, p in enumerate(P[:6]):
         writes.append({"method": "POST", "path": "/rest/people",
                        "body": {"name": {"firstName": p["first"], "lastName": p["last"]},
                                 "emails": {"primaryEmail": _invalid(p), "additionalEmails": []},
                                 "phones": {"primaryPhoneNumber": p["phone"].replace(" ", "")[1:],
-                                           "primaryPhoneCountryCode": "+44"},
-                                "jobTitle": ("Buyer", "Planner", "Director")[i % 3], "city": p["town"],
+                                           "primaryPhoneCountryCode": "GB", "primaryPhoneCallingCode": "+44"},
+                                "jobTitle": ("Buyer", "Planner", "Director")[i % 3],
                                 "companyId": {"$ref": f"c{(i % 3) + 1}"}}})
     return _load("twenty", "three made-up companies, then six made-up people, each at one of them (POST /rest/...)",
                  writes, companies=[R.COMPANIES[i] for i in range(3)], people=[_invalid(p) for p in P[:6]])
@@ -270,7 +273,7 @@ def twenty() -> dict:
     P = [person(i) for i in range(16)]
     cos = [{"id": f"c0000000-0000-4000-8000-00000000000{i + 1}", "name": R.COMPANIES[i],
             "domainName": {"primaryLinkUrl": R.COMPANIES[i].split()[0].lower() + ".example"},
-            "employees": 4 + i * 3, "address": {"addressCity": TOWNS[i]},
+            "address": {"addressCity": TOWNS[i]},
             "createdAt": f"2026-09-0{i + 1}T08:00:00.000Z"} for i in range(3)]
     people = []
     for i, p in enumerate(P[:6]):
@@ -278,8 +281,8 @@ def twenty() -> dict:
                        "name": {"firstName": p["first"], "lastName": p["last"]},
                        "emails": {"primaryEmail": p["email"], "additionalEmails": []},
                        "phones": {"primaryPhoneNumber": p["phone"].replace(" ", "")[1:],
-                                  "primaryPhoneCountryCode": "+44"},
-                       "jobTitle": ("Buyer", "=SUM(1,2) planner", "Director")[i % 3], "city": p["town"],
+                                  "primaryPhoneCountryCode": "GB", "primaryPhoneCallingCode": "+44"},
+                       "jobTitle": ("Buyer", "=SUM(1,2) planner", "Director")[i % 3],
                        "companyId": cos[i % 3]["id"], "createdAt": f"2026-09-1{i}T09:00:00.000Z"})
     page = lambda key, rows: {"data": {key: rows}, "pageInfo": {"hasNextPage": False, "startCursor": None,
                                                                  "endCursor": None}, "totalCount": len(rows)}
