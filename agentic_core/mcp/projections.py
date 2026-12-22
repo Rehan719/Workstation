@@ -20,6 +20,9 @@ privacy_exposure.screen_bytes over its bytes. One finding withholds the whole an
                           status and created_at (is_owner re-checked at every read; never may())
   person.grants           (W2917; person scope) that person's own grants and the agreements naming an entity they own:
                           ids, scopes, dates and state words (grants.of_owner)
+  migration.status        (W3121, BM-20, merged round G41; an entity scope) the entity's migration mandates: ids,
+                          state words, counts per zone, ledger counts by disposition, open exceptions and step
+                          states; never a record, a name as stated, a header or any text of a mandate
   agreed.overview,        (W2912, MCP-C01; an entity scope) a PROVIDER entity's overview or cascades, read by the
   agreed.cascades         consumer entity's grant only while an agreement between exactly those two stands
                           (federation.allows): the same projections as entity.overview and entity.cascades
@@ -53,7 +56,7 @@ _CONTRACT_FIELDS = ("id", "contract_version", "namespace", "side_effect_class", 
 PROJECTIONS = (("resources.list", "both"), ("resources.contract", "both"), ("resources.availability", "both"),
                ("compositions.propose", "platform"), ("entity.overview", "entity"), ("entity.cascades", "entity"),
                ("plan.status", "platform"), ("person.entities", "person"), ("person.grants", "person"),
-               ("agreed.overview", "entity"), ("agreed.cascades", "entity"))
+               ("agreed.overview", "entity"), ("agreed.cascades", "entity"), ("migration.status", "entity"))
 #  W2917 (P14.16) - the panel's hold: built, held from the public, open to the review accounts (docs/HOLDS_REGISTER.json)
 PANEL_HOLD = "H56"
 PANEL_HELD = ("held: the MCP governance panel is shown to the review accounts only while its hold stands "
@@ -160,6 +163,42 @@ def entity_cascades(vsb_id: str) -> Dict[str, Any]:
                     "delivery_sha256": r.get("delivery_sha256") if isinstance(r.get("delivery_sha256"), str) and
                     _DIGEST.match(r["delivery_sha256"]) else None})
     return {"class": "entity_metadata", "vsb_id": vsb_id, "cascades": out}
+
+
+def migration_status(vsb_id: str) -> Dict[str, Any]:
+    """W3121 (BM-20) - the entity's migration mandates as ids, state words and counts (never record content)."""
+    import pathlib
+    from agentic_core.migration import execute as X, fidelity as FI, mandate as M, staging as ST
+    out = []
+    folder = pathlib.Path(M.root()) / "mandates"
+    for f in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        if not M.valid_id(f.stem):
+            continue
+        try:
+            rec = M.current(f.stem)
+        except Exception:                                   # noqa: BLE001 - a record not read whole is not listed
+            continue
+        if rec is None or M.entity_of(rec) != vsb_id:
+            continue
+        st = ST._read(f.stem)
+        zones = {z: 0 for z in ST.ZONES + (ST.AFTER_VALIDATED,)}
+        for r in st["records"].values():
+            if not r.get("erased") and r.get("zone") in zones:
+                zones[r["zone"]] += 1
+        disp = {d: 0 for d in FI.DISPOSITIONS}
+        for lg in FI._read(f.stem)["ledgers"].values():
+            for d in FI.DISPOSITIONS:
+                disp[d] += int(((lg.get("dispositions") or {}).get(d) or {}).get("count") or 0)
+        ex = X.state(f.stem)
+        steps: Dict[str, int] = {}
+        for s in (ex.get("steps") or {}).values():
+            w = _word(s.get("state")) if isinstance(s, dict) else None
+            if w:
+                steps[w] = steps.get(w, 0) + 1
+        out.append({"mandate_id": f.stem, "state": M.answer(rec)["state"], "migration": _word(ex.get("state")),
+                    "zones": zones, "dispositions": disp, "staging_exceptions": len(st["exceptions"]),
+                    "steps": steps})
+    return {"class": "entity_metadata", "vsb_id": vsb_id, "mandates": out}
 
 
 def plan_status() -> Dict[str, Any]:

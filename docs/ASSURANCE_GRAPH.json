@@ -3778,7 +3778,8 @@
    "phase": "P16",
    "done_by": null,
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3121_"
    ],
    "open_rows": 8
   },
@@ -3787,9 +3788,10 @@
    "phase": "P16",
    "done_by": null,
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3122_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P16.25",
@@ -3798,7 +3800,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 9
+   "open_rows": 10
   },
   {
    "id": "P16.26",
@@ -4242,9 +4244,10 @@
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3333_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P17.34",
@@ -4755,10 +4758,16 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H101",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 65,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 66,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -4819,13 +4828,13 @@
   },
   {
    "id": "entities",
-   "routes": 83,
+   "routes": 85,
    "pages": 7
   },
   {
    "id": "fabric-and-operations",
    "routes": 45,
-   "pages": 0
+   "pages": 1
   },
   {
    "id": "genesis",
@@ -4909,8 +4918,8 @@
   }
  ],
  "census": {
-  "routes": 1238,
-  "pages": 74,
+  "routes": 1240,
+  "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
    "check": 2,
@@ -4918,20 +4927,20 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 65,
+   "hold": 66,
    "layer": 7,
    "library": 594,
-   "mcp_projection": 11,
+   "mcp_projection": 12,
    "mcp_server_row": 12,
    "mcp_tool": 16,
    "outside_service": 2,
-   "page": 74,
+   "page": 75,
    "protocol": 10,
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1238,
-   "route_group": 144,
+   "route": 1240,
+   "route_group": 145,
    "step": 29,
    "store": 271,
    "volume": 1
@@ -5651,7 +5660,9 @@
   },
   {
    "slice": "fabric-and-operations",
-   "requirements": [],
+   "requirements": [
+    "P17.33"
+   ],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",
     "local_model": "E3: not run (no counted audit run record)"

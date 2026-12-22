@@ -39880,10 +39880,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3121",
       "note": "",
-      "slot_source": "W3024 charters P16.23 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.23 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G41: guards test_w3121_ in integration_tests/test_g41_centre.py and pages/centre/Centre.test.tsx, each clause with blinds (S/plan/G41.blinds.md); the item stays open for its rows of the representative's acts Learned: nothing new was learned",
+      "closed_on": "2026-12-21",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2379",
@@ -39899,7 +39904,7 @@
       "slot": "P16.24",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "merged round G41 (W3122) built the lab (agentic_core/migration/lab_scenarios.py, E3, OSEL-27; guard test_w3122_ with blinds): clause (2) holds for each business; clause (1) holds for seventeen of the nineteen injections. Open until the mixed-encoding finding (FU-3080) is fixed and the REST source's redirect injection can run (BM-15, FU-2373).",
       "slot_source": "W3024 charters P16.24 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -44847,10 +44852,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.33",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3333",
       "note": "",
-      "slot_source": "W3301 charters P17.33 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.33 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G41: guards test_w3333_ in integration_tests/test_g41_centre.py and pages/centre/Centre.test.tsx, each clause with blinds (S/plan/G41.blinds.md); the item stays open for FU-2841, FU-2854 and FU-3081 Learned: nothing new was learned",
+      "closed_on": "2026-12-21",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2801",
@@ -48253,6 +48263,95 @@
       "note": "",
       "slot_source": "P17.35's reference workflows run the AP2 flow end to end through the running application; G36 built the flows as the item's library",
       "tier": 2
+    },
+    {
+      "id": "FU-3080",
+      "title": "A Latin-1 upload is read as another single-byte charset and its accented letters change silently",
+      "why": "G41 (W3122, BM-21): the simulation lab's mixed-encoding injection (agentic_core/migration/lab_scenarios.py, a Latin-1 CSV beside UTF-8 files) is read by the delimited reader's charset guess (sources/files.py _charset: charset_normalizer over the first chunk) as cp1250, so an e with a grave accent is read as a c with a caron and an A with a ring as an L with an acute; the record is validated and counted operational, and nothing says its text was guessed. The lab names it (test_w3122_ pins the two differences). ACCEPT: a single-byte file whose charset is a guess is either read as its stated or confirmed charset, or its records carry the guess and are held as an exception for a person (never counted operational unseen); the lab's mixed_encodings arm passes and test_w3122_'s pinned finding is changed with it.",
+      "source": "G41 (W3122)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/migration/sources/files.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found by the simulation lab (BM-21); the reference migration's acceptance (BM-22, P16.25) holds zero unaccounted or altered records"
+    },
+    {
+      "id": "FU-3081",
+      "title": "The Collaboration Centre shows the scoped stops but offers no stop; a stop is made only at the terminal",
+      "why": "G41 (W3333, AP-34) built the Collaboration Centre read-only (its review is the read-only page's): the stops standing are shown, and the page says a stop is made at the terminal (python -m agentic_core.interop stop). The design has the Collaboration Centre call the scoped stop (agentic_core/interop/stop.py: anyone the platform lets act may stop; lifting stays the Owner's at the terminal). ACCEPT: the Centre's Collaboration tab offers a person's stop of one peer, one protocol, one entity or all, with the typed-back confirmation, recorded with who and when; no lift from the page; a machine refused; a rendered test waits for its words in light and dark.",
+      "source": "G41 (W3333)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/interop/stop.py",
+        "agentic_core/api/collaboration.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.33",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Collaboration Centre (AP-34, P17.33) is the page that calls the stop"
+    },
+    {
+      "id": "FU-3082",
+      "title": "The simulation lab's E3 has no kept run yet: a run on a development worker keeps one",
+      "why": "G41 (W3122, BM-21) registered E3 (docs/LAB_EXPERIMENTS.json: the five made-up businesses and each injection driven here, as settings arms) with its drive and verifier; the guard test_w3122_ runs the same scenarios in-process, but no run of E3 through the lab runner (python -m agentic_core.lab run E3, its contained child on a development worker) is kept, as E1's is (docs/lab_runs/E1.json). ACCEPT: a run of E3 on a development worker (the Owner's, as E1's was, or a round's) is kept under docs/lab_runs/ with its arms and trials; the mixed_encodings arm is recorded as failing until FU-3080 is fixed; no weighted total.",
+      "source": "G41 (W3122)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/lab/drives.py",
+        "docs/LAB_EXPERIMENTS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.24",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the simulation lab's scenarios (BM-21, P16.24) are E3; its kept run is that item's record",
+      "tier": 3
+    },
+    {
+      "id": "FU-3083",
+      "title": "The Command Centre's approvals waiting read the blueprint and blocked steps only, not Change Control's pending migration approvals",
+      "why": "G41 (W3121, BM-20): migration/centre.py lists as waiting the blueprint's current version with no approval in force and each execution step blocked; a W2111 migration approval filed in Change Control and not yet decided (migration.release, migration.exclude, migration.cutover, migration.remediate_sensitive, the step kinds) is not read, so the panel can say fewer waiting than Change Control holds. ACCEPT: the panel lists each pending Change Control approval bound to this mandate (ids, kind and tier words), read through the existing listing, with its basis; a guard plants one and finds it.",
+      "source": "G41 (W3121)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/migration/centre.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Command Centre (BM-20, P16.23) shows the mandate's approvals waiting"
+    },
+    {
+      "id": "FU-3084",
+      "title": "The Centre's capability tab reads the administrator's lifecycle route, so a review account that is not an administrator is refused it",
+      "why": "G41 (integration I11) put OS-02b's panel on the one Centre page as its capability tab, reading GET /api/v1/resources/cell/lifecycle (W3005), an administrator's route: a review account that is not an administrator sees the route's refusal in its words. ACCEPT: a reviewer-safe read of the lifecycle's states and bases (no evidence text) that the reviewers' census classes, or the tab says it is the administrator's with a dated line.",
+      "source": "G41 (I11)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/api/instrument_cell.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.33",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the one Centre page (integration I11) holds the capability tab beside the Collaboration Centre",
+      "tier": 3
     }
   ],
   "routes": [

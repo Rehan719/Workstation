@@ -101,6 +101,9 @@ class PlatformSurface:
         if p[0] == "entity" and len(p) == 3 and ENTITY_ID.match(p[1]) and self.kind == "entity" \
                 and p[1] == self.vsb_id and p[2] in ("overview", "cascades"):
             return f"entity.{p[2]}", p[1]
+        if p[0] == "entity" and len(p) == 3 and ENTITY_ID.match(p[1]) and self.kind == "entity" \
+                and p[1] == self.vsb_id and p[2] == "migration":
+            return "migration.status", p[1]
         #  W2917 - a person scope names the entity in the URI; whether the person owns it is read after the grant
         if p[0] == "entity" and len(p) == 3 and ENTITY_ID.match(p[1]) and self.kind == grants.PERSON \
                 and p[2] in ("overview", "cascades"):
@@ -197,6 +200,10 @@ class PlatformSurface:
                 out.append({"uri": f"{SCHEME}entity/{self.vsb_id}/{part}", "name": f"entity {part}",
                             "mimeType": "application/json",
                             "description": f"The granted entity's {part} (entity metadata)."})
+            if "migration.status" in self.allowed:
+                out.append({"uri": f"{SCHEME}entity/{self.vsb_id}/migration", "name": "entity migration status",
+                            "mimeType": "application/json",
+                            "description": "The granted entity's migration mandates: ids, counts and states."})
             from agentic_core.mcp import federation
             for provider, tools in federation.opened_to(self.vsb_id):
                 for t in tools:
@@ -238,6 +245,8 @@ class PlatformSurface:
                 body = projections.entity_overview(ent)
             elif projection in ("entity.cascades", "agreed.cascades"):
                 body = projections.entity_cascades(str(arg))
+            elif projection == "migration.status":          # W3121 (BM-20): ids, counts and states only
+                body = projections.migration_status(str(arg))
             elif projection == "person.entities":
                 body = projections.person_entities(self.grant)
             elif projection == "person.grants":

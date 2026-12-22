@@ -138730,7 +138730,8 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (2026-12-20, merged round G51: W1914, W1915): H64 (community boards) and H65 (community events),
     #  placeholders H90 and H91 at the build, built and held as gates; H14 (Ask a Scholar by people) built and sited (found
     #  by their ids in test_g51_community.py's test_g51_)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 66)], list(rows)
+    #  CHANGED ON PURPOSE (merged round G41): a round's placeholder hold (H100 and up) is renumbered at its landing
+    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 66)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -138774,6 +138775,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("agentic_core/api/comms.py") and any(
                     f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
                     if r_.get("what") == "organisation channels and messages")) or (
+                #  CHANGED ON PURPOSE (merged round G41: W3121, W3333): the one Centre page's gate, in the migration
+                #  and collaboration routes, its hold found by `what` (ids shift at integration)
+                p.as_posix().endswith(("agentic_core/api/migrations.py", "agentic_core/api/collaboration.py")) and any(
+                    f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
+                    if r_.get("what", "").startswith("the one Centre page:"))) or (
                 #  CHANGED ON PURPOSE (2026-12-06, W2205): the notification centre's gate (merged round
                 #  R04, P9.5), its hold found by `what` (ids shift at integration)
                 p.as_posix().endswith("agentic_core/api/notifications.py") and any(
@@ -175056,11 +175062,13 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
     reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
     lit = r"('(?:[^'\\]|\\.)*'|\"[^\"]*\")"
     defined = {m.group(1): (m.group(2), _d05_str(m.group(3)), _d05_str(m.group(4)), m.group(5)) for m in re.finditer(
-        r"const (H\d\d): NavHold = \{ id: '(H\d\d)',\s*what: " + lit + r",\s*opensWhen: " + lit
+        r"const (H\d\d+): NavHold = \{ id: '(H\d\d+)',\s*what: " + lit + r",\s*opensWhen: " + lit
         + r",\s*signInOff: '(open|held)' \};", reg_ts)}
-    used = set(re.findall(r"hold: (H\d\d)\b", reg_ts))
+    used = set(re.findall(r"hold: (H\d\d+)\b", reg_ts))
     assert used and used <= set(defined), (sorted(used), sorted(defined))
-    assert "export const NAV_HOLDS: NavHold[] = [" + ", ".join(sorted(defined)) + "];" in reg_ts
+    #  merged round G41: a hold id past H99 (a placeholder H101 until the landing renumbers it), so ordered by number
+    assert "export const NAV_HOLDS: NavHold[] = [" + ", ".join(sorted(defined, key=lambda h: int(h[1:]))) + "];" \
+        in reg_ts
     for const, (hid, what, when, off) in defined.items():
         r = reg[hid]
         assert const == hid and (what, when) == (r["what"], r["opens_to_the_public_when"]), (hid, "not in its row's words")
@@ -192780,7 +192788,8 @@ def test_w2903_an_entity_grant_answers_its_own_entity_only_and_every_other_id_by
                              for r in kept]), encoding="utf-8")
     assert not grants.call_allowed(ga) and sa.resources() == [], "review 2: a grant widened in place was served"
     p.write_text(json.dumps(kept), encoding="utf-8")
-    assert grants.call_allowed(ga) and len(sa.resources()) == 3
+    #  CHANGED ON PURPOSE (merged round G41, W3121): an entity grant also lists its migration status
+    assert grants.call_allowed(ga) and len(sa.resources()) == 4
 
     #  L3. NO SOCKET
     made = []

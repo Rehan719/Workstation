@@ -876,6 +876,10 @@
   {
    "glob": "agentic_core/preview/checklist.py",
    "why": "G57 (FU-2482, P6.21): the preview's index, read only; it lists every hold and what the public waits for"
+  },
+  {
+   "glob": "docs/PROTOCOL_COVERAGE.json",
+   "why": "the coverage matrix (W3333, AP-34, merged round G41): which realm and domain may cross each protocol namespace outward; the A2A Agent Card reads its outward list from it, so a loop that could edit it could put a registration on the card"
   }
  ],
  "settings": [

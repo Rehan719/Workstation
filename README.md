@@ -193,7 +193,7 @@ proxy sends /api to :8000), and `npm run build` produces the static `dist/`.
 
 ```
 agentic_core/          — FastAPI backend (the real code)
-  app_mvp.py           — entrypoint; 1237 API operations (method+path; 1134 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
+  app_mvp.py           — entrypoint; 1241 API operations (method+path; 1138 distinct paths, /api/ only — the SPA catch-all mounts only when the frontend is built), boots clean
   ai/                  — the NATIVE fabric: owned models, orchestration, swarm, memory, homeostasis
   ai/gateway.py        — in-house-first routing (native fabric → optional external providers)
   gaas/v5/             — constitutional interceptor engine + hash-chained UEG audit log
@@ -215,7 +215,7 @@ agentic_core/          — FastAPI backend (the real code)
   mcp/ · assurance/    — the read-only MCP server and outbound perimeter; each entity's assurance profile
 
 apps/workstation-superapp/  — Vite + React 18 + TypeScript frontend
-  src/App.tsx          — 95 routes (the only file in src/ that defines any; recomputed by scripts/readme_figures.py)
+  src/App.tsx          — 96 routes (the only file in src/ that defines any; recomputed by scripts/readme_figures.py)
   src/pages/           — Enterprise, Learner, Developer, Scholar realms
                          + domain hubs + all product pages
 ```

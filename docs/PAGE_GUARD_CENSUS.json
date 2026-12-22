@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 281,
-  "rendered_test_files": 390,
-  "testids_declared": 2633,
-  "testids_exercised": 1891,
-  "testids_not_exercised": 742,
-  "testid_templates": 145,
-  "testid_templates_exercised": 89
+  "pages": 282,
+  "rendered_test_files": 391,
+  "testids_declared": 2662,
+  "testids_exercised": 1903,
+  "testids_not_exercised": 759,
+  "testid_templates": 148,
+  "testid_templates_exercised": 91
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -7711,6 +7711,16 @@
    "rendered_tests": 4,
    "testids": 24,
    "testids_exercised": 22
+  },
+  "apps/workstation-superapp/src/pages/centre/Centre.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 29,
+   "testids_exercised": 12
   },
   "apps/workstation-superapp/src/pages/children/ChildMode.tsx": {
    "tests": 2,
@@ -25375,6 +25385,233 @@
   "cell-verify-error": {
    "pages": [
     "apps/workstation-superapp/src/components/InstrumentCellPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-approvals": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-authority": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-capability": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-capability-counts": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-capability-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-collab": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-collab-approvals": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-collab-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-coverage": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-delegations": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-equivalence": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-exceptions": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-ledger": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-level": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-mandates": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-mcp": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-mcp-held": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-mcp-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-mine-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-none": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-operator": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-peers": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-restricted": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-sentence": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-sources": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-status": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-status-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-stops": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],
    "exercised": false,
    "queried_by": []
@@ -44996,6 +45233,24 @@
     "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx"
    ],
    "exercised": true
+  },
+  "centre-ns-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-step-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-tab-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false
   },
   "channel-": {
    "pages": [

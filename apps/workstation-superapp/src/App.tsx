@@ -80,6 +80,8 @@ import { Deliverables } from './pages/Deliverables';
 // ── 7. Governance & Operations ───────────────────────────────────────────
 // Governance Hub · Constitution · Compliance consolidated into one tabbed GovernanceCenter (§11).
 import { GovernanceCenter } from './pages/governance/GovernanceCenter';
+//  merged round G41 (W3121 BM-20, W3333 AP-34): the one Centre page (migration, collaboration, MCP grants, capability)
+import { Centre } from './pages/centre/Centre';
 import { OperationalExcellence } from './pages/OperationalExcellence';
 import { SovereignEvolution } from './pages/evolution/SovereignEvolution';
 import { KnowledgeHub } from './pages/coe/KnowledgeHub';
@@ -252,6 +254,7 @@ function App() {
 
           {/* ── 7. Governance & Operations ──────────────────────────── */}
           <Route path="/governance-hub"     element={<GovernanceCenter />} />
+          <Route path="/centre"             element={<Centre />} />
           <Route path="/constitution"       element={<Navigate to="/governance-hub?tab=constitution" replace />} />
           <Route path="/compliance"         element={<Navigate to="/governance-hub?tab=compliance" replace />} />
           <Route path="/operations"         element={<OperationalExcellence />} />

@@ -400,7 +400,11 @@ def test_w2503_experiments_are_data_run_on_isolated_copies_repeated_and_kept_who
     # (6) E1's calibration record is kept in the tree, synthetic, and says it has not been run (the Owner runs it)
     e1 = json.loads((ROOT / "docs" / "lab_runs" / "E1.json").read_text(encoding="utf-8"))
     assert not defects(e1) and e1["experiment"] == "E1" and e1["data"] == "synthetic"
-    assert e1["register_digest"] == reg["digest"] and e1["definition_digest"] == record.digest_of(d)
+    #  merged round G41 (BM-21, W3122) appended E3: the register only grows by appending, so the record's register
+    #  digest is that of the register as it stood at its run, a prefix of today's experiments (E1's own definition
+    #  unchanged)
+    assert any(e1["register_digest"] == record.digest_of(reg["experiments"][:n])
+               for n in range(1, len(reg["experiments"]) + 1)) and e1["definition_digest"] == record.digest_of(d)
     #  FU-2683 (the Owner's run of 2026-12-20, on the development worker under WSL; landed after the Owner's sitting):
     #  the record is the Owner's calibrated run. It is held to the runner's own calibration rule, recomputed here from
     #  its arms and its trials, so a hand edit that says "calibrated" without the trials behind it fails

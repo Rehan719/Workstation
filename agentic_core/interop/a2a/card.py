@@ -2,11 +2,13 @@
 
 build() makes this platform's A2A Agent Card:
   * skills: ONLY the fabric registrations (agentic_core/api/resource_fabric.py _REGISTRY) the coverage matrix allows
-    outward (OUTWARD). The matrix is AP-34's (P17.33); until it lands OUTWARD is a fixed, EMPTY list, so the card lists
-    no skill. Even when a registration is listed, one whose data class is barred from leaving (data_class.BARRED:
-    religion, care and health, children's education, a customer's import, peer material ...) or whose domain is
-    religion, care, children's education or legal (BARRED_PREFIXES) is never on a card. A skill is named by the
-    registration's id and its label (the registration's own name: a slot label, never a model id);
+    outward. The matrix is AP-34's (P17.33, merged round G41): docs/PROTOCOL_COVERAGE.json's A2A column, read by
+    agentic_core/interop/coverage.py outward("A2A") at each build (a matrix that cannot be read whole allows nothing);
+    OUTWARD, when a test sets it, stands in for that list. Even when a registration is listed, one whose data class
+    is barred from leaving (data_class.BARRED: religion, care and health, children's education, a customer's import,
+    peer material ...) or whose domain is religion, care, children's education or legal (BARRED_PREFIXES) is never
+    on a card. A skill is named by the registration's id and its label (the registration's own name: a slot label,
+    never a model id);
   * securitySchemes: the peer signature (RFC 9421 over Ed25519, the key the Owner issued at the terminal: G13's
     peer_auth), and securityRequirements naming it;
   * capabilities: streaming read from A2A_LISTEN (exactly "true"; false while off); pushNotifications read from
@@ -39,8 +41,17 @@ CARD_VERSION = "1"
 SCHEME = "ws_peer_signature"
 RPC_PATH = "/interop/v1/a2a/rpc"
 REST_PATH = "/interop/v1/a2a"
-#  the coverage matrix's outward list (AP-34, P17.33). Until it lands: fixed and EMPTY (no registration goes outward)
-OUTWARD: Tuple[str, ...] = ()
+#  the coverage matrix's outward list (AP-34, P17.33; merged round G41): None reads it from docs/PROTOCOL_COVERAGE.json
+#  at each build (agentic_core/interop/coverage.py); a tuple set here (a test's) stands in for it
+OUTWARD: Optional[Tuple[str, ...]] = None
+
+
+def outward_ids() -> Tuple[str, ...]:
+    """The registration ids the coverage matrix allows outward on A2A (or OUTWARD when set)."""
+    if OUTWARD is not None:
+        return tuple(OUTWARD)
+    from agentic_core.interop import coverage
+    return coverage.outward("A2A", _registrations())
 #  a registration in one of these domains is never on a card, whatever OUTWARD says (religion, care and health,
 #  children's education, legal)
 BARRED_PREFIXES = ("form_rel_", "form_care_", "form_edu_", "form_law_")
@@ -54,11 +65,11 @@ def _registrations() -> List[Dict[str, Any]]:
     return list(RF._REGISTRY)
 
 
-def outward_refusal(reg: Dict[str, Any]) -> Optional[str]:
+def outward_refusal(reg: Dict[str, Any], allowed: Optional[Tuple[str, ...]] = None) -> Optional[str]:
     """Why a registration is never on a card, or None."""
     from agentic_core.ai import data_class as dc
     rid = str(reg.get("id") or "")
-    if rid not in OUTWARD:
+    if rid not in (allowed if allowed is not None else outward_ids()):
         return "the coverage matrix does not allow it outward"
     if rid.startswith(BARRED_PREFIXES) or BARRED_WORDS.search(" ".join([rid, str(reg.get("name") or "")])):
         return "its domain is religion, care, children's education or legal"
@@ -78,6 +89,7 @@ def skill(reg: Dict[str, Any]) -> Dict[str, Any]:
 def build(environ: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     """This platform's Agent Card (internal). Refused (ValueError) when it would name a model id or a host."""
     env = os.environ if environ is None else environ
+    allowed = outward_ids()
     card = {
         "name": NAME,
         "description": ("This platform's A2A interface, served only on its own listener to peers the Owner listed. "
@@ -98,7 +110,7 @@ def build(environ: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         "securityRequirements": [{"schemes": {SCHEME: {"list": []}}}],
         "defaultInputModes": ["text/plain", "application/json"],
         "defaultOutputModes": ["text/plain", "application/json"],
-        "skills": [skill(r) for r in _registrations() if outward_refusal(r) is None],
+        "skills": [skill(r) for r in _registrations() if outward_refusal(r, allowed) is None],
     }
     bad = problems(card)
     if bad:

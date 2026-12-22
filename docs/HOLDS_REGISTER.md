@@ -2,7 +2,7 @@
 
 Rendered by `scripts/render_vision_carried.py` from `docs/HOLDS_REGISTER.json` (the register itself; this page is not edited by hand). A held feature is built and held from the public, on for the Owner's review accounts and shown in the Owner's local preview; none is released. H10 and H25 never open for a review account.
 
-65 holds; 61 built; 0 released.
+66 holds; 62 built; 0 released.
 
 | Hold | What it holds | Built | Site | Opens for review accounts | Opens to the public when | Built by |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -71,3 +71,4 @@ Rendered by `scripts/render_vision_carried.py` from `docs/HOLDS_REGISTER.json` (
 | H63 | a teacher's link to a child's account, made only on a vetting record the Owner entered | yes | agentic_core/auth/teacher_vetting.py | yes | child accounts released (H24), a safeguarding review of the vetting the Owner records, and the Owner's dated release | P6.19 clause 5; G49 (FU-2075) |
 | H64 | community boards: posts, replies, peer questions, reactions and sharing on the platform, each board scoped to a circle, an institution or a platform topic (P6.7 clause 1) | yes | agentic_core/religious_domain/community/boards.py | yes | moderators other than the Owner's own accounts on hold H58's roster with H58 released, the privacy notice and terms of use published saying what a post keeps, and the Owner's dated release | P6.7 clause 1; W1914 (merged round G51) |
 | H65 | community events: online and in person, the organiser named, an RSVP, an in-person address shown only to those who RSVP (P6.7 clause 2) | yes | agentic_core/religious_domain/community/events.py | yes | the privacy notice saying what an event and an RSVP keep (an address among them), boards' release (H64), and the Owner's dated release | P6.7 clause 2; W1915 (merged round G51) |
+| H101 | the one Centre page: the Command Centre's migration states, the Collaboration Centre's protocol states and the coverage matrix, as ids, counts and three-valued words | yes | agentic_core/api/migrations.py | yes | the page reviewed in both themes, the representative's acts on it built (their rows of docs/FOLLOWUPS.json), and the Owner's dated release | P16.23 and P17.33; W3121 (BM-20) and W3333 (AP-34), merged round G41 |
