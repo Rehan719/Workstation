@@ -722,6 +722,16 @@
    "built": true,
    "status": "open",
    "hold_ids": []
+  },
+  {
+   "what": "MCP connectors",
+   "where": "agentic_core/mcp/perimeter.py admission() step 8 (hold H68, found by its what; merged round G72, FU-2682): an outside MCP server's tools reached through the one outbound perimeter",
+   "condition": "the first named connector admitted by the Owner (its PERMITTED_USE row with the Owner's dated decision, appraised by a person), after the final audit (the Owner's C15: no named connector before launch), and the Owner's dated release of this row",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H68"
+   ]
   }
  ]
 }

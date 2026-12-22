@@ -761,6 +761,8 @@ class ModelGateway:
         _ci3103 = _dc899.customer_import_refusal(prompt, user_text)
         if _ci3103:
             raise _dc899.CustomerImportRefused(_ci3103)
+        #  merged round G72 (FU-2839) - peer material reaches a model only inside data_class.peer_fence (a call kept on
+        #  the platform, every mark inside the call's own MATERIAL block); an outside model never, as the class is barred
         _pm3304 = _dc899.peer_material_refusal(prompt, user_text)          # W3304 (G19) - peer material: no model
         if _pm3304:
             raise _dc899.PeerMaterialRefused(_pm3304)

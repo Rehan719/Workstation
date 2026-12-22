@@ -202,5 +202,89 @@
   "sdk_notice": null,
   "sessions": []
  },
- "test_matrix": null
+ "test_matrix": {
+  "about": "each MCP guard, by the prefix its tests carry, against the protocol surface it drives (MCP-A06, read by V09); check is red when a row names a guard no test of integration_tests/ defines",
+  "rows": [
+   {
+    "guard": "test_w2901_",
+    "item": "P14.1 (MCP-A01)",
+    "drives": "the contracts, the exclusions, the two classes and use types, the one kept-text form and the strict reading of docs/MCP_SERVERS.json"
+   },
+   {
+    "guard": "test_w2902_",
+    "item": "P14.2 (MCP-A02)",
+    "drives": "the protocol core over stdio: bounded frames, a refusal echoing only the id, nothing but frames on stdout, the pinned official types, the transcript scrub"
+   },
+   {
+    "guard": "test_w2903_",
+    "item": "P14.3 (MCP-A03)",
+    "drives": "the platform's read-only server: started only on the Owner's dated row and a grant, an entity grant answering its own entity only, projections and propose"
+   },
+   {
+    "guard": "test_w2904_",
+    "item": "P14.5 (MCP-A04)",
+    "drives": "the outbound client and the one perimeter: the admission order, the fixed launcher with the network none, hostile servers, the one fabric adapter"
+   },
+   {
+    "guard": "test_w2905_",
+    "item": "P14.6, P14.7 (MCP-A05)",
+    "drives": "side-effect classes and a person's exact mcp.call approval, the ceilings and a durable intent dispatched at most once"
+   },
+   {
+    "guard": "test_w2906_",
+    "item": "P14.8, P14.9 (MCP-A06)",
+    "drives": "the fence for outside material, memory and the log holding no result text, the pinned description only, the attack rows and the plants"
+   },
+   {
+    "guard": "test_w2907_",
+    "item": "P14.5 (W2907)",
+    "drives": "a child python started past the sandbox's block refused"
+   },
+   {
+    "guard": "test_w2912_",
+    "item": "P14.11 (MCP-C01)",
+    "drives": "federation agreements: both owners' decisions, depth one, expiry and revocation at the next call, the census"
+   },
+   {
+    "guard": "test_w2913_",
+    "item": "P14.12 (MCP-D01)",
+    "drives": "tasks started only by a person, an unknown outcome never retried, MCP Apps off and serving the two metadata classes"
+   },
+   {
+    "guard": "test_w2914_",
+    "item": "P14.13 (MCP-E01)",
+    "drives": "the connector kit: create, update and send refused, a first contact quarantined, no credential value in the tree"
+   },
+   {
+    "guard": "test_w2917_",
+    "item": "P14.16 (MCP-B04)",
+    "drives": "a person's own scope by their own proof, read only for them, the governance panel held"
+   },
+   {
+    "guard": "test_fu2440_",
+    "item": "P14.9 (FU-2440, merged round G72)",
+    "drives": "record's driver for the SDK client against serve --reference, over stdio, every frame captured"
+   },
+   {
+    "guard": "test_fu2441_",
+    "item": "P14.9 (FU-2441, merged round G72)",
+    "drives": "record's driver for the platform's client against the SDK's example server, over stdio, every frame captured"
+   },
+   {
+    "guard": "test_fu2680_",
+    "item": "P14.13 (FU-2680, merged round G72)",
+    "drives": "an admitted tool composed, saved and run, and refused once its admission is withdrawn"
+   },
+   {
+    "guard": "test_fu2681_",
+    "item": "P14.13 (FU-2681, merged round G72)",
+    "drives": "one row's credential handed by name to its own child only"
+   },
+   {
+    "guard": "test_fu2682_",
+    "item": "P14.13 (FU-2682, merged round G72)",
+    "drives": "the hold MCP connectors a row of the register, an outside row refused until its release"
+   }
+  ]
+ }
 }

@@ -1151,6 +1151,23 @@
    "opens_for_review_accounts": true,
    "review_note": "while held only the Owner's review accounts that are members of an entity post or read its pair channels, and only under an agreement in force; QEP content never crosses; never a child's account; nothing is sent outside the platform",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H68",
+   "what": "MCP connectors",
+   "built_by": "P14.13; W2914 (MCP-E01, merged round G23) built the perimeter's refusal at the hold; merged round G72 (FU-2682) made it a row of this register",
+   "built": true,
+   "site": {
+    "file": "agentic_core/mcp/perimeter.py",
+    "check": "def _hold_released(",
+    "asked_by": "agentic_core/mcp/perimeter.py admission() step 8 (hold): every MCP_SERVERS.json row of the trust class outside, at every call, task and listing the perimeter admits; found by its what"
+   },
+   "how": "release",
+   "opens_to_the_public_when": "the first named connector admitted by the Owner (its PERMITTED_USE row with the Owner's dated decision, appraised by a person), after the final audit (the Owner's C15: no named connector before launch), and the Owner's dated release of this row",
+   "released_on": null,
+   "opens_for_review_accounts": false,
+   "review_note": "never opened by a review account: no outside MCP server is reached by anyone until the Owner's dated release; reference rows (synthetic, in-tree) are not held by it",
+   "held_text": "built or to be built, held from the public and from review accounts"
   }
  ]
 }

@@ -335,6 +335,11 @@
    "page": null,
    "view": "adult",
    "try": "no page: two entities' own channel is served by no route yet (FU-2987); it is reached only through the module API, under an agreement both owners made"
+  },
+  "H68": {
+   "page": "/centre",
+   "view": "owner",
+   "try": "open the Centre page's MCP grants: no outside MCP connector is admitted; each waits on its PERMITTED_USE row and your dated decision, after the final audit"
   }
  },
  "features": {

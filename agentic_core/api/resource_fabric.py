@@ -2067,7 +2067,7 @@ async def update_composition(cid: str, req: UpdateCompositionRequest,
             "give a new expires_at or clear_expiry, not both. Nothing was saved."))
     _expiry_new = _parse_expiry(req.expires_at) if req.expires_at is not None else None
     rids = req.resource_ids if req.resource_ids is not None else [r["id"] for r in comp.get("resources", [])]
-    unknown = [rid for rid in rids if rid not in _BY_ID]
+    unknown = [rid for rid in rids if composable(rid) is None]          # G72 (FU-2680): an admitted tool too
     if unknown:
         raise HTTPException(status_code=400, detail=f"Unknown resource ids: {unknown}")
     if not rids:
@@ -2294,7 +2294,48 @@ def mcp_registrations() -> List[Dict[str, Any]]:
                     "runs_instead": RUNS_INSTEAD_MCP["runs"], "runs_instead_basis": RUNS_INSTEAD_MCP["basis"],
                     "contract": {"contract_version": 1, "side_effect_class": tool.get("side_effect_class"),
                                  "data_class": _NOT_DECLARED_CLASS, "trust_class": row.get("trust_class"),
-                                 "namespace": f"workstation.mcp_tool.{row['id']}.{tool['name']}"}})
+                                 "namespace": f"workstation.mcp_tool.{row['id']}.{tool['name']}"},
+                    #  merged round G72 (FU-2680) - what composing reads of a registration, as a registry row has it
+                    "type": "mcp_tool", "endpoint": RUNS_INSTEAD_MCP["runs"], "capabilities": ["mcp_tool"],
+                    "biomimetic": False, "usable_in": _MCP_USABLE_IN})
+    return out
+
+
+#  merged round G72 (FU-2680, P14.13) - AN ADMITTED MCP TOOL IS COMPOSABLE. A saved composition's ids were checked
+#  against the static registry (_BY_ID) only, which never holds a generated registration. composable() reads the static
+#  registry, then the mcp_tool registrations GENERATED NOW (mcp_registrations: only the rows the perimeter admits at this
+#  read), so compose, the preview and an edit accept an admitted tool and refuse one not admitted now; and a saved
+#  composition's run reads admission again before anything runs (mcp_withdrawn), refusing the run (409, nothing run)
+#  when a tool it holds is no longer admitted. Each stage still runs through the perimeter only (_mcp_stage), which reads
+#  admission a third time at the call. _REGISTRY keeps its count: a generated registration is never written into it.
+_MCP_USABLE_IN = sorted({a for r in _REGISTRY for a in r.get("usable_in") or []})
+
+
+def composable(rid: Any) -> Optional[Dict[str, Any]]:
+    """The registration a composition may hold under `rid`, read now: the static registry's, or an mcp_tool
+    registration of a row the perimeter admits now; None otherwise."""
+    if not isinstance(rid, str):
+        return None
+    if rid in _BY_ID:
+        return _BY_ID[rid]
+    if rid.startswith(MCP_TOOL_PREFIX):
+        return next((r for r in mcp_registrations() if r["id"] == rid), None)
+    return None
+
+
+def mcp_withdrawn(resource_ids: List[str]) -> List[Dict[str, Any]]:
+    """FU-2680 - each mcp_tool id of `resource_ids` whose row the perimeter does not admit NOW: {resource, step, why}."""
+    from agentic_core.mcp import perimeter as _p2680
+    out = []
+    for rid in resource_ids:
+        if isinstance(rid, str) and rid.startswith(MCP_TOOL_PREFIX):
+            row_id, _, tool = rid[len(MCP_TOOL_PREFIX):].partition(".")
+            adm = _p2680.admission(row_id)
+            pinned = [t.get("name") for t in ((adm.get("row") or {}).get("tools") or [])]
+            if not adm["admitted"]:
+                out.append({"resource": rid, "step": adm["step"], "why": str(adm["why"])[:200]})
+            elif tool not in pinned:
+                out.append({"resource": rid, "step": "tool", "why": "the row pins no tool by that name"})
     return out
 
 
@@ -3738,6 +3779,15 @@ async def run_composition(cid: str, req: RunCompositionRequest,
 
     #  W810 (FU-900) - a composition saved with a spawner before this round is refused at its run, as at compose
     _refuse_spawners([x.get("id") for x in comp.get("resources", [])])
+    #  merged round G72 (FU-2680) - an MCP tool's admission is read again at the run, before anything runs: a tool whose
+    #  row is no longer admitted (withdrawn, quarantined, suspended, the switch off) refuses the run, naming the step
+    _withdrawn2680 = mcp_withdrawn([x.get("id") for x in comp.get("resources", [])])
+    if _withdrawn2680:
+        raise HTTPException(status_code=409, detail=(
+            "this composition holds an MCP tool that is not admitted now ("
+            + "; ".join(f"{w['resource']}: refused at {w['step']}" for w in _withdrawn2680)
+            + "), so nothing was run. Its admission is the Owner's; edit the composition to remove it, or run it once "
+              "the row is admitted again."))
 
     def _eff_cfg(r: Dict[str, Any]) -> Dict[str, Any]:
         # W273 — the effective config for THIS run: saved design params + per-run overrides.
@@ -4816,7 +4866,9 @@ def _model_configuration(resource_ids: List[str], usage_area: str,
     shared_areas: Optional[set] = None
     incompatibilities: List[Dict[str, str]] = []
     for rid in resource_ids:
-        base = _BY_ID[rid]
+        base = composable(rid)                           # G72 (FU-2680): the static registry, or an admitted tool now
+        if base is None:
+            raise HTTPException(status_code=400, detail=f"Unknown resource ids: {[rid]}")
         overrides = config.get(rid, {})
         merged = {**base["reconfigurable_params"], **overrides}
         resolved.append({"id": rid, "name": base["name"], "resource_class": base["resource_class"],
@@ -4983,7 +5035,7 @@ async def simulate_composition(req: ComposeRequest):
     (W1197, FU-1841): the gate's verdict and the compliance screen are computed, and no quality record is sealed,
     no event logged, no signal fired and nothing filed with the immune system. POST /compose and PUT
     /compositions/{cid} gate and seal the same text."""
-    unknown = [rid for rid in req.resource_ids if rid not in _BY_ID]
+    unknown = [rid for rid in req.resource_ids if composable(rid) is None]   # G72 (FU-2680): an admitted tool too
     if unknown:
         raise HTTPException(status_code=400, detail=f"Unknown resource ids: {unknown}")
     if not req.resource_ids:
@@ -4994,7 +5046,7 @@ async def simulate_composition(req: ComposeRequest):
     return {"name": req.name, "usage_area": req.usage_area, "resources": resolved,
             "model": model, "simulation": qa, "commit_ready": commit_ready, "saved": False,
             "needs_with_this_configuration": _per_run_needs(                       # W763 (FU-899)
-                [(rid, {**(_BY_ID[rid].get("reconfigurable_params") or {}), **(req.config.get(rid) or {})})
+                [(rid, {**((composable(rid) or {}).get("reconfigurable_params") or {}), **(req.config.get(rid) or {})})
                  for rid in req.resource_ids]),
             "note": ("Modelled before commit (§7) — not saved, and nothing recorded: the gate's verdict and the "
                      "compliance screen were computed, and no quality record was sealed, no event logged, no "
@@ -5010,7 +5062,7 @@ async def compose(req: ComposeRequest, user: dict | None = Depends(get_current_u
     """Combine selected resources into a named, reusable, re-runnable configuration — modelled +
     QMS-gated, and document-controlled under the QMS on commit (the saved config carries its model +
     quality record)."""
-    unknown = [rid for rid in req.resource_ids if rid not in _BY_ID]
+    unknown = [rid for rid in req.resource_ids if composable(rid) is None]   # G72 (FU-2680): an admitted tool too
     if unknown:
         raise HTTPException(status_code=400, detail=f"Unknown resource ids: {unknown}")
     _refuse_spawners(req.resource_ids)          # W810 (FU-900)

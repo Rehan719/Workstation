@@ -32879,6 +32879,23 @@
    "nature": "not classified"
   },
   {
+   "id": "hold:H68",
+   "kind": "hold",
+   "owner": "agentic_core/mcp/perimeter.py",
+   "what": "MCP connectors",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H68",
+    "agentic_core/mcp/perimeter.py#def _hold_released("
+   ],
+   "exists": true,
+   "reached": "agentic_core/mcp/perimeter.py admission() step 8 (hold): every MCP_SERVERS.json row of the trust class outside, at every call, task and listing the perimeter admits; found by its what",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "realm:developing",
    "kind": "realm",
    "owner": "agentic_core.taxonomy",

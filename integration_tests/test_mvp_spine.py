@@ -83679,6 +83679,10 @@ def test_w970_p522_every_census_surface_is_in_exactly_one_slice_and_the_slices_a
     held_pages = sorted(x for s in out["slices"].values() for x in s["pages"])
     assert held_routes == sorted(routes) and held_pages == sorted(pg["path"] for pg in pages), "the slices are not the census"
     assert declared["overlap"] == [] and all(s["holds"] for s in declared["slices"])
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2948, P14.9): agentic_core/mcp/* serves no route, so it is a
+    #  place BESIDE the entities slice (declared "beside"), read by partition (beside_problems) and handed with its slice
+    assert [(b["id"], b["joins"]) for b in declared["beside"]] == [("mcp-stdio", "entities")]
+    assert "agentic_core.mcp.server" in declared["beside"][0]["modules"]
 
     #  each failure, planted on a small census
     small = {"routes": ["GET /a", "GET /b"], "pages": [{"path": "/p", "component": "P"}],
@@ -138782,8 +138786,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  accounts like the rest
     #  CHANGED ON PURPOSE (2026-12-22, merged round G42: W3331, FU-2734): H67 (two entities' own channel; placeholder
     #  H67 at the build, numbered at G42's carry onto G71), built and held as a gate (found by its id in test_g42_entities.py's test_g42_)
-    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 68)], list(rows)
-    assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2682): H68 (placeholder H128 at the build, numbered
+    #  at its landing), the hold "MCP connectors" sited in agentic_core/mcp/perimeter.py (how "release": found by its what,
+    #  released only by the Owner's dated record, never opened for a review account), so ordered by number
+    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 69)], list(rows)
+    assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25", "H68"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
     assert set(built) >= {"H01", "H24", "H25"}, set(built)
@@ -177416,8 +177423,10 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     monkeypatch.delenv("SELF_SERVE_SIGNUP_ENABLED", raising=False)
     monkeypatch.setenv("ENVIRONMENT", "development")
     opened = {k for k in table if H.is_open(k, None)}
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2682): H68, "MCP connectors", is built and never opens for a
+    #  review account or the administrator (opens_for_review_accounts false: only the Owner's dated release opens it)
     assert opened == {k for k, r in table.items() if r.get("built") is True and k not in never
-                      and not H.stays_held(r)}, sorted(opened)
+                      and not H.stays_held(r) and r.get("opens_for_review_accounts") is True}, sorted(opened)
     r = client.get("/api/v1/qep/quran-companion")
     got = r.json()
     assert r.status_code == 200 and got.pop("content_role", "platform") == "platform", r.text[:300]
@@ -177508,7 +177517,9 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     monkeypatch.setattr(core, "review_account_kind", lambda user: None)
     monkeypatch.setattr(core, "access_revoked", lambda a: bool(isinstance(a, dict) and a.get("access_revoked_at")))
     monkeypatch.setattr(core, "guardian_refusal", lambda acct, get=None: None)    # the child is refused as a child
-    built = {k for k, r in table.items() if r.get("built") is True and k not in never and not H.stays_held(r)}
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2682): H68 never opens for the administrator either
+    built = {k for k, r in table.items() if r.get("built") is True and k not in never and not H.stays_held(r)
+             and r.get("opens_for_review_accounts") is True}
     rel_built = {k for k in built if H.religious_delivery(table[k])}
     assert {k for k in table if H.is_open(k, dict(accts["owner"]))} == built
     assert {k for k in table if H.is_open(k, dict(accts["person"]))} == rel_built and rel_built
@@ -180144,7 +180155,8 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
        copy, the live repository's git control files unchanged; git status and a plain child Python still work; a
        child started in a session of its own (past the process-group kill) is killed when the copy is removed;
     C2 a candidate's path naming the copy's .git, a Windows stream, a trailing dot or an 8.3 short name: refused; the
-       blinds command's file given as an absolute path: refused; vitest_file (no block reaches Node): held;
+       blinds command's file given as an absolute path: refused; vitest_file (no block reaches Node): refused where the
+       namespace layer is not evaluable (held until merged round G72; FU-2622);
     C3 the copy is a repository of its own: no worktree of the live repository is ever made;
     C4 a manifest naming a kept domain's module outside the old prefixes (agentic_core/api/religion.py, care.py,
        qep_children.py, reactor/religion/): refused; no private-marker list: refused; a register row carrying
@@ -180301,10 +180313,15 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
             R.norm_path(bad)
     with pytest.raises(R.Refused):
         R.build_argv("blinds", ["/tmp/blinds_w1.py", "-k", "test_w1_"])
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2622): vitest_file is no longer held; it runs only inside the
+    #  namespace layer, and where that layer is not evaluable (here: bubblewrap read as absent) it is refused before any
+    #  copy is made. Its run inside the box is test_fu2622_'s
+    from agentic_core.sandbox import namespace as _ns2622
+    monkeypatch.setattr(_ns2622, "bwrap_path", lambda: None)
     with pytest.raises(R.Refused) as held:
         R.run({"commit": head, "allow": ["pkg/lf.py"], "disk_mb": 1, "candidate": None,
                "commands": [{"name": "vitest_file", "args": ["src/a.test.ts"]}]}, job_id="n05c-held")
-    assert "held" in str(held.value)
+    assert "runs only inside the namespace layer" in str(held.value) and "not evaluable here" in str(held.value)
     #  C2 through the queue: a job whose candidate names the copy's git folder fails, and the jobs route says why
     from agentic_core.organism import jobs as J
     monkeypatch.setattr(J, "free_mb", lambda *a, **k: 1 << 20)     # the disk floor is not what this leg is about
@@ -196666,7 +196683,8 @@ def test_w3009_the_namespace_layer_refuses_where_it_cannot_seal_and_its_box_bind
     monkeypatch.setattr(NS, "_disables_userns", lambda b: True)
     assert NS.availability()["available"] is True
     assert R.table()["shell_script"].get("namespace") is True
-    assert [n for n, c in R.table().items() if c.get("namespace")] == ["shell_script"]
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2622): vitest_file is a namespace command too
+    assert [n for n, c in R.table().items() if c.get("namespace")] == ["vitest_file", "shell_script"]
 
     #  L2 - the box, as argv
     #  on Windows the test's own temporary folder lies inside the real home, which the box never sees, so the copy
@@ -196729,7 +196747,9 @@ def test_w3009_the_namespace_layer_refuses_where_it_cannot_seal_and_its_box_bind
         if c["argv"][0] == "{python}":
             assert c.get("network_block") is True and not c.get("namespace"), name
     assert "PYTHONNOUSERSITE" in R._block_env(folder / "block", copy, folder, repo)
-    assert R.HELD_COMMANDS.get("vitest_file"), "vitest is held until the worker's boundary is evaluable"
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2622): the boundary is evaluable where bubblewrap is, so
+    #  vitest is no longer held: it runs only inside the box, refused (L1 above) where the layer is not evaluable
+    assert R.HELD_COMMANDS == {} and R.table()["vitest_file"].get("namespace") is True
 
 
 def test_w3009_snoop_inside_the_box_every_way_out_is_refused(client, monkeypatch, tmp_path):

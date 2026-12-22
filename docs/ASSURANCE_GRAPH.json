@@ -3232,7 +3232,7 @@
     "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 6
   },
   {
    "id": "P14.10",
@@ -3273,7 +3273,7 @@
     "test_w2914_",
     "test_w3024_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P14.14",
@@ -3464,7 +3464,7 @@
     "test_w3011_",
     "test_w3024_"
    ],
-   "open_rows": 5
+   "open_rows": 6
   },
   {
    "id": "P15.15",
@@ -4788,10 +4788,16 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H68",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 67,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 68,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -4951,7 +4957,7 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 67,
+   "hold": 68,
    "layer": 7,
    "library": 594,
    "mcp_projection": 12,

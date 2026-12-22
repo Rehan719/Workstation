@@ -22,7 +22,12 @@ Each failure is refused with its own sentence:
   - a surface in two slices with no stated overlap;
   - a slice that holds no surface;
   - a slice that names a module or folder the census does not hold.
-A census with no surface is refused, and so is one that does not say which module serves each route."""
+A census with no surface is refused, and so is one that does not say which module serves each route.
+
+Merged round G72 (FU-2948): a PLACE BESIDE A SLICE ("beside" in docs/AUDIT_SLICES.json) holds modules that serve no
+route (agentic_core/mcp/*, the MCP server over stdio): it joins a declared slice and is handed to the audit with it;
+beside_problems refuses a place joining no slice, naming a module that is not in the tree, that serves a route, or that
+another place names, and a place leaving out a module of the package it is for."""
 from __future__ import annotations
 
 import json
@@ -81,7 +86,44 @@ def partition(census: Dict[str, Any], declared: Dict[str, Any]) -> Dict[str, Any
     for sid, h in held.items():
         if not h["routes"] and not h["pages"]:
             problems.append(f"slice {sid} holds no surface")
+    problems += beside_problems(declared, route_mods)
     return {"slices": held, "routes": len(routes), "pages": len(pages), "problems": problems}
+
+
+#  merged round G72 (FU-2948, P14.9) - A PLACE BESIDE A SLICE for modules that serve no route (agentic_core/mcp/*: the
+#  MCP server speaks stdio, so the census holds none of its modules and a slice may not name them). Each place joins a
+#  declared slice and is assessed with it (surfaces() hands its modules with that slice); each module it names is a
+#  module of the tree, named once, and not a route module of the census (that would be a slice's); and every module of
+#  a package a place names (agentic_core/mcp) is named.
+BESIDE_PACKAGES = {"mcp-stdio": "agentic_core/mcp"}
+
+
+def beside_problems(declared: Dict[str, Any], route_mods: set, root: pathlib.Path = ROOT) -> List[str]:
+    out: List[str] = []
+    ids = {s.get("id") for s in declared.get("slices") or []}
+    seen: Dict[str, str] = {}
+    for b in declared.get("beside") or []:
+        bid = b.get("id")
+        if b.get("joins") not in ids:
+            out.append(f"the place {bid} joins {b.get('joins')!r}, which is not a declared slice")
+        if not str(b.get("holds") or "").strip() or not str(b.get("why") or "").strip():
+            out.append(f"the place {bid} does not say what it holds and why it is beside a slice")
+        for m in b.get("modules") or []:
+            rel = pathlib.Path(*str(m).split("."))
+            if not ((root / rel).with_suffix(".py").is_file() or (root / rel / "__init__.py").is_file()):
+                out.append(f"the place {bid} names {m}, which is not a module of the tree")
+            if m in route_mods:
+                out.append(f"the place {bid} names {m}, which serves a route of the census (a slice's)")
+            if m in seen:
+                out.append(f"{m} is named by two places ({seen[m]}, {bid})")
+            seen[m] = bid
+        pkg = BESIDE_PACKAGES.get(bid)
+        if pkg:
+            want = {pkg.replace("/", ".")} | {f"{pkg.replace('/', '.')}.{f.stem}" for f in (root / pkg).glob("*.py")
+                                               if f.stem != "__init__"}
+            for m in sorted(want - set(b.get("modules") or [])):
+                out.append(f"the place {bid} does not name {m}, a module of {pkg}")
+    return out
 
 
 def surfaces(census: Dict[str, Any], declared: Dict[str, Any], out: Dict[str, Any] | None = None) -> Dict[str, Any]:
@@ -93,6 +135,11 @@ def surfaces(census: Dict[str, Any], declared: Dict[str, Any], out: Dict[str, An
         held = out["slices"].get(s["id"]) or {"routes": [], "pages": []}
         rows.append({"id": s["id"], "holds": s.get("holds") or "", "routes": list(held["routes"]),
                      "pages": [f"{p} ({component.get(p) or 'no component named'})" for p in held["pages"]]})
+        #  merged round G72 (FU-2948) - the modules of each place beside this slice, assessed with it
+        beside = [{"place": b.get("id"), "holds": b.get("holds") or "", "modules": list(b.get("modules") or [])}
+                  for b in declared.get("beside") or [] if b.get("joins") == s["id"]]
+        if beside:
+            rows[-1]["beside"] = beside
     return {"census_head": census.get("head"), "routes": out["routes"], "pages": out["pages"], "slices": rows,
             "basis": ("each slice of docs/AUDIT_SLICES.json with the census surfaces it holds; the partition "
                       "was checked against the census before these were written, and every surface is in "
