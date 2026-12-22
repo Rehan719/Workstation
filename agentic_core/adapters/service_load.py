@@ -176,7 +176,23 @@ def _sayable(text: str, body: Any, secret: str) -> bool:
     if _secret_in(text, secret):
         return False
     low = text.lower()
-    return not any(w in low for w in _record_words(body))
+    if any(w in low for w in _record_words(body)):
+        return False
+    #  review 1 of G75: a value or the credential split across words or punctuation ("77 00 90 01 20", "ard elo .mo",
+    #  "tk_Zq 9Xw2L m8Rt4") is found with every character but letters and digits taken out of both sides; and a whole
+    #  value of 3 or more characters is withheld in a code as in a message
+    flat = _squash(text)
+    if any(len(v) >= 4 and v in flat for v in (_squash(str(x)) for x in _leaves(body)
+                                                if isinstance(x, (str, int)) and not isinstance(x, bool))):
+        return False
+    sq = _squash(secret)
+    if sq and any(sq[i:i + 6] in flat for i in range(max(1, len(sq) - 5))):
+        return False
+    return not any(v in low for v in _record_values(body))
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
 
 
 def _body_keys(v: Any, out: set, depth: int = 0) -> None:

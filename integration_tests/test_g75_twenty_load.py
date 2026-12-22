@@ -175,3 +175,36 @@ def test_g75_census_act_8_says_the_retry_and_sitting_ds_steps_and_fu_2845_record
     r = fu["FU-2845"]
     assert r["status"] == "open" and "22 Dec 2026" in r["note"] and "G75" in r["note"]
     assert "employees" in r["note"] and "retry" in r["note"]
+
+
+def test_g75_message_review1_a_value_or_the_credential_split_across_words_is_withheld(monkeypatch):
+    """Review 1 of G75: a message naming a known field that quotes a record value or the credential split by spaces or
+    punctuation (a phone in pairs, an email's local part in threes, the company's name letter by letter, the key in
+    fives) is withheld; a whole 3-character value is withheld in a code too; sitting D's message is still said."""
+    from agentic_core.adapters import service as SV, service_load as L
+    tw = SV.SERVICES["twenty"]
+    key = G68._key()
+    monkeypatch.setenv(tw.credential_env, key)
+    doc = L.load_file("twenty")
+    co = json.loads(json.dumps(doc["writes"][0]["body"]))
+    pe = json.loads(json.dumps(next(w["body"] for w in doc["writes"] if w["path"] == "/rest/people")))
+    ph = pe["phones"]["primaryPhoneNumber"]
+    local = pe["emails"]["primaryEmail"].split("@")[0]
+
+    def cut(s, n, sep=" "):
+        return sep.join(s[i:i + n] for i in range(0, len(s), n))
+    for msg, body in ((f"primaryPhoneNumber {cut(ph, 2)} is not valid", pe),
+                      (f"primaryPhoneNumber {cut(ph, 4, '.')} is not valid", pe),
+                      (f"primaryEmail {cut(local, 3)} is not valid", pe),
+                      (f"name {' '.join(co['name'])} is taken", co),
+                      (f"name token {cut(key, 5)}", co),
+                      (f"name token {cut(key, 3)}", co)):
+        out = L.error_detail(tw, {"messages": [msg]}, body)
+        assert msg not in out and "1 message(s) withheld" in out, (msg, out)
+    short = dict(pe, jobTitle="Ops")
+    out = L.error_detail(tw, {"error": "Ops"}, short)
+    assert "Ops" not in out and "1 message(s) withheld" in out, out
+    old = dict(co, employees=4)
+    out = L.error_detail(tw, {"statusCode": 400, "error": "BadRequestException",
+                              "messages": ["Object company doesn't have any \"employees\" field."]}, old)
+    assert "withheld" not in out and "\"employees\" field." in out, out
