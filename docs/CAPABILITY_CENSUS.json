@@ -86661,7 +86661,12 @@
      "agentic_core/ingestion/api.py",
      "agentic_core/ingestion/documents.py",
      "agentic_core/science/bib.py",
-     "agentic_core/science/evidence.py"
+     "agentic_core/science/egress.py",
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/providers/__init__.py",
+     "agentic_core/science/providers/crossref.py",
+     "agentic_core/science/providers/europepmc.py",
+     "agentic_core/science/verify.py"
     ],
     "stores": []
    },
@@ -86683,6 +86688,7 @@
      "agentic_core/config.py",
      "agentic_core/notifications.py",
      "agentic_core/organism/jobs.py",
+     "agentic_core/science/dossier.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/hazard.py",
      "agentic_core/science/review.py",

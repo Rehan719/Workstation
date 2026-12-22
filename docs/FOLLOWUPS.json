@@ -7239,7 +7239,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1738 (merged round M23, 2026-11-29): FU-399 part 112, the page-guard census (scripts/page_guard_census.py writes docs/PAGE_GUARD_CENSUS.json; test_w1738_ holds it current). Of 1473 spine tests, 514 name a page (108 drive no route): 333 claim what a person sees, 58 the source, 123 unclassified by the rule; 4 scan-held disclosures now stand beside a render (the Genesis gate list, template notes and attach line; the Cockpit's review-gates panel), and 331 seen-claims are still held only by a scan. 168 pages, 189 rendered test files; 1594 declared data-testids, 979 queried by a rendered test, 615 not (81 built ids, 37 queried). Left for this row (the recommendation to the Owner: it closes when the census is guarded and no open plan item's clause is held only by a scan of what a person sees): the QEP roadmap, header and Recitation tab (P3.30); the P2.40 and P2.41 legs; the Deliverables and Genesis QMS chip; the Centres empty state; the cockpit's energy label; the remaining scan-only seen-claims counted above, carried then by one low row. W1770 (merged round M39, 2026-12-04; part 113, the census at W1770 with the round's guards in): of 1522 spine tests, 541 tests naming a page (110 drive no route): 344 claim what a person sees, 67 the source, 130 unclassified by the rule; 21 held by a render (the QEP header, Recitation tab and roadmap now among them), 21 open clause legs (0 held only by a scan), 338 scan-only seen claims (18 of them named by an open plan item); 194 pages, 242 rendered test files; 1932 declared data-testids, 1229 queried by a rendered test, 703 not. W1771 (merged round M39, 2026-12-04; parts 114 and 115, the briefs W1770 and W1771): the Deliverables and Genesis QMS chip, the fabric's run row and engine claim, the Centres empty state, the Living Enterprises target, the three 'held at 1 by the work budget' chips (the budget put in its holding state by monkeypatch in the kept capture), the host CPU window on the Home vital, the Introspection headroom bar and the cycle page, and the New-project default rendered against captured answers; the cockpit's energy label was already rendered (W1765's VSBCockpit.fee.test.tsx) and is named; the Quran platform's three disclosures rendered (part 113). scripts/page_guard_census.py names each beside its scan (RENDERS: 21) and the legs P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS: 21, 0 held only by a scan). The row does not close here: 18 other scan-only seen claims are named by open plan items (their own tests, by tag or by name: P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2; listed in docs/PAGE_GUARD_CENSUS.json as scan_only_open_item), so an open item's clause is still held only by a scan, which the close condition W1738 recorded refuses. It closes when each is rendered beside its scan (RENDERS) or its item closes. The 320 scan-only seen claims whose test no open item names are carried by the one low row registered beside this note. Held by test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_scan_only_claim_says_whether_an_open_item_names_it (L1 the census, L2 the renders, L3 the leftover count is the row's and this row stays open while an open item's scan stands) and test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line_says_the_hold (L2, L3). W1976 (F06, 2026-12-05): the scan-only seen claims an open item names are 18 on this base (P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2), so this row stays open: they close with their items or are rendered by them. The leftover row carries the 47 others (it fell from 326 on this base by 272 claims now held beside a render and 7 re-classings).",
+      "note": "W1738 (merged round M23, 2026-11-29): FU-399 part 112, the page-guard census (scripts/page_guard_census.py writes docs/PAGE_GUARD_CENSUS.json; test_w1738_ holds it current). Of 1473 spine tests, 514 name a page (108 drive no route): 333 claim what a person sees, 58 the source, 123 unclassified by the rule; 4 scan-held disclosures now stand beside a render (the Genesis gate list, template notes and attach line; the Cockpit's review-gates panel), and 331 seen-claims are still held only by a scan. 168 pages, 189 rendered test files; 1594 declared data-testids, 979 queried by a rendered test, 615 not (81 built ids, 37 queried). Left for this row (the recommendation to the Owner: it closes when the census is guarded and no open plan item's clause is held only by a scan of what a person sees): the QEP roadmap, header and Recitation tab (P3.30); the P2.40 and P2.41 legs; the Deliverables and Genesis QMS chip; the Centres empty state; the cockpit's energy label; the remaining scan-only seen-claims counted above, carried then by one low row. W1770 (merged round M39, 2026-12-04; part 113, the census at W1770 with the round's guards in): of 1522 spine tests, 541 tests naming a page (110 drive no route): 344 claim what a person sees, 67 the source, 130 unclassified by the rule; 21 held by a render (the QEP header, Recitation tab and roadmap now among them), 21 open clause legs (0 held only by a scan), 338 scan-only seen claims (18 of them named by an open plan item); 194 pages, 242 rendered test files; 1932 declared data-testids, 1229 queried by a rendered test, 703 not. W1771 (merged round M39, 2026-12-04; parts 114 and 115, the briefs W1770 and W1771): the Deliverables and Genesis QMS chip, the fabric's run row and engine claim, the Centres empty state, the Living Enterprises target, the three 'held at 1 by the work budget' chips (the budget put in its holding state by monkeypatch in the kept capture), the host CPU window on the Home vital, the Introspection headroom bar and the cycle page, and the New-project default rendered against captured answers; the cockpit's energy label was already rendered (W1765's VSBCockpit.fee.test.tsx) and is named; the Quran platform's three disclosures rendered (part 113). scripts/page_guard_census.py names each beside its scan (RENDERS: 21) and the legs P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS: 21, 0 held only by a scan). The row does not close here: 18 other scan-only seen claims are named by open plan items (their own tests, by tag or by name: P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2; listed in docs/PAGE_GUARD_CENSUS.json as scan_only_open_item), so an open item's clause is still held only by a scan, which the close condition W1738 recorded refuses. It closes when each is rendered beside its scan (RENDERS) or its item closes. The 320 scan-only seen claims whose test no open item names are carried by the one low row registered beside this note. Held by test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_scan_only_claim_says_whether_an_open_item_names_it (L1 the census, L2 the renders, L3 the leftover count is the row's and this row stays open while an open item's scan stands) and test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line_says_the_hold (L2, L3). W1976 (F06, 2026-12-05): the scan-only seen claims an open item names are 18 on this base (P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2), so this row stays open: they close with their items or are rendered by them. The leftover row carries the 47 others (it fell from 326 on this base by 272 claims now held beside a render and 7 re-classings). G63 (2026-12-22): not reached. G63 was split at the guards/back-end boundary (the plan's own risk note): its back-end rows were built and this conversion (the 81 text-scan page guards rendered, the 295 data-testids exercised) is left whole for the guards half, after G31 and G62 land (the pages they change).",
       "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)",
       "batched_into": {
         "round": "F06",
@@ -27852,7 +27852,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G63 (2026-12-22): not reached: a measurement under the release machine's caps (memory, CPU share, the gateway's pacing apart) needs that machine or a capped container run, which this round's shared machine could not give.",
       "slot_source": "P4.5: a pre-flight measurement that gates no deploy"
     },
     {
@@ -29208,7 +29208,7 @@
       "slot": "P5.17",
       "status": "open",
       "closed_by": null,
-      "note": "2026-11-29, W1773 (merged round M24, with W1774): built - scripts/qep_journey.mjs drives the adult journey at 375px and 1280px, keyboard only, every control found by its accessible name, the eight steps and the three failure cases (422, 503, 503), the publisher stood in by the app's own captures; Spine CI runs it as one step of the browser smoke job, bounded at 3 minutes; the coverage row qep-adult-memorisation-journey is a journey (held by test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven, S3). Driven green at both widths on the build machine only. Review 1 (2026-11-29) held the close: this row closes on the journey step's first green run in Spine CI, citing that run's log, and stays open until then.",
+      "note": "2026-11-29, W1773 (merged round M24, with W1774): built - scripts/qep_journey.mjs drives the adult journey at 375px and 1280px, keyboard only, every control found by its accessible name, the eight steps and the three failure cases (422, 503, 503), the publisher stood in by the app's own captures; Spine CI runs it as one step of the browser smoke job, bounded at 3 minutes; the coverage row qep-adult-memorisation-journey is a journey (held by test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven, S3). Driven green at both widths on the build machine only. Review 1 (2026-11-29) held the close: this row closes on the journey step's first green run in Spine CI, citing that run's log, and stays open until then. G63 (2026-12-22): not closable here: its close is the journey step's first green run in Spine CI, read from that run's log; no browser and no CI runner are reached from this round's machine (Playwright is not installed here, and none was installed).",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
       "batched_into": {
         "round": "W2407",
@@ -33326,7 +33326,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1975 (F05, 2026-12-05): not reached in this round (each fixture's capture rewritten as a temporary test whose switches go through monkeypatch and whose publisher is a stand-in); left open as it was batched.",
+      "note": "W1975 (F05, 2026-12-05): not reached in this round (each fixture's capture rewritten as a temporary test whose switches go through monkeypatch and whose publisher is a stand-in); left open as it was batched. G63 (2026-12-22): not reached; the seventeen capture scripts (switches only through a test's monkeypatch, the publisher a stand-in) are the guards half's.",
       "slot_source": "P5.1 (the round tools a build is checked with): found by M15's census of the fixtures' capture scripts (W1769's brief, FU-1963's ACCEPT); not closed here because rewriting a capture as a test that sets sign-in only through monkeypatch, or reaches no outside address, is a capture of its own, and the brief forbids changing what a fixture holds",
       "tier": 2,
       "batched_into": {
@@ -34157,7 +34157,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G63 (2026-12-22): not closable here: its ACCEPT is the release-image job's first green run on GitHub, read; nothing here pushes or reaches a runner.",
       "slot_source": "P4.5 (the release machine): the plan's optional CI image job",
       "tier": 2,
       "batched_into": {
@@ -34182,7 +34182,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G63 (2026-12-22): not closable here: the limit is recomputed from the release-image job's own measured runs, of which there are none yet (FU-2130).",
       "slot_source": "P4.5 (the release machine): W1678's rule on the new job",
       "tier": 2,
       "batched_into": {
@@ -35196,7 +35196,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1976 (F06, 2026-12-05): 272 of the scan-only seen claims are now held beside their scans by a rendered test (a test already in the tree, or one that parts 2 to 6 extended or added) that reads what the page says after it settles on a captured answer (scripts/page_guard_census.py W1976_HELD, each naming the rendered file and the test in it), and 7 are re-classed with their reasons (OVERRIDES, W1976). 47 remain held only by a scan (docs/PAGE_GUARD_CENSUS.json scan_only_no_open_clause; most on VSBCockpit.tsx 13, GenesisJourney.tsx 11, VSBEconomy.tsx 8, SwarmIntelligence.tsx 8, NativeAI.tsx 7, ResourceFabric.tsx 7, DomainTool.tsx 6, CognitionIntegration.tsx 6; part 5 (W1976e), 2026-12-05, added seven captures and gave a data-testid to the element that carries a claim where a scan named none; part 6 (W1976f), 2026-12-06, added eighteen captures (the w1976f_*_capture.py scripts: the Quran studio's delivered features, support, projects, review records, operations history, a Genesis pack, the fabric's kept proposal, the cockpit's old record and listed repository, transfers, held economy actions, change records, the religion floor, the generated plan, the recitation player, the companion's figure, contracts, the wallet and an immune review flag), no page change; part 7 (W1976g), 2026-12-06, held seventeen more: some by renders already in the tree on a captured answer, the rest by new rendered files, with six captures (the w1976g_*_capture.py scripts: a tafsir past its range cap, each entity's work budget, a refreshed strategic layer, a second cascade given development actions, the insights from made-up projects, and three stores read torn), and gave a data-testid (an attribute only) to the element that carries a claim where a scan named none; what remains needs a state no kept script may make honestly (a model serving, an outside host or a credential, sign-in on) or a capture of a state not yet made, listed by scan, each with its date, in the W1976g notes); they land as their own round, and this row stays open with its count until it reaches 0. PR 479 (2026-12-12): the smoke fix's guard test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview names PreviewBanner.tsx and is held only by a scan (the census pairs no render with it: PreviewBanner.test.tsx renders the page, and no RENDERS entry holds this claim), so 48 remain held only by a scan (scripts/page_guard_census.py --write). G12 (F06's last part, merged round G12, 2026-12-12): 275 of the scan-only seen claims are now held beside their scans by a render (W1976_HELD) and 9 re-classed with their reasons, so 43 remain held only by a scan. Three more are held: W492's (what serves on the Native AI page, by a case added to NativeAI.test.tsx on W1976's capture), W724's and W1970's (a statute provision drawn word for word with what travels with it, closing words after the limbs with no \"()\", a line set out as a list said so: StatutePanel.provision.test.tsx on a new capture, scripts/round_tools/captures/g12_statute_capture.py, the publisher replaced by the made-up sample and no model asked); two are re-classed: test_w3400_pr479_'s seen markers are an HTML document the preview's door marks, and test_w1958_'s App.tsx's closing tags read for the gate's order (OVERRIDES, each with its reason). The 43 left need a capture of a state no kept script yet makes (the probe of every rendered test's page at its end, run in G12, found most of their data-testids drawn by no test on a captured answer: VSBCockpit, GenesisJourney, VSBEconomy, SwarmIntelligence and the cell panel's runs) and are not closed here; the row stays open with its count. Held by test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_classed_with_its_reason.",
+      "note": "W1976 (F06, 2026-12-05): 272 of the scan-only seen claims are now held beside their scans by a rendered test (a test already in the tree, or one that parts 2 to 6 extended or added) that reads what the page says after it settles on a captured answer (scripts/page_guard_census.py W1976_HELD, each naming the rendered file and the test in it), and 7 are re-classed with their reasons (OVERRIDES, W1976). 47 remain held only by a scan (docs/PAGE_GUARD_CENSUS.json scan_only_no_open_clause; most on VSBCockpit.tsx 13, GenesisJourney.tsx 11, VSBEconomy.tsx 8, SwarmIntelligence.tsx 8, NativeAI.tsx 7, ResourceFabric.tsx 7, DomainTool.tsx 6, CognitionIntegration.tsx 6; part 5 (W1976e), 2026-12-05, added seven captures and gave a data-testid to the element that carries a claim where a scan named none; part 6 (W1976f), 2026-12-06, added eighteen captures (the w1976f_*_capture.py scripts: the Quran studio's delivered features, support, projects, review records, operations history, a Genesis pack, the fabric's kept proposal, the cockpit's old record and listed repository, transfers, held economy actions, change records, the religion floor, the generated plan, the recitation player, the companion's figure, contracts, the wallet and an immune review flag), no page change; part 7 (W1976g), 2026-12-06, held seventeen more: some by renders already in the tree on a captured answer, the rest by new rendered files, with six captures (the w1976g_*_capture.py scripts: a tafsir past its range cap, each entity's work budget, a refreshed strategic layer, a second cascade given development actions, the insights from made-up projects, and three stores read torn), and gave a data-testid (an attribute only) to the element that carries a claim where a scan named none; what remains needs a state no kept script may make honestly (a model serving, an outside host or a credential, sign-in on) or a capture of a state not yet made, listed by scan, each with its date, in the W1976g notes); they land as their own round, and this row stays open with its count until it reaches 0. PR 479 (2026-12-12): the smoke fix's guard test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview names PreviewBanner.tsx and is held only by a scan (the census pairs no render with it: PreviewBanner.test.tsx renders the page, and no RENDERS entry holds this claim), so 48 remain held only by a scan (scripts/page_guard_census.py --write). G12 (F06's last part, merged round G12, 2026-12-12): 275 of the scan-only seen claims are now held beside their scans by a render (W1976_HELD) and 9 re-classed with their reasons, so 43 remain held only by a scan. Three more are held: W492's (what serves on the Native AI page, by a case added to NativeAI.test.tsx on W1976's capture), W724's and W1970's (a statute provision drawn word for word with what travels with it, closing words after the limbs with no \"()\", a line set out as a list said so: StatutePanel.provision.test.tsx on a new capture, scripts/round_tools/captures/g12_statute_capture.py, the publisher replaced by the made-up sample and no model asked); two are re-classed: test_w3400_pr479_'s seen markers are an HTML document the preview's door marks, and test_w1958_'s App.tsx's closing tags read for the gate's order (OVERRIDES, each with its reason). The 43 left need a capture of a state no kept script yet makes (the probe of every rendered test's page at its end, run in G12, found most of their data-testids drawn by no test on a captured answer: VSBCockpit, GenesisJourney, VSBEconomy, SwarmIntelligence and the cell panel's runs) and are not closed here; the row stays open with its count. Held by test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_classed_with_its_reason. G63 (2026-12-22): not reached; the 43 scan-only claims wait for the guards half of G63 (split at the guards/back-end boundary), each needing a capture of a state no kept script yet makes.",
       "slot_source": "P5.1 (one tenant, concept to commercial output): the page-guard census carried on, the page guards a person's view needs (the census's row rode P5.1)",
       "tier": 3,
       "batched_into": {
@@ -36372,8 +36372,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "",
       "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
       "tier": 3,
@@ -36382,7 +36382,12 @@
         "file": "scripts/read_census.py",
         "by": "W1975",
         "on": "2026-12-05"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: scripts/read_census.py reads the parameter's declared type where FastAPI's ModelField carries it (field_info.annotation; param_type), and fills int/float with a number, bool False, Optional unwrapped, an Enum or a Literal with its first value. The census as nobody on a fresh root (22 Dec): 559 GETs examined, 380 answered 2xx; 0 findings, 0 first-touch creations, nothing stale, no entry fault; the three Qur'an reads FU-2222 names now pass validation and answer 503 (the publisher is not reached with no network: the route ran, and nothing it wrote was found), and no GET answers 422 for an integer parameter (the 7 left answer 422 for a word or a path of their own shape). Nothing new to declare in docs/READ_CENSUS.json. Held by test_w1737_ and test_g63_backend test_fu2222_. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2223",
@@ -41911,11 +41916,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P12.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "",
       "tier": 2,
-      "slot_source": "G04 (W3002): P12.7(1) is the model-name guard's item and O04's W2507 builds it; this row is the part W3002 kept with an exact count until that round"
+      "slot_source": "G04 (W3002): P12.7(1) is the model-name guard's item and O04's W2507 builds it; this row is the part W3002 kept with an exact count until that round",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: scripts/demo_backend.py names no model: the small model is read from the machine, the runtime role's setting WS_MODEL_RUNTIME_SMALL (held equal to model_roles.RUNTIME_SMALL_SETTING), else the demo store's sidecar demo_small_model.json written once by 'remember-model <tag>' (never inside the repository); SMALL_MODEL removed; its exact count left _W2002_KEPT; the W2708 guard reads the role. The Owner's laptop runs 'python scripts/demo_backend.py remember-model <the small model>' once (or sets the role setting) to keep the small model the demo used. Held by test_w2708_the_demo_launcher_picks_the_small_model_... and test_g63_backend test_fu2511_. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2512",
@@ -42091,10 +42101,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P10.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; landed by W3407): the Owner's part is done: a research reader in the Owner's laptop session read one published worked example for each of the 16 methods (docs/owner_sitting1/stats_examples.json: citations and numbers only, no passages; three figures re-checked against their pages). Still the round's: record them in docs/SCIENCE_STATS_VALIDATION.json and make test_w2316 compare the engine with each to its stated tolerance (slotted to P10.18, planned for G63).",
-      "slot_source": "the Owner supplied the worked examples at Sitting 1 (docs/owner_sitting1/stats_examples.json, 18 Dec 2026); recording them in docs/SCIENCE_STATS_VALIDATION.json and adding test_w2316's comparisons is the round's work, planned for G63 (the Science and lab back-end rows)"
+      "slot_source": "the Owner supplied the worked examples at Sitting 1 (docs/owner_sitting1/stats_examples.json, 18 Dec 2026); recording them in docs/SCIENCE_STATS_VALIDATION.json and adding test_w2316's comparisons is the round's work, planned for G63 (the Science and lab back-end rows)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63 (rider from coverage audit 2): the 16 published worked examples read at Owner sitting 1 (docs/owner_sitting1/stats_examples.json) recorded in docs/SCIENCE_STATS_VALIDATION.json published_worked_examples (17 entries: each method's example, the Welch t's second; inputs and printed figures copied by script, never typed; each with its source, section, the sitting entry and what is not compared and why); test_w2316 L1 compares the engine with each printed figure to half a unit of its last digit (never finer than 1e-12), every method covered. Held by test_w2316_ and test_g63_backend test_fu2521_. REML stays FU-2522. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2522",
@@ -42866,11 +42881,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "G67 (2026-12-20): the Owner's signing key is now made and pinned (FU-2453), but this row's ACCEPT is not about the key: the maker must seed the sandbox's synthetic accounts and sign in the environment's named person so that AE09 runs as a person who does not own the sibling, with a guard driving a made-up transport. None of that is built yet, so the row stays open on P12.6; signing the lab's requests with the pinned key is FU-2924.",
       "slot_source": "P12.6 clause 1: the entity-scoped environment",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: the arm's maker writes two synthetic people (first, second) into the arm's own users store and signs each in through the sandbox; an environment's request is sent as the person it names, and a signed-in arm never sends as nobody instead. docs/AGENT_ENVIRONMENTS.json version 2 (re-digested; every environment_request drive digest renewed): an environment may seed a made-up entity bound to one of the arm's people (initial_state.entities); AE09 seeds the sibling as the first person's and asks as the second. The verifier is unchanged. Driven with a made-up transport that answers by the signed-in person (second: 404, pass; the owner: 200, fail). The first real run of AE09 on a worker is the lab's; set version 2 means earlier runs are on version 1. Held by test_g63_backend test_fu2685_ and test_g09_lab test_w2505_an_env_arms_requests_are_signed_in_... Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2686",
@@ -44235,11 +44255,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P10.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "",
       "tier": 2,
-      "slot_source": "G40 (W2327) closed P10.24 within its brief; a dossier watched by the Observatory is the person's evidence store's work: the open Science item on that store (P10.3)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; a dossier watched by the Observatory is the person's evidence store's work: the open Science item on that store (P10.3)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: a topic may watch the person's own dossier (watch {dossier: id}); a run assembles the dossier again from the same inputs as they are then (dossier.propose: nothing searched, no model) and, when it differs from the latest version, keeps an open proposal (dup-...); the person accepts (dossier.remake appends the version, refused if the records moved again since the proposal) or dismisses; no version is edited. Held by test_g63_backend test_fu2765_ (test_g33's DOSSIER_NOT_WATCHED leg changed on purpose). Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2766",
@@ -44253,11 +44278,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P10.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "",
       "tier": 2,
-      "slot_source": "G40 (W2327) closed P10.24 within its brief; an import's lookup goes through the one scholarly egress gate: the open item that owns it (P10.5)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; an import's lookup goes through the one scholarly egress gate: the open item that owns it (P10.5)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: library.add_by_id, with the Owner's retrieval setting on (egress.retrieval_on, read at the call), looks a DOI up at Crossref (work_by_doi) and a PMID at Europe PMC (search), each only through egress.request (admission, hold, class person_entered, rates); verify.level_a judges level A; a resolving record is kept by providers.keep as a re-retrieval of the entered source and the item carries level A's outcome. Off (as shipped): nothing is sent, LEVEL_A_SAID as before. The route runs it off the event loop. Held by test_g63_backend test_fu2766_ (socket check; the real gate with nothing admitted refuses). Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2767",
@@ -44272,11 +44302,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P10.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "",
       "tier": 2,
-      "slot_source": "G40 (W2327) closed P10.24 within its brief; a provider's citation relation kept is a record of the person's evidence store: the open Science item on that store (P10.3)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; a provider's citation relation kept is a record of the person's evidence store: the open Science item on that store (P10.3)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: the held provider's citations() states each relation it read (citing, cited); the deep enquiry's one hop keeps each relation between a record read and a cited work kept in the person's store (map citations: citing source, cited source, the provider that said it, when; one record per pair and sayer); the atlas draws it with made_by and date, and draws the cited work's node when it lies outside the scope (it raised KeyError before). Held by test_g63_backend test_fu2767_. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2768",

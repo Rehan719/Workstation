@@ -32,8 +32,10 @@ invitation is made for anyone. The launcher sets none of the platform's held swi
 money's, self-serve sign-up's, the external provider's): it refuses to start when the environment or .env turns real
 money, self-serve sign-up or the external provider on, or names a production deployment, and says which.
 
-THE LOCAL MODEL IS ON (unlike the sign-in check): DEMO_MODEL for this process when it names one; else the small model
-(SMALL_MODEL) when the local runtime has it installed (W2708: a laptop's CPU answered the larger default too slowly);
+THE LOCAL MODEL IS ON (unlike the sign-in check): DEMO_MODEL for this process when it names one; else the SMALL MODEL
+read from this machine, when the local runtime has it installed (W2708: a laptop's CPU answered the larger default too
+slowly): the runtime role's setting (WS_MODEL_RUNTIME_SMALL, agentic_core/ai/model_roles.py), else the demo store's
+sidecar (demo_small_model.json, written once by `remember-model <tag>`; G63, FU-2511: this file names no model);
 else the in-house model the usual setting names; else the installed model the platform itself chooses from the same
 list (the smallest; one shared rule). `serve` and `check` say which. No external provider is asked. `seed`
 and the check's network-refused leg run with the local model off.
@@ -68,9 +70,10 @@ DEMO = "A demo example, made up for an adviser demo: no real person, business, p
 MODEL_LIMIT_S = 60
 WARM_LIMIT_S = 180                                    # W2708 - the warm-up request's limit, before the timed prompt
 #  W2708 (the laptop dry run of 6 Dec 2026: a cold model gave no answer within the check's limit on a laptop's CPU) - the
-#  small model the demo picks when the local runtime has it installed and DEMO_MODEL names none. This constant is the
-#  ONLY place this file names a model tag: the launcher must name the default it picks. DEMO_MODEL still overrides it.
-SMALL_MODEL = "llama3.2:1b"
+#  small model the demo picks when the local runtime has it installed and DEMO_MODEL names none. G63 (FU-2511): it is
+#  read from the machine, never named here: the runtime role's setting, else the demo store's own sidecar file
+SMALL_ROLE_SETTING = "WS_MODEL_RUNTIME_SMALL"         # agentic_core/ai/model_roles.RUNTIME_SMALL_SETTING (held equal)
+SMALL_SIDECAR = "demo_small_model.json"               # in the demo store, outside the repository: {"small_model": tag}
 #  W2708 - what `seed --fresh` carries across from the store it sets aside: the Qur'an text cache (the provider's text,
 #  already fetched under its terms: the rendering's verses and the studio's pages), copied as it is
 CARRIED = ("data", "quran_cache")
@@ -267,9 +270,44 @@ def installed_rows(timeout: float = 5.0):
     return [m for m in rows if isinstance(m, dict)]
 
 
+def _sidecar_path(store=None) -> pathlib.Path:
+    return pathlib.Path(store or STORE).expanduser() / SMALL_SIDECAR
+
+
+def small_model(store=None) -> tuple:
+    """G63 (FU-2511) - (the small model's tag or "", where it was read): the runtime role's setting on this machine,
+    else the demo store's sidecar; neither is a tracked file, and this file names no model."""
+    named = os.environ.get(SMALL_ROLE_SETTING, "").strip()
+    if named:
+        return named, f"the runtime role's setting ({SMALL_ROLE_SETTING})"
+    try:
+        side = json.loads(_sidecar_path(store).read_text(encoding="utf-8"))
+        tag = str((side or {}).get("small_model") or "").strip() if isinstance(side, dict) else ""
+    except (OSError, ValueError):
+        tag = ""
+    return (tag, f"the demo store's sidecar ({SMALL_SIDECAR})") if tag else ("", "no small model is named on this "
+                                                                              "machine")
+
+
+def remember_model(tag: str, store=None) -> pathlib.Path:
+    """G63 (FU-2511) - `remember-model <tag>`: the small model's tag kept in the demo store's sidecar (one file, replaced
+    whole), never in the repository."""
+    tag = str(tag or "").strip()
+    if not tag or len(tag) > 120 or any(c.isspace() for c in tag):
+        raise SeedStop("a model tag is one word of at most 120 characters")
+    p = _sidecar_path(store)
+    if _overlaps(_real(p.parent), _real(ROOT)):
+        raise SeedStop("the demo store's sidecar is never written inside the repository")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_bytes((json.dumps({"small_model": tag}) + "\n").encode("utf-8"))      # LF on every machine (W1189)
+    os.replace(tmp, p)
+    return p
+
+
 def demo_model() -> tuple:
-    """W2708 - (the model the demo uses, why): DEMO_MODEL when it names one; else SMALL_MODEL when the local runtime has
-    it installed; else the usual setting's model (OLLAMA_MODEL); else (fix481e) the installed model the platform itself
+    """W2708 - (the model the demo uses, why): DEMO_MODEL when it names one; else the small model read from this machine
+    (small_model: the role's setting, else the demo store's sidecar; G63) when the local runtime has it installed; else the usual setting's model (OLLAMA_MODEL); else (fix481e) the installed model the platform itself
     would choose from the same list (model_resource.choose_installed: the smallest the runtime lists), so the demo and
     the platform cannot drift; with none installed, none (G20 W2507: no model name is typed), and item 2 says so."""
     named = os.environ.get("DEMO_MODEL", "").strip()
@@ -277,12 +315,15 @@ def demo_model() -> tuple:
         return named, "DEMO_MODEL names it"
     rows = installed_rows()
     have = None if rows is None else sorted({str(m.get("name") or "") for m in rows} - {""})
-    if have is not None and SMALL_MODEL in have:
-        return SMALL_MODEL, "the small model is installed, so the demo uses it (DEMO_MODEL overrides this)"
+    small, small_from = small_model()
+    if small and have is not None and small in have:
+        return small, (f"the small model is installed, so the demo uses it (read from {small_from}; DEMO_MODEL "
+                       f"overrides this)")
     usual = os.environ.get("OLLAMA_MODEL", "").strip()
     if usual:
         return usual, ("the usual setting names it; the small model is "
-                       + ("not installed" if have is not None else "not known: the local runtime did not answer"))
+                       + ("not named on this machine" if not small else "not installed" if have is not None
+                          else "not known: the local runtime did not answer"))
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from agentic_core.ai.native import model_resource as mr
@@ -1067,10 +1108,19 @@ def main(argv=None) -> int:
         except (AttributeError, ValueError):
             pass
     fresh = args[1:] == ["--fresh"] and what == "seed"   # W2708
-    if what not in ("serve", "seed", "prepare", "check") or (args[1:] and not fresh):
-        print("usage: python scripts/demo_backend.py [serve | seed [--fresh] | prepare | check]", file=sys.stderr)
+    remember = what == "remember-model" and len(args) == 2       # G63 (FU-2511)
+    if what not in ("serve", "seed", "prepare", "check", "remember-model") or (args[1:] and not (fresh or remember)):
+        print("usage: python scripts/demo_backend.py [serve | seed [--fresh] | prepare | check | remember-model <tag>]",
+              file=sys.stderr)
         return 2
     _refuse_or_go(STORE)
+    if remember:
+        try:
+            print(f"remembered: the small model's tag is kept in {remember_model(args[1], _real(STORE))}")
+        except SeedStop as exc:
+            print(f"NOT REMEMBERED: {exc}.", file=sys.stderr)
+            return 1
+        return 0
     store = _real(STORE)                                # review 1: the folder itself, past any link or junction
     carried = None
     if fresh:

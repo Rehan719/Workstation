@@ -805,6 +805,7 @@ and says which. Type the address yourself: preview refuses a link from another s
 From the repository folder, with the pages built as above:
 
     python scripts/demo_backend.py seed      # once: the made-up example, in the demo's own store
+    python scripts/demo_backend.py remember-model TAG   # once: the tag of the small local model the demo uses
     python scripts/demo_backend.py prepare   # online, once: the Qur'an text the search and studio show
     python scripts/demo_backend.py check     # READY, or which item failed
     python scripts/demo_backend.py           # serves the demo on http://127.0.0.1:8040
@@ -812,7 +813,9 @@ From the repository folder, with the pages built as above:
 
 `--minutes N` sets the whole walk, `--search WORD` (or DEMO_SEARCH) changes the search word (default "guidance"),
 and `--live` adds one short live step with the local model: not on the day unless the check timed the model fast.
-The demo never reads your real data, keeps sign-in off and sets none of the held switches.
+The demo never reads your real data, keeps sign-in off and sets none of the held switches. The small model is
+read from your machine, never from the repository (G63): the role setting WS_MODEL_RUNTIME_SMALL, else the tag
+`remember-model` kept in the demo's own store; DEMO_MODEL still overrides both for one run.
 
 ## Deciding an approval while sign-in is off: the console (W2111 item 10, merged round G10)
 

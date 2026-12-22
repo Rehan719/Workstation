@@ -171390,9 +171390,6 @@ _W2002_KEPT = {
     "scripts/blinds_w593.json":
         (1, ("a blind's recorded text, pinned with its round: it records what was planted, and is not "
         "configuration")),
-    "scripts/demo_backend.py":
-        (1, ("the adviser demo's small model (W2708, SMALL_MODEL, the only tag the launcher names), kept for the "
-        "14 Dec demo and its laptop freeze; it moves to the machine in its own row (G04)")),
 }
 
 
@@ -177238,12 +177235,10 @@ def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_of
     assert entry["runtimeArgs"] == ["scripts/demo_backend.py"] and entry["port"] == 8040 and demo.PORT in (8040, int(
         os.environ.get("DEMO_PORT", "8040")))
     assert not email.search(src) and not ip.search(src.replace("127.0.0.1", "")), "an address in the launcher"
-    #  CHANGED ON PURPOSE (2026-12-06, W2708): the launcher names the one small model it picks when the local runtime has it
-    #  (the adviser demo's laptop dry run: the larger default was too slow on a laptop's CPU), in its SMALL_MODEL
-    #  constant only; no other line of it names a model
-    assert len(re.findall(r'^SMALL_MODEL = "[^"\n]+"$', src, re.M)) == 1
-    assert not re.search(r"[A-Za-z]:[\\/]+Users|/home/[a-z]|/Users/[a-z]|\bllama|\bgpt-|\bclaude-",
-                         re.sub(r'^SMALL_MODEL = "[^"\n]+"$', "", src, flags=re.M), re.I)
+    #  CHANGED ON PURPOSE (2026-12-06, W2708; again G63, FU-2511): the small model the launcher picks is read from the
+    #  machine (the runtime role's setting, else the demo store's sidecar), so no line of it names a model
+    assert "SMALL_MODEL" not in src
+    assert not re.search(r"[A-Za-z]:[\\/]+Users|/home/[a-z]|/Users/[a-z]|\bllama|\bgpt-|\bclaude-", src, re.I)
     assert pe.scan_one("scripts/demo_backend.py", src.encode("utf-8")) == []
 
 
@@ -180688,8 +180683,9 @@ def _w2708_ollama(tags, delays=None):
 def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_not_ready_means(
         tmp_path, monkeypatch, capsys):
     """W2708 F1 (the laptop dry run of 6 Dec 2026: item 2 FAILED, a cold model gave no answer within 60 s) and F5.
-    (a) The launcher's model is DEMO_MODEL when it names one, else the small model (SMALL_MODEL, the ONLY model tag the
-        file names, in one constant) when the local runtime lists it, else the usual setting's; `configure` sets it for
+    (a) The launcher's model is DEMO_MODEL when it names one, else the small model when the local runtime lists it (G63,
+        FU-2511: read from the machine, the runtime role's setting, else the demo store's sidecar; the file names no
+        model), else the usual setting's; `configure` sets it for
         the served platform and `serve` and the check say which.
     (b) Item 2 says the model, WARMS it first (one tiny request, up to WARM_LIMIT_S, said as "warming the model"), then
         TIMES a short prompt against MODEL_LIMIT_S; a model that does not warm, or is warm and still too slow, FAILs in a
@@ -180705,18 +180701,22 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
     import sys
     demo, src = _w2708_load("scripts/demo_backend.py", "w2708_demo")
 
-    #  (a) one constant names the tag, and nothing else in the file names a model
-    assert re.fullmatch(r"[a-z0-9.]+:[a-z0-9.]+", demo.SMALL_MODEL), demo.SMALL_MODEL
+    #  (a) the file names no model (G63, FU-2511): the small one is the role's, read from the machine, as the guard reads it
+    from agentic_core.ai import model_roles
     tag_lines = [ln for ln in src.splitlines() if re.search(r"\bllama|\bgpt-|\bclaude-", ln, re.I)]
-    assert tag_lines == [f'SMALL_MODEL = "{demo.SMALL_MODEL}"'], tag_lines
-    small_url, _, small_srv = _w2708_ollama(["other-model:latest", demo.SMALL_MODEL])
+    assert tag_lines == [] and not hasattr(demo, "SMALL_MODEL"), tag_lines
+    assert demo.SMALL_ROLE_SETTING == model_roles.RUNTIME_SMALL_SETTING
+    SMALL = "made-up-small:1b"
+    monkeypatch.setenv(demo.SMALL_ROLE_SETTING, SMALL)
+    small_url, _, small_srv = _w2708_ollama(["other-model:latest", SMALL])
     other_url, _, other_srv = _w2708_ollama(["other-model:latest"])
     try:
         monkeypatch.delenv("DEMO_MODEL", raising=False)
         monkeypatch.setenv("OLLAMA_MODEL", "the-usual-model")
         monkeypatch.setenv("OLLAMA_URL", small_url)
-        assert demo.installed_models() == sorted(["other-model:latest", demo.SMALL_MODEL])
-        assert demo.demo_model()[0] == demo.SMALL_MODEL and "small model is installed" in demo.demo_model()[1]
+        assert demo.installed_models() == sorted(["other-model:latest", SMALL])
+        assert demo.demo_model()[0] == SMALL and "small model is installed" in demo.demo_model()[1]
+        assert demo.SMALL_ROLE_SETTING in demo.demo_model()[1]
         monkeypatch.setenv("OLLAMA_URL", other_url)
         assert demo.demo_model() == ("the-usual-model", "the usual setting names it; the small model is not installed")
         monkeypatch.setenv("OLLAMA_URL", "http://127.0.0.1:9/api/generate")      # nobody answers
@@ -180733,13 +180733,13 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
                  "d.configure(pathlib.Path(sys.argv[2]), local_model=True)\n"
                  "print(os.environ.get('OLLAMA_MODEL'))\n")
         env = {k: v for k, v in os.environ.items() if k not in ("DEMO_MODEL", "OLLAMA_MODEL")}
-        for url, want in ((small_url, demo.SMALL_MODEL), (other_url, None)):
+        for url, want in ((small_url, SMALL), (other_url, None)):
             r = subprocess.run([sys.executable, "-c", probe, str(demo.ROOT / "scripts" / "demo_backend.py"),
                                 str(tmp_path / "store")], capture_output=True, text=True, timeout=120,
                                env=dict(env, OLLAMA_URL=url))
             assert r.returncode == 0, r.stderr[-600:]
             got = r.stdout.strip().splitlines()[-1]
-            assert (got == want) if want else (got != demo.SMALL_MODEL), (url, got)
+            assert (got == want) if want else (got != SMALL), (url, got)
         assert "model, _why = demo_model()" in src and "demo_model()[1]" in src.split("def serve(", 1)[1]
 
         #  (b) said, warmed, then timed
@@ -180747,20 +180747,20 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
         capsys.readouterr()
         ok, said = demo._model_answers()
         out = capsys.readouterr().out
-        assert ok and demo.SMALL_MODEL in said, said
-        assert f"the model: {demo.SMALL_MODEL}" in out and "warming the model" in out and "now timing" in out, out
+        assert ok and SMALL in said, said
+        assert f"the model: {SMALL}" in out and "warming the model" in out and "now timing" in out, out
     finally:
         small_srv.shutdown()
         other_srv.shutdown()
-    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[0, 0])
+    url, seen, srv = _w2708_ollama([SMALL], delays=[0, 0])
     try:
         monkeypatch.setenv("OLLAMA_URL", url)
         assert demo._model_answers()[0]
-        assert [s["options"]["num_predict"] for s in seen] == [1, 8] and all(s["model"] == demo.SMALL_MODEL for s in seen)
+        assert [s["options"]["num_predict"] for s in seen] == [1, 8] and all(s["model"] == SMALL for s in seen)
         assert demo.WARM_LIMIT_S == 180 and demo.MODEL_LIMIT_S == 60
     finally:
         srv.shutdown()
-    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[0, 3])
+    url, seen, srv = _w2708_ollama([SMALL], delays=[0, 3])
     try:
         monkeypatch.setenv("OLLAMA_URL", url)
         monkeypatch.setattr(demo, "MODEL_LIMIT_S", 1)
@@ -180768,7 +180768,7 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
         assert not ok and "was warm but gave no answer within 1 s" in said and len(seen) == 2, said
     finally:
         srv.shutdown()
-    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[3])
+    url, seen, srv = _w2708_ollama([SMALL], delays=[3])
     try:
         monkeypatch.setenv("OLLAMA_URL", url)
         monkeypatch.setattr(demo, "WARM_LIMIT_S", 1)
@@ -180779,14 +180779,14 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
         srv.shutdown()
     #  review 1: the running demo backend was started with another model (Ollama was not up when it started, say): nothing
     #  is warmed, and the item says to restart it; started with the same model, it is warmed and timed
-    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[0, 0])
+    url, seen, srv = _w2708_ollama([SMALL], delays=[0, 0])
     try:
         monkeypatch.setenv("OLLAMA_URL", url)
         monkeypatch.setattr(demo, "WARM_LIMIT_S", 180)
         ok, said = demo._model_answers(served="the-usual-model")
         assert not ok and "started with the model the-usual-model" in said and "restart the demo backend" in said, said
         assert seen == [], seen
-        assert demo._model_answers(served=demo.SMALL_MODEL)[0] and len(seen) == 2
+        assert demo._model_answers(served=SMALL)[0] and len(seen) == 2
         life = {"configured_default": "the-usual-model"}
         assert demo.served_model(lambda p: (200, json.dumps(life)) if p == demo.LIFECYCLE else (404, "")) == \
             "the-usual-model"
@@ -195561,11 +195561,57 @@ def test_w2309_claim_support_is_calibrated_against_peoples_labels_or_says_it_is_
     assert (r["found"], r["size"]) == (2, 4) and r["said"] == "2 of 4 known-relevant records retrieved"
 
 
+def _w2316_half_unit(printed):
+    """Half a unit in the last digit printed ('0.474' -> 0.0005; '0.4297E-03' -> 5e-8), never finer than 1e-12."""
+    from decimal import Decimal
+    return max(0.5 * 10 ** Decimal(printed.strip()).as_tuple().exponent, 1e-12 * max(1.0, abs(float(printed))))
+
+
+def _w2316_studies_from_summary(s):
+    """A raw mean difference per study with the pooled SD (metafor's vtype 'HO'); each checked against the page's
+    printed sdpi, yi and vi before it is used."""
+    import math
+    out = []
+    for i, label in enumerate(s["study"]):
+        n1, n2, s1, s2 = s["n1i"][i], s["n2i"][i], s["sd1i"][i], s["sd2i"][i]
+        sdp = math.sqrt(((n1 - 1) * s1 ** 2 + (n2 - 1) * s2 ** 2) / (n1 + n2 - 2))
+        yi, vi = s["m1i"][i] - s["m2i"][i], sdp ** 2 * (1 / n1 + 1 / n2)
+        for got, printed in ((sdp, s["sdpi_printed"][i]), (yi, s["yi_printed_2dp"][i]), (vi, s["vi_printed_2dp"][i])):
+            assert abs(got - float(printed)) <= _w2316_half_unit(printed), (label, got, printed)
+        out.append({"label": label, "effect": yi, "variance": vi, "origin": "entered"})
+    return out
+
+
+def _w2316_published_compare(S, examples):
+    """Run each recorded published example through the engine and compare every printed figure; returns the methods
+    compared. A figure is never typed here: each comes from docs/SCIENCE_STATS_VALIDATION.json."""
+    compared = set()
+    for ex in examples:
+        call = ex["call"]
+        src = ex["source"]
+        assert src["title"] and src["section_or_page"] and src["recorded_from"].startswith(
+            "docs/owner_sitting1/stats_examples.json"), ex["method"]
+        args = call.get("args") or [_w2316_studies_from_summary(call["studies_from_summary"])]
+        r = getattr(S, call["fn"])(*args, **call.get("kwargs", {}))
+        assert r["method"] == ex["method"], (r["method"], ex["method"])
+        assert ex["expect"], ex["method"]
+        for e in ex["expect"]:
+            got = r
+            for part in e["path"].split("."):
+                got = got[part]
+            got = got * e.get("scale", 1)
+            assert abs(got - float(e["printed"])) <= _w2316_half_unit(e["printed"]), (
+                ex["method"], ex["example"], e["path"], got, e["printed"])
+        compared.add(ex["method"])
+    return compared
+
+
 def test_w2316_the_statistics_workspace_reproduces_its_recorded_cases_says_failed_assumptions_and_refuses_drafts(
         client, monkeypatch, tmp_path):
     """W2316 (merged round G05; P10.18 clauses 1-5). SciPy only (statsmodels is not installed and not added).
     L1 every method in the table reproduces each closed-form case of docs/SCIENCE_STATS_VALIDATION.json to its
-       tolerance, and every method has one; the published examples are recorded as not read (FU-2521);
+       tolerance, and every method has one; each published worked example recorded from Owner sitting 1 is reproduced
+       to half a unit of its last printed digit, at least one for every method (FU-2521, G63);
     L2 a failed assumption is said with what it means (a low expected count; a non-normal sample);
     L3 a meta-analysis with a missing variance is refused; inputs from a model's draft are refused; a column named like a
        participant identifier and an e-mail-shaped value are refused;
@@ -195590,7 +195636,11 @@ def test_w2316_the_statistics_workspace_reproduces_its_recorded_cases_says_faile
                 got = got[part]
             assert abs(got - want) <= c["tolerance"], (c["method"], k, got, want)
     assert covered == set(S.METHODS), set(S.METHODS) - covered
-    assert val["published_worked_examples"] == [] and "FU-2521" in val["published_worked_examples_said"]
+    #  G63 (FU-2521): the published worked examples read at Owner sitting 1 are recorded, one or more for every method,
+    #  and the engine reproduces each printed figure to half a unit of its last digit (_w2316_published_compare)
+    compared = _w2316_published_compare(S, val["published_worked_examples"])
+    assert set(compared) == set(S.METHODS), set(S.METHODS) - set(compared)
+    assert "FU-2521" in val["published_worked_examples_said"]
 
     #  L2 - A FAILED ASSUMPTION IS SAID
     chi = S.chi_square([[1, 2], [3, 1]])

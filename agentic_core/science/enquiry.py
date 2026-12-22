@@ -129,11 +129,42 @@ def _adapters(given: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     return dict(given) if given is not None else search._adapters()
 
 
+def _norm_pid(adapter: Any, pid: Any) -> Optional[str]:
+    """A provider id in the adapter's own form (its wid, where it has one), so a stored id and an answered one match."""
+    norm = getattr(adapter, "wid", None)
+    v = norm(pid) if callable(norm) else (str(pid) if pid else None)
+    return v or None
+
+
+def _keep_citations(user: Any, scope, said_by: str, pairs: List[tuple]) -> int:
+    """G63 (FU-2767): the provider's citation relations kept in the caller's store (map "citations"), each with the
+    citing and cited source ids, the provider that said it and when; one record per (from, to, sayer), so a later hop
+    that says it again changes nothing. Answers how many relations the store holds from this hop."""
+    import hashlib
+    from agentic_core.auth import core, owner_ids
+    if not pairs:
+        return 0
+    owner = owner_ids.account_id_of(user) if core.auth_enabled() else None
+    vsb = scope                                         # already checked by the enquiry (evidence.check_scope)
+    at = evidence._now()
+
+    def put(doc):
+        cits = doc.setdefault("citations", {})
+        for a, b in pairs:
+            cid = "cit-" + hashlib.sha256(f"{a}|{b}|{said_by}".encode("utf-8")).hexdigest()[:16]
+            cits.setdefault(cid, {"id": cid, "from": a, "to": b, "said_by": said_by, "at": at, "vsb_id": vsb,
+                                  "kind": "cites"})
+        return len(set(pairs))
+    return evidence.mutate(owner, put)
+
+
 def _citation_hop(user: Any, scope, ad: Dict[str, Any], provs: List[str], doc: Dict[str, Any],
                   ids: List[str]) -> str:
     """G33 (W2322, FU-2728): the deep mode's ONE HOP of citation lookup, made where an adapter offers one (citations):
     the works the records read cite, as that provider answers them (a held provider: only those its held copies hold,
-    never fetched), each kept in the caller's store like any record; the stage says how many were found and kept."""
+    never fetched), each kept in the caller's store like any record; the stage says how many were found and kept.
+    G63 (FU-2767): each relation the provider states between a record read and a cited work kept is kept too, in the
+    store's citations map (citing source, cited source, the provider that said it, when), so the atlas draws it."""
     offering = [k for k in provs if callable(getattr(ad[k], "citations", None))]
     if not offering:
         return "no provider here offers a citation lookup, so none was made"
@@ -147,12 +178,24 @@ def _citation_hop(user: Any, scope, ad: Dict[str, Any], provs: List[str], doc: D
         if got.get("state") != "searched":
             parts.append(f"{k}: {got.get('said') or 'not searched'}")
             continue
-        kept = 0
+        kept, kept_by_pid = 0, {}
         for rec in got.get("records") or []:
-            keep(user, scope, {**rec, "source": search._as_source(rec["source"])})
+            src = keep(user, scope, {**rec, "source": search._as_source(rec["source"])})
             kept += 1
+            pid = ((src.get("ids") or {}).get("provider_ids") or {}).get(by) if isinstance(src, dict) else None
+            if pid:
+                kept_by_pid[_norm_pid(ad[k], pid)] = src["id"]
+        read_by_pid = {}
+        for sid in ids:
+            pid = ((doc["sources"].get(sid) or {}).get("ids") or {}).get("provider_ids", {}).get(by)
+            if isinstance(pid, str) and pid:
+                read_by_pid.setdefault(_norm_pid(ad[k], pid), sid)
+        rels = [(read_by_pid.get(_norm_pid(ad[k], r.get("citing"))), kept_by_pid.get(_norm_pid(ad[k], r.get("cited"))))
+                for r in (got.get("relations") or []) if isinstance(r, dict)]
+        n_rel = _keep_citations(user, scope, by, [(a, b) for a, b in rels if a and b and a != b])
         parts.append(f"{k}: made, one hop from {len(pids)} records read: {kept} cited works found and kept"
-                     + (f" of {got['referenced']} cited" if isinstance(got.get("referenced"), int) else ""))
+                     + (f" of {got['referenced']} cited" if isinstance(got.get("referenced"), int) else "")
+                     + f"; {n_rel} citation relations kept")
     return "; ".join(parts)
 
 

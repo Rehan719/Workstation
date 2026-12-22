@@ -19,8 +19,11 @@ records in the person's own store and writes the manifest), and reports, against
     or expression of concern a provider now gives on a work the store held with a better status before this run; and
     a trial registration whose registry status changed since the previous run;
   - for a WATCHED LIVING REVIEW (watch: {"review": id}, the person's own), an UPDATE PROPOSAL made by the review's
-    own propose_update (P10.13): the person accepts it (a new version) or dismisses it; no version is edited. A
-    dossier (P10.14, merged round G25) is assembled at one time and is not watched, said so.
+    own propose_update (P10.13): the person accepts it (a new version) or dismisses it; no version is edited;
+  - for a WATCHED DOSSIER (watch: {"dossier": id}, the person's own; G63, FU-2765), a PROPOSED NEW VERSION drawn from the
+    dossier's same inputs as they are at the run (dossier.propose: assembled again from the person's records, nothing
+    searched for it), made only when it differs from the latest version; the person accepts it (dossier.remake appends
+    the version) or dismisses it; no version is edited.
 A NOTICE of the run goes only through the platform's one notification centre (agentic_core/notifications.py, W2205),
 in-app, as its kind "science_observatory_run" (off until the person switches it on; ids and counts only, never a
 title or a record's words): never e-mail or anything outside the platform.
@@ -52,6 +55,7 @@ NOTICE_LINK = "/science?tab=manage"
 FIRST_RUN = "the first run of this topic: every record it found is its baseline, so none is reported as new"
 SWITCH_OFF = ("scheduled Observatory runs are off: the Owner's switch auto_science_observe is off, so this topic runs "
               "only by hand")
+#  G63 (FU-2765): a dossier is watched; this sentence is kept for the page's older answers and is no longer raised
 DOSSIER_NOT_WATCHED = ("a dossier (P10.14) is assembled from records at one time and is not watched: watch the review "
                        "it draws on, and make the dossier again (a new version) from what you accept")
 NOT_EDITED = "nothing is edited in place: an update proposal is accepted or dismissed by the person"
@@ -144,15 +148,19 @@ def create_topic(owner_id: Optional[str], vsb_id, *, question: str, terms: List[
     w = None
     if watch:
         if not isinstance(watch, dict) or set(watch) - {"review", "dossier"} or len(watch) != 1:
-            raise Refused("a topic watches one living review (review: its id), or nothing")
+            raise Refused("a topic watches one living review (review: its id) or one dossier (dossier: its id), or "
+                          "nothing")
         if "dossier" in watch:
-            raise Refused(DOSSIER_NOT_WATCHED)
-        from agentic_core.science import review
-        r = review._find(evidence.read(owner_id), watch["review"], review._person(review.person(owner_id)),
-                         owner_only=True)
-        if r.get("vsb_id") != scope:
-            raise evidence.Unknown("review")
-        w = {"review": r["id"]}
+            from agentic_core.science import dossier
+            d = dossier.get(owner_id, scope, watch["dossier"])      # the person's own, in this scope, or unknown
+            w = {"dossier": d["id"]}
+        else:
+            from agentic_core.science import review
+            r = review._find(evidence.read(owner_id), watch["review"], review._person(review.person(owner_id)),
+                             owner_only=True)
+            if r.get("vsb_id") != scope:
+                raise evidence.Unknown("review")
+            w = {"review": r["id"]}
     tid = f"obs-{uuid.uuid4().hex[:16]}"
     topic = {"id": tid, "vsb_id": scope, **t, "cadence": "manual", "watch": w, "created_at": _iso(_now()),
              "screen": screen, "seen": {}, "runs": [], "last_run_at": None, "next_due_at": None}
@@ -296,6 +304,14 @@ def run_topic(user: Any, owner_id: Optional[str], vsb_id, topic_id: str, *, adap
         except Exception as exc:                        # noqa: BLE001 - said, never guessed
             proposal = {"review": t["watch"]["review"], "proposal_id": None,
                         "said": f"no update proposal was made: {getattr(exc, 'detail', None) or exc}"}
+    if (t.get("watch") or {}).get("dossier"):
+        from agentic_core.science import dossier
+        try:
+            prop = dossier.propose(owner_id, scope, t["watch"]["dossier"], topic_id=topic_id)
+            proposal = {**prop, "nothing_edited": NOT_EDITED}
+        except Exception as exc:                        # noqa: BLE001 - said, never guessed
+            proposal = {"dossier": t["watch"]["dossier"], "proposal_id": None,
+                        "said": f"no new version was proposed: {getattr(exc, 'detail', None) or exc}"}
     n_changes = len(changes) + len(registrations)
     notice = _notice(owner_id, topic_id, len(new), n_changes)
     report = {"at": at, "by": "the schedule" if scheduled else "the person", "retrieval_id": got["id"],
@@ -343,6 +359,13 @@ def decide(owner_id: Optional[str], vsb_id, topic_id: str, proposal_id: str, dec
     if decision not in ("accept", "dismiss"):
         raise Refused("the decision is accept or dismiss")
     t = get_topic(owner_id, vsb_id, topic_id)
+    did = (t.get("watch") or {}).get("dossier")
+    if did:                                             # G63 (FU-2765): a watched dossier's proposal
+        if not any((r.get("proposal") or {}).get("proposal_id") == proposal_id for r in t["runs"]):
+            raise evidence.Unknown("proposal")
+        from agentic_core.science import dossier
+        return (dossier.accept_proposal(owner_id, t["vsb_id"], did, proposal_id) if decision == "accept"
+                else dossier.dismiss_proposal(owner_id, t["vsb_id"], did, proposal_id))
     rid = (t.get("watch") or {}).get("review")
     if not rid or not any((r.get("proposal") or {}).get("proposal_id") == proposal_id for r in t["runs"]):
         raise evidence.Unknown("proposal")
