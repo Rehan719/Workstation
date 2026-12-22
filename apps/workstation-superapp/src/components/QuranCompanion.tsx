@@ -43,10 +43,10 @@ const Ruling: React.FC<{ r: Routed }> = ({ r }) => (
   <div role="status" data-testid="quran-companion-ruling" className="text-[10px] text-amber-300">
     <p>{r.said}</p>
     {r.scholar_route && (
-      <div data-testid="quran-companion-scholar-route" className="text-slate-300 mt-1">
+      <div data-testid="quran-companion-scholar-route" className="text-ink-secondary mt-1">
         <p className="font-bold">{r.scholar_route.heading}</p>
         <ul className="list-disc pl-4">{r.scholar_route.steps.map(x => <li key={x}>{x}</li>)}</ul>
-        <p className="text-slate-400">{r.scholar_route.this_platform}</p>
+        <p className="text-ink-muted">{r.scholar_route.this_platform}</p>
       </div>
     )}
   </div>
@@ -156,38 +156,38 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
 
   if (!signedIn) return null;
   return (
-    <section data-testid="quran-companion" aria-label="Quran companion" className="space-y-2 p-2 rounded border border-slate-800">
+    <section data-testid="quran-companion" aria-label="Quran companion" className="space-y-2 p-2 rounded border border-subtle">
       <div className="flex items-center gap-2">
         <AvatarFace size={CALM.size} state={CALM.state} amplitude={CALM.amplitude} />
-        <h3 className="text-[11px] font-bold text-slate-200">Companion</h3>
+        <h3 className="text-xs font-bold text-ink-secondary">Companion</h3>
       </div>
-      {held && <p data-testid="quran-companion-held" className="text-[10px] text-slate-400">{held}</p>}
+      {held && <p data-testid="quran-companion-held" className="text-xs text-ink-muted">{held}</p>}
       {about && (
         <>
           {about.delivered && <p data-testid="quran-companion-delivered" className="text-[10px] text-amber-300">{about.delivered}</p>}
-          <p data-testid="quran-companion-says" className="text-[10px] text-slate-300">{about.says}</p>
-          <p data-testid="quran-companion-never" className="text-[9px] text-slate-500">{about.never}</p>
-          <ul data-testid="quran-companion-links" className="text-[10px] space-y-0.5">
+          <p data-testid="quran-companion-says" className="text-xs text-ink-secondary">{about.says}</p>
+          <p data-testid="quran-companion-never" className="text-xs text-ink-muted">{about.never}</p>
+          <ul data-testid="quran-companion-links" className="text-xs space-y-0.5">
             {about.links.map(l => (
               <li key={l.key}>
                 {l.open
-                  ? <button type="button" className="underline text-slate-200" onClick={() => go(l.target)}>{l.label}</button>
-                  : <span className="text-slate-500">{l.label}: held for this account</span>}
+                  ? <button type="button" className="underline text-ink-secondary" onClick={() => go(l.target)}>{l.label}</button>
+                  : <span className="text-ink-muted">{l.label}: held for this account</span>}
               </li>
             ))}
           </ul>
           {/* its two text boxes take the token border-strong (an input's edge: 3:1 on every surface, both themes,
               docs/CONTRAST_CENSUS.json): slate-800's border was all but unseen on the light theme */}
           <form className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); void ask(); }}>
-            <label className="text-[10px] text-slate-300 flex-1">Ask where to look
+            <label className="text-xs text-ink-secondary flex-1">Ask where to look
               <input data-testid="quran-companion-question" value={question} maxLength={200}
                 onChange={e => setQuestion(e.target.value)} className="w-full bg-transparent border border-strong rounded px-1" />
             </label>
-            <button type="submit" data-testid="quran-companion-ask" disabled={!question.trim()} className="text-[10px] underline">Ask</button>
+            <button type="submit" data-testid="quran-companion-ask" disabled={!question.trim()} className="text-xs underline">Ask</button>
           </form>
-          {asked && (asked.ruling ? <Ruling r={asked.ruling} /> : <p data-testid="quran-companion-said" className="text-[10px] text-slate-300">{asked.said}</p>)}
+          {asked && (asked.ruling ? <Ruling r={asked.ruling} /> : <p data-testid="quran-companion-said" className="text-xs text-ink-secondary">{asked.said}</p>)}
           {asked && !asked.ruling && asked.pointed && (
-            <div data-testid="quran-companion-pointed" className="text-[10px] text-slate-300 space-y-0.5">
+            <div data-testid="quran-companion-pointed" className="text-xs text-ink-secondary space-y-0.5">
               <p data-testid="quran-companion-pointed-said">{asked.pointed.said}</p>
               {asked.pointed.passages.length > 0 && (
                 <ul className="space-y-0.5">
@@ -199,39 +199,39 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
             </div>
           )}
           <form data-testid="quran-companion-search" className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); void search(query); }}>
-            <label className="text-[10px] text-slate-300 flex-1">Search the sourced text (English words, or Arabic letters you type)
+            <label className="text-xs text-ink-secondary flex-1">Search the sourced text (English words, or Arabic letters you type)
               <input data-testid="quran-companion-query" value={query} maxLength={200}
                 onChange={e => setQuery(e.target.value)} className="w-full bg-transparent border border-strong rounded px-1" />
             </label>
-            <button type="submit" data-testid="quran-companion-find" disabled={!query.trim()} className="text-[10px] underline">Search</button>
+            <button type="submit" data-testid="quran-companion-find" disabled={!query.trim()} className="text-xs underline">Search</button>
           </form>
           {about.search_so_far && (
-            <p data-testid="quran-companion-so-far" className="text-[10px] text-slate-300">{soFarSaid(about.search_so_far)}</p>
+            <p data-testid="quran-companion-so-far" className="text-xs text-ink-secondary">{soFarSaid(about.search_so_far)}</p>
           )}
-          <div className="text-[10px] text-slate-300">
+          <div className="text-xs text-ink-secondary">
             <button type="button" data-testid="quran-companion-voice" disabled={!engine.available || hearing || recording}
-              onClick={listen} className="underline disabled:no-underline disabled:text-slate-500">Voice command</button>
-            {engine.available && <span className="ml-2 text-slate-500">{(commandsFor(getPrefs().language || 'en') ?? []).join(' · ')}</span>}
-            <p data-testid="quran-companion-voice-said" className="text-[9px] text-slate-500">{voice || engine.said}</p>
+              onClick={listen} className="underline disabled:no-underline disabled:text-ink-muted">Voice command</button>
+            {engine.available && <span className="ml-2 text-ink-muted">{(commandsFor(getPrefs().language || 'en') ?? []).join(' · ')}</span>}
+            <p data-testid="quran-companion-voice-said" className="text-xs text-ink-muted">{voice || engine.said}</p>
           </div>
         </>
       )}
       {msg && <p role="alert" data-testid="quran-companion-error" className="text-[10px] text-amber-300">{msg}</p>}
       {found && (
         <div data-testid="quran-companion-results" className="space-y-1">
-          {found.ruling ? <Ruling r={found.ruling} /> : <p className="text-[10px] text-slate-300">{found.said}</p>}
-          {!found.ruling && found.so_far && <p data-testid="quran-companion-found-so-far" className="text-[10px] text-slate-300">{found.so_far}</p>}
-          <p className="text-[9px] text-slate-500">{`${found.shown} shown of ${found.matched} matched; ${found.covers}`}</p>
+          {found.ruling ? <Ruling r={found.ruling} /> : <p className="text-xs text-ink-secondary">{found.said}</p>}
+          {!found.ruling && found.so_far && <p data-testid="quran-companion-found-so-far" className="text-xs text-ink-secondary">{found.so_far}</p>}
+          <p className="text-xs text-ink-muted">{`${found.shown} shown of ${found.matched} matched; ${found.covers}`}</p>
           {found.passages.map(p => (
-            <figure key={p.passage_id} data-testid="quran-companion-hit" className="text-[10px] border-t border-slate-800 pt-1">
+            <figure key={p.passage_id} data-testid="quran-companion-hit" className="text-xs border-t border-subtle pt-1">
               {p.text_arabic !== undefined && (
                 <>
                   <ArabicLabel passage={passageWords(`${p.surah_number}:${p.ayah_number}`)} />
                   <blockquote lang="ar" dir="rtl" className="text-slate-100">{p.text_arabic}</blockquote>
                 </>
               )}
-              {p.translation_text !== undefined && <blockquote className="text-slate-200">{p.translation_text}</blockquote>}
-              <figcaption className="text-[8px] text-slate-500">{`${p.passage_label ?? p.passage_id} - ${p.credit} (rows: ${p.rows.join(', ')})`}</figcaption>
+              {p.translation_text !== undefined && <blockquote className="text-ink-secondary">{p.translation_text}</blockquote>}
+              <figcaption className="text-xs text-ink-muted">{`${p.passage_label ?? p.passage_id} - ${p.credit} (rows: ${p.rows.join(', ')})`}</figcaption>
             </figure>
           ))}
         </div>

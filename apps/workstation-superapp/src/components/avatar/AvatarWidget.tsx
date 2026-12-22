@@ -60,7 +60,7 @@ export const AvatarWidget: React.FC<AvatarWidgetProps> = ({ avatar }) => {
       </button>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        {recording ? <Square size={10} className="text-red-400" /> : <Mic size={10} className="text-ink-muted" />}
+        {recording ? <Square size={10} className="text-danger" /> : <Mic size={10} className="text-ink-muted" />}
         <span className="text-xs font-semibold text-ink-muted truncate">{context}</span>
       </div>
     </div>

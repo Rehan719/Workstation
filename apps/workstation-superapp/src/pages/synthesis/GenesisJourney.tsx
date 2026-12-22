@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { GenerationPrice } from '../../components/GenerationPrice';
 import { qmsChip, provenanceMapBadge, complianceChip, layerTitle, immuneReading, apiJson, errorMessage, bodyOrNull, bodyDetail } from '../../lib/api';
 import { asClause } from '../../lib/api';   // W1062 - the establishment's reason, whole and as a clause
-import { refusalOf } from '../../lib/agui';   // W1025 - a refusal by its reason, not its status alone
+import { aguiPost, refusalOf } from '../../lib/agui';   // W1025 - a refusal by its reason, not its status alone; W3315 - the one AG-UI client
 import { ReadFailures, useReadFailures, silenceIsRight } from '../../components/ReadFailures';   // W928
 import { REALMS as CANON_REALMS, DOMAINS as CANON_DOMAINS, PRODUCTS, PRODUCT_LABELS } from '../../lib/taxonomy';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -29,7 +29,7 @@ import { DecisionCard } from '../../components/DecisionCard';
 import { FACTS } from '../../lib/facts.generated';   // W1831 (G14) - the facts the page states, from agentic_core/facts.py   // W1798 (G14) - a review gate is decided on a decision card
 import {
   Sparkles, Loader2, AlertCircle, ChevronDown, ChevronUp,
-  Lightbulb, Layers, Rocket, ShieldCheck, Brain, Eye, FileText, Presentation,
+  Lightbulb, Layers, Rocket, ShieldCheck, Brain, Eye, FileText, Presentation, Square,
 } from 'lucide-react';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -285,6 +285,8 @@ export const GenesisJourney: React.FC = () => {
   const [result, setResult] = useState<JourneyResult | null>(null);
   const [open, setOpen] = useState<string>('phase1');
   const [establishing, setEstablishing] = useState(false);
+  //  W3315 (AP-16) - the establishment run's stop: aborting it ends the read and asks the server to stop the run
+  const establishStop = React.useRef<AbortController | null>(null);
   // §5 — the live birth log: each entry is a REAL completed establishment step from the SSE stream
   const [birthStages, setBirthStages] = useState<{ stage: string; label: string; content: string }[]>([]);
   const [vsb, setVsb] = useState<{ vsb_id: string; name: string; dashboard: string; governance?: any;
@@ -628,33 +630,41 @@ export const GenesisJourney: React.FC = () => {
       floor_served_confirmed: floorConfirmed,
       ...(enterpriseName.trim() ? { name: enterpriseName.trim() } : {}),
     });
+    //  W3315 (AP-16, P17.16; merged round G31) - the birth is read by lib/agui.ts's aguiPost, the one AG-UI client: the
+    //  run is kept in the founder's own run log, a dropped connection resumes from the last event read (the request is
+    //  never sent twice), and the stop ends the run. A stop says so and falls back to nothing.
+    const ctl = new AbortController();
+    establishStop.current = ctl;
     try {
       // §5 — watch the VSB being born: each SSE event reflects a REAL completed establishment step
-      const res = await fetch('/api/v1/genesis/establish/stream', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
-      });
-      //  W1025 - a refusal by its reason; a 2xx with no stream is said as one
-      if (!res.ok) throw new Error(await refusalOf(res));
-      if (!res.body) throw new Error('The establishment answered with no stream, so nothing is shown as established.');
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let buf = '';
+      //  W1025 - a refusal by its reason; a 2xx with no stream is said as one (aguiPost's sentences)
       let complete: any = null;
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const lines = buf.split('\n');
-        buf = lines.pop() ?? '';
-        for (const raw of lines) {
-          if (!raw.startsWith('data: ')) continue;
-          try {
-            const ev = JSON.parse(raw.slice(6));
-            setBirthStages(s => [...s, { stage: ev.stage, label: ev.label, content: ev.content }]);
-            if (ev.stage === 'complete' && ev.data) complete = ev.data;
-          } catch { silenceIsRight('a stream frame that is not JSON, a heartbeat or a cut line, carries nothing to show')(); }
-        }
+      let failed = '';
+      let started = false;   // the server opened the run: a failure after it is the run's, never retried by the fallback
+      await aguiPost<any>('/api/v1/genesis/establish/stream', JSON.parse(body),
+        ev => {
+          if (!ev || typeof ev !== 'object') return;
+          setBirthStages(s => [...s, { stage: ev.stage, label: ev.label, content: ev.content }]);
+          if (ev.stage === 'complete' && ev.data) complete = ev.data;
+        },
+        () => undefined,
+        why => { failed = why; },
+        { signal: ctl.signal, onEvent: ev => { if (ev.type === 'RUN_STARTED') started = true; } },
+      );
+      establishStop.current = null;
+      if (failed && started && !complete) {
+        //  the run was the server's and it ended without its entity: said, and not sent again through the blocking
+        //  door (the server's run may still hold the journey's claim, W1736)
+        setError(`Establishment failed: ${asClause(failed)}.`);
+        setEstablishing(false);
+        return;
       }
+      if (ctl.signal.aborted && !complete) {
+        setError('Establishment stopped: the run was stopped here, so nothing is shown as established.');
+        setEstablishing(false);
+        return;
+      }
+      if (failed) throw new Error(failed);
       if (!complete) throw new Error('stream ended without completion');
       setVsb(complete);
     } catch {
@@ -817,10 +827,10 @@ export const GenesisJourney: React.FC = () => {
               whether it checks out is the thing this stage exists to stop. */}
           {result.stage_6_develop && (
             <div data-testid="genesis-develop">
-              <p className="text-[10px] font-black uppercase tracking-widest text-highlight mb-2">§4.6 Develop — buildable artefact</p>
+              <p className="text-xs font-semibold text-highlight mb-2">§4.6 Develop — buildable artefact</p>
               <PlainText text={result.stage_6_develop} fold={fold} />
               {result.stage_verifications?.develop && (
-                <p data-testid="genesis-develop-verdict" className="text-[9px] text-slate-500 mt-2 leading-relaxed">
+                <p data-testid="genesis-develop-verdict" className="text-xs text-ink-muted mt-2 leading-relaxed">
                   {result.stage_verifications.develop.verified === true
                     ? 'The bill of materials CHECKS OUT: its line items sum to the total it states. '
                     : result.stage_verifications.develop.verified === false
@@ -842,13 +852,13 @@ export const GenesisJourney: React.FC = () => {
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">
           Workstation IDBO · Offering 2 · Build an Enterprise
         </p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">
           Genesis
         </h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           One progressive, intelligently-autonomous workflow that takes a problem from
           <span className="text-highlight"> Conceptualisation → Design &amp; Development → Commercialisation</span> —
           {/* W623 (FU-517, M1 v9 R2.0) — what the backend actually runs, as /genesis/status reports it */}
@@ -896,17 +906,17 @@ export const GenesisJourney: React.FC = () => {
               return (
                 <div key={s.id} className="flex items-center gap-2 shrink-0">
                   <div className={`px-3 py-2 rounded-xl border min-w-[112px] transition-all ${
-                    s.done ? 'bg-highlight/10 border-highlight/30' : isCurrent ? 'bg-aura/10 border-aura/40' : 'bg-slate-900 border-slate-800'}`}>
+                    s.done ? 'bg-highlight/10 border-highlight/30' : isCurrent ? 'bg-accent/10 border-aura/40' : 'bg-surface border-subtle'}`}>
                     <div className="flex items-center gap-1.5">
-                      <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black ${
-                        s.done ? 'bg-highlight text-sovereign' : isCurrent ? 'bg-aura text-sovereign' : 'bg-slate-800 text-slate-500'}`}>
+                      <span className={`w-4 h-4 rounded-full flex items-center justify-center text-xs font-black ${
+                        s.done ? 'bg-highlight text-accent-ink' : isCurrent ? 'bg-accent text-accent-ink' : 'bg-surface-raised text-ink-muted'}`}>
                         {s.done ? '✓' : i + 1}
                       </span>
-                      <span className={`text-[10px] font-black uppercase tracking-widest ${s.done ? 'text-highlight' : isCurrent ? 'text-aura' : 'text-slate-500'}`}>{s.label}</span>
+                      <span className={`text-xs font-semibold ${s.done ? 'text-highlight' : isCurrent ? 'text-accent' : 'text-ink-muted'}`}>{s.label}</span>
                     </div>
-                    <p className="text-[8px] text-slate-600 mt-1 leading-tight">{s.hint}</p>
+                    <p className="text-xs text-ink-muted mt-1 leading-tight">{s.hint}</p>
                   </div>
-                  {i < steps.length - 1 && <div className={`w-4 h-px ${s.done ? 'bg-highlight/40' : 'bg-slate-800'}`} />}
+                  {i < steps.length - 1 && <div className={`w-4 h-px ${s.done ? 'bg-highlight/40' : 'bg-surface-raised'}`} />}
                 </div>
               );
             })}
@@ -916,7 +926,7 @@ export const GenesisJourney: React.FC = () => {
 
       {/* Stage rail — the §4 fine-resolution Concept → Commercialisation lifecycle the journey runs */}
       <Card className="p-6">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-5">Concept → Commercialisation · fine-resolution lifecycle (§4)</h3>
+        <h3 className="text-xs font-semibold text-ink-muted mb-5">Concept → Commercialisation · fine-resolution lifecycle (§4)</h3>
         <div className="grid grid-cols-1 @[560px]:grid-cols-3 @[900px]:grid-cols-6 gap-3">
           {[
             { icon: Lightbulb,  key: 'concept',           label: 'Conceptualise',          desc: 'Six ways of looking at the idea → the best concept' },   // W2704 review 2 - plain words
@@ -929,15 +939,15 @@ export const GenesisJourney: React.FC = () => {
             const st = railState(key, result);
             const done = st.done;
             return (
-              <div key={label} className={`p-4 rounded-2xl border transition-all ${done ? 'bg-highlight/10 border-highlight/20' : running ? 'bg-aura/10 border-aura/30 animate-pulse' : 'bg-slate-900 border-slate-800'}`}>
+              <div key={label} className={`p-4 rounded-2xl border transition-all ${done ? 'bg-highlight/10 border-highlight/20' : running ? 'bg-accent/10 border-aura/30 animate-pulse' : 'bg-surface border-subtle'}`}>
                 <div className="flex items-center gap-2 mb-2">
-                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${done ? 'bg-highlight/20' : 'bg-slate-800'}`}>
+                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${done ? 'bg-highlight/20' : 'bg-surface-raised'}`}>
                     <Icon size={12} className={done ? 'text-highlight' : 'text-slate-500'} />
                   </div>
-                  <span className={`text-[9px] font-black uppercase tracking-widest ${done ? 'text-highlight' : 'text-slate-600'}`}>Stage {i + 1}</span>
+                  <span className={`text-xs font-semibold ${done ? 'text-highlight' : 'text-ink-muted'}`}>Stage {i + 1}</span>
                 </div>
-                <p className={`text-[11px] font-black mb-1 ${done ? 'text-white' : 'text-slate-400'}`}>{label}</p>
-                <p className="text-[9px] text-slate-600 leading-relaxed">{desc}</p>
+                <p className={`text-xs font-black mb-1 ${done ? 'text-ink' : 'text-ink-muted'}`}>{label}</p>
+                <p className="text-xs text-ink-muted leading-relaxed">{desc}</p>
                 {/* W573 (M1 R2.3) — what this stage actually did, with the journey's own basis behind
                     it. "ran" and "verified" are not the same claim and neither is "complete". */}
                 {result && (
@@ -953,8 +963,8 @@ export const GenesisJourney: React.FC = () => {
                 {/* W1242b - the stage's reason is kept whole, in a disclosure: plain words first */}
                 {result && (
                   <details className="mt-1">
-                    <summary className="text-[8px] font-black uppercase tracking-widest text-slate-600 cursor-pointer select-none">details</summary>
-                    <p data-testid={`rail-why-${i + 1}`} className="text-[8px] text-slate-500 mt-1 leading-relaxed">{st.why}</p>
+                    <summary className="text-xs font-semibold text-ink-muted cursor-pointer select-none">details</summary>
+                    <p data-testid={`rail-why-${i + 1}`} className="text-xs text-ink-muted mt-1 leading-relaxed">{st.why}</p>
                   </details>
                 )}
               </div>
@@ -966,27 +976,27 @@ export const GenesisJourney: React.FC = () => {
       {/* Input */}
       <Card className="p-8 space-y-7">
         <div>
-          <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Problem / Goal / Concept</label>
+          <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Problem / Goal / Concept</label>
           <textarea
             value={problem}
             onChange={e => setProblem(e.target.value)}
             placeholder="Describe the problem to solve or the concept to commercialise. Genesis drives it end-to-end into your own VSB."
             rows={4}
-            className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50 resize-none"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none"
           />
           {/* W1253 - the idea typed here before is back in the box, and said so */}
           {/* W1254 - said once: when the page's memory put the same idea back, its own line says so, and this one
               is not said beside it */}
           {!(restoring && recalled?.idea === keptIdea) && <>
           {keptIdea && problem === keptIdea && !result && (
-            <p role="status" data-testid="genesis-draft-restored" className="mt-2 text-[10px] text-sky-300 font-semibold leading-relaxed">
+            <p role="status" data-testid="genesis-draft-restored" className="mt-2 text-xs text-info font-semibold leading-relaxed">
               What you typed here before is back in the box. It is kept in this browser tab until the journey runs. Run it
               when you are ready, or clear the box to start again.
             </p>
           )}
           </>}
           {seedWithheld && (
-            <p role="status" data-testid="genesis-seed-withheld" className="mt-2 text-[10px] text-amber-400 font-semibold leading-relaxed">
+            <p role="status" data-testid="genesis-seed-withheld" className="mt-2 text-xs text-warn font-semibold leading-relaxed">
               The domain tool's answer was withheld, so this journey starts from your question only: {seedWithheld}
             </p>
           )}
@@ -1001,25 +1011,25 @@ export const GenesisJourney: React.FC = () => {
         </div>
         <div className="grid grid-cols-1 @[440px]:grid-cols-2 gap-6">
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Realm</label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Realm</label>
             <div className="flex flex-wrap gap-2">
               {REALMS.map(r => (
                 <button key={r} type="button" onClick={() => setRealm(r)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${realm === r ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'}`}>{r}</button>
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${realm === r ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>{r}</button>
               ))}
             </div>
           </div>
           <div>
-            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Domain</label>
+            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Domain</label>
             <div className="flex flex-wrap gap-2">
               {DOMAINS.map(d => (
                 <button key={d} type="button" onClick={() => setDomain(d)} aria-pressed={domain === d}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${domain === d ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'}`}>{d}</button>
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${domain === d ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>{d}</button>
               ))}
             </div>
             {/* W1254 - no domain is chosen for the person: the one their own words point to is offered, to confirm */}
             {!domain && (
-              <p data-testid="genesis-domain-said" className="text-[10px] text-slate-400 mt-2 leading-relaxed">
+              <p data-testid="genesis-domain-said" className="text-xs text-ink-muted mt-2 leading-relaxed">
                 {guess.domain ? (
                   <>
                     From your words ({guess.words.map(w => `"${w}"`).join(', ')}), this looks like {guess.label}.{' '}
@@ -1037,54 +1047,54 @@ export const GenesisJourney: React.FC = () => {
           <AdultLearnersConfirm checked={adultLearners} onChange={setAdultLearners} what="journey" testId="adult-learners" />
         )}
         <div>
-          <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Product (optional)</label>
+          <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Product (optional)</label>
           <div className="flex flex-wrap gap-2" data-testid="genesis-product-picker">
             {PRODUCTS.map(p => (
               <button key={p} type="button" onClick={() => setProduct(product === p ? null : p)} title={PRODUCT_LABELS[p]}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${product === p ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'}`}>{p}</button>
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${product === p ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>{p}</button>
             ))}
           </div>
-          <p className="text-[9px] text-slate-600 mt-1">{product ? PRODUCT_LABELS[product] : 'None chosen — the journey records that no product was chosen.'}</p>
+          <p className="text-xs text-ink-muted mt-1">{product ? PRODUCT_LABELS[product] : 'None chosen — the journey records that no product was chosen.'}</p>
           {/* W628 (FU-537) — the choice is recorded with the journey and does not yet change how any stage runs */}
-          <p data-testid="genesis-product-record-only" className="text-[9px] text-amber-400/80 mt-1">Recorded only: the product is saved with this journey and its entity, but no stage runs differently by product yet.</p>
+          <p data-testid="genesis-product-record-only" className="text-xs text-warn mt-1">Recorded only: the product is saved with this journey and its entity, but no stage runs differently by product yet.</p>
         </div>
         {/* W2327 (SC15, P10.24 cl 1) - stage 3 may read the founder's own evidence: one enquiry or dossier id, nothing else */}
         <div>
-          <label htmlFor="genesis-evidence-id" className="text-[9px] font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Your evidence (optional)</label>
+          <label htmlFor="genesis-evidence-id" className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Your evidence (optional)</label>
           <input id="genesis-evidence-id" data-testid="genesis-evidence-id" value={evidenceId} maxLength={40}
             onChange={e => setEvidenceId(e.target.value)} placeholder="enq-… or dos-…"
-            className="bg-surface border border-subtle rounded-lg text-[11px] text-ink px-3 py-2 w-56" />
-          <p className="text-[9px] text-ink-muted mt-1">An enquiry or a dossier of your own from the Science hub. Stage 3 reads its verified list and cited sentences with their evidence cutoff; never a run, never your library.</p>
+            className="bg-surface border border-subtle rounded-lg text-xs text-ink px-3 py-2 w-56" />
+          <p className="text-xs text-ink-muted mt-1">An enquiry or a dossier of your own from the Science hub. Stage 3 reads its verified list and cited sentences with their evidence cutoff; never a run, never your library.</p>
         </div>
         {/* §5 — one continuous workflow: optionally take the challenge all the way to a living VSB enterprise */}
         <div className="pt-2 flex flex-col @[560px]:flex-row @[560px]:items-end gap-3 flex-wrap">
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" checked={establishOnComplete} onChange={e => setEstablishOnComplete(e.target.checked)}
               className="accent-highlight w-4 h-4" aria-label="Establish a VSB on completion" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Establish a VSB on completion <span className="text-slate-600 normal-case">(one continuous workflow; the result says whether it is established or its body is still pending)</span></span>
+            <span className="text-xs font-semibold text-ink-muted">Establish a VSB on completion <span className="text-ink-muted normal-case">(one continuous workflow; the result says whether it is established or its body is still pending)</span></span>
           </label>
           {establishOnComplete && (
             <div>
-              <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1 block">Enterprise name <span className="normal-case tracking-normal text-slate-600">(needed: the enterprise is registered under this name)</span></label>
+              <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-1 block">Enterprise name <span className="normal-case tracking-normal text-ink-muted">(needed: the enterprise is registered under this name)</span></label>
               <input aria-label="Enterprise name" value={enterpriseName} onChange={e => setEnterpriseName(e.target.value)} maxLength={60}
                 placeholder="Name your enterprise"
-                className="bg-slate-900 border border-slate-800 rounded-lg text-[11px] text-slate-200 px-3 py-2 focus:outline-none focus:border-highlight/50 w-56" />
+                className="bg-surface border border-subtle rounded-lg text-xs text-ink-secondary px-3 py-2 focus:outline-none focus:border-highlight/50 w-56" />
             </div>
           )}
           {establishOnComplete && entityTypes.length > 0 && (
             <div>
-              <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1 block">Legal / economic form</label>
+              <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-1 block">Legal / economic form</label>
               <select aria-label="Legal / economic form" value={entityType} onChange={e => setEntityType(e.target.value)}
-                className="bg-slate-900 border border-slate-800 rounded-lg text-[11px] font-black uppercase text-slate-300 px-3 py-2 focus:outline-none focus:border-highlight/50">
+                className="bg-surface border border-subtle rounded-lg text-xs font-black uppercase text-ink-secondary px-3 py-2 focus:outline-none focus:border-highlight/50">
                 {entityTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
               {/* W1757 (M19) - the server's sentence beside the form */}
-              {noCompanyFormed && <p data-testid="genesis-no-company-formed-first" className="text-[9px] text-slate-500 mt-1 max-w-md leading-relaxed">{noCompanyFormed}</p>}
+              {noCompanyFormed && <p data-testid="genesis-no-company-formed-first" className="text-xs text-ink-muted mt-1 max-w-md leading-relaxed">{noCompanyFormed}</p>}
             </div>
           )}
         </div>
         <div className="flex items-center gap-4 pt-2">
-          <Button onClick={run} disabled={running || !problem.trim()} className="flex items-center gap-2 bg-highlight text-sovereign">
+          <Button onClick={run} disabled={running || !problem.trim()} className="flex items-center gap-2 bg-highlight text-accent-ink">
             {running ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
             {/* W2708 (an adviser demo) - plain words while it runs */}
             {running ? (establishOnComplete ? 'Concept → enterprise…' : 'Running the journey…')
@@ -1092,10 +1102,10 @@ export const GenesisJourney: React.FC = () => {
           </Button>
           {/* W1690 - beside the button: the journey's answer was set aside, because who is signed in changed while it was out */}
           {answerAside && <p role="status" className="text-amber-400 text-xs font-bold leading-relaxed">{answerAside}</p>}
-          {error && <p className="text-vital text-xs font-bold flex items-center gap-2"><AlertCircle size={14} /> {error}</p>}
+          {error && <p className="text-danger text-xs font-bold flex items-center gap-2"><AlertCircle size={14} /> {error}</p>}
           {/* W1736 (M19) - a repeat of a journey already established names the entity it made, with a link to it */}
           {alreadyEstablished && (
-            <p role="status" data-testid="genesis-already-established" className="text-amber-300 text-xs font-bold leading-relaxed">
+            <p role="status" data-testid="genesis-already-established" className="text-warn text-xs font-bold leading-relaxed">
               {alreadyEstablished.message}{' '}
               <button type="button" data-testid="genesis-already-established-open" className="underline text-highlight"
                       onClick={() => navigate(`/vsb-cockpit?vsb=${encodeURIComponent(alreadyEstablished.vsb_id)}`)}>
@@ -1110,55 +1120,55 @@ export const GenesisJourney: React.FC = () => {
         {asking && (
           <div role="region" aria-label="Before Genesis starts" data-testid="genesis-asking"
             className="p-5 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-4">
-            <p data-testid="genesis-asking-said" className="text-sm font-bold text-amber-200 leading-relaxed">
+            <p data-testid="genesis-asking-said" className="text-sm font-bold text-warn leading-relaxed">
               {check.thin
                 ? 'Your idea does not yet say enough for Genesis to plan from, so nothing has been sent and no enterprise has been registered. Answer the questions below, or go ahead anyway.'
                 : 'Before Genesis starts, it needs what is listed below. Nothing has been sent and no enterprise has been registered.'}
             </p>
             {check.thin && (
               <>
-                <p data-testid="genesis-asking-rule" className="text-[10px] text-slate-400 leading-relaxed">{IDEA_RULE}</p>
+                <p data-testid="genesis-asking-rule" className="text-xs text-ink-muted leading-relaxed">{IDEA_RULE}</p>
                 <ol data-testid="genesis-questions" className="space-y-3">
                   {check.questions.map(q => (
                     <li key={q.key}>
-                      <label className="text-xs font-bold text-white block">
+                      <label className="text-xs font-bold text-ink block">
                         {q.ask}
                         <input aria-label={q.ask} value={answers[q.key] ?? ''} maxLength={300}
                           onChange={e => { const v = e.target.value; setAnswers(a => ({ ...a, [q.key]: v })); }}
-                          className="mt-1 w-full bg-slate-900 border border-slate-800 rounded-lg text-xs text-slate-200 px-3 py-2 font-normal focus:outline-none focus:border-amber-500/50" />
+                          className="mt-1 w-full bg-surface border border-subtle rounded-lg text-xs text-ink-secondary px-3 py-2 font-normal focus:outline-none focus:border-amber-500/50" />
                       </label>
-                      <p className="text-[10px] text-slate-500 mt-1">{q.example}</p>
+                      <p className="text-xs text-ink-muted mt-1">{q.example}</p>
                     </li>
                   ))}
                 </ol>
               </>
             )}
             {!domain && (
-              <p data-testid="genesis-asking-domain" className="text-xs text-slate-200 leading-relaxed">
+              <p data-testid="genesis-asking-domain" className="text-xs text-ink-secondary leading-relaxed">
                 Choose the domain this idea belongs to, under Domain above.
                 {guess.domain ? ` From your words, it looks like ${guess.label}.` : ''}
               </p>
             )}
             {needsName && (
-              <p data-testid="genesis-asking-name" className="text-xs text-slate-200 leading-relaxed">
+              <p data-testid="genesis-asking-name" className="text-xs text-ink-secondary leading-relaxed">
                 Type the enterprise&apos;s name in Enterprise name above. The enterprise is registered under that name, so the
                 name is asked before anything is registered.
               </p>
             )}
             <div className="flex items-center gap-3 flex-wrap">
               <Button type="button" data-testid="genesis-asking-start" onClick={startAnswered}
-                disabled={!domain || needsName || !answered} className="bg-highlight text-sovereign text-xs">
+                disabled={!domain || needsName || !answered} className="bg-highlight text-accent-ink text-xs">
                 {check.thin ? 'Add my answers and start' : 'Start the journey'}
               </Button>
               {check.thin && (
                 <Button type="button" data-testid="genesis-asking-anyway" onClick={goAheadAnyway} disabled={!domain || needsName}
-                  variant="outline" className="text-xs border-slate-700 text-slate-300">Go ahead anyway</Button>
+                  variant="outline" className="text-xs border-subtle text-ink-secondary">Go ahead anyway</Button>
               )}
               <button type="button" data-testid="genesis-asking-close" onClick={() => setAsking(false)}
-                className="text-[10px] font-bold text-slate-400 underline underline-offset-2">Back to my idea</button>
+                className="text-xs font-bold text-ink-muted underline underline-offset-2">Back to my idea</button>
             </div>
             {(!domain || needsName || (check.thin && !answered)) && (
-              <p data-testid="genesis-asking-needs" className="text-[10px] text-amber-300 leading-relaxed">
+              <p data-testid="genesis-asking-needs" className="text-xs text-warn leading-relaxed">
                 {[!domain ? 'Choose a domain first.' : '',
                   needsName ? 'Give the enterprise a name first.' : '',
                   check.thin && !answered ? 'Answer each question to add it to your idea, or go ahead anyway with what you have written so far.' : '',
@@ -1192,9 +1202,9 @@ export const GenesisJourney: React.FC = () => {
         return (
           <Card className="p-5 border-sky-500/30 bg-sky-500/5">
             <div role="status" data-testid="genesis-my-work" className="space-y-2">
-              {said && <p data-testid="genesis-my-work-said" className="text-sm font-bold text-sky-200 leading-relaxed">{said}</p>}
+              {said && <p data-testid="genesis-my-work-said" className="text-sm font-bold text-info leading-relaxed">{said}</p>}
               {restoring && !!recalled?.idea && !here && problem === recalled.idea && (
-                <p data-testid="genesis-restored" className="text-xs text-slate-300 leading-relaxed">
+                <p data-testid="genesis-restored" className="text-xs text-ink-secondary leading-relaxed">
                   {(() => {
                     const also = [recalled?.domain && domain === recalled.domain ? 'domain' : '',
                                   recalled?.name && enterpriseName === recalled.name ? 'name' : ''].filter(Boolean);
@@ -1206,16 +1216,16 @@ export const GenesisJourney: React.FC = () => {
               <div className="flex items-center gap-4 flex-wrap">
                 {(here?.state !== 'not saved') && (here || before) && (
                   <a href={to} data-testid="genesis-my-work-link" onClick={e => { e.preventDefault(); navigate(to); }}
-                    className="text-xs font-black text-sky-300 underline underline-offset-2">{linkText}</a>
+                    className="text-xs font-black text-info underline underline-offset-2">{linkText}</a>
                 )}
                 {!here && before?.state === 'saved' && before.vsbId && (
                   <button type="button" data-testid="genesis-my-work-enterprise"
                     onClick={() => navigate(`/vsb-cockpit?vsb=${encodeURIComponent(before.vsbId ?? '')}`)}
-                    className="text-xs font-black text-sky-300 underline underline-offset-2">Open its enterprise</button>
+                    className="text-xs font-black text-info underline underline-offset-2">Open its enterprise</button>
                 )}
                 {!running && (
                   <button type="button" data-testid="genesis-start-over" onClick={startOver}
-                    className="text-xs font-bold text-slate-400 underline underline-offset-2">Start over</button>
+                    className="text-xs font-bold text-ink-muted underline underline-offset-2">Start over</button>
                 )}
               </div>
             </div>
@@ -1231,34 +1241,34 @@ export const GenesisJourney: React.FC = () => {
           {notice && (
             <Card className="p-5 border-amber-500/40 bg-amber-500/5">
               <div role="status" data-testid="genesis-no-model" className="space-y-2">
-                <p data-testid="genesis-no-model-said" className="text-sm font-bold text-amber-300 leading-relaxed">{notice.said}</p>
-                <p data-testid="genesis-no-model-saved" className="text-xs text-slate-300 leading-relaxed">{notice.saved}</p>
-                <p data-testid="genesis-no-model-how" className="text-xs text-slate-300 leading-relaxed">{notice.how}</p>
+                <p data-testid="genesis-no-model-said" className="text-sm font-bold text-warn leading-relaxed">{notice.said}</p>
+                <p data-testid="genesis-no-model-saved" className="text-xs text-ink-secondary leading-relaxed">{notice.saved}</p>
+                <p data-testid="genesis-no-model-how" className="text-xs text-ink-secondary leading-relaxed">{notice.how}</p>
               </div>
             </Card>
           )}
           {result.product_source && (
-            <p className="text-[10px] text-slate-500" data-testid="journey-product">
+            <p className="text-xs text-ink-muted" data-testid="journey-product">
               Product: {result.product_label || result.product} — {result.product_source}
             </p>
           )}
           {/* §4.9 (W306) — take the journey out in any selectable live format */}
-          <Card className="p-4 border-slate-800 flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Export the journey (§4.9) as a deliverable</p>
+          <Card className="p-4 border-subtle flex items-center justify-between gap-3 flex-wrap">
+            <p className="text-xs font-semibold text-ink-muted">Export the journey (§4.9) as a deliverable</p>
             <div className="flex items-center gap-2">
               <Button onClick={() => exportJourney('report')} disabled={!!exporting}
-                className="flex items-center gap-2 bg-slate-900 text-highlight text-[11px]">
+                className="flex items-center gap-2 bg-surface text-highlight text-xs">
                 {exporting === 'report' ? <Loader2 size={12} className="animate-spin" /> : <FileText size={12} />} Report
               </Button>
               <Button onClick={() => exportJourney('presentation')} disabled={!!exporting}
-                className="flex items-center gap-2 bg-slate-900 text-aura text-[11px]">
+                className="flex items-center gap-2 bg-surface text-accent text-xs">
                 {exporting === 'presentation' ? <Loader2 size={12} className="animate-spin" /> : <Presentation size={12} />} Presentation
               </Button>
             </div>
           </Card>
           {/* W1242b - what served each call and the stage checks are kept whole, in one closed disclosure */}
           <details data-testid="genesis-technical-details" className="space-y-4">
-            <summary className="text-[9px] font-black uppercase tracking-widest text-slate-500 cursor-pointer select-none">Details: what answered each call, and the stage checks</summary>
+            <summary className="text-xs font-semibold text-ink-muted cursor-pointer select-none">Details: what answered each call, and the stage checks</summary>
           {/* §6 × §10 (W436, v10 item 1a) — WHO SERVED THIS, above the results. The floor was
               disclosed on exactly one developer page while this journey showed a green "5/5
               verified" over floor-served output. The user must see what produced their result
@@ -1266,24 +1276,24 @@ export const GenesisJourney: React.FC = () => {
           {result.ai_provenance?.served_by && (
             <Card className={`p-4 ${provenanceMapBadge(result.ai_provenance.served_by, result.ai_provenance.any_external).cls.includes('amber') ? 'border-amber-500/30 bg-amber-500/5' : 'border-emerald-500/20'}`}>
               <div className="flex items-center justify-between gap-3 flex-wrap">
-                <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500">What served this journey</h3>
-                <span className="text-[9px] font-mono text-slate-400">
+                <h3 className="text-xs font-semibold text-ink-muted">What served this journey</h3>
+                <span className="text-xs font-mono text-ink-muted">
                   {Object.entries(result.ai_provenance.served_by).map(([k, n]) => `${k} ×${n}`).join(' · ')}
                   {result.ai_provenance.any_external ? ' · external used' : ' · no external'}
                   {((result.ai_provenance as any).failed_calls || 0) > 0 && (
-                    <span className="text-vital"> · {(result.ai_provenance as any).failed_calls} calls did not run</span>
+                    <span className="text-danger"> · {(result.ai_provenance as any).failed_calls} calls did not run</span>
                   )}
                 </span>
               </div>
               {(result.ai_provenance.served_by['native'] || 0) > 0 && (
-                <p className="text-[10px] text-amber-400/90 font-semibold mt-1.5 leading-relaxed">
+                <p className="text-xs text-warn font-semibold mt-1.5 leading-relaxed">
                   The deterministic native floor served {result.ai_provenance.served_by['native']} of
                   these calls — honest structured composition from your inputs, not generative model
                   reasoning. Run a local model (see /native-ai) for generative output.
                 </p>
               )}
               {result.stages_note && (
-                <p className="text-[10px] text-slate-500 font-semibold mt-1 leading-relaxed">{result.stages_note}</p>
+                <p className="text-xs text-ink-muted font-semibold mt-1 leading-relaxed">{result.stages_note}</p>
               )}
             </Card>
           )}
@@ -1295,7 +1305,7 @@ export const GenesisJourney: React.FC = () => {
           {result.stage_verifications && (
             <Card className="p-4 border-emerald-500/20">
               <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
-                <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2"><ShieldCheck size={13} className="text-slate-500" /> Stage checks — coverage and structure proxies, not tests (§5)</h3>
+                <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><ShieldCheck size={13} className="text-slate-500" /> Stage checks — coverage and structure proxies, not tests (§5)</h3>
                 {result.stages_verified && (
                   // W460 — "0/0 verified" was green: emerald only when every ASSESSABLE stage verified
                   <span className={`text-[9px] font-black uppercase ${(() => { const [n, m] = String(result.stages_verified).split('/').map(Number); return m > 0 && n === m ? 'text-emerald-400' : m === 0 ? 'text-slate-500' : 'text-amber-400'; })()}`}>
@@ -1309,7 +1319,7 @@ export const GenesisJourney: React.FC = () => {
               <div className="flex flex-wrap gap-2">
                 {Object.entries(result.stage_verifications).map(([stage, v]) => (
                   <span key={stage} title={v.verified === null ? (v.basis || 'not assessable — floor-served') : `score ${v.score} · sections ${v.sections_present}`}
-                    className={`text-[9px] font-black uppercase px-2 py-1 rounded ${v.verified === null ? 'bg-slate-800 text-slate-500' : v.verified ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}`}>
+                    className={`text-xs font-black uppercase px-2 py-1 rounded ${v.verified === null ? 'bg-surface-raised text-ink-muted' : v.verified ? 'bg-emerald-500/15 text-ok' : 'bg-amber-500/15 text-warn'}`}>
                     {v.verified === null ? '—' : v.verified ? '✓' : '⚠'} {stage} · {/* W631 (FU-551) — no percentage on a stage the backend calls not assessable */}{v.verified === null ? 'n/a' : `${Math.round(v.score * 100)}%`}
                   </span>
                 ))}
@@ -1320,12 +1330,12 @@ export const GenesisJourney: React.FC = () => {
           {phases.map(p => (
             <Card key={p.key} className="p-0 overflow-hidden border-slate-800/80">
               <button type="button" onClick={() => setOpen(open === p.key ? '' : p.key)}
-                className="w-full flex items-center justify-between p-5 text-left hover:bg-slate-800/30 transition-all">
+                className="w-full flex items-center justify-between p-5 text-left hover:bg-surface-raised/30 transition-all">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-xl bg-highlight/10 flex items-center justify-center"><p.icon size={14} className="text-highlight" /></div>
                   <div>
-                    <p className="font-black text-white text-sm">Phase {p.n} · {p.label}</p>
-                    <p className="text-[9px] font-bold uppercase text-slate-500 mt-0.5">{p.blurb}</p>
+                    <p className="font-black text-ink text-sm">Phase {p.n} · {p.label}</p>
+                    <p className="text-xs font-bold uppercase text-ink-muted mt-0.5">{p.blurb}</p>
                   </div>
                 </div>
                 {open === p.key ? <ChevronUp size={14} className="text-slate-500" /> : <ChevronDown size={14} className="text-slate-500" />}
@@ -1336,33 +1346,33 @@ export const GenesisJourney: React.FC = () => {
 
           {/* §4.3 — Innovate & Research: best/latest approaches across science·tech·business·ops·law */}
           {result.stage_3_innovate_research && (
-            <Card className="p-5 border-slate-800">
+            <Card className="p-5 border-subtle">
               <div className="flex items-center gap-2 mb-2">
-                <Eye size={15} className="text-aura" />
-                <h3 className="text-xs font-black uppercase tracking-widest text-aura">Innovate &amp; Research (§4.3)</h3>
+                <Eye size={15} className="text-accent" />
+                <h3 className="text-xs font-semibold text-accent">Innovate &amp; Research (§4.3)</h3>
               </div>
               {/* W800 (FU-981, ledger v17 R2[1]) - the subtitle follows what served the stage. It promised the
                   best and latest approaches across five fields over a frame the floor built from the founder's
                   own words. */}
-              <p data-testid="genesis-research-subtitle" className="text-[10px] text-slate-600 mb-2">
+              <p data-testid="genesis-research-subtitle" className="text-xs text-ink-muted mb-2">
                 {result.stage_verifications?.research?.floor_served === true
                   ? 'The structured floor served this stage, not a model: what follows is a frame built from your own words under the requested headings. No approach was found, researched or compared.'
                   : 'Best & latest approaches + innovative options across science · technology · business · operations · law — feeding the candidate solutions below.'}
               </p>
               {/* W2300 (SC01, P10.1 cl 5) - beside the stage, in the server's words: no retrieval, no evidence cutoff */}
-              {result.research_basis && <p data-testid="genesis-research-basis" className="text-[10px] text-amber-400 mb-2">{result.research_basis}</p>}
+              {result.research_basis && <p data-testid="genesis-research-basis" className="text-xs text-warn mb-2">{result.research_basis}</p>}
               {/* W2327 (SC15, P10.24 cl 1) - the founder's own evidence beside the stage, in the records' own words */}
               {result.research_evidence && (
                 <div data-testid="genesis-research-evidence" className="mb-3 border border-subtle rounded-lg p-2 bg-surface">
-                  <p data-testid="genesis-research-evidence-cutoff" className="text-[10px] text-ink">Evidence cutoff: {result.research_evidence.evidence_cutoff}</p>
+                  <p data-testid="genesis-research-evidence-cutoff" className="text-xs text-ink">Evidence cutoff: {result.research_evidence.evidence_cutoff}</p>
                   <ul className="mt-1 space-y-1">
                     {result.research_evidence.cited_sentences.map((s, i) => (
-                      <li key={`s${i}`} data-testid="genesis-research-evidence-sentence" className="text-[10px] text-ink">{s.sentence}</li>
+                      <li key={`s${i}`} data-testid="genesis-research-evidence-sentence" className="text-xs text-ink">{s.sentence}</li>
                     ))}
                   </ul>
                   <ul className="mt-1 space-y-1">
                     {result.research_evidence.verified.map(v => (
-                      <li key={v.source_id} data-testid="genesis-research-evidence-reference" className="text-[10px] text-ink-muted">
+                      <li key={v.source_id} data-testid="genesis-research-evidence-reference" className="text-xs text-ink-muted">
                         {(v.title || v.source_id) + (v.levels.length ? ` (${v.levels.join('; ')})` : '')}
                       </li>
                     ))}
@@ -1375,14 +1385,14 @@ export const GenesisJourney: React.FC = () => {
 
           {/* §4.5 — Model · Simulate · Optimise · Rank: candidate solutions evidence-ranked, best selected */}
           {result.stage_5_model_simulate_rank && (
-            <Card className="p-5 border-aura/30 bg-aura/5">
+            <Card className="p-5 border-aura/30 bg-accent/5">
               <div className="flex items-center gap-2 mb-1">
-                <Layers size={15} className="text-aura" />
-                <h3 className="text-xs font-black uppercase tracking-widest text-aura">Model · Simulate · Optimise · Rank (§4.5)</h3>
+                <Layers size={15} className="text-accent" />
+                <h3 className="text-xs font-semibold text-accent">Model · Simulate · Optimise · Rank (§4.5)</h3>
               </div>
               <details data-testid="rank-method-details" className="mb-3">
-                <summary className="text-[9px] font-black uppercase tracking-widest text-slate-500 cursor-pointer select-none">Details: how the candidates were compared</summary>
-                <p className="text-[10px] text-slate-500 mt-1">{result.stage_5_model_simulate_rank.method}</p>
+                <summary className="text-xs font-semibold text-ink-muted cursor-pointer select-none">Details: how the candidates were compared</summary>
+                <p className="text-xs text-ink-muted mt-1">{result.stage_5_model_simulate_rank.method}</p>
               </details>
               {/* W436 (v10 item 1d) — when the three "alternatives" came back IDENTICAL, ranking
                   them is a comparison that never happened. W434 put the disclosure in the payload;
@@ -1390,7 +1400,7 @@ export const GenesisJourney: React.FC = () => {
                   distinct options were weighed. */}
               {result.stage_5_model_simulate_rank.candidates_are_alternatives === false ? (
                 <div role="status" data-testid="rank-not-alternatives" className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 mb-2">
-                  <p className="text-[10px] font-bold text-amber-400 leading-relaxed">
+                  <p className="text-xs font-bold text-warn leading-relaxed">
                     {result.stage_5_model_simulate_rank.comparison_note ||
                       'All candidates returned identical text — no comparison was possible, so no ranking is shown.'}
                   </p>
@@ -1400,34 +1410,34 @@ export const GenesisJourney: React.FC = () => {
                 {result.stage_5_model_simulate_rank.candidates.map(c => {
                   const isWin = c.id === result.stage_5_model_simulate_rank!.selected;
                   return (
-                    <div key={c.id} data-testid={`rank-candidate-${c.id}`} className={`p-3 rounded-xl border ${isWin ? 'border-aura/50 bg-aura/10' : 'border-slate-800 bg-slate-950'}`}>
+                    <div key={c.id} data-testid={`rank-candidate-${c.id}`} className={`p-3 rounded-xl border ${isWin ? 'border-aura/50 bg-accent/10' : 'border-subtle bg-overlay'}`}>
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className={`text-[9px] font-black w-5 h-5 rounded-full flex items-center justify-center ${isWin ? 'bg-aura text-sovereign' : 'bg-slate-800 text-slate-400'}`}>{c.rank}</span>
-                          <span className="text-[11px] font-black text-white uppercase tracking-wide truncate">{c.id}</span>
-                          {isWin && <span data-testid="rank-selected" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-aura/20 text-aura shrink-0">selected</span>}
+                          <span className={`text-xs font-black w-5 h-5 rounded-full flex items-center justify-center ${isWin ? 'bg-accent text-accent-ink' : 'bg-surface-raised text-ink-muted'}`}>{c.rank}</span>
+                          <span className="text-xs font-black text-ink uppercase tracking-wide truncate">{c.id}</span>
+                          {isWin && <span data-testid="rank-selected" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-accent/20 text-accent shrink-0">selected</span>}
                           {/* W485 — a vetoed candidate is SHOWN as vetoed. The page used to print the veto
                               sentence while chipping the same candidate 'selected' and carrying it into Design. */}
                           {(result.stage_5_model_simulate_rank!.vetoed || []).includes(c.id) &&
-                            <span data-testid="rank-vetoed" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-vital/20 text-vital shrink-0"
+                            <span data-testid="rank-vetoed" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/20 text-danger shrink-0"
                               title="§11 screen FAIL — this candidate cannot be selected">vetoed</span>}
                         </div>
-                        <span className="text-[9px] font-mono text-slate-500 shrink-0" title={`coverage ${c.coverage} · specificity ${c.specificity} · structure ${c.structure}`}>
+                        <span className="text-xs font-mono text-ink-muted shrink-0" title={`coverage ${c.coverage} · specificity ${c.specificity} · structure ${c.structure}`}>
                           score {c.score}
                           {/* §4.5 (W305) — the ranking's simulated-evidence component, declared */}
                           {/* W635 (FU-574) — shown only when a simulation produced one; the tooltip reads the record */}
                           {(c as any).simulation_score != null && (
-                            <span className="text-aura/70 ml-1" title={(c as any).simulation_score_basis ?? 'forward-simulated through the owned digital-twin pattern (declared weights 60/40)'}>· sim {(c as any).simulation_score}</span>
+                            <span className="text-accent ml-1" title={(c as any).simulation_score_basis ?? 'forward-simulated through the owned digital-twin pattern (declared weights 60/40)'}>· sim {(c as any).simulation_score}</span>
                           )}
                         </span>
                       </div>
-                      <p className="text-[9px] text-slate-500 mt-1 leading-snug">{c.framing}</p>
+                      <p className="text-xs text-ink-muted mt-1 leading-snug">{c.framing}</p>
                     </div>
                   );
                 })}
               </div>
               )}
-              <p data-testid="rank-selection-basis" className="text-[9px] text-slate-600 mt-2">
+              <p data-testid="rank-selection-basis" className="text-xs text-ink-muted mt-2">
                 {result.stage_5_model_simulate_rank.selection_basis}
                 {result.stage_5_model_simulate_rank.blocked_by_screen
                   ? " — nothing is carried into Design: the journey stops here."
@@ -1439,8 +1449,8 @@ export const GenesisJourney: React.FC = () => {
                   reader is, not only in the payload. */}
               {result.stage_5_model_simulate_rank.blocked_by_screen && (
                 <div role="status" data-testid="rank-blocked" className="mt-2 p-3 rounded-xl border border-vital/40 bg-vital/5">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-vital mb-1">Blocked by the §11 screen</p>
-                  <p className="text-[10px] font-bold text-slate-300 leading-relaxed">
+                  <p className="text-xs font-semibold text-danger mb-1">Blocked by the §11 screen</p>
+                  <p className="text-xs font-bold text-ink-secondary leading-relaxed">
                     {result.stage_5_model_simulate_rank.blocked_reason
                       || 'Every candidate was vetoed, so no approach was selected.'}
                   </p>
@@ -1449,12 +1459,12 @@ export const GenesisJourney: React.FC = () => {
               {/* W436 (v10 item 1b) — what this ranking measured and what it honestly could not,
                   rendered beside the scores rather than left in the payload. */}
               <details data-testid="rank-measured-details" className="mt-1.5">
-                <summary className="text-[9px] font-black uppercase tracking-widest text-slate-500 cursor-pointer select-none">Details: what this comparison measured</summary>
+                <summary className="text-xs font-semibold text-ink-muted cursor-pointer select-none">Details: what this comparison measured</summary>
               {result.stage_5_model_simulate_rank.honesty && (
-                <p className="text-[9px] text-slate-500 mt-1.5 leading-relaxed">{result.stage_5_model_simulate_rank.honesty}</p>
+                <p className="text-xs text-ink-muted mt-1.5 leading-relaxed">{result.stage_5_model_simulate_rank.honesty}</p>
               )}
               {result.stage_5_model_simulate_rank.criteria_not_measured && (
-                <p className="text-[9px] text-slate-600 mt-1 leading-relaxed">
+                <p className="text-xs text-ink-muted mt-1 leading-relaxed">
                   Not measured at selection time:{' '}
                   {Object.entries(result.stage_5_model_simulate_rank.criteria_not_measured)
                     .map(([k, why]) => `${k} (${why})`).join(' · ')}.
@@ -1466,12 +1476,12 @@ export const GenesisJourney: React.FC = () => {
 
           {/* §4.7 — Enhance via Operational Intelligence: deliverability · compliance · operability */}
           {result.stage_7_operational_intelligence && (
-            <Card className="p-5 border-slate-800">
+            <Card className="p-5 border-subtle">
               <div className="flex items-center gap-2 mb-2">
-                <ShieldCheck size={15} className="text-aura" />
-                <h3 className="text-xs font-black uppercase tracking-widest text-aura">Operational Intelligence (§4.7)</h3>
+                <ShieldCheck size={15} className="text-accent" />
+                <h3 className="text-xs font-semibold text-accent">Operational Intelligence (§4.7)</h3>
               </div>
-              <p data-testid="genesis-operations-subtitle" className="text-[10px] text-slate-600 mb-2">
+              <p data-testid="genesis-operations-subtitle" className="text-xs text-ink-muted mb-2">
                 {result.stage_verifications?.operations?.floor_served === true
                   ? 'The structured floor served this stage, not a model: the headings below name deliverability, compliance and operability, and nothing under them assessed any of the three.'
                   : 'Addresses deliverability, compliance (legal · regulatory · EHS · Sharia · ethical) and operability before commercialisation.'}
@@ -1493,16 +1503,16 @@ export const GenesisJourney: React.FC = () => {
                   : 'Journey Complete — Record Only (no enterprise established)'}
               </h3>
             </div>
-            <p className="text-sm text-slate-300 leading-relaxed">{result.deliverable}</p>
+            <p className="text-sm text-ink-secondary leading-relaxed">{result.deliverable}</p>
             {/* W1242b - the calls, the intent gate and the quality chips are kept whole, in one closed disclosure */}
             <details data-testid="genesis-journey-details" className="mt-4">
-              <summary className="text-[9px] font-black uppercase tracking-widest text-slate-500 cursor-pointer select-none">Details: the calls this journey made, the intent gate and the quality checks</summary>
+              <summary className="text-xs font-semibold text-ink-muted cursor-pointer select-none">Details: the calls this journey made, the intent gate and the quality checks</summary>
             {result.engines_used_basis && (
-              <p className="text-[10px] text-slate-500 leading-relaxed mt-4" data-testid="journey-engines-basis">{result.engines_used_basis}</p>
+              <p className="text-xs text-ink-muted leading-relaxed mt-4" data-testid="journey-engines-basis">{result.engines_used_basis}</p>
             )}
             <div className="flex flex-wrap items-center gap-2 mt-4">
               {result.engines_used.map(e => (
-                <span key={e} className="px-2 py-0.5 rounded-md bg-highlight/10 text-highlight text-[9px] font-black uppercase tracking-wider">{e}</span>
+                <span key={e} className="px-2 py-0.5 rounded-md bg-highlight/10 text-highlight text-xs font-black uppercase tracking-wider">{e}</span>
               ))}
             </div>
             {/* P3.30 (ledger v13 R2[1]) — the chips name the CALLS this journey made. On an all-floor journey they read
@@ -1513,7 +1523,7 @@ export const GenesisJourney: React.FC = () => {
               const served = sb ? Object.keys(sb).filter(k => Number(sb[k] ?? 0) > 0) : [];
               const floorCalls = sb ? Number(sb['native'] ?? 0) : 0;
               return (
-                <p className="text-[9px] text-slate-500 mt-2 leading-relaxed" data-testid="engines-used-basis">
+                <p className="text-xs text-ink-muted mt-2 leading-relaxed" data-testid="engines-used-basis">
                   {served.length === 0
                     ? 'These are the calls this journey made. What served them was not returned with it.'
                     : served.every(k => k === 'native')
@@ -1526,7 +1536,7 @@ export const GenesisJourney: React.FC = () => {
             })()}
             {/* W494 (FU-130 refutation) — same verdict, same omission: this gate saw the intent and
                 the domain, not the journey's content. */}
-            <p className="text-[9px] font-mono text-slate-500 mt-3" data-testid="journey-intent-gate"
+            <p className="text-xs font-mono text-ink-muted mt-3" data-testid="journey-intent-gate"
                title={result.governance.scope}>
               intent gate: {result.governance.status}
               {result.governance.content_screened === false ? ' · content not screened' : ''}
@@ -1539,7 +1549,7 @@ export const GenesisJourney: React.FC = () => {
                     PASS badge, beside a payload recording six of them as met:null. Now mirrors
                     Deliverables.tsx exactly: measured vs attested vs not-measured, stated apart. */}
                 {(() => { const c = qmsChip(result.quality_assurance.quality, 'Living-QMS gate:'); return c && (
-                  <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${c.cls}`}
+                  <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${c.cls}`}
                     title={`${c.title}
 §10 Solution-Quality Bar — ${result.quality_assurance.quality.bar_measured?.summary ?? 'per-criterion breakdown unavailable'}
 MEASURED by this gate, of the bar's sixteen: ${(result.quality_assurance.quality.bar_measured?.measured_criteria || []).join(' · ') || 'none'}
@@ -1556,7 +1566,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                 ); })()}
                 {result.quality_assurance.quality.bar_measured && (
                   <Technical>
-                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-700/40 text-slate-300"
+                  <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-slate-700/40 text-ink-secondary"
                     title="§10 — measured: this gate computed it. attested: the journey asserted it from its own run. not measured: nothing established it.">
                     §10 bar: {result.quality_assurance.quality.bar_measured.summary
                       ?? `${result.quality_assurance.quality.bar_measured.measured} of 16 measured`}
@@ -1564,20 +1574,20 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                   </Technical>
                 )}
                 {result.quality_assurance.biomimetic?.immune && (
-                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-violet-500/15 text-violet-300"
+                  <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-violet-500/15 text-violet-300"
                     title={layerTitle(result.quality_assurance.biomimetic)}>
                     organism: immune {immuneReading(result.quality_assurance.biomimetic.immune)} · {result.quality_assurance.biomimetic.circadian}
                   </span>
                 )}
                 {result.quality_assurance.quality?.compliance && (
                   (() => { const _c = complianceChip(result.quality_assurance.quality.compliance); return (
-                    <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${_c.cls}`} title={_c.title}>
+                    <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${_c.cls}`} title={_c.title}>
                       {_c.label}
                     </span>); })()
                 )}
                 {/* W460 — a screen that raised (or never ran) used to render nothing at all */}
                 {result.quality_assurance.quality && !result.quality_assurance.quality.compliance && (
-                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-500"
+                  <span className="text-xs font-black uppercase px-2 py-0.5 rounded bg-surface-raised text-ink-muted"
                     title={result.quality_assurance.quality.compliance_error ? `§11 screen raised: ${result.quality_assurance.quality.compliance_error}` : '§11 did not screen this run'}>
                     compliance: not screened
                   </span>
@@ -1587,7 +1597,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
             </details>
 
             <div className="mt-5 pt-4 border-t border-highlight/20">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">
+              <p className="text-xs font-semibold text-ink-muted mb-3">
                 Deliver the outcome — generate the living Enterprise IDBO
               </p>
               {!vsb ? (
@@ -1595,14 +1605,14 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                   {/* §2 — select the VSB's legal / economic form at generation */}
                   {entityTypes.length > 0 && (
                     <div>
-                      <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1.5 block">Legal / economic form</label>
+                      <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-1.5 block">Legal / economic form</label>
                       <select aria-label="Legal / economic form" value={entityType} onChange={e => setEntityType(e.target.value)}
-                        className="w-full @[480px]:w-auto bg-slate-900 border border-slate-800 rounded-lg text-[11px] font-black uppercase text-slate-300 px-3 py-2 focus:outline-none focus:border-highlight/50">
+                        className="w-full @[480px]:w-auto bg-surface border border-subtle rounded-lg text-xs font-black uppercase text-ink-secondary px-3 py-2 focus:outline-none focus:border-highlight/50">
                         {entityTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                       </select>
-                      <p className="text-[9px] text-slate-600 mt-1">{entityTypes.find(t => t.id === entityType)?.description}</p>
+                      <p className="text-xs text-ink-muted mt-1">{entityTypes.find(t => t.id === entityType)?.description}</p>
                       {/* W1757 (M19) - the server's sentence beside the form, never typed here */}
-                      {noCompanyFormed && <p data-testid="genesis-no-company-formed" className="text-[9px] text-slate-500 mt-1 leading-relaxed">{noCompanyFormed}</p>}
+                      {noCompanyFormed && <p data-testid="genesis-no-company-formed" className="text-xs text-ink-muted mt-1 leading-relaxed">{noCompanyFormed}</p>}
                     </div>
                   )}
                   {/* W485 (refutation) — THE ONE CONTROL THAT CREATES THE ENTERPRISE honours the veto.
@@ -1613,14 +1623,14 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                       that said the body was pending */}
                   {result.status !== 'blocked_by_screen' && (
                     <div>
-                      <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1.5 block">
+                      <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-1.5 block">
                         Name for the enterprise
                         <input aria-label="Name for the enterprise" value={enterpriseName} maxLength={60}
                           onChange={e => setEnterpriseName(e.target.value)} placeholder="The name it is registered under"
-                          className="mt-1 w-full @[480px]:w-72 block bg-slate-900 border border-slate-800 rounded-lg text-[11px] text-slate-200 px-3 py-2 normal-case tracking-normal font-normal focus:outline-none focus:border-highlight/50" />
+                          className="mt-1 w-full @[480px]:w-72 block bg-surface border border-subtle rounded-lg text-xs text-ink-secondary px-3 py-2 normal-case tracking-normal font-normal focus:outline-none focus:border-highlight/50" />
                       </label>
                       {!enterpriseName.trim() && (
-                        <p data-testid="genesis-establish-name-needed" className="text-[10px] text-amber-300 mt-1 leading-relaxed">
+                        <p data-testid="genesis-establish-name-needed" className="text-xs text-warn mt-1 leading-relaxed">
                           Give the enterprise a name first. It is registered under that name, so the name is asked before
                           anything is registered.
                         </p>
@@ -1633,16 +1643,16 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                     <div role="group" aria-label="Establish although no model wrote this" data-testid="genesis-floor-confirm"
                       className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2">
                       {(result as any).established_vsb?.needs_confirmation && (
-                        <p data-testid="genesis-floor-confirm-not-registered" className="text-[11px] text-amber-200 leading-relaxed">
+                        <p data-testid="genesis-floor-confirm-not-registered" className="text-xs text-warn leading-relaxed">
                           It was not registered on completion: an enterprise is established from a journey no model wrote
                           only after this second confirmation.
                         </p>
                       )}
-                      <p data-testid="genesis-floor-confirm-said" className="text-[11px] font-bold text-amber-200 leading-relaxed">
+                      <p data-testid="genesis-floor-confirm-said" className="text-xs font-bold text-warn leading-relaxed">
                         No AI model wrote any of this journey. Every step above is the fallback, which repeats your own
                         words under its headings.
                       </p>
-                      <p data-testid="genesis-floor-confirm-what" className="text-[11px] text-slate-300 leading-relaxed">
+                      <p data-testid="genesis-floor-confirm-what" className="text-xs text-ink-secondary leading-relaxed">
                         An enterprise established from it keeps only your own words, registered with its body pending: the
                         sections a model would write wait for one. So establishing it asks you to confirm a second time.
                       </p>
@@ -1650,12 +1660,12 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                         <input type="checkbox" checked={floorConfirmed} className="accent-highlight w-4 h-4 mt-0.5"
                           aria-label="I understand that no AI model wrote any of this, and I want to establish the enterprise anyway"
                           onChange={e => setFloorConfirmedFor(e.target.checked ? (result.journey_id ?? '') : null)} />
-                        <span className="text-[11px] text-slate-200 leading-relaxed">
+                        <span className="text-xs text-ink-secondary leading-relaxed">
                           I understand that no AI model wrote any of this, and I want to establish the enterprise anyway.
                         </span>
                       </label>
                       {!floorConfirmed && (
-                        <p data-testid="genesis-floor-confirm-needed" className="text-[10px] text-amber-300 leading-relaxed">
+                        <p data-testid="genesis-floor-confirm-needed" className="text-xs text-warn leading-relaxed">
                           Tick the box to establish it. Nothing is registered until you do.
                         </p>
                       )}
@@ -1666,26 +1676,32 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                     title={result.status === 'blocked_by_screen'
                       ? 'Blocked by the §11 screen — every candidate was vetoed, so there is no approach to establish'
                       : undefined}
-                    className="flex items-center gap-2 bg-highlight text-sovereign">
+                    className="flex items-center gap-2 bg-highlight text-accent-ink">
                     {establishing ? <Loader2 size={16} className="animate-spin" /> : <Rocket size={16} />}
                     {result.status === 'blocked_by_screen'
                       ? 'Blocked — nothing to establish'
                       : establishing ? 'Establishing VSB…' : 'Establish VSB IDBO Entity'}
                   </Button>
+                  {establishing && (
+                    <Button type="button" onClick={() => establishStop.current?.abort()} aria-label="Stop the run"
+                            className="flex items-center gap-2 bg-surface text-ink border border-subtle">
+                      <Square size={14} fill="currentColor" /> Stop
+                    </Button>
+                  )}
                   {result.status === 'blocked_by_screen' && (
-                    <p className="text-[9px] text-vital mt-1 font-bold" data-testid="establish-blocked">
+                    <p className="text-xs text-danger mt-1 font-bold" data-testid="establish-blocked">
                       Every candidate was vetoed by the §11 screen, so no approach was selected and no
                       enterprise can be established from this journey.
                     </p>
                   )}
                   {birthStages.length > 0 && (
-                    <div className="mt-3 p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5">
-                      <p className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-500">The VSB being born — live</p>
+                    <div className="mt-3 p-3 rounded-2xl bg-overlay border border-subtle space-y-1.5">
+                      <p className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted">The VSB being born — live</p>
                       {birthStages.map((s, i) => (
                         <div key={`${s.stage}-${i}`} className="flex items-start gap-2">
                           <span className={`mt-1 w-1.5 h-1.5 rounded-full shrink-0 ${s.stage === 'complete' ? 'bg-emerald-400' : 'bg-highlight'}`} />
-                          <p className="text-[10px] text-slate-300 leading-snug">
-                            <span className="font-black uppercase tracking-widest text-slate-400">{s.label}</span>
+                          <p className="text-xs text-ink-secondary leading-snug">
+                            <span className="font-black uppercase tracking-widest text-ink-muted">{s.label}</span>
                             <span className="text-slate-500"> — {plainAnswer(s.content)}</span>
                           </p>
                         </div>
@@ -1694,32 +1710,32 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                   )}
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800">
+                <div className="p-4 rounded-2xl bg-overlay border border-subtle">
                   <div className="flex items-center gap-2 mb-1">
                     <ShieldCheck size={14} className="text-slate-500" />
-                    <p className="font-black text-white text-sm">{vsb.name}</p>
-                    {vsb.name_pending && <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400" title="a working slug from your own words — not a chosen name">working name — pending yours</span>}
+                    <p className="font-black text-ink text-sm">{vsb.name}</p>
+                    {vsb.name_pending && <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-warn" title="a working slug from your own words — not a chosen name">working name — pending yours</span>}
                   </div>
                   {/* W450 (P1.2) — no name could be composed on the floor: the founder names it, then the body ships */}
                   {vsb.name_pending && (
                     <div className="mt-2 p-3 rounded-xl bg-amber-500/5 border border-amber-500/20">
-                      <p className="text-[10px] text-amber-300 leading-snug">
+                      <p className="text-xs text-warn leading-snug">
                         The owned model could not compose a name, so nothing has shipped under one. Name the enterprise and its body ships{vsb.initial_ship?.deferred ? ' now' : ''}.
                       </p>
                       <div className="flex gap-2 mt-2">
                         <input aria-label="Enterprise name" value={enterpriseName} onChange={e => setEnterpriseName(e.target.value)} maxLength={60}
-                          placeholder="Name your enterprise" className="flex-1 bg-slate-900 border border-slate-800 rounded-lg text-[11px] text-slate-200 px-3 py-1.5 focus:outline-none focus:border-amber-500/50" />
-                        <Button onClick={nameEnterprise} disabled={naming || !enterpriseName.trim()} className="bg-slate-900 text-amber-300 text-[11px]">
+                          placeholder="Name your enterprise" className="flex-1 bg-surface border border-subtle rounded-lg text-xs text-ink-secondary px-3 py-1.5 focus:outline-none focus:border-amber-500/50" />
+                        <Button onClick={nameEnterprise} disabled={naming || !enterpriseName.trim()} className="bg-surface text-warn text-xs">
                           {naming ? <Loader2 size={12} className="animate-spin" /> : 'Name & ship'}
                         </Button>
                       </div>
                     </div>
                   )}
                   {vsb.body_pending && Object.values(vsb.body_pending).some(Boolean) && (
-                    <p className="text-[9px] text-amber-400/80 mt-1" data-testid="genesis-vsb-pending">
+                    <p className="text-xs text-warn mt-1" data-testid="genesis-vsb-pending">
                       Pending the owned model: {Object.entries(vsb.body_pending).filter(([, v]) => v).map(([k]) => k).join(' · ')} — the body ships the founder's words plus an honest pending state, never floor scaffold.
                       {' '}The deterministic floor served these stages; their text is not this enterprise's own.{' '}
-                      <button type="button" data-testid="genesis-vsb-write-sections" className="underline text-amber-300"
+                      <button type="button" data-testid="genesis-vsb-write-sections" className="underline text-warn"
                               onClick={() => navigate(`/vsb-cockpit?vsb=${encodeURIComponent(vsb.vsb_id)}`)}>
                         Write these sections in the Cockpit →
                       </button>
@@ -1728,7 +1744,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                   {/* W496 (FU-100) - "operational" was a LITERAL here, printed over entities with four
                       body sections pending, a failed first compliance screen and Self-run off. The
                       backend now derives the status from those facts and sends its basis. */}
-                  <p className="text-[10px] text-slate-500 font-mono" data-testid="genesis-vsb-status">
+                  <p className="text-xs text-ink-muted font-mono" data-testid="genesis-vsb-status">
                     {/* W505 (FU-158, S3.19) — the gate screened the establish INTENT and domain, never the
                         enterprise's content, so a bare "governance allowed" sat beside a failed compliance
                         screen and read as a clearance. The strip above this page's result already says so;
@@ -1737,15 +1753,15 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                     {vsb.governance?.content_screened === false ? ' (the intent only — not this enterprise\'s content)' : ''}
                   </p>
                   {vsb.status_basis ? (
-                    <p className="text-[9px] text-slate-500 mt-1" data-testid="genesis-vsb-status-basis">{vsb.status_basis}</p>
+                    <p className="text-xs text-ink-muted mt-1" data-testid="genesis-vsb-status-basis">{vsb.status_basis}</p>
                   ) : (
-                    <p className="text-[9px] text-slate-600 mt-1" data-testid="genesis-vsb-status-basis-absent">The response did not say what this status was derived from.</p>
+                    <p className="text-xs text-ink-muted mt-1" data-testid="genesis-vsb-status-basis-absent">The response did not say what this status was derived from.</p>
                   )}
                   {vsb.operating_means && (
-                    <p className="text-[9px] text-slate-500 mt-1" data-testid="genesis-vsb-operating-means">{vsb.operating_means}</p>
+                    <p className="text-xs text-ink-muted mt-1" data-testid="genesis-vsb-operating-means">{vsb.operating_means}</p>
                   )}
                   {/* W496 (FU-100) - emerald asserted a healthy outcome; the colour follows the state */}
-                  <p className={`text-[10px] font-bold mt-1 ${vsb.status === 'operating' ? 'text-emerald-400' : 'text-slate-400'}`}>
+                  <p className={`text-xs font-bold mt-1 ${vsb.status === 'operating' ? 'text-ok' : 'text-ink-muted'}`}>
                     {/* W646 (FU-681) — the status is the entity's derived one, not the word "Living" */}
                     Enterprise IDBO registered — {vsb.status ?? 'status not returned'} — dashboard {vsb.dashboard}
                   </p>
@@ -1758,30 +1774,30 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                   )}
                   {/* W1757 (M19) - the establishment's own answer says the form chosen forms no company */}
                   {vsb.no_company_formed && (
-                    <p className="text-[9px] text-slate-500 mt-1 leading-relaxed" data-testid="genesis-vsb-no-company-formed">{vsb.no_company_formed}</p>
+                    <p className="text-xs text-ink-muted mt-1 leading-relaxed" data-testid="genesis-vsb-no-company-formed">{vsb.no_company_formed}</p>
                   )}
                   <div className="flex flex-wrap gap-2 mt-3">
                     <button type="button" onClick={() => navigate(`/business-plan?scope=${encodeURIComponent(vsb.vsb_id)}`)}
-                      className="text-[10px] font-black uppercase tracking-widest text-highlight border border-highlight/40 px-3 py-1.5 rounded-lg hover:bg-highlight/10 transition-colors">
+                      className="text-xs font-semibold text-highlight border border-highlight/40 px-3 py-1.5 rounded-lg hover:bg-highlight/10 transition-colors">
                       Open the VSB’s Business Plan →
                     </button>
                     <button type="button" onClick={() => navigate(`/vsb-cockpit?vsb=${encodeURIComponent(vsb.vsb_id)}`)}
-                      className="text-[10px] font-black uppercase tracking-widest text-aura border border-aura/40 px-3 py-1.5 rounded-lg hover:bg-aura/10 transition-colors">
+                      className="text-xs font-semibold text-accent border border-aura/40 px-3 py-1.5 rounded-lg hover:bg-accent/10 transition-colors">
                       VSB Cockpit →
                     </button>
                   </div>
-                  <p className="text-[9px] text-slate-500 mt-2 leading-relaxed">
+                  <p className="text-xs text-ink-muted mt-2 leading-relaxed">
                     Its plan opens with TEMPLATED Executive Summary · Concept · Vision fields built from your request — edit them to make them yours.
                   </p>
                   {birthStages.length > 0 && (
-                    <div className="mt-3 p-3 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-1.5">
-                      <p className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-500">Birth record — every step really happened</p>
+                    <div className="mt-3 p-3 rounded-2xl bg-surface/60 border border-subtle space-y-1.5">
+                      <p className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted">Birth record — every step really happened</p>
                       {birthStages.map((s, i) => (
                         <div key={`br-${s.stage}-${i}`} className="flex items-start gap-2">
                           <span className={`mt-1 w-1.5 h-1.5 rounded-full shrink-0 ${s.stage === 'complete' ? 'bg-emerald-400' : 'bg-highlight'}`} />
                           {/* W2701 - a step's text (the CEO's specification among them) said as one plain line */}
-                          <p className="text-[10px] text-slate-300 leading-snug">
-                            <span className="font-black uppercase tracking-widest text-slate-400">{s.label}</span>
+                          <p className="text-xs text-ink-secondary leading-snug">
+                            <span className="font-black uppercase tracking-widest text-ink-muted">{s.label}</span>
                             <span className="text-slate-500"> — {plainAnswer(s.content)}</span>
                           </p>
                         </div>
@@ -1790,60 +1806,60 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                   )}
 
                   {/* §13 — generate the bespoke VSB IDBO Entity Repository (Website · Web app · Phone app scaffold) */}
-                  <div className="mt-3 pt-3 border-t border-slate-800">
-                    <Button onClick={generateRepo} disabled={repoBusy} className="flex items-center gap-2 bg-slate-900 text-highlight text-[11px]">
+                  <div className="mt-3 pt-3 border-t border-subtle">
+                    <Button onClick={generateRepo} disabled={repoBusy} className="flex items-center gap-2 bg-surface text-highlight text-xs">
                       {repoBusy ? <Loader2 size={13} className="animate-spin" /> : <Layers size={13} />}
                       {repoBusy ? 'Generating repository…' : 'Generate VSB Repository'}
                     </Button>
                     {repo && (
-                      <div className="mt-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+                      <div className="mt-3 p-3 rounded-xl bg-surface/60 border border-subtle space-y-2">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[9px] font-black uppercase tracking-widest text-highlight">Repository</span>
+                          <span className="text-xs font-semibold text-highlight">Repository</span>
                           {/* W574 (M1 R2.2) — these counted only the files ONE generator wrote, so
                               the card read "9 files · 10656 bytes" for a repository holding 30
                               files, with every Website, Web-app and Phone-app file missing. They
                               are counted from disk now, and count_basis says what was counted. */}
-                          <span className="text-[8px] font-mono text-slate-500"
+                          <span className="text-xs font-mono text-ink-muted"
                                 data-testid="repo-count" title={repo.count_basis}>{repo.file_count} files · {repo.total_bytes} bytes</span>
                           {(() => { const c = qmsChip(repo.quality_assurance?.quality, 'QMS:'); return c && (
-                            <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
+                            <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
                           ); })()}
                           {repo.quality_assurance?.quality?.compliance && (
                             (() => { const _c = complianceChip(repo.quality_assurance.quality.compliance); return (
-                              <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
+                              <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
                                 {_c.label}
                               </span>); })()
                           )}
                         </div>
-                        <p className="text-[9px] font-mono text-slate-400 leading-relaxed">{repo.tree.join('  ·  ')}</p>
-                        <p className="text-[9px] text-slate-500">Integrated surfaces — Website: <span className="text-slate-400">{repo.integrated_surfaces.website}</span> · Web app: <span className="text-slate-400">{repo.integrated_surfaces.webapp}</span> · Phone app: <span className="text-slate-400">{repo.integrated_surfaces.mobile}</span></p>
+                        <p className="text-xs font-mono text-ink-muted leading-relaxed">{repo.tree.join('  ·  ')}</p>
+                        <p className="text-xs text-ink-muted">Integrated surfaces — Website: <span className="text-ink-muted">{repo.integrated_surfaces.website}</span> · Web app: <span className="text-ink-muted">{repo.integrated_surfaces.webapp}</span> · Phone app: <span className="text-ink-muted">{repo.integrated_surfaces.mobile}</span></p>
                       </div>
                     )}
 
                     {/* §13 increment 2 — generate the integrated Website (real multi-page static HTML/CSS) */}
                     <div className="mt-3">
-                      <Button onClick={generateWebsite} disabled={siteBusy} className="flex items-center gap-2 bg-slate-900 text-aura text-[11px]">
+                      <Button onClick={generateWebsite} disabled={siteBusy} className="flex items-center gap-2 bg-surface text-accent text-xs">
                         {siteBusy ? <Loader2 size={13} className="animate-spin" /> : <Layers size={13} />}
                         {siteBusy ? 'Generating website…' : 'Generate integrated Website'}
                       </Button>
                       {site && (
-                        <div className="mt-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+                        <div className="mt-3 p-3 rounded-xl bg-surface/60 border border-subtle space-y-2">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-[9px] font-black uppercase tracking-widest text-aura">Website · {site.kind}</span>
-                            <span className="text-[8px] font-mono text-slate-500">{site.page_count} pages · {site.total_bytes} bytes</span>
+                            <span className="text-xs font-semibold text-accent">Website · {site.kind}</span>
+                            <span className="text-xs font-mono text-ink-muted">{site.page_count} pages · {site.total_bytes} bytes</span>
                             {(() => { const c = qmsChip(site.quality_assurance?.quality, 'QMS:'); return c && (
-                              <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
+                              <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
                             ); })()}
                             {site.quality_assurance?.quality?.compliance && (
                               (() => { const _c = complianceChip(site.quality_assurance.quality.compliance); return (
-                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
+                                <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
                                   {_c.label}
                                 </span>); })()
                             )}
                           </div>
-                          <p className="text-[9px] text-slate-500">Pages: {site.nav.map(n => n.label).join(' · ')}</p>
+                          <p className="text-xs text-ink-muted">Pages: {site.nav.map(n => n.label).join(' · ')}</p>
                           <button type="button" onClick={() => openExport(site.preview).catch(e => setError(`Preview failed: ${errorMessage(e)}`))}
-                            className="inline-block text-[10px] font-black uppercase tracking-widest text-aura border border-aura/40 px-3 py-1.5 rounded-lg hover:bg-aura/10 transition-colors">
+                            className="inline-block text-xs font-semibold text-accent border border-aura/40 px-3 py-1.5 rounded-lg hover:bg-accent/10 transition-colors">
                               Open the live site →
                             </button>
                         </div>
@@ -1851,32 +1867,32 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
 
                       {/* §13 increment 3 — generate the interactive Web app (real client-side vanilla JS) */}
                       <div className="mt-3">
-                        <Button onClick={generateWebApp} disabled={webappBusy} className="flex items-center gap-2 bg-slate-900 text-highlight text-[11px]">
+                        <Button onClick={generateWebApp} disabled={webappBusy} className="flex items-center gap-2 bg-surface text-highlight text-xs">
                           {webappBusy ? <Loader2 size={13} className="animate-spin" /> : <Layers size={13} />}
                           {webappBusy ? 'Generating web app…' : 'Generate interactive Web app'}
                         </Button>
                         {webapp && (
-                          <div className="mt-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+                          <div className="mt-3 p-3 rounded-xl bg-surface/60 border border-subtle space-y-2">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-[9px] font-black uppercase tracking-widest text-highlight">Web app · {webapp.kind}</span>
-                              {webapp.interactive && <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-aura/15 text-aura">interactive</span>}
+                              <span className="text-xs font-semibold text-highlight">Web app · {webapp.kind}</span>
+                              {webapp.interactive && <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-accent/15 text-accent">interactive</span>}
                               {(() => { const c = qmsChip(webapp.quality_assurance?.quality, 'QMS:'); return c && (
-                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
+                                <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
                               ); })()}
                               {webapp.quality_assurance?.quality?.compliance && (
                                 (() => { const _c = complianceChip(webapp.quality_assurance.quality.compliance); return (
-                                  <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
+                                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
                                     {_c.label}
                                   </span>); })()
                               )}
                             </div>
-                            <p className="text-[9px] text-slate-500">{webapp.features.join(' · ')}</p>
+                            <p className="text-xs text-ink-muted">{webapp.features.join(' · ')}</p>
                             {/* P3.30 (ledger v15 R2[7]) — the manifest has said this since W618; the card did not */}
-                            <p className="text-[9px] text-amber-400/80 leading-relaxed" data-testid="webapp-template-note">
+                            <p className="text-xs text-warn leading-relaxed" data-testid="webapp-template-note">
                               {typeof webapp.note === 'string' && webapp.note ? webapp.note : 'The server sent no note saying what this app is.'}
                             </p>
                             <button type="button" onClick={() => openExport(webapp.preview).catch(e => setError(`Preview failed: ${errorMessage(e)}`))}
-                              className="inline-block text-[10px] font-black uppercase tracking-widest text-highlight border border-highlight/40 px-3 py-1.5 rounded-lg hover:bg-highlight/10 transition-colors">
+                              className="inline-block text-xs font-semibold text-highlight border border-highlight/40 px-3 py-1.5 rounded-lg hover:bg-highlight/10 transition-colors">
                                 Open the web app →
                               </button>
                           </div>
@@ -1885,34 +1901,34 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
 
                       {/* §13 increment 4 — generate the Phone app (real installable PWA) */}
                       <div className="mt-3">
-                        <Button onClick={generatePhoneApp} disabled={pwaBusy} className="flex items-center gap-2 bg-slate-900 text-aura text-[11px]">
+                        <Button onClick={generatePhoneApp} disabled={pwaBusy} className="flex items-center gap-2 bg-surface text-accent text-xs">
                           {pwaBusy ? <Loader2 size={13} className="animate-spin" /> : <Layers size={13} />}
                           {pwaBusy ? 'Generating phone app…' : 'Generate Phone app (PWA)'}
                         </Button>
                         {pwa && (
-                          <div className="mt-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+                          <div className="mt-3 p-3 rounded-xl bg-surface/60 border border-subtle space-y-2">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-[9px] font-black uppercase tracking-widest text-aura">Phone app · {pwa.kind}</span>
+                              <span className="text-xs font-semibold text-accent">Phone app · {pwa.kind}</span>
                               {/* W657 (ledger v14 FU-635, v15 FU-697) - both hold only once the app is HOSTED at its own address.
                                   The platform previews it and does not host it, so the chips say the condition and are not emerald. */}
-                              {pwa.installable && <span data-testid="pwa-installable-chip" title="Installable once hosted at its own address. The platform previews this app; it does not host it." className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">installable when hosted</span>}
-                              {pwa.offline_capable && <span data-testid="pwa-offline-chip" title="Works offline once hosted at its own address: in this preview its service worker has nothing it can cache." className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">offline when hosted</span>}
+                              {pwa.installable && <span data-testid="pwa-installable-chip" title="Installable once hosted at its own address. The platform previews this app; it does not host it." className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-secondary">installable when hosted</span>}
+                              {pwa.offline_capable && <span data-testid="pwa-offline-chip" title="Works offline once hosted at its own address: in this preview its service worker has nothing it can cache." className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-secondary">offline when hosted</span>}
                               {(() => { const c = qmsChip(pwa.quality_assurance?.quality, 'QMS:'); return c && (
-                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
+                                <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
                               ); })()}
                               {pwa.quality_assurance?.quality?.compliance && (
                                 (() => { const _c = complianceChip(pwa.quality_assurance.quality.compliance); return (
-                                  <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
+                                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
                                     {_c.label}
                                   </span>); })()
                               )}
                             </div>
-                            <p className="text-[9px] text-slate-500">{pwa.features.join(' · ')}</p>
-                            <p className="text-[9px] text-amber-400/80 leading-relaxed" data-testid="pwa-template-note">
+                            <p className="text-xs text-ink-muted">{pwa.features.join(' · ')}</p>
+                            <p className="text-xs text-warn leading-relaxed" data-testid="pwa-template-note">
                               {typeof pwa.note === 'string' && pwa.note ? pwa.note : 'The server sent no note saying what this app is.'}
                             </p>
                             <button type="button" onClick={() => openExport(pwa.preview).catch(e => setError(`Preview failed: ${errorMessage(e)}`))}
-                              className="inline-block text-[10px] font-black uppercase tracking-widest text-aura border border-aura/40 px-3 py-1.5 rounded-lg hover:bg-aura/10 transition-colors">
+                              className="inline-block text-xs font-semibold text-accent border border-aura/40 px-3 py-1.5 rounded-lg hover:bg-accent/10 transition-colors">
                                 Open the phone app →
                               </button>
                           </div>
@@ -1921,17 +1937,17 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
 
                       {/* §17.3 — the Living Business System's on-demand Board Pack (assembled fresh, DCS-registered) */}
                       <div className="mt-3">
-                        <Button onClick={generateBoardPack} disabled={packBusy} className="flex items-center gap-2 bg-slate-900 text-highlight text-[11px]">
+                        <Button onClick={generateBoardPack} disabled={packBusy} className="flex items-center gap-2 bg-surface text-highlight text-xs">
                           {packBusy ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />}
                           {packBusy ? 'Assembling board pack…' : 'Assemble Board Pack'}
                         </Button>
                         {pack && (
-                          <div className="mt-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+                          <div className="mt-3 p-3 rounded-xl bg-surface/60 border border-subtle space-y-2">
                             <div className="flex flex-wrap items-center gap-1.5" data-testid="pack-layer-chips">
-                              <span className="text-[9px] font-black uppercase tracking-widest text-highlight">Board Pack</span>
+                              <span className="text-xs font-semibold text-highlight">Board Pack</span>
                               {/* W496 (FU-104) - this chipped the KEY NAMES of the layers dict, so all four
                                   always appeared: an empty strategic layer ({"ceo": {}}) read as present. */}
-                              <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300"
+                              <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-info"
                                     data-testid="pack-layers-present"
                                     title="a layer counts as present only if it holds something; the pack says which">
                                 {(pack.layers_present ?? []).length
@@ -1946,37 +1962,37 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                               {Object.entries(pack.layers_state ?? {}).map(([k, v]) => (
                                 <span key={k} data-testid={`pack-layer-${k}`}
                                       title={v?.basis || 'no basis is recorded for this layer'}
-                                      className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${
-                                        v?.holds === 'content' ? 'bg-emerald-500/15 text-emerald-400'
-                                        : v?.holds === 'placeholder' ? 'bg-amber-500/20 text-amber-400'
-                                        : v?.holds === 'other' ? 'bg-sky-500/15 text-sky-300'
-                                        : 'bg-slate-800 text-slate-500'}`}>
+                                      className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${
+                                        v?.holds === 'content' ? 'bg-emerald-500/15 text-ok'
+                                        : v?.holds === 'placeholder' ? 'bg-amber-500/20 text-warn'
+                                        : v?.holds === 'other' ? 'bg-sky-500/15 text-info'
+                                        : 'bg-surface-raised text-ink-muted'}`}>
                                   {k}: {v?.holds ?? 'not stated'}
                                 </span>
                               ))}
                               {(pack.layers_present ?? []).length < Object.keys(pack.layers).length && (
-                                <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-500"
+                                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted"
                                       data-testid="pack-layers-empty"
                                       title={Object.entries(pack.layers).filter(([k, v]) => !(pack.layers_present ?? []).includes(k)).map(([k, v]) => `${k}: ${(v as any)?.basis ?? 'empty'}`).join(' | ')}>
                                   {Object.keys(pack.layers).length - (pack.layers_present ?? []).length} empty
                                 </span>
                               )}
-                              {pack.dcs_registered && pack.dcs_scope === 'pack' && <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400" title={`${pack.dcs_covers ?? ''} · ${pack.dcs_hash ?? ''}`} data-testid="pack-dcs">DCS-registered</span>}
-                              {pack.dcs_registered && pack.dcs_scope !== 'pack' && <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400" title="an older pack: only its narrative's quality record was sealed, not the pack">narrative record only</span>}
+                              {pack.dcs_registered && pack.dcs_scope === 'pack' && <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-ok" title={`${pack.dcs_covers ?? ''} · ${pack.dcs_hash ?? ''}`} data-testid="pack-dcs">DCS-registered</span>}
+                              {pack.dcs_registered && pack.dcs_scope !== 'pack' && <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted" title="an older pack: only its narrative's quality record was sealed, not the pack">narrative record only</span>}
                               {pack.ai_provenance?.served_by && (() => { const b = provenanceMapBadge(pack.ai_provenance.served_by, pack.ai_provenance.any_external); return (
-                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title} data-testid="pack-provenance">{b.label}</span>
+                                <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title} data-testid="pack-provenance">{b.label}</span>
                               ); })()}
                               {pack.version && (
-                                <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300" data-testid="pack-version" title="the version moves only when what the pack carries changes">
+                                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-secondary" data-testid="pack-version" title="the version moves only when what the pack carries changes">
                                   v{pack.version}{pack.unchanged && pack.unchanged_since ? ` · unchanged since ${pack.unchanged_since}` : ''}
                                 </span>
                               )}
                               {(() => { const c = qmsChip(pack.quality_assurance?.quality, 'QMS:'); return c && (
-                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
+                                <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
                               ); })()}
                               {pack.quality_assurance?.quality?.compliance && (
                                 (() => { const _c = complianceChip(pack.quality_assurance.quality.compliance); return (
-                                  <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
+                                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
                                     {_c.label}
                                   </span>); })()
                               )}
@@ -1985,12 +2001,12 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                                 questions, and were being read as one: a pack screened green off a pending-state
                                 sentence while its enterprise stood at FAIL. Both are shown, each labelled. */}
                             {pack.entity_compliance && (
-                              <p className="text-[9px] text-slate-500" data-testid="pack-entity-compliance">
+                              <p className="text-xs text-ink-muted" data-testid="pack-entity-compliance">
                                 {/* W485 (refutation) — THREE states. Rendering `verdict ?? 'not screened'`
                                     collapsed "we could not ask" back into "never screened", the exact
                                     conflation the backend had just separated, and contradicted the basis
                                     printed beside it. */}
-                                Entity §11: <span className="font-black text-slate-300">
+                                Entity §11: <span className="font-black text-ink-secondary">
                                   {pack.entity_compliance.known === false
                                     ? 'not known'
                                     : (pack.entity_compliance.verdict ?? 'never screened')}
@@ -1999,52 +2015,52 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                               </p>
                             )}
                             {pack.quality_assurance?.quality?.compliance?.screened_subject && (
-                              <p className="text-[9px] text-slate-600" data-testid="pack-screened-subject">
+                              <p className="text-xs text-ink-muted" data-testid="pack-screened-subject">
                                 The pack's §11 verdict read {pack.quality_assurance.quality.compliance.screened_subject}.
                               </p>
                             )}
-                            {pack.concept_note && <p className="text-[9px] text-amber-400/80" data-testid="pack-concept-note">{pack.concept_note}</p>}
+                            {pack.concept_note && <p className="text-xs text-warn" data-testid="pack-concept-note">{pack.concept_note}</p>}
                             {/* W1255 - the pack's narrative, rendered by the shared renderer */}
-                            <div data-testid="genesis-pack-narrative" className="text-[10px] text-slate-400 leading-relaxed max-h-48 overflow-y-auto space-y-1"><RichText text={pack.narrative.slice(0, 1200)} /></div>
+                            <div data-testid="genesis-pack-narrative" className="text-xs text-ink-muted leading-relaxed max-h-48 overflow-y-auto space-y-1"><RichText text={pack.narrative.slice(0, 1200)} /></div>
                           </div>
                         )}
                       </div>
 
                       {/* §17.4 Mode 3 — optional human review gates at any Concept→Commercialisation stage */}
                       <div className="mt-3">
-                        <Button onClick={openGates} disabled={gatesOpen && !!gates} className="flex items-center gap-2 bg-slate-900 text-aura text-[11px]">
+                        <Button onClick={openGates} disabled={gatesOpen && !!gates} className="flex items-center gap-2 bg-surface text-accent text-xs">
                           <ShieldCheck size={13} /> Human review gates (Mode 3)
                         </Button>
                         {gatesOpen && gates && (
-                          <div className="mt-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
-                            <p className="text-[9px] text-slate-500">{gates.mode} — tap a stage to gate/ungate; each change is DCS-audited.</p>
+                          <div className="mt-3 p-3 rounded-xl bg-surface/60 border border-subtle space-y-2">
+                            <p className="text-xs text-ink-muted">{gates.mode} — tap a stage to gate/ungate; each change is DCS-audited.</p>
                             {entityStatus?.status && (
-                              <p className="text-[9px] text-slate-400" data-testid="gate-entity-status" title={entityStatus.basis}>
+                              <p className="text-xs text-ink-muted" data-testid="gate-entity-status" title={entityStatus.basis}>
                                 entity status now: {entityStatus.status}{entityStatus.basis ? ` — ${entityStatus.basis}` : ''}
                               </p>
                             )}
                             {/* W452 (P1.4) — the copy says what a gate DOES: it used to say only that decisions were recorded */}
-                            <p className="text-[9px] text-amber-300/90" data-testid="gates-holds">A gated stage that is <b>pending</b> or <b>rejected</b> holds these movers of this enterprise, each refused with a 409 that names the gate until a human approves it (or ungates the stage): <b>{Array.isArray(gates.holds) && gates.holds.length > 0 ? gates.holds.join(' · ') : 'the list was not returned with this response'}</b>.{typeof gates.holds_basis === 'string' && gates.holds_basis ? ` ${gates.holds_basis}` : ''}</p>
+                            <p className="text-xs text-warn" data-testid="gates-holds">A gated stage that is <b>pending</b> or <b>rejected</b> holds these movers of this enterprise, each refused with a 409 that names the gate until a human approves it (or ungates the stage): <b>{Array.isArray(gates.holds) && gates.holds.length > 0 ? gates.holds.join(' · ') : 'the list was not returned with this response'}</b>.{typeof gates.holds_basis === 'string' && gates.holds_basis ? ` ${gates.holds_basis}` : ''}</p>
                             {/* W620 (FU-483) — what a gate does NOT do: the journey has already run, so no stage is paused */}
-                            <p className="text-[9px] text-slate-500" data-testid="gates-scope-note">A gate does not pause the stage it is named after: the journey that composed this enterprise has already run. It holds the movers above. These eight gate stages are the gate vocabulary; the journey's own stages and a Project's three are different lists.</p>
+                            <p className="text-xs text-ink-muted" data-testid="gates-scope-note">A gate does not pause the stage it is named after: the journey that composed this enterprise has already run. It holds the movers above. These eight gate stages are the gate vocabulary; the journey's own stages and a Project's three are different lists.</p>
                             <div className="flex flex-wrap gap-1.5">
                               {gates.lifecycle.map(stage => {
                                 const st = gates.statuses.find(s => s.stage === stage.id);
                                 const gated = !!st?.gated;
-                                const tone = !gated ? 'bg-slate-800 text-slate-400 border-slate-700'
-                                  : st?.status === 'approved' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40'
-                                  : st?.status === 'rejected' ? 'bg-vital/15 text-vital border-vital/40'
-                                  : 'bg-amber-500/15 text-amber-400 border-amber-500/40';
+                                const tone = !gated ? 'bg-surface-raised text-ink-muted border-subtle'
+                                  : st?.status === 'approved' ? 'bg-emerald-500/15 text-ok border-emerald-500/40'
+                                  : st?.status === 'rejected' ? 'bg-vital/15 text-danger border-vital/40'
+                                  : 'bg-amber-500/15 text-warn border-amber-500/40';
                                 return (
                                   <div key={stage.id} className={`flex items-center gap-1 rounded-lg border px-2 py-1 ${tone}`}>
                                     <button type="button" onClick={() => toggleGate(stage.id)} title={stage.description}
-                                      className="text-[9px] font-black uppercase tracking-wider">
+                                      className="text-xs font-black uppercase tracking-wider">
                                       {stage.name}{gated ? ` · ${st?.status}` : ''}
                                     </button>
                                     {gated && st?.status === 'pending' && (
                                       <>
-                                        <button type="button" onClick={() => setDecidingGate(stage.id)} className="text-emerald-400 text-[10px] font-black" title="Approve">✓</button>
-                                        <button type="button" onClick={() => setDecidingGate(stage.id)} className="text-vital text-[10px] font-black" title="Reject">✗</button>
+                                        <button type="button" onClick={() => setDecidingGate(stage.id)} className="text-ok text-xs font-black" title="Approve">✓</button>
+                                        <button type="button" onClick={() => setDecidingGate(stage.id)} className="text-danger text-xs font-black" title="Reject">✗</button>
                                       </>
                                     )}
                                     {gated && st?.status === 'pending' && decidingGate === stage.id && (
@@ -2082,7 +2098,7 @@ const FloorFold: React.FC<{ fold?: boolean; children: React.ReactNode }> = ({ fo
   return (
     <div>
       <button type="button" data-testid="floor-fold-toggle" aria-expanded={shown} onClick={() => setShown(s => !s)}
-        className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-white underline underline-offset-2">
+        className="text-xs font-semibold text-ink-muted hover:text-ink underline underline-offset-2">
         {shown ? 'Hide what the fallback produced' : 'Show what the fallback produced'}
       </button>
       {shown && <div data-testid="floor-fold-text" className="mt-2">{children}</div>}
@@ -2095,18 +2111,18 @@ const FloorFold: React.FC<{ fold?: boolean; children: React.ReactNode }> = ({ fo
 //  on this page). PlainText and Section are every stage's text.
 const PlainText: React.FC<{ text: string; fold?: boolean }> = ({ text, fold }) => (
   <FloorFold fold={fold}>
-    <div data-testid="genesis-stage-text" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={text} /></div>
+    <div data-testid="genesis-stage-text" className="text-sm text-ink-secondary leading-relaxed space-y-1"><RichText text={text} /></div>
   </FloorFold>
 );
 
 const Section: React.FC<{ icon: React.ComponentType<any>; title: string; text: string; highlight?: boolean; fold?: boolean }> = ({ icon: Icon, title, text, highlight, fold }) => (
-  <div className={`p-4 rounded-xl border ${highlight ? 'border-highlight/30 bg-highlight/5' : 'border-slate-800 bg-slate-950'}`}>
+  <div className={`p-4 rounded-xl border ${highlight ? 'border-highlight/30 bg-highlight/5' : 'border-subtle bg-overlay'}`}>
     <div className="flex items-center gap-2 mb-2">
       <Icon size={13} className={highlight ? 'text-highlight' : 'text-slate-500'} />
-      <p className={`text-[10px] font-black uppercase tracking-widest ${highlight ? 'text-highlight' : 'text-slate-400'}`}>{title}</p>
+      <p className={`text-xs font-semibold ${highlight ? 'text-highlight' : 'text-ink-muted'}`}>{title}</p>
     </div>
     <FloorFold fold={fold}>
-      <div data-testid="genesis-stage-text" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={text} /></div>
+      <div data-testid="genesis-stage-text" className="text-sm text-ink-secondary leading-relaxed space-y-1"><RichText text={text} /></div>
     </FloorFold>
   </div>
 );

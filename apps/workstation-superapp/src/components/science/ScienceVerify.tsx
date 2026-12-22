@@ -35,24 +35,24 @@ export const ScienceVerify: React.FC = () => {
 
   return (
     <div data-testid="science-verify" className="space-y-4">
-      <label className="text-xs text-slate-400 flex flex-col gap-1">A reference list or a text
-        <textarea value={text} onChange={e => setText(e.target.value)} rows={5} className="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white" />
+      <label className="text-xs text-ink-muted flex flex-col gap-1">A reference list or a text
+        <textarea value={text} onChange={e => setText(e.target.value)} rows={5} className="bg-surface border border-subtle rounded-lg p-2 text-sm text-ink" />
       </label>
-      <button type="button" onClick={check} disabled={!text.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-slate-800 text-highlight">Check the references</button>
-      {said && <p data-testid="science-verify-said" className="text-xs text-amber-400">{said}</p>}
+      <button type="button" onClick={check} disabled={!text.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-surface-raised text-highlight">Check the references</button>
+      {said && <p data-testid="science-verify-said" className="text-xs text-warn">{said}</p>}
       {got && (
         <div className="space-y-3">
-          <p className="text-[10px] text-slate-500">{String(got.what_this_is ?? '')}</p>
+          <p className="text-xs text-ink-muted">{String(got.what_this_is ?? '')}</p>
           <ul className="space-y-2">
             {(got.references || []).map((r: any, i: number) => (
-              <li key={i} data-testid="science-verify-ref" className="text-xs text-slate-300">
+              <li key={i} data-testid="science-verify-ref" className="text-xs text-ink-secondary">
                 <p className="font-bold">{String(r.reference?.doi ?? r.reference?.pmid ?? 'a reference')}</p>
                 <LevelWords words={r.words} />
               </li>
             ))}
           </ul>
           {got.text && (
-            <div data-testid="science-verify-text" className="text-xs text-slate-300 whitespace-pre-wrap">
+            <div data-testid="science-verify-text" className="text-xs text-ink-secondary whitespace-pre-wrap">
               {String(got.text.text ?? '')}
             </div>
           )}

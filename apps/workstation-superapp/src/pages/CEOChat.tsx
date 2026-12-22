@@ -1,10 +1,9 @@
-import { silenceIsRight } from '../components/ReadFailures';   // W961 (FU-1181)
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Bot, User, ThumbsUp, ThumbsDown, MoreHorizontal, X, WifiOff, RefreshCw, ChevronLeft, FolderPlus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { provenanceBadge } from '../lib/api';
-import { refusalOf } from '../lib/agui';   // W1024 - a refused answer, said by its status and reason
+import { aguiPost } from '../lib/agui';   // W1024 - a refused answer, said by its status and reason; W3315 (AP-16) - the one AG-UI client
 import { RichText } from '../components/RichText';   // W1238 - a reply is shown as formatted text, not raw markdown
 import { Mic, Square } from 'lucide-react';
 import { blobToWav } from '../lib/wav';                  // W1923 (G55) - the AI CEO chat's voice, heard by the local transcriber only
@@ -43,6 +42,9 @@ export const CEOChat: React.FC = () => {
   const [feedback, setFeedback] = useState<Record<number, 'up' | 'down'>>({});
   const [aiStatus, setAiStatus] = useState<'online' | 'offline'>('online');
   const scrollRef = useRef<HTMLDivElement>(null);
+  //  W3315 (AP-16) - the answer's stop: aborting it ends the read and asks the server to stop the run
+  const stopRef = useRef<AbortController | null>(null);
+  const stopRun = () => { stopRef.current?.abort(); stopRef.current = null; setIsThinking(false); };
   const [voice, setVoice] = useState<{ on: boolean; said: string }>({ on: false, said: VOICE_CHECKING });
   const [recording, setRecording] = useState(false);
   const [voiceNote, setVoiceNote] = useState('');
@@ -112,84 +114,72 @@ export const CEOChat: React.FC = () => {
     setInput('');
     setIsThinking(true);
 
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 35000);
-
-      const response = await fetch('/api/v138/ceo/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: input, context: messages.map(({ role, content }) => ({ role, content })),
-          scope: new URLSearchParams(window.location.search).get('vsb') || 'workstation' }),
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-
-      //  W1024 - a refusal is said by its reason, and the AI is not said offline over it: this threw `HTTP 404`, which
-      //  the catch below said as "The AI backend is currently unreachable", and the pill went to AI Offline
-      if (!response.ok) {
-        const why = await refusalOf(response);
-        setMessages(prev => [...prev, { role: 'assistant', content: `Not answered. ${why}` }]);
-        return;
-      }
-      if (!response.body) throw new Error('No response body');
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let assistantMessage: CeoMessage = { role: 'assistant', content: '' };
-      let pending = '';   // a `data:` line split across chunks is completed, not dropped
-      let streamError = false;
-
-      setMessages(prev => [...prev, assistantMessage]);
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        pending += decoder.decode(value, { stream: true });
-        const lines = pending.split('\n');
-        pending = lines.pop() ?? '';
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(line.slice(6));
-              assistantMessage.content += data.content ?? '';
-              if (data.done && data.error) {
-                // the fabric raised: nothing served — no badge, and the pill says offline (never 'floor')
-                assistantMessage.content += `\n[${data.error}]`;
-                streamError = true;
-              } else if (data.done) {
-                // the terminal frame names WHO served the answer and what it was grounded in
-                assistantMessage.servedBy = data.served_by ?? null;
-                assistantMessage.isExternal = !!data.is_external;
-                assistantMessage.grounding = data.grounding ?? null;
-                assistantMessage.groundingConflicts = data.grounding_conflicts ?? [];
-                setLastProv({ servedBy: data.served_by ?? null, isExternal: !!data.is_external });
-              }
-              setMessages(prev => {
-                const updated = [...prev];
-                updated[updated.length - 1] = { ...assistantMessage };
-                return updated;
-              });
-            } catch { silenceIsRight('a stream frame that is not JSON, a heartbeat or a cut line, carries nothing to show')(); }
-          }
+    //  W3315 (AP-16, P17.16; merged round G31) - the answer is read by lib/agui.ts's aguiPost, the one AG-UI client: the
+    //  run is kept on the server, a dropped connection resumes from the last event read, and the stop ends the run.
+    //  W1024 - a refusal is said by its reason (aguiPost's refusalOf sentence), and the AI is not said offline over it
+    const ctl = new AbortController();
+    stopRef.current = ctl;
+    let timedOut = false;
+    const timeoutId = setTimeout(() => { timedOut = true; ctl.abort(); }, 35000);
+    const assistantMessage: CeoMessage = { role: 'assistant', content: '' };
+    let shown = false;
+    let started = false;   // the server opened the run: a failure after it is the run's, said as such
+    let streamError = false;
+    let failed = '';
+    const show = () => {
+      const first = !shown;
+      shown = true;
+      const now = { ...assistantMessage };
+      setMessages(prev => (first ? [...prev, now] : [...prev.slice(0, -1), now]));
+    };
+    await aguiPost<any>('/api/v138/ceo/chat',
+      { message: input, context: messages.map(({ role, content }) => ({ role, content })),
+        scope: new URLSearchParams(window.location.search).get('vsb') || 'workstation' },
+      data => {
+        clearTimeout(timeoutId);
+        if (!data || typeof data !== 'object') return;
+        assistantMessage.content += data.content ?? '';
+        if (data.done && data.error) {
+          // the fabric raised: nothing served — no badge, and the pill says offline (never 'floor')
+          assistantMessage.content += `\n[${data.error}]`;
+          streamError = true;
+        } else if (data.done) {
+          // the terminal frame names WHO served the answer and what it was grounded in
+          assistantMessage.servedBy = data.served_by ?? null;
+          assistantMessage.isExternal = !!data.is_external;
+          assistantMessage.grounding = data.grounding ?? null;
+          assistantMessage.groundingConflicts = data.grounding_conflicts ?? [];
+          setLastProv({ servedBy: data.served_by ?? null, isExternal: !!data.is_external });
         }
-      }
-      setAiStatus(streamError ? 'offline' : 'online');
-      if (streamError) setLastProv(null);
-    } catch (error: any) {
-      const isTimeout = error?.name === 'AbortError' || error?.message?.includes('timeout');
+        show();
+      },
+      () => undefined,
+      why => { failed = why; },
+      { signal: ctl.signal, onEvent: ev => { clearTimeout(timeoutId); if (ev.type === 'RUN_STARTED') started = true; } },
+    );
+    clearTimeout(timeoutId);
+    stopRef.current = null;
+    if (failed.startsWith('Failed (HTTP ')) {
+      setMessages(prev => [...prev, { role: 'assistant', content: `Not answered. ${failed}` }]);
+    } else if (timedOut || (failed && !shown && !started)) {
       setAiStatus('offline');
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: isTimeout
+        content: timedOut
           ? "Request timed out — the AI engine is taking too long to respond. It may still be loading the model. Please try again in a moment."
           : "The AI backend is currently unreachable. Ensure the Workstation backend server is running, then retry.",
       }]);
-    } finally {
-      setIsThinking(false);
+    } else if (failed) {
+      //  the run failed after it had answered part: what arrived stays, and the failure is said after it
+      assistantMessage.content += `\n[${failed}]`;
+      show();
+      setAiStatus('offline');
+      setLastProv(null);
+    } else if (!ctl.signal.aborted || shown) {
+      setAiStatus(streamError ? 'offline' : 'online');
+      if (streamError) setLastProv(null);
     }
+    setIsThinking(false);
   };
 
   const handleClearConversation = () => {
@@ -224,18 +214,18 @@ export const CEOChat: React.FC = () => {
             onClick={() => navigate('/')}
             aria-label="Back to dashboard"
             title="Back to dashboard"
-            className="p-2.5 bg-surface/80 border border-white/10 rounded-xl hover:border-aura/50 transition-colors text-slate-400 hover:text-aura shrink-0"
+            className="p-2.5 bg-surface/80 border border-subtle rounded-xl hover:border-aura/50 transition-colors text-ink-muted hover:text-accent shrink-0"
           >
             <ChevronLeft size={18} />
           </button>
 
-          <div className={`p-1 rounded-2xl transition-all duration-700 relative group bg-aura/20 shadow-[0_0_20px_rgba(100,255,218,0.2)] overflow-hidden`}>
-            <div data-testid="ceo-avatar" className="w-14 h-14 bg-slate-950 rounded-xl flex items-center justify-center relative">
+          <div className={`p-1 rounded-2xl transition-all duration-700 relative group bg-accent/20 shadow-[0_0_20px_rgba(100,255,218,0.2)] overflow-hidden`}>
+            <div data-testid="ceo-avatar" className="w-14 h-14 bg-overlay rounded-xl flex items-center justify-center relative">
                <Bot size={28} className="text-aura relative z-10" />
                <motion.div
                  animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.4, 0.2] }}
                  transition={{ duration: 4, repeat: Infinity }}
-                 className="absolute inset-0 bg-aura rounded-full blur-xl"
+                 className="absolute inset-0 bg-accent rounded-full blur-xl"
                ></motion.div>
             </div>
           </div>
@@ -244,13 +234,13 @@ export const CEOChat: React.FC = () => {
             <div className="flex items-center gap-2 mt-1">
               {/* W451 — the pill reads from the LAST answer's provenance, never from a hard-wired state */}
               {aiStatus === 'online' && lastProv && (() => { const b = provenanceBadge(lastProv.servedBy, lastProv.isExternal); return (
-                <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>
               ); })()}
               {aiStatus === 'online' && !lastProv && (
-                <><span className="w-2 h-2 rounded-full bg-slate-500" /><span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">no answer yet — provenance shown per answer</span></>
+                <><span className="w-2 h-2 rounded-full bg-slate-500" /><span className="text-xs font-black text-ink-muted uppercase tracking-widest">no answer yet — provenance shown per answer</span></>
               )}
               {aiStatus === 'offline' && (
-                <><WifiOff size={11} className="text-vital" /><span className="text-[10px] font-black text-vital uppercase tracking-widest">AI Offline</span></>
+                <><WifiOff size={11} className="text-danger" /><span className="text-xs font-black text-danger uppercase tracking-widest">AI Offline</span></>
               )}
             </div>
           </div>
@@ -264,7 +254,7 @@ export const CEOChat: React.FC = () => {
               onClick={() => navigate('/projects?realm=enterprise&domain=saas&new=1')}
               title="Create a project from this discussion"
               aria-label="Create project"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest border border-aura/40 text-aura hover:bg-aura/10 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-aura/40 text-accent hover:bg-accent/10 transition-colors"
             >
               <FolderPlus size={12} /> New Project
             </button>
@@ -283,7 +273,7 @@ export const CEOChat: React.FC = () => {
                   }}
               title="Retry connection"
               aria-label="Retry connection"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest border border-amber-500/30 text-amber-500 hover:bg-amber-500/10 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-amber-500/30 text-warn hover:bg-amber-500/10 transition-colors"
             >
               <RefreshCw size={12} /> Retry
             </button>
@@ -293,7 +283,7 @@ export const CEOChat: React.FC = () => {
             aria-label="More options"
             title="More options"
             onClick={() => setShowMenu(prev => !prev)}
-            className="p-3 bg-surface/80 border border-white/10 rounded-xl hover:border-aura/50 transition-colors text-slate-400 hover:text-aura"
+            className="p-3 bg-surface/80 border border-subtle rounded-xl hover:border-aura/50 transition-colors text-ink-muted hover:text-accent"
           >
              <MoreHorizontal size={18} />
           </button>
@@ -302,23 +292,23 @@ export const CEOChat: React.FC = () => {
             aria-label="Close CEO chat"
             title="Close"
             onClick={() => navigate('/')}
-            className="p-3 bg-surface/80 border border-white/10 rounded-xl hover:border-vital/50 transition-colors text-slate-400 hover:text-vital"
+            className="p-3 bg-surface/80 border border-subtle rounded-xl hover:border-vital/50 transition-colors text-ink-muted hover:text-danger"
           >
             <X size={18} />
           </button>
           {showMenu && (
-            <div className="absolute right-0 top-full mt-2 w-56 bg-surface border border-white/10 rounded-xl shadow-2xl overflow-hidden z-20">
+            <div className="absolute right-0 top-full mt-2 w-56 bg-surface border border-subtle rounded-xl shadow-2xl overflow-hidden z-20">
               <button
                 type="button"
                 onClick={handleExportTranscript}
-                className="w-full text-left px-5 py-3 text-xs font-bold text-slate-300 hover:bg-white/5 hover:text-aura transition-colors"
+                className="w-full text-left px-5 py-3 text-xs font-bold text-ink-secondary hover:bg-white/5 hover:text-accent transition-colors"
               >
                 Export Transcript
               </button>
               <button
                 type="button"
                 onClick={handleClearConversation}
-                className="w-full text-left px-5 py-3 text-xs font-bold text-slate-300 hover:bg-white/5 hover:text-vital transition-colors"
+                className="w-full text-left px-5 py-3 text-xs font-bold text-ink-secondary hover:bg-white/5 hover:text-danger transition-colors"
               >
                 Clear Conversation
               </button>
@@ -338,15 +328,15 @@ export const CEOChat: React.FC = () => {
             >
               <div className={`flex gap-6 max-w-[80%] ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
                 <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg ${
-                  m.role === 'user' ? 'bg-highlight/20 text-highlight' : 'bg-surface border border-white/5 text-aura'
+                  m.role === 'user' ? 'bg-highlight/20 text-highlight' : 'bg-surface border border-white/5 text-accent'
                 }`}>
                   {m.role === 'user' ? <User size={24} /> : <Bot size={24} />}
                 </div>
                 <div className="space-y-3">
                    <div data-testid="ceo-message" className={`p-6 rounded-[2rem] text-sm font-bold leading-relaxed shadow-xl ${
                      m.role === 'user'
-                       ? 'bg-highlight/10 border border-highlight/20 text-white rounded-tr-none'
-                       : 'bg-surface/80 border border-white/10 text-slate-200 rounded-tl-none'
+                       ? 'bg-highlight/10 border border-highlight/20 text-ink rounded-tr-none'
+                       : 'bg-surface/80 border border-subtle text-ink-secondary rounded-tl-none'
                    }`}>
                      {/* W1238 - a reply is rendered as formatted text: printed as {m.content}, the floor's frame reached the
                          reader as raw markdown. A person's own words are shown as typed. */}
@@ -354,15 +344,15 @@ export const CEOChat: React.FC = () => {
                    </div>
                    {m.role === 'assistant' && m.servedBy !== undefined && (() => { const b = provenanceBadge(m.servedBy, m.isExternal); return (
                      <div className="flex flex-wrap items-center gap-2 ml-2">
-                       <span className={`text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>
-                       {m.grounding && <span data-testid="ceo-grounding-cited" className="text-[9px] text-slate-500" title={[m.grounding.cited_basis, m.grounding.recited_basis].filter(Boolean).join(' · ') || 'what the answer was handed'}>{/* W627 (FU-526) — handed is not used: the chip says what the answer NAMES */}handed {m.grounding.directives ?? 0} directive{m.grounding.directives === 1 ? '' : 's'} · {m.grounding.objectives ?? 0} objective{m.grounding.objectives === 1 ? '' : 's'} · the answer names {m.grounding.cited?.directives ?? 0} and {m.grounding.cited?.objectives ?? 0}{/* W801 (FU-982 R3[9]) - on the floor the records are recited after the reply, and said apart from what it named */}{m.grounding.recited ? ` · recited as stored, not answered from: ${m.grounding.recited.directives ?? 0} and ${m.grounding.recited.objectives ?? 0}` : ''}{/* W1240 - the plan's open items recited, or that they could not be read */}{m.grounding.recited && m.grounding.recited.plan_items !== undefined ? (m.grounding.recited.plan_items === null ? ' · the plan\'s items: unavailable' : ` · the plan's items recited: ${m.grounding.recited.plan_items}`) : ''} · scope {m.grounding.scope}</span>}
+                       <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>
+                       {m.grounding && <span data-testid="ceo-grounding-cited" className="text-xs text-ink-muted" title={[m.grounding.cited_basis, m.grounding.recited_basis].filter(Boolean).join(' · ') || 'what the answer was handed'}>{/* W627 (FU-526) — handed is not used: the chip says what the answer NAMES */}handed {m.grounding.directives ?? 0} directive{m.grounding.directives === 1 ? '' : 's'} · {m.grounding.objectives ?? 0} objective{m.grounding.objectives === 1 ? '' : 's'} · the answer names {m.grounding.cited?.directives ?? 0} and {m.grounding.cited?.objectives ?? 0}{/* W801 (FU-982 R3[9]) - on the floor the records are recited after the reply, and said apart from what it named */}{m.grounding.recited ? ` · recited as stored, not answered from: ${m.grounding.recited.directives ?? 0} and ${m.grounding.recited.objectives ?? 0}` : ''}{/* W1240 - the plan's open items recited, or that they could not be read */}{m.grounding.recited && m.grounding.recited.plan_items !== undefined ? (m.grounding.recited.plan_items === null ? ' · the plan\'s items: unavailable' : ` · the plan's items recited: ${m.grounding.recited.plan_items}`) : ''} · scope {m.grounding.scope}</span>}
                        {/* W574 (M1 R3.2) — the answer printed a "## Board directives" section with
                            three bullets while the chip beside it said "grounded in 0 directives".
                            A count the reader has to cross-check against the prose is not a
                            disclosure; the contradiction is named here, where the answer is. */}
                        {(m.groundingConflicts ?? []).map((c: any, ci: number) => (
                          <span key={ci} data-testid="ceo-grounding-conflict" title={c?.basis}
-                               className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">
+                               className="text-xs font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-warn">
                            {c?.items} unrecorded {c?.section}
                          </span>
                        ))}
@@ -372,20 +362,20 @@ export const CEOChat: React.FC = () => {
                      <div className="flex gap-3 ml-2 items-center">
                         {/* W627 (FU-526) — these sat in opacity-0 under an ancestor with no `group`, so they never
                             showed; and a rating is kept on this page only, which the label now says */}
-                        <span className="text-[9px] text-slate-500">rating stays on this page — not sent</span>
+                        <span className="text-xs text-ink-muted">rating stays on this page — not sent</span>
                         <button
                           type="button"
                           aria-label="Helpful"
                           title="Helpful"
                           onClick={() => handleFeedback(i, 'up')}
-                          className={`p-2 transition-colors ${feedback[i] === 'up' ? 'text-aura' : 'hover:text-aura'}`}
+                          className={`p-2 transition-colors ${feedback[i] === 'up' ? 'text-accent' : 'hover:text-accent'}`}
                         ><ThumbsUp size={14} fill={feedback[i] === 'up' ? 'currentColor' : 'none'} /></button>
                         <button
                           type="button"
                           aria-label="Not helpful"
                           title="Not helpful"
                           onClick={() => handleFeedback(i, 'down')}
-                          className={`p-2 transition-colors ${feedback[i] === 'down' ? 'text-vital' : 'hover:text-vital'}`}
+                          className={`p-2 transition-colors ${feedback[i] === 'down' ? 'text-danger' : 'hover:text-danger'}`}
                         ><ThumbsDown size={14} fill={feedback[i] === 'down' ? 'currentColor' : 'none'} /></button>
                      </div>
                    )}
@@ -395,13 +385,17 @@ export const CEOChat: React.FC = () => {
           ))}
           {isThinking && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
-               <div className="flex gap-4 items-center p-6 bg-aura/5 border border-aura/10 rounded-[2rem] rounded-tl-none">
+               <div className="flex gap-4 items-center p-6 bg-accent/5 border border-aura/10 rounded-[2rem] rounded-tl-none">
                   <div className="flex gap-1">
-                     <div className="w-1.5 h-1.5 bg-aura rounded-full animate-bounce"></div>
-                     <div className="w-1.5 h-1.5 bg-aura rounded-full animate-bounce [animation-delay:0.2s]"></div>
-                     <div className="w-1.5 h-1.5 bg-aura rounded-full animate-bounce [animation-delay:0.4s]"></div>
+                     <div className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce"></div>
+                     <div className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce [animation-delay:0.2s]"></div>
+                     <div className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce [animation-delay:0.4s]"></div>
                   </div>
-                  <span className="text-[10px] font-black text-aura uppercase tracking-widest">Synthesis in progress...</span>
+                  <span className="text-xs font-black text-accent uppercase tracking-widest">Synthesis in progress...</span>
+                  <button type="button" onClick={stopRun} aria-label="Stop the run"
+                          className="ml-2 flex items-center gap-1 px-3 py-1 rounded-xl border border-subtle text-ink text-xs font-bold">
+                    <Square size={12} fill="currentColor" /> Stop
+                  </button>
                </div>
             </motion.div>
           )}
@@ -416,7 +410,7 @@ export const CEOChat: React.FC = () => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Ask the AI CEO — priorities, the plan, the C-Suite…"
-            className="w-full bg-sovereign/80 border border-white/10 rounded-[2rem] py-6 pl-8 pr-36 text-lg focus:outline-none focus:border-aura/50 transition-all shadow-2xl font-bold"
+            className="w-full bg-canvas/80 border border-subtle rounded-[2rem] py-6 pl-8 pr-36 text-lg focus:outline-none focus:border-aura/50 transition-all shadow-2xl font-bold"
           />
           <button
             type="button"
@@ -425,7 +419,7 @@ export const CEOChat: React.FC = () => {
             title={voice.said}
             data-testid="ceo-voice"
             aria-disabled={!voice.on}
-            className={`absolute right-20 top-1/2 -translate-y-1/2 p-4 rounded-2xl border transition-all ${voice.on ? 'border-aura/50 text-aura hover:bg-aura/10' : 'border-white/10 text-slate-500 cursor-not-allowed'}`}
+            className={`absolute right-20 top-1/2 -translate-y-1/2 p-4 rounded-2xl border transition-all ${voice.on ? 'border-aura/50 text-accent hover:bg-accent/10' : 'border-subtle text-ink-muted cursor-not-allowed'}`}
           >
             {recording ? <Square size={20} /> : <Mic size={20} />}
           </button>
@@ -435,12 +429,12 @@ export const CEOChat: React.FC = () => {
             disabled={isThinking}
             aria-label="Send message"
             title="Send message"
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-4 bg-aura text-sovereign rounded-2xl hover:scale-105 transition-all shadow-lg"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-4 bg-accent text-accent-ink rounded-2xl hover:scale-105 transition-all shadow-lg"
           >
             <Send size={22} />
           </button>
         </div>
-        <p data-testid="ceo-voice-said" className="max-w-4xl mx-auto mt-2 text-[10px] text-slate-400">{voiceNote || voice.said}</p>
+        <p data-testid="ceo-voice-said" className="max-w-4xl mx-auto mt-2 text-xs text-ink-muted">{voiceNote || voice.said}</p>
       </div>
     </div>
   );

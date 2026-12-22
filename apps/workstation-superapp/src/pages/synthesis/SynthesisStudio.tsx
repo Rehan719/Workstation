@@ -1,5 +1,5 @@
-import { silenceIsRight } from '../../components/ReadFailures';   // W961 (FU-1181)
 import { errorMessage } from '../../lib/api';   // W1015 - a caught failure, said as what it was
+import { aguiPost } from '../../lib/agui';   // W3315 (AP-16) - the one AG-UI client
 import { bodyDetail } from '../../lib/api';   // W1021 - a note's reason, read as every reason is
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, Button } from '@workstation/ui';
@@ -136,6 +136,8 @@ export const SynthesisStudio: React.FC = () => {
 
   // Generation
   const [generating, setGenerating] = useState(false);
+  //  W3315 (AP-16) - the run's stop: aborting it ends the read and asks the server to stop the run
+  const stopRef = useRef<AbortController | null>(null);
   const [results, setResults] = useState<SynthesisResult[]>([]);
   //  W1975 (F05) - how many calls the fallback served when it served every output's call (0 otherwise)
   const floorCalls = everyCallFloorServed(results.map(r => r.served_by));
@@ -307,6 +309,7 @@ export const SynthesisStudio: React.FC = () => {
     setExpandedResults(new Set());
 
     const completed: SynthesisResult[] = [];
+    let stopped = false;
 
     for (const type of outputTypes) {
       try {
@@ -317,63 +320,59 @@ export const SynthesisStudio: React.FC = () => {
           completed.push({ ...resp.data, outputType: type });
           continue;
         }
-        const res = await fetch('/api/v1/synthesis/stream', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content_ids: selectedIds, output_type: type, instructions }),
-        });
-
-        if (!res.ok || !res.body) {
-          // Fallback to non-streaming
+        //  W3315 (AP-16, P17.16; merged round G31) - each streamed type is read by lib/agui.ts's aguiPost, the one AG-UI
+        //  client: the run is kept on the server, a dropped connection resumes from the last event read (the request is
+        //  never sent twice), and the stop ends the run and the types after it
+        const ctl = new AbortController();
+        stopRef.current = ctl;
+        let streamed = '';
+        let taken: SynthesisResult | null = null;   // set by the done frame
+        let framed = false;
+        let failed = '';
+        await aguiPost<any>('/api/v1/synthesis/stream', { content_ids: selectedIds, output_type: type, instructions },
+          ev => {
+            framed = true;
+            if (!ev || typeof ev !== 'object') return;
+            if (ev.token !== undefined) {
+              const tok: string = String(ev.token).replace(/\\n/g, '\n');
+              streamed += tok;
+              setStreamTokens(prev => ({ ...prev, [type]: (prev[type] ?? '') + tok }));
+            } else if (ev.done) {
+              taken = {
+                output_id: ev.output_id,
+                output_url: ev.download_url,
+                content: '',
+                // W494 (FU-148) - this hard-coded the metadata for EVERY streamed type, so a
+                // presentation arrived with format 'md', no slides_count, and content '' - and the
+                // block below still announced a ready web player with a Launch button that could
+                // only fail. The stream's own fields are used where it sends them, and what it does
+                // not send is left absent rather than invented.
+                // W494 (refutation) - `ev.format ?? 'md'` was still an invented default for every
+                // non-presentation type. The stream reports its format; what it does not send stays absent.
+                // W1021 - a deck is composed whole, so no streamed result carries a slide count.
+                metadata: { type, title: type, format: ev.format },
+                timestamp: ev.timestamp,
+                outputType: type,
+                served_by: ev.served_by, is_external: ev.is_external, profile_applied: ev.profile_applied,
+              };
+            }
+          },
+          () => undefined,
+          why => { failed = why; },
+          { signal: ctl.signal },
+        );
+        if (stopRef.current === ctl) stopRef.current = null;
+        if (ctl.signal.aborted) { stopped = true; break; }
+        if (failed && !framed) {
+          // Fallback to non-streaming (a refusal or no stream, before anything was read)
           const resp = await axios.post('/api/v1/synthesis/generate', {
             content_ids: selectedIds, output_type: type, instructions,
           });
           completed.push({ ...resp.data, outputType: type });
           continue;
         }
-
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buf = '';
-        let streamed = '';
-        let finalResult: SynthesisResult | null = null;
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buf += decoder.decode(value, { stream: true });
-          const lines = buf.split('\n');
-          buf = lines.pop() ?? '';
-          for (const line of lines) {
-            if (!line.startsWith('data: ')) continue;
-            try {
-              const ev = JSON.parse(line.slice(6));
-              if (ev.token !== undefined) {
-                const tok: string = ev.token.replace(/\\n/g, '\n');
-                streamed += tok;
-                setStreamTokens(prev => ({ ...prev, [type]: (prev[type] ?? '') + tok }));
-              } else if (ev.done) {
-                finalResult = {
-                  output_id: ev.output_id,
-                  output_url: ev.download_url,
-                  content: '',
-                  // W494 (FU-148) - this hard-coded the metadata for EVERY streamed type, so a
-                  // presentation arrived with format 'md', no slides_count, and content '' - and the
-                  // block below still announced a ready web player with a Launch button that could
-                  // only fail. The stream's own fields are used where it sends them, and what it does
-                  // not send is left absent rather than invented.
-                  // W494 (refutation) - `ev.format ?? 'md'` was still an invented default for every
-                  // non-presentation type. The stream reports its format; what it does not send stays absent.
-                  // W1021 - a deck is composed whole, so no streamed result carries a slide count.
-                  metadata: { type, title: type, format: ev.format },
-                  timestamp: ev.timestamp,
-                  outputType: type,
-                  served_by: ev.served_by, is_external: ev.is_external, profile_applied: ev.profile_applied,
-                };
-              }
-            } catch { silenceIsRight('a stream frame that is not JSON, a heartbeat or a cut line, carries nothing to show')(); }
-          }
-        }
+        if (failed) throw new Error(failed);
+        const finalResult = taken as SynthesisResult | null;   // set by the frames, which TypeScript does not follow
 
         if (finalResult) {
           // W1021 - the text the frames carried. This read it back off the page (innerText), which holds what React
@@ -388,6 +387,7 @@ export const SynthesisStudio: React.FC = () => {
       }
     }
 
+    if (stopped) setErrorMsg('Generation stopped: the run was stopped here; the outputs finished before it are shown.');
     setResults(completed);
     setExpandedResults(new Set([0]));
     setGenerating(false);
@@ -456,17 +456,17 @@ export const SynthesisStudio: React.FC = () => {
 
       {/* Header */}
       <header>
-        <h1 className="text-3xl @[440px]:text-4xl @[900px]:text-5xl font-black mb-1 text-white tracking-tighter uppercase italic break-words">
-          Synthesis <span className="text-aura">Studio</span>
+        <h1 className="text-3xl @[440px]:text-4xl @[900px]:text-5xl font-black mb-1 text-ink tracking-tighter uppercase italic break-words">
+          Synthesis <span className="text-accent">Studio</span>
         </h1>
-        <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">
+        <p className="text-accent font-black uppercase text-xs tracking-[0.3em]">
           Multi-Modal AI Output Generation · Knowledge Base Synthesis · v2.0
         </p>
         <div className="mt-3"><FabricLink /></div>
         {/* W758 (FU-958) — §6 names this page as a place to reconfigure cascades; it is not one, and says where they are */}
-        <p data-testid="cascade-design-where" className="mt-2 text-[10px] text-slate-500">
-          Cascade design is not on this page. Design and run swarm cascades on <a className="text-aura underline" href="/native-ai">Native AI</a>,
-          compose resource cascades on <a className="text-aura underline" href="/resource-fabric">Resource Fabric</a>, and configure stages in <a className="text-aura underline" href="/forge-pipeline">Forge</a>.
+        <p data-testid="cascade-design-where" className="mt-2 text-xs text-ink-muted">
+          Cascade design is not on this page. Design and run swarm cascades on <a className="text-accent underline" href="/native-ai">Native AI</a>,
+          compose resource cascades on <a className="text-accent underline" href="/resource-fabric">Resource Fabric</a>, and configure stages in <a className="text-accent underline" href="/forge-pipeline">Forge</a>.
         </p>
       </header>
 
@@ -482,28 +482,28 @@ export const SynthesisStudio: React.FC = () => {
           onChoose={id => { const f = asking; setAsking(null); if (id === 'delete') void deleteAsked(f.file_id); }} />
       )}
       {errorMsg && (
-        <div role="alert" className="flex items-center justify-between gap-4 px-5 py-3 rounded-2xl bg-vital/10 border border-vital/30 text-vital text-[10px] font-black uppercase tracking-widest">
+        <div role="alert" className="flex items-center justify-between gap-4 px-5 py-3 rounded-2xl bg-vital/10 border border-vital/30 text-danger text-xs font-black uppercase tracking-widest">
           <span>{errorMsg}</span>
-          <button type="button" onClick={() => setErrorMsg(null)} aria-label="Dismiss error" title="Dismiss" className="shrink-0 hover:text-white transition-colors">✕</button>
+          <button type="button" onClick={() => setErrorMsg(null)} aria-label="Dismiss error" title="Dismiss" className="shrink-0 hover:text-ink transition-colors">✕</button>
         </div>
       )}
 
       {/* History panel (collapsible) */}
       {showHistory && (
-        <Card className="p-6 border-slate-800 bg-slate-950/30">
+        <Card className="p-6 border-subtle bg-overlay/30">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xs font-black text-white uppercase tracking-widest flex items-center gap-2">
-              <History size={14} className="text-aura" /> Synthesis History
+            <h3 className="text-xs font-semibold text-ink flex items-center gap-2">
+              <History size={14} className="text-accent" /> Synthesis History
             </h3>
-            {loadingHistory && <Loader2 size={14} className="animate-spin text-aura" />}
+            {loadingHistory && <Loader2 size={14} className="animate-spin text-accent" />}
           </div>
           {historyUnread !== null && !loadingHistory && (
-            <p role="alert" data-testid="studio-history-unread" className="text-[10px] text-vital font-bold">
+            <p role="alert" data-testid="studio-history-unread" className="text-xs text-danger font-bold">
               The history could not be read ({historyUnread}), so whether this session has any run is not known.
             </p>
           )}
           {historyUnread === null && history.length === 0 && !loadingHistory && (
-            <p className="text-[10px] text-slate-500 italic">No synthesis runs yet this session.</p>
+            <p className="text-xs text-ink-muted italic">No synthesis runs yet this session.</p>
           )}
           <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar pr-1">
             {history.map((h, i) => {
@@ -511,26 +511,26 @@ export const SynthesisStudio: React.FC = () => {
               return (
                 <div
                   key={i}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-colors cursor-pointer group"
+                  className="flex items-center gap-3 p-3 rounded-xl bg-surface border border-subtle hover:border-subtle transition-colors cursor-pointer group"
                   onClick={() => {
                     setResults([{ ...h, outputType: h.metadata?.type as OutputTypeId }]);
                     setExpandedResults(new Set([0]));
                     setShowHistory(false);
                   }}
                 >
-                  {typeInfo && <typeInfo.icon size={14} className="text-aura shrink-0" />}
+                  {typeInfo && <typeInfo.icon size={14} className="text-accent shrink-0" />}
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-white truncate">
+                    <p className="text-xs font-bold text-ink truncate">
                       {h.metadata?.title || h.metadata?.type}
                     </p>
-                    <p className="text-[9px] text-slate-500 flex items-center gap-1 mt-0.5">
+                    <p className="text-xs text-ink-muted flex items-center gap-1 mt-0.5">
                       <Clock size={9} /> {formatTs(h.timestamp)}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); handleDownload({ ...h, outputType: h.metadata?.type as OutputTypeId }); }}
-                    className="shrink-0 p-1.5 rounded-lg text-slate-600 hover:text-aura transition-colors opacity-0 group-hover:opacity-100"
+                    className="shrink-0 p-1.5 rounded-lg text-ink-muted hover:text-accent transition-colors opacity-0 group-hover:opacity-100"
                     title="Download"
                   >
                     <Download size={13} />
@@ -543,16 +543,16 @@ export const SynthesisStudio: React.FC = () => {
       )}
 
       {/* Results / Output area */}
-      <Card className="p-8 border-slate-800 bg-slate-950/20 relative overflow-hidden flex flex-col min-h-[320px]">
+      <Card className="p-8 border-subtle bg-overlay/20 relative overflow-hidden flex flex-col min-h-[320px]">
 
         {results.length === 0 && !generating && (
           <div className="flex-1 flex flex-col items-center justify-center text-center space-y-5">
-            <div className="w-16 h-16 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-700">
+            <div className="w-16 h-16 rounded-full bg-surface border border-subtle flex items-center justify-center text-ink-muted">
               <Play size={32} />
             </div>
             <div data-testid="studio-first-step">
-              <p className="text-lg font-black text-slate-400 uppercase tracking-tighter italic">{firstStep.title}</p>
-              <p className="text-xs text-slate-500 font-bold max-w-sm mx-auto">{firstStep.say}</p>
+              <p className="text-lg font-black text-ink-muted uppercase tracking-tighter italic">{firstStep.title}</p>
+              <p className="text-xs text-ink-muted font-bold max-w-sm mx-auto">{firstStep.say}</p>
             </div>
           </div>
         )}
@@ -561,15 +561,15 @@ export const SynthesisStudio: React.FC = () => {
           <div className="flex-1 overflow-y-auto custom-scrollbar space-y-4">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-6 h-6 rounded-full border-2 border-aura animate-spin border-t-transparent shrink-0" />
-              <p className="text-aura font-black uppercase tracking-[0.3em] text-[10px]">Synthesising…</p>
+              <p className="text-accent font-black uppercase tracking-[0.3em] text-xs">Synthesising…</p>
             </div>
             {outputTypes.map(type => {
               const tokens = streamTokens[type] ?? '';
               return (
-                <div key={type} className="border border-slate-800 rounded-2xl overflow-hidden">
-                  <div className="flex items-center gap-2 px-4 py-2 border-b border-slate-800 bg-slate-900/40">
-                    <span className="text-[9px] font-black uppercase tracking-widest text-aura">{type.replace('_', ' ')}</span>
-                    {!tokens && <span className="text-[9px] text-slate-600 uppercase animate-pulse">
+                <div key={type} className="border border-subtle rounded-2xl overflow-hidden">
+                  <div className="flex items-center gap-2 px-4 py-2 border-b border-subtle bg-surface/40">
+                    <span className="text-xs font-semibold text-accent">{type.replace('_', ' ')}</span>
+                    {!tokens && <span className="text-xs text-ink-muted uppercase animate-pulse">
                       {COMPOSED_WHOLE.includes(type) ? 'composed whole · shown when done' : 'waiting…'}</span>}
                   </div>
                   {/* W2701 - a document is drawn by the shared renderer as it streams: printed as it came, the floor's "##"
@@ -577,13 +577,13 @@ export const SynthesisStudio: React.FC = () => {
                   {DOCUMENT_TYPES.includes(type) ? (
                     <div
                       id={`stream-${type}`}
-                      className="p-4 text-xs text-slate-300 leading-relaxed break-words max-h-64 overflow-y-auto space-y-1"
-                    ><RichText text={tokens} /><span className="inline-block w-1.5 h-3 bg-aura animate-pulse ml-0.5" /></div>
+                      className="p-4 text-xs text-ink-secondary leading-relaxed break-words max-h-64 overflow-y-auto space-y-1"
+                    ><RichText text={tokens} /><span className="inline-block w-1.5 h-3 bg-accent animate-pulse ml-0.5" /></div>
                   ) : (
                   <pre
                     id={`stream-${type}`}
-                    className="p-4 text-xs text-slate-300 font-mono whitespace-pre-wrap break-words max-h-64 overflow-y-auto"
-                  >{tokens}<span className="inline-block w-1.5 h-3 bg-aura animate-pulse ml-0.5" /></pre>
+                    className="p-4 text-xs text-ink-secondary font-mono whitespace-pre-wrap break-words max-h-64 overflow-y-auto"
+                  >{tokens}<span className="inline-block w-1.5 h-3 bg-accent animate-pulse ml-0.5" /></pre>
                   )}
                 </div>
               );
@@ -596,12 +596,12 @@ export const SynthesisStudio: React.FC = () => {
             {/* W1975 (F05) - every output floor-served: said first, in plain words, before anything the fallback produced */}
             {floorCalls > 0 && <div className="mb-6"><NoModelNotice calls={floorCalls} what="this synthesis" /></div>}
             <div className="flex items-center gap-4 mb-8">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-ok flex items-center justify-center shrink-0">
                 <CheckCircle2 size={20} />
               </div>
               <div>
-                <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Synthesis Complete</p>
-                <h3 className="text-xl font-black text-white uppercase tracking-tight">
+                <p className="text-xs font-black text-ink-muted uppercase tracking-widest">Synthesis Complete</p>
+                <h3 className="text-xl font-black text-ink uppercase tracking-tight">
                   {results.length} Output{results.length > 1 ? 's' : ''} Generated
                 </h3>
                 {/* W490 — a green tick over floor-composed output said nothing about what composed
@@ -611,7 +611,7 @@ export const SynthesisStudio: React.FC = () => {
                 {(() => { const m: Record<string, number> = {};
                   results.forEach(r => { const k = r.served_by ?? 'native'; m[k] = (m[k] || 0) + 1; });
                   const b = provenanceMapBadge(m, results.some(r => r.is_external));
-                  return <span data-testid="synthesis-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded mt-1 inline-block ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                  return <span data-testid="synthesis-provenance" className={`text-xs font-black uppercase px-1.5 py-0.5 rounded mt-1 inline-block ${b.cls}`} title={b.title}>{b.label}</span>; })()}
                 </NoModelDetails>
               </div>
             </div>
@@ -628,10 +628,10 @@ export const SynthesisStudio: React.FC = () => {
                   ? notGenerated(result.content) : undefined;
 
                 return (
-                  <div key={i} className="border border-slate-800 rounded-2xl overflow-hidden">
+                  <div key={i} className="border border-subtle rounded-2xl overflow-hidden">
                     {/* Result header */}
                     <div
-                      className="flex items-center gap-3 p-4 cursor-pointer hover:bg-slate-900/40 transition-colors"
+                      className="flex items-center gap-3 p-4 cursor-pointer hover:bg-surface/40 transition-colors"
                       onClick={() => setExpandedResults(prev => {
                         const next = new Set(prev);
                         isExpanded ? next.delete(i) : next.add(i);
@@ -639,23 +639,23 @@ export const SynthesisStudio: React.FC = () => {
                       })}
                     >
                       {typeInfo && (
-                        <div className="w-8 h-8 rounded-lg bg-aura/10 flex items-center justify-center shrink-0">
-                          <typeInfo.icon size={14} className="text-aura" />
+                        <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center shrink-0">
+                          <typeInfo.icon size={14} className="text-accent" />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="text-[9px] font-black text-aura uppercase tracking-widest flex items-center gap-2 flex-wrap">
+                        <p className="text-xs font-semibold text-accent flex items-center gap-2 flex-wrap">
                           {typeInfo?.label || result.outputType}
                           {/* W490 (refutation) — the per-result badge the aggregate comment promised */}
                           {(() => { const b = provenanceBadge(result.served_by, result.is_external);
-                            return <span data-testid="synthesis-result-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                            return <span data-testid="synthesis-result-provenance" className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
                           {/* and the profile flag the API has sent since W451 and nothing ever showed */}
                           {result.profile_applied && (
-                            <span data-testid="synthesis-profile-applied" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400"
+                            <span data-testid="synthesis-profile-applied" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted"
                               title="your saved profile was prepended to the prompt for this output">profile applied</span>
                           )}
                         </p>
-                        <p className="text-sm font-black text-white truncate">
+                        <p className="text-sm font-black text-ink truncate">
                           {result.metadata?.title || `${typeInfo?.label} Output`}
                         </p>
                       </div>
@@ -664,7 +664,7 @@ export const SynthesisStudio: React.FC = () => {
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); handleWebsitePreview(result.content); }}
-                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 hover:text-aura text-[9px] font-black uppercase tracking-wider transition-colors"
+                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-surface-raised border border-subtle text-ink-muted hover:text-accent text-xs font-black uppercase tracking-wider transition-colors"
                             title="Preview website"
                           >
                             <ExternalLink size={10} /> Preview
@@ -673,12 +673,12 @@ export const SynthesisStudio: React.FC = () => {
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); handleDownload(result); }}
-                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 hover:text-white text-[9px] font-black uppercase tracking-wider transition-colors"
+                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-surface-raised border border-subtle text-ink-muted hover:text-ink text-xs font-black uppercase tracking-wider transition-colors"
                           title={`Download ${fmt.toUpperCase()}`}
                         >
                           <Download size={10} /> {fmt.toUpperCase()}
                         </button>
-                        <div className="text-slate-600">
+                        <div className="text-ink-muted">
                           {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                         </div>
                       </div>
@@ -686,18 +686,18 @@ export const SynthesisStudio: React.FC = () => {
 
                     {/* Result body (expanded) */}
                     {isExpanded && (
-                      <div className="border-t border-slate-800">
+                      <div className="border-t border-subtle">
 
                         {note !== undefined && (
                           <p role="status" data-testid="studio-not-generated"
-                             className="p-6 text-[10px] font-bold text-amber-400 leading-relaxed border-b border-slate-800">{note}</p>
+                             className="p-6 text-xs font-bold text-warn leading-relaxed border-b border-subtle">{note}</p>
                         )}
 
                         {/* Presentation / video player */}
                         {(result.outputType === 'presentation' || result.outputType === 'video') && (
-                          <div className="p-4 bg-aura/5 border-b border-slate-800 flex items-center justify-between gap-4">
+                          <div className="p-4 bg-accent/5 border-b border-subtle flex items-center justify-between gap-4">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-full bg-aura flex items-center justify-center text-sovereign shrink-0">
+                              <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-accent-ink shrink-0">
                                 <Play size={14} />
                               </div>
                               {/* W494 (FU-148) - this printed "undefined Slides" and claimed a ready
@@ -708,7 +708,7 @@ export const SynthesisStudio: React.FC = () => {
                                   from the content being NON-EMPTY, which is exactly the predicate shape
                                   clause (2) forbids: a markdown blob is non-empty and the player cannot
                                   open it. It decides on an actual parse. */}
-                              <p className="text-[10px] font-black uppercase tracking-widest"
+                              <p className="text-xs font-black uppercase tracking-widest"
                                  data-testid="studio-player-line">
                                 {(() => {
                                   let slides: number | null = typeof result.metadata?.slides_count === 'number'
@@ -723,8 +723,8 @@ export const SynthesisStudio: React.FC = () => {
                                     } catch { slides = null; }
                                   }
                                   return slides !== null && slides > 0
-                                    ? <span className="text-aura">{slides} slides · player can open this</span>
-                                    : <span className="text-amber-400">no slide data in this result · the player has nothing to open</span>;
+                                    ? <span className="text-accent">{slides} slides · player can open this</span>
+                                    : <span className="text-warn">no slide data in this result · the player has nothing to open</span>;
                                 })()}
                               </p>
                             </div>
@@ -743,9 +743,9 @@ export const SynthesisStudio: React.FC = () => {
                                 catch { setErrorMsg('Could not parse slide data.'); }
                               }}
                               data-testid="studio-launch-player"
-                              className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-transform ${
-                                result.content && note === undefined ? 'bg-aura text-sovereign hover:scale-105'
-                                               : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`}
+                              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-transform ${
+                                result.content && note === undefined ? 'bg-accent text-accent-ink hover:scale-105'
+                                               : 'bg-surface-raised text-ink-muted cursor-not-allowed'}`}
                             >
                               {result.content && note === undefined ? 'Launch Player' : 'Nothing to play'}
                             </button>
@@ -757,7 +757,7 @@ export const SynthesisStudio: React.FC = () => {
                           try {
                             const data = JSON.parse(result.content);
                             return (
-                              <div className="p-6 border-b border-slate-800">
+                              <div className="p-6 border-b border-subtle">
                                 <BusinessModelDashboard data={data} servedBy={result.served_by} isExternal={result.is_external} />
                               </div>
                             );
@@ -781,11 +781,11 @@ export const SynthesisStudio: React.FC = () => {
                               { label: 'Competitive Advantage', value: canvas.competitive_advantage },
                             ].filter(s => s.value);
                             return (
-                              <div className="p-6 grid grid-cols-2 gap-3 border-b border-slate-800">
+                              <div className="p-6 grid grid-cols-2 gap-3 border-b border-subtle">
                                 {sections.map((s, si) => (
-                                  <div key={si} className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                    <p className="text-[8px] font-black text-aura uppercase tracking-widest mb-1">{s.label}</p>
-                                    <p className="text-xs text-slate-300 leading-relaxed">{s.value}</p>
+                                  <div key={si} className="p-3 rounded-xl bg-surface border border-subtle">
+                                    <p className="text-xs font-semibold text-accent mb-1">{s.label}</p>
+                                    <p className="text-xs text-ink-secondary leading-relaxed">{s.value}</p>
                                   </div>
                                 ))}
                               </div>
@@ -798,14 +798,14 @@ export const SynthesisStudio: React.FC = () => {
                           try {
                             const chapters = JSON.parse(result.content);
                             return (
-                              <div className="p-6 space-y-3 border-b border-slate-800 max-h-72 overflow-y-auto custom-scrollbar">
+                              <div className="p-6 space-y-3 border-b border-subtle max-h-72 overflow-y-auto custom-scrollbar">
                                 {chapters.map((ch: any, ci: number) => (
-                                  <div key={ci} className="flex gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                    <div className="w-6 h-6 rounded-full bg-aura/10 flex items-center justify-center shrink-0 text-[9px] font-black text-aura">{ch.id}</div>
+                                  <div key={ci} className="flex gap-3 p-3 rounded-xl bg-surface border border-subtle">
+                                    <div className="w-6 h-6 rounded-full bg-accent/10 flex items-center justify-center shrink-0 text-xs font-black text-accent">{ch.id}</div>
                                     <div>
-                                      <p className="text-[10px] font-black text-white">{ch.title}</p>
-                                      <p className="text-[9px] text-slate-500 mt-0.5">{ch.narration}</p>
-                                      <p className="text-[8px] text-aura mt-1 font-bold">{ch.duration_sec}s</p>
+                                      <p className="text-xs font-black text-ink">{ch.title}</p>
+                                      <p className="text-xs text-ink-muted mt-0.5">{ch.narration}</p>
+                                      <p className="text-xs text-accent mt-1 font-bold">{ch.duration_sec}s</p>
                                     </div>
                                   </div>
                                 ))}
@@ -819,50 +819,50 @@ export const SynthesisStudio: React.FC = () => {
                           try {
                             const spec = JSON.parse(result.content);
                             return (
-                              <div className="p-6 space-y-4 border-b border-slate-800">
+                              <div className="p-6 space-y-4 border-b border-subtle">
                                 {spec.description && (
-                                  <p className="text-sm text-slate-300 leading-relaxed">{spec.description}</p>
+                                  <p className="text-sm text-ink-secondary leading-relaxed">{spec.description}</p>
                                 )}
                                 {spec.value_proposition && (
-                                  <div className="p-3 rounded-xl bg-aura/5 border border-aura/20">
-                                    <p className="text-[8px] font-black text-aura uppercase tracking-widest mb-1">Value Proposition</p>
-                                    <p className="text-xs text-slate-300">{spec.value_proposition}</p>
+                                  <div className="p-3 rounded-xl bg-accent/5 border border-aura/20">
+                                    <p className="text-xs font-semibold text-accent mb-1">Value Proposition</p>
+                                    <p className="text-xs text-ink-secondary">{spec.value_proposition}</p>
                                   </div>
                                 )}
                                 <div className="grid grid-cols-2 gap-3">
                                   {spec.key_features && (
-                                    <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                      <p className="text-[8px] font-black text-aura uppercase tracking-widest mb-2">Key Features</p>
+                                    <div className="p-3 rounded-xl bg-surface border border-subtle">
+                                      <p className="text-xs font-semibold text-accent mb-2">Key Features</p>
                                       <ul className="space-y-1">
                                         {(spec.key_features as string[]).map((f, fi) => (
-                                          <li key={fi} className="text-[9px] text-slate-400 flex gap-1.5">
-                                            <span className="text-aura shrink-0">·</span>{f}
+                                          <li key={fi} className="text-xs text-ink-muted flex gap-1.5">
+                                            <span className="text-accent shrink-0">·</span>{f}
                                           </li>
                                         ))}
                                       </ul>
                                     </div>
                                   )}
                                   {spec.technical_stack && (
-                                    <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                      <p className="text-[8px] font-black text-aura uppercase tracking-widest mb-2">Tech Stack</p>
+                                    <div className="p-3 rounded-xl bg-surface border border-subtle">
+                                      <p className="text-xs font-semibold text-accent mb-2">Tech Stack</p>
                                       <div className="flex flex-wrap gap-1">
                                         {(spec.technical_stack as string[]).map((t, ti) => (
-                                          <span key={ti} className="px-1.5 py-0.5 rounded bg-aura/10 text-aura text-[8px] font-bold">{t}</span>
+                                          <span key={ti} className="px-1.5 py-0.5 rounded bg-accent/10 text-accent text-xs font-bold">{t}</span>
                                         ))}
                                       </div>
                                     </div>
                                   )}
                                 </div>
                                 {spec.implementation_phases && (
-                                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                    <p className="text-[8px] font-black text-aura uppercase tracking-widest mb-2">Implementation Phases</p>
+                                  <div className="p-3 rounded-xl bg-surface border border-subtle">
+                                    <p className="text-xs font-semibold text-accent mb-2">Implementation Phases</p>
                                     <div className="space-y-1.5">
                                       {(spec.implementation_phases as any[]).map((ph, pi) => (
                                         <div key={pi} className="flex items-start gap-2">
-                                          <span className="text-[8px] font-black text-aura bg-aura/10 px-1.5 py-0.5 rounded shrink-0">{ph.phase || pi + 1}</span>
+                                          <span className="text-xs font-black text-accent bg-accent/10 px-1.5 py-0.5 rounded shrink-0">{ph.phase || pi + 1}</span>
                                           <div>
-                                            <p className="text-[9px] text-white font-bold">{ph.milestone}</p>
-                                            {ph.timeline && <p className="text-[8px] text-slate-500">{ph.timeline}</p>}
+                                            <p className="text-xs text-ink font-bold">{ph.milestone}</p>
+                                            {ph.timeline && <p className="text-xs text-ink-muted">{ph.timeline}</p>}
                                           </div>
                                         </div>
                                       ))}
@@ -877,11 +877,11 @@ export const SynthesisStudio: React.FC = () => {
                         {/* W2701 - a document's text is drawn by the shared renderer, clean; a website's markup and a structured
                             output's JSON (and the route's note that none came back) are shown as they came */}
                         {DOCUMENT_TYPES.includes(result.outputType) && notGenerated(result.content) === undefined ? (
-                          <div data-testid="studio-result-content" className="bg-slate-950/80 mx-4 mb-4 mt-4 rounded-2xl p-6 text-xs text-slate-300 max-h-96 overflow-y-auto custom-scrollbar leading-relaxed space-y-1">
+                          <div data-testid="studio-result-content" className="bg-overlay/80 mx-4 mb-4 mt-4 rounded-2xl p-6 text-xs text-ink-secondary max-h-96 overflow-y-auto custom-scrollbar leading-relaxed space-y-1">
                             <RichText text={result.content} />
                           </div>
                         ) : (
-                        <div data-testid="studio-result-content" className="bg-slate-950/80 mx-4 mb-4 mt-4 rounded-2xl p-6 font-mono text-xs text-slate-400 max-h-96 overflow-y-auto custom-scrollbar leading-relaxed whitespace-pre-wrap">
+                        <div data-testid="studio-result-content" className="bg-overlay/80 mx-4 mb-4 mt-4 rounded-2xl p-6 font-mono text-xs text-ink-muted max-h-96 overflow-y-auto custom-scrollbar leading-relaxed whitespace-pre-wrap">
                           {result.content}
                         </div>
                         )}
@@ -897,22 +897,22 @@ export const SynthesisStudio: React.FC = () => {
       </Card>
 
       {/* ── Unified Composer ─────────────────────────────────────────────────── */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+      <div className="bg-surface border border-subtle rounded-3xl overflow-hidden shadow-2xl">
 
         {/* Knowledge base */}
         <div className="px-5 pt-5 pb-4">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">
+            <span className="text-xs font-black text-ink-muted uppercase tracking-[0.2em]">
               Knowledge Base
               {selectedIds.length > 0 && (
-                <span className="ml-2 text-aura">· {selectedIds.length} of {ingestedFiles.length} selected</span>
+                <span className="ml-2 text-accent">· {selectedIds.length} of {ingestedFiles.length} selected</span>
               )}
             </span>
             {selectedIds.length > 0 && (
               <button
                 type="button"
                 onClick={() => setSelectedIds([])}
-                className="text-[9px] font-black text-slate-600 hover:text-red-400 uppercase tracking-widest transition-colors"
+                className="text-xs font-semibold text-ink-muted hover:text-danger transition-colors"
               >
                 Clear selection
               </button>
@@ -920,11 +920,11 @@ export const SynthesisStudio: React.FC = () => {
           </div>
 
           {filesUnread !== null && ingestedFiles.length === 0 ? (
-            <p role="alert" data-testid="studio-files-unread" className="text-[10px] text-vital font-bold">
+            <p role="alert" data-testid="studio-files-unread" className="text-xs text-danger font-bold">
               The knowledge base could not be read ({filesUnread}), so whether it holds any file is not known.
             </p>
           ) : ingestedFiles.length === 0 ? (
-            <p className="text-[10px] text-slate-600 italic">{filesRead ? 'No file has been added yet — upload a file or paste some text below.' : 'Reading the knowledge base…'}</p>
+            <p className="text-xs text-ink-muted italic">{filesRead ? 'No file has been added yet — upload a file or paste some text below.' : 'Reading the knowledge base…'}</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {ingestedFiles.map(f => {
@@ -940,29 +940,29 @@ export const SynthesisStudio: React.FC = () => {
                     title={`${f.filename} · ${formatBytes(f.size)}\n${
                       f.in_knowledge_base ? `${f.extracted_text?.slice(0, 120)}...`
                         : (f.extraction_basis || 'this file has not been read by the platform')}`}
-                    className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all ${
+                    className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
                       active
-                        ? 'bg-aura/10 border-aura text-white'
-                        : 'bg-slate-800 border-slate-700 text-slate-500 hover:border-slate-600 hover:text-slate-300'
+                        ? 'bg-accent/10 border-aura text-ink'
+                        : 'bg-surface-raised border-subtle text-ink-muted hover:border-strong hover:text-ink-secondary'
                     }`}
                   >
-                    <FileText size={9} className={active ? 'text-aura' : 'text-slate-600'} />
+                    <FileText size={9} className={active ? 'text-accent' : 'text-ink-muted'} />
                     <span className="max-w-[120px] truncate">{f.filename}</span>
                     {/* W495 (FU-124) — VISIBLE, not only in the tooltip: W490 established that a caveat
                         living in a hover title is itself the defect. A file the platform has not read
                         contributes nothing to any output, and the chip says so on its face. */}
                     {f.in_knowledge_base === false && (
-                      <span className="text-[8px] font-black uppercase px-1 rounded bg-amber-500/15 text-amber-400 shrink-0"
+                      <span className="text-xs font-black uppercase px-1 rounded bg-amber-500/15 text-warn shrink-0"
                             data-testid={`ingest-unread-${f.file_id}`}>not read</span>
                     )}
-                    {active && <CheckSquare size={9} className="text-aura shrink-0" />}
+                    {active && <CheckSquare size={9} className="text-accent shrink-0" />}
                     <span
                       role="button"
                       tabIndex={0}
                       onClick={(e) => deleteFile(f.file_id, e)}
                       onKeyDown={(e) => e.key === 'Enter' && deleteFile(f.file_id, e as any)}
                       aria-label={`Remove ${f.filename} from knowledge base`}
-                      className="ml-0.5 text-slate-600 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100 shrink-0"
+                      className="ml-0.5 text-ink-muted hover:text-danger transition-colors opacity-0 group-hover:opacity-100 shrink-0"
                     >
                       <X size={9} />
                     </span>
@@ -973,7 +973,7 @@ export const SynthesisStudio: React.FC = () => {
           )}
         </div>
 
-        <div className="border-t border-slate-800" />
+        <div className="border-t border-subtle" />
 
         {/* Instructions textarea */}
         <div className="px-5 py-4">
@@ -983,30 +983,30 @@ export const SynthesisStudio: React.FC = () => {
             onChange={(e) => { setInstructions(e.target.value); autoResize(); }}
             placeholder="Describe the topic, focus, or angle for the generated output... (leave blank to infer from file names)"
             rows={2}
-            className="w-full bg-transparent text-sm text-white placeholder-slate-600 resize-none focus:outline-none leading-relaxed font-medium min-h-[48px] max-h-[180px]"
+            className="w-full bg-transparent text-sm text-ink placeholder-slate-600 resize-none focus:outline-none leading-relaxed font-medium min-h-[48px] max-h-[180px]"
           />
         </div>
 
-        <div className="border-t border-slate-800" />
+        <div className="border-t border-subtle" />
 
         {/* URL bar (expanded inline) */}
         {showUrlBar && (
           <>
             <div className="px-5 py-3 flex items-center gap-2">
-              <Link size={13} className="text-slate-500 shrink-0" />
+              <Link size={13} className="text-ink-muted shrink-0" />
               <input
                 ref={urlInputRef}
                 value={ingestUrl}
                 onChange={(e) => setIngestUrl(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') handleURLIngest(); if (e.key === 'Escape') { setShowUrlBar(false); setIngestUrl(''); } }}
                 placeholder="Paste DeepSeek / web URL..."
-                className="flex-1 bg-transparent text-sm text-white placeholder-slate-600 outline-none min-w-0"
+                className="flex-1 bg-transparent text-sm text-ink placeholder-slate-600 outline-none min-w-0"
               />
               <button
                 type="button"
                 onClick={handleURLIngest}
                 disabled={ingesting || !ingestUrl.trim()}
-                className="shrink-0 px-3 py-1.5 rounded-xl bg-aura text-sovereign text-[10px] font-black uppercase tracking-wider disabled:opacity-40 transition-opacity"
+                className="shrink-0 px-3 py-1.5 rounded-xl bg-accent text-accent-ink text-xs font-black uppercase tracking-wider disabled:opacity-40 transition-opacity"
               >
                 {ingesting ? <Loader2 size={11} className="animate-spin" /> : 'Fetch'}
               </button>
@@ -1015,12 +1015,12 @@ export const SynthesisStudio: React.FC = () => {
                 onClick={() => { setShowUrlBar(false); setIngestUrl(''); }}
                 title="Dismiss URL input"
                 aria-label="Dismiss URL input"
-                className="shrink-0 p-1.5 rounded-lg text-slate-500 hover:text-white transition-colors"
+                className="shrink-0 p-1.5 rounded-lg text-ink-muted hover:text-ink transition-colors"
               >
                 <X size={13} />
               </button>
             </div>
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-subtle" />
           </>
         )}
 
@@ -1035,17 +1035,17 @@ export const SynthesisStudio: React.FC = () => {
                 rows={4}
                 aria-label="Text to generate from"
                 placeholder="Paste or type the text to generate from"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder-slate-600 focus:outline-none"
+                className="w-full bg-overlay border border-subtle rounded-xl p-3 text-sm text-ink placeholder-slate-600 focus:outline-none"
               />
               <div className="flex items-center gap-2 flex-wrap">
-                <p data-testid="studio-paste-limit" className="flex-1 min-w-[200px] text-[10px] text-slate-500">
+                <p data-testid="studio-paste-limit" className="flex-1 min-w-[200px] text-xs text-ink-muted">
                   {`${pasted.length.toLocaleString('en-GB')} of ${PASTE_LIMIT.toLocaleString('en-GB')} characters. The studio reads the first ${PASTE_LIMIT.toLocaleString('en-GB')} characters of any file, so a longer text is cut here. The text is kept in the knowledge base, as an uploaded file is.`}
                 </p>
                 <button
                   type="button"
                   onClick={handlePasteIngest}
                   disabled={ingesting || !pasted.trim()}
-                  className="shrink-0 px-3 py-1.5 rounded-xl bg-aura text-sovereign text-[10px] font-black uppercase tracking-wider disabled:opacity-40 transition-opacity"
+                  className="shrink-0 px-3 py-1.5 rounded-xl bg-accent text-accent-ink text-xs font-black uppercase tracking-wider disabled:opacity-40 transition-opacity"
                 >
                   {ingesting ? <Loader2 size={11} className="animate-spin" /> : 'Add to knowledge base'}
                 </button>
@@ -1054,30 +1054,30 @@ export const SynthesisStudio: React.FC = () => {
                   onClick={() => { setShowPaste(false); setPasted(''); }}
                   title="Dismiss pasted text"
                   aria-label="Dismiss pasted text"
-                  className="shrink-0 p-1.5 rounded-lg text-slate-500 hover:text-white transition-colors"
+                  className="shrink-0 p-1.5 rounded-lg text-ink-muted hover:text-ink transition-colors"
                 >
                   <X size={13} />
                 </button>
               </div>
             </div>
-            <div className="border-t border-slate-800" />
+            <div className="border-t border-subtle" />
           </>
         )}
 
         {/* Output type grid — ALL 15 types visible */}
         <div className="px-5 py-4">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">
+            <span className="text-xs font-black text-ink-muted uppercase tracking-[0.2em]">
               Output Types
-              {outputTypes.length > 0 && <span className="ml-2 text-aura">· {outputTypes.length} selected</span>}
+              {outputTypes.length > 0 && <span className="ml-2 text-accent">· {outputTypes.length} selected</span>}
             </span>
             <button
               type="button"
               onClick={toggleAllTypes}
-              className="flex items-center gap-1 text-[9px] font-black text-slate-500 hover:text-white uppercase tracking-widest transition-colors"
+              className="flex items-center gap-1 text-xs font-semibold text-ink-muted hover:text-ink transition-colors"
               {...({ 'aria-pressed': allTypesSelected ? 'true' : 'false' } as { 'aria-pressed': 'true' | 'false' })}
             >
-              {allTypesSelected ? <CheckSquare size={11} className="text-aura" /> : <Square size={11} />}
+              {allTypesSelected ? <CheckSquare size={11} className="text-accent" /> : <Square size={11} />}
               {allTypesSelected ? 'Deselect All' : 'Select All'}
             </button>
           </div>
@@ -1093,19 +1093,19 @@ export const SynthesisStudio: React.FC = () => {
                   {...pressedAttrs}
                   className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl border text-center transition-all ${
                     active
-                      ? 'bg-aura text-sovereign border-aura shadow-lg shadow-aura/10'
-                      : 'bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-600 hover:text-slate-300'
+                      ? 'bg-accent text-accent-ink border-aura shadow-lg shadow-aura/10'
+                      : 'bg-surface-raised border-subtle text-ink-muted hover:border-strong hover:text-ink-secondary'
                   }`}
                 >
                   <t.icon size={15} />
-                  <span className="text-[8px] font-black uppercase tracking-wide leading-tight">{t.label}</span>
+                  <span className="text-xs font-black uppercase tracking-wide leading-tight">{t.label}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="border-t border-slate-800" />
+        <div className="border-t border-subtle" />
 
         {/* Bottom toolbar */}
         <div className="px-5 py-3 flex items-center gap-2 flex-wrap">
@@ -1113,10 +1113,10 @@ export const SynthesisStudio: React.FC = () => {
           {/* Upload */}
           <label className="cursor-pointer">
             <input type="file" className="hidden" onChange={handleFileUpload} disabled={ingesting} />
-            <span className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-[10px] font-black uppercase tracking-wider transition-all select-none ${
+            <span className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-black uppercase tracking-wider transition-all select-none ${
               ingesting
-                ? 'bg-aura/10 border-aura text-aura cursor-wait'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white hover:border-slate-600 cursor-pointer'
+                ? 'bg-accent/10 border-aura text-accent cursor-wait'
+                : 'bg-surface-raised border-subtle text-ink-muted hover:text-ink hover:border-strong cursor-pointer'
             }`}>
               {ingesting ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
               {ingesting ? 'Ingesting...' : 'Upload File'}
@@ -1127,10 +1127,10 @@ export const SynthesisStudio: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowUrlBar(v => !v)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-[10px] font-black uppercase tracking-wider transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-black uppercase tracking-wider transition-all ${
               showUrlBar
-                ? 'bg-aura/10 border-aura text-aura'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white hover:border-slate-600'
+                ? 'bg-accent/10 border-aura text-accent'
+                : 'bg-surface-raised border-subtle text-ink-muted hover:text-ink hover:border-strong'
             }`}
           >
             <Globe size={12} />
@@ -1141,10 +1141,10 @@ export const SynthesisStudio: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowPaste(v => !v)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-[10px] font-black uppercase tracking-wider transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-black uppercase tracking-wider transition-all ${
               showPaste
-                ? 'bg-aura/10 border-aura text-aura'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white hover:border-slate-600'
+                ? 'bg-accent/10 border-aura text-accent'
+                : 'bg-surface-raised border-subtle text-ink-muted hover:text-ink hover:border-strong'
             }`}
           >
             <FileText size={12} />
@@ -1155,10 +1155,10 @@ export const SynthesisStudio: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowHistory(v => !v)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-[10px] font-black uppercase tracking-wider transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-black uppercase tracking-wider transition-all ${
               showHistory
-                ? 'bg-aura/10 border-aura text-aura'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white hover:border-slate-600'
+                ? 'bg-accent/10 border-aura text-accent'
+                : 'bg-surface-raised border-subtle text-ink-muted hover:text-ink hover:border-strong'
             }`}
           >
             <History size={12} />
@@ -1172,10 +1172,10 @@ export const SynthesisStudio: React.FC = () => {
             type="button"
             onClick={handleGenerate}
             disabled={!canGenerate}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl font-black text-xs uppercase tracking-widest transition-all duration-150 ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl font-semibold text-xs transition-all duration-150 ${
               canGenerate
-                ? 'bg-white text-sovereign shadow-lg shadow-white/10 hover:scale-105 active:scale-95'
-                : 'bg-slate-800 text-slate-600 cursor-not-allowed'
+                ? 'bg-white text-accent-ink shadow-lg shadow-white/10 hover:scale-105 active:scale-95'
+                : 'bg-surface-raised text-ink-muted cursor-not-allowed'
             }`}
           >
             {generating
@@ -1189,9 +1189,15 @@ export const SynthesisStudio: React.FC = () => {
                 : 'Generate'
             }
           </button>
+          {generating && (
+            <button type="button" onClick={() => stopRef.current?.abort()} aria-label="Stop the run"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-subtle text-ink text-xs font-semibold">
+              <Square size={12} fill="currentColor" /> Stop
+            </button>
+          )}
           {/* W1256 - while Generate cannot start, what it needs */}
           {!generating && firstStep.why && (
-            <p data-testid="studio-generate-why" className="basis-full text-right text-[10px] font-bold text-slate-500">{firstStep.why}</p>
+            <p data-testid="studio-generate-why" className="basis-full text-right text-xs font-bold text-ink-muted">{firstStep.why}</p>
           )}
         </div>
       </div>
@@ -1209,8 +1215,8 @@ export const SynthesisStudio: React.FC = () => {
       {/* Website preview overlay */}
       {previewHtml && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col">
-          <div className="flex items-center justify-between px-6 py-4 bg-slate-900 border-b border-slate-800">
-            <span className="text-xs font-black text-white uppercase tracking-widest">Website Preview</span>
+          <div className="flex items-center justify-between px-6 py-4 bg-surface border-b border-subtle">
+            <span className="text-xs font-black text-ink uppercase tracking-widest">Website Preview</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -1219,7 +1225,7 @@ export const SynthesisStudio: React.FC = () => {
                   const url = URL.createObjectURL(blob);
                   window.open(url, '_blank');
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 hover:text-white text-[10px] font-black uppercase tracking-wider transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-raised border border-subtle text-ink-muted hover:text-ink text-xs font-black uppercase tracking-wider transition-colors"
               >
                 <ExternalLink size={11} /> Open in Tab
               </button>
@@ -1227,7 +1233,7 @@ export const SynthesisStudio: React.FC = () => {
                 type="button"
                 onClick={() => setPreviewHtml(null)}
                 aria-label="Close website preview"
-                className="p-2 rounded-xl text-slate-500 hover:text-white transition-colors"
+                className="p-2 rounded-xl text-ink-muted hover:text-ink transition-colors"
               >
                 <X size={16} />
               </button>

@@ -17,10 +17,10 @@ interface Joined { peer_id: string; peers: string[]; relay: string; you: string 
 interface Line { seq: number; kind: string; text: string; label: string }
 interface Material { seq: number; kind: string; ref: string; label: string }
 
-const head = 'text-[10px] font-black uppercase tracking-widest text-highlight';
-const small = 'text-[11px] text-slate-400 leading-relaxed';
-const act = 'text-[10px] font-bold text-aura underline disabled:text-slate-600 disabled:no-underline';
-const field = 'bg-transparent border border-slate-600 rounded px-1 text-xs';
+const head = 'text-xs font-semibold text-highlight';
+const small = 'text-xs text-ink-muted leading-relaxed';
+const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
+const field = 'bg-transparent border border-strong rounded px-1 text-xs';
 
 const Room: React.FC<{ s: Session; onLeft: () => void }> = ({ s, onLeft }) => {
   const base = `/api/v1/qep/teaching/${encodeURIComponent(s.id)}`;
@@ -64,14 +64,14 @@ const Room: React.FC<{ s: Session; onLeft: () => void }> = ({ s, onLeft }) => {
           <ScreenShare base={`${base}/live`} onTrack={shareScreen} />
           <Whiteboard base={`${base}/live`} leads={joined.you === 'teacher'} />
           <p className={head}>Chat and captions (typed by people)</p>
-          <ul className="space-y-1">{lines.map(l => <li key={l.seq} className="text-[11px] text-slate-300">{l.kind === 'caption' ? 'Caption' : 'Chat'} · {l.label}: <bdi dir="auto">{l.text}</bdi></li>)}</ul>
+          <ul className="space-y-1">{lines.map(l => <li key={l.seq} className="text-xs text-ink-secondary">{l.kind === 'caption' ? 'Caption' : 'Chat'} · {l.label}: <bdi dir="auto">{l.text}</bdi></li>)}</ul>
           <form className="flex gap-2 items-center" onSubmit={say}>
             <select aria-label="Line kind" value={kind} onChange={e => setKind(e.target.value)} className={field}><option value="chat">Chat</option><option value="caption">Caption</option></select>
             <input aria-label="Your line" value={text} maxLength={500} onChange={e => setText(e.target.value)} className={field} />
             <button type="submit" className={act}>Send</button>
           </form>
           <p className={head}>Shared materials</p>
-          <ul>{materials.map(m => <li key={m.seq} className="text-[11px] text-slate-300">{m.kind} {m.ref} · {m.label}</li>)}</ul>
+          <ul>{materials.map(m => <li key={m.seq} className="text-xs text-ink-secondary">{m.kind} {m.ref} · {m.label}</li>)}</ul>
           {joined.you === 'teacher' && (
             <form className="flex gap-2 items-center" onSubmit={ev => { ev.preventDefault(); apiJson(`${base}/live/materials`, { method: 'POST', body: { kind: 'passage', ref } }).then(() => setRef('')).catch(e => setSaid(errorMessage(e))); }}>
               <input aria-label="Passage id" placeholder="surah:ayah" value={ref} maxLength={7} onChange={e => setRef(e.target.value)} className={field} />
@@ -105,7 +105,7 @@ export const TeachingSession: React.FC<{ signedIn: boolean }> = ({ signedIn }) =
   useEffect(load, [load]);
 
   if (!signedIn) return null;
-  if (refused) return <section aria-label="Live teaching"><p className={head}>Live teaching</p><p role="alert" className="text-xs text-vital">{refused}</p></section>;
+  if (refused) return <section aria-label="Live teaching"><p className={head}>Live teaching</p><p role="alert" className="text-xs text-danger">{refused}</p></section>;
   const schedule = (ev: React.FormEvent) => {
     ev.preventDefault();
     apiJson('/api/v1/qep/teaching', { method: 'POST', body: { ...form, learners: form.learners.split(',').map(x => x.trim()).filter(Boolean) } })
@@ -118,7 +118,7 @@ export const TeachingSession: React.FC<{ signedIn: boolean }> = ({ signedIn }) =
       {sessions.length === 0 && <p className={small}>No teaching session is scheduled for you.</p>}
       <ul className="space-y-2">
         {sessions.map(s => (
-          <li key={s.id} className="text-xs text-slate-300">
+          <li key={s.id} className="text-xs text-ink-secondary">
             {s.title} · {s.kind === 'one_to_one' ? 'one-to-one' : 'group'} · {s.starts_at} for {s.minutes} minutes · {s.state} · teacher: {s.teacher}
             {s.state === 'scheduled' && (open === s.id
               ? <Room s={s} onLeft={() => setOpen(null)} />

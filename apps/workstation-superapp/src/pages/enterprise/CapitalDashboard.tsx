@@ -380,7 +380,7 @@ export const CapitalDashboard: React.FC = () => {
                 that voting is not wired here. */}
             <div className="space-y-6">
                 {changesError && (
-                    <div className="p-4 rounded-2xl border border-red-500/30 bg-red-500/5 text-xs font-bold text-red-400">
+                    <div className="p-4 rounded-2xl border border-red-500/30 bg-red-500/5 text-xs font-bold text-danger">
                         Could not load change requests — {changesError}
                     </div>
                 )}
@@ -407,7 +407,7 @@ export const CapitalDashboard: React.FC = () => {
                                     : change.status === 'implemented' || change.status === 'approved'
                                     ? 'bg-green-500/10 text-green-500'
                                     : change.status === 'rejected'
-                                        ? 'bg-red-500/10 text-red-400'
+                                        ? 'bg-red-500/10 text-danger'
                                         : 'bg-highlight/10 text-highlight'
                             }>{change.status === 'approved' && change.awaiting_board_ratification
                                 ? 'APPROVED BY REVIEW — AWAITING BOARD'

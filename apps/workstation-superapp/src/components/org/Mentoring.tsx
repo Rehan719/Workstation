@@ -94,7 +94,7 @@ export const Mentoring: React.FC<{ vsbId: string }> = ({ vsbId }) => {
     apiJson(url, { method: 'POST', body }).then(() => load()).catch(e => setSaid(errorMessage(e)));
   };
 
-  if (refused) return <p role="alert" className="text-xs text-vital">{refused}</p>;
+  if (refused) return <p role="alert" className="text-xs text-danger">{refused}</p>;
   if (!data) return null;
   return (
     <section aria-labelledby="mentoring-head" className="space-y-3 mt-6">

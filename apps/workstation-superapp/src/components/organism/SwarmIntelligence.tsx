@@ -24,7 +24,7 @@ const STATUS_COLOR: Record<string, string> = {
   STABLE:   'border-green-400  text-ok',
   EVOLVING: 'border-yellow-400 text-warn',
   COMPLETE: 'border-blue-400   text-info',
-  FAILED:   'border-red-400    text-red-400',
+  FAILED:   'border-red-400    text-danger',
   default:  'border-white/20   text-ink',
 };
 

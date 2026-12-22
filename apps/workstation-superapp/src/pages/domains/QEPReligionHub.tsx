@@ -23,14 +23,14 @@ export const QEPReligionHub: React.FC = () => {
           bar wraps inside the column instead of widening it, so the page never slides sideways */}
       <header className="flex flex-col @[1100px]:flex-row @[1100px]:justify-between @[1100px]:items-end gap-6 min-w-0">
         <div className="min-w-0">
-          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter uppercase italic break-words">QEP <span className="text-aura">Religion</span></h1>
+          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-ink tracking-tighter uppercase italic break-words">QEP <span className="text-accent">Religion</span></h1>
           {/* W625 (FU-538, M2 v9 R5.5) — "Advanced AI Flagship • v1.0" headed a hub where most of A.6's fifteen features are
               absent, and the hub never said so. The header now says what stage it is at and where the state of each is. */}
-          <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]" data-testid="qep-hub-stage">Quran Education Platform • in development — a few features live; <a href="/religion?tab=qep" data-testid="qep-roadmap-link" className="underline underline-offset-2">the roadmap on the Religion hub (its QEP tab)</a> states each one's state</p>
+          <p className="text-accent font-black uppercase text-xs tracking-[0.3em]" data-testid="qep-hub-stage">Quran Education Platform • in development — a few features live; <a href="/religion?tab=qep" data-testid="qep-roadmap-link" className="underline underline-offset-2">the roadmap on the Religion hub (its QEP tab)</a> states each one's state</p>
           {/* W712 - WHO IT IS FOR, said where a person reads it. Resolved 2026-10-13 on the Owner's instruction: children do
               not use these tools. The rule is looked at again only when sign-in is on, a safeguarding lead and a scholar
               are named and the code for children's data has been read; then the Owner rules. */}
-          <p className="text-[10px] text-slate-400 mt-1 leading-relaxed" data-testid="qep-for-whom">
+          <p className="text-xs text-ink-muted mt-1 leading-relaxed" data-testid="qep-for-whom">
             For adults. These tools are not offered to children: that waits on a named scholar, a named safeguarding
             lead and sign-in, and then on the Owner's decision.
           </p>
@@ -50,7 +50,7 @@ export const QEPReligionHub: React.FC = () => {
              <button
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={`flex items-center gap-3 px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === t.id ? 'bg-aura text-sovereign' : 'text-slate-500 hover:text-white'}`}
+                className={`flex items-center gap-3 px-6 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === t.id ? 'bg-accent text-accent-ink' : 'text-ink-muted hover:text-ink'}`}
              >
                 <t.icon size={16} />
                 {t.label}
@@ -66,7 +66,7 @@ export const QEPReligionHub: React.FC = () => {
       {activeTab === 'lab' && <ARVRLab />}
       {activeTab === 'review' && <ScholarReviewPanel />}
       {/* FU-467 — A.8's transparent donor view, on every tab */}
-      <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
+      <div className="p-6 rounded-2xl bg-surface border border-subtle">
         <QepDonorStatement />
       </div>
       {/* G56 (W1921, P6.11) — QEP's own books as a trust: giving, the published books and the governance records (H18, H20) */}
@@ -157,11 +157,11 @@ const TajwidCoach = () => {
                     </Badge>
                     <Badge color="slate-800">{ayah.source}</Badge>
                     <span data-testid="coach-provenance" title={ayah.provenance_basis || undefined}
-                          className="text-[9px] font-bold text-slate-500">
+                          className="text-xs font-bold text-ink-muted">
                       edition {ayah.edition ?? 'not stated'} · {ayah.riwayah ? `riwayah ${ayah.riwayah}` : 'riwayah not declared'}
                     </span>
                     {/* W1775 (M29) - the same credit the studio shows beside the text: the answer's own words */}
-                    {ayah.credit && <span data-testid="coach-credit" className="text-[9px] text-slate-500">{ayah.credit}</span>}
+                    {ayah.credit && <span data-testid="coach-credit" className="text-xs text-ink-muted">{ayah.credit}</span>}
                   </>
                 ) : (
                   <Badge color="slate-800">{ayahErr ? 'verse unavailable' : 'retrieving verse…'}</Badge>
@@ -190,13 +190,13 @@ const TajwidCoach = () => {
                         shown only when one was separated, so "not checked ... no boundary is asserted" never reached
                         the reader of a verse whose text may carry the prefix */}
                     {ayah.basmala_basis && (
-                      <p data-testid="coach-basmala-basis" className="mx-auto max-w-md text-[10px] text-slate-500 font-semibold leading-relaxed">
+                      <p data-testid="coach-basmala-basis" className="mx-auto max-w-md text-xs text-ink-muted font-semibold leading-relaxed">
                          {ayah.basmala_basis}
                       </p>
                     )}
                   </>
                 ) : (
-                  <p className="max-w-md text-xs text-slate-500 font-semibold leading-relaxed" data-testid="coach-no-verse">
+                  <p className="max-w-md text-xs text-ink-muted font-semibold leading-relaxed" data-testid="coach-no-verse">
                      {ayahErr
                        ? `No verse is shown: the sourced text could not be retrieved \u2014 ${ayahErr}`
                        : 'Retrieving the verse from its source\u2026'}
@@ -204,13 +204,13 @@ const TajwidCoach = () => {
                 )}
              </div>
 
-             <div className="w-32 h-32 rounded-full flex items-center justify-center bg-slate-900 border border-slate-800 text-slate-600">
+             <div className="w-32 h-32 rounded-full flex items-center justify-center bg-surface border border-subtle text-ink-muted">
                 <MicOff size={44} />
              </div>
-             <p className="mt-8 text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">
+             <p className="mt-8 text-xs font-black uppercase tracking-[0.4em] text-ink-muted">
                 Recitation assessment unavailable
              </p>
-             <p className="mt-4 max-w-md text-xs text-slate-500 font-semibold leading-relaxed" data-testid="coach-not-scored">
+             <p className="mt-4 max-w-md text-xs text-ink-muted font-semibold leading-relaxed" data-testid="coach-not-scored">
                 Recitation is not scored here, by ruling (A.9.1). Assessing tajwid would need a phonetic
                 model, and none is provisioned on this deployment; even a validated one would be used only
                 after scholar review and the Owner&rsquo;s ruling. Rather than show a score nothing measured,
@@ -223,15 +223,15 @@ const TajwidCoach = () => {
           </Card>
        </div>
        <div className="@[440px]:col-span-4 space-y-8">
-          <Card className="p-8 bg-slate-950 border-slate-900">
-             <h3 className="text-sm font-black text-white uppercase tracking-widest mb-4">Coaching</h3>
-             <p className="text-xs text-slate-500 font-semibold leading-relaxed">
+          <Card className="p-8 bg-overlay border-subtle">
+             <h3 className="text-sm font-semibold text-ink mb-4">Coaching</h3>
+             <p className="text-xs text-ink-muted font-semibold leading-relaxed">
                 Per-rule coaching (Ikhfa, Qalqalah, Ghunnah and the rest) is produced from a real
                 assessment of recorded audio. With no phonetic model provisioned there is nothing
                 to coach from, so nothing is shown. Previously this panel listed specific rule
                 violations that were written into the page as literals.
              </p>
-             <p className="text-xs text-aura font-semibold leading-relaxed mt-4">
+             <p className="text-xs text-accent font-semibold leading-relaxed mt-4">
                 What IS live: a written-recall check against the authentic text, in the Memorization
                 tab. Lesson outlines are composed and then WITHHELD: nothing is shown until a named scholar
                 has approved it. Neither claims anything about your recitation.
@@ -262,32 +262,32 @@ const QuranCompetitions = () => (
 );
 
 const ARVRLab = () => (
-   <Card className="p-20 border-dashed border-2 border-slate-800 bg-slate-950/40 text-center space-y-8 animate-in zoom-in-95 duration-700">
-      <div className="w-24 h-24 rounded-3xl bg-slate-900 border border-slate-800 flex items-center justify-center text-aura mx-auto">
+   <Card className="p-20 border-dashed border-2 border-subtle bg-overlay/40 text-center space-y-8 animate-in zoom-in-95 duration-700">
+      <div className="w-24 h-24 rounded-3xl bg-surface border border-subtle flex items-center justify-center text-accent mx-auto">
          <Glasses size={48} />
       </div>
       <div>
-         <h3 className="text-2xl font-black text-white uppercase tracking-tighter italic">Immersive Lab — planned (Phase 4)</h3>
-         <p className="text-slate-500 font-bold max-w-md mx-auto mt-2">
+         <h3 className="text-2xl font-black text-ink uppercase tracking-tighter italic">Immersive Lab — planned (Phase 4)</h3>
+         <p className="text-ink-muted font-bold max-w-md mx-auto mt-2">
             AR articulation overlays and VR environments are planned; no WebXR code exists yet,
             so nothing here claims readiness.
          </p>
       </div>
       <div className="flex gap-4 justify-center">
          <Button onClick={() => toast('No WebXR code exists yet - this is not blocked by your device')} variant="outline" className="border-slate-800">Launch AR Mouth Model</Button>
-         <Button onClick={() => toast('No WebXR code exists yet - this is not blocked by your headset')} className="bg-white text-sovereign">Enter VR Mosque</Button>
+         <Button onClick={() => toast('No WebXR code exists yet - this is not blocked by your headset')} className="bg-white text-accent-ink">Enter VR Mosque</Button>
       </div>
    </Card>
 );
 
 const TournamentCard = ({ title, tier, players, status }: any) => (
-  <Card className="p-8 border-slate-900 bg-slate-950/40 group hover:border-aura/30 transition-all">
+  <Card className="p-8 border-subtle bg-overlay/40 group hover:border-aura/30 transition-all">
      <div className="flex justify-between items-start mb-6">
         <Badge color={status === 'LIVE' ? 'vital' : status === 'OPEN' ? 'aura' : 'slate-800'}>{status}</Badge>
-        <Trophy size={20} className="text-slate-700 group-hover:text-aura transition-colors" />
+        <Trophy size={20} className="text-ink-muted group-hover:text-accent transition-colors" />
      </div>
-     <h4 className="text-xl font-black text-white uppercase tracking-tight mb-2">{title}</h4>
-     <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{tier} • {players} Participants</p>
-     <Button onClick={() => toast(status === 'PLANNED' ? 'No tournament exists yet - this card is a preview, not a fixture. Your own progress, this month against last, is on the Memorization tab.' : 'Recitation is never scored (Appendix A.9.1), so no recitation contest is run or ranked by the platform. Judged events with named human judges are planned, after sign-in; none exists yet.')} variant="outline" className="w-full mt-8 text-[9px] uppercase font-black">What exists today</Button>
+     <h4 className="text-xl font-black text-ink uppercase tracking-tight mb-2">{title}</h4>
+     <p className="text-xs font-bold text-ink-muted uppercase tracking-widest">{tier} • {players} Participants</p>
+     <Button onClick={() => toast(status === 'PLANNED' ? 'No tournament exists yet - this card is a preview, not a fixture. Your own progress, this month against last, is on the Memorization tab.' : 'Recitation is never scored (Appendix A.9.1), so no recitation contest is run or ranked by the platform. Judged events with named human judges are planned, after sign-in; none exists yet.')} variant="outline" className="w-full mt-8 text-xs uppercase font-black">What exists today</Button>
   </Card>
 );

@@ -64,8 +64,8 @@ interface Recall { comparable: boolean; reason?: string; text_similarity?: numbe
 const LOCAL_UID = 'local';
 
 function Chip({ tone, children, title }: { tone: 'ok' | 'warn' | 'dim'; children: React.ReactNode; title?: string }) {
-  const cls = tone === 'ok' ? 'bg-emerald-500/15 text-emerald-400' : tone === 'warn' ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-800 text-slate-400';
-  return <span title={title} className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${cls}`}>{children}</span>;
+  const cls = tone === 'ok' ? 'bg-emerald-500/15 text-ok' : tone === 'warn' ? 'bg-amber-500/20 text-warn' : 'bg-surface-raised text-ink-muted';
+  return <span title={title} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${cls}`}>{children}</span>;
 }
 
 export const QEPStudio: React.FC = () => {
@@ -334,7 +334,7 @@ export const QEPStudio: React.FC = () => {
   return (
     <div className="space-y-6">
       {loadErrs.length > 0 && (
-        <p role="alert" data-testid="qep-sections-unread" className="text-amber-400 text-[10px] font-bold">{loadErrs.length} section(s) failed to load — {loadErrs.slice(0, 2).join(' · ')}</p>
+        <p role="alert" data-testid="qep-sections-unread" className="text-warn text-xs font-bold">{loadErrs.length} section(s) failed to load — {loadErrs.slice(0, 2).join(' · ')}</p>
       )}
       {/* W1777, W1778 (M33) - the teaching circle and the private notes: the server's answer for this account */}
       <CirclePanel signedIn={signedIn} onPractise={ref => void openReview(ref)} />
@@ -364,16 +364,16 @@ export const QEPStudio: React.FC = () => {
           sentence saying so. */}
       {gami?.own_progress && (
         <Card className="p-4" data-testid="qep-own-progress">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mb-2">your progress — this month against last</p>
+          <p className="text-xs font-semibold text-ink-muted mb-2">your progress — this month against last</p>
           <div className="grid grid-cols-2 gap-2">
             {[gami.own_progress.this_month, gami.own_progress.last_month].map((m, i) => (
-              <div key={m.month} data-testid={i === 0 ? 'qep-own-this-month' : 'qep-own-last-month'} className="p-2 rounded-lg border border-slate-900">
-                <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">{i === 0 ? 'this month' : 'last month'} · {m.month}</p>
-                <p className="text-[11px] text-white">{m.days_reviewed} day(s) reviewed · {m.awards_recorded} review(s) recorded</p>
+              <div key={m.month} data-testid={i === 0 ? 'qep-own-this-month' : 'qep-own-last-month'} className="p-2 rounded-lg border border-subtle">
+                <p className="text-xs font-semibold text-ink-muted">{i === 0 ? 'this month' : 'last month'} · {m.month}</p>
+                <p className="text-xs text-ink">{m.days_reviewed} day(s) reviewed · {m.awards_recorded} review(s) recorded</p>
               </div>
             ))}
           </div>
-          <p data-testid="qep-own-progress-basis" className="text-[9px] text-slate-500 mt-2 leading-relaxed">{gami.own_progress.basis}</p>
+          <p data-testid="qep-own-progress-basis" className="text-xs text-ink-muted mt-2 leading-relaxed">{gami.own_progress.basis}</p>
         </Card>
       )}
 
@@ -382,17 +382,17 @@ export const QEPStudio: React.FC = () => {
           govern the whole platform, on screen instead of API-only. */}
       {qepStatus && (
         <Card className="p-4">
-          <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mb-2">QEP components — honest state</p>
+          <p className="text-xs font-semibold text-ink-muted mb-2">QEP components — honest state</p>
           <div className="flex flex-wrap gap-1.5">
             {Object.entries(qepStatus.components || {}).map(([k, v]) => (
               <span key={k} title={String(v)}
-                className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${/only|no |never|unavailable/i.test(String(v)) ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/15 text-emerald-400'}`}>
+                className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${/only|no |never|unavailable/i.test(String(v)) ? 'bg-surface-raised text-ink-muted' : 'bg-emerald-500/15 text-ok'}`}>
                 {k}
               </span>
             ))}
           </div>
           {(qepStatus.constraints || []).length > 0 && (
-            <p className="text-[9px] text-amber-400/80 italic mt-2">{(qepStatus.constraints || []).join(' · ')}</p>
+            <p className="text-xs text-warn italic mt-2">{(qepStatus.constraints || []).join(' · ')}</p>
           )}
         </Card>
       )}
@@ -410,26 +410,26 @@ export const QEPStudio: React.FC = () => {
       <div className="grid grid-cols-1 @[960px]:grid-cols-2 gap-4">
         {/* ── Qur'an reader + scheduling ── */}
         <Card className="p-5">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><BookOpen size={14} /> Qur'an — authentic text</h3>
+          <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><BookOpen size={14} /> Qur'an — authentic text</h3>
           <p className="text-[9px] text-slate-600 mb-3">Arabic text from alquran.cloud (constitutional source) — never AI-generated. Unreachable source reports 503 honestly.</p>
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             {/* W1774 (M24) - every control the adult journey drives has an accessible name (scripts/qep_journey.mjs) */}
             <select aria-label="Surah to read" value={surahNo} onChange={e => setSurahNo(Number(e.target.value))}
-              className="text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-2 text-slate-300 max-w-56">
+              className="text-xs bg-overlay border border-subtle rounded-lg p-2 text-ink-secondary max-w-56">
               {(suwar ?? []).map(s => <option key={s.number} value={s.number}>{s.number}. {s.name_transliteration} ({s.ayah_count} ayaat)</option>)}
               {suwar === null && !suwarFailed && <option>loading surahs…</option>}
               {suwarFailed && <option>surah list not read — {suwarFailed}</option>}
             </select>
             {suwarFailed && (
-              <button type="button" onClick={loadSuwar} className="text-[9px] font-black uppercase px-2 py-1 rounded border border-slate-700 text-slate-400 hover:text-white">Retry</button>
+              <button type="button" onClick={loadSuwar} className="text-xs font-black uppercase px-2 py-1 rounded border border-subtle text-ink-muted hover:text-ink">Retry</button>
             )}
-            <Button onClick={() => loadSurah(surahNo)} disabled={busy === 'surah'} className="flex items-center gap-1.5 bg-aura text-sovereign text-[10px]">
+            <Button onClick={() => loadSurah(surahNo)} disabled={busy === 'surah'} className="flex items-center gap-1.5 bg-accent text-accent-ink text-xs">
               {busy === 'surah' ? <Loader2 size={11} className="animate-spin" /> : <BookOpen size={11} />} Read
             </Button>
           </div>
           {ayaat && (
             <>
-              <div className="max-h-64 overflow-y-auto p-3 rounded-xl bg-slate-950 border border-slate-900 mb-1">
+              <div className="max-h-64 overflow-y-auto p-3 rounded-xl bg-overlay border border-subtle mb-1">
                 {/* W1826 (M40, P5.17 clause 6) - each node of sourced Arabic is hidden from assistive technology, whose
                     voice is synthesised, and labelled just before it with its passage and the human recitation */}
                 {surahMeta?.basmala && (<>
@@ -441,12 +441,12 @@ export const QEPStudio: React.FC = () => {
                   <React.Fragment key={a.number_in_surah}>
                     <ArabicLabel passage={passageWords(`${readSurah}:${a.number_in_surah}`)} />
                     <p aria-hidden="true" lang="ar" className="text-lg text-white leading-loose font-arabic mb-2" dir="rtl">
-                      {a.text_arabic} <span className="text-[10px] text-aura">({a.number_in_surah})</span>
+                      {a.text_arabic} <span className="text-xs text-accent">({a.number_in_surah})</span>
                     </p>
                   </React.Fragment>
                 ))}
               </div>
-              <p data-testid="reader-provenance" className="text-[9px] text-slate-500 mb-1">
+              <p data-testid="reader-provenance" className="text-xs text-ink-muted mb-1">
                 {surahMeta?.source ?? 'source not stated'} · edition {surahMeta?.edition ?? 'not stated'} · {surahMeta?.riwayah ? `riwayah ${surahMeta.riwayah}` : 'riwayah not declared'}
                 {surahMeta?.basmala && surahMeta?.basmala_note ? ` · Basmala ${surahMeta.basmala_note}` : ''}
               </p>
@@ -458,30 +458,30 @@ export const QEPStudio: React.FC = () => {
           )}
           <div className="flex items-center gap-2 flex-wrap">
             {/* W957 (P5.17 clause 1) - cards are for a trouble spot the learner marks; a portion goes on the plan */}
-            <span className="text-[9px] font-black uppercase text-slate-500"
+            <span className="text-xs font-black uppercase text-ink-muted"
                   title="Cards are for the few ayaat you keep stumbling on. A portion goes on the plan's three tracks.">mark a trouble spot: ayaat</span>
             <input type="number" aria-label="Trouble spot: first ayah" min={1} max={selSurah?.ayah_count ?? 286} value={rangeStart} onChange={e => setRangeStart(Number(e.target.value))}
-              className="w-16 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300" />
-            <span className="text-slate-600 text-[10px]">to</span>
+              className="w-16 text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink-secondary" />
+            <span className="text-ink-muted text-xs">to</span>
             <input type="number" aria-label="Trouble spot: last ayah" min={1} max={selSurah?.ayah_count ?? 286} value={rangeEnd} onChange={e => setRangeEnd(Number(e.target.value))}
-              className="w-16 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300" />
-            <Button onClick={schedule} disabled={busy === 'schedule'} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[10px]">
+              className="w-16 text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink-secondary" />
+            <Button onClick={schedule} disabled={busy === 'schedule'} className="flex items-center gap-1.5 bg-surface text-accent text-xs">
               {busy === 'schedule' ? <Loader2 size={11} className="animate-spin" /> : <Brain size={11} />} Make cards for this spot (SM-2)
             </Button>
           </div>
-          {readerErr && <p role="alert" data-testid="qep-reader-error" className="text-vital text-[10px] font-bold mt-2">{readerErr}</p>}
+          {readerErr && <p role="alert" data-testid="qep-reader-error" className="text-danger text-xs font-bold mt-2">{readerErr}</p>}
         </Card>
 
         {/* ── Hifz reviews — real SM-2 ── */}
         <Card className="p-5">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><Brain size={14} /> Hifz — spaced repetition (real SM-2)</h3>
+          <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><Brain size={14} /> Hifz — spaced repetition (real SM-2)</h3>
           {progress && (
             <div className="flex items-center gap-2 flex-wrap mb-3">
               <Chip tone="dim">{progress.total_ayaat_in_schedule} scheduled</Chip>
               <Chip tone="ok">{progress.total_ayaat_memorised} memorised (≥1 successful review)</Chip>
               {/* W648 (FU-627, ruled) — whose record this is, in the server's words */}
               {progress.identity_verified === false && progress.identity_basis && (
-                <p data-testid="hifz-identity-basis" className="basis-full text-[9px] text-amber-300/90">{progress.identity_basis}</p>
+                <p data-testid="hifz-identity-basis" className="basis-full text-xs text-warn">{progress.identity_basis}</p>
               )}
               <Chip tone={progress.due_today > 0 ? 'warn' : 'dim'}>{progress.due_today} due today</Chip>
               <Chip tone="dim">{progress.total_sessions} sessions</Chip>
@@ -489,27 +489,27 @@ export const QEPStudio: React.FC = () => {
               {signedIn ? (
                 <span className="basis-full flex flex-wrap gap-1.5 items-center">
                   {consent && (
-                    <span data-testid="qep-consent" className="basis-full flex flex-col gap-1 p-2 rounded border border-slate-800">
-                      <span data-testid="qep-consent-wording" className="text-[9px] text-slate-300 whitespace-pre-line">{consent.wording}</span>
-                      <span data-testid="qep-consent-state" className="text-[9px] text-slate-500">{consent.wording_basis} · {consent.opted_in_basis}</span>
+                    <span data-testid="qep-consent" className="basis-full flex flex-col gap-1 p-2 rounded border border-subtle">
+                      <span data-testid="qep-consent-wording" className="text-xs text-ink-secondary whitespace-pre-line">{consent.wording}</span>
+                      <span data-testid="qep-consent-state" className="text-xs text-ink-muted">{consent.wording_basis} · {consent.opted_in_basis}</span>
                       <span className="flex gap-1.5">
                         {!consent.opted_in && consent.may_opt_in && (
                           <button type="button" data-testid="qep-consent-opt-in" onClick={() => void consentAct('opt-in')}
-                            className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-aura hover:bg-aura/10">I agree: keep my practice</button>
+                            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-accent hover:bg-accent/10">I agree: keep my practice</button>
                         )}
                         {consent.opted_in && (
                           <button type="button" data-testid="qep-consent-withdraw" onClick={() => void consentAct('withdraw')}
-                            className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-slate-700 text-slate-300 hover:text-white">withdraw my agreement</button>
+                            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-subtle text-ink-secondary hover:text-ink">withdraw my agreement</button>
                         )}
                       </span>
-                      {consentMsg && <span data-testid="qep-consent-message" className="text-[9px] text-slate-400">{consentMsg}</span>}
+                      {consentMsg && <span data-testid="qep-consent-message" className="text-xs text-ink-muted">{consentMsg}</span>}
                     </span>
                   )}
                   <button type="button" data-testid="hifz-export" onClick={exportRecord}
-                    className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-slate-700 text-slate-300 hover:text-white">download my record</button>
+                    className="text-xs font-black uppercase px-2 py-0.5 rounded border border-subtle text-ink-secondary hover:text-ink">download my record</button>
                   <button type="button" data-testid="hifz-delete" onClick={() => setAskingDelete(true)}
-                    className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-vital/40 text-vital hover:bg-vital/10">delete my record</button>
-                  {recordMsg && <span data-testid="hifz-record-message" className="text-[9px] text-slate-400">{recordMsg}</span>}
+                    className="text-xs font-black uppercase px-2 py-0.5 rounded border border-vital/40 text-danger hover:bg-vital/10">delete my record</button>
+                  {recordMsg && <span data-testid="hifz-record-message" className="text-xs text-ink-muted">{recordMsg}</span>}
                   {askingDelete && (
                     <AskPerson question="Delete your whole memorisation and award record?" kind="confirmation"
                       options={[
@@ -521,40 +521,40 @@ export const QEPStudio: React.FC = () => {
                   )}
                 </span>
               ) : (
-                <p data-testid="hifz-record-sign-in" className="basis-full text-[9px] text-slate-500">Exporting or deleting this record is offered once sign-in is on: with sign-in off it is tied to no person.</p>
+                <p data-testid="hifz-record-sign-in" className="basis-full text-xs text-ink-muted">Exporting or deleting this record is offered once sign-in is on: with sign-in off it is tied to no person.</p>
               )}
             </div>
           )}
           <div className="flex flex-wrap gap-1.5 mb-3">
             {(progress?.due_refs ?? []).map(ref => (
               <button key={ref} type="button" onClick={() => openReview(ref)}
-                className={`text-[10px] font-mono px-2 py-1 rounded-lg border transition-colors ${reviewRef === ref ? 'border-aura/40 text-aura bg-aura/5' : 'border-slate-800 text-slate-400 hover:text-white'}`}>{ref}</button>
+                className={`text-xs font-mono px-2 py-1 rounded-lg border transition-colors ${reviewRef === ref ? 'border-aura/40 text-accent bg-accent/5' : 'border-subtle text-ink-muted hover:text-ink'}`}>{ref}</button>
             ))}
-            {progress && progress.due_refs.length === 0 && <p className="text-[10px] text-slate-600 italic">nothing due — schedule ayaat on the left</p>}
+            {progress && progress.due_refs.length === 0 && <p className="text-xs text-ink-muted italic">nothing due — schedule ayaat on the left</p>}
             {progress && progress.due_today > progress.due_refs.length && (
               <p className="text-[9px] text-slate-600">showing the first {progress.due_refs.length} of {progress.due_today} due</p>
             )}
           </div>
-          {reviewErr && <p role="alert" data-testid="qep-review-error" className="text-vital text-[10px] font-bold mb-2">{reviewErr}</p>}
-          {queueSaid && <p role="status" data-testid="qep-queue-said" className="text-[10px] font-bold mb-2">{queueSaid}</p>}
+          {reviewErr && <p role="alert" data-testid="qep-review-error" className="text-danger text-xs font-bold mb-2">{reviewErr}</p>}
+          {queueSaid && <p role="status" data-testid="qep-queue-said" className="text-xs font-bold mb-2">{queueSaid}</p>}
           {reviewRef && reviewAyah && (
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
+            <div className="p-3 rounded-xl bg-overlay border border-subtle">
               {/* W717 - the same fetched text in both branches: split on spaces and joined with spaces, never altered */}
               {/* W1826 (M40) - the verse hidden from assistive technology; its label names the passage, and the word the
                   recitation lights by its place in the verse (the reference, never a transliteration) */}
               <ArabicLabel passage={passageWords(reviewRef) + (litWord !== null ? `, word ${litWord + 1} of ${shownWords.length}, lit as the recitation plays,` : '')} />
               <p aria-hidden="true" lang="ar" className="text-xl text-white leading-loose font-arabic mb-2" dir="rtl">
                 {litWord !== null
-                  ? shownWords.map((w, i) => <span key={i} data-testid={litWord === i ? 'listen-word-lit' : undefined} className={litWord === i ? 'text-aura' : undefined}>{w}{' '}</span>)
+                  ? shownWords.map((w, i) => <span key={i} data-testid={litWord === i ? 'listen-word-lit' : undefined} className={litWord === i ? 'text-accent' : undefined}>{w}{' '}</span>)
                   : reviewAyah.text_arabic}
               </p>
-              <p data-testid="review-provenance" className="text-[9px] text-slate-500 mb-2" title={reviewAyah.provenance_basis || undefined}>
+              <p data-testid="review-provenance" className="text-xs text-ink-muted mb-2" title={reviewAyah.provenance_basis || undefined}>
                 {reviewAyah.source ?? 'source not stated'} · edition {reviewAyah.edition ?? 'not stated'} · {reviewAyah.riwayah ? `riwayah ${reviewAyah.riwayah}` : 'riwayah not declared'}
               </p>
               {/* W1725 (FU-1921) - the credit, and W1726 (FU-1922) - the source's juz and page with their basis, from the answer */}
               {reviewAyah.credit && <p data-testid="review-credit" className="text-[9px] text-slate-600 mb-1">{reviewAyah.credit}</p>}
               {reviewAyah.juz_page_basis && (
-                <p data-testid="review-juz-page" className="text-[9px] text-slate-600 mb-2">juz {reviewAyah.juz ?? 'not given'} · page {reviewAyah.page ?? 'not given'} · {reviewAyah.juz_page_basis}</p>
+                <p data-testid="review-juz-page" className="text-xs text-ink-muted mb-2">juz {reviewAyah.juz ?? 'not given'} · page {reviewAyah.page ?? 'not given'} · {reviewAyah.juz_page_basis}</p>
               )}
               <ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} />
               {/* W1775 (M29) - beside the player only: the learner hears themselves; kept in this tab, never sent or scored */}
@@ -566,69 +566,69 @@ export const QEPStudio: React.FC = () => {
                   that it is not the Qur'an all travel with the words. Never composed by a model. */}
               {!meaning && (
                 <button type="button" onClick={showMeaning} disabled={busy === 'meaning'}
-                  className="text-[9px] font-bold text-sky-400 hover:text-sky-300 mb-2 underline underline-offset-2">
+                  className="text-xs font-bold text-info hover:text-info mb-2 underline underline-offset-2">
                   {busy === 'meaning' ? 'Fetching…' : 'Show a translation of the meanings'}
                 </button>
               )}
               {meaning && (
                 <div data-testid="ayah-translation" className="mb-2 p-2 rounded-lg border border-sky-500/20 bg-sky-500/5">
-                  <p className="text-[11px] text-slate-200 leading-relaxed">{meaning.translation_text}</p>
-                  <p className="text-[9px] text-slate-500 mt-1">
+                  <p className="text-xs text-ink-secondary leading-relaxed">{meaning.translation_text}</p>
+                  <p className="text-xs text-ink-muted mt-1">
                     {meaning.translator}, {meaning.work} ({meaning.first_published}) · {meaning.source} · edition {meaning.edition}
                   </p>
-                  <p className="text-[9px] text-amber-400/90 mt-1">{meaning.label}</p>
-                  <p className="text-[9px] text-slate-600 mt-1">{meaning.register_note}. Licence basis: {meaning.licence_basis}</p>
+                  <p className="text-xs text-warn mt-1">{meaning.label}</p>
+                  <p className="text-xs text-ink-muted mt-1">{meaning.register_note}. Licence basis: {meaning.licence_basis}</p>
                 </div>
               )}
-              <p className="text-[9px] text-slate-600 mb-2">{reviewRef} · recall quality (0 = blackout, 5 = perfect):</p>
+              <p className="text-xs text-ink-muted mb-2">{reviewRef} · recall quality (0 = blackout, 5 = perfect):</p>
               <div className="flex gap-1.5 mb-2">
                 {[0, 1, 2, 3, 4, 5].map(q => (
                   <button key={q} type="button" onClick={() => submitReview(q)} disabled={busy === 'review'}
-                    className={`w-8 h-8 rounded-lg text-[11px] font-black border transition-colors ${q >= 3 ? 'border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10' : 'border-amber-500/30 text-amber-400 hover:bg-amber-500/10'}`}>{q}</button>
+                    className={`w-8 h-8 rounded-lg text-xs font-black border transition-colors ${q >= 3 ? 'border-emerald-500/30 text-ok hover:bg-emerald-500/10' : 'border-amber-500/30 text-warn hover:bg-amber-500/10'}`}>{q}</button>
                 ))}
               </div>
               {reviewResult && (
                 <>
                 {/* P3.9 — the SM-2 state a learner is entitled to see: the interval AND the e-factor it
                     was computed with, so the schedule is checkable rather than asserted. */}
-                <p data-testid="hifz-efactor" className="text-[10px] text-slate-400 mb-1">
+                <p data-testid="hifz-efactor" className="text-xs text-ink-muted mb-1">
                   e-factor {typeof reviewResult.new_efactor === 'number' ? reviewResult.new_efactor : '—'}
                   {' '}· the SM-2 easiness this ayah now carries, which is what the interval is computed from
                 </p>
                 {/* P3.9 — AND THE BASIS, which is the one line that stops a review count reading as an
                     attainment. The route has always returned it; no screen showed it. */}
                 {reviewResult.memorised_basis && (
-                  <p data-testid="hifz-memorised-basis" className="text-[10px] text-amber-400 mb-2 leading-relaxed">
+                  <p data-testid="hifz-memorised-basis" className="text-xs text-warn mb-2 leading-relaxed">
                     {typeof reviewResult.total_ayaat_memorised === 'number'
                       ? `${reviewResult.total_ayaat_memorised} ayah/ayaat counted: ` : ''}
                     {reviewResult.memorised_basis}
                   </p>
                 )}
-                <p className="text-[10px] text-emerald-400 mb-2">
+                <p className="text-xs text-ok mb-2">
                   <CheckCircle2 size={10} className="inline mr-1" />next review in {reviewResult.new_interval_days} day(s) ({reviewResult.next_review_date}){reviewResult.xp_awarded > 0 && ` · +${reviewResult.xp_awarded} XP`}
                 </p>
                 </>
               )}
-              <div className="pt-2 border-t border-slate-900">
-                <p className="text-[9px] font-black uppercase text-slate-500 mb-1">written recall check — TEXT only</p>
+              <div className="pt-2 border-t border-subtle">
+                <p className="text-xs font-black uppercase text-ink-muted mb-1">written recall check — TEXT only</p>
                 <textarea aria-label="Your written recall of the verse being reviewed" value={recallText} onChange={e => setRecallText(e.target.value)} rows={2} dir="rtl"
                   className="w-full text-base font-arabic bg-slate-900 border border-slate-800 rounded-lg p-2 text-white mb-1.5"
                   placeholder="اكتب الآية من الذاكرة…" />
-                <Button onClick={checkRecall} disabled={busy === 'recall' || !recallText.trim()} className="bg-slate-900 text-aura text-[10px]">
+                <Button onClick={checkRecall} disabled={busy === 'recall' || !recallText.trim()} className="bg-surface text-accent text-xs">
                   {busy === 'recall' ? <Loader2 size={11} className="animate-spin" /> : 'Compare with the authentic text'}
                 </Button>
                 {recall && (recall.comparable ? (
                   <div className="mt-2">
                     {/* W617 (FU-478) — the letters figure leads, and each figure says what it compares */}
-                    <p className="text-[11px] text-white" data-testid="recall-letters">letters similarity {Math.round((recall.text_similarity ?? 0) * 100)}% <span className="text-[9px] text-slate-500">(diacritics and Uthmani marks not counted)</span></p>
+                    <p className="text-xs text-ink" data-testid="recall-letters">letters similarity {Math.round((recall.text_similarity ?? 0) * 100)}% <span className="text-xs text-ink-muted">(diacritics and Uthmani marks not counted)</span></p>
                     {recall.exact_similarity != null && (
-                      <p className="text-[9px] text-slate-500" title={recall.exact_similarity_basis} data-testid="recall-exact">with every mark counted: {Math.round(recall.exact_similarity * 100)}% — {recall.exact_similarity_basis}</p>
+                      <p className="text-xs text-ink-muted" title={recall.exact_similarity_basis} data-testid="recall-exact">with every mark counted: {Math.round(recall.exact_similarity * 100)}% — {recall.exact_similarity_basis}</p>
                     )}
-                    {(recall.missing_rule_markers ?? []).map((m, i) => <p key={i} className="text-[9px] text-amber-400">{m}</p>)}
-                    {recall.markers_basis && <p className="text-[8px] text-slate-600" data-testid="recall-markers-basis">{recall.markers_basis}</p>}
-                    <p className="text-[8px] text-slate-600 italic mt-1">{recall.scope}</p>
+                    {(recall.missing_rule_markers ?? []).map((m, i) => <p key={i} className="text-xs text-warn">{m}</p>)}
+                    {recall.markers_basis && <p className="text-xs text-ink-muted" data-testid="recall-markers-basis">{recall.markers_basis}</p>}
+                    <p className="text-xs text-ink-muted italic mt-1">{recall.scope}</p>
                   </div>
-                ) : <p className="text-[10px] text-amber-400 mt-2">{recall.reason}</p>)}
+                ) : <p className="text-xs text-warn mt-2">{recall.reason}</p>)}
                 {/* W1723 (FU-1960) - decision 10: the figures are shown for this check and not stored, in the answer's words */}
                 {recall && recallSaid?.stored_basis && <p data-testid="recall-not-stored" className="text-[8px] text-slate-500 mt-1">{recallSaid.stored_basis}</p>}
               </div>
@@ -640,30 +640,30 @@ export const QEPStudio: React.FC = () => {
       <div className="grid grid-cols-1 @[960px]:grid-cols-2 gap-4">
         {/* ── Tajweed lesson outlines — provenance disclosed ── */}
         <Card className="p-5">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><Sparkles size={14} /> Tajweed lesson plans — AI-assisted, labelled</h3>
+          <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><Sparkles size={14} /> Tajweed lesson plans — AI-assisted, labelled</h3>
           <div className="flex items-center gap-2 mb-2">
             <input value={rule} onChange={e => setRule(e.target.value)}
-              className="flex-1 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-2 text-slate-300" placeholder="rule, e.g. idgham, ikhfa, madd" />
-            <Button onClick={runLesson} disabled={busy === 'lesson' || !rule.trim()} className="flex items-center gap-1.5 bg-aura text-sovereign text-[10px]">
+              className="flex-1 text-xs bg-overlay border border-subtle rounded-lg p-2 text-ink-secondary" placeholder="rule, e.g. idgham, ikhfa, madd" />
+            <Button onClick={runLesson} disabled={busy === 'lesson' || !rule.trim()} className="flex items-center gap-1.5 bg-accent text-accent-ink text-xs">
               {busy === 'lesson' ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />} Generate
             </Button>
           </div>
-          {lessonErr && <p role="alert" data-testid="qep-lesson-error" className="text-vital text-[10px] font-bold mb-2">{lessonErr}</p>}
+          {lessonErr && <p role="alert" data-testid="qep-lesson-error" className="text-danger text-xs font-bold mb-2">{lessonErr}</p>}
           {lesson && (
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
+            <div className="p-3 rounded-xl bg-overlay border border-subtle">
               <div className="flex gap-1.5 mb-1.5">
                 <Chip tone={lesson.floor_served ? 'warn' : 'ok'}>served by {lesson.served_by}</Chip>
                 {lesson.lesson_plan == null
                   ? <Chip tone="warn">withheld — not scholar-reviewed</Chip>
                   : lesson.floor_served && <Chip tone="warn">outline, not a lesson</Chip>}
               </div>
-              {lesson.floor_note && <p className="text-[9px] text-amber-200/70 italic mb-1.5">{lesson.floor_note}</p>}
+              {lesson.floor_note && <p className="text-xs text-warn italic mb-1.5">{lesson.floor_note}</p>}
               {lesson.lesson_plan == null
-                ? <p className="text-[11px] text-amber-200/80" data-testid="qep-lesson-withheld">{lesson.withheld_note || lesson.review_note || 'Withheld: this lesson has not been approved by a scholar.'}</p>
-                : <QuotedText className="text-[11px] text-slate-300 whitespace-pre-wrap max-h-40 overflow-y-auto" text={lesson.lesson_plan} />}
+                ? <p className="text-xs text-warn" data-testid="qep-lesson-withheld">{lesson.withheld_note || lesson.review_note || 'Withheld: this lesson has not been approved by a scholar.'}</p>
+                : <QuotedText className="text-xs text-ink-secondary whitespace-pre-wrap max-h-40 overflow-y-auto" text={lesson.lesson_plan} />}
               {/* W1772 (M14, FU-1927) - an approved lesson's label, from the answer: sources, that a model wrote it, the reviewer's role word, the version */}
               {lesson.lesson_plan != null && lesson.approved_label && (
-                <p data-testid="qep-lesson-label" className="text-[9px] text-slate-500 mt-1">
+                <p data-testid="qep-lesson-label" className="text-xs text-ink-muted mt-1">
                   {lesson.approved_label.ai_assisted ? 'AI-assisted' : 'not AI-assisted'} · approved by {lesson.approved_label.reviewer} on {lesson.approved_label.approved_on} · version {lesson.approved_label.version} · {lesson.approved_label.sources.length ? lesson.approved_label.sources.join(', ') : lesson.approved_label.sources_basis}
                 </p>
               )}
@@ -675,16 +675,16 @@ export const QEPStudio: React.FC = () => {
                   <p className="text-[8px] text-slate-500">{p.ref} · {p.credit}</p>
                 </div>
               ))}
-              {lesson.examples_basis && <p data-testid="qep-lesson-examples" className="text-[8px] text-slate-500 mt-1.5">{lesson.examples_basis}</p>}
-              {lesson.arabic?.basis && <p data-testid="qep-lesson-arabic-withheld" className="text-[8px] text-amber-300/80 mt-1">{lesson.arabic.basis}</p>}
-              <p className="text-[8px] text-slate-600 italic mt-1.5">{lesson.disclaimer}</p>
+              {lesson.examples_basis && <p data-testid="qep-lesson-examples" className="text-xs text-ink-muted mt-1.5">{lesson.examples_basis}</p>}
+              {lesson.arabic?.basis && <p data-testid="qep-lesson-arabic-withheld" className="text-xs text-warn mt-1">{lesson.arabic.basis}</p>}
+              <p className="text-xs text-ink-muted italic mt-1.5">{lesson.disclaimer}</p>
             </div>
           )}
         </Card>
 
         {/* ── Translation — refuses rather than fabricates ── */}
         <Card className="p-5">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><Languages size={14} /> Educational translation — model-only</h3>
+          <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><Languages size={14} /> Educational translation — model-only</h3>
           {/* W444 — the COMPUTED availability, shown before anyone types sacred text into a box
               that will refuse; both this chip and the click-time 503 read the same model probe. */}
           <p className="mb-1">
@@ -694,22 +694,22 @@ export const QEPStudio: React.FC = () => {
                 : 'unavailable — the floor cannot translate; Translate will refuse'}
             </Chip>
           </p>
-          <p className="text-[9px] text-slate-600 mb-2">{/* W631 (FU-546) */}Arabic / Qur'anic text is NOT translated here, by ruling, whatever model is available — a translation of the Qur'an's meanings comes only from a named, sourced edition, shown beside the verse in the review card above when you ask for it, never from this tool. This tool is for non-Arabic educational text, and even then only a model may translate; the floor refuses.{trStatus?.tajweed_note ? ` ${trStatus.tajweed_note}` : ''}</p>
+          <p className="text-xs text-ink-muted mb-2">{/* W631 (FU-546) */}Arabic / Qur'anic text is NOT translated here, by ruling, whatever model is available — a translation of the Qur'an's meanings comes only from a named, sourced edition, shown beside the verse in the review card above when you ask for it, never from this tool. This tool is for non-Arabic educational text, and even then only a model may translate; the floor refuses.{trStatus?.tajweed_note ? ` ${trStatus.tajweed_note}` : ''}</p>
           <textarea value={trText} onChange={e => setTrText(e.target.value)} rows={2}
-            className="w-full text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-2 text-slate-300 mb-2" placeholder="Non-Arabic educational text…" />
-          <Button onClick={runTranslate} disabled={busy === 'translate' || !trText.trim()} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[10px]">
+            className="w-full text-xs bg-overlay border border-subtle rounded-lg p-2 text-ink-secondary mb-2" placeholder="Non-Arabic educational text…" />
+          <Button onClick={runTranslate} disabled={busy === 'translate' || !trText.trim()} className="flex items-center gap-1.5 bg-surface text-accent text-xs">
             {busy === 'translate' ? <Loader2 size={11} className="animate-spin" /> : <Languages size={11} />} Translate to English
           </Button>
-          {trRefusal && <p className="text-[10px] text-amber-400 mt-2">{trRefusal}</p>}
+          {trRefusal && <p className="text-xs text-warn mt-2">{trRefusal}</p>}
           {trResult && (
-            <div className="mt-2 p-3 rounded-xl bg-slate-950 border border-slate-900">
+            <div className="mt-2 p-3 rounded-xl bg-overlay border border-subtle">
               <Chip tone="ok">served by {trResult.served_by}</Chip>
               {/* W692 (A.12.3) — a model's translation is shown only when a scholar approved it; otherwise the
                   server's reason is shown, never an empty box under a "served by" chip */}
               {trResult.translation
-                ? <p data-testid="qep-translation-text" className="text-[11px] text-slate-300 mt-1.5 whitespace-pre-wrap">{trResult.translation}</p>
-                : <p data-testid="qep-translation-withheld" className="text-[11px] text-amber-200/80 mt-1.5">{trResult.withheld_note}</p>}
-              <p className="text-[8px] text-slate-600 italic mt-1">{trResult.label}</p>
+                ? <p data-testid="qep-translation-text" className="text-xs text-ink-secondary mt-1.5 whitespace-pre-wrap">{trResult.translation}</p>
+                : <p data-testid="qep-translation-withheld" className="text-xs text-warn mt-1.5">{trResult.withheld_note}</p>}
+              <p className="text-xs text-ink-muted italic mt-1">{trResult.label}</p>
             </div>
           )}
         </Card>
@@ -719,8 +719,8 @@ export const QEPStudio: React.FC = () => {
       {uid && <HifzPractice uid={uid} keepsFacts={signedIn && !!consent?.opted_in} />}
       {uid && <MemorisationExtras uid={uid} />}
 
-      <p className="text-[9px] text-slate-600 flex items-center gap-2">
-        <Trophy size={11} className="text-slate-700" />
+      <p className="text-xs text-ink-muted flex items-center gap-2">
+        <Trophy size={11} className="text-ink-muted" />
         Recitation itself is never scored here — no phonetic model is provisioned, and a fabricated judgement about
         recitation of the Qur'an would be a false witness. Written-text tools only; verify all rules with a qualified teacher.
       </p>

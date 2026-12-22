@@ -412,6 +412,10 @@ class EconomicMetabolism:
             energy_state = "conserving (low organism energy)"
         else:
             energy_state = "healthy"
+        #  G57 (Q01: W1960; P6.14 clause 3) - the regulation: off by default (WORKSTATION_REGULATION), the rate as given;
+        #  on, the circadian map and the enforced water setpoint add to the reserve, each step recorded (regulation.py)
+        from agentic_core import regulation as _reg57
+        effective_reserve, _regulation57 = _reg57.reserve(self.vsb_id, effective_reserve, self.owner)
 
         if progress is not None:
             progress["returns_drained_wst"], progress["receipts_drained_wst"] = returns_recycled, transfers_received
@@ -654,6 +658,7 @@ class EconomicMetabolism:
             "operating_costs": costs,                  # W475 — posted as an expense, not inside the reserve
             "reserve_rate_applied": effective_reserve,   # §8→§12: energy-adjusted (conserves more when low)
             "energy_state": energy_state,
+            "regulation": _regulation57,              # G57 (P6.14 clause 3): off, the rate as given, and said so
             "distributable_profit": distributable,
             #  W1124 (FU-1057) - P5.16 clauses 3 and 4: the platform's fee, taken first, and the base the split used
             "platform_fee": platform_fee,

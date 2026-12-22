@@ -25,7 +25,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon; color: string; endpoint:
   { id: 'dcs',   label: 'Document Control',  icon: FileText,      color: 'text-purple-400', endpoint: '/api/v1/mgmt/dcs/generate'    },
   { id: 'ems',   label: 'EMS (ISO 14001)',   icon: Leaf,          color: 'text-ok',endpoint: '/api/v1/mgmt/ems/generate'    },
   { id: 'audit', label: 'Audit Schedule',    icon: Calendar,      color: 'text-warn', endpoint: '/api/v1/mgmt/audit/schedule'  },
-  { id: 'risk',  label: 'Risk Register',     icon: AlertTriangle, color: 'text-red-400',    endpoint: '/api/v1/mgmt/risk-register'   },
+  { id: 'risk',  label: 'Risk Register',     icon: AlertTriangle, color: 'text-danger',    endpoint: '/api/v1/mgmt/risk-register'   },
 ];
 
 // ── Shared form field component ───────────────────────────────────────────────
@@ -325,7 +325,7 @@ function RiskPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) =
         <Field label="Context (optional)"><Input value={context} onChange={setContext} placeholder="Key business context..." /></Field>
         <Field label="Number of Risks"><Select value={numRisks} onChange={setNumRisks} options={['5','8','10','15','20'].map(v=>({value:v,label:`${v} risks`}))} /></Field>
       </div>
-      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600/30 hover:bg-red-600/50 text-red-300 border border-red-500/30 font-semibold text-sm disabled:opacity-50">
+      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600/30 hover:bg-red-600/50 text-danger border border-red-500/30 font-semibold text-sm disabled:opacity-50">
         {loading ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
         Generate Risk Register
       </button>

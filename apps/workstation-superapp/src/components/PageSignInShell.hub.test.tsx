@@ -13,6 +13,21 @@ import AgentHubPanel from './organism/AgentHubPanel';
 import { PageSignInShell, PAGE_SIGNED_IN_ELSEWHERE } from './PageSignInShell';
 import { installPageSignIn } from '../lib/pageSignIn';
 
+//  W3315 (AP-16, merged round G31) - the panel reads its feed through lib/agui.ts's aguiFeed (fetch, not EventSource).
+//  This test drives the panel, not the reader (lib/agui.pages.test.tsx drives the panel through the real reader), so
+//  the feed is the stand-in below: aguiFeed opens the test's EventSource stand-in and hands on what it is told.
+vi.mock('../lib/agui', async orig => ({
+  ...(await orig<typeof import('../lib/agui')>()),
+  aguiFeed: (url: string, onFrame: (f: unknown) => void, onOpen: () => void, onError: (e: string) => void) => {
+    const S = (globalThis as unknown as { EventSource: new (u: string) => Record<string, unknown> }).EventSource;
+    const s = new S(url);
+    s.onopen = onOpen;
+    s.onerror = () => onError('the stand-in feed failed');
+    s.onmessage = (e: { data: string }) => onFrame(JSON.parse(e.data));
+    return s;
+  },
+}));
+
 const tokenFor = (uid: string, sub: string) => {
   const claims = btoa(JSON.stringify({ sub, uid, type: 'access', role: 'user', gen: 0, chain: `w1976f-made-up-chain-${sub}`,
                                        exp: 1800003600 }))

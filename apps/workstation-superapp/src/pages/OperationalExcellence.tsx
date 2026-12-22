@@ -100,12 +100,12 @@ export const OperationalExcellence: React.FC = () => {
   return (
     <div className="space-y-8 pb-24">
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Operational Excellence</p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">Learning Loop</h1>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Operational Excellence</p>
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Learning Loop</h1>
         {/* W1762 (P3.30) - what this page shows is the server's sentence: the outcomes recorded, how an attempt that
             did not finish ended, and that a run which started and did not finish is listed below as such */}
         {summary?.shows && (
-          <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed" data-testid="ops-shows">{summary.shows}</p>
+          <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed" data-testid="ops-shows">{summary.shows}</p>
         )}
       </header>
 
@@ -115,7 +115,7 @@ export const OperationalExcellence: React.FC = () => {
       <ReadFailures failures={readFailures} />
 
       {loading && (
-        <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500"><Loader2 size={14} className="animate-spin" /> Loading operational metrics…</div>
+        <div className="flex items-center gap-2 text-xs font-bold text-ink-muted"><Loader2 size={14} className="animate-spin" /> Loading operational metrics…</div>
       )}
 
       {summary && (
@@ -132,19 +132,19 @@ export const OperationalExcellence: React.FC = () => {
         </div>
       )}
       {summary?.in_house_rate_basis && (
-        <p className="text-[10px] text-slate-500 leading-relaxed" data-testid="ops-in-house-basis">
+        <p className="text-xs text-ink-muted leading-relaxed" data-testid="ops-in-house-basis">
           In-house rate: {summary.in_house_rate_basis}
           {(summary.caller_reported_runs ?? 0) > 0 && typeof summary.in_house_rate_excluding_caller_reported === 'number'
             ? ` Without those rows the rate is ${pct(summary.in_house_rate_excluding_caller_reported)}.` : ''}
         </p>
       )}
       {summary?.rows_before_suite_isolation_basis && ((summary.rows_before_suite_isolation ?? 0) > 0 || (summary.rows_undated ?? 0) > 0) && (
-        <p className="text-[10px] text-slate-500 leading-relaxed" data-testid="ops-before-isolation">
+        <p className="text-xs text-ink-muted leading-relaxed" data-testid="ops-before-isolation">
           {summary.rows_before_suite_isolation_basis}
         </p>
       )}
       {summary?.not_finished && (
-        <div className="text-[10px] text-amber-300 leading-relaxed space-y-0.5" data-testid="ops-not-finished">
+        <div className="text-xs text-warn leading-relaxed space-y-0.5" data-testid="ops-not-finished">
           <p data-testid="ops-not-finished-said">{summary.not_finished.said}.</p>
           {summary.not_finished.runs.map(r => (
             <p key={r.run_id} data-testid="ops-not-finished-run">{r.name ?? r.composition_id} ({r.run_id}), started {r.started_at}: {r.state}.</p>
@@ -152,7 +152,7 @@ export const OperationalExcellence: React.FC = () => {
         </div>
       )}
       {summary?.success_rate_basis && (
-        <p className="text-[10px] text-amber-400/80 leading-relaxed" data-testid="ops-success-basis">
+        <p className="text-xs text-warn leading-relaxed" data-testid="ops-success-basis">
           {summary.success_rate_basis}
           {typeof summary.produced_rate === 'number'
             ? ` Output was produced on ${pct(summary.produced_rate)} of runs — a different measure.` : ''}
@@ -161,35 +161,35 @@ export const OperationalExcellence: React.FC = () => {
 
       {/* Rankings */}
       <div>
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2"><TrendingUp size={14} /> Resource rankings</h3>
-        {!loading && rankings.length === 0 && <p className="text-[11px] text-slate-600">No runs recorded yet — run a swarm, produce a deliverable, or orchestrate a transformation, and outcomes will appear here.</p>}
+        <h3 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2"><TrendingUp size={14} /> Resource rankings</h3>
+        {!loading && rankings.length === 0 && <p className="text-xs text-ink-muted">No runs recorded yet — run a swarm, produce a deliverable, or orchestrate a transformation, and outcomes will appear here.</p>}
         {rankings.length > 0 && rankingsBasis && (
-          <p data-testid="rankings-basis" className="text-[10px] text-slate-500 mb-2 max-w-3xl leading-relaxed">{rankingsBasis}</p>
+          <p data-testid="rankings-basis" className="text-xs text-ink-muted mb-2 max-w-3xl leading-relaxed">{rankingsBasis}</p>
         )}
         {rankings.length > 0 && (
           <Card className="p-0 overflow-hidden">
             <table className="w-full text-left">
               <thead>
-                <tr className="text-[8px] font-black uppercase tracking-widest text-slate-600 border-b border-slate-900">
+                <tr className="text-xs font-semibold text-ink-muted border-b border-subtle">
                   <th className="p-3">Resource</th><th className="p-3">Runs</th><th className="p-3">Success</th>
                   <th className="p-3">In-house</th><th className="p-3">Avg ms</th>
                 </tr>
               </thead>
               <tbody>
                 {rankings.map((r, i) => (
-                  <tr key={r.resource} className={`text-[11px] ${i % 2 ? 'bg-slate-950/40' : ''}`}>
-                    <td className="p-3 font-bold text-white">{r.resource} <span className="text-[8px] text-slate-600 uppercase">{r.kind}</span></td>
-                    <td className="p-3 text-slate-400">{r.runs}</td>
+                  <tr key={r.resource} className={`text-xs ${i % 2 ? 'bg-overlay/40' : ''}`}>
+                    <td className="p-3 font-bold text-ink">{r.resource} <span className="text-xs text-ink-muted uppercase">{r.kind}</span></td>
+                    <td className="p-3 text-ink-muted">{r.runs}</td>
                     {/* an emerald 100% for a resource nothing ever gate-assessed */}
                     <td className="p-3">
                       {r.success_rate === null || r.success_rate === undefined
-                        ? <span className="text-slate-500" title={r.success_basis}>not assessed{typeof r.unassessed_runs === 'number' ? ` (${r.unassessed_runs} run${r.unassessed_runs === 1 ? '' : 's'})` : ''}</span>
-                        : <span className="text-emerald-400 font-bold" title={r.success_basis}>{pct(r.success_rate)}
-                            <span className="text-[8px] text-slate-500 font-normal"> of {r.assessed_runs} assessed</span>
+                        ? <span className="text-ink-muted" title={r.success_basis}>not assessed{typeof r.unassessed_runs === 'number' ? ` (${r.unassessed_runs} run${r.unassessed_runs === 1 ? '' : 's'})` : ''}</span>
+                        : <span className="text-ok font-bold" title={r.success_basis}>{pct(r.success_rate)}
+                            <span className="text-xs text-ink-muted font-normal"> of {r.assessed_runs} assessed</span>
                           </span>}
                     </td>
-                    <td className="p-3"><span className={r.in_house_rate >= 1 ? 'text-aura font-bold' : 'text-amber-400'}>{pct(r.in_house_rate)}</span></td>
-                    <td className="p-3 text-slate-500">{r.avg_duration_ms}</td>
+                    <td className="p-3"><span className={r.in_house_rate >= 1 ? 'text-accent font-bold' : 'text-warn'}>{pct(r.in_house_rate)}</span></td>
+                    <td className="p-3 text-ink-muted">{r.avg_duration_ms}</td>
                   </tr>
                 ))}
               </tbody>
@@ -201,13 +201,13 @@ export const OperationalExcellence: React.FC = () => {
       {/* Model performance — the fabric's learning (W7) */}
       {models.length > 0 && (
         <div>
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><Cpu size={14} /> Model performance — the fabric's learning</h3>
+          <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><Cpu size={14} /> Model performance — the fabric's learning</h3>
           {/* §6 (W426) — this described the pre-W380 rule. The threshold moved 0.6 -> 0.25 and
               probation was added; the old copy quoted the 0.6 figure as a percentage and never
               mentioned probation, so the page explained a policy the fabric had stopped using.
               The guard forbids that figure appearing anywhere in this file, comments included —
               which is why it is referred to and not reproduced here. */}
-          <p className="text-[9px] text-slate-600 mb-3">
+          <p className="text-xs text-ink-muted mb-3">
             A non-native model ranks <em>below</em> the always-available native floor only when it is
             effectively dead — at least 5 attempts in the window <em>and</em> under 25% success.
             Ordering a model after the floor means it is never tried at all (the floor always
@@ -219,35 +219,35 @@ export const OperationalExcellence: React.FC = () => {
           <Card className="p-0 overflow-hidden">
             <table className="w-full text-left">
               <thead>
-                <tr className="text-[8px] font-black uppercase tracking-widest text-slate-600 border-b border-slate-900">
+                <tr className="text-xs font-semibold text-ink-muted border-b border-subtle">
                   <th scope="col" className="p-3">Model</th><th scope="col" className="p-3">Attempts</th>
                   <th scope="col" className="p-3">Success</th><th scope="col" className="p-3">Avg ms</th><th scope="col" className="p-3">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {models.map((m, i) => (
-                  <tr key={m.name} className={`text-[11px] ${i % 2 ? 'bg-slate-950/40' : ''}`}>
-                    <td className="p-3 font-bold text-white">{m.name}</td>
-                    <td className="p-3 text-slate-400">{m.runs}</td>
+                  <tr key={m.name} className={`text-xs ${i % 2 ? 'bg-overlay/40' : ''}`}>
+                    <td className="p-3 font-bold text-ink">{m.name}</td>
+                    <td className="p-3 text-ink-muted">{m.runs}</td>
                     {/* §6 (W426) — coloured against the threshold that ACTUALLY governs demotion.
                         W380 moved the floor from 0.6 to 0.25 ("only an effectively-dead model goes
                         behind the floor", orchestrator.py:69) and this cell was never updated, so a
                         model at 0.4 rendered amber — reading as failing — while the orchestrator
                         still preferred it. The colour now means what the system does. */}
-                    <td className="p-3"><span className={m.success_rate >= 0.25 ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'}
+                    <td className="p-3"><span className={m.success_rate >= 0.25 ? 'text-ok font-bold' : 'text-warn font-bold'}
                       title={m.success_rate >= 0.25
                         ? 'Above the 0.25 demotion floor — this model is still preferred by the orchestrator.'
                         : 'Below the 0.25 demotion floor — effectively dead, so it ranks behind the deterministic native floor. It earns one fresh attempt after 10 minutes untried (probation).'}>{pct(m.success_rate)}</span>
                       {m.success_rate_is_incomplete && (
                         <span data-testid="model-rate-incomplete" title={m.success_rate_basis}
-                              className="ml-1 text-[8px] font-black uppercase px-1 py-0.5 rounded bg-amber-500/20 text-amber-400">
+                              className="ml-1 text-xs font-black uppercase px-1 py-0.5 rounded bg-amber-500/20 text-warn">
                           may read worse than the truth
                         </span>
                       )}</td>
-                    <td className="p-3 text-slate-500">{m.avg_ms}</td>
+                    <td className="p-3 text-ink-muted">{m.avg_ms}</td>
                     <td className="p-3">{m.deprioritised
-                      ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">deprioritised</span>
-                      : <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400">preferred</span>}</td>
+                      ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-warn">deprioritised</span>
+                      : <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-ok">preferred</span>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -259,7 +259,7 @@ export const OperationalExcellence: React.FC = () => {
       {/* W1681 (FU-1904) - the model rows a caller wrote through POST /operations/record are kept and score no model:
           how many, said in the route's own words, whether or not any model is measured */}
       {callerModelBasis && (
-        <p data-testid="model-caller-reported" className="text-[9px] text-amber-400">{callerModelBasis}</p>
+        <p data-testid="model-caller-reported" className="text-xs text-warn">{callerModelBasis}</p>
       )}
 
       {/* W583 (P3.25) — WHAT THE PLATFORM RECORDS WHEN IT FAILS. Until this item, an uncaught 500 left no
@@ -271,18 +271,18 @@ export const OperationalExcellence: React.FC = () => {
           class, the route and the time, and a class name is not a diagnosis. */}
       {failures && (
         <div data-testid="ops-failures">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">
+          <h3 className="text-xs font-semibold text-ink-muted mb-3">
             Recorded failures ({failures.total_failures})
           </h3>
           {failures.state === 'nothing_recorded_at_all' ? (
             <p data-testid="ops-failures-nothing-recorded"
-               className="text-[11px] font-bold text-amber-400 leading-relaxed p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+               className="text-xs font-bold text-warn leading-relaxed p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
               Nothing has been recorded at all — the outcome ledger is empty, so this is NOT a statement
               that nothing has failed. {failures.basis}
             </p>
           ) : failures.state === 'none_recorded' ? (
             <p data-testid="ops-failures-none"
-               className="text-[11px] font-bold text-emerald-400 leading-relaxed p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+               className="text-xs font-bold text-ok leading-relaxed p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
               No failure recorded across {failures.ledger_rows} outcome row(s) — recording is working and
               nothing reached the handler
               {failures.recording_since ? `, with the record starting ${failures.recording_since}` : ''}.
@@ -292,25 +292,25 @@ export const OperationalExcellence: React.FC = () => {
             <div className="space-y-1.5">
               {failures.failures.map((f, i) => (
                 <div key={`${f.route}-${f.at}-${i}`}
-                     className="text-[10px] p-2 rounded-lg bg-slate-950 border border-amber-900/40">
+                     className="text-xs p-2 rounded-lg bg-overlay border border-amber-900/40">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-vital font-black">✕</span>
-                    <span className="font-mono font-bold text-white">{f.method} {f.route}</span>
-                    <span className="font-mono text-amber-400">{f.failure_class}</span>
-                    <span className="text-slate-500">{f.at}</span>
+                    <span className="text-danger font-black">✕</span>
+                    <span className="font-mono font-bold text-ink">{f.method} {f.route}</span>
+                    <span className="font-mono text-warn">{f.failure_class}</span>
+                    <span className="text-ink-muted">{f.at}</span>
                     {/* the record never claims a cause, and the card says so rather than letting a class
                         name read as an explanation */}
                     {f.cause_established === false && (
                       <span data-testid="ops-failure-no-cause"
-                            className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                            className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted">
                         cause not established
                       </span>
                     )}
                   </div>
-                  {f.basis && <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">{f.basis}</p>}
+                  {f.basis && <p className="text-xs text-ink-muted mt-1 leading-relaxed">{f.basis}</p>}
                 </div>
               ))}
-              <p className="text-[10px] text-slate-500 leading-relaxed">{failures.basis}</p>
+              <p className="text-xs text-ink-muted leading-relaxed">{failures.basis}</p>
             </div>
           )}
         </div>
@@ -318,29 +318,29 @@ export const OperationalExcellence: React.FC = () => {
 
       {/* Recent outcomes */}
       <div>
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Recent outcomes ({outcomes.length})</h3>
+        <h3 className="text-xs font-semibold text-ink-muted mb-3">Recent outcomes ({outcomes.length})</h3>
         <div className="space-y-1.5">
           {outcomes.map(o => (
-            <div key={o.id} className="flex items-center gap-2 text-[10px] p-2 rounded-lg bg-slate-950 border border-slate-900">
+            <div key={o.id} className="flex items-center gap-2 text-xs p-2 rounded-lg bg-overlay border border-subtle">
               {/* W666 (ledger v16 R4.1) - the mark is read from the quality gate; a run nothing assessed is not ticked */}
               {o.quality_gate === true
-                ? <span data-testid="outcome-mark" title={o.success_basis || 'passed the quality gate'}><CheckCircle2 size={11} className="text-emerald-400" /></span>
+                ? <span data-testid="outcome-mark" title={o.success_basis || 'passed the quality gate'}><CheckCircle2 size={11} className="text-ok" /></span>
                 : o.quality_gate === false || !(o.produced ?? o.success)
-                  ? <span data-testid="outcome-mark" className="text-vital" title={o.success_basis || 'did not pass'}>✕</span>
-                  : <span data-testid="outcome-mark" className="text-slate-500" title={o.success_basis || 'produced output; nothing assessed it'}>–</span>}
-              <span className="font-bold text-white">{o.resource}</span>
-              <span className="text-slate-600 uppercase">{o.kind}</span>
+                  ? <span data-testid="outcome-mark" className="text-danger" title={o.success_basis || 'did not pass'}>✕</span>
+                  : <span data-testid="outcome-mark" className="text-ink-muted" title={o.success_basis || 'produced output; nothing assessed it'}>–</span>}
+              <span className="font-bold text-ink">{o.resource}</span>
+              <span className="text-ink-muted uppercase">{o.kind}</span>
               {o.reported_by === 'caller' && (
-                <span data-testid="outcome-caller-reported" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400"
+                <span data-testid="outcome-caller-reported" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn"
                       title="written through POST /operations/record: what served this run is the caller's claim, not something the platform observed">caller-reported</span>
               )}
-              {(() => { const b = provenanceBadge(o.served_by, o.is_external); return <span className={`ml-auto text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
-              <span className="text-slate-600" data-testid="outcome-budget" title={o.budget ?? 'recorded before W847 said whether its seconds were spent'}>
+              {(() => { const b = provenanceBadge(o.served_by, o.is_external); return <span className={`ml-auto text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+              <span className="text-ink-muted" data-testid="outcome-budget" title={o.budget ?? 'recorded before W847 said whether its seconds were spent'}>
                 {o.duration_ms}ms{o.budget?.startsWith('held') ? ' · held by the run around it' : ''}
               </span>
             </div>
           ))}
-          {!loading && outcomes.length === 0 && <p className="text-[11px] text-slate-600">No outcomes recorded yet.</p>}
+          {!loading && outcomes.length === 0 && <p className="text-xs text-ink-muted">No outcomes recorded yet.</p>}
         </div>
       </div>
     </div>
@@ -349,7 +349,7 @@ export const OperationalExcellence: React.FC = () => {
 
 const Stat: React.FC<{ icon: React.ElementType; label: string; value: string }> = ({ icon: Icon, label, value }) => (
   <Card className="p-4">
-    <div className="flex items-center gap-2 mb-1"><Icon size={14} className="text-aura" /><p className="text-[9px] font-black uppercase tracking-widest text-slate-500">{label}</p></div>
-    <p className="text-2xl font-black text-white">{value}</p>
+    <div className="flex items-center gap-2 mb-1"><Icon size={14} className="text-accent" /><p className="text-xs font-semibold text-ink-muted">{label}</p></div>
+    <p className="text-2xl font-black text-ink">{value}</p>
   </Card>
 );

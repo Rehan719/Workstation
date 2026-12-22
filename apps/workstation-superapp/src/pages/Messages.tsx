@@ -11,7 +11,8 @@
 // region does not announce the reader's own message; a stream the server refuses is said.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { apiJson, bodyDetail, bodyOrNull, errorMessage } from '../lib/api';
+import { apiJson, errorMessage } from '../lib/api';
+import { aguiFeed, NO_STREAM } from '../lib/agui';   // W3315 (AP-16) - the one AG-UI client reads the live feed
 import { AiDrafter } from '../components/org/AiDrafter';   // W2206 (G17) - the channel's AI drafter
 
 // FU-2279 (merged round G59; P9.7 clause 8) - a meeting's chat channel names its meeting in the channel header (its
@@ -33,9 +34,9 @@ interface PageAnswer { channel_id: string; messages: MessageRow[]; last_seq: num
 export const NOT_ENCRYPTED =
   "Messages are stored on the platform's server and are readable by it; they are not end-to-end encrypted.";
 
-const head = 'text-[10px] font-black uppercase tracking-widest text-highlight';
-const pane = 'rounded-xl border border-slate-800 bg-slate-950 p-3 min-h-[12rem]';
-const small = 'text-[11px] text-slate-400 leading-relaxed';
+const head = 'text-xs font-semibold text-highlight';
+const pane = 'rounded-xl border border-subtle bg-overlay p-3 min-h-[12rem]';
+const small = 'text-xs text-ink-muted leading-relaxed';
 
 function keyOf(): string {
   return `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
@@ -90,46 +91,32 @@ export const Messages: React.FC = () => {
   //  the entity's stream: each new message of the open channel is added and announced; a drop is caught up by seq
   useEffect(() => {
     if (!answer || !vsb) return;
-    const ctl = new AbortController();
+    //  W3315 (AP-16, P17.16; merged round G31) - the feed is read by lib/agui.ts's aguiFeed, the one AG-UI client (a live
+    //  feed, not a run: nothing is kept or resumed; a drop is caught up by seq when a channel is opened, as before)
     let stopped = false;
-    (async () => {
-      try {
-        const res = await fetch(`${base}/stream`, { signal: ctl.signal });
-        if (!res.ok || !res.body) {
-          //  CHANGED ON PURPOSE (2026-12-05, after W2204) - W1013: a refusal's reason is read through bodyDetail
-          const j = await bodyOrNull(res);
-          if (!stopped) setSaid(`New messages are not sent to this page as they arrive (${bodyDetail(j, `HTTP ${res.status}`)}); they are caught up when a channel is opened.`);
-          return;
+    const feed = aguiFeed<{ event?: string; note?: string; message?: MessageRow }>(`${base}/stream`,
+      ev => {
+        if (stopped || !ev || typeof ev !== 'object') return;
+        if (ev.event === 'message' && ev.message) {
+          const m = ev.message;
+          if (!m.yours) setLive(`New message from ${m.author_label}`);
+          if (m.channel_id === openRef.current) setMsgs(prev => prev.some(x => x.message_id === m.message_id) ? prev : [...prev, m]);
+        } else if (ev.event === 'gap' && openRef.current) {
+          load(openRef.current, lastRef.current);
+        } else if (ev.event === 'access ended') {
+          setSaid(ev.note || 'The stream has ended.');
         }
-        const reader = res.body.getReader();
-        const dec = new TextDecoder();
-        let buf = '';
-        while (!stopped) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          const lines = buf.split('\n');
-          buf = lines.pop() || '';
-          for (const line of lines) {
-            if (!line.startsWith('data: ')) continue;
-            let ev: { event?: string; note?: string; message?: MessageRow } = {};
-            try { ev = JSON.parse(line.slice(6)); } catch { continue; }
-            if (ev.event === 'message' && ev.message) {
-              const m = ev.message;
-              if (!m.yours) setLive(`New message from ${m.author_label}`);
-              if (m.channel_id === openRef.current) setMsgs(prev => prev.some(x => x.message_id === m.message_id) ? prev : [...prev, m]);
-            } else if (ev.event === 'gap' && openRef.current) {
-              load(openRef.current, lastRef.current);
-            } else if (ev.event === 'access ended') {
-              setSaid(ev.note || 'The stream has ended.');
-            }
-          }
-        }
-      } catch (e) {
-        if (!stopped) setSaid(`The live feed stopped (${errorMessage(e)}); messages are caught up when a channel is opened.`);
-      }
-    })();
-    return () => { stopped = true; ctl.abort(); };
+      },
+      () => undefined,
+      why => {
+        if (stopped) return;
+        //  CHANGED ON PURPOSE (2026-12-05, after W2204) - W1013: a refusal's reason is said (refusalOf's sentence)
+        setSaid(why.startsWith('Failed (HTTP ') || why === NO_STREAM
+          ? `New messages are not sent to this page as they arrive (${why}); they are caught up when a channel is opened.`
+          : `The live feed stopped (${why}); messages are caught up when a channel is opened.`);
+      },
+      { onEnd: () => undefined });
+    return () => { stopped = true; feed.close(); };
   }, [answer, base, vsb, load]);
 
   const send = () => {
@@ -165,28 +152,28 @@ export const Messages: React.FC = () => {
   const channel = answer?.channels.find(c => c.channel_id === open);
 
   const Message: React.FC<{ m: MessageRow }> = ({ m }) => (
-    <li data-testid={`message-${m.seq}`} className="rounded-lg border border-slate-800 p-2 space-y-1">
-      <p className="text-[10px] text-slate-500">#{m.seq} · {m.author_label} · {m.at}{m.edited ? ' · edited' : ''}</p>
-      {m.removed ? <p className="text-[11px] italic text-slate-500">{m.removed}</p>
-        : <p className="text-[12px] text-slate-200 whitespace-pre-wrap">{m.body}</p>}
-      {m.links.map((l, i) => <p key={i} className="text-[10px] text-slate-400">{l.opens ? `${l.kind}: ${l.title}` : l.title}</p>)}
+    <li data-testid={`message-${m.seq}`} className="rounded-lg border border-subtle p-2 space-y-1">
+      <p className="text-xs text-ink-muted">#{m.seq} · {m.author_label} · {m.at}{m.edited ? ' · edited' : ''}</p>
+      {m.removed ? <p className="text-xs italic text-ink-muted">{m.removed}</p>
+        : <p className="text-[12px] text-ink-secondary whitespace-pre-wrap">{m.body}</p>}
+      {m.links.map((l, i) => <p key={i} className="text-xs text-ink-muted">{l.opens ? `${l.kind}: ${l.title}` : l.title}</p>)}
       <div className="flex gap-2">
-        {!m.reply_to && <button type="button" className="text-[10px] text-highlight" onClick={() => setThread(m.message_id)}>Thread</button>}
+        {!m.reply_to && <button type="button" className="text-xs text-highlight" onClick={() => setThread(m.message_id)}>Thread</button>}
         {m.needs_ack && !m.yours && !m.acknowledged_by_you && !m.removed &&
-          <button type="button" className="text-[10px] text-highlight" onClick={() => act(m, 'ack')}>Acknowledge</button>}
-        {m.yours && !m.removed && <button type="button" className="text-[10px] text-amber-400"
+          <button type="button" className="text-xs text-highlight" onClick={() => act(m, 'ack')}>Acknowledge</button>}
+        {m.yours && !m.removed && <button type="button" className="text-xs text-warn"
           onClick={() => setRemoving({ id: m.message_id, typed: '' })}>Remove…</button>}
       </div>
-      {m.acknowledgements && <p className="text-[10px] text-slate-500">Acknowledged by {m.acknowledgements.length ? m.acknowledgements.map(a => a.label).join(', ') : 'nobody yet'}</p>}
+      {m.acknowledgements && <p className="text-xs text-ink-muted">Acknowledged by {m.acknowledgements.length ? m.acknowledgements.map(a => a.label).join(', ') : 'nobody yet'}</p>}
       {removing?.id === m.message_id && (
         <div data-testid="remove-ask" className="space-y-1">
-          <label className="text-[10px] text-slate-300">Remove this message from the view? Its versions are kept for the
+          <label className="text-xs text-ink-secondary">Remove this message from the view? Its versions are kept for the
             channel&apos;s members. Type its number ({m.seq}) to remove it.
-            <input className="ml-2 w-16 rounded bg-slate-900 text-slate-100 px-1" value={removing.typed}
+            <input className="ml-2 w-16 rounded bg-surface text-ink-secondary px-1" value={removing.typed}
               onChange={e => setRemoving({ id: m.message_id, typed: e.target.value })} /></label>
-          <button type="button" className="text-[10px] text-amber-400" disabled={removing.typed !== String(m.seq)}
+          <button type="button" className="text-xs text-warn" disabled={removing.typed !== String(m.seq)}
             onClick={() => act(m, 'remove', { confirm_seq: m.seq })}>Remove</button>
-          <button type="button" className="text-[10px] text-slate-400" onClick={() => setRemoving(null)}>Keep it</button>
+          <button type="button" className="text-xs text-ink-muted" onClick={() => setRemoving(null)}>Keep it</button>
         </div>
       )}
     </li>
@@ -199,12 +186,12 @@ export const Messages: React.FC = () => {
       {answer && <p data-testid="messages-who-reads" className={small}>{answer.who_reads}</p>}
       <div aria-live="polite" role="status" data-testid="messages-live" className="sr-only">{live}</div>
       {!params.get('entity') && (
-        <label className="block text-[11px] text-slate-300">The entity whose channels to open (its id, as its cockpit shows it)
-          <input data-testid="messages-entity" className="ml-2 rounded bg-slate-900 text-slate-100 px-2 py-1"
+        <label className="block text-xs text-ink-secondary">The entity whose channels to open (its id, as its cockpit shows it)
+          <input data-testid="messages-entity" className="ml-2 rounded bg-surface text-ink-secondary px-2 py-1"
             value={typed} onChange={e => setTyped(e.target.value)} /></label>
       )}
-      {refused && <p data-testid="messages-refused" role="alert" className="text-[11px] font-bold text-amber-400">{refused}</p>}
-      {said && <p data-testid="messages-said" className="text-[11px] text-amber-400">{said}</p>}
+      {refused && <p data-testid="messages-refused" role="alert" className="text-xs font-bold text-warn">{refused}</p>}
+      {said && <p data-testid="messages-said" className="text-xs text-warn">{said}</p>}
       {answer && (
         <div className="grid gap-3 md:grid-cols-3">
           <section className={pane} aria-label="Channels">
@@ -216,9 +203,9 @@ export const Messages: React.FC = () => {
               {answer.channels.map(c => (
                 <li key={c.channel_id} id={`channel-option-${c.channel_id}`} role="option" aria-selected={c.channel_id === open}
                   data-testid={`channel-${c.channel_id}`}
-                  className={`cursor-pointer rounded px-2 py-1 text-[11px] ${c.channel_id === open ? 'bg-slate-800 text-slate-100' : 'text-slate-300'}`}
+                  className={`cursor-pointer rounded px-2 py-1 text-xs ${c.channel_id === open ? 'bg-surface-raised text-ink-secondary' : 'text-ink-secondary'}`}
                   onClick={() => setOpen(c.channel_id)}>
-                  {c.title || c.kind} <span className="text-slate-500">({c.kind}{c.archived ? ', archived' : ''})</span>
+                  {c.title || c.kind} <span className="text-ink-muted">({c.kind}{c.archived ? ', archived' : ''})</span>
                 </li>
               ))}
             </ul>
@@ -242,9 +229,9 @@ export const Messages: React.FC = () => {
             {channel?.may_post && (
               <div className="mt-2 flex gap-2">
                 <textarea data-testid="messages-draft" aria-label="Write a message" maxLength={4000}
-                  className="flex-1 rounded bg-slate-900 text-slate-100 p-2 text-[12px]" value={draft}
+                  className="flex-1 rounded bg-surface text-ink-secondary p-2 text-[12px]" value={draft}
                   onChange={e => setDraft(e.target.value)} />
-                <button type="button" data-testid="messages-send" className="text-[11px] text-highlight" onClick={send}>Send</button>
+                <button type="button" data-testid="messages-send" className="text-xs text-highlight" onClick={send}>Send</button>
               </div>
             )}
             {channel && <AiDrafter vsbId={vsb} channelId={channel.channel_id} messageIds={top.filter(m => !m.removed).map(m => m.message_id)} />}

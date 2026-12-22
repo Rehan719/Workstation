@@ -27,16 +27,16 @@ export interface Brief {
 const Line: React.FC<{ line: BriefLine }> = ({ line }) => {
   if (line.refused) {
     return (
-      <li data-testid="ops-today-refused" className="text-[11px] text-amber-400">
+      <li data-testid="ops-today-refused" className="text-xs text-warn">
         {line.refused} ({line.record_kind} {line.record_id})
       </li>
     );
   }
   return (
-    <li data-testid="ops-today-line" data-record={`${line.record_kind}:${line.record_id}`} className="text-xs text-white">
+    <li data-testid="ops-today-line" data-record={`${line.record_kind}:${line.record_id}`} className="text-xs text-ink">
       {line.link
         ? <a href={line.link} className="underline decoration-slate-600 hover:text-highlight">{line.text}</a>
-        : <span>{line.text} <span className="text-[9px] text-slate-500">({line.record_kind} {line.record_id})</span></span>}
+        : <span>{line.text} <span className="text-xs text-ink-muted">({line.record_kind} {line.record_id})</span></span>}
     </li>
   );
 };
@@ -70,27 +70,27 @@ export const OpsToday: React.FC = () => {
   if (!admin) return null;
 
   return (
-    <section data-testid="ops-today" className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-      <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
+    <section data-testid="ops-today" className="p-4 rounded-2xl bg-surface border border-subtle space-y-3">
+      <h2 className="text-xs font-black uppercase tracking-[0.3em] text-ink-muted">
         Today{brief ? ` - the morning brief for ${brief.day}` : ''}
       </h2>
       {!brief && (
-        <p data-testid="ops-today-none" className="text-xs text-slate-400">
+        <p data-testid="ops-today-none" className="text-xs text-ink-muted">
           {said ? `No morning brief to show: ${said}` : 'Reading the latest morning brief…'}
         </p>
       )}
       {brief && (
         //  a literal id for the drawn brief, so a rendered test waits on an id the census can read (PR 476)
         <div data-testid="ops-today-brief" className="space-y-3">
-          <p className="text-[9px] text-slate-500">
+          <p className="text-xs text-ink-muted">
             From {brief.window.from} to {brief.window.to}{brief.day_basis ? `; ${brief.day_basis}` : ''}
           </p>
           {SECTION_ORDER.filter(k => brief.sections[k]).map(k => {
             const s = brief.sections[k];
             return (
               <div key={k} data-testid={`ops-today-${k}`} className="space-y-1">
-                <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">{s.title}</h3>
-                {s.said && <p className="text-[11px] text-slate-400">{s.said}</p>}
+                <h3 className="text-xs font-semibold text-ink-muted">{s.title}</h3>
+                {s.said && <p className="text-xs text-ink-muted">{s.said}</p>}
                 {s.lines.length > 0 && <ul className="space-y-0.5">{s.lines.map((l, i) => <Line key={i} line={l} />)}</ul>}
               </div>
             );

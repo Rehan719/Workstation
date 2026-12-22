@@ -22,9 +22,12 @@ from agentic_core.adapters import service as S
 SERVICE = S.SERVICES["twenty"]
 PAGE = 60
 PAGES_MOST = 200
-PEOPLE_FIELDS = ("id", "first_name", "last_name", "email", "phone", "phone_country", "job_title", "city",
-                 "company_id", "created_at")
-COMPANY_FIELDS = ("id", "name", "domain", "employees", "city", "created_at")
+#  G75 (the Owner's sitting D of 2026-12-22, Twenty v2.74.0): the release's person has no "city" field and its company
+#  no "employees" field, so neither is read; a phone's country is the ISO code (for example "GB"), its calling code
+#  apart
+PEOPLE_FIELDS = ("id", "first_name", "last_name", "email", "phone", "phone_country", "job_title", "company_id",
+                 "created_at")
+COMPANY_FIELDS = ("id", "name", "domain", "city", "created_at")
 
 
 def _pages(client: S.Client, path: str, key: str) -> List[Dict[str, Any]]:
@@ -51,13 +54,13 @@ def _person(p: Dict[str, Any]) -> Dict[str, Any]:
     return {"id": p.get("id"), "first_name": name.get("firstName"), "last_name": name.get("lastName"),
             "email": emails.get("primaryEmail"), "phone": phones.get("primaryPhoneNumber"),
             "phone_country": phones.get("primaryPhoneCountryCode"), "job_title": p.get("jobTitle"),
-            "city": p.get("city"), "company_id": p.get("companyId"), "created_at": p.get("createdAt")}
+            "company_id": p.get("companyId"), "created_at": p.get("createdAt")}
 
 
 def _company(c: Dict[str, Any]) -> Dict[str, Any]:
     dom, addr = c.get("domainName") or {}, c.get("address") or {}
     return {"id": c.get("id"), "name": c.get("name"), "domain": dom.get("primaryLinkUrl"),
-            "employees": c.get("employees"), "city": addr.get("addressCity"), "created_at": c.get("createdAt")}
+            "city": addr.get("addressCity"), "created_at": c.get("createdAt")}
 
 
 def export(client: S.Client) -> Dict[str, List[Dict[str, Any]]]:

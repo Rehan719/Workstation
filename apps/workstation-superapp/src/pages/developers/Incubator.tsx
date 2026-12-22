@@ -187,7 +187,7 @@ export const Incubator: React.FC = () => {
 
               {selectedT.status === 'error' && (
                 <div className="flex-1 flex flex-col items-center justify-center gap-3">
-                  <p className="text-xs text-red-400 font-bold">Evolution failed</p>
+                  <p className="text-xs text-danger font-bold">Evolution failed</p>
                   <p className="text-xs text-ink-muted">{selectedT.error}</p>
                 </div>
               )}
@@ -229,7 +229,7 @@ export const Incubator: React.FC = () => {
                           <p className="text-xs text-ink-muted">{selectedT.result.winner.strengths ?? 'not returned by the evaluator'}</p>
                         </div>
                         <div className="p-2 rounded-xl bg-red-500/10 border border-red-500/20">
-                          <p className="text-xs font-black text-red-400 uppercase mb-1">Weaknesses</p>
+                          <p className="text-xs font-black text-danger uppercase mb-1">Weaknesses</p>
                           <p className="text-xs text-ink-muted">{selectedT.result.winner.weaknesses ?? 'not returned by the evaluator'}</p>
                         </div>
                       </div>

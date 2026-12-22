@@ -27,33 +27,33 @@ export const SceneTextEquivalent: React.FC<{
   const chosen = order.find(o => o.id === selected);
   return (
     <div data-testid="scene-text-equivalent" className="space-y-1">
-      <p className="text-[9px] text-slate-500">Text equivalent: {order.length} item(s). Tab or the arrow keys move between them; Enter chooses one.</p>
+      <p className="text-xs text-ink-muted">Text equivalent: {order.length} item(s). Tab or the arrow keys move between them; Enter chooses one.</p>
       <ol ref={list} aria-label={`${scene.title}: text equivalent`} className="space-y-0.5">
         {order.map((o, i) => (
           <li key={o.id}>
             <button type="button" data-testid="scene-item" data-scene-item={o.id} aria-current={o.id === selected ? 'true' : undefined}
               onKeyDown={e => move(e, i)} onClick={() => onSelect(o.id)}
-              className={`text-left text-[10px] underline-offset-2 hover:underline ${o.id === selected ? 'text-amber-300 font-bold' : 'text-slate-300'}`}>
+              className={`text-left text-xs underline-offset-2 hover:underline ${o.id === selected ? 'text-warn font-bold' : 'text-ink-secondary'}`}>
               {i + 1}. {o.label}{o.says ? `: ${o.says}` : ''}
             </button>
           </li>
         ))}
       </ol>
-      <p data-testid="scene-chosen" aria-live="polite" className="text-[10px] text-slate-400">
+      <p data-testid="scene-chosen" aria-live="polite" className="text-xs text-ink-muted">
         {chosen ? `Chosen: ${chosen.label}${chosen.says ? `. ${chosen.says}` : ''}` : 'Nothing chosen yet.'}
       </p>
       {scene.narrative && scene.narrative.length > 0 && (
         <section data-testid="scene-narrative" aria-label={`${scene.title}: narrative`} className="space-y-1">
           {scene.narrative.map((n, i) => (
             <div key={`${n.source}-${i}`} data-testid="scene-narrative-paragraph">
-              <p className="text-[10px] text-slate-200">{n.text}</p>
-              <p data-testid="scene-narrative-source" className="text-[9px] text-slate-500">Source: {n.source}, {n.at}</p>
+              <p className="text-xs text-ink-secondary">{n.text}</p>
+              <p data-testid="scene-narrative-source" className="text-xs text-ink-muted">Source: {n.source}, {n.at}</p>
             </div>
           ))}
         </section>
       )}
       {(!scene.narrative || scene.narrative.length === 0) && scene.narrativeWithheld && (
-        <p data-testid="scene-narrative-withheld" className="text-[10px] text-slate-400">{scene.narrativeWithheld}</p>
+        <p data-testid="scene-narrative-withheld" className="text-xs text-ink-muted">{scene.narrativeWithheld}</p>
       )}
     </div>
   );

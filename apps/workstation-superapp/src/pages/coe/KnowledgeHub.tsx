@@ -42,7 +42,7 @@ const DOMAIN_META: Record<string, { icon: React.ElementType; description: string
   Science: { icon: FlaskConical, description: 'Research synthesis, lab automation, and discovery pipelines.', color: 'text-info' },
   Law: { icon: Scale,     description: 'Constitutional governance, compliance, and policy frameworks.',     color: 'text-purple-400' },
   Enterprise: { icon: Activity,  description: 'Business model generation, strategy, and commercialisation.',    color: 'text-ok' },
-  Security: { icon: Shield,    description: 'Post-quantum cryptography, threat intelligence, node defense.',   color: 'text-red-400' },
+  Security: { icon: Shield,    description: 'Post-quantum cryptography, threat intelligence, node defense.',   color: 'text-danger' },
   Global: { icon: Globe,     description: 'Interfaith dialogue, cross-domain synthesis, civilizational data.',color: 'text-warn' },
 };
 

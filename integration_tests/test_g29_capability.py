@@ -760,7 +760,9 @@ def test_w2509_the_labs_attacks_are_a_census_and_the_thirty_scenarios_each_have_
             assert any(t.startswith(o["guard"]) for t in mine), (s["id"], o)
         else:
             raise AssertionError(f"{s['id']}: an owner of no kind")
-    assert kinds == {"existing_guard", "planned_round", "leg_here"}
+    #  merged round G41 (BM-21, W3122) landed OSEL-27's planned round: its owner is now an existing guard, so a planned
+    #  round's owner may no longer be present
+    assert {"existing_guard", "leg_here"} <= kinds <= {"existing_guard", "planned_round", "leg_here"}
     ops = json.loads((ROOT / "docs/OPS_REHEARSAL.json").read_text(encoding="utf-8"))
     assert osel["lab_governance"]["rows"] == [r["id"] for r in ops["lab_governance"]]
     assert "lab_run_owner_isolation" not in json.dumps(osel), "a lab governance row was copied"

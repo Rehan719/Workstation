@@ -31,33 +31,33 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
   };
   const sec = (ms: number) => (ms / 1000).toFixed(2);
   return (
-    <section data-testid="recitation-scoring" aria-label="Recitation scoring, held from the public" className="mt-2 p-2 rounded-lg border border-amber-500/30 bg-slate-950/60">
-      <p data-testid="recitation-scoring-band" className="text-[9px] font-black uppercase tracking-widest text-amber-300/90">{hold.said}</p>
+    <section data-testid="recitation-scoring" aria-label="Recitation scoring, held from the public" className="mt-2 p-2 rounded-lg border border-amber-500/30 bg-overlay/60">
+      <p data-testid="recitation-scoring-band" className="text-xs font-semibold text-warn">{hold.said}</p>
       {aiLabelOf(hold) && <AiLabel block={aiLabelOf(hold)} />}
       {/* review 1 (G53) - the scope answer is drawn only under its label too: without the block it draws no scope */}
       {hold.scope && !aiLabelOf(hold) && <AiLabel block={null} />}
       {hold.scope && aiLabelOf(hold) && (
-        <div data-testid="recitation-scoring-scope" className="mt-1 text-[9px] text-slate-400">
+        <div data-testid="recitation-scoring-scope" className="mt-1 text-xs text-ink-muted">
           <p>Assessed in version {hold.scope.scope_version}: {hold.scope.assessed.map(r => r.label).join('; ')}.</p>
           <p data-testid="recitation-scoring-not-assessed">{hold.scope.not_assessed_said}</p>
-          <p className="text-slate-500">{hold.scope.wording_review}</p>
+          <p className="text-ink-muted">{hold.scope.wording_review}</p>
         </div>
       )}
-      {hold.model && !hold.model.installed && <p data-testid="recitation-scoring-model" className="mt-1 text-[9px] text-amber-300/90">{hold.model.said}</p>}
-      <p data-testid="recitation-scoring-teacher" className="mt-1 text-[9px] text-slate-300">{hold.teacher_said}</p>
-      <p className="text-[9px] text-slate-500">{hold.calibration_said} {hold.kept_said} {hold.human_recitation_said}</p>
+      {hold.model && !hold.model.installed && <p data-testid="recitation-scoring-model" className="mt-1 text-xs text-warn">{hold.model.said}</p>}
+      <p data-testid="recitation-scoring-teacher" className="mt-1 text-xs text-ink-secondary">{hold.teacher_said}</p>
+      <p className="text-xs text-ink-muted">{hold.calibration_said} {hold.kept_said} {hold.human_recitation_said}</p>
       <button type="button" data-testid="recitation-send" onClick={() => void send()} disabled={!take || busy}
-        className="mt-1 text-[9px] font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-aura disabled:opacity-40">
+        className="mt-1 text-xs font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-accent disabled:opacity-40">
         {busy ? 'Sending...' : 'Send this take for scoring'}
       </button>
-      {!take && <p data-testid="recitation-no-take" className="text-[9px] text-slate-500">Record yourself above first; nothing is sent until you press Send.</p>}
-      {refusal && <p role="alert" data-testid="recitation-refusal" className="mt-1 text-[9px] text-amber-400">{refusal}</p>}
+      {!take && <p data-testid="recitation-no-take" className="text-xs text-ink-muted">Record yourself above first; nothing is sent until you press Send.</p>}
+      {refusal && <p role="alert" data-testid="recitation-refusal" className="mt-1 text-xs text-warn">{refusal}</p>}
       {result && !aiLabelOf(result) && <AiLabel block={null} />}
       {result && aiLabelOf(result) && (
         <div data-testid="recitation-result" className="mt-1">
           <AiLabel block={aiLabelOf(result)} />
-          <p data-testid="recitation-result-teacher" className="text-[9px] font-bold text-amber-200">{result.teacher_said}</p>
-          <table className="mt-1 text-[9px] text-slate-300">
+          <p data-testid="recitation-result-teacher" className="text-xs font-bold text-warn">{result.teacher_said}</p>
+          <table className="mt-1 text-xs text-ink-secondary">
             <caption className="sr-only">Each rule of the stated scope for verse {result.verse}: instances, checked, findings</caption>
             <thead><tr><th scope="col">Rule</th><th scope="col">In the verse</th><th scope="col">Checked</th><th scope="col">Findings</th><th scope="col">Calibration</th></tr></thead>
             <tbody>
@@ -67,15 +67,15 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
               ))}
             </tbody>
           </table>
-          {result.findings.length === 0 && <p data-testid="recitation-none" className="text-[9px] text-slate-400">No finding within the stated scope.</p>}
+          {result.findings.length === 0 && <p data-testid="recitation-none" className="text-xs text-ink-muted">No finding within the stated scope.</p>}
           <ul>
             {result.findings.map((f, i) => (
-              <li key={`${f.rule}-${f.word}-${f.from_ms}-${i}`} data-testid="recitation-finding" className="text-[9px] text-slate-200">
+              <li key={`${f.rule}-${f.word}-${f.from_ms}-${i}`} data-testid="recitation-finding" className="text-xs text-ink-secondary">
                 Word {f.word}, {sec(f.from_ms)}-{sec(f.to_ms)} s: {f.said} Confidence {f.confidence.toFixed(2)}{f.calibrated === true ? '' : ', not calibrated'}.
               </li>
             ))}
           </ul>
-          <p className="text-[9px] text-slate-500">{result.not_assessed_said} {result.kept_said}</p>
+          <p className="text-xs text-ink-muted">{result.not_assessed_said} {result.kept_said}</p>
         </div>
       )}
     </section>

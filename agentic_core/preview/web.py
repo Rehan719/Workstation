@@ -24,6 +24,10 @@ is on, each request:
     image of another site sends with no Origin) is refused too, and the offline worker's script (WORKER, or any request
     the browser marks as fetching a service worker) is not served: a worker registered in preview would keep its pages
     and answer that address after preview is off.
+  * (G57, FU-2482) GET /preview is the preview's index: the checklist page (preview/checklist.py) lists every hold
+    of holds.preview_view() with a link to see it in preview (SEE sets the view cookie, by this answer, and sends the
+    browser to the hold's page), a review checklist page per P6.16-P6.20 feature, and /api/v1/preview/checklist for
+    the demo autopilot's preview walk. Read only.
   * (PR 479's smoke) a page (HTML) it serves carries MARK in its head, and the banner asks STATUS only on a page that
     carries it: a page served without preview asks nothing, so it makes no failing (404) request and nothing of
     preview is asked for or answered outside it. The platform's app still mounts nothing of preview.
@@ -110,7 +114,8 @@ def status() -> Dict[str, Any]:
             "said": _pv.SAID, "views": [{"id": k, "said": _pv.VIEW_SAID[k]} for k in _pv.VIEWS],
             "held_shown": [{"id": r["id"], "what": r["what"], "public_waits_for": r.get("public_waits_for")}
                            for r in shown],
-            "released_none": all(not r.get("released") for r in rows), "recording": _pv.RECORDING_STAYS}
+            "released_none": all(not r.get("released") for r in rows), "recording": _pv.RECORDING_STAYS,
+            "checklist": "/preview"}                    # G57 (FU-2482): the preview's index page
 
 
 async def _answer(send, code: int, body: Dict[str, Any], view: str, extra=()) -> None:
@@ -119,6 +124,53 @@ async def _answer(send, code: int, body: Dict[str, Any], view: str, extra=()) ->
                 "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(raw)).encode()),
                             (HEADER, view.encode("ascii", "replace")), (b"cache-control", b"no-store")] + list(extra)})
     await send({"type": "http.response.body", "body": raw})
+
+
+#  G57 (FU-2482; P6.21): the checklist page is the preview's index (agentic_core/preview/checklist.py), its feature
+#  pages, its links to see a hold, and its answer for the autopilot's preview walk; read only, served here alone
+CHECKLIST = re.compile(r"^(?:/preview/?|/preview/feature/[A-Za-z0-9.]{1,12}|/preview/see/[A-Za-z0-9]{1,8}"
+                       r"|/api/v1/preview/checklist)$")
+
+
+async def _html(send, code: int, raw: bytes, view: str, extra=()) -> None:
+    raw = marked_page(raw)
+    await send({"type": "http.response.start", "status": code,
+                "headers": [(b"content-type", b"text/html; charset=utf-8"), (b"content-length", str(len(raw)).encode()),
+                            (HEADER, view.encode("ascii", "replace")), (b"cache-control", b"no-store")] + list(extra)})
+    await send({"type": "http.response.body", "body": raw})
+
+
+async def _checklist(send, path: str, view: str) -> None:
+    from agentic_core.preview import checklist
+    if path == checklist.JSON:
+        try:
+            await _answer(send, 200, checklist.rows(), view)
+        except Exception:                       # noqa: BLE001 - said, never a partial list
+            await _answer(send, 503, {"detail": checklist.NOT_READ}, view)
+        return
+    if path.rstrip("/") == checklist.INDEX_PAGE:
+        await _html(send, 200, checklist.index_page(), view)
+        return
+    if path.startswith(checklist.FEATURE_PAGE):
+        page = checklist.feature_page(path[len(checklist.FEATURE_PAGE):])
+        if page is None:
+            await _answer(send, 404, {"detail": "a review checklist page is one of " + ", ".join(checklist.FEATURES)},
+                          view)
+        else:
+            await _html(send, 200, page, view)
+        return
+    got = checklist.see(path[len(checklist.SEE):])
+    if got.get("go"):
+        cookie = f"{COOKIE}={got['view']}; Path=/; SameSite=Strict; HttpOnly".encode("ascii")
+        await send({"type": "http.response.start", "status": 303,
+                    "headers": [(b"location", got["go"].encode("ascii")), (b"content-length", b"0"),
+                                (HEADER, got["view"].encode("ascii")), (b"cache-control", b"no-store"),
+                                (b"set-cookie", cookie)]})
+        await send({"type": "http.response.body", "body": b""})
+    elif got.get("page") is not None:
+        await _html(send, 200, got["page"], view)
+    else:
+        await _answer(send, 404, {"detail": "no such hold in the register"}, view)
 
 
 def marked_page(raw: bytes) -> bytes:
@@ -166,6 +218,9 @@ class PreviewApp:
                 if path == INDEX and method == "GET":
                     from agentic_core import holds
                     await _answer(send, 200, holds.preview_view(), view)
+                    return
+                if method == "GET" and CHECKLIST.match(path):      # G57 (FU-2482): the checklist, the preview's index
+                    await _checklist(send, path, view)
                     return
                 if path == VIEW and method == "POST":
                     try:

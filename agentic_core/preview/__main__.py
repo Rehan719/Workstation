@@ -158,6 +158,7 @@ def on(view: str, port: int) -> int:
         _say(f"PREVIEW ON: http://127.0.0.1:{port} · looking as {_pv.VIEW_SAID[view]} · store {store}"
              + (f" ({', '.join(made['added'])} made)" if made["added"] else "")
              + " · nothing leaves this machine · close this window or press Ctrl+C to turn it off")
+        _say(f"THE CHECKLIST (the preview's index, every hold and a link to see it): http://127.0.0.1:{port}/preview")
         uvicorn.run(wrap(app), host="127.0.0.1", port=port, reload=False, workers=1, log_level="warning",
                     loop="asyncio")                      # review 1: Python's own loop, which the block sees
     finally:

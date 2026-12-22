@@ -1815,6 +1815,32 @@ the Owner's to charter as a new item. Nothing is built by this section.*
 - BUILT: a learner exports and deletes their own record (guard: test_w852_with_sign_in_on_a_learner_exports_and_deletes_their_own_record_and_the_studio_signs_in_as_them); a named scholar approves before a learner sees composed religious content (guard: test_w594_r7_a_named_scholar_approves_before_a_learner_sees_it).
 - PLANNED: the admin console and moderation (P6.2; round W1902); role-scoped analytics with a minimum group size (P6.5 clause 4; round W1909); parental insights behind the children's gate (P6.10; round W1920).
 
+<!-- G57: rendered by scripts/render_vision_carried.py from docs/P6_RECORDS.json; not edited by hand -->
+
+## A.6b The fifteen features carried at, re-stated (G57, 2026-12-21) · **[MEASURED]**
+
+Where each of A.6's fifteen features is built, by Phase 6 item, with each item's state and holds from the P6 completion records (docs/FABLE_DELIVERY_PROMPT.md, P6). Built and held means built, held from the public and on for the Owner's review accounts only; nothing is released.
+
+| Feature | Carried at (Phase 6) | State and holds |
+| --- | --- | --- |
+| 1. Identity and profiles | P6.1, P6.19 | P6.1 not complete (holds H10, H11, H55); P6.19 complete (holds H24, H63) |
+| 2. Tajwid learning and reference listening | P6.16 | P6.16 not complete (holds H21) |
+| 3. Memorization | P6.4 | P6.4 not complete (holds H29, H62) |
+| 4. Motivation and judged events | P6.4, P6.5, P6.16 | P6.4 not complete (holds H29, H62); P6.5 not complete (holds H11, H12); P6.16 not complete (holds H21) |
+| 5. Learner curriculum | P6.3 | P6.3 complete (holds H09, H35, H37, H61) |
+| 6. Educator tools | P6.5 | P6.5 not complete (holds H11, H12) |
+| 7. Community | P6.7 | P6.7 not complete (holds H14, H64, H65) |
+| 8. Live teaching | P6.8 | P6.8 not complete (holds H15) |
+| 9. Immersive learning | P6.9 | P6.9 not complete (holds H16) |
+| 10. Guided reflection | P6.6 | P6.6 not complete (holds H09, H13, H42, H43, H51, H52, H53, H54) |
+| 11. Collaborative learning insights | P6.5 | P6.5 not complete (holds H11, H12) |
+| 12. Adaptive experience | P6.2 | P6.2 not complete (holds H57, H58, H59, H60) |
+| 13. Access, languages and completion | P6.2, P6.3 | P6.2 not complete (holds H57, H58, H59, H60); P6.3 complete (holds H09, H35, H37, H61) |
+| 14. Donations and stewardship | P6.11 | P6.11 not complete (holds H18, H20) |
+| 15. Administration and safeguards | P6.2, P6.20 | P6.2 not complete (holds H57, H58, H59, H60); P6.20 not complete |
+
+<!-- G57: end of the rendering -->
+
 ## A.7 Personalised guidance — the four content pillars · **[OWNER]**
 
 A companion concept in the sources, folded into QEP. It is preserved because it is the only place the

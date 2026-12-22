@@ -14,7 +14,12 @@
 //   - applies a STATE_DELTA only by S-4's rules (add, replace and remove; no __proto__, constructor or prototype
 //     segment; at most 64 KB, depth 8 and 200 operations): the state is the server's, read, never sent back.
 // An answer in the pages' form (a server or a stub that does not answer AG-UI) is read as before: each data frame to
-// the page. refusalOf moved here from lib/stream.ts (S-18), so stream.ts is a re-export shim until AP-16 removes it.
+// the page. refusalOf moved here from lib/stream.ts (S-18); AP-16 (W3315, merged round G31) removed that shim.
+//
+// W3315 (AP-16, P17.16; merged round G31) - aguiFeed reads a LIVE FEED (a GET that is no run: the Agent Hub's message
+// stream): the same header, the same frame reader, each CUSTOM "ws.frame" to the page; nothing is kept on the server,
+// so a feed that drops is said (onError), never resumed. It is fetch, not EventSource, so the sign-in's own fetch
+// wrapper (lib/auth.ts) carries the bearer, which EventSource never could.
 import { axiosDetail, bodyOrNull, errorMessage } from './api';
 import { silenceIsRight } from '../components/ReadFailures';
 
@@ -355,4 +360,57 @@ export function stateOf(events: AguiEvent[]): Record<string, Json> {
     else if (ev.type === 'STATE_DELTA') s = applyDelta(s, ev.delta);
   }
   return s;
+}
+
+/** W3315 - a live feed's handle: close() ends the read (the server's feed ends when its reader leaves). */
+export interface AguiFeed { close: () => void }
+
+export interface AguiFeedOptions {
+  /** A frame that cannot be read (defaults to nothing shown: a feed's heartbeat is no frame for the page). */
+  onProblem?: (said: string) => void;
+  /** The server ended the feed (defaults to onError with LOST: a feed is not expected to end). */
+  onEnd?: () => void;
+}
+
+/** GET `url` as a live AG-UI feed: `onOpen` once the server answers with a stream, each frame to `onFrame`, and a
+ *  refusal (refusalOf's sentence), an answer with no stream or a failed read to `onError` as one sentence. Nothing is
+ *  resumed: a feed is no run. */
+export function aguiFeed<E>(
+  url: string,
+  onFrame: (ev: E) => void,
+  onOpen: () => void,
+  onError: (e: string) => void,
+  opts: AguiFeedOptions = {},
+): AguiFeed {
+  const ctl = new AbortController();
+  const closed = () => ctl.signal.aborted;
+  const problem = opts.onProblem ?? (() => undefined);
+  const dispatch: Dispatch = (_id, data) => {
+    if (closed() || data === '[DONE]') return;
+    let parsed: unknown;
+    try { parsed = JSON.parse(data); } catch { problem(NOT_JSON); return; }
+    const ev = parsed as AguiEvent;
+    if (ev && typeof ev === 'object' && typeof ev.type === 'string' && KNOWN.has(ev.type)) {
+      if (ev.type === 'CUSTOM' && ev.name === 'ws.frame') onFrame(ev.value as E);
+      else if (ev.type === 'CUSTOM' && !(CUSTOM_NAMES as readonly string[]).includes(String(ev.name))) {
+        problem(`${UNKNOWN_EVENT} (${String(ev.name)}), so it is shown here, not dropped.`);
+      }
+      return;
+    }
+    onFrame(parsed as E);                               // the pages' form (a server that does not answer AG-UI)
+  };
+  (async () => {
+    try {
+      const res = await fetch(url, { method: 'GET', headers: { [STREAM_HEADER]: STREAM_VALUE }, signal: ctl.signal });
+      if (closed()) return;
+      if (!res.ok) { onError(await refusalOf(res)); return; }
+      if (!res.body) { onError(NO_STREAM); return; }
+      onOpen();
+      await readEvents(res, dispatch, ctl.signal);
+      if (!closed()) { if (opts.onEnd) opts.onEnd(); else onError(LOST); }
+    } catch (e) {
+      if (!closed()) onError(errorMessage(e));
+    }
+  })();
+  return { close: () => ctl.abort() };
 }

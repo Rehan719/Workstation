@@ -1161,6 +1161,34 @@
      "attack": "a model's A2UI payload trusted as it came, or Qur'anic Arabic written by a model drawn on a page",
      "held": "the payload is validated, repaired once by taking away only, validated again, else the static fallback; P6.18's gate over every string (literals and bound values) refuses a surface with any Arabic run that is not the verified source's bytes",
      "driven_by": "test_w3320_"
+    },
+    {
+     "id": "PROTO-69",
+     "boundary": "agent-commerce",
+     "attack": "the Shopping Agent closing a hop on a person's open mandate outside simulation (wst, the processor sandbox or real), or past the mandate's limits, or an agent completing as the person",
+     "held": "the human-not-present flow refuses any mode but synthetic before anything is read; only the deterministic closer mints a hop, after a Decimal check against the open mandate (max, items, currency, merchant, mode); the human-present flow takes a person and their own mandate only",
+     "driven_by": "test_w3329_"
+    },
+    {
+     "id": "PROTO-70",
+     "boundary": "browser-api",
+     "attack": "model, peer or person-written text drawn on the trusted payment surface to steer a decision, or the page deciding with sign-in off",
+     "held": "the page draws only its own fixed words plus ids, amounts in minor units through one function and digests (a static check of its data sources); a request whose item is not an id is refused when filed and never shown; with sign-in off no decide control is drawn and the Owner decides at the console; /payments is a trusted page (no A2UI draws there)",
+     "driven_by": "test_w3329_"
+    },
+    {
+     "id": "PROTO-71",
+     "boundary": "agent-commerce",
+     "attack": "a duplicate completion (racing calls, another idempotency key, a second hop on the same open mandate) charging twice; a refund during a standing dispute; a flood of completions",
+     "held": "a session completes only from ready_for_payment under the store's lock with a single-use approval; an AP2 open mandate and each closed leaf are charged once whatever key comes; an order under a dispute opened or under review is held from refunds; per-entity daily limits, and no peer's completion before P17.42",
+     "driven_by": "test_w3330_"
+    },
+    {
+     "id": "PROTO-72",
+     "boundary": "agent-commerce",
+     "attack": "commerce or AP2 work going on after the Owner's stop, or an Agentic Commerce term mapped into AP2 authority (a refund, a dispute, an open mandate or a WST session read as a payment)",
+     "held": "the commerce stop records ACP_COMMERCE and AP2 stops (or one entity's, one peer's), cancels their queued jobs and is read at every call of every commerce and AP2 path; the mapping table refuses every pair without a lossless or conditional row with its reason, synthetic only, and no row carries authority",
+     "driven_by": "test_w3330_"
     }
    ]
   },

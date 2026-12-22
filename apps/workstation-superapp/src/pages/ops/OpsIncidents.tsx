@@ -29,20 +29,20 @@ export interface Listing {
 }
 
 const FactLine: React.FC<{ name: string; fact?: Fact | null }> = ({ name, fact }) => (
-  <span data-testid={`ops-incident-fact-${name}`} className="text-[10px] text-slate-400">
+  <span data-testid={`ops-incident-fact-${name}`} className="text-xs text-ink-muted">
     {name}: {fact ? `${fact.at}` : 'not recorded'}
   </span>
 );
 
 const Row: React.FC<{ inc: Incident }> = ({ inc }) => (
   <li data-testid="ops-incident" data-incident={inc.id} className="space-y-0.5">
-    <a href={`${INCIDENTS}?incident_id=${inc.id}`} className="text-xs text-white underline decoration-slate-600 hover:text-highlight">
+    <a href={`${INCIDENTS}?incident_id=${inc.id}`} className="text-xs text-ink underline decoration-slate-600 hover:text-highlight">
       {inc.failure_class} on {inc.service}
     </a>
-    <span className="ml-2 text-[10px] text-slate-400">
+    <span className="ml-2 text-xs text-ink-muted">
       {inc.severity}, {inc.priority}, {inc.event_count ?? 0} event(s)
     </span>
-    <div data-testid="ops-incident-state" className="text-[10px] text-slate-300">
+    <div data-testid="ops-incident-state" className="text-xs text-ink-secondary">
       {inc.state === 'parked_for_owner' ? 'parked for the Owner (not resolved)' : inc.state}
       {inc.state_since ? ` since ${inc.state_since}` : ''}
     </div>
@@ -73,33 +73,33 @@ export const OpsIncidents: React.FC = () => {
   if (!admin) return null;
 
   return (
-    <section data-testid="ops-incidents" className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-      <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Incidents and problems</h2>
+    <section data-testid="ops-incidents" className="p-4 rounded-2xl bg-surface border border-subtle space-y-3">
+      <h2 className="text-xs font-black uppercase tracking-[0.3em] text-ink-muted">Incidents and problems</h2>
       {!data && (
-        <p data-testid="ops-incidents-none" className="text-xs text-slate-400">
+        <p data-testid="ops-incidents-none" className="text-xs text-ink-muted">
           {said ? `No incidents to show: ${said}` : 'Reading the incidents…'}
         </p>
       )}
       {data && (
         <div data-testid="ops-incidents-list" className="space-y-3">
-          {data.basis && <p className="text-[9px] text-slate-500">{data.basis}</p>}
+          {data.basis && <p className="text-xs text-ink-muted">{data.basis}</p>}
           {data.incidents.length === 0
-            ? <p data-testid="ops-incidents-empty" className="text-xs text-slate-400">No incident is recorded.</p>
+            ? <p data-testid="ops-incidents-empty" className="text-xs text-ink-muted">No incident is recorded.</p>
             : <ul className="space-y-2">{data.incidents.map(i => <Row key={i.id} inc={i} />)}</ul>}
           {data.problems.length > 0 && (
             <div className="space-y-1">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Problems</h3>
+              <h3 className="text-xs font-semibold text-ink-muted">Problems</h3>
               <ul className="space-y-0.5">
                 {data.problems.map(p => (
-                  <li key={p.id} data-testid="ops-problem" data-problem={p.id} className="text-xs text-white">
+                  <li key={p.id} data-testid="ops-problem" data-problem={p.id} className="text-xs text-ink">
                     {p.failure_class} on {p.service}: <span data-testid="ops-problem-said">{p.said}</span>
-                    <span className="ml-2 text-[10px] text-slate-500">({p.incidents.length} incident(s))</span>
+                    <span className="ml-2 text-xs text-ink-muted">({p.incidents.length} incident(s))</span>
                   </li>
                 ))}
               </ul>
             </div>
           )}
-          {data.not_assessed && <p data-testid="ops-incidents-not-assessed" className="text-[10px] text-slate-500">{data.not_assessed}</p>}
+          {data.not_assessed && <p data-testid="ops-incidents-not-assessed" className="text-xs text-ink-muted">{data.not_assessed}</p>}
         </div>
       )}
     </section>

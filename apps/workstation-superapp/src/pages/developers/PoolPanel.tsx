@@ -66,7 +66,7 @@ export function PoolPanel() {
   return (
     <section aria-labelledby="pool-panel-head" data-testid="pool-panel" className="mt-3 space-y-1 border-t border-subtle pt-2">
       <h3 id="pool-panel-head" className={head}>The model pool, by slot (held: review accounts and the administrator)</h3>
-      {said && <p role="status" className="text-xs text-vital">{said}</p>}
+      {said && <p role="status" className="text-xs text-danger">{said}</p>}
       {!pool && !said && <p className={small}>Reading the pool…</p>}
       {pool && <p className={small} data-testid="pool-basis">{pool.basis}. {pool.download}</p>}
       {pool && pool.slots.length === 0 && <p className={small}>No slot is in the pool.</p>}

@@ -36702,7 +36702,7 @@
     {
       "id": "FU-2237",
       "title": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface",
-      "why": "Found by W2402 (merged round D02): after the dark lift and the light values, scripts/contrast_census.py still lists these text and background pairs under their floor, each with the pages that write them in one class list. Most fail in both themes because the page draws its text in a colour meant for another fill (several are read across a template's branches, which the census reads together and may over-report); none is mended by a token value without breaking another pair: `dark: aura on aura` `light: aura on aura` (QEPFlagshipFeatures.tsx, Header.tsx, CommandCenter.tsx); `dark: black on slate-900` `light: black on slate-900` (NeuralLink.tsx); `dark: green-400 on green-400` `light: green-400 on green-400` (NeuralLink.tsx); `dark: slate-400 on aura` `light: slate-400 on aura` (BTOCatalog.tsx, Deliverables.tsx, GenesisJourney.tsx, SynthesisStudio.tsx); `dark: slate-400 on highlight` `light: slate-400 on highlight` (ReactorStudio.tsx); `dark: slate-500 on aura` `light: slate-500 on aura` (Sidebar.tsx, LivingOrganisationHub.tsx, NativeAI.tsx, QEPReligionHub.tsx, CapitalDashboard.tsx, EconomyCenter.tsx, ConstitutionalUI.tsx, GovernanceCenter.tsx, GovernanceHub.tsx, LivingMarketplace.tsx, OrganismHub.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, RealmSelector.tsx); `dark: slate-500 on highlight` `light: slate-500 on highlight` (GenesisJourney.tsx); `dark: slate-600 on amber-500` `light: slate-600 on amber-500` (SolutionsPlatform.tsx); `dark: slate-600 on aura` `light: slate-600 on aura` (ConversationPanel.tsx, BTOCatalog.tsx); `dark: slate-600 on emerald-500` `light: slate-600 on emerald-500` (SolutionsPlatform.tsx); `dark: slate-600 on sky-900` (ReviewMap.tsx); `dark: slate-600 on violet-500` `light: slate-600 on violet-500` (SolutionsPlatform.tsx); `dark: slate-600 on white` `light: slate-600 on white` (BTOCatalog.tsx, SynthesisStudio.tsx); `dark: sovereign on slate-800` `light: sovereign on slate-800` (ConversationPanel.tsx, Header.tsx, BTOCatalog.tsx, SolutionsPlatform.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, CommandCenter.tsx); `dark: sovereign on slate-900` `light: sovereign on slate-900` (QEPFlagshipFeatures.tsx, Deliverables.tsx, LivingMarketplace.tsx, ReactorStudio.tsx); `dark: sovereign on vital/20` `light: sovereign on vital/20` (Deliverables.tsx); `dark: vital on aura` `light: vital on aura` (Deliverables.tsx); `dark: white on emerald-500` `light: white on emerald-500` (GovernanceHub.tsx); `dark: white on emerald-600` (HeartbeatMonitor.tsx); `dark: white on sky-600` (ChildMode.tsx); `dark: white on violet-500` `light: white on violet-500` (SolutionsPlatform.tsx); `dark: white on vital` `light: white on vital` (CreatorStudio.tsx, DigitalReactor.tsx, Factory.tsx, NativeAI.tsx, CareHub.tsx). ACCEPT: each page draws text that clears its floor on what it sits on, its key removed from this row, and docs/CONTRAST_CENSUS.json re-written with no unregistered failure. W2408 (merged round G12, D06, 2026-12-12): page wave 1 moved these pages to the semantic tokens, so the census now says some of the same pairs by their new names (slate-400, -500 and -600 as text are ink-muted, white is ink, sovereign is accent-ink, aura is accent, vital and rose as text are danger, green-400 and emerald as text are ok; slate-900 behind is surface, slate-800 surface-raised): `dark: ink-muted on accent` `dark: accent-ink on surface-raised` `dark: ink on vital` `dark: accent-ink on surface` `dark: accent on accent` `dark: accent-ink on vital/20` `dark: black on surface` `dark: danger on accent` `dark: ink on emerald-600` `dark: ink on violet-500` `dark: ink-muted on amber-500` `dark: ink-muted on emerald-500` `dark: ink-muted on highlight` `dark: ink-muted on violet-500` `dark: ink-muted on white` `dark: ok on green-400` `light: ink-muted on accent` `light: accent-ink on surface-raised` `light: ink on vital` `light: accent-ink on surface` `light: accent on accent` `light: accent-ink on vital/20` `light: black on surface` `light: danger on accent` `light: ink on violet-500` `light: ink-muted on amber-500` `light: ink-muted on emerald-500` `light: ink-muted on highlight` `light: ink-muted on violet-500` `light: ink-muted on white` `light: ok on green-400`.",
+      "why": "Found by W2402 (merged round D02): after the dark lift and the light values, scripts/contrast_census.py still lists these text and background pairs under their floor, each with the pages that write them in one class list. Most fail in both themes because the page draws its text in a colour meant for another fill (several are read across a template's branches, which the census reads together and may over-report); none is mended by a token value without breaking another pair: `dark: aura on aura` `light: aura on aura` (QEPFlagshipFeatures.tsx, Header.tsx, CommandCenter.tsx); `dark: black on slate-900` `light: black on slate-900` (NeuralLink.tsx); `dark: green-400 on green-400` `light: green-400 on green-400` (NeuralLink.tsx); `dark: slate-400 on aura` `light: slate-400 on aura` (BTOCatalog.tsx, Deliverables.tsx, GenesisJourney.tsx, SynthesisStudio.tsx); `dark: slate-400 on highlight` `light: slate-400 on highlight` (ReactorStudio.tsx); `dark: slate-500 on aura` `light: slate-500 on aura` (Sidebar.tsx, LivingOrganisationHub.tsx, NativeAI.tsx, QEPReligionHub.tsx, CapitalDashboard.tsx, EconomyCenter.tsx, ConstitutionalUI.tsx, GovernanceCenter.tsx, GovernanceHub.tsx, LivingMarketplace.tsx, OrganismHub.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, RealmSelector.tsx); `dark: slate-500 on highlight` `light: slate-500 on highlight` (GenesisJourney.tsx); `dark: slate-600 on amber-500` `light: slate-600 on amber-500` (SolutionsPlatform.tsx); `dark: slate-600 on aura` `light: slate-600 on aura` (ConversationPanel.tsx, BTOCatalog.tsx); `dark: slate-600 on emerald-500` `light: slate-600 on emerald-500` (SolutionsPlatform.tsx); `dark: slate-600 on sky-900` (ReviewMap.tsx); `dark: slate-600 on violet-500` `light: slate-600 on violet-500` (SolutionsPlatform.tsx); `dark: slate-600 on white` `light: slate-600 on white` (BTOCatalog.tsx, SynthesisStudio.tsx); `dark: sovereign on slate-800` `light: sovereign on slate-800` (ConversationPanel.tsx, Header.tsx, BTOCatalog.tsx, SolutionsPlatform.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, CommandCenter.tsx); `dark: sovereign on slate-900` `light: sovereign on slate-900` (QEPFlagshipFeatures.tsx, Deliverables.tsx, LivingMarketplace.tsx, ReactorStudio.tsx); `dark: sovereign on vital/20` `light: sovereign on vital/20` (Deliverables.tsx); `dark: vital on aura` `light: vital on aura` (Deliverables.tsx); `dark: white on emerald-500` `light: white on emerald-500` (GovernanceHub.tsx); `dark: white on emerald-600` (HeartbeatMonitor.tsx); `dark: white on sky-600` (ChildMode.tsx); `dark: white on violet-500` `light: white on violet-500` (SolutionsPlatform.tsx); `dark: white on vital` `light: white on vital` (CreatorStudio.tsx, DigitalReactor.tsx, Factory.tsx, NativeAI.tsx, CareHub.tsx). ACCEPT: each page draws text that clears its floor on what it sits on, its key removed from this row, and docs/CONTRAST_CENSUS.json re-written with no unregistered failure. W2408 (merged round G12, D06, 2026-12-12): page wave 1 moved these pages to the semantic tokens, so the census now says some of the same pairs by their new names (slate-400, -500 and -600 as text are ink-muted, white is ink, sovereign is accent-ink, aura is accent, vital and rose as text are danger, green-400 and emerald as text are ok; slate-900 behind is surface, slate-800 surface-raised): `dark: ink-muted on accent` `dark: accent-ink on surface-raised` `dark: ink on vital` `dark: accent-ink on surface` `dark: accent on accent` `dark: accent-ink on vital/20` `dark: black on surface` `dark: danger on accent` `dark: ink on emerald-600` `dark: ink on violet-500` `dark: ink-muted on amber-500` `dark: ink-muted on emerald-500` `dark: ink-muted on highlight` `dark: ink-muted on violet-500` `dark: ink-muted on white` `dark: ok on green-400` `light: ink-muted on accent` `light: accent-ink on surface-raised` `light: ink on vital` `light: accent-ink on surface` `light: accent on accent` `light: accent-ink on vital/20` `light: black on surface` `light: danger on accent` `light: ink on violet-500` `light: ink-muted on amber-500` `light: ink-muted on emerald-500` `light: ink-muted on highlight` `light: ink-muted on violet-500` `light: ink-muted on white` `light: ok on green-400`. G31 (merged round, 2026-12-21; D07 W2409, D08 W2410): page waves 2-4 moved these pages to the semantic names, so three keys are said by their new names (the same fill; the text now the token's): `dark: ink on emerald-500` `light: ink on emerald-500` (GovernanceHub.tsx, was white on emerald-500); `dark: ink on sky-600` (ChildMode.tsx, was white on sky-600); `dark: ink-muted on sky-900` (ReviewMap.tsx, was slate-600 on sky-900: 2.95 to 3.69). The light text values and the dark lift were proposed again by the census's own rule over the new pairs (a semantic text name's tints now count for the name it draws), so no new pair fails. G62 takes this row's pairs.",
       "source": "W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7",
       "found": "2026-12-05",
       "files": [
@@ -39880,10 +39880,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3121",
       "note": "",
-      "slot_source": "W3024 charters P16.23 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.23 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G41: guards test_w3121_ in integration_tests/test_g41_centre.py and pages/centre/Centre.test.tsx, each clause with blinds (S/plan/G41.blinds.md); the item stays open for its rows of the representative's acts Learned: nothing new was learned",
+      "closed_on": "2026-12-21",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2379",
@@ -39899,7 +39904,7 @@
       "slot": "P16.24",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "merged round G41 (W3122) built the lab (agentic_core/migration/lab_scenarios.py, E3, OSEL-27; guard test_w3122_ with blinds): clause (2) holds for each business; clause (1) holds for seventeen of the nineteen injections. Open until the mixed-encoding finding (FU-2970) is fixed and the REST source's redirect injection can run (BM-15, FU-2373).",
       "slot_source": "W3024 charters P16.24 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -41509,11 +41514,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1960",
       "note": "",
       "slot_source": "P6.21: the preview's own remaining work",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G57 (merged round): the checklist page is the preview's index (GET /preview, agentic_core/preview/checklist.py through preview/web.py): every hold of holds.preview_view() with a link to see it in preview (/preview/see/<hold> sets the view by its answer and opens the hold's page, or says why not), the view and what to try (docs/PREVIEW_CHECKLIST.json), and a review checklist page per P6.16-P6.20 feature; the demo autopilot's preview walk (scripts/demo_autopilot.py --preview) walks the checklist page by page and reports the holds shown on each. test_g57_. FU-2966 for the walk's measure.",
+      "closed_on": "2026-12-21"
     },
     {
       "id": "FU-2580",
@@ -44527,9 +44536,9 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.16",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W3315",
+      "note": "G31 (merged round, W3315, 2026-12-21) built the item: the six remaining readers (CEOChat, ProjectsHub, GenesisJourney and SynthesisStudio by aguiPost, with a stop; the Agent Hub and Messages by aguiFeed, a live feed) read through lib/agui.ts, genesis.py's and synthesis_studio.py's streams answer through the one adapter, lib/stream.ts is removed; scripts/agui_census.py writes docs/AGUI_CENSUS.json (the column agui for every file; the 13 readers all yes, none no) and holds the religion and children's pages to P6.16's label, the dataset's Arabic and no interrupt, each applying when built (no such page streams). Held by test_w3315_ in integration_tests/test_g31_design_agui.py and src/lib/agui.pages.g31.test.tsx (16 cases); each clause driven red by a blind (S/plan/G31.blinds.md). FU-2881 and FU-2882 stay open on P17.16.",
       "slot_source": "W3301 charters P17.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -44765,10 +44774,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.29",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3329",
       "note": "",
-      "slot_source": "W3301 charters P17.29 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.29 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G36 (W3329); every ACCEPT clause held by test_w3329_ in integration_tests/test_g36_commerce2.py, blinds red (S/plan/G36.blinds.md: B1-B6) Learned: nothing new was learned",
+      "closed_on": "2026-12-21",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2797",
@@ -44782,10 +44796,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3330",
       "note": "",
-      "slot_source": "W3301 charters P17.30 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.30 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in G36 (W3330); every ACCEPT clause held by test_w3330_ in integration_tests/test_g36_commerce2.py, blinds red (S/plan/G36.blinds.md: B7-B12) Learned: nothing new was learned",
+      "closed_on": "2026-12-21",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2798",
@@ -44833,10 +44852,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.33",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3333",
       "note": "",
-      "slot_source": "W3301 charters P17.33 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.33 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G41: guards test_w3333_ in integration_tests/test_g41_centre.py and pages/centre/Centre.test.tsx, each clause with blinds (S/plan/G41.blinds.md); the item stays open for FU-2841, FU-2854 and FU-2971 Learned: nothing new was learned",
+      "closed_on": "2026-12-21",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2801",
@@ -45502,10 +45526,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1928",
       "note": "G55 (merged round, W1925 and W1927) built clauses 1 and 2 (agentic_core/simulation/stage2.py, the cascade's model_before_commit, the twin's stage-2 run and the HIGH change's pre-validation; docs/FORGE_FACILITIES.json; test_w1925_, test_w1927_), with FU-2917 for its departure. The row stays open for clauses 3 and 4 (Q01: G57).",
-      "slot_source": "the item whose unbuilt clauses this row names (P6.14)"
+      "slot_source": "the item whose unbuilt clauses this row names (P6.14)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G57 (merged round; Q01: W1960, W1928). Clauses 1-2 by G55 (W1925, W1927); clauses 3-4 by G57: agentic_core/regulation.py re-measures the regulation rows and, behind WORKSTATION_REGULATION (off), takes an entity's money cycle's reserve through the circadian map and the water cycle's stated setpoint (docs/REGULATION_SETPOINTS.json), with the work budget as the energy figure that can fall; the P6 completion records, X1-X20, Appendix A's and Part 0's carried-at tables and docs/HOLDS_REGISTER.md rendered by scripts/render_vision_carried.py from docs/P6_RECORDS.json; the review checklist pages (FU-2482). test_g57_. FU-2963, FU-2964, FU-2965 and FU-2967 for the departures.",
+      "closed_on": "2026-12-21"
     },
     {
       "id": "FU-2835",
@@ -45726,7 +45754,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs. NOT RUN at the laptop sitting of 20 Dec 2026, on the Owner's \"report first\": the live client sent no credential (Twenty and ERPNext would answer 401/403 at the first call), the live test compared nothing, and no made-up records could be loaded. Merged round G68 builds what the run needs: the live-only credential (SERVICE_TWENTY_KEY, SERVICE_ERPNEXT_TOKEN; read per request from the one terminal's environment, sent only to the loopback literal, never after a redirect, held nowhere), the made-up-record loader (scripts/service_load.py; the fixture maker's load files at example.invalid; checks first and writes only into an empty service), the live test's comparison against the recordings (status codes, field names, kinds; \"read whole\" or each difference; the basis changes only through a recorded live run) and act 8 rewritten as exact Windows steps (\"Act 8, step by step\": twentyhq/twenty packages/twenty-docker, frappe/frappe_docker pwd.yml, every port at 127.0.0.1). Its departures are FU-2955 (write shapes and the Trial Balance call from memory), FU-2956 (the ERP load is journals, not invoices and payments) and FU-2957 (a missing credential refused before anything opens). Stays open until the Owner's run. OWNER SITTING 2026-12-21 (laptop): TWENTY release twenty/v2.74.0 (GitHub's 'latest' was the SDK tag sdk/v2.74.0) STOPPED AT STEP 9: ports ok; the release's secret is ENCRYPTION_KEY (APP_SECRET legacy); the first up -d ended unhealthy while the server was still starting and a second started the worker; the new workspace held demo people, companies and opportunities, which the check refused as records not on the fixture name list until the Owner soft-deleted the people and companies (then 'twenty: empty'); the load was REFUSED: 400 to POST /rest/companies after 0 writes, with no error detail shown (likely cause, not confirmed: each company's domainName.primaryLinkUrl had no scheme and a .invalid name). The live test was not run on loaded data. Removed fully (down --volumes --rmi all, the folder deleted). ERPNEXT (frappe_docker v5.0.0+f16, erpnext v16.63.0): NOT RUN: unpacking the image took C: from 11 to 1.67 GB free, so the pull was stopped and Docker's data cleared (C: back to 21 GB); the admin password as ${ERP_ADMIN_PASSWORD:?} typed in the terminal worked. G69 fixed what it could: each made-up company's domain is an https URL under example.com (reserved for examples; the loader refuses any other web address and any bare domain name); on a 4xx the loader prints the error answer's field names, and its codes and messages only when they hold no value of the record, no address and nothing of the credential; the check's refusal says to remove the workspace's demo records; act 8 names the twenty/v* tags, ENCRYPTION_KEY and secrets made without printing, up -d --wait (or one re-run), the demo records' step, the ERP admin password from the terminal, and the ERP's needs (about 25 GB free, more than 8 GB of memory; FU-2962). STILL OPEN: the Twenty load and live test at a sitting; the ERP on another machine (FU-2962).",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs. NOT RUN at the laptop sitting of 20 Dec 2026, on the Owner's \"report first\": the live client sent no credential (Twenty and ERPNext would answer 401/403 at the first call), the live test compared nothing, and no made-up records could be loaded. Merged round G68 builds what the run needs: the live-only credential (SERVICE_TWENTY_KEY, SERVICE_ERPNEXT_TOKEN; read per request from the one terminal's environment, sent only to the loopback literal, never after a redirect, held nowhere), the made-up-record loader (scripts/service_load.py; the fixture maker's load files at example.invalid; checks first and writes only into an empty service), the live test's comparison against the recordings (status codes, field names, kinds; \"read whole\" or each difference; the basis changes only through a recorded live run) and act 8 rewritten as exact Windows steps (\"Act 8, step by step\": twentyhq/twenty packages/twenty-docker, frappe/frappe_docker pwd.yml, every port at 127.0.0.1). Its departures are FU-2955 (write shapes and the Trial Balance call from memory), FU-2956 (the ERP load is journals, not invoices and payments) and FU-2957 (a missing credential refused before anything opens). Stays open until the Owner's run. OWNER SITTING 2026-12-21 (laptop): TWENTY release twenty/v2.74.0 (GitHub's 'latest' was the SDK tag sdk/v2.74.0) STOPPED AT STEP 9: ports ok; the release's secret is ENCRYPTION_KEY (APP_SECRET legacy); the first up -d ended unhealthy while the server was still starting and a second started the worker; the new workspace held demo people, companies and opportunities, which the check refused as records not on the fixture name list until the Owner soft-deleted the people and companies (then 'twenty: empty'); the load was REFUSED: 400 to POST /rest/companies after 0 writes, with no error detail shown (likely cause, not confirmed: each company's domainName.primaryLinkUrl had no scheme and a .invalid name). The live test was not run on loaded data. Removed fully (down --volumes --rmi all, the folder deleted). ERPNEXT (frappe_docker v5.0.0+f16, erpnext v16.63.0): NOT RUN: unpacking the image took C: from 11 to 1.67 GB free, so the pull was stopped and Docker's data cleared (C: back to 21 GB); the admin password as ${ERP_ADMIN_PASSWORD:?} typed in the terminal worked. G69 fixed what it could: each made-up company's domain is an https URL under example.com (reserved for examples; the loader refuses any other web address and any bare domain name); on a 4xx the loader prints the error answer's field names, and its codes and messages only when they hold no value of the record, no address and nothing of the credential; the check's refusal says to remove the workspace's demo records; act 8 names the twenty/v* tags, ENCRYPTION_KEY and secrets made without printing, up -d --wait (or one re-run), the demo records' step, the ERP admin password from the terminal, and the ERP's needs (about 25 GB free, more than 8 GB of memory; FU-2962). STILL OPEN: the Twenty load and live test at a sitting; the ERP on another machine (FU-2962). OWNER SITTING D (laptop, 22 Dec 2026): TWENTY twenty/v2.74.0 STOPPED AT STEP 9 again: steps 1 to 8 done, the demo records removed, the check printed 'twenty: empty'; the load was REFUSED (exit 2): 400 to POST /rest/companies after 0 writes; the error answer's fields [error, messages, statusCode]; statusCode 400, error BadRequestException; 1 message withheld. The Owner's laptop read the causes from the running release: the company has no 'employees' field and the person no 'city' field (unknown fields are refused), and primaryPhoneCountryCode '+44' is refused ('GB' is accepted, alone or with primaryPhoneCallingCode '+44'). The Owner kept Twenty stopped with an empty workspace for the retry. Merged round G75 fixed all three: the fixture maker's load and recording carry no employees or person city and each phone is 'GB' with calling code '+44' (still made up); the adapter reads neither field; the profile's employees cast is gone; the loader now says a refusal's message only when it names a field it knows (of the request it sent or the service's profile) and holds no value of the record, and withholds every other; act 8 says the retry needs only a new key, up -d may need up to three runs (or a longer --wait-timeout), opportunities have a board view only, the key page is Settings > Developers > API with the shortest expiry (15 days), and docker update --restart=no on the four containers before stopping them (the compose file says restart: always). STILL OPEN until the Owner's retry (load and live test).",
       "tier": 3
     },
     {
@@ -46095,11 +46123,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P17.30",
+      "slot": "P17.36",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the round that builds P17.30 (G36, transaction safety and the ACP to AP2 mapping), which reads the vendored commerce schema"
+      "slot_source": "G36 (P17.30) found nothing vendored: the 2026-04-17 schema (seven files) is not in the tree and nothing is fetched in a round, so the reading waits for the Owner's sitting that vendors it; it rides P17.36, Phase 17's completion, so it is read before the final audit"
     },
     {
       "id": "FU-2886",
@@ -46112,11 +46140,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P17.29",
+      "slot": "P17.36",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the round that builds P17.29 (G36, the trusted payment surface and flows), before the flows rely on the mandate types"
+      "slot_source": "G36 (P17.29) built the flows on the mandate types as G35 wrote them; the SDK oracle needs the repository fetched at a pinned commit, which no round does, so the comparison waits for the Owner's sitting; it rides P17.36, Phase 17's completion, so it runs before the final audit"
     },
     {
       "id": "FU-2887",
@@ -46131,10 +46159,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3330",
       "note": "",
-      "slot_source": "the round that builds P17.30 (G36, transaction safety across commerce and AP2), where the commerce records' erasure belongs"
+      "slot_source": "the round that builds P17.30 (G36, transaction safety across commerce and AP2), where the commerce records' erasure belongs",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G36: the hook table's row interop_commerce (checkout.erase_hook) erases the label, blanks a dispute's words (in a kept idempotency answer too), takes out the fixture balance and the person's AP2 signing key; held by test_g36_a_persons_erasure_reaches_the_commerce_records, blind B13 red Learned: nothing new was learned",
+      "closed_on": "2026-12-21",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2888",
@@ -46266,11 +46299,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P17.30",
+      "slot": "P17.36",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "G35 (P17.25) landed before the several-files form of the register (G22, FU-2868), so it named the one pending file and read no schema; naming the seven files and reading them moves to the round that reads the vendored commerce schema (G36, P17.30), beside the wire schema's read",
+      "slot_source": "G36 (P17.30) found nothing vendored: the 2026-04-17 schema (seven files) is not in the tree and nothing is fetched in a round, so the reading waits for the Owner's sitting that vendors it; it rides P17.36, Phase 17's completion, so it is read before the final audit",
       "tier": 3
     },
     {
@@ -47359,7 +47392,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47378,7 +47411,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "Not the Owner's (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a build row paired with FU-2921; new gifts redirected into qep-trust booked to the channel's purpose; existing virtual balances stay until FU-2921's approved grants exist.",
+      "note": "Not the Owner's (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a build row paired with FU-2921; new gifts redirected into qep-trust booked to the channel's purpose; existing virtual balances stay until FU-2921's approved grants exist. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): paired with FU-2921, it rides merged round G57 as a rider with it (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47397,7 +47430,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47434,7 +47467,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -48058,6 +48091,306 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the Owner's act (a machine to run the ERP on); FU-2845's live run waits on it",
+      "tier": 3
+    },
+    {
+      "id": "FU-2965",
+      "title": "G31's token and contrast census was not re-run on the Phase 6 pages",
+      "why": "The 13 Dec ruling (b) has G57 re-run G31's token and contrast census on the P6 pages, after G62. Neither G31 nor G62 had landed when G57 was built, so there is no census to re-run. G57's own new page (the preview's checklist) defines its colours as light and dark tokens. ACCEPT: once G31 and G62 land, their census run over every P6 page with each pair at 4.5:1 or above in both themes, rows for the failures.",
+      "source": "G57 (the 13 Dec ruling (b))",
+      "found": "2026-12-21",
+      "files": [
+        "docs/CONTRAST_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the 13 Dec ruling (b): G57 re-runs G31's census on the P6 pages",
+      "tier": 3,
+      "batched_into": {
+        "round": "W2409",
+        "file": "docs/CONTRAST_CENSUS.json",
+        "by": "W1928",
+        "on": "2026-12-21"
+      }
+    },
+    {
+      "id": "FU-2966",
+      "title": "The autopilot's preview walk counts a hold shown by the preview's status on that page's view, not by the section the page drew",
+      "why": "G57 (FU-2482) walks the checklist page by page in the Owner's local preview and reports a hold shown on a page when the preview's status, read on that page's view after the page opened, lists it among the held features shown. Whether the page drew that hold's section is for the Owner's eye: no hold carries a marker a page draws. ACCEPT: each held section draws a marker naming its hold, and the walk reports the markers it found on each page.",
+      "source": "G57 (FU-2482)",
+      "found": "2026-12-21",
+      "files": [
+        "scripts/demo_autopilot.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.21's preview walk",
+      "tier": 3,
+      "batched_into": {
+        "round": "F06",
+        "file": "scripts/demo_autopilot.py",
+        "by": "W1960",
+        "on": "2026-12-21"
+      }
+    },
+    {
+      "id": "FU-2963",
+      "title": "G57 landed before G54, so P6.14's closing records are not yet the last of the phase",
+      "why": "Q01 asks W1928 to be the phase's last round. G54 (AI Ask-a-Scholar, P6.17) had not landed when G57 built the records, so P6.17's record says NOT BUILT and H22 has no site. The records are rendered from docs/P6_RECORDS.json, the plan's P6 block, the holds register and the follow-up register, so they re-render. ACCEPT: when G54 lands it edits P6.17's stated state in docs/P6_RECORDS.json and runs scripts/render_vision_carried.py; test_g57_'s freshness guard holds the renderings equal.",
+      "source": "G57 (Q01: W1928)",
+      "found": "2026-12-21",
+      "files": [
+        "docs/P6_RECORDS.json",
+        "scripts/render_vision_carried.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.14 clause 4, the phase's records",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1955",
+        "file": "docs/P6_RECORDS.json",
+        "by": "W1928",
+        "on": "2026-12-21"
+      }
+    },
+    {
+      "id": "FU-2964",
+      "title": "The regulation's stated values are defaults for review, not tuned",
+      "why": "G57 (P6.14 clause 3) states the circadian map (a reserve added per phase), the water cycle's setpoint (1000 virtual WST, tolerance 5%) and its reserve step (0.05) as defaults in agentic_core/regulation.py and docs/REGULATION_SETPOINTS.json, labelled stated and not tuned; the other five cycles state no setpoint in their own unit and are reported, not enforced. The switch (WORKSTATION_REGULATION) ships off. ACCEPT: the values restated from a measured series of entity cycles, or by the Owner's word, each with who stated it; a setpoint for another cycle only in the unit its binding measures.",
+      "source": "G57 (Q01: W1960)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/regulation.py",
+        "docs/REGULATION_SETPOINTS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.14 clause 3",
+      "tier": 3,
+      "batched_into": {
+        "round": "F05",
+        "file": "agentic_core/regulation.py",
+        "by": "W1960",
+        "on": "2026-12-21"
+      }
+    },
+    {
+      "id": "FU-2967",
+      "title": "The review checklist pages are served in the Owner's local preview only, not to reviewers' accounts",
+      "why": "P6.14 clause 4 asks a review checklist page per P6.16-P6.20 feature for the Owner and reviewers. G57 serves them, and the preview's index, through the preview's own door (agentic_core/preview/checklist.py), so a reviewer's account (P6.20 clause 6) on a deployment reads the same steps only in docs/PREVIEW_CHECKLIST.json. ACCEPT: the checklist pages on a route that answers review accounts only (W1719, W1097 census rows), or the Owner's word that reviewers use the preview.",
+      "source": "G57 (Q01: W1960)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/preview/checklist.py",
+        "docs/PREVIEW_CHECKLIST.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.14 clause 4's checklist pages, for reviewers (P6.20)",
+      "tier": 3,
+      "batched_into": {
+        "round": "F06",
+        "file": "agentic_core/preview/checklist.py",
+        "by": "W1960",
+        "on": "2026-12-21"
+      }
+    },
+    {
+      "id": "FU-2968",
+      "title": "The preview checklist's see-link redirect does not check that its target stays on this site",
+      "why": "G57 review: /preview's see-link for each hold redirects to a path read from the holds source without a same-site check. Low risk while that source is fixed and generated, but a later change could make it an open redirect.",
+      "source": "G57 review",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/preview/web.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.21",
+      "slot_source": "P6.21 is the preview item whose page carries the see-link",
+      "status": "done",
+      "closed_by": "W1960",
+      "note": "",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1960",
+        "file": "agentic_core/preview/web.py",
+        "by": "W1960",
+        "on": "2026-12-22"
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Fixed at G57's landing: checklist._same_site; SEE redirects only to a same-site path, anything else is shown as a page; guard test_g57_landing_the_see_link_follows_only_a_path_on_this_site. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-2969",
+      "title": "P17.35: the AP2 flows reached through the running application",
+      "why": "G36 (W3329) built the AP2 flows (interop/ap2/flows.py: human present, human not present in simulation, the processor fixture charging once per open mandate) as functions its guard drives; no route or job runs them, and the trusted payment page answers a signed mandate with a sentence only (the token is not kept for the person). The reference workflows (AP-36) drive a person's request, the decision, the signing and a flow through the running application: give the flows their route or ap2.flow job there, keep the signed mandate where the person's flow reads it, and hold both with the workflow's guard. A departure to settle there: with sign-in off the page still draws 'Sign the mandate' for a request the Owner approved and ratified at the console (G36 read signing as carrying out that decision, not deciding; no decide or refuse control is drawn, and the signing route checks the approval's digest); confirm that reading, or draw the control with sign-in on only.",
+      "source": "W3329",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/interop/ap2/flows.py",
+        "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.35",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.35's reference workflows run the AP2 flow end to end through the running application; G36 built the flows as the item's library",
+      "tier": 2
+    },
+    {
+      "id": "FU-2970",
+      "title": "A Latin-1 upload is read as another single-byte charset and its accented letters change silently",
+      "why": "G41 (W3122, BM-21): the simulation lab's mixed-encoding injection (agentic_core/migration/lab_scenarios.py, a Latin-1 CSV beside UTF-8 files) is read by the delimited reader's charset guess (sources/files.py _charset: charset_normalizer over the first chunk) as cp1250, so an e with a grave accent is read as a c with a caron and an A with a ring as an L with an acute; the record is validated and counted operational, and nothing says its text was guessed. The lab names it (test_w3122_ pins the two differences). ACCEPT: a single-byte file whose charset is a guess is either read as its stated or confirmed charset, or its records carry the guess and are held as an exception for a person (never counted operational unseen); the lab's mixed_encodings arm passes and test_w3122_'s pinned finding is changed with it.",
+      "source": "G41 (W3122)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/migration/sources/files.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found by the simulation lab (BM-21); the reference migration's acceptance (BM-22, P16.25) holds zero unaccounted or altered records"
+    },
+    {
+      "id": "FU-2971",
+      "title": "The Collaboration Centre shows the scoped stops but offers no stop; a stop is made only at the terminal",
+      "why": "G41 (W3333, AP-34) built the Collaboration Centre read-only (its review is the read-only page's): the stops standing are shown, and the page says a stop is made at the terminal (python -m agentic_core.interop stop). The design has the Collaboration Centre call the scoped stop (agentic_core/interop/stop.py: anyone the platform lets act may stop; lifting stays the Owner's at the terminal). ACCEPT: the Centre's Collaboration tab offers a person's stop of one peer, one protocol, one entity or all, with the typed-back confirmation, recorded with who and when; no lift from the page; a machine refused; a rendered test waits for its words in light and dark.",
+      "source": "G41 (W3333)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/interop/stop.py",
+        "agentic_core/api/collaboration.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.33",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Collaboration Centre (AP-34, P17.33) is the page that calls the stop"
+    },
+    {
+      "id": "FU-2972",
+      "title": "The simulation lab's E3 has no kept run yet: a run on a development worker keeps one",
+      "why": "G41 (W3122, BM-21) registered E3 (docs/LAB_EXPERIMENTS.json: the five made-up businesses and each injection driven here, as settings arms) with its drive and verifier; the guard test_w3122_ runs the same scenarios in-process, but no run of E3 through the lab runner (python -m agentic_core.lab run E3, its contained child on a development worker) is kept, as E1's is (docs/lab_runs/E1.json). ACCEPT: a run of E3 on a development worker (the Owner's, as E1's was, or a round's) is kept under docs/lab_runs/ with its arms and trials; the mixed_encodings arm is recorded as failing until FU-2970 is fixed; no weighted total.",
+      "source": "G41 (W3122)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/lab/drives.py",
+        "docs/LAB_EXPERIMENTS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.24",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the simulation lab's scenarios (BM-21, P16.24) are E3; its kept run is that item's record",
+      "tier": 3
+    },
+    {
+      "id": "FU-2973",
+      "title": "The Command Centre's approvals waiting read the blueprint and blocked steps only, not Change Control's pending migration approvals",
+      "why": "G41 (W3121, BM-20): migration/centre.py lists as waiting the blueprint's current version with no approval in force and each execution step blocked; a W2111 migration approval filed in Change Control and not yet decided (migration.release, migration.exclude, migration.cutover, migration.remediate_sensitive, the step kinds) is not read, so the panel can say fewer waiting than Change Control holds. ACCEPT: the panel lists each pending Change Control approval bound to this mandate (ids, kind and tier words), read through the existing listing, with its basis; a guard plants one and finds it.",
+      "source": "G41 (W3121)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/migration/centre.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Command Centre (BM-20, P16.23) shows the mandate's approvals waiting"
+    },
+    {
+      "id": "FU-2974",
+      "title": "The Centre's capability tab reads the administrator's lifecycle route, so a review account that is not an administrator is refused it",
+      "why": "G41 (integration I11) put OS-02b's panel on the one Centre page as its capability tab, reading GET /api/v1/resources/cell/lifecycle (W3005), an administrator's route: a review account that is not an administrator sees the route's refusal in its words. ACCEPT: a reviewer-safe read of the lifecycle's states and bases (no evidence text) that the reviewers' census classes, or the tab says it is the administrator's with a dated line.",
+      "source": "G41 (I11)",
+      "found": "2026-12-21",
+      "files": [
+        "agentic_core/api/instrument_cell.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.33",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the one Centre page (integration I11) holds the capability tab beside the Collaboration Centre",
+      "tier": 3
+    },
+    {
+      "id": "FU-2975",
+      "title": "109 class literals in page waves 2-4 and lib/api.ts's class maps still draw palette names because a guard or a rendered test reads them by name",
+      "why": "W2409 and W2410 (merged round G31, D07 and D08; P11.17, P11.18): scripts/token_codemod.py never edits a literal a spine guard pins (77), a class a rendered test of the file reads by name (25) or a string an integration test that names the file reads (7); its dry run over --wave 2 --wave 3 --wave 4 lists each with its reader. lib/api.ts (its provenance and status class maps, read by many pages and their tests) was kept whole. The 17 literals held because they sit on an Arabic node or its label stay as written on purpose (P11.18 clause 2). ACCEPT: each guard or rendered test reads what the page says or a data-testid instead of a class (changed on purpose, its reason said), lib/api.ts's maps draw the semantic names, the codemod is run again, and its dry run lists no skip but Arabic nodes and data-testids.",
+      "source": "W2409, W2410 (merged round G31)",
+      "found": "2026-12-21",
+      "files": [
+        "scripts/token_codemod.py",
+        "integration_tests/test_mvp_spine.py",
+        "apps/workstation-superapp/src/lib/api.ts"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "page waves 2-3 (P11.17): the same codemod, run again once the reads move",
+      "tier": 3
+    },
+    {
+      "id": "FU-2976",
+      "title": "Brand and status fills have no semantic token, so page waves 2-4 keep about 840 palette uses (WAVE_2 fell 79.6%)",
+      "why": "W2409 (merged round G31, D07; P11.17): DESIGN_TOKENS.json's roles table maps text, surfaces and hairlines; a status fill (bg-amber-500/10, bg-emerald-500/20), a status border, the second brand colour (highlight, as text, fill and border) and the accent's border (border-aura/30) have no semantic name with that role, so the codemod leaves them as written. D07's pages fell 80.1% over WAVE_2 and WAVE_3 together, WAVE_2 alone 79.6% (2,953 to 602), WAVE_4 82.4%. ACCEPT: the token file gains fill and border roles for ok, warn, danger and info and a role for the second brand colour, each at its floor in both themes in the contrast census, the table maps them, and the codemod is run again over every wave (WAVE_2's fall recorded at 80% or more).",
+      "source": "W2409 (merged round G31)",
+      "found": "2026-12-21",
+      "files": [
+        "docs/DESIGN_TOKENS.json",
+        "scripts/token_codemod.py",
+        "docs/CONTRAST_CENSUS.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "page waves 2-3 (P11.17): the table the codemod reads",
       "tier": 3
     }
   ],

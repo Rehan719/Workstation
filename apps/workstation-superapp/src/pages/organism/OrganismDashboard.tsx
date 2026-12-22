@@ -86,7 +86,7 @@ const MODE_META: Record<string, { label: string; color: string; glow: string }> 
   FULL_POWER: { label: 'Full Power',  color: 'text-ok',  glow: 'shadow-green-500/30' },
   NOMINAL:    { label: 'Nominal',     color: 'text-info',   glow: 'shadow-blue-500/30'  },
   DEGRADED:   { label: 'Degraded',    color: 'text-warn', glow: 'shadow-yellow-500/30'},
-  EMERGENCY:  { label: 'Emergency',   color: 'text-red-400',    glow: 'shadow-red-500/40'   },
+  EMERGENCY:  { label: 'Emergency',   color: 'text-danger',    glow: 'shadow-red-500/40'   },
   // W494 — nothing measured, nothing decided. Never shown as a healthy mode.
   UNKNOWN:    { label: 'Not assessed', color: 'text-ink-muted', glow: ''                    },
 };
@@ -96,20 +96,20 @@ const THREAT_COLOR: Record<string, string> = {
   LOW:      'text-info',
   MODERATE: 'text-warn',
   HIGH:     'text-orange-400',
-  CRITICAL: 'text-red-500',
+  CRITICAL: 'text-danger',
 };
 
 const AROUSAL_COLOR: Record<string, string> = {
   DORMANT:     'text-ink-muted',
   RESTING:     'text-info',
   ALERT:       'text-warn',
-  HYPERACTIVE: 'text-red-400',
+  HYPERACTIVE: 'text-danger',
 };
 
 const SIGNAL_COLOR: Record<string, string> = {
   sensory:   'bg-blue-500/20 text-info border-blue-500/30',
   motor:     'bg-green-500/20 text-ok border-green-500/30',
-  reflex:    'bg-red-500/20 text-red-300 border-red-500/30',
+  reflex:    'bg-red-500/20 text-danger border-red-500/30',
   cognitive: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
 };
 
@@ -242,7 +242,7 @@ export const OrganismDashboard: React.FC = () => {
 
   if (!status) {
     return (
-      <div className="p-8 text-red-400 font-mono">
+      <div className="p-8 text-danger font-mono">
         Organism status unavailable — backend may be starting up.
       </div>
     );
@@ -296,7 +296,7 @@ export const OrganismDashboard: React.FC = () => {
             <span className={`text-xs font-black uppercase px-2 py-1 rounded ${
               cognition.posture === 'full' ? 'bg-green-500/20 text-ok'
               : cognition.posture === 'reduced' ? 'bg-amber-500/20 text-warn'
-              : 'bg-red-500/20 text-red-400'}`}>{cognition.posture}</span>
+              : 'bg-red-500/20 text-danger'}`}>{cognition.posture}</span>
           </div>
           <p className="text-xs text-ink leading-relaxed">
             {/* W633 (FU-570) — said from the model's own flags: on the current model ATP cannot fall */}
@@ -375,7 +375,7 @@ export const OrganismDashboard: React.FC = () => {
 
         {/* Recommended behaviour chips */}
         <div className="flex gap-2 mt-3 flex-wrap">
-          <span className={`px-2 py-0.5 rounded text-xs font-mono border ${recommended.should_throttle ? 'bg-red-500/15 text-red-300 border-red-500/30' : 'bg-green-500/15 text-ok border-green-500/30'}`}>
+          <span className={`px-2 py-0.5 rounded text-xs font-mono border ${recommended.should_throttle ? 'bg-red-500/15 text-danger border-red-500/30' : 'bg-green-500/15 text-ok border-green-500/30'}`}>
             {recommended.should_throttle ? 'THROTTLE' : 'FULL THROUGHPUT'}
           </span>
           <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-ink border border-subtle">

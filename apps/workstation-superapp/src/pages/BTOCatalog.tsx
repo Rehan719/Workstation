@@ -364,9 +364,9 @@ export const BTOCatalog: React.FC = () => {
 
       {/* Error banner */}
       {errorMsg && (
-        <div role="alert" className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400">
+        <div role="alert" className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-danger">
           <span className="text-xs font-bold flex-1">{errorMsg}</span>
-          <button type="button" onClick={() => setErrorMsg(null)} aria-label="Dismiss error" title="Dismiss" className="text-red-400/60 hover:text-red-400 transition-colors shrink-0">✕</button>
+          <button type="button" onClick={() => setErrorMsg(null)} aria-label="Dismiss error" title="Dismiss" className="text-danger hover:text-danger transition-colors shrink-0">✕</button>
         </div>
       )}
 

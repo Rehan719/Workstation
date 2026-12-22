@@ -1,0 +1,743 @@
+{
+ "business": "sme",
+ "seed": "bm21",
+ "made_by": "fixtures/migration/make.py",
+ "data": "synthetic",
+ "records": {
+  "people.csv": [
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP001",
+     "first_name": "Avery",
+     "last_name": "Gill",
+     "email": "avery.1@example.com",
+     "role": "contractor"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP002",
+     "first_name": "Blake",
+     "last_name": "Mire",
+     "email": "blake.2@example.com",
+     "role": "owner"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP003",
+     "first_name": "Casey",
+     "last_name": "Ure",
+     "email": "casey.3@example.com",
+     "role": "staff"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP004",
+     "first_name": "Drew",
+     "last_name": "Wath",
+     "email": "drew.4@example.com",
+     "role": "staff"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP005",
+     "first_name": "Emery",
+     "last_name": "Ness",
+     "email": "emery.5@example.com",
+     "role": "owner"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP006",
+     "first_name": "Finley",
+     "last_name": "Ure",
+     "email": "finley.6@example.com",
+     "role": "staff"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP007",
+     "first_name": "Gray",
+     "last_name": "Pike",
+     "email": "gray.7@example.com",
+     "role": "contractor"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP008",
+     "first_name": "Harper",
+     "last_name": "Eske",
+     "email": "harper.8@example.com",
+     "role": "contractor"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP009",
+     "first_name": "Indigo",
+     "last_name": "Ure",
+     "email": "indigo.9@example.com",
+     "role": "staff"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP010",
+     "first_name": "Jules",
+     "last_name": "Wath",
+     "email": "jules.10@example.com",
+     "role": "owner"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP011",
+     "first_name": "Kai",
+     "last_name": "Mire",
+     "email": "kai.11@example.com",
+     "role": "contractor"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP012",
+     "first_name": "Lane",
+     "last_name": "Leat",
+     "email": "lane.12@example.com",
+     "role": "contractor"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP013",
+     "first_name": "Morgan",
+     "last_name": "Holm",
+     "email": "morgan.13@example.com",
+     "role": "owner"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP014",
+     "first_name": "Noel",
+     "last_name": "Dale",
+     "email": "noel.14@example.com",
+     "role": "staff"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP015",
+     "first_name": "Oakley",
+     "last_name": "Ness",
+     "email": "oakley.15@example.com",
+     "role": "staff"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP016",
+     "first_name": "Parker",
+     "last_name": "Ness",
+     "email": "parker.16@example.com",
+     "role": "owner"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP017",
+     "first_name": "Quinn",
+     "last_name": "Gill",
+     "email": "quinn.17@example.com",
+     "role": "owner"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP018",
+     "first_name": "Reese",
+     "last_name": "Pike",
+     "email": "reese.18@example.com",
+     "role": "owner"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP019",
+     "first_name": "Sage",
+     "last_name": "Leat",
+     "email": "sage.19@example.com",
+     "role": "staff"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP020",
+     "first_name": "Tatum",
+     "last_name": "Holm",
+     "email": "tatum.20@example.com",
+     "role": "staff"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP021",
+     "first_name": "Umber",
+     "last_name": "Oxby",
+     "email": "umber.21@example.com",
+     "role": "staff"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP022",
+     "first_name": "Vale",
+     "last_name": "Tarn",
+     "email": "vale.22@example.com",
+     "role": "contractor"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP023",
+     "first_name": "Wren",
+     "last_name": "Cobb",
+     "email": "wren.23@example.com",
+     "role": "owner"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP024",
+     "first_name": "Yael",
+     "last_name": "Ashdown",
+     "email": "yael.24@example.com",
+     "role": "contractor"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "id": "SP025",
+     "first_name": "Zion",
+     "last_name": "Wath",
+     "email": "zion.25@example.com",
+     "role": "owner"
+    }
+   }
+  ],
+  "qbo_ledger.csv": [
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 22",
+     "Num": "Q0001",
+     "Date": "2026-01-05",
+     "Amount": "3106.79",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 35",
+     "Num": "Q0002",
+     "Date": "2026-01-08",
+     "Amount": "4999.72",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 4",
+     "Num": "Q0003",
+     "Date": "2026-01-11",
+     "Amount": "3890.39",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 6",
+     "Num": "Q0004",
+     "Date": "2026-01-14",
+     "Amount": "2687.80",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 24",
+     "Num": "Q0005",
+     "Date": "2026-01-17",
+     "Amount": "2804.91",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 40",
+     "Num": "Q0006",
+     "Date": "2026-01-20",
+     "Amount": "3897.33",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 33",
+     "Num": "Q0007",
+     "Date": "2026-01-23",
+     "Amount": "4746.23",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 39",
+     "Num": "Q0008",
+     "Date": "2026-01-26",
+     "Amount": "1456.81",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 39",
+     "Num": "Q0009",
+     "Date": "2026-01-29",
+     "Amount": "583.27",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 9",
+     "Num": "Q0010",
+     "Date": "2026-02-01",
+     "Amount": "865.10",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 14",
+     "Num": "Q0011",
+     "Date": "2026-02-04",
+     "Amount": "2138.44",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 20",
+     "Num": "Q0012",
+     "Date": "2026-02-07",
+     "Amount": "4014.25",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 34",
+     "Num": "Q0013",
+     "Date": "2026-02-10",
+     "Amount": "2095.20",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 39",
+     "Num": "Q0014",
+     "Date": "2026-02-13",
+     "Amount": "373.49",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 10",
+     "Num": "Q0015",
+     "Date": "2026-02-16",
+     "Amount": "363.81",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 38",
+     "Num": "Q0016",
+     "Date": "2026-02-19",
+     "Amount": "284.92",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 37",
+     "Num": "Q0017",
+     "Date": "2026-02-22",
+     "Amount": "1013.03",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 18",
+     "Num": "Q0018",
+     "Date": "2026-02-25",
+     "Amount": "742.46",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 11",
+     "Num": "Q0019",
+     "Date": "2026-02-28",
+     "Amount": "4405.59",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 32",
+     "Num": "Q0020",
+     "Date": "2026-03-03",
+     "Amount": "1113.73",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 3",
+     "Num": "Q0021",
+     "Date": "2026-03-06",
+     "Amount": "4920.93",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 27",
+     "Num": "Q0022",
+     "Date": "2026-03-09",
+     "Amount": "3678.63",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 19",
+     "Num": "Q0023",
+     "Date": "2026-03-12",
+     "Amount": "4716.42",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 34",
+     "Num": "Q0024",
+     "Date": "2026-03-15",
+     "Amount": "4483.81",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 23",
+     "Num": "Q0025",
+     "Date": "2026-03-18",
+     "Amount": "604.98",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 31",
+     "Num": "Q0026",
+     "Date": "2026-03-21",
+     "Amount": "684.79",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 17",
+     "Num": "Q0027",
+     "Date": "2026-03-24",
+     "Amount": "3998.79",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 25",
+     "Num": "Q0028",
+     "Date": "2026-03-27",
+     "Amount": "989.23",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 17",
+     "Num": "Q0029",
+     "Date": "2026-03-30",
+     "Amount": "1846.50",
+     "Currency": "GBP"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "Customer": "Made-up Customer 19",
+     "Num": "Q0030",
+     "Date": "2026-04-02",
+     "Amount": "4432.35",
+     "Currency": "GBP"
+    }
+   }
+  ],
+  "chat_channels.csv": [
+   {
+    "disposition": "operational",
+    "values": {
+     "channel_id": "C001",
+     "name": "made-up-channel-1",
+     "members": "14"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "channel_id": "C002",
+     "name": "made-up-channel-2",
+     "members": "4"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "channel_id": "C003",
+     "name": "made-up-channel-3",
+     "members": "13"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "channel_id": "C004",
+     "name": "made-up-channel-4",
+     "members": "6"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "channel_id": "C005",
+     "name": "made-up-channel-5",
+     "members": "18"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "channel_id": "C006",
+     "name": "made-up-channel-6",
+     "members": "6"
+    }
+   }
+  ],
+  "tickets.csv": [
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-1",
+     "summary": "Made-up ticket 1",
+     "status": "open"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-2",
+     "summary": "Made-up ticket 2",
+     "status": "done"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-3",
+     "summary": "Made-up ticket 3",
+     "status": "open"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-4",
+     "summary": "Made-up ticket 4",
+     "status": "done"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-5",
+     "summary": "Made-up ticket 5",
+     "status": "open"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-6",
+     "summary": "Made-up ticket 6",
+     "status": "open"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-7",
+     "summary": "Made-up ticket 7",
+     "status": "open"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-8",
+     "summary": "Made-up ticket 8",
+     "status": "open"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-9",
+     "summary": "Made-up ticket 9",
+     "status": "open"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-10",
+     "summary": "Made-up ticket 10",
+     "status": "open"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-11",
+     "summary": "Made-up ticket 11",
+     "status": "done"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-12",
+     "summary": "Made-up ticket 12",
+     "status": "open"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-13",
+     "summary": "Made-up ticket 13",
+     "status": "open"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-14",
+     "summary": "Made-up ticket 14",
+     "status": "done"
+    }
+   },
+   {
+    "disposition": "operational",
+    "values": {
+     "key": "SME-15",
+     "summary": "Made-up ticket 15",
+     "status": "open"
+    }
+   }
+  ]
+ },
+ "counts": {
+  "operational": 76,
+  "historical": 0,
+  "federated": 0,
+  "quarantined": 0,
+  "approved_exclusion": 0,
+  "failed": 0,
+  "unresolved": 0
+ }
+}

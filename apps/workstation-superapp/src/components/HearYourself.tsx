@@ -154,36 +154,36 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
   const nextWord = () => { setCue(c => Math.min(c + 1, words.length - 1)); setOfferNext(false); };
 
   return (
-    <div data-testid="hear-yourself" className="mt-2 p-2 rounded-lg border border-slate-800 bg-slate-950/60">
-      <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Hear yourself</p>
-      <p data-testid="hear-yourself-said" className="text-[9px] text-slate-400 mb-2">{said}</p>
+    <div data-testid="hear-yourself" className="mt-2 p-2 rounded-lg border border-subtle bg-overlay/60">
+      <p className="text-xs font-semibold text-ink-muted mb-1">Hear yourself</p>
+      <p data-testid="hear-yourself-said" className="text-xs text-ink-muted mb-2">{said}</p>
       <div className="flex flex-wrap gap-1.5 items-center">
         {phase !== 'recording' && (
           <button type="button" data-testid="hear-yourself-start" onClick={() => void start()} disabled={phase === 'asking'}
-            className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-aura hover:bg-aura/10">Start recording myself</button>
+            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-accent hover:bg-accent/10">Start recording myself</button>
         )}
         {phase === 'recording' && (
           <button type="button" data-testid="hear-yourself-stop" onClick={stop}
-            className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-slate-600 text-slate-200">Stop</button>
+            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-strong text-ink-secondary">Stop</button>
         )}
         {phase === 'recording' && (
           <span data-testid="hear-yourself-level" aria-label="Sound level, measured on this device" role="meter" aria-valuemin={0} aria-valuemax={1}
-            aria-valuenow={Math.min(1, Number(level.toFixed(2)))} className="inline-block w-16 h-1.5 bg-slate-800 rounded">
-            <span className="block h-1.5 bg-aura rounded" style={{ width: `${Math.min(100, Math.round(level * 400))}%` }} />
+            aria-valuenow={Math.min(1, Number(level.toFixed(2)))} className="inline-block w-16 h-1.5 bg-surface-raised rounded">
+            <span className="block h-1.5 bg-accent rounded" style={{ width: `${Math.min(100, Math.round(level * 400))}%` }} />
           </span>
         )}
         {offerNext && words.length > 0 && cue < words.length - 1 && (
           <button type="button" data-testid="hear-yourself-next-word" onClick={nextWord}
-            className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-sky-500/40 text-sky-300">Show the next word</button>
+            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-sky-500/40 text-info">Show the next word</button>
         )}
         {take && (
           <>
             <audio data-testid="hear-yourself-replay" controls src={take} className="h-7" aria-label="Your own recording, played from this tab" />
             <button type="button" data-testid="hear-yourself-discard" onClick={discard}
-              className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-vital/40 text-vital">Discard</button>
+              className="text-xs font-black uppercase px-2 py-0.5 rounded border border-vital/40 text-danger">Discard</button>
             {onShare && (
               <button type="button" data-testid="hear-yourself-share" onClick={() => void shareIt()} disabled={sharing}
-                className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-sky-500/40 text-sky-300">Share this recording with my educator</button>
+                className="text-xs font-black uppercase px-2 py-0.5 rounded border border-sky-500/40 text-info">Share this recording with my educator</button>
             )}
           </>
         )}
@@ -195,8 +195,8 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
           <p data-testid="hear-yourself-cue" aria-hidden="true" lang="ar" className="mt-1 text-sm text-white font-arabic" dir="rtl">{words[cue]}</p>
         </>
       )}
-      {shareSaid && <p role="status" data-testid="hear-yourself-share-said" className="mt-1 text-[9px] text-slate-300">{shareSaid}</p>}
-      {refusal && <p role="alert" data-testid="hear-yourself-refusal" className="mt-1 text-[9px] text-amber-400">{refusal}</p>}
+      {shareSaid && <p role="status" data-testid="hear-yourself-share-said" className="mt-1 text-xs text-ink-secondary">{shareSaid}</p>}
+      {refusal && <p role="alert" data-testid="hear-yourself-refusal" className="mt-1 text-xs text-warn">{refusal}</p>}
     </div>
   );
 };

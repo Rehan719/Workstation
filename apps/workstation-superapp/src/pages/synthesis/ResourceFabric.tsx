@@ -449,11 +449,11 @@ export const ResourceFabric: React.FC = () => {
   return (
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
-      {actErr && <p className="text-vital text-xs font-bold">{actErr}</p>}
+      {actErr && <p className="text-danger text-xs font-bold">{actErr}</p>}
       <header>
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Resource Fabric</p>
-        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-white uppercase italic">Resource Fabric</h1>
-        <p className="text-slate-500 font-bold mt-2 max-w-2xl leading-relaxed">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Resource Fabric</p>
+        <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Resource Fabric</h1>
+        <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           Every resource of the organism — process-intelligence engines, reactors, factories, incubators,
           labs, twins, organism systems, and the enterprise org — in one place to
           <span className="text-highlight"> select, reconfigure, combine, and model before commit</span> across
@@ -469,19 +469,19 @@ export const ResourceFabric: React.FC = () => {
       <div>
         <div className="flex items-center gap-3 mb-3">
           <Cpu size={16} className="text-highlight" />
-          <h3 className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400">Process-Intelligence Studios</h3>
-          <span className="text-[9px] font-mono text-slate-600">{STUDIOS.length} engines</span>
+          <h3 className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted">Process-Intelligence Studios</h3>
+          <span className="text-xs font-mono text-ink-muted">{STUDIOS.length} engines</span>
         </div>
         <div className="grid grid-cols-2 @[560px]:grid-cols-3 @[900px]:grid-cols-4 gap-3">
           {STUDIOS.map(s => (
             <button key={s.route} type="button" onClick={() => navigate(s.route)}
-              className="group text-left p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-highlight/50 transition-all">
+              className="group text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-highlight/50 transition-all">
               <div className="flex items-center justify-between mb-2">
                 <div className="w-8 h-8 rounded-xl bg-highlight/10 flex items-center justify-center"><s.icon size={14} className="text-highlight" /></div>
-                <ArrowRight size={13} className="text-slate-600 group-hover:text-highlight transition-colors" />
+                <ArrowRight size={13} className="text-ink-muted group-hover:text-highlight transition-colors" />
               </div>
-              <p className="font-black text-white text-xs">{s.name}</p>
-              <p className="text-[10px] text-slate-500 leading-snug mt-0.5">{s.desc}</p>
+              <p className="font-black text-ink text-xs">{s.name}</p>
+              <p className="text-xs text-ink-muted leading-snug mt-0.5">{s.desc}</p>
             </button>
           ))}
         </div>
@@ -490,14 +490,14 @@ export const ResourceFabric: React.FC = () => {
       {/* Filters */}
       <Card className="p-6 space-y-4">
         <div>
-          <p className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2">Usage Area</p>
+          <p className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2">Usage Area</p>
           <div className="flex flex-wrap gap-2">
             <FilterChip active={filterArea === ''} onClick={() => setFilterArea('')} label="All" />
             {usageAreas.map(a => <FilterChip key={a} active={filterArea === a} onClick={() => setFilterArea(a)} label={a.replace(/_/g, ' ')} />)}
           </div>
         </div>
         <div>
-          <p className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2">Class</p>
+          <p className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2">Class</p>
           <div className="flex flex-wrap gap-2">
             <FilterChip active={filterClass === ''} onClick={() => setFilterClass('')} label="All" />
             {Object.keys(classes).map(k => <FilterChip key={k} active={filterClass === k} onClick={() => setFilterClass(k)} label={`${CLASS_LABEL[k] ?? k} (${classes[k]})`} />)}
@@ -515,16 +515,16 @@ export const ResourceFabric: React.FC = () => {
             <div key={r.id} className="relative">
               {/* W810 (FU-900) - a spawner establishes an entity, and a composition cannot hold one */}
               <button type="button" onClick={() => { if (r.type !== 'spawner') toggle(r.id); }} disabled={r.type === 'spawner'}
-                className={`w-full h-full text-left p-5 rounded-2xl border transition-all ${sel ? 'bg-highlight/10 border-highlight/50' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}`}>
+                className={`w-full h-full text-left p-5 rounded-2xl border transition-all ${sel ? 'bg-highlight/10 border-highlight/50' : 'bg-surface border-subtle hover:border-subtle'}`}>
                 <div className="flex items-start justify-between mb-2">
                   <div className="w-9 h-9 rounded-xl bg-highlight/10 flex items-center justify-center"><Icon size={15} className="text-highlight" /></div>
-                  <div className={`w-5 h-5 rounded-md border flex items-center justify-center ${sel ? 'bg-highlight border-highlight' : 'border-slate-700'}`}>
-                    {sel && <Check size={12} className="text-sovereign" />}
+                  <div className={`w-5 h-5 rounded-md border flex items-center justify-center ${sel ? 'bg-highlight border-highlight' : 'border-subtle'}`}>
+                    {sel && <Check size={12} className="text-accent-ink" />}
                   </div>
                 </div>
-                <p className="font-black text-white text-sm">{r.name}</p>
-                <p className="text-[9px] font-black uppercase tracking-wider text-slate-500 mt-0.5">{CLASS_LABEL[r.resource_class] ?? r.resource_class} · {r.type}</p>
-                <p className="text-[11px] text-slate-500 leading-relaxed mt-2">{r.description}</p>
+                <p className="font-black text-ink text-sm">{r.name}</p>
+                <p className="text-xs font-black uppercase tracking-wider text-ink-muted mt-0.5">{CLASS_LABEL[r.resource_class] ?? r.resource_class} · {r.type}</p>
+                <p className="text-xs text-ink-muted leading-relaxed mt-2">{r.description}</p>
                 <div className="flex flex-wrap gap-1 mt-3">
                   {r.biomimetic && <Tag tone="aura">biomimetic</Tag>}
                   {r.reusable && <Tag>reusable</Tag>}
@@ -541,27 +541,27 @@ export const ResourceFabric: React.FC = () => {
                   )}
                   {r.runs_instead && (
                     <span data-testid="resource-runs-instead" title={r.runs_instead_basis}
-                      className="text-[8px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                      className="text-xs font-mono px-1.5 py-0.5 rounded bg-surface-raised text-ink-secondary">
                       runs {r.runs_instead}, not {r.endpoint}
                     </span>
                   )}
                   {r.type === 'spawner' && (
-                    <span data-testid="resource-spawner" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                    <span data-testid="resource-spawner" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-secondary">
                       establishes an entity — use Genesis, not a composition
                     </span>
                   )}
                   {r.fabric_runs_engine === null && (
                     <span data-testid="resource-run-unchecked" title={r.fabric_runs_basis}
-                      className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                      className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted">
                       engine run not checked
                     </span>
                   )}
                 </div>
-                <p className="text-[8px] font-mono text-slate-600 mt-2 mb-6">{r.usable_in.join(' · ')}</p>
+                <p className="text-xs font-mono text-ink-muted mt-2 mb-6">{r.usable_in.join(' · ')}</p>
               </button>
               {runnable && (
                 <button type="button" onClick={() => setRunningId(r.id)}
-                  className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-aura/20 text-aura text-[9px] font-black uppercase tracking-widest flex items-center gap-1 hover:bg-aura/30 transition-all">
+                  className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-accent/20 text-accent text-xs font-semibold flex items-center gap-1 hover:bg-accent/30 transition-all">
                   <Play size={10} /> Run
                 </button>
               )}
@@ -572,12 +572,12 @@ export const ResourceFabric: React.FC = () => {
 
       {/* Inline run panel — run a surfaced resource on Workstation's OWN in-house engines */}
       {runningId && RUN_CONFIGS[runningId] && (
-        <Card className="p-6 border-aura/30 bg-aura/5">
+        <Card className="p-6 border-aura/30 bg-accent/5">
           <div className="flex items-center justify-between mb-5">
-            <h3 className="font-black text-aura uppercase tracking-widest text-sm flex items-center gap-2">
+            <h3 className="font-black text-accent uppercase tracking-widest text-sm flex items-center gap-2">
               <Play size={14} /> Run · {resources.find(r => r.id === runningId)?.name ?? runningId}
             </h3>
-            <button type="button" onClick={() => setRunningId(null)} className="text-slate-500 hover:text-white"><X size={16} /></button>
+            <button type="button" onClick={() => setRunningId(null)} className="text-ink-muted hover:text-ink"><X size={16} /></button>
           </div>
           <DomainTool {...RUN_CONFIGS[runningId]} claimable={false} />
         </Card>
@@ -588,27 +588,27 @@ export const ResourceFabric: React.FC = () => {
         <div className="flex items-center gap-3 mb-4">
           <Layers size={16} className="text-highlight" />
           <h3 className="font-black text-highlight uppercase tracking-widest text-sm">Compose Combination</h3>
-          <span className="text-[10px] font-mono text-slate-500 ml-auto">{selected.length} selected</span>
+          <span className="text-xs font-mono text-ink-muted ml-auto">{selected.length} selected</span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <input value={name} onChange={e => setName(e.target.value)} placeholder="Composition name…"
-            className="flex-1 min-w-[200px] bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50" />
+            className="flex-1 min-w-[200px] bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
           <select value={usageArea} onChange={e => { setUsageArea(e.target.value); setSim(null); }}
-            className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-highlight/50">
+            className="bg-surface border border-subtle rounded-xl p-3 text-sm text-ink focus:outline-none focus:border-highlight/50">
             {usageAreas.map(a => <option key={a} value={a}>{a.replace(/_/g, ' ')}</option>)}
           </select>
           {/* W917 (FU-609) - an optional expiry: past it a run is refused, and the beat records when it expired */}
-          <label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500">
+          <label className="flex items-center gap-2 text-xs font-black uppercase text-ink-muted">
             Expires (optional)
             <input type="datetime-local" data-testid="compose-expires-at" value={expiresAt}
               onChange={e => setExpiresAt(e.target.value)}
-              className="bg-slate-900 border border-slate-800 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-highlight/50" />
+              className="bg-surface border border-subtle rounded-xl p-2 text-xs text-ink focus:outline-none focus:border-highlight/50" />
           </label>
-          <Button onClick={simulate} disabled={simulating || selected.length === 0} className="flex items-center gap-2 bg-slate-800 text-highlight">
+          <Button onClick={simulate} disabled={simulating || selected.length === 0} className="flex items-center gap-2 bg-surface-raised text-highlight">
             {simulating ? <Loader2 size={16} className="animate-spin" /> : <FlaskConical size={16} />}
             Model before commit
           </Button>
-          <Button onClick={compose} disabled={composing || !name.trim() || selected.length === 0} className="flex items-center gap-2 bg-highlight text-sovereign">
+          <Button onClick={compose} disabled={composing || !name.trim() || selected.length === 0} className="flex items-center gap-2 bg-highlight text-accent-ink">
             {composing ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
             Compose
           </Button>
@@ -616,8 +616,8 @@ export const ResourceFabric: React.FC = () => {
 
         {/* §7 — user design control: reconfigure each selected resource's parameters before commit */}
         {selected.length > 0 && (
-          <details className="mt-4 bg-slate-950/60 rounded-2xl border border-slate-800">
-            <summary className="cursor-pointer px-4 py-2 text-[9px] font-black uppercase tracking-widest text-slate-400">
+          <details className="mt-4 bg-overlay/60 rounded-2xl border border-subtle">
+            <summary className="cursor-pointer px-4 py-2 text-xs font-semibold text-ink-muted">
               Configure parameters ({selected.length} selected) — user design control
             </summary>
             <div className="px-4 pb-4 space-y-3">
@@ -627,59 +627,59 @@ export const ResourceFabric: React.FC = () => {
                 const params = Object.entries(r.reconfigurable_params || {});
                 return (
                   <div key={id} className="border-t border-slate-800/60 pt-2 first:border-t-0">
-                    <p className="text-[10px] font-black text-white mb-1.5">{r.name}</p>
+                    <p className="text-xs font-black text-ink mb-1.5">{r.name}</p>
                     {params.length === 0 ? (
-                      <p className="text-[9px] text-slate-600 italic">No reconfigurable parameters.</p>
+                      <p className="text-xs text-ink-muted italic">No reconfigurable parameters.</p>
                     ) : (
                       <div className="flex flex-wrap gap-2">
                         {params.map(([key, type]) => (
                           <input key={key} value={(paramConfig[id] || {})[key] ?? ''}
                             onChange={e => setParam(id, key, e.target.value)}
                             placeholder={`${key} (${type})`}
-                            className="text-[10px] bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-white placeholder:text-slate-600 min-w-[150px] focus:outline-none focus:border-highlight/50" />
+                            className="text-xs bg-surface border border-subtle rounded-lg px-2 py-1 text-ink placeholder:text-ink-muted min-w-[150px] focus:outline-none focus:border-highlight/50" />
                         ))}
                       </div>
                     )}
                   </div>
                 );
               })}
-              <p className="text-[8px] text-slate-600 italic">Set values, then Model before commit — the model shows which parameters remain unset.</p>
+              <p className="text-xs text-ink-muted italic">Set values, then Model before commit — the model shows which parameters remain unset.</p>
             </div>
           </details>
         )}
 
         {/* §7 — the platform models + simulates the configuration BEFORE commit (gated by the living QMS) */}
         {sim && sim.model && (
-          <div className="mt-4 p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+          <div className="mt-4 p-4 rounded-2xl bg-overlay border border-subtle space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[9px] font-black uppercase tracking-widest text-highlight" title="A static reading of the selection. No resource was run or dry-run.">Modelled before commit — nothing was run</span>
-              <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${sim.commit_ready === null ? 'bg-slate-800 text-slate-400' : sim.commit_ready ? 'bg-emerald-500/15 text-emerald-400' : 'bg-vital/15 text-vital'}`} title={sim.commit_ready === null ? 'the gate could not assess this simulation — commit at your judgement' : undefined}>
+              <span className="text-xs font-semibold text-highlight" title="A static reading of the selection. No resource was run or dry-run.">Modelled before commit — nothing was run</span>
+              <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${sim.commit_ready === null ? 'bg-surface-raised text-ink-muted' : sim.commit_ready ? 'bg-emerald-500/15 text-ok' : 'bg-vital/15 text-danger'}`} title={sim.commit_ready === null ? 'the gate could not assess this simulation — commit at your judgement' : undefined}>
                 {sim.commit_ready === null ? 'gate could not assess — commit at your judgement' : sim.commit_ready ? 'commit-ready' : 'not commit-ready'}
               </span>
               {(sim.needs_with_this_configuration?.unmet ?? []).length > 0 && (
-                <span data-testid="fabric-sim-needs-unmet" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-vital" title={sim.needs_with_this_configuration!.basis}>
+                <span data-testid="fabric-sim-needs-unmet" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger" title={sim.needs_with_this_configuration!.basis}>
                   needs unmet with this configuration: {sim.needs_with_this_configuration!.unmet.map(u => `${u.resource} (${u.basis})`).join(' · ')}
                 </span>
               )}
               {(() => { const c = qmsChip(sim.simulation?.quality, 'QMS gate:'); return c && (
-                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`}
+                <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`}
                   title={`${c.title}\n§10 quality bar: ${(sim.simulation?.quality?.bar || []).join(' · ')}`}>
                   {c.label}
                 </span>
               ); })()}
               {sim.simulation?.biomimetic?.immune && (
-                <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300">
+                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300">
                   organism: immune {immuneReading(sim.simulation.biomimetic.immune)} · {sim.simulation.biomimetic.circadian}
                 </span>
               )}
               {sim.simulation?.quality?.compliance && (
                 (() => { const _c = complianceChip(sim.simulation.quality.compliance); return (
-                  <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
+                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
                     {_c.label}
                   </span>); })()
               )}
               {sim.model.organism_capacity && (
-                <span data-testid="fabric-capacity" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300"
+                <span data-testid="fabric-capacity" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300"
                   /* W506 (FU-265d) — the ATP figure is simulated and this tooltip presented it as
                      capacity 'now'. The immune and circadian terms are live; that one is not. */
                   /* W1209 (FU-1842) — this drew 'admits N · over capacity' in amber, the resource count against the
@@ -699,12 +699,12 @@ export const ResourceFabric: React.FC = () => {
                   in text, and only while the server reports that it cannot fall */}
               {/* W902 (FU-1112, S18.1) - the energy figure is the work budget's; while the budget is off, said */}
               {sim.model.organism_capacity?.organism && !sim.model.organism_capacity.organism.energy_acts && (
-                <span className="text-[8px] font-bold text-amber-400/90" data-testid="fabric-budget-off">
+                <span className="text-xs font-bold text-warn" data-testid="fabric-budget-off">
                   the work budget is switched off, so the energy figure in this capacity limits nothing
                 </span>
               )}
             </div>
-            <p className="text-[10px] text-slate-400"><span className="text-slate-600 font-black uppercase">Pipeline:</span> {sim.model.pipeline.join(' → ')}</p>
+            <p className="text-xs text-ink-muted"><span className="text-ink-muted font-black uppercase">Pipeline:</span> {sim.model.pipeline.join(' → ')}</p>
             {/* W641 — a selectable resource is not necessarily one the fabric runs: the server names each that
                 contributes only a prompt stage, and says so when it could not check */}
             {(sim.model.engines_not_run_by_fabric ?? []).length > 0 && (
@@ -716,16 +716,16 @@ export const ResourceFabric: React.FC = () => {
               </div>
             )}
             {(sim.model.engines_not_run_basis ?? '').startsWith('NOT CHECKED') && (
-              <p data-testid="engines-not-run-unchecked" className="text-[10px] text-slate-400">{sim.model.engines_not_run_basis}</p>
+              <p data-testid="engines-not-run-unchecked" className="text-xs text-ink-muted">{sim.model.engines_not_run_basis}</p>
             )}
-            <p className="text-[10px] text-slate-400"><span className="text-slate-600 font-black uppercase">Combined capabilities ({sim.model.combined_capabilities.length}):</span> {sim.model.combined_capabilities.slice(0, 12).join(' · ')}{sim.model.combined_capabilities.length > 12 ? ' …' : ''}</p>
+            <p className="text-xs text-ink-muted"><span className="text-ink-muted font-black uppercase">Combined capabilities ({sim.model.combined_capabilities.length}):</span> {sim.model.combined_capabilities.slice(0, 12).join(' · ')}{sim.model.combined_capabilities.length > 12 ? ' …' : ''}</p>
             {sim.model.incompatibilities.length > 0 && (
-              <p className="text-[10px] text-vital"><span className="font-black uppercase">Incompatible with “{sim.usage_area}”:</span> {sim.model.incompatibilities.map(i => i.name).join(', ')} — change the usage area or remove these.</p>
+              <p className="text-xs text-danger"><span className="font-black uppercase">Incompatible with “{sim.usage_area}”:</span> {sim.model.incompatibilities.map(i => i.name).join(', ')} — change the usage area or remove these.</p>
             )}
             {Object.keys(sim.model.unset_params).length > 0 && (
-              <p className="text-[9px] text-slate-500"><span className="text-slate-600 font-black uppercase">Params to set on run:</span> {Object.entries(sim.model.unset_params).map(([rid, ps]) => `${rid}: ${ps.join(', ')}`).join(' · ')}</p>
+              <p className="text-xs text-ink-muted"><span className="text-ink-muted font-black uppercase">Params to set on run:</span> {Object.entries(sim.model.unset_params).map(([rid, ps]) => `${rid}: ${ps.join(', ')}`).join(' · ')}</p>
             )}
-            {sim.note && <p className="text-[9px] text-slate-600 italic">{sim.note}</p>}
+            {sim.note && <p className="text-xs text-ink-muted italic">{sim.note}</p>}
           </div>
         )}
       </Card>
@@ -735,39 +735,39 @@ export const ResourceFabric: React.FC = () => {
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             <Recycle size={16} className="text-highlight" />
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Reusable Compositions</h3>
+            <h3 className="text-xs font-semibold text-ink-muted">Reusable Compositions</h3>
             {/* W274/W284 — 'rerunnable, reusable' includes the EVIDENCE of past runs */}
             <button type="button"
               onClick={() => { const o = !histOpen; setHistOpen(o); if (o) loadRunsHistory(); }}
-              className="text-[9px] font-black uppercase text-slate-500 border border-slate-700 px-2 py-0.5 rounded-lg hover:text-highlight hover:border-highlight/40 transition-colors">
+              className="text-xs font-black uppercase text-ink-muted border border-subtle px-2 py-0.5 rounded-lg hover:text-highlight hover:border-highlight/40 transition-colors">
               {histOpen ? 'Hide run history' : 'Run history'}
             </button>
           </div>
           {histOpen && (
             <Card className="p-4 space-y-2">
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Persisted composition runs (newest first)</p>
+              <p className="text-xs font-semibold text-ink-muted">Persisted composition runs (newest first)</p>
               {histBasis?.incomplete && (
                 <p data-testid="fabric-runs-incomplete" title={histBasis.basis}
-                   className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">
+                   className="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-warn">
                   the run history could not be read whole — runs are missing from this list
                 </p>
               )}
               {histRuns.length === 0 && (
-                <p className="text-[10px] text-slate-600 italic">
+                <p className="text-xs text-ink-muted italic">
                   {histBasis?.incomplete
                     ? "None could be read — this is NOT the same as none having run, so do not treat it as an empty history."
                     : "No persisted runs yet — run a composition below."}
                 </p>
               )}
               {histRuns.map(h => (
-                <div key={h.run_id} className="flex flex-wrap items-center gap-1.5 border-t border-slate-800 first:border-t-0 pt-1.5 first:pt-0">
-                  <span className="text-[9px] font-mono text-slate-500">{h.run_id}</span>
-                  <span className="text-[10px] font-black text-white">{h.name}</span>
-                  {h.specification?.specification_id && <span data-testid="fabric-history-from-spec" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-aura/15 text-aura" title={h.specification.specification_digest}>from kept proposal {h.specification.specification_id}</span>}
-                  {h.refused && <span data-testid="fabric-history-refused" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-vital" title={h.refused_reason}>refused before anything ran</span>}
-                  {(h.needs_unmet_at_run ?? []).length > 0 && <span data-testid="fabric-history-needs-unmet" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-vital">run without what it needs: {h.needs_unmet_at_run!.join(' · ')}</span>}
+                <div key={h.run_id} className="flex flex-wrap items-center gap-1.5 border-t border-subtle first:border-t-0 pt-1.5 first:pt-0">
+                  <span className="text-xs font-mono text-ink-muted">{h.run_id}</span>
+                  <span className="text-xs font-black text-ink">{h.name}</span>
+                  {h.specification?.specification_id && <span data-testid="fabric-history-from-spec" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-accent/15 text-accent" title={h.specification.specification_digest}>from kept proposal {h.specification.specification_id}</span>}
+                  {h.refused && <span data-testid="fabric-history-refused" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger" title={h.refused_reason}>refused before anything ran</span>}
+                  {(h.needs_unmet_at_run ?? []).length > 0 && <span data-testid="fabric-history-needs-unmet" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger">run without what it needs: {h.needs_unmet_at_run!.join(' · ')}</span>}
                   {(() => { const c = qmsChip({ qms_gate_passed: h.qms_gate_passed }); return c && (
-                    <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
+                    <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
                   ); })()}
                   {(h.real_resources ?? []).map(rr => (
                     <span key={rr.resource}
@@ -792,9 +792,9 @@ export const ResourceFabric: React.FC = () => {
                     </span>
                   ))}
                   {h.plan_binding?.result && (
-                    <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${h.plan_binding.advanced ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-400'}`}>plan: {h.plan_binding.result}</span>
+                    <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${h.plan_binding.advanced ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>plan: {h.plan_binding.result}</span>
                   )}
-                  <span className="text-[8px] text-slate-600 ml-auto">{h.created_at}</span>
+                  <span className="text-xs text-ink-muted ml-auto">{h.created_at}</span>
                 </div>
               ))}
             </Card>
@@ -803,35 +803,35 @@ export const ResourceFabric: React.FC = () => {
             <Card key={c.id} className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-black text-white text-sm">{c.name}</p>
-                  <p className="text-[9px] font-black uppercase text-slate-500 mt-0.5">{c.usage_area} · {c.resources.length} resources · {c.id}{c.version ? ` · v${c.version}` : ''}</p>
+                  <p className="font-black text-ink text-sm">{c.name}</p>
+                  <p className="text-xs font-black uppercase text-ink-muted mt-0.5">{c.usage_area} · {c.resources.length} resources · {c.id}{c.version ? ` · v${c.version}` : ''}</p>
                   {/* W917 (FU-609) — the lifecycle the API derived on this read: its state (the basis on hover), its
                       expiry, the runs the history keeps, the beat's record of an expiry, and why a state is not known */}
                   {c.lifecycle && (
                     <div data-testid={`comp-lifecycle-${c.id}`} title={c.lifecycle.basis}
-                      className="flex flex-wrap items-center gap-2 mt-1.5 text-[9px] font-black uppercase">
+                      className="flex flex-wrap items-center gap-2 mt-1.5 text-xs font-black uppercase">
                       <span data-testid="comp-state" className={`px-2 py-0.5 rounded border ${
-                        c.lifecycle.state === 'expired' ? 'text-vital border-vital/40'
-                          : c.lifecycle.state === 'not known' ? 'text-amber-400 border-amber-400/40'
+                        c.lifecycle.state === 'expired' ? 'text-danger border-vital/40'
+                          : c.lifecycle.state === 'not known' ? 'text-warn border-amber-400/40'
                             : 'text-highlight border-highlight/40'}`}>{c.lifecycle.state}</span>
                       {c.lifecycle.expires_at && (
-                        <span data-testid="comp-expiry" className="text-slate-400">
+                        <span data-testid="comp-expiry" className="text-ink-muted">
                           {c.lifecycle.expired ? 'expired at' : 'expires at'} {c.lifecycle.expires_at}
                         </span>
                       )}
                       {c.lifecycle.runs_kept !== null && (
-                        <span data-testid="comp-runs-kept" className="text-slate-500">
+                        <span data-testid="comp-runs-kept" className="text-ink-muted">
                           {c.lifecycle.runs_kept} run{c.lifecycle.runs_kept === 1 ? '' : 's'} kept
                           {c.lifecycle.last_run_at ? `, last ${c.lifecycle.last_run_at}` : ''}
                         </span>
                       )}
                       {c.lifecycle.expiry_recorded && (
-                        <span data-testid="comp-expiry-recorded" className="text-slate-500 normal-case">
+                        <span data-testid="comp-expiry-recorded" className="text-ink-muted normal-case">
                           recorded by {c.lifecycle.expiry_recorded.recorded_by} at {c.lifecycle.expiry_recorded.recorded_at}
                         </span>
                       )}
                       {c.lifecycle.not_known_because && (
-                        <span data-testid="comp-not-known" className="text-amber-400 normal-case">
+                        <span data-testid="comp-not-known" className="text-warn normal-case">
                           {c.lifecycle.not_known_because}
                         </span>
                       )}
@@ -844,12 +844,12 @@ export const ResourceFabric: React.FC = () => {
                     title={c.lifecycle?.runnable === false
                       ? 'A run would be refused: renew the expiry below, or retire the design.' : undefined}
                     onClick={() => { setRunCompId(runCompId === c.id ? null : c.id); setRunResult(null); setRunParams({}); }}
-                    className="flex items-center gap-1.5 text-[9px] font-black uppercase text-highlight border border-highlight/40 px-2.5 py-1 rounded-lg hover:bg-highlight/10 transition-colors">
+                    className="flex items-center gap-1.5 text-xs font-black uppercase text-highlight border border-highlight/40 px-2.5 py-1 rounded-lg hover:bg-highlight/10 transition-colors">
                     <Play size={11} /> Run
                   </button>
                   {/* W273/W284 — retire a design (the lifecycle is complete: compose · reconfigure · run · retire) */}
                   <button type="button" onClick={() => setAskingRetire({ id: c.id, name: c.name || c.id })} title="Retire this design"
-                    className="text-[9px] font-black uppercase text-slate-500 border border-slate-700 px-2 py-1 rounded-lg hover:text-vital hover:border-vital/40 transition-colors">
+                    className="text-xs font-black uppercase text-ink-muted border border-subtle px-2 py-1 rounded-lg hover:text-danger hover:border-vital/40 transition-colors">
                     ✕
                   </button>
                 </div>
@@ -869,13 +869,13 @@ export const ResourceFabric: React.FC = () => {
                 <div data-testid={`comp-renew-${c.id}`} className="flex flex-wrap items-center gap-2 mt-3">
                   <input type="datetime-local" aria-label={`New expiry for ${c.name}`} value={renewAt[c.id] ?? ''}
                     onChange={e => setRenewAt(p => ({ ...p, [c.id]: e.target.value }))}
-                    className="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-none focus:border-highlight/50" />
+                    className="bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink focus:outline-none focus:border-highlight/50" />
                   <button type="button" onClick={() => changeExpiry(c.id, false)} disabled={!renewAt[c.id]}
-                    className="text-[9px] font-black uppercase text-highlight border border-highlight/40 px-2.5 py-1 rounded-lg disabled:opacity-40">
+                    className="text-xs font-black uppercase text-highlight border border-highlight/40 px-2.5 py-1 rounded-lg disabled:opacity-40">
                     Renew
                   </button>
                   <button type="button" onClick={() => changeExpiry(c.id, true)}
-                    className="text-[9px] font-black uppercase text-slate-400 border border-slate-700 px-2.5 py-1 rounded-lg">
+                    className="text-xs font-black uppercase text-ink-muted border border-subtle px-2.5 py-1 rounded-lg">
                     Clear expiry
                   </button>
                 </div>
@@ -883,13 +883,13 @@ export const ResourceFabric: React.FC = () => {
 
               {/* §7↔§6↔§5 — run this configuration end-to-end on Workstation's OWN native swarm */}
               {runCompId === c.id && (
-                <div className="mt-4 p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-highlight">Run on the native swarm (§6)</p>
+                <div className="mt-4 p-4 rounded-2xl bg-overlay border border-subtle space-y-3">
+                  <p className="text-xs font-semibold text-highlight">Run on the native swarm (§6)</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <input value={runObjective} onChange={e => setRunObjective(e.target.value)}
                       placeholder="Objective for this run (blank = default)…"
-                      className="flex-1 min-w-[200px] text-[11px] bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50" />
-                    <Button onClick={() => runComposition(c.id)} disabled={runningComp} className="flex items-center gap-1.5 bg-highlight text-sovereign text-[11px]">
+                      className="flex-1 min-w-[200px] text-xs bg-surface border border-subtle rounded-lg px-3 py-2 text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
+                    <Button onClick={() => runComposition(c.id)} disabled={runningComp} className="flex items-center gap-1.5 bg-highlight text-accent-ink text-xs">
                       {runningComp ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} Run pipeline
                     </Button>
                   </div>
@@ -897,20 +897,20 @@ export const ResourceFabric: React.FC = () => {
                       (previously the UI listed them but the request dropped them) */}
                   {c.model?.unset_params && Object.keys(c.model.unset_params).length > 0 && (
                     <div className="space-y-1.5">
-                      <p className="text-[8px] font-black uppercase tracking-widest text-slate-500">Per-run parameters (blank = the design's defaults)</p>
+                      <p className="text-xs font-semibold text-ink-muted">Per-run parameters (blank = the design's defaults)</p>
                       {Object.entries(c.model.unset_params).map(([rid, ps]) => (
                         <div key={rid} className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[9px] font-black uppercase text-slate-400 w-24 shrink-0">{rid}</span>
+                          <span className="text-xs font-black uppercase text-ink-muted w-24 shrink-0">{rid}</span>
                           {ps.map(p => (
                             <input key={p} value={runParams[rid]?.[p] ?? ''}
                               onChange={e => setRunParams(rp => ({ ...rp, [rid]: { ...(rp[rid] ?? {}), [p]: e.target.value } }))}
                               placeholder={p}
-                              className="w-28 text-[10px] bg-slate-900 border border-slate-800 rounded px-2 py-1 text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50" />
+                              className="w-28 text-xs bg-surface border border-subtle rounded px-2 py-1 text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
                           ))}
                         </div>
                       ))}
                       <button type="button" onClick={() => saveParamsToDesign(c.id)} disabled={savingParams}
-                        className="text-[8px] font-black uppercase text-aura border border-aura/40 px-2 py-0.5 rounded hover:bg-aura/10 transition-colors">
+                        className="text-xs font-black uppercase text-accent border border-aura/40 px-2 py-0.5 rounded hover:bg-accent/10 transition-colors">
                         {savingParams ? 'Saving…' : 'Save params to the design (re-simulates · version bumps)'}
                       </button>
                     </div>
@@ -919,29 +919,29 @@ export const ResourceFabric: React.FC = () => {
                     <div className="space-y-2">
                       {/* W273/W284 — run-time honesty surfaced: a failed pre-run simulation warns, never silently */}
                       {runResult.quality_warning && (
-                        <p className="text-[9px] text-amber-400 border border-amber-500/30 bg-amber-500/5 rounded-lg px-2.5 py-1.5">{runResult.quality_warning}</p>
+                        <p className="text-xs text-warn border border-amber-500/30 bg-amber-500/5 rounded-lg px-2.5 py-1.5">{runResult.quality_warning}</p>
                       )}
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {(() => { const b = provenanceMapBadge(provenanceMapFromTrace(runResult.trace), runResult.any_external); return <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
+                        {(() => { const b = provenanceMapBadge(provenanceMapFromTrace(runResult.trace), runResult.any_external); return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
                         {(runResult.run_params_applied ?? []).length > 0 && (
-                          <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-aura/15 text-aura">per-run params: {runResult.run_params_applied!.join(' · ')}</span>
+                          <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-accent/15 text-accent">per-run params: {runResult.run_params_applied!.join(' · ')}</span>
                         )}
                         {(runResult.needs_at_run?.unmet ?? []).length > 0 && (
-                          <span data-testid="fabric-run-needs-unmet" className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-vital" title={runResult.needs_at_run!.basis}>
+                          <span data-testid="fabric-run-needs-unmet" className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger" title={runResult.needs_at_run!.basis}>
                             run without what it needs: {runResult.needs_at_run!.unmet.map(u => `${u.resource} (${u.basis})`).join(' · ')}
                           </span>
                         )}
                         {runResult.plan_binding && (
-                          <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${runResult.plan_binding.advanced ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-400'}`}>
+                          <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${runResult.plan_binding.advanced ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>
                             plan: {runResult.plan_binding.result}
                           </span>
                         )}
                         {(() => { const c = qmsChip(runResult.quality_assurance?.quality, 'QMS gate:'); return c && (
-                          <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
+                          <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${c.cls}`} title={c.title}>{c.label}</span>
                         ); })()}
                         {runResult.quality_assurance?.quality?.compliance && (
                           (() => { const _c = complianceChip(runResult.quality_assurance.quality.compliance); return (
-                            <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
+                            <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${_c.cls}`} title={_c.title}>
                               {_c.label}
                             </span>); })()
                         )}
@@ -949,7 +949,7 @@ export const ResourceFabric: React.FC = () => {
                       {/* §7→§5→§6→§8 — the real Chief→Build-to-Order cascade also ran (org resource present) */}
                       {runResult.org_cascade && (
                         <div className="border border-highlight/30 bg-highlight/5 rounded-lg p-2.5 space-y-1">
-                          <p className="text-[9px] font-black uppercase tracking-widest text-highlight">§5 Living Organisation · real Chief→Build-to-Order cascade ran</p>
+                          <p className="text-xs font-semibold text-highlight">§5 Living Organisation · real Chief→Build-to-Order cascade ran</p>
                           {runResult.org_cascade.csuite_engaged && (() => {
                             /* W495 (FU-123, S4.8) - "(your design)" was asserted on every run. The
                                cascade has its own default roster, and a config that set nothing (or set
@@ -957,9 +957,9 @@ export const ResourceFabric: React.FC = () => {
                             const _by = runResult.org_cascade!.csuite_designed_by || '';
                             const _yours = _by.startsWith("the composition's");
                             return (
-                              <p className="text-[9px] text-slate-400" data-testid="org-csuite-designed-by"
+                              <p className="text-xs text-ink-muted" data-testid="org-csuite-designed-by"
                                  title={_by || 'the response did not say whose design this roster is'}>
-                                C-Suite engaged ({_by ? (_yours ? 'your design' : _by) : 'source not stated'}): <span className="text-white">{runResult.org_cascade!.csuite_engaged!.join(' · ')}</span> — each drives a CoE
+                                C-Suite engaged ({_by ? (_yours ? 'your design' : _by) : 'source not stated'}): <span className="text-ink">{runResult.org_cascade!.csuite_engaged!.join(' · ')}</span> — each drives a CoE
                               </p>
                             );
                           })()}
@@ -967,32 +967,32 @@ export const ResourceFabric: React.FC = () => {
                             {(runResult.org_cascade.management_systems_operated || []).map(m => (
                               <span key={m} data-testid={`org-mgmt-operated-${m}`}
                                     title="a management system that produced a value on this cascade run"
-                                    className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-900 text-slate-400">{m}</span>
+                                    className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface text-ink-muted">{m}</span>
                             ))}
                             {(runResult.org_cascade.management_systems_catalogue || []).length > 0 && (
-                              <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-950 text-slate-600"
+                              <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-overlay text-ink-muted"
                                     data-testid="org-mgmt-catalogue"
                                     title={`the catalogue lists ${(runResult.org_cascade.management_systems_catalogue || []).join(', ')} — operating one is a separate fact`}>
                                 {(runResult.org_cascade.management_systems_operated || []).length} of {(runResult.org_cascade.management_systems_catalogue || []).length} operated
                               </span>
                             )}
                             {runResult.org_cascade.homeostasis?.posture && (
-                              <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300">§8 {runResult.org_cascade.homeostasis.posture}</span>
+                              <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300">§8 {runResult.org_cascade.homeostasis.posture}</span>
                             )}
                             {runResult.org_cascade.governance && (
-                              <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400" title="the gate screened the cascade's intent and a fixed attestation — not the delivered output">gov (intent only): {runResult.org_cascade.governance}</span>
+                              <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted" title="the gate screened the cascade's intent and a fixed attestation — not the delivered output">gov (intent only): {runResult.org_cascade.governance}</span>
                             )}
                             {runResult.org_cascade.ueg_hash && (
-                              <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300" title={runResult.org_cascade.ueg_hash}>§6 provenance sealed</span>
+                              <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-info" title={runResult.org_cascade.ueg_hash}>§6 provenance sealed</span>
                             )}
                           </div>
                           {runResult.org_cascade.appraisals && (
-                            <p className="text-[8px] text-slate-600">arms-length appraisals: {runResult.org_cascade.appraisals.length} tiers</p>
+                            <p className="text-xs text-ink-muted">arms-length appraisals: {runResult.org_cascade.appraisals.length} tiers</p>
                           )}
                         </div>
                       )}
                       {(runResult.real_resource_runs || []).length > 0 && (
-                        <div className="border border-aura/30 bg-aura/5 rounded-lg p-2.5 space-y-2">
+                        <div className="border border-aura/30 bg-accent/5 rounded-lg p-2.5 space-y-2">
                           {/* W491 (refutation) — this said "N of M ran an engine, THE REST READ existing
                               state", so a resource whose handler raised was counted as having read
                               something, and a facility whose every call failed was counted as having run
@@ -1003,7 +1003,7 @@ export const ResourceFabric: React.FC = () => {
                             const n = (...k: string[]) => rs.filter(r => k.includes(String(r.outcome))).length;
                             const unknown = rs.filter(r => !r.outcome).length;
                             return (
-                              <p className="text-[9px] font-black uppercase tracking-widest text-aura" data-testid="real-runs-heading">
+                              <p className="text-xs font-semibold text-accent" data-testid="real-runs-heading">
                                 §7 {rs.length} composed resource(s) invoked in-process ·{' '}
                                 {n('produced')} ran an engine · {n('read', 'assessed')} read existing state ·{' '}
                                 {n('specified')} drafted a blueprint · {n('narrated')} wrote a narrative (no engine) ·{' '}
@@ -1017,120 +1017,120 @@ export const ResourceFabric: React.FC = () => {
                             );
                           })()}
                           {(runResult.real_resource_runs || []).some(r => r.alternative_for) && (
-                            <p data-testid="real-runs-stand-ins" className="text-[9px] font-bold text-amber-400">
+                            <p data-testid="real-runs-stand-ins" className="text-xs font-bold text-warn">
                               {(runResult.real_resource_runs || []).filter(r => r.alternative_for).length} of the rows below is a stand-in, not a resource you composed. {runResult.stand_ins_basis ?? ''}
                             </p>
                           )}
                           {(runResult.real_resource_runs || []).map((rr, i) => (
                             <div key={i} className="border-t border-aura/10 first:border-t-0 pt-1.5 first:pt-0">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-[9px] font-black uppercase text-white">{rr.resource}</span>
+                                <span className="text-xs font-black uppercase text-ink">{rr.resource}</span>
                                 {rr.alternative_for && (
                                   <span data-testid={`run-stand-in-${rr.resource}`}
-                                        className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">
+                                        className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn">
                                     stand-in for {rr.alternative_for} — not composed by you
                                   </span>
                                 )}
                                 {rr.alternative && (
-                                  <span data-testid={`run-alternative-${rr.resource}`} className="text-[8px] font-bold text-amber-400">
+                                  <span data-testid={`run-alternative-${rr.resource}`} className="text-xs font-bold text-warn">
                                     {rr.alternative.tried
                                       ? `${rr.alternative.tried} was tried once in its place (${rr.alternative.outcome ?? 'outcome not recorded'})`
                                       : 'nothing was tried in its place'} — {rr.alternative.basis}
                                   </span>
                                 )}
-                                {rr.endpoint && <span className="text-[8px] font-mono text-slate-600">{rr.endpoint}</span>}
+                                {rr.endpoint && <span className="text-xs font-mono text-ink-muted">{rr.endpoint}</span>}
                                 {rr.error
-                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-vital">error</span>
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger">error</span>
                                   : (rr.calls && rr.failed_calls === rr.calls)
-                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-vital">did not run</span>
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger">did not run</span>
                                   : rr.failed_calls
-                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">{rr.failed_calls} of {rr.calls} calls did not run</span>
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn">{rr.failed_calls} of {rr.calls} calls did not run</span>
                                   /* W491 — the chip reports the OUTCOME: a status read never earns the
                                      green "ran" chip, and neither does an attempt that raised. */
                                   : rr.outcome === 'read' || rr.outcome === 'assessed'
-                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted"
                                           title={rr.outcome_phrase || rr.kind_phrase} data-testid={`run-kind-${rr.resource}`}>read only</span>
                                   : rr.outcome === 'specified'
-                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300"
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>blueprint</span>
                                   : rr.outcome === 'narrated'
                                   /* W656 (ledger v15 R4.0) - 'narrated' matched no branch and fell to the emerald "ran" */
-                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn"
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>narrative · no engine ran</span>
                                   : rr.outcome === 'refused' || rr.outcome === 'withheld'
                                   /* a form that refused, or whose answer was withheld, matched no branch and would have fallen to "ran" */
-                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn"
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>{rr.outcome === 'refused' ? 'refused · nothing produced' : 'withheld · nothing offered'}</span>
                                   : rr.outcome === 'raised' || rr.outcome === 'no_calls_ran'
-                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-vital"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-danger"
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>did not run</span>
                                   : rr.outcome === 'not_composed'
                                   /* W1730 (FU-1829) - a form's answer no call served: its own chip, before the emerald "ran" */
-                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-secondary"
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>not composed · no call served it</span>
                                   : !rr.outcome
-                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted"
                                           title="what this resource did was not recorded on this run">not recorded</span>
                                   : rr.encoded === false
                                   /* W672 (ledger v16 R4.3) - an engine that ran and encoded nothing is not the green chip */
-                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400"
+                                  ? <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn"
                                           title={rr.encoding_note || rr.fitness_provenance || rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>ran · returned defaults (not encoded)</span>
-                                  : <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400"
+                                  : <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-ok"
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>ran</span>}
                                 {typeof rr.viable === 'boolean' ? (
-                                  <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${rr.viable ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}`}
+                                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${rr.viable ? 'bg-emerald-500/15 text-ok' : 'bg-amber-500/15 text-warn'}`}
                                         title={rr.viable_basis} data-testid={`petri-viable-${rr.resource}`}>{rr.viable ? 'viable' : 'not viable'}{rr.passages ? ` · ${rr.passages}p` : ''}</span>
                                 ) : rr.viable === null ? (
                                   /* W494 (FU-109) — the verdict used to be "the words 'not viable' are absent",
                                      which the deterministic floor never writes, so every floor-served culture
                                      came back viable. An unassessed culture says so on the card. */
-                                  <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400"
+                                  <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted"
                                         title={rr.viable_basis} data-testid={`petri-viable-${rr.resource}`}>viability not assessed{rr.passages ? ` · ${rr.passages}p` : ''}</span>
                                 ) : null}
                                 {typeof rr.cognitive_primed === 'boolean' && (
-                                  <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-900 text-slate-400">{rr.cognitive_primed ? 'cognitive-primed' : rr.prime_failed ? 'prime did not run' : 'context-fed'}</span>
+                                  <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface text-ink-muted">{rr.cognitive_primed ? 'cognitive-primed' : rr.prime_failed ? 'prime did not run' : 'context-fed'}</span>
                                 )}
                                 {typeof rr.scenarios_run === 'number' && (
-                                  <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-900 text-slate-400">{rr.scenarios_run} scenarios</span>
+                                  <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface text-ink-muted">{rr.scenarios_run} scenarios</span>
                                 )}
                                 {typeof rr.generations_run === 'number' && (
-                                  <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-900 text-slate-400">{rr.generations_run} generations</span>
+                                  <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface text-ink-muted">{rr.generations_run} generations</span>
                                 )}
                                 {typeof rr.variants_scored === 'number' && (
                                   rr.variants_scored > 0 ? (
-                                    <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-900 text-slate-400"
+                                    <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface text-ink-muted"
                                           data-testid={`reactor-scored-${rr.resource}`}>{rr.variants_scored} variant(s) scored</span>
                                   ) : (
-                                    <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400"
+                                    <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted"
                                           data-testid={`reactor-scored-${rr.resource}`}
                                           title={rr.studio_basis || 'no variant was scored, so there is no fitness chart and no winner'}>no variant scored · no chart</span>
                                   )
                                 )}
                                 {typeof rr.stages === 'number' && (
-                                  <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-900 text-slate-400">{rr.stages} stages ran</span>
+                                  <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface text-ink-muted">{rr.stages} stages ran</span>
                                 )}
                                 {typeof rr.stages_run === 'number' && (
-                                  <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-900 text-slate-400">{rr.stages_run} stages</span>
+                                  <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface text-ink-muted">{rr.stages_run} stages</span>
                                 )}
                                 {rr.served_by && (
-                                  (() => { const b = rr.served_by_map ? provenanceMapBadge(rr.served_by_map, rr.is_external) : provenanceBadge(rr.served_by, rr.is_external); return <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()
+                                  (() => { const b = rr.served_by_map ? provenanceMapBadge(rr.served_by_map, rr.is_external) : provenanceBadge(rr.served_by, rr.is_external); return <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()
                                 )}
                               </div>
                               {(rr.output || rr.error) && (
-                                <p className="text-[10px] text-slate-400 whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto mt-1">{rr.error || rr.output}</p>
+                                <p className="text-xs text-ink-muted whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto mt-1">{rr.error || rr.output}</p>
                               )}
                               {/* W1730 (FU-1826) - under a form row's output: the answer's tier of review (its label and
                                   basis), the floor's note and what the row leaves out, each in the server's words */}
                               {rr.review && (
-                                <p className="text-[9px] text-slate-400 mt-1" data-testid={`run-review-${rr.resource}`}>
+                                <p className="text-xs text-ink-muted mt-1" data-testid={`run-review-${rr.resource}`}>
                                   Tier of review: {rr.review.label ?? rr.review.tier ?? 'not stated'}{rr.review.basis ? ` — ${rr.review.basis}` : ''}
                                 </p>
                               )}
                               {rr.floor_note && (
-                                <p className="text-[9px] text-amber-300/80 mt-1" data-testid={`run-floor-note-${rr.resource}`}>{rr.floor_note}</p>
+                                <p className="text-xs text-warn mt-1" data-testid={`run-floor-note-${rr.resource}`}>{rr.floor_note}</p>
                               )}
                               {rr.provenance_left_out && (
-                                <p className="text-[9px] text-slate-500 mt-1" data-testid={`run-left-out-${rr.resource}`}>{rr.provenance_left_out}</p>
+                                <p className="text-xs text-ink-muted mt-1" data-testid={`run-left-out-${rr.resource}`}>{rr.provenance_left_out}</p>
                               )}
                             </div>
                           ))}
@@ -1138,8 +1138,8 @@ export const ResourceFabric: React.FC = () => {
                       )}
                       {runResult.trace.map(t => (
                         <div key={t.step} className="border-t border-slate-800/60 pt-2">
-                          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">{t.step}. {t.role} <span className="text-slate-600 font-mono normal-case">· {t.served_by}</span></p>
-                          <p className="text-[10px] text-slate-400 whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto">{t.output.slice(0, 360)}</p>
+                          <p className="text-xs font-semibold text-ink-muted">{t.step}. {t.role} <span className="text-ink-muted font-mono normal-case">· {t.served_by}</span></p>
+                          <p className="text-xs text-ink-muted whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto">{t.output.slice(0, 360)}</p>
                         </div>
                       ))}
                     </div>
@@ -1158,13 +1158,13 @@ export const ResourceFabric: React.FC = () => {
 
 const FilterChip: React.FC<{ active: boolean; onClick: () => void; label: string }> = ({ active, onClick, label }) => (
   <button type="button" onClick={onClick}
-    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${active ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-slate-900 text-slate-500 border border-slate-800 hover:text-white'}`}>
+    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${active ? 'bg-highlight/20 text-highlight border border-highlight/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
     {label}
   </button>
 );
 
 const Tag: React.FC<{ children: React.ReactNode; tone?: 'aura' }> = ({ children, tone }) => (
-  <span className={`px-2 py-0.5 rounded-md text-[8px] font-black uppercase tracking-wider ${tone === 'aura' ? 'bg-aura/10 text-aura' : 'bg-slate-800 text-slate-400'}`}>
+  <span className={`px-2 py-0.5 rounded-md text-xs font-black uppercase tracking-wider ${tone === 'aura' ? 'bg-accent/10 text-accent' : 'bg-surface-raised text-ink-muted'}`}>
     {children}
   </span>
 );

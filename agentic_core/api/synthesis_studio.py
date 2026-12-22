@@ -32,8 +32,10 @@ from pathlib import Path
 from agentic_core.config import atomic_write_json, data_path
 from typing import AsyncIterator
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
+
+from agentic_core.interop.agui.adapter import respond as agui_respond   # W3315 (AP-16, G31): the one adapter call
 
 from agentic_core.auth.core import get_current_user
 from pydantic import BaseModel
@@ -298,7 +300,7 @@ STUDIO_SYNTHESISE_RETIRED_REASON = (
 
 
 @router.post("/synthesise")
-async def synthesise(req: SynthesiseRequest,
+async def synthesise(req: SynthesiseRequest, request: Request,
                      user: dict | None = Depends(get_current_user)) -> StreamingResponse:
     """
     Full concept-to-commercialisation synthesis cascade (SSE streaming).
@@ -420,11 +422,8 @@ async def synthesise(req: SynthesiseRequest,
         duration_ms = int((time.perf_counter() - start) * 1000)
         yield f'data: {json.dumps({"stage": "done", "synthesis_id": synthesis_id, "entity_id": entity_id, "solution_name": solution_name, "duration_ms": duration_ms, "stages_completed": len(_CASCADE_STAGES), "entity_status": entity.get("status"), "status_basis": entity.get("status_basis"), "first_screen": (entity.get("first_screen") or {}).get("overall")})}\n\n'
 
-    return StreamingResponse(
-        stream(),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    #  W3315 (AP-16, G31) - answered through the one adapter (the route stays retired: 410 above, before anything runs)
+    return agui_respond(request, stream(), route="/api/v1/studio/synthesise", user=user)
 
 
 # ── VSB Entity management ─────────────────────────────────────────────────────

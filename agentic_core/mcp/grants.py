@@ -341,11 +341,15 @@ def terminal_refusal(env: Optional[Mapping[str, str]] = None,
     return None
 
 
+#  W3121 (BM-20, merged round G41) - an entity scope also reads its migration's status: ids, counts and states only
+ENTITY_EXTRA = ("migration.status",)
+
+
 def projections_for(kind: str) -> List[str]:
     from agentic_core.assurance.entity import MCP_PROJECTIONS_ALLOWED
     if kind == PERSON:
         return list(PERSON_PROJECTIONS)
-    return list(PLATFORM_PROJECTIONS if kind == PLATFORM else MCP_PROJECTIONS_ALLOWED)
+    return list(PLATFORM_PROJECTIONS if kind == PLATFORM else MCP_PROJECTIONS_ALLOWED + ENTITY_EXTRA)
 
 
 def make(scope: str, days: int, account: Optional[Dict[str, Any]], proof: Any = None) -> Dict[str, Any]:
