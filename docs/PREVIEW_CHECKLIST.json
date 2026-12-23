@@ -330,6 +330,11 @@
    "page": "/centre",
    "view": "adult",
    "try": "open the one Centre page: the Command Centre's migration states, the Collaboration Centre's protocol states and the coverage matrix, as ids, counts and met / not met / not run words"
+  },
+  "H67": {
+   "page": null,
+   "view": "adult",
+   "try": "no page: two entities' own channel is served by no route yet (FU-2987); it is reached only through the module API, under an agreement both owners made"
   }
  },
  "features": {

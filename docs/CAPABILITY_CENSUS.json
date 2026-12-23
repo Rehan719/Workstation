@@ -31910,23 +31910,6 @@
    "nature": "not classified"
   },
   {
-   "id": "hold:H104",
-   "kind": "hold",
-   "owner": "agentic_core/api/comms.py",
-   "what": "two entities' own channel: messages between the members of two entities of this instance, only while an agreement both owners made names it",
-   "sources": [
-    "docs/HOLDS_REGISTER.json#H104",
-    "agentic_core/api/comms.py#holds.is_open(\"H104\", user)"
-   ],
-   "exists": true,
-   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier (no HTTP route serves it yet: FU-3120), after sign-in and child mode; then the one admission order's entity lane (A2A_ENTITIES off)",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified"
-  },
-  {
    "id": "hold:H11",
    "kind": "hold",
    "owner": "agentic_core/religious_domain/teachers.py",
@@ -32872,6 +32855,23 @@
    ],
    "exists": true,
    "reached": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), read by pages/centre/Centre.tsx",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H67",
+   "kind": "hold",
+   "owner": "agentic_core/api/comms.py",
+   "what": "two entities' own channel: messages between the members of two entities of this instance, only while an agreement both owners made names it",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H67",
+    "agentic_core/api/comms.py#holds.is_open(\"H67\", user)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier (no HTTP route serves it yet: FU-2987), after sign-in and child mode; then the one admission order's entity lane (A2A_ENTITIES off)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -80227,6 +80227,7 @@
      "agentic_core/config.py",
      "agentic_core/design_tokens.py",
      "agentic_core/economy/living_vsbs.py",
+     "agentic_core/interop/coverage.py",
      "agentic_core/mcp/grants.py"
     ],
     "stores": [

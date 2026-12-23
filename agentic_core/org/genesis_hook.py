@@ -41,7 +41,7 @@ INHERITED: Tuple[str, ...] = (
 )
 LAB = "lab: not eligible until the Owner says"
 INTER_ENTITY = ("Two entities share a channel only while an agreement both owners made at the terminal names it "
-                "(G42, P17.31): built and held (H104), off (A2A_ENTITIES); each side reads only that channel, and a "
+                "(G42, P17.31): built and held (H67), off (A2A_ENTITIES); each side reads only that channel, and a "
                 "channel's members are members of one entity only.")
 
 

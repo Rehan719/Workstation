@@ -138780,8 +138780,8 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (merged round G41): a round's placeholder hold (H100 and up) is renumbered at its landing
     #  CHANGED ON PURPOSE (2026-12-23, merged round G41: W3121, W3333): H66 (the one Centre page), held for the review
     #  accounts like the rest
-    #  CHANGED ON PURPOSE (2026-12-22, merged round G42: W3331, FU-2734): H104 (two entities' own channel; a placeholder,
-    #  numbered at the landing), built and held as a gate (found by its id in test_g42_entities.py's test_g42_)
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G42: W3331, FU-2734): H67 (two entities' own channel; placeholder
+    #  H67 at the build, numbered at G42's carry onto G71), built and held as a gate (found by its id in test_g42_entities.py's test_g42_)
     assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 68)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())

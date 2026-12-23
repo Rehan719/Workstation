@@ -1327,7 +1327,7 @@
      "id": "PROTO-82",
      "boundary": "entity-pair-channel",
      "attack": "a third entity's member, a non-member or the other side reading or posting beyond the pair channel",
-     "held": "only a member of the sending entity now, only while the agreement names a2a.message, held H104, sign-in on; each side reads only the pair channel; the other side sees 'a member of <entity id>', never an account id",
+     "held": "only a member of the sending entity now, only while the agreement names a2a.message, held H67, sign-in on; each side reads only the pair channel; the other side sees 'a member of <entity id>', never an account id",
      "driven_by": "test_w3331_"
     },
     {

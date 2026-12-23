@@ -43649,7 +43649,7 @@
       "tier": 2,
       "slot_source": "G28's own find (W2216): P9.4 clause 6 and MQ16, inter-entity channels only if R10 had room",
       "because": "built",
-      "close_note": "the pair channel exists only while an agreement both owners made names it, held behind its own row H104, each side reading only that channel, and R10's census extended to it (genesis_hook STORES: messages of channels between entities). test_w3331_; its route and page are a new row Learned: nothing new was learned",
+      "close_note": "the pair channel exists only while an agreement both owners made names it, held behind its own row H67, each side reading only that channel, and R10's census extended to it (genesis_hook STORES: messages of channels between entities). test_w3331_; its route and page are a new row Learned: nothing new was learned",
       "closed_on": "2026-12-21",
       "learned": "nothing new was learned",
       "because_means": "the work this row asked for was done in this round, not found already done"
@@ -48855,11 +48855,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3331",
       "note": "",
       "tier": 2,
-      "slot_source": "P9.4 clause 3, the channel store FU-2816 built (G71)"
+      "slot_source": "P9.4 clause 3, the channel store FU-2816 built (G71)",
+      "close_note": "G42 carried onto G71 (2026-12-23): agentic_core/org/comms.py keeps two entities' own channel as one _Log folder per pair (data_path(\"org_between\", \"<a>__<b>\"), no legacy document): between_post through log.by_key and log.append under the pair's lock, between_read through log.between (only the segments it needs), between_count through the heads, erase_between (from erase_messages) through drop_uncommitted, every segment and forget_keys. Guard test_g42_entities.py::test_g42c_ (the flat-cost leg on the pair channel: the second segment's posts write no more than the first's; read, census, erasure of every segment and a cut-off post, the key buckets), red without the move. Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2990",
@@ -49158,9 +49163,9 @@
       "tier": 2
     },
     {
-      "id": "FU-3120",
+      "id": "FU-2987",
       "title": "Two entities' own channel is served by no route and drawn on no page",
-      "why": "G42 (W3331, FU-2734) built the pair channel in agentic_core/org/comms.py (between_post, between_read): in-process through the one admission order's entity lane, only under an agreement naming a2a.message, held behind H104 and off behind A2A_ENTITIES. No HTTP route serves it and pages/Messages.tsx does not show it: the guard drives the module. ACCEPT: routes under /api/v1/org/{vsb_id}/between/{other} (read, post) behind sign-in, child mode, membership and H104, entered in the entity census, the allow-list and the route levels, answering another entity's id exactly as an unknown id; Messages.tsx shows the pair channel fenced as material, in both themes; a rendered test waits for text.",
+      "why": "G42 (W3331, FU-2734) built the pair channel in agentic_core/org/comms.py (between_post, between_read): in-process through the one admission order's entity lane, only under an agreement naming a2a.message, held behind H67 and off behind A2A_ENTITIES. No HTTP route serves it and pages/Messages.tsx does not show it: the guard drives the module. ACCEPT: routes under /api/v1/org/{vsb_id}/between/{other} (read, post) behind sign-in, child mode, membership and H67, entered in the entity census, the allow-list and the route levels, answering another entity's id exactly as an unknown id; Messages.tsx shows the pair channel fenced as material, in both themes; a rendered test waits for text.",
       "source": "G42 (merged round, 2026-12-21: entities on the protocols)",
       "found": "2026-12-21",
       "files": [
@@ -49176,7 +49181,7 @@
       "tier": 3
     },
     {
-      "id": "FU-3121",
+      "id": "FU-2988",
       "title": "An entity's namespaces_allowed is not yet read from the coverage matrix",
       "why": "G42 (W3332) writes namespaces_allowed as A2A within this instance (none for the QEP's entity or a kept domain); the coverage matrix (docs/PROTOCOL_COVERAGE.json, merged round G41, AP-34) had not landed on G42's base, so the field is not computed from it. ACCEPT: namespaces_allowed is the matrix's in-instance namespaces intersected with the entity's realm, recorded with its basis at birth; existing profiles keep their entries (a change is a new entry); a guard plants a matrix row and reads it on a new entity.",
       "source": "G42 (merged round, 2026-12-21: entities on the protocols)",
@@ -49187,8 +49192,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.33",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3332",
       "note": "",
       "slot_source": "P17.33, the coverage matrix's item, which the genome's namespaces read once it lands (G41)",
       "tier": 3,
@@ -49197,10 +49202,15 @@
         "file": "agentic_core/assurance/entity.py",
         "by": "W3332",
         "on": "2026-12-21"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G42c (carried onto the base where G41 landed): assurance/entity.py matrix_namespaces() reads docs/PROTOCOL_COVERAGE.json (coverage.cell for entity metadata) when the protocol fields are written: the lane's in-instance namespace A2A where the cell is internal_only or allowed_outward, none for the QEP's entity or a kept domain, none when the matrix cannot be read whole; the basis names the cell and its rule; an entry written stays. Guard test_w3332_'s FU-2988 leg (a planted row refusing A2A gives a new entity none), red without it. Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
-      "id": "FU-3122",
+      "id": "FU-2989",
       "title": "The P16 rider (migration.status on a customer entity's internal card) waits for G41's projection",
       "why": "G42 (W3310) lists migration.status on a customer entity's internal A2A card only when agentic_core/mcp/projections.py carries migration_status (merged round G41, BM-20), which had not landed on G42's base; no guard drives the listing yet, and a customer business is refused by the entity lane (BM-03). ACCEPT: once G41 lands, test_w3310_ drives a customer entity's card listing migration.status (ids, counts and states only) and another entity's card never listing it.",
       "source": "G42 (merged round, 2026-12-21: entities on the protocols)",
@@ -49211,8 +49221,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3310",
       "note": "",
       "slot_source": "P17.11's P16 rider, which waits on G41 (BM-20)",
       "tier": 3,
@@ -49221,7 +49231,30 @@
         "file": "agentic_core/interop/a2a/entities.py",
         "by": "W3310",
         "on": "2026-12-21"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G42c (G41 landed): the projection migration_status is in the tree, so a customer entity's internal card lists migration.status (read-only; ids, counts and states only) and no other entity's does; test_w3310_ drives both, red with the listing taken out. Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3004",
+      "title": "The shared religious-content screen lets a bare reference through: a hadith citation such as \"Sahib Bukhari 1:1\" or a surah's name such as \"Al-Fatiha\"",
+      "why": "Found by G42's review 1 (pre-existing, not G42 code): the one rule's deterministic religious-content screen (agentic_core/religious_domain/subject_screen.py, read through ai/data_class.why_kept) flags \"the tafsir of Surah Al-Fatiha\" but answers nothing for \"Sahib Bukhari 1:1\", \"Sahih Bukhari 1:1\" or \"Al-Fatiha\" alone (measured at G42's carry onto G71, 2026-12-23). Every caller of the screen inherits it: the external-AI rule (religious content stays on the platform) and two entities' own channel (QEP content never crosses, H67). ACCEPT: a hadith collection's name with a reference (Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah; either spelling of Sahih) and a surah's name alone are flagged by the screen, a guard driving each through why_kept and between_post red without the change; no common word or a person's name is flagged by it (a guard of plain sentences); the screen still never clears what it cannot read.",
+      "source": "G42 review 1 (pre-existing; registered at G42c)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/religious_domain/subject_screen.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "consider in G54 (P6.17, AI Ask-a-Scholar: the licensed corpus and its references), as G42c's brief asks",
+      "tier": 2
     }
   ],
   "routes": [

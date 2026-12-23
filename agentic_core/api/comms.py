@@ -68,7 +68,7 @@ NOT_FOUND = "Nothing of that id is open to you for this, so nothing was read or 
 SIGN_IN = "Sign in to read or write messages. Nothing was read or written."
 INTER_ENTITY = ("A channel here is this entity's alone: its members are members of this entity only (the Owner's "
                 "question HQ12). Two entities share a channel only while an agreement both owners made names it, and "
-                "that channel is held (H104). Nothing was written.")
+                "that channel is held (H67). Nothing was written.")
 ACCESS_ENDED = ("The stream has ended: this account is no longer a member of the entity, so the entity's channels "
                 "are not sent to it. Nothing more will be sent.")
 HOLD_ENDED = ("The stream has ended: the hold on an organisation's channels and messages no longer opens for this "
@@ -670,21 +670,21 @@ def channel_ai_discard(vsb_id: str, channel_id: str, draft_id: str, user: dict |
 # ── G42 (W3331, AP-32, P17.31; FU-2734) - TWO ENTITIES' OWN CHANNEL: THE GATE BEFORE THE A2A CARRIER ────────────────────
 #  agentic_core/org/comms.py between_post / between_read carry it (the entity lane, the agreement, QEP never crosses).
 #  The gate is here, with the other channels' gates: sign-in on (nothing is kept with it off), never a child's account,
-#  and the hold H104 open for this account. No HTTP route serves it yet (FU-3120): these are its route's body.
-BETWEEN_HELD = ("Held: two entities' own channel is built and held (hold H104) until the Owner's dated release; it "
+#  and the hold H67 open for this account. No HTTP route serves it yet (FU-2987): these are its route's body.
+BETWEEN_HELD = ("Held: two entities' own channel is built and held (hold H67) until the Owner's dated release; it "
                 "is not open to this account. Nothing was read or written.")
 BETWEEN_SIGNED_OUT = "Sign-in is off, so nothing is kept here. Nothing was read or written."
 
 
 def between_gate(user: Any) -> None:
-    """Refused (comms.Refused: 423 or 403) unless sign-in is on, the account is no child's, and H104 opens for it."""
+    """Refused (comms.Refused: 423 or 403) unless sign-in is on, the account is no child's, and H67 opens for it."""
     from agentic_core import holds
     from agentic_core.auth import core
     if not core.auth_enabled():
         raise comms.Refused(423, BETWEEN_SIGNED_OUT)
     if not isinstance(user, dict) or core.is_child_account(user):
         raise comms.Refused(403, CHILD_NEVER)
-    if not holds.is_open("H104", user):
+    if not holds.is_open("H67", user):
         raise comms.Refused(423, BETWEEN_HELD)
 
 

@@ -126,7 +126,8 @@ def mcp_default(entity: Any = None, derived_from: Optional[str] = None, state: s
 PROTOCOL_FIELDS: Tuple[Tuple[str, str], ...] = (
     ("namespaces_allowed", "the protocol namespaces the entity may speak: A2A within this instance, under an agreement "
                            "only; none for an entity of a domain kept on the platform (religion, care, education) or "
-                           "the QEP's; the coverage matrix (P17.33) opens no outward namespace"),
+                           "the QEP's; read from the coverage matrix (P17.33, FU-2988), which opens no outward "
+                           "namespace here"),
     ("outward", "false: nothing of the entity is spoken outside this instance (P17.37/P17.38 are the Owner's)"),
     ("listener", "false: no listener is the entity's"),
     ("agreements", "ids only; none at birth: an agreement is made by both owners at the terminal, never inherited"),
@@ -174,12 +175,40 @@ def life_state(entity: Any, load: bool = False) -> str:
     return st if st in ("dormant", "retired") else "active"
 
 
+LANE_NAMESPACES = ("A2A",)      # the in-instance namespaces an entity speaks (the entity lane, AP-11): A2A only
+IN_INSTANCE = ("internal_only", "allowed_outward")
+
+
+def matrix_namespaces(kept: Optional[str]) -> Tuple[List[str], str]:
+    """FU-2988 (G42c, G41 landed) - an entity's namespaces_allowed and its basis: the lane's in-instance namespaces
+    that the coverage matrix (docs/PROTOCOL_COVERAGE.json, AP-34) lets an entity's metadata take inside this instance
+    (its cell internal_only or allowed_outward; never outward here: outward stays false), intersected with the entity's
+    realm (none for the QEP's entity or a kept domain). A matrix that cannot be read whole gives none. Read when the
+    fields are written (birth, clone, mitosis, succession, the migration); an entry written stays as it was."""
+    if kept:
+        return [], kept
+    try:
+        from agentic_core.interop import coverage
+        d = coverage.load()
+    except Exception:                                       # noqa: BLE001 - a matrix not read gives no namespace
+        d = None
+    if d is None:
+        return [], "docs/PROTOCOL_COVERAGE.json could not be read whole, so no namespace"
+    out, why = [], []
+    for ns in LANE_NAMESPACES:
+        val, rule = coverage.cell({"id": "", "data_class": "entity_metadata"}, ns, d)
+        why.append(f"{ns} {val} ({rule or 'no row'})")
+        if val in IN_INSTANCE:
+            out.append(ns)
+    return out, ("docs/PROTOCOL_COVERAGE.json, entity metadata: " + ", ".join(why)
+                 + "; within this instance only, under an agreement naming the operation")
+
+
 def protocol_default(entity: Any = None, derived_from: Optional[str] = None, state: str = "active") -> Dict[str, Any]:
     if state not in PROTOCOL_STATES:
         raise Refused("a protocol state is active, dormant or retired")
-    kept = kept_realm(entity)
-    return {"profile_version": 1, "namespaces_allowed": [] if kept else ["A2A"],
-            "namespaces_basis": kept or "within this instance only, under an agreement naming the operation",
+    allowed, basis = matrix_namespaces(kept_realm(entity))
+    return {"profile_version": 1, "namespaces_allowed": allowed, "namespaces_basis": basis,
             "outward": False, "listener": False, "agreements": [],
             "derived_from": derived_from if valid_id(derived_from) else None, "state": state,
             "inherits": GENOME_INHERITS}

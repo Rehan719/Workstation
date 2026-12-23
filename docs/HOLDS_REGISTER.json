@@ -1136,14 +1136,14 @@
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
-   "id": "H104",
+   "id": "H67",
    "what": "two entities' own channel: messages between the members of two entities of this instance, only while an agreement both owners made names it",
    "built_by": "P17.31 and P9.4 clause 6 (FU-2734, MQ16); W3331 (merged round G42)",
    "built": true,
    "site": {
     "file": "agentic_core/api/comms.py",
-    "check": "holds.is_open(\"H104\", user)",
-    "asked_by": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier (no HTTP route serves it yet: FU-3120), after sign-in and child mode; then the one admission order's entity lane (A2A_ENTITIES off)"
+    "check": "holds.is_open(\"H67\", user)",
+    "asked_by": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier (no HTTP route serves it yet: FU-2987), after sign-in and child mode; then the one admission order's entity lane (A2A_ENTITIES off)"
    },
    "how": "gate",
    "opens_to_the_public_when": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, and the Owner's dated release",
