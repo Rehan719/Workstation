@@ -3216,7 +3216,7 @@
     "test_w2906_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P14.9",
@@ -3232,7 +3232,7 @@
     "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 6
+   "open_rows": 3
   },
   {
    "id": "P14.10",
@@ -3273,7 +3273,7 @@
     "test_w2914_",
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 1
   },
   {
    "id": "P14.14",
@@ -3464,7 +3464,7 @@
     "test_w3011_",
     "test_w3024_"
    ],
-   "open_rows": 6
+   "open_rows": 5
   },
   {
    "id": "P15.15",

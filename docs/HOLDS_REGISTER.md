@@ -2,7 +2,7 @@
 
 Rendered by `scripts/render_vision_carried.py` from `docs/HOLDS_REGISTER.json` (the register itself; this page is not edited by hand). A held feature is built and held from the public, on for the Owner's review accounts and shown in the Owner's local preview; none is released. H10 and H25 never open for a review account.
 
-67 holds; 64 built; 0 released.
+68 holds; 65 built; 0 released.
 
 | Hold | What it holds | Built | Site | Opens for review accounts | Opens to the public when | Built by |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -73,3 +73,4 @@ Rendered by `scripts/render_vision_carried.py` from `docs/HOLDS_REGISTER.json` (
 | H65 | community events: online and in person, the organiser named, an RSVP, an in-person address shown only to those who RSVP (P6.7 clause 2) | yes | agentic_core/religious_domain/community/events.py | yes | the privacy notice saying what an event and an RSVP keep (an address among them), boards' release (H64), and the Owner's dated release | P6.7 clause 2; W1915 (merged round G51) |
 | H66 | the one Centre page: the Command Centre's migration states, the Collaboration Centre's protocol states and the coverage matrix, as ids, counts and three-valued words | yes | agentic_core/api/migrations.py | yes | the page reviewed in both themes, the representative's acts on it built (their rows of docs/FOLLOWUPS.json), and the Owner's dated release | P16.23 and P17.33; W3121 (BM-20) and W3333 (AP-34), merged round G41 |
 | H67 | two entities' own channel: messages between the members of two entities of this instance, only while an agreement both owners made names it | yes | agentic_core/api/comms.py | yes | the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, and the Owner's dated release | P17.31 and P9.4 clause 6 (FU-2734, MQ16); W3331 (merged round G42) |
+| H68 | MCP connectors | yes | agentic_core/mcp/perimeter.py | never | the first named connector admitted by the Owner (its PERMITTED_USE row with the Owner's dated decision, appraised by a person), after the final audit (the Owner's C15: no named connector before launch), and the Owner's dated release of this row | P14.13; W2914 (MCP-E01, merged round G23) built the perimeter's refusal at the hold; merged round G72 (FU-2682) made it a row of this register |

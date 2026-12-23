@@ -41348,10 +41348,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3415",
       "note": "G72 (merged round, 2026-12-22) BUILT the driver: scripts/mcp_conformance.py drive_sdk_client runs the SDK's client (SDK_CLIENT, the throwaway folder's python) with this script's tap as its server (serve --reference contained, every line relayed and written down) and record hands the session to write_transcripts; guard test_fu2440_ on a stand-in client with no SDK; a trial with mcp 2.3.0 outside the repository captured the 2025-11-25 handshake, tools/list and tools/call (not written). The real record stays the Owner's sitting act. To close at G72's landing under its round id.",
-      "slot_source": "the server it drives landed with P14.3 (W2903, merged round G03); the conformance record is completed with MCP in the audit's census and the completion record (P14.9, MCP-A06, merged round G23), before the Owner's recording at M48 (OD-M3)"
+      "slot_source": "the server it drives landed with P14.3 (W2903, merged round G03); the conformance record is completed with MCP in the audit's census and the completion record (P14.9, MCP-A06, merged round G23), before the Owner's recording at M48 (OD-M3)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G72 (no brief number at its build) landed on 2026-12-23; closed under the round id W3415 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2441",
@@ -41365,10 +41370,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3415",
       "note": "G72 (merged round, 2026-12-22) BUILT the driver: drive_platform_client speaks client._ask (the platform client's own writer and strict reader) to the SDK's README example server (SDK_EXAMPLE_SERVER; python -m mcp.server needs trio, which the SDK does not install), contained, every frame captured; NOT under the fixed launcher (it starts in-tree modules only). Guard test_fu2441_ on a stand-in server; the trial found FU-3019 (the envelope lacks clientCapabilities). The real record stays the Owner's. To close at G72's landing under its round id.",
-      "slot_source": "the client it drives landed with P14.5 (W2904, merged round G10), but the official SDK's example server runs only from the Owner's throwaway folder, outside the launcher's in-tree modules; the record is completed beside FU-2440 with the conformance record (P14.9, MCP-A06, merged round G23), before the Owner's recording (OD-M3)"
+      "slot_source": "the client it drives landed with P14.5 (W2904, merged round G10), but the official SDK's example server runs only from the Owner's throwaway folder, outside the launcher's in-tree modules; the record is completed beside FU-2440 with the conformance record (P14.9, MCP-A06, merged round G23), before the Owner's recording (OD-M3)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G72 (no brief number at its build) landed on 2026-12-23; closed under the round id W3415 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2470",
@@ -42618,8 +42628,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3415",
       "note": "G72 (merged round, 2026-12-22) BUILT it: vitest_file is a namespace command (commands.json) and no longer held (runner.HELD_COMMANDS empty); in the box the tree's node_modules and Node's folder are bound read-only (box_reads), vite's .vite-temp is a folder of the work folder (box_writes, namespace.wrap work_at) and the box has its own hosts file; refused before any copy where the layer is not evaluable. The app's own vitest 3.2 ran a planted test in the box here on 2026-12-22: /proc/<parent>/environ and the live .env each refused. Guards test_fu2622_ (structure first; the live leg where bubblewrap and Node are present); W2008 and W3009 changed on purpose. FU-3021 rides it (workspace packages). To close at G72's landing under its round id.",
       "slot_source": "P15.14's shell sandbox: the agent adapter kit (OS-03b, W3010) runs its terminal inside the same box",
       "tier": 3,
@@ -42628,7 +42638,12 @@
         "file": "agentic_core/sandbox/runner.py",
         "by": "W3009",
         "on": "2026-12-12"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G72 (no brief number at its build) landed on 2026-12-23; closed under the round id W3415 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2623",
@@ -42744,8 +42759,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3415",
       "note": "G72 (merged round, 2026-12-22) BUILT it: resource_fabric.composable reads the static registry, then the mcp_tool registrations generated now (admitted rows only), at compose, the preview and an edit; a saved composition's run reads admission again before anything runs (mcp_withdrawn: 409, nothing run, naming the step); each stage still runs through the perimeter only. _REGISTRY keeps its count. Guard test_fu2680_. To close at G72's landing under its round id.",
       "slot_source": "an admitted tool exists only with the first connector (P14.13); before it no row is admitted",
       "tier": 3,
@@ -42754,7 +42769,12 @@
         "file": "agentic_core/mcp/perimeter.py",
         "by": "W2914",
         "on": "2026-12-20"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G72 (no brief number at its build) landed on 2026-12-23; closed under the round id W3415 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2681",
@@ -42769,8 +42789,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3415",
       "note": "G72 (merged round, 2026-12-22) BUILT it: contain.hand_credential, the one named rule: a row's credential_ref must be credential_name(its id) (WS_MCP_CREDENTIAL_<ROW ID>), never a switch; its value is read from the machine at launch and handed to that row's child alone as MCP_SERVER_CREDENTIAL; the result names it (never the value), and the value is withheld from the answer and the child's words. scrubbed_env still refuses every key by name. Guard test_fu2681_ (a second row's child never receives it). FU-3022 rides the row reader. To close at G72's landing under its round id.",
       "slot_source": "a credential is needed only by a named connector (P14.13)",
       "tier": 3,
@@ -42779,7 +42799,12 @@
         "file": "agentic_core/mcp/client.py",
         "by": "W2914",
         "on": "2026-12-20"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G72 (no brief number at its build) landed on 2026-12-23; closed under the round id W3415 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2682",
@@ -42794,8 +42819,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3415",
       "note": "G72 (merged round, 2026-12-22) BUILT it: docs/HOLDS_REGISTER.json row H68 (a placeholder; the landing renumbers it) 'MCP connectors', how release, sited at perimeter.py _hold_released (found by its what), opening condition stated, released only by the Owner's dated record, never for a review account; its item on docs/BEFORE_PUBLIC_RELEASE.json. The spine's holds guard changed on purpose. Guard test_fu2682_ (a planted outside row refused at the hold until its release). To close at G72's landing under its round id.",
       "slot_source": "an outside row exists only with the first connector (P14.13)",
       "tier": 3,
@@ -42817,7 +42842,12 @@
           "because_means": "the work this row asked for was done in this round, not found already done",
           "close_note": "the hold MCP connectors is H92 (numbered at the landing), its site perimeter.py _hold_released, released only by the Owner's dated record; merged round G23; test_w2914_"
         }
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G72 (no brief number at its build) landed on 2026-12-23; closed under the round id W3415 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2683",
@@ -45779,10 +45809,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3415",
       "note": "G72 (merged round, 2026-12-22) BUILT it: data_class.peer_fence(tag) opens MCP-A06's fence for a call kept on the platform only (kept_here; a random hex tag): peer_material_refusal then passes peer material whose every mark lies inside a MATERIAL block with the call's own tag, refuses a mark outside it (PEER_OUTSIDE_FENCE) and refuses a fence read where the call is not kept (PEER_NOT_KEPT); outside a fence the old refusal stands; the class stays barred, so no outside model is given it. The consumer is mcp/material.py ask_peer (needs_no_class, query_meta with recall and keep_text off; no product caller). test_w3305_ changed on purpose with a dated line; guard test_fu2839_. To close at G72's landing under its round id.",
-      "slot_source": "G19 places it on P14.8, the item that builds MCP-A06's fence for outside material, which this row waits for"
+      "slot_source": "G19 places it on P14.8, the item that builds MCP-A06's fence for outside material, which this row waits for",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G72 (no brief number at its build) landed on 2026-12-23; closed under the round id W3415 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2841",
@@ -48033,11 +48068,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3415",
       "note": "G72 (merged round, 2026-12-22) BUILT it: scripts/mcp_conformance.py TEST_MATRIX renders test_matrix (each MCP guard prefix, test_w2901_ to test_w2907_, test_w2912_ to test_w2914_, test_w2917_ and G72's, against the item and surface it drives); check is red on a row naming a guard no test of integration_tests/ defines (guard_problems). Guard test_fu2947_. To close at G72's landing under its round id.",
       "slot_source": "P14.9 is the completion record this section belongs to (MCP-A06)",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G72 (no brief number at its build) landed on 2026-12-23; closed under the round id W3415 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2948",
@@ -48052,8 +48092,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3415",
       "note": "G72 (merged round, 2026-12-22) BUILT it: docs/AUDIT_SLICES.json gains a place beside a slice, mcp-stdio (every module of agentic_core/mcp; joins entities), read by audit_census_partition.py (beside_problems; surfaces hands it with its slice) and so by W970 and W977 (W970 changed on purpose with a dated line); the isolation kit's KI03 names it (beside), checked by audit_calibration.validate. Guard test_fu2948_. To close at G72's landing under its round id.",
       "slot_source": "P14.9 puts MCP in the final audit's census, which these slices partition",
       "tier": 3,
@@ -48062,7 +48102,12 @@
         "file": "agentic_core/mcp/server.py",
         "by": "W2906",
         "on": "2026-12-20"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G72 (no brief number at its build) landed on 2026-12-23; closed under the round id W3415 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2949",
@@ -49327,6 +49372,24 @@
       "note": "",
       "slot_source": "P14.13's connector kit",
       "tier": 2
+    },
+    {
+      "id": "FU-3023",
+      "title": "The MCP conformance drivers' child processes start with a scrubbed environment but no network block",
+      "why": "G72 review 1 (2026-12-23): scripts/mcp_conformance.py's drive_sdk_client and drive_sdk_server start their children with a scrubbed environment, but nothing stops a child reaching the network; in tests they are local stand-ins only. Run each driver child inside the bwrap namespace box (as the vitest box does) or with a network-denied sandbox, with a guard that a planted outbound call from the child is refused.",
+      "source": "G72 review 1",
+      "found": "2026-12-23",
+      "files": [
+        "scripts/mcp_conformance.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "P14.9: the conformance record's two drivers (FU-2440, FU-2441)"
     }
   ],
   "routes": [
