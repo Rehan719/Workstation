@@ -49117,6 +49117,24 @@
       "note": "",
       "slot_source": "the browser smoke's own item, as FU-920",
       "tier": 3
+    },
+    {
+      "id": "FU-3401",
+      "title": "A child process a test starts is outside the suite's socket guard: it can connect outward directly, or to the environment's proxy by its address",
+      "why": "W-OUT review 1 measured it: the conftest guard patches this process's socket calls only. A python -c child connected to the sandbox's agent proxy on its loopback port (the proxy variables it inherits point at the closed port 47, but an address written into the child is not), and a direct connect from a child (python or curl, proxy variables removed) reaches the system's own network stack with no refusal recorded and no test failed. Separately, on Windows asyncio's proactor connects and sends through _overlapped (ConnectEx, WSAConnect, WSASendTo), not socket.socket.connect/sendto, so an asyncio connection to a numeric outside address is not seen there (names are still refused at getaddrinfo); not reproducible on this Linux machine. Closing either needs an OS-level network namespace or firewall for the test run (or a sitecustomize for Python children plus a guard on IocpProactor.connect/sendto), not a cheap in-process patch.",
+      "source": "W-OUT review 1",
+      "found": "2026-12-23",
+      "files": [
+        "integration_tests/conftest.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a suite-isolation rider, beside the suite-reliability rows already on this item (FU-1085)",
+      "tier": 2
     }
   ],
   "routes": [

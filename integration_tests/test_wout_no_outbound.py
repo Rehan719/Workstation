@@ -189,3 +189,33 @@ def test_wout_l5_the_browser_checks_answer_the_text_routes_from_captures(tmp_pat
     served = [v for k, v in got.items() if v]
     captured = list(studio.values()) + list(hub.values())
     assert all(v in captured for v in served)
+
+
+def test_wout_l6_the_other_ways_out_review1(request):
+    """Review 1: a UDP datagram by sendmsg, the other name and address lookups, and a loopback proxy written another
+    way (127.0.0.2, ::ffff:127.0.0.1) are refused and recorded like the rest; this machine's own lookups still pass."""
+    cf = _cf(request)
+    since = len(cf.SUITE_REFUSED_SOCKETS)
+    out = ("192.0.2.1", 53)                                     # TEST-NET-1: an address that is nobody's
+    if hasattr(socket.socket, "sendmsg"):
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            with pytest.raises(ConnectionRefusedError, match="opens no socket to another machine"):
+                s.sendmsg([b"x"], [], 0, out)
+    with pytest.raises(socket.gaierror, match="looks up no other machine's name"):
+        socket.gethostbyname_ex(PROVIDER[0])
+    with pytest.raises(socket.herror, match="looks up no other machine's address"):
+        socket.gethostbyaddr(out[0])
+    with pytest.raises(socket.herror, match="looks up no other machine's address"):
+        socket.getnameinfo(out, 0)
+    mine, verdict = _take_mine(cf, request, since)
+    assert len(mine) == (4 if hasattr(socket.socket, "sendmsg") else 3) and verdict, mine
+    #  this machine's own lookups pass (socket.getfqdn() reverse-looks-up the host's own name)
+    socket.getnameinfo(("127.0.0.1", 80), socket.NI_NUMERICHOST)
+    socket.getnameinfo(out, socket.NI_NUMERICHOST | socket.NI_NUMERICSERV)   # numeric: no lookup made
+    socket.getfqdn()
+    assert cf.SUITE_REFUSED_SOCKETS[since:] == []
+    proxies = cf._proxy_addresses({"https_proxy": "http://127.0.0.1:39405"})
+    for spelled in (("127.0.0.2", 39405), ("::ffff:127.0.0.1", 39405, 0, 0), ("[::1]", 39405)):
+        fam = socket.AF_INET6 if ":" in spelled[0] else socket.AF_INET
+        assert not cf.socket_address_is_this_machine(fam, spelled, proxies), spelled
+    assert cf.socket_address_is_this_machine(socket.AF_INET6, ("::ffff:127.0.0.1", 39406, 0, 0), proxies)

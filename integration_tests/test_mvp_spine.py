@@ -71103,7 +71103,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (merged round G62, FU-2700, 2026-12-22): a generator, not a census: it draws the installed
         #  app's PNG icons from the favicon; its --check exits 1 when a written icon differs from what the mark draws
         "scripts/render_app_icons.py": "draws public/icon-192.png and icon-512.png from public/favicon.svg (--check "
-                                       "exits 1 when either is not what the mark draws)"}
+                                       "exits 1 when either is not what the mark draws)",
+        #  CHANGED ON PURPOSE (W-OUT review 1, FU-3360): a module the browser smoke and appearance checks import, not a
+        #  census: it answers the Qur'an text routes in their own browser from the app's captured answers
+        "scripts/qep_text_stood_in.mjs": "answers the Qur'an text routes in the browser checks' own browser from the "
+                                         "app's captured answers (a 503 for a reference no capture holds)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"

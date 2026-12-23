@@ -373,8 +373,17 @@ _PROXY_KEYS = ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "http_pr
 
 
 def _endpoint(host, port):
+    #  W-OUT review 1: every spelling of this machine is one endpoint (127.0.0.2, ::ffff:127.0.0.1), so a proxy that
+    #  listens here is refused however its address is written, not only as the environment wrote it
+    import ipaddress
     host = str(host).lower().strip("[]")
-    return ("this machine" if host in ("localhost", "127.0.0.1", "::1") else host), port
+    try:
+        ip = ipaddress.ip_address(host.split("%")[0])
+        mapped = getattr(ip, "ipv4_mapped", None)
+        here = ip.is_loopback or (mapped is not None and mapped.is_loopback)
+    except ValueError:
+        here = host == "localhost"
+    return ("this machine" if here else host), port
 
 
 def _proxy_addresses(env):
@@ -445,6 +454,14 @@ def _no_test_opens_a_socket_to_another_machine():
         if rest:
             _check(self, rest[-1], "socket.sendto")
         return real_sendto(self, data, *rest)
+
+    #  W-OUT review 1: sendmsg carries its own address (a UDP datagram out with no connect), as sendto does
+    real_sendmsg = getattr(_so.socket, "sendmsg", None)
+
+    def sendmsg(self, buffers, *rest):
+        if len(rest) >= 3 and rest[2] is not None:
+            _check(self, rest[2], "socket.sendmsg")
+        return real_sendmsg(self, buffers, *rest)
     real_getaddrinfo, real_gethostbyname = _so.getaddrinfo, _so.gethostbyname
     own_names = {"localhost", "", (_so.gethostname() or "").lower()}
 
@@ -473,11 +490,46 @@ def _no_test_opens_a_socket_to_another_machine():
     def gethostbyname(host):
         _name_check(host, None, ("socket.gethostbyname", host))
         return real_gethostbyname(host)
+
+    #  W-OUT review 1: the other lookups ask the resolver too (a DNS query is a packet out): a forward lookup of
+    #  another machine's name, and a reverse lookup of another machine's address, are refused like getaddrinfo's
+    real_gethostbyname_ex, real_gethostbyaddr, real_getnameinfo = _so.gethostbyname_ex, _so.gethostbyaddr, _so.getnameinfo
+
+    def _reverse_check(addr, audit):
+        name = str(addr).lower().strip("[]")
+        try:
+            ip = ipaddress.ip_address(name.split("%")[0])
+        except ValueError:
+            return _name_check(addr, None, audit)
+        if socket_address_is_this_machine(_so.AF_INET6 if ip.version == 6 else _so.AF_INET, (name, 0)):
+            return
+        _sys.audit(*audit)
+        SUITE_REFUSED_SOCKETS.append((_SOCKET_TEST["id"], repr((name, None))))
+        raise _so.herror(1, f"the test suite looks up no other machine's address: {name!r} was refused "
+                            f"(test {_SOCKET_TEST['id']})")
+
+    def gethostbyname_ex(host):
+        _name_check(host, None, ("socket.gethostbyname", host))
+        return real_gethostbyname_ex(host)
+
+    def gethostbyaddr(addr):
+        _reverse_check(addr, ("socket.gethostbyaddr", addr))
+        return real_gethostbyaddr(addr)
+
+    def getnameinfo(sockaddr, flags):
+        if not flags & _so.NI_NUMERICHOST:
+            _reverse_check(sockaddr[0], ("socket.getnameinfo", sockaddr))
+        return real_getnameinfo(sockaddr, flags)
     mp.setattr(_so.socket, "connect", connect)
     mp.setattr(_so.socket, "connect_ex", connect_ex)
     mp.setattr(_so.socket, "sendto", sendto)
     mp.setattr(_so, "getaddrinfo", getaddrinfo)
     mp.setattr(_so, "gethostbyname", gethostbyname)
+    mp.setattr(_so, "gethostbyname_ex", gethostbyname_ex)
+    mp.setattr(_so, "gethostbyaddr", gethostbyaddr)
+    mp.setattr(_so, "getnameinfo", getnameinfo)
+    if real_sendmsg is not None:
+        mp.setattr(_so.socket, "sendmsg", sendmsg)
     try:
         yield
     finally:
