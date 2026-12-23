@@ -297,7 +297,7 @@
    "site": {
     "file": "agentic_core/economy/qep_trust.py",
     "check": "holds.is_open(\"H18\", u)",
-    "asked_by": "agentic_core/economy/qep_trust.py (require_giving_open: GET /api/v1/qep/trust, /books, /mine, /ledger; the spends; a gift to QEP's trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student, and its statement)"
+    "asked_by": "agentic_core/economy/qep_trust.py (require_giving_open: GET /api/v1/qep/trust, /books, /mine, /ledger; the spends; a gift to QEP's trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student, and its statement; G70 (FU-2920): a gift to an entity of QEP's form, redirected into the trust); agentic_core/economy/qep_movements.py (G70, FU-2921: GET and POST /api/v1/qep/trust/movements, and a movement's approve and decline)"
    },
    "how": "gate",
    "opens_to_the_public_when": "no real rail exists",
@@ -331,7 +331,7 @@
    "site": {
     "file": "agentic_core/economy/qep_trust.py",
     "check": "holds.is_open(\"H20\", u)",
-    "asked_by": "agentic_core/economy/qep_trust.py (GET /api/v1/qep/trust/governance)"
+    "asked_by": "agentic_core/economy/qep_trust.py (GET /api/v1/qep/trust/governance; G70 (FU-2919): GET /api/v1/qep/trust/interest, /interest/all and POST /api/v1/qep/trust/interest/{invite_id}, a contributor's expression of interest by the Owner's invitation)"
    },
    "how": "gate",
    "opens_to_the_public_when": "stays labelled",

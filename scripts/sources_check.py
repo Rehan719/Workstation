@@ -9,6 +9,7 @@ with the publisher's page, the date it was read, who read it, its status, and wh
      name found must be one of some row's `names`. A row may say honestly that it was `named_not_read`.
   2. A READER OF A REPLACED SOURCE. A row whose status is `replaced` or `withdrawn` may be named only where the
      row's `named_as_replaced_in` lists that file - that is, where the code SAYS it was replaced.
+     G61 (FU-2111): the patterns include regulations and orders by name and year, and S.I. and S.S.I. numbers.
   3. A ROW SHOWN AS CURRENT PAST ITS REVIEW DATE is reported as not recently checked (it fails only with
      --strict-stale, because a date passing is not a defect in the tree; the pages say it themselves).
 
@@ -85,6 +86,11 @@ def row_problems(d):
                 out.append(f"{i}: does not say who read it")
         elif r.get("page") or r.get("read_on"):
             out.append(f"{i}: says it was not read and carries a page or a date - it is one or the other")
+        #  G61 (FU-2113) - A ROW NAMED AND NOT READ SAYS WHY. Its `not_read` says why it is not read and what reading it
+        #  waits for, or its `read_by` records the attempt that failed; a row that says neither is a name with no account
+        if r.get("status") == "named_not_read" and not (str(r.get("not_read") or "").strip()
+                                                        or str(r.get("read_by") or "").strip()):
+            out.append(f"{i}: is named and not read and says neither why nor what reading it waits for (not_read)")
         #  W948 (FU-1066) - a row that names the hosts this platform would reach says what its terms permit
         if r.get("hosts") and not isinstance(r.get("permits"), list):
             out.append(f"{i}: names hosts and does not say what its terms permit")

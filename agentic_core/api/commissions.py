@@ -481,6 +481,9 @@ def _prerequisite(c: Dict[str, Any], to: str, ev: Dict[str, Any]) -> Dict[str, A
     if to == "delivered":
         if not str(ev.get("artefact") or "").strip():
             raise Refused("NO_ARTEFACT", "no artefact is named, so nothing was delivered")
+        if str(ev["artefact"]).startswith(ACP_RUN_PREFIX):
+            #  FU-2953 (merged round G71; P17.22) - an ACP run of the engineering cascade named as the artefact
+            return {"artefact": str(ev["artefact"])[:300], "acp_run": acp_run_read(c, str(ev["artefact"]))}
         return {"artefact": str(ev["artefact"])[:300]}
     if to == "verified":
         if not (c.get("outcome") or {}).get("criteria"):
@@ -748,6 +751,116 @@ def run_entity_job(job: Dict[str, Any]) -> str:
     return f"{cid}: delivered (a draft on the native floor)"
 
 
+#  FU-2953 (merged round G71; P17.22 clause 6) - AN ACP RUN AS THE DELIVERED MOVE'S ARTEFACT. A builder's delivered move
+#  may name "acp_run:<run id>", a run the cascade recorded (interop/acp_client/cascade.py, data/agents/acp_runs.json).
+#  It is read now: THIS commission's run, its verdict read again by the environment verifier from the run's recorded
+#  end state (the stop reason, the refusals' legs, the files made) and equal to the verdict recorded, PASS, and never
+#  promoted (still "lead: not promoted"); else NO_ARTEFACT naming why, nothing written. What the move keeps is the
+#  run's ids, leg, verdict and the made files' sha256 - never the prompt's or the agent's text. Naming a run moves
+#  nothing by itself and promotes nothing: the builder's move is the builder's, and verifying stays the verifier's.
+ACP_RUN_PREFIX = "acp_run:"
+
+
+def acp_run_read(c: Dict[str, Any], artefact: str) -> Dict[str, Any]:
+    from agentic_core.interop.acp_client import cascade
+    run_id = artefact[len(ACP_RUN_PREFIX):].strip()
+    try:
+        rec = cascade.run_of(run_id)
+    except Exception as e:                               # noqa: BLE001 - a store not read whole delivers nothing
+        raise Refused("NO_ARTEFACT", f"the ACP runs could not be read whole ({e.__class__.__name__}), so the run "
+                                     "named is not known; nothing was delivered")
+    if rec is None or rec.get("commission_id") != c.get("id"):
+        raise Refused("NO_ARTEFACT", "the ACP run named is not this commission's (unknown, or another commission's), "
+                                     "so nothing was delivered")
+    again = cascade.verdict_again(rec)
+    if again.get("verdict") != (rec.get("verdict") or {}).get("verdict") or again.get("verdict") != cascade.PASS:
+        raise Refused("NO_ARTEFACT", (f"the ACP run's verdict, read again, is {again.get('verdict')} "
+                                      f"({str(again.get('why'))[:160]}); only a run that passes the environment "
+                                      "verifier is delivered work, so nothing was delivered"))
+    if rec.get("promoted") is not False or rec.get("state") != cascade.STATE:
+        raise Refused("NO_ARTEFACT", "the ACP run named is not a lead (it says it was promoted), so nothing was "
+                                     "delivered")
+    return {"run_id": rec.get("run_id"), "leg": rec.get("leg"), "agent": rec.get("agent"),
+            "verdict": again.get("verdict"), "verifier": cascade.VERIFIER,
+            "made": [{"file": m.get("file"), "sha256": m.get("sha256")} for m in rec.get("made") or []
+                     if isinstance(m, dict)][:200], "promoted": False}
+
+
+#  FU-2944 (merged round G71; P9.14) - THE FOUNDER STARTS THE ENTITY'S COMMISSION JOB, AND READS ITS DRAFT.
+#    POST /api/v1/organism/commissions/{commission_id}/entity-job   {from_state: "authorised"}
+#  The entity's founder (the one who moves it; anyone else is answered as for an id that names nothing) queues THE job
+#  of the kind entity.commission - its kind fixed here, never taken from the request, never one of the loop's code
+#  kinds - and moves the commission to in_progress naming that job, through the one transition (its prerequisite reads
+#  the job: queued, this commission's). The job runs only while the Owner's switch for it is on (off by default); the
+#  answer says so. Nothing else is started.
+#    GET  /api/v1/organism/commissions/entity/{vsb_id}/drafts
+#  The entity's delivered drafts, each labelled as a draft composed on the native floor with the level it rests on
+#  (W727), to the entity's founder only (anyone else: as for an id that names no entity). Writes nothing.
+ENTITY_JOB_SWITCH_SAID = ("The job is queued; it runs only while the Owner's switch {switch} is on (off by default). "
+                          "Its draft is delivered to the commission, labelled, for a person to read and verify.")
+
+
+class EntityJobRequest(BaseModel):
+    model_config = STRICT
+    from_state: Literal["authorised"]
+
+
+@router.post("/{commission_id}/entity-job")
+async def start_entity_job(commission_id: str, req: EntityJobRequest, user: dict | None = Depends(get_current_user)):
+    """FU-2944 - the founder queues the entity's commission job (kind fixed) and moves it to in_progress naming it."""
+    from agentic_core.organism import jobs as J
+    from agentic_core.organism import loop_stop
+    user = user if isinstance(user, dict) else None
+    c = _visible(commission_id, user)
+    if c.get("scope") in (None, "platform"):
+        raise _not_found(commission_id)                 # a platform commission's work is the loop's: no such route
+    try:
+        _who(c, "in_progress", user)                    # its founder (a person) only, before anything is queued
+        if c.get("state") != req.from_state:
+            raise Refused("STATE_CHANGED", (f"the commission is {c.get('state')}, not {req.from_state}: nothing was "
+                                            "queued"), state=c.get("state"))
+        if loop_stop.stopped():
+            raise Refused("LOOP_STOPPED", ("the loop is stopped by the Owner, so no work starts; nothing was "
+                                           "queued"))
+    except Refused as r:
+        raise r.http() from None
+    if ENTITY_JOB_KIND in CODE_KINDS:                   # never: the kind is fixed, and it is not code
+        raise HTTPException(status_code=500, detail="the entity's job kind is a code kind; nothing was queued")
+    job = J.enqueue(ENTITY_JOB_KIND, commission_id=c["id"])
+    try:
+        moved = transition(c["id"], req.from_state, "in_progress", {"job_id": job["id"]}, user)
+    except Refused as r:
+        raise r.http() from None
+    switch = J.JOB_KINDS[ENTITY_JOB_KIND]["switch"]
+    return {"commission": moved, "job": {"id": job["id"], "kind": job.get("kind"), "state": job.get("state")},
+            "said": ENTITY_JOB_SWITCH_SAID.format(switch=switch)}
+
+
+@router.get("/entity/{vsb_id}/drafts")
+async def entity_drafts(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """FU-2944 - the entity's delivered drafts, labelled, to its founder only. Writes nothing."""
+    user = user if isinstance(user, dict) else None
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", str(vsb_id)) or not founder_of(vsb_id, user) or (
+            not auth_enabled() and _entity_missing(vsb_id)):
+        raise HTTPException(status_code=404, detail=ENTITY_NOT_FOUND)
+    rows = []
+    for c in for_entity(vsb_id):
+        art = c.get("entity_artefact")
+        if not isinstance(art, dict) or not may_see(c, user):
+            continue
+        rows.append({"commission_id": c.get("id"), "state": c.get("state"),
+                     "what": str((c.get("need") or {}).get("what") or "")[:600],
+                     "draft": {"text": art.get("text"), "label": art.get("label") or ENTITY_DRAFT_LABEL,
+                               "at": art.get("at"), "job_id": art.get("job_id"), "served_by": art.get("served_by"),
+                               "is_external": art.get("is_external"),
+                               "evidence_level": art.get("evidence_level"),              # W727: the level, stated
+                               "evidence_level_number": art.get("evidence_level_number"),
+                               "evidence_basis": art.get("evidence_basis")}})
+    rows.sort(key=lambda r: str(r["draft"].get("at") or ""), reverse=True)
+    return {"vsb_id": vsb_id, "drafts": rows, "count": len(rows), "label": ENTITY_DRAFT_LABEL,
+            "for": "the entity's founder only"}
+
+
 def _entity_missing(vsb_id: str) -> bool:
     from agentic_core.api import vsb as _vsb
     try:
@@ -844,6 +957,20 @@ def trace(c: Dict[str, Any]) -> Dict[str, Any]:
         out["rows"] = _fig([{"id": r.get("id"), "status": (by.get(r.get("id")) or {}).get("status") or "not in the "
                              "register"} for r in notes.get("rows") or [] if isinstance(r, dict) and r.get("id")],
                            MEASURED if reg is not None else NOT_AVAILABLE)
+    #  FU-2953 (G71) - the ACP runs the cascade recorded for this commission, listed (ids, leg, verdict, files made)
+    try:
+        from agentic_core.interop.acp_client import cascade as _cascade2953
+        acp = [{"run_id": r.get("run_id"), "leg": r.get("leg"), "agent": r.get("agent"),
+                "verdict": (r.get("verdict") or {}).get("verdict"), "stop_reason": r.get("stop_reason"),
+                "made": len(r.get("made") or []), "promoted": r.get("promoted"), "state": r.get("state"),
+                "named_by_delivered_move": any((h.get("evidence") or {}).get("artefact") == ACP_RUN_PREFIX
+                                               + str(r.get("run_id")) for h in c.get("history") or []
+                                               if isinstance(h, dict) and h.get("to") == "delivered")}
+               for r in _cascade2953.runs_for(c["id"])]
+        out["acp_runs"] = _fig(acp, MEASURED) if acp else _fig([], NOT_AVAILABLE, "no ACP run is recorded for this "
+                                                                                 "commission")
+    except Exception as e:                       # noqa: BLE001 - a store not read whole is said, never zero
+        out["acp_runs"] = _fig(None, NOT_AVAILABLE, f"the ACP runs could not be read whole ({e.__class__.__name__})")
     vr = (c.get("verification") or {}).get("verify_run_id")
     out["verification"] = _fig(vr, MEASURED) if vr else _fig(None, NOT_AVAILABLE, "no verify run is named yet")
     out["labels"] = [MEASURED, OWNER_ENTERED, NOT_AVAILABLE]

@@ -67,3 +67,14 @@ def summary_of(doc: Dict[str, Any]) -> Dict[str, Any]:
     return {"given": {str(s): rated.count(s) for s in SCORES}, "rated": len(rated),
             "not_rated": sum(1 for r in ratable if not isinstance(r.get("rating"), dict)),
             "said": NEVER_INFERRED}
+
+
+def blank_words(request: Dict[str, Any]) -> int:
+    """FU-2922 (merged round G71) - a customer's erasure: the words they gave with a rating are blanked; the score, its
+    date and how it was given stay, so the counts of scores given do not change after the fact. 1 if a rating was there."""
+    rating = request.get("rating") if isinstance(request, dict) else None
+    if not isinstance(rating, dict):
+        return 0
+    rating["customer_words"] = None
+    rating["words_erased"] = True
+    return 1

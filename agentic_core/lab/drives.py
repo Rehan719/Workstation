@@ -101,6 +101,31 @@ def _store_file(data: pathlib.Path, name: Any) -> pathlib.Path:
     return p
 
 
+ENTITY_ID = re.compile(r"vsb-[a-z0-9][a-z0-9-]{0,40}")
+ENTITY_DIR = "vsb_entities"                             # agentic_core/api/vsb.py _VSB_STORE, under the data root
+
+
+def _seed_entity(data: pathlib.Path, ent: Any, people: Dict[str, str]) -> pathlib.Path:
+    """G63 (FU-2685) - one made-up entity record in the arm's data root (vsb_entities/<id>.json), bound to the account
+    id of the arm's person it names; an id of another shape, a person the arm did not make, or a path through a link is
+    refused, nothing written."""
+    if not isinstance(ent, dict) or not isinstance(ent.get("id"), str) or not ENTITY_ID.fullmatch(ent["id"]):
+        raise ValueError("an environment's entity is {id: vsb-..., owner: a person of the arm, name}")
+    uid = people.get(str(ent.get("owner")))
+    if not uid:
+        raise ValueError(f"the entity's owner {ent.get('owner')!r} is not a person this arm made")
+    folder = data / ENTITY_DIR
+    if data.is_symlink() or folder.is_symlink():
+        raise ValueError("the arm's entity folder is a symbolic link: nothing is written through it")
+    folder.mkdir(parents=True, exist_ok=True)
+    p = folder / f"{ent['id']}.json"
+    if os.path.realpath(str(p)) != os.path.join(os.path.realpath(str(folder)), p.name):
+        raise ValueError("the entity's file lies outside the arm's entity folder: nothing is written")
+    p.write_text(json.dumps({"vsb_id": ent["id"], "id": ent["id"], "name": str(ent.get("name") or "a made-up entity"),
+                             "owner_account_id": uid, "synthetic": True}), encoding="utf-8", newline="\n")
+    return p
+
+
 def environment_request(arm: Dict[str, Any], seed: str, trial: int, env: Dict[str, Any] = None) -> Dict[str, Any]:
     """An agent environment (P12.6): its initial state seeded in the arm's data root, its one request sent to the arm's
     own loopback server as its person, then the response and the stores its verifier reads."""
@@ -108,9 +133,17 @@ def environment_request(arm: Dict[str, Any], seed: str, trial: int, env: Dict[st
     data = pathlib.Path(arm["data"])
     for name, content in ((env.get("initial_state") or {}).get("stores") or {}).items():
         _store_file(data, name).write_text(json.dumps(content), encoding="utf-8", newline="\n")
+    #  G63 (FU-2685): an entity the environment seeds, bound to the arm's synthetic person it names (AE09's sibling,
+    #  owned by the first person), written where the arm's server reads entities
+    for ent in (env.get("initial_state") or {}).get("entities") or []:
+        _seed_entity(data, ent, arm.get("people") or {})
     req = env.get("request") or {}
+    as_ = req.get("as", "first")
+    headers = (arm.get("headers") or {}).get(as_)
+    if arm.get("headers") and headers is None:          # an arm that signs people in never sends as nobody instead
+        raise ValueError(f"the environment's request is sent as {as_!r}, a person this arm did not sign in")
     status, body = arm["transport"](req.get("method", "POST"), arm["base"] + req.get("path", "/"),
-                                    req.get("body"), (arm.get("headers") or {}).get(req.get("as", "first")))
+                                    req.get("body"), headers)
     stores = {}
     for name in env.get("reads") or []:
         try:

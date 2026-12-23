@@ -1,10 +1,10 @@
 // G47 (W1903, P6.2 clause 4; hold H57) - SETTINGS FROM WHAT YOU STATE, in Settings. The adult chooses an age band, a
-// role, a skill and how they like to learn, each from the server's fixed lists; the server works out five settings from
+// role, a skill and how they like to learn, each from the server's fixed lists; the server works out four settings from
 // those four answers alone (POST /api/v1/settings/stated/adapt keeps nothing and reads nothing else: no activity, device,
 // voice or history, X6) and says which answer each came from; "Use these settings" puts them into this page's
 // preferences, saved by Save preferences like every other one, and each can be changed by hand after. Theme sets the
-// appearance and high contrast, density the text size, navigation the guided affordances; pacing and layout are kept
-// as the person's stated choice. Held: with the hold closed (403) nothing is drawn.
+// appearance and high contrast, density the text size, navigation the guided affordances; pacing is kept as the
+// person's stated choice (the lesson player reads it). G62 (FU-2878): layout is no longer worked out (no page read it). Held: with the hold closed (403) nothing is drawn.
 import React, { useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../lib/api';
 import type { UserPrefs } from '../lib/userPrefs';
@@ -22,7 +22,6 @@ export function prefsFrom(w: Worked['settings']): Partial<UserPrefs> {
     fontScale: w.density?.value === 'large' ? 'large' : 'standard',
     guidedMode: w.navigation?.value !== 'open',
     pacing: w.pacing?.value === 'unhurried' ? 'unhurried' : 'standard',
-    layout: w.layout?.value === 'simple' ? 'simple' : 'standard',
   };
 }
 

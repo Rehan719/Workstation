@@ -904,7 +904,14 @@ def test_g25_registers_holds_erasure_and_the_writers_census(monkeypatch):
     for f in ("science/library.py", "science/bib.py", "science/atlas.py", "science/dossier.py", "science/exports.py",
               "ingestion/_doc_child.py", "lab/workers/docling_worker.py"):
         src = (ROOT / "agentic_core" / f).read_text(encoding="utf-8")
-        assert not re.search(r"\b(httpx|requests|urllib\.request|http\.client|aiohttp|egress)\b", src), f
+        #  CHANGED ON PURPOSE (G63, FU-2766): the library's import by DOI or PMID asks through the ONE gate when the
+        #  Owner's retrieval setting is on, so library.py names egress (its retrieval_on and, through the providers,
+        #  its request) and nothing else that sends; every other file here names neither
+        pattern = r"\b(httpx|requests|urllib\.request|http\.client|aiohttp)\b" if f == "science/library.py" else \
+            r"\b(httpx|requests|urllib\.request|http\.client|aiohttp|egress)\b"
+        assert not re.search(pattern, src), f
+    lib_src = (ROOT / "agentic_core/science/library.py").read_text(encoding="utf-8")
+    assert "egress.retrieval_on()" in lib_src and "egress.request" not in lib_src.replace("(egress.request:", "")
     assert set(json.loads((ROOT / "docs/SCIENCE_HAZARD_SCREEN.json").read_text(encoding="utf-8"))["surfaces"]) == \
         set(hazard.SURFACES)
     from agentic_core import body_cap

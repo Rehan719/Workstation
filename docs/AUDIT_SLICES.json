@@ -46,7 +46,8 @@
     "agentic_core.api.pricing",
     "agentic_core.api.v310.payments",
     "agentic_core.api.sole_trader",
-    "agentic_core.economy.qep_trust"
+    "agentic_core.economy.qep_trust",
+    "agentic_core.economy.qep_movements"
    ],
    "pages": []
   },

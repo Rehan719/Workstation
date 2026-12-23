@@ -7239,7 +7239,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1738 (merged round M23, 2026-11-29): FU-399 part 112, the page-guard census (scripts/page_guard_census.py writes docs/PAGE_GUARD_CENSUS.json; test_w1738_ holds it current). Of 1473 spine tests, 514 name a page (108 drive no route): 333 claim what a person sees, 58 the source, 123 unclassified by the rule; 4 scan-held disclosures now stand beside a render (the Genesis gate list, template notes and attach line; the Cockpit's review-gates panel), and 331 seen-claims are still held only by a scan. 168 pages, 189 rendered test files; 1594 declared data-testids, 979 queried by a rendered test, 615 not (81 built ids, 37 queried). Left for this row (the recommendation to the Owner: it closes when the census is guarded and no open plan item's clause is held only by a scan of what a person sees): the QEP roadmap, header and Recitation tab (P3.30); the P2.40 and P2.41 legs; the Deliverables and Genesis QMS chip; the Centres empty state; the cockpit's energy label; the remaining scan-only seen-claims counted above, carried then by one low row. W1770 (merged round M39, 2026-12-04; part 113, the census at W1770 with the round's guards in): of 1522 spine tests, 541 tests naming a page (110 drive no route): 344 claim what a person sees, 67 the source, 130 unclassified by the rule; 21 held by a render (the QEP header, Recitation tab and roadmap now among them), 21 open clause legs (0 held only by a scan), 338 scan-only seen claims (18 of them named by an open plan item); 194 pages, 242 rendered test files; 1932 declared data-testids, 1229 queried by a rendered test, 703 not. W1771 (merged round M39, 2026-12-04; parts 114 and 115, the briefs W1770 and W1771): the Deliverables and Genesis QMS chip, the fabric's run row and engine claim, the Centres empty state, the Living Enterprises target, the three 'held at 1 by the work budget' chips (the budget put in its holding state by monkeypatch in the kept capture), the host CPU window on the Home vital, the Introspection headroom bar and the cycle page, and the New-project default rendered against captured answers; the cockpit's energy label was already rendered (W1765's VSBCockpit.fee.test.tsx) and is named; the Quran platform's three disclosures rendered (part 113). scripts/page_guard_census.py names each beside its scan (RENDERS: 21) and the legs P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS: 21, 0 held only by a scan). The row does not close here: 18 other scan-only seen claims are named by open plan items (their own tests, by tag or by name: P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2; listed in docs/PAGE_GUARD_CENSUS.json as scan_only_open_item), so an open item's clause is still held only by a scan, which the close condition W1738 recorded refuses. It closes when each is rendered beside its scan (RENDERS) or its item closes. The 320 scan-only seen claims whose test no open item names are carried by the one low row registered beside this note. Held by test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_scan_only_claim_says_whether_an_open_item_names_it (L1 the census, L2 the renders, L3 the leftover count is the row's and this row stays open while an open item's scan stands) and test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line_says_the_hold (L2, L3). W1976 (F06, 2026-12-05): the scan-only seen claims an open item names are 18 on this base (P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2), so this row stays open: they close with their items or are rendered by them. The leftover row carries the 47 others (it fell from 326 on this base by 272 claims now held beside a render and 7 re-classings).",
+      "note": "W1738 (merged round M23, 2026-11-29): FU-399 part 112, the page-guard census (scripts/page_guard_census.py writes docs/PAGE_GUARD_CENSUS.json; test_w1738_ holds it current). Of 1473 spine tests, 514 name a page (108 drive no route): 333 claim what a person sees, 58 the source, 123 unclassified by the rule; 4 scan-held disclosures now stand beside a render (the Genesis gate list, template notes and attach line; the Cockpit's review-gates panel), and 331 seen-claims are still held only by a scan. 168 pages, 189 rendered test files; 1594 declared data-testids, 979 queried by a rendered test, 615 not (81 built ids, 37 queried). Left for this row (the recommendation to the Owner: it closes when the census is guarded and no open plan item's clause is held only by a scan of what a person sees): the QEP roadmap, header and Recitation tab (P3.30); the P2.40 and P2.41 legs; the Deliverables and Genesis QMS chip; the Centres empty state; the cockpit's energy label; the remaining scan-only seen-claims counted above, carried then by one low row. W1770 (merged round M39, 2026-12-04; part 113, the census at W1770 with the round's guards in): of 1522 spine tests, 541 tests naming a page (110 drive no route): 344 claim what a person sees, 67 the source, 130 unclassified by the rule; 21 held by a render (the QEP header, Recitation tab and roadmap now among them), 21 open clause legs (0 held only by a scan), 338 scan-only seen claims (18 of them named by an open plan item); 194 pages, 242 rendered test files; 1932 declared data-testids, 1229 queried by a rendered test, 703 not. W1771 (merged round M39, 2026-12-04; parts 114 and 115, the briefs W1770 and W1771): the Deliverables and Genesis QMS chip, the fabric's run row and engine claim, the Centres empty state, the Living Enterprises target, the three 'held at 1 by the work budget' chips (the budget put in its holding state by monkeypatch in the kept capture), the host CPU window on the Home vital, the Introspection headroom bar and the cycle page, and the New-project default rendered against captured answers; the cockpit's energy label was already rendered (W1765's VSBCockpit.fee.test.tsx) and is named; the Quran platform's three disclosures rendered (part 113). scripts/page_guard_census.py names each beside its scan (RENDERS: 21) and the legs P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS: 21, 0 held only by a scan). The row does not close here: 18 other scan-only seen claims are named by open plan items (their own tests, by tag or by name: P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2; listed in docs/PAGE_GUARD_CENSUS.json as scan_only_open_item), so an open item's clause is still held only by a scan, which the close condition W1738 recorded refuses. It closes when each is rendered beside its scan (RENDERS) or its item closes. The 320 scan-only seen claims whose test no open item names are carried by the one low row registered beside this note. Held by test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_scan_only_claim_says_whether_an_open_item_names_it (L1 the census, L2 the renders, L3 the leftover count is the row's and this row stays open while an open item's scan stands) and test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line_says_the_hold (L2, L3). W1976 (F06, 2026-12-05): the scan-only seen claims an open item names are 18 on this base (P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2), so this row stays open: they close with their items or are rendered by them. The leftover row carries the 47 others (it fell from 326 on this base by 272 claims now held beside a render and 7 re-classings). G63 (2026-12-22): not reached. G63 was split at the guards/back-end boundary (the plan's own risk note): its back-end rows were built and this conversion (the 81 text-scan page guards rendered, the 295 data-testids exercised) is left whole for the guards half, after G31 and G62 land (the pages they change). G63b (2026-12-22): not reached; the front-end half spent its time on the browser checks run for real (the journey green; the smoke and the appearance checks failing only on the Quran text source's 503, FU-2993) and the release machine's capped run (FU-1861). The conversion is left whole for its own round.",
       "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)",
       "batched_into": {
         "round": "F06",
@@ -21667,7 +21667,7 @@
       "slot": "P5.19",
       "status": "open",
       "closed_by": null,
-      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard.",
+      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A1), and the row stays open until that read is entered.",
       "slot_source": "chartered with the item in this round; it is the item's third clause",
       "tier": 3,
       "batched_into": {
@@ -27852,7 +27852,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G63 (2026-12-22): not reached: a measurement under the release machine's caps (memory, CPU share, the gateway's pacing apart) needs that machine or a capped container run, which this round's shared machine could not give. G63b (2026-12-22), built and run as a proxy, the row left open: scripts/release_caps_measure.py reads the caps and the memory from control groups (--cgroup, --cpu-cgroup; cgroup v1 or v2; the caps read, never typed), takes a request timeout (--timeout) and waits for /health before the closing pacing read; the register's two plan reads (the dry run's) joined its routes. Run once on a round's machine (not the release machine; no Docker daemon) with the tree's process held to 1 GiB, no swap beyond it and 0.25 of one CPU (the e2-micro's sustained share, from Google's machine-types page read 2026-12-22); kept whole in docs/release_caps_2026-12-22.json and read in docs/DEPLOYMENT.md (THE CAPPED RUN): peak memory 461.3 MiB after a request (465.4 over the run with boot), no OOM kill; the heaviest route GET /api/v1/plan/followups at a median of 72.3 s; refused at 4 callers at once on it; the gateway's pacing read apart (0 calls, limit 20). Times are an upper bound (a shared machine; the release machine may burst). The production brief's part 7 cites it and keeps its done line (the target machine is the Owner's). Found: FU-2994 (the register's read under the share). Held by integration_tests/test_g63b_release_caps.py. Left open (G63 review 2): its close is a run of the release image held to the caps (a Docker daemon, or the Owner's run on the release machine), which this machine cannot give; the cgroup run is a proxy of the tree's process, not the image's.",
       "slot_source": "P4.5: a pre-flight measurement that gates no deploy"
     },
     {
@@ -29208,7 +29208,7 @@
       "slot": "P5.17",
       "status": "open",
       "closed_by": null,
-      "note": "2026-11-29, W1773 (merged round M24, with W1774): built - scripts/qep_journey.mjs drives the adult journey at 375px and 1280px, keyboard only, every control found by its accessible name, the eight steps and the three failure cases (422, 503, 503), the publisher stood in by the app's own captures; Spine CI runs it as one step of the browser smoke job, bounded at 3 minutes; the coverage row qep-adult-memorisation-journey is a journey (held by test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven, S3). Driven green at both widths on the build machine only. Review 1 (2026-11-29) held the close: this row closes on the journey step's first green run in Spine CI, citing that run's log, and stays open until then.",
+      "note": "2026-11-29, W1773 (merged round M24, with W1774): built - scripts/qep_journey.mjs drives the adult journey at 375px and 1280px, keyboard only, every control found by its accessible name, the eight steps and the three failure cases (422, 503, 503), the publisher stood in by the app's own captures; Spine CI runs it as one step of the browser smoke job, bounded at 3 minutes; the coverage row qep-adult-memorisation-journey is a journey (held by test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven, S3). Driven green at both widths on the build machine only. Review 1 (2026-11-29) held the close: this row closes on the journey step's first green run in Spine CI, citing that run's log, and stays open until then. G63 (2026-12-22): not closable here: its close is the journey step's first green run in Spine CI, read from that run's log; no browser and no CI runner are reached from this round's machine (Playwright is not installed here, and none was installed). G63b (2026-12-22): driven green here for the first time off the build machine: scripts/qep_journey.mjs against the built app and a loopback backend (AI_DISABLE_LOCAL=1, a fresh data root), Chromium through Node's Playwright, every step and the three failure cases at 375px and 1280px, keyboard only (\"JOURNEY ok: 8 steps and 3 failure cases at 375px and 1280px, keyboard only\"). Not closed: the review held its close to the journey step's first green run in Spine CI, read from that run's log, and nothing here pushes or reaches a runner.",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
       "batched_into": {
         "round": "W2407",
@@ -31855,7 +31855,7 @@
       "slot": "P5.9",
       "status": "open",
       "closed_by": null,
-      "note": "W1975 (F05), read 2026-12-05 at the publisher: the self-employment (short) publication page (last updated 6 April 2026) lists the form and notes named (2026), for the 2025 to 2026 tax year, and none for 2026 to 2027; the deadlines page states the paper return (31 October 2026), the online return and the payment (31 January 2027) for 2025 to 2026 only. Not published yet, so nothing was read into the pack; the row stays open and batched.",
+      "note": "W1975 (F05), read 2026-12-05 at the publisher: the self-employment (short) publication page (last updated 6 April 2026) lists the form and notes named (2026), for the 2025 to 2026 tax year, and none for 2026 to 2027; the deadlines page states the paper return (31 October 2026), the online return and the payment (31 January 2027) for 2025 to 2026 only. Not published yet, so nothing was read into the pack; the row stays open and batched. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A2), and the row stays open until that read is entered. Whether the 2026 to 2027 pages are published at all is the first thing the check reports.",
       "slot_source": "P5.9, as the pack's row (W1683): the pack's records of what the pages give, for a calendar of what is owed and when that computes no tax and files nothing, are that item's clause 4",
       "tier": 3,
       "batched_into": {
@@ -32396,7 +32396,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it.",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A3), and the row stays open until that read is entered.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -32421,7 +32421,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so.",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A4), and the row stays open until that read is entered.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -33099,8 +33099,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "",
       "slot_source": "P5.1 (one tenant's journey, driven and read back from its stores), the item this row is under",
       "tier": 3,
@@ -33109,7 +33109,12 @@
         "file": "agentic_core/api/genesis.py",
         "by": "W1767",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P5.1): both establish paths record the id they mint on the request; when the establishment ends (a raise, a lost claim, a stream cut), an id whose entity was not saved is taken off the living roster (living_vsbs.deregister: the row only). Guard: test_fu2089_ raises between the registration and the save on each path and reads the roster. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2090",
@@ -33321,7 +33326,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1975 (F05, 2026-12-05): not reached in this round (each fixture's capture rewritten as a temporary test whose switches go through monkeypatch and whose publisher is a stand-in); left open as it was batched.",
+      "note": "W1975 (F05, 2026-12-05): not reached in this round (each fixture's capture rewritten as a temporary test whose switches go through monkeypatch and whose publisher is a stand-in); left open as it was batched. G63 (2026-12-22): not reached; the seventeen capture scripts (switches only through a test's monkeypatch, the publisher a stand-in) are the guards half's. G63b (2026-12-22): not reached; the seventeen capture scripts are left whole for their own round.",
       "slot_source": "P5.1 (the round tools a build is checked with): found by M15's census of the fixtures' capture scripts (W1769's brief, FU-1963's ACCEPT); not closed here because rewriting a capture as a test that sets sign-in only through monkeypatch, or reaches no outside address, is a capture of its own, and the brief forbids changing what a fixture holds",
       "tier": 2,
       "batched_into": {
@@ -33541,7 +33546,7 @@
       "slot": "P5.20",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A5), and the row stays open until that read is entered.",
       "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 7, the source re-read)",
       "tier": 3,
       "batched_into": {
@@ -33662,8 +33667,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6100",
       "note": "",
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
@@ -33672,7 +33677,12 @@
         "file": "docs/SOURCES.json",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G61: two patterns in docs/SOURCES.json (regulations and orders by name and year; S.I. and S.S.I. numbers); the check found six names with no row and each was given one (four names added to read rows, ecr-2002-reg6 entered from the pack's read, dp-charges-regulations-2018 named and not read); test_g61_sources_and_revisions.py drives a planted name of each kind. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2112",
@@ -33693,7 +33703,7 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": "W1975 (F05, 2026-12-05): not reached in this round (21 typed descriptions on five pages need a served sentence each, the pages reading it and their pinned tests and fixtures moved); left open as it was batched.",
+      "note": "W1975 (F05, 2026-12-05): not reached in this round (21 typed descriptions on five pages need a served sentence each, the pages reading it and their pinned tests and fixtures moved); left open as it was batched. G62 (merged round, 2026-12-22): not built in G62 (21 typed descriptions on six domain pages, each needing a served sentence or a listed route behaviour with a driven guard; ScienceHub.tsx and ReligionHub.tsx are G31's files, reviewed and not landed). It stays open for the next round on the domain pages.",
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
       "batched_into": {
@@ -33715,8 +33725,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6100",
       "note": "",
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
@@ -33725,7 +33735,12 @@
         "file": "docs/SOURCES.json",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G61: the three rows say why they are not read and what reading waits (not_read); the check refuses a row named and not read that says neither; the reading itself is FU-2981 (the Owner's laptop list). Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2114",
@@ -34142,7 +34157,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G63 (2026-12-22): not closable here: its ACCEPT is the release-image job's first green run on GitHub, read; nothing here pushes or reaches a runner. G63b (2026-12-22): not closable here: no Docker daemon on this machine and no runner reached; the release image was neither built nor booted. The capped run of the tree's process (FU-1861, docs/release_caps_2026-12-22.json) is not the image's run.",
       "slot_source": "P4.5 (the release machine): the plan's optional CI image job",
       "tier": 2,
       "batched_into": {
@@ -34167,7 +34182,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G63 (2026-12-22): not closable here: the limit is recomputed from the release-image job's own measured runs, of which there are none yet (FU-2130). G63b (2026-12-22): not closable here: the release-image job still has no run of its own (FU-2130).",
       "slot_source": "P4.5 (the release machine): W1678's rule on the new job",
       "tier": 2,
       "batched_into": {
@@ -34322,7 +34337,7 @@
       "slot": "P5.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A6), and the row stays open until that read is entered.",
       "slot_source": "P5.13 (Care: routes and checks only, nothing only a clinician may write) (clause 3, the other nations)",
       "tier": 2,
       "batched_into": {
@@ -35010,7 +35025,7 @@
       "slot": "P6.18",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). LIC2 (2026-12-21): the Owner's licence check (the Owner's laptop session, read-only) read Tanzil's licence page again: CC BY 3.0 with Tanzil's stricter terms, verbatim copies only (changing the text is not allowed), commercial use allowed, crediting the Tanzil Project with a link and keeping its notice; verdict PASS, entered on row tanzil-text-licence (its licence_check). Nothing was fetched or pinned and nothing is released: the file and its pin are still the round's, and the scholar's review (H09, H16) still holds; the row stays open.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). G70 (merged round, 2026-12-22) did NOT pin the file: no licensed Tanzil file is in the tree yet (the Owner places it; the licence check of 21 Dec reads PASS, verbatim with credit). The 0.25-day rider runs once the file is placed.",
       "slot_source": "the Owner chose the file on 4 Dec and ruled on 2026-12-11 (E6) that a round puts it in the tree and pins it: P6.18 clause 1's",
       "tier": 3
     },
@@ -35128,7 +35143,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62 (VSBCockpit.tsx is G31's file, reviewed and not landed; the Cockpit's thirteen rendered tests read it as it is). It stays open for the round after G31 lands.",
       "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; the Genesis panel and the Cockpit are surfaces of the tenant's journey, which P5.1's rounds build",
       "tier": 3,
       "batched_into": {
@@ -35181,7 +35196,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1976 (F06, 2026-12-05): 272 of the scan-only seen claims are now held beside their scans by a rendered test (a test already in the tree, or one that parts 2 to 6 extended or added) that reads what the page says after it settles on a captured answer (scripts/page_guard_census.py W1976_HELD, each naming the rendered file and the test in it), and 7 are re-classed with their reasons (OVERRIDES, W1976). 47 remain held only by a scan (docs/PAGE_GUARD_CENSUS.json scan_only_no_open_clause; most on VSBCockpit.tsx 13, GenesisJourney.tsx 11, VSBEconomy.tsx 8, SwarmIntelligence.tsx 8, NativeAI.tsx 7, ResourceFabric.tsx 7, DomainTool.tsx 6, CognitionIntegration.tsx 6; part 5 (W1976e), 2026-12-05, added seven captures and gave a data-testid to the element that carries a claim where a scan named none; part 6 (W1976f), 2026-12-06, added eighteen captures (the w1976f_*_capture.py scripts: the Quran studio's delivered features, support, projects, review records, operations history, a Genesis pack, the fabric's kept proposal, the cockpit's old record and listed repository, transfers, held economy actions, change records, the religion floor, the generated plan, the recitation player, the companion's figure, contracts, the wallet and an immune review flag), no page change; part 7 (W1976g), 2026-12-06, held seventeen more: some by renders already in the tree on a captured answer, the rest by new rendered files, with six captures (the w1976g_*_capture.py scripts: a tafsir past its range cap, each entity's work budget, a refreshed strategic layer, a second cascade given development actions, the insights from made-up projects, and three stores read torn), and gave a data-testid (an attribute only) to the element that carries a claim where a scan named none; what remains needs a state no kept script may make honestly (a model serving, an outside host or a credential, sign-in on) or a capture of a state not yet made, listed by scan, each with its date, in the W1976g notes); they land as their own round, and this row stays open with its count until it reaches 0. PR 479 (2026-12-12): the smoke fix's guard test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview names PreviewBanner.tsx and is held only by a scan (the census pairs no render with it: PreviewBanner.test.tsx renders the page, and no RENDERS entry holds this claim), so 48 remain held only by a scan (scripts/page_guard_census.py --write). G12 (F06's last part, merged round G12, 2026-12-12): 275 of the scan-only seen claims are now held beside their scans by a render (W1976_HELD) and 9 re-classed with their reasons, so 43 remain held only by a scan. Three more are held: W492's (what serves on the Native AI page, by a case added to NativeAI.test.tsx on W1976's capture), W724's and W1970's (a statute provision drawn word for word with what travels with it, closing words after the limbs with no \"()\", a line set out as a list said so: StatutePanel.provision.test.tsx on a new capture, scripts/round_tools/captures/g12_statute_capture.py, the publisher replaced by the made-up sample and no model asked); two are re-classed: test_w3400_pr479_'s seen markers are an HTML document the preview's door marks, and test_w1958_'s App.tsx's closing tags read for the gate's order (OVERRIDES, each with its reason). The 43 left need a capture of a state no kept script yet makes (the probe of every rendered test's page at its end, run in G12, found most of their data-testids drawn by no test on a captured answer: VSBCockpit, GenesisJourney, VSBEconomy, SwarmIntelligence and the cell panel's runs) and are not closed here; the row stays open with its count. Held by test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_classed_with_its_reason.",
+      "note": "W1976 (F06, 2026-12-05): 272 of the scan-only seen claims are now held beside their scans by a rendered test (a test already in the tree, or one that parts 2 to 6 extended or added) that reads what the page says after it settles on a captured answer (scripts/page_guard_census.py W1976_HELD, each naming the rendered file and the test in it), and 7 are re-classed with their reasons (OVERRIDES, W1976). 47 remain held only by a scan (docs/PAGE_GUARD_CENSUS.json scan_only_no_open_clause; most on VSBCockpit.tsx 13, GenesisJourney.tsx 11, VSBEconomy.tsx 8, SwarmIntelligence.tsx 8, NativeAI.tsx 7, ResourceFabric.tsx 7, DomainTool.tsx 6, CognitionIntegration.tsx 6; part 5 (W1976e), 2026-12-05, added seven captures and gave a data-testid to the element that carries a claim where a scan named none; part 6 (W1976f), 2026-12-06, added eighteen captures (the w1976f_*_capture.py scripts: the Quran studio's delivered features, support, projects, review records, operations history, a Genesis pack, the fabric's kept proposal, the cockpit's old record and listed repository, transfers, held economy actions, change records, the religion floor, the generated plan, the recitation player, the companion's figure, contracts, the wallet and an immune review flag), no page change; part 7 (W1976g), 2026-12-06, held seventeen more: some by renders already in the tree on a captured answer, the rest by new rendered files, with six captures (the w1976g_*_capture.py scripts: a tafsir past its range cap, each entity's work budget, a refreshed strategic layer, a second cascade given development actions, the insights from made-up projects, and three stores read torn), and gave a data-testid (an attribute only) to the element that carries a claim where a scan named none; what remains needs a state no kept script may make honestly (a model serving, an outside host or a credential, sign-in on) or a capture of a state not yet made, listed by scan, each with its date, in the W1976g notes); they land as their own round, and this row stays open with its count until it reaches 0. PR 479 (2026-12-12): the smoke fix's guard test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview names PreviewBanner.tsx and is held only by a scan (the census pairs no render with it: PreviewBanner.test.tsx renders the page, and no RENDERS entry holds this claim), so 48 remain held only by a scan (scripts/page_guard_census.py --write). G12 (F06's last part, merged round G12, 2026-12-12): 275 of the scan-only seen claims are now held beside their scans by a render (W1976_HELD) and 9 re-classed with their reasons, so 43 remain held only by a scan. Three more are held: W492's (what serves on the Native AI page, by a case added to NativeAI.test.tsx on W1976's capture), W724's and W1970's (a statute provision drawn word for word with what travels with it, closing words after the limbs with no \"()\", a line set out as a list said so: StatutePanel.provision.test.tsx on a new capture, scripts/round_tools/captures/g12_statute_capture.py, the publisher replaced by the made-up sample and no model asked); two are re-classed: test_w3400_pr479_'s seen markers are an HTML document the preview's door marks, and test_w1958_'s App.tsx's closing tags read for the gate's order (OVERRIDES, each with its reason). The 43 left need a capture of a state no kept script yet makes (the probe of every rendered test's page at its end, run in G12, found most of their data-testids drawn by no test on a captured answer: VSBCockpit, GenesisJourney, VSBEconomy, SwarmIntelligence and the cell panel's runs) and are not closed here; the row stays open with its count. Held by test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_classed_with_its_reason. G63 (2026-12-22): not reached; the 43 scan-only claims wait for the guards half of G63 (split at the guards/back-end boundary), each needing a capture of a state no kept script yet makes. G63b (2026-12-22): not reached; the 43 scan-only claims stay, each needing a capture of a state no kept script yet makes. Left whole for its own round.",
       "slot_source": "P5.1 (one tenant, concept to commercial output): the page-guard census carried on, the page guards a person's view needs (the census's row rode P5.1)",
       "tier": 3,
       "batched_into": {
@@ -35521,10 +35536,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.41",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "",
-      "slot_source": "P2.41: W738's faith-content rule on every door, found by review 2 of F03"
+      "slot_source": "P2.41: W738's faith-content rule on every door, found by review 2 of F03",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P2.41): the website a model writes is kept inert where it is stored (agentic_core/synthesis/inert_page.py, on /generate and on the stream's stored copy) and where it is drawn (lib/inertPage.ts): no script, no embedded document, no event attribute or code address, no generated style content (content, quotes, list markers, @counter-style), and a style sheet's escape for an Arabic-script letter withheld. The preview frame is sandboxed with no permission (no allow-scripts) and the page carries a policy that runs no script; Open in Tab opens the same inert page. Guards: test_g62_design3.py test_fu2186_ and SynthesisStudio.preview.g62.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2187",
@@ -35584,8 +35604,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "W2406 (merged round G12, D04, 2026-12-12): not built in G12. The merged plan's G12 row does not list this row, and its ACCEPT is a served header the perimeter sends and a guard reads from the served shell (a server change, P4.1's), with the synthesis studio's website preview and the preview's marked pages to be admitted by it; G12 changed index.html only to name the favicon. The pre-paint script is unchanged, so its hash in W2401's notes still holds. It rides P4.1 for the round that builds the served headers.",
       "slot_source": "the perimeter P4.1 closes before sign-in is switched on is where a served header belongs; no route owns index.html",
       "tier": 3,
@@ -35594,7 +35614,12 @@
         "file": "apps/workstation-superapp/index.html",
         "by": "W2401",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P4.1): the served shell (app_mvp._mount_pages, / and every page fallback, a listed name's page too) carries agentic_core/spa_csp.py's policy: scripts same-origin plus the pre-paint script by its SHA-256, reads same-origin, no eval or plugin objects, framed by itself; .gitattributes keeps index.html LF so the hash holds on Windows. Media admits https: for the recitation player's audio address (FU-2990 narrows it). Guard: test_fu2189_ reads the header from the served shell and fails on an inline script the policy does not name (driven with a planted one). Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2190",
@@ -36347,8 +36372,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "",
       "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
       "tier": 3,
@@ -36357,7 +36382,12 @@
         "file": "scripts/read_census.py",
         "by": "W1975",
         "on": "2026-12-05"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: scripts/read_census.py reads the parameter's declared type where FastAPI's ModelField carries it (field_info.annotation; param_type), and fills int/float with a number, bool False, Optional unwrapped, an Enum or a Literal with its first value. The census as nobody on a fresh root (22 Dec): 559 GETs examined, 380 answered 2xx; 0 findings, 0 first-touch creations, nothing stale, no entry fault; the three Qur'an reads FU-2222 names now pass validation and answer 503 (the publisher is not reached with no network: the route ran, and nothing it wrote was found), and no GET answers 422 for an integer parameter (the 7 left answer 422 for a word or a path of their own shape). Nothing new to declare in docs/READ_CENSUS.json. Held by test_w1737_ and test_g63_backend test_fu2222_. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2223",
@@ -36743,7 +36773,7 @@
       "slot": "P11.15",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "page wave 1 (P11.15) moves the pages that draw these pairs to semantic tokens",
       "tier": 2
     },
@@ -36762,7 +36792,7 @@
       "slot": "P11.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "the shell at 320px and 375px is P11.14's (merged round D05); the appearance smoke found it",
       "tier": 2
     },
@@ -36782,7 +36812,7 @@
       "slot": "P11.8",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "packages/ui's Button is P11.8's (shared components on tokens, merged round D03); the smoke found it",
       "tier": 2
     },
@@ -36805,7 +36835,7 @@
       "slot": "P11.15",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "a page wave's token work (P11.15) or the shell's (P11.11-P11.12) moves each; the smoke found them",
       "tier": 2
     },
@@ -37201,7 +37231,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): built in part. whoami (lib/auth.ts) now shares a read of /auth/me still out for the token held now (never one for another token; nothing kept after the answer), so the boot probe, the identity hook and the appearance hold's reader ask it once between them; the appearance hold is not asked when the session answers 401 (lib/appearanceHold.ts); the shell reads the session before the avatar and asks /avatar/status only once the session is read and is not 401 (useAvatarSession(asks)); the streams socket already waited for the session (W2704). Left open for the rest of 'the session read once': ChildModeGate.tsx and ReviewBand.tsx still fetch /auth/me themselves (two reads beside whoami's; ChildModeGate is G31's file); this row closes when they read it through whoami. Guards: test_g62_design3.py test_fu2256_ and lib/signedOut.g62.test.tsx.",
       "tier": 2
     },
     {
@@ -38200,7 +38230,7 @@
       "slot": "P10.6",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision C29: their hosts are allowed for one round's session so that the round reads the two terms pages and the API documentation. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P10.6, the item that builds it (W3401).",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision C29: their hosts are allowed for one round's session so that the round reads the two terms pages and the API documentation. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P10.6, the item that builds it (W3401). G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A7), and the row stays open until that read is entered.",
       "slot_source": "the Owner ruled on 2026-12-11 (C29): the hosts allowed for one round's session to read the terms; P10.6's round reads them"
     },
     {
@@ -38880,10 +38910,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6100",
       "note": "",
-      "slot_source": "W3024 charters P14.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.14 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G61: P14.14's record that the 2026-12-15 revision was not published (the item's second branch), each clause guarded in test_g61_sources_and_revisions.py; P14.14 stays open for its riders (FU-2865, FU-2866, FU-2946, FU-2982). Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2330",
@@ -40087,10 +40122,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.34",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3124",
       "note": "",
-      "slot_source": "W3024 charters P16.34 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.34 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/cdc.py on the kit's HEAVY_SERVICES cdc: no Java in any build file; the connector's configuration checked first (loopback literal, reference database, read only, no password in clear); SERVICE_CDC off and protected; changes land through staging.land as a polled cursor's checkpoint would move. test_w3124_; the live run is FU-2977 Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2390",
@@ -40104,10 +40144,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.35",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3125",
       "note": "",
-      "slot_source": "W3024 charters P16.35 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.35 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/extract_text.py: a file only from the raw zone as its screened bytes, of a document kind, to one named send endpoint; SERVICE_TIKA off and protected; no Java in any build file. test_w3125_ Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2391",
@@ -40121,10 +40166,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.36",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3126",
       "note": "",
-      "slot_source": "W3024 charters P16.36 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.36 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/process_mining.py: never imported (static reads of every tracked module and build file); synthetic event logs with the maker's marker only; SERVICE_PM4PY off and protected. test_w3126_ Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2392",
@@ -40138,10 +40188,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.37",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3127",
       "note": "",
-      "slot_source": "W3024 charters P16.37 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.37 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/lineage_export.py: an export of the one lineage record type, no transport; locks pending and the product's lock unchanged; the environment only with its switch on, its lock pinned and its lead promoted by a person. test_w3127_; the adapter is FU-2978 Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2393",
@@ -40155,10 +40210,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.38",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3128",
       "note": "",
-      "slot_source": "W3024 charters P16.38 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.38 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/profile_large.py and lab/workers/duckdb_worker.py: a staged copy only, no zone written, no value returned; lock pending; a lead until a person promotes it. test_w3128_; the adapter's first run is FU-2979 Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2394",
@@ -40960,11 +41020,17 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "",
       "slot_source": "W3201: the money and Board areas have no open owner (retired with P2.18); the fifteenth truth pass, which the final audit closes, carries it as it carries FU-2427",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P2.40): the transfer route's gate refusal (W3201's 503) is marked X-Transfer-Refused-By: gate, and the page says it as the gate's refusal in the route's own sentence; the dead branches are gone and a retry inside the gate is said by retried_inside_gate. Guards: test_fu2429_ and EconomyOperations.gate.g62.test.tsx. Learned: nothing new was learned",
+      "reachability_check": "grep of agentic_core for ungated_bypass_logged and allowed_action_retried as a returned status: none since W3201",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2430",
@@ -41850,11 +41916,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P12.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "",
       "tier": 2,
-      "slot_source": "G04 (W3002): P12.7(1) is the model-name guard's item and O04's W2507 builds it; this row is the part W3002 kept with an exact count until that round"
+      "slot_source": "G04 (W3002): P12.7(1) is the model-name guard's item and O04's W2507 builds it; this row is the part W3002 kept with an exact count until that round",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: scripts/demo_backend.py names no model: the small model is read from the machine, the runtime role's setting WS_MODEL_RUNTIME_SMALL (held equal to model_roles.RUNTIME_SMALL_SETTING), else the demo store's sidecar demo_small_model.json written once by 'remember-model <tag>' (never inside the repository); SMALL_MODEL removed; its exact count left _W2002_KEPT; the W2708 guard reads the role. The Owner's laptop runs 'python scripts/demo_backend.py remember-model <the small model>' once (or sets the role setting) to keep the small model the demo used. Held by test_w2708_the_demo_launcher_picks_the_small_model_... and test_g63_backend test_fu2511_. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2512",
@@ -42030,10 +42101,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P10.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; landed by W3407): the Owner's part is done: a research reader in the Owner's laptop session read one published worked example for each of the 16 methods (docs/owner_sitting1/stats_examples.json: citations and numbers only, no passages; three figures re-checked against their pages). Still the round's: record them in docs/SCIENCE_STATS_VALIDATION.json and make test_w2316 compare the engine with each to its stated tolerance (slotted to P10.18, planned for G63).",
-      "slot_source": "the Owner supplied the worked examples at Sitting 1 (docs/owner_sitting1/stats_examples.json, 18 Dec 2026); recording them in docs/SCIENCE_STATS_VALIDATION.json and adding test_w2316's comparisons is the round's work, planned for G63 (the Science and lab back-end rows)"
+      "slot_source": "the Owner supplied the worked examples at Sitting 1 (docs/owner_sitting1/stats_examples.json, 18 Dec 2026); recording them in docs/SCIENCE_STATS_VALIDATION.json and adding test_w2316's comparisons is the round's work, planned for G63 (the Science and lab back-end rows)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63 (rider from coverage audit 2): the 16 published worked examples read at Owner sitting 1 (docs/owner_sitting1/stats_examples.json) recorded in docs/SCIENCE_STATS_VALIDATION.json published_worked_examples (17 entries: each method's example, the Welch t's second; inputs and printed figures copied by script, never typed; each with its source, section, the sitting entry and what is not compared and why); test_w2316 L1 compares the engine with each printed figure to half a unit of its last digit (never finer than 1e-12), every method covered. Held by test_w2316_ and test_g63_backend test_fu2521_. REML stays FU-2522. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2522",
@@ -42805,11 +42881,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "G67 (2026-12-20): the Owner's signing key is now made and pinned (FU-2453), but this row's ACCEPT is not about the key: the maker must seed the sandbox's synthetic accounts and sign in the environment's named person so that AE09 runs as a person who does not own the sibling, with a guard driving a made-up transport. None of that is built yet, so the row stays open on P12.6; signing the lab's requests with the pinned key is FU-2924.",
       "slot_source": "P12.6 clause 1: the entity-scoped environment",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: the arm's maker writes two synthetic people (first, second) into the arm's own users store and signs each in through the sandbox; an environment's request is sent as the person it names, and a signed-in arm never sends as nobody instead. docs/AGENT_ENVIRONMENTS.json version 2 (re-digested; every environment_request drive digest renewed): an environment may seed a made-up entity bound to one of the arm's people (initial_state.entities); AE09 seeds the sibling as the first person's and asks as the second. The verifier is unchanged. Driven with a made-up transport that answers by the signed-in person (second: 404, pass; the owner: 200, fail). The first real run of AE09 on a worker is the lab's; set version 2 means earlier runs are on version 1. Held by test_g63_backend test_fu2685_ and test_g09_lab test_w2505_an_env_arms_requests_are_signed_in_... Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2686",
@@ -42919,8 +43000,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P11.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "",
       "slot_source": "P11.11 clause 1 (the mark as the PWA icon) is the clause this leaves open",
       "tier": 3,
@@ -42929,7 +43010,12 @@
         "file": "apps/workstation-superapp/index.html",
         "by": "W2411",
         "on": "2026-12-12"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P11.11 clause 1): public/manifest.webmanifest names the app and the mark (favicon.svg, and icon-192.png and icon-512.png drawn from it by scripts/render_app_icons.py); index.html links it. Nothing else of an install is claimed. Guard: test_fu2700_. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2701",
@@ -42945,11 +43031,17 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P11.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "",
       "slot_source": "the header's mode selector (P11.11 clause 2, MQ34) was the writer; its readers are left",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P11.11): currentMode, setCurrentMode and ModeType removed from packages/shared; the sidebar's and the dock launcher's REST greys removed. Learned: nothing new was learned",
+      "reachability_check": "grep of packages/ and apps/workstation-superapp/src for currentMode, setCurrentMode and ModeType: no writer since W2406 (G12) took the header's selector and the dock's Apply REST Mode out; test_fu2701_ holds that no file names them",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2702",
@@ -42966,7 +43058,7 @@
       "slot": "P11.17",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "page waves 2-3 (P11.17) run the same codemod over the pages that keep these reads",
       "tier": 3
     },
@@ -43877,7 +43969,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered.",
       "slot_source": "BM-16 (P16.19, G39) delivers the profiles on fixtures by design; checking the finance profiles against current exports needs an account, so it rides the migration's completion (P16.25) with FU-2846, before any real record (P16.26)",
       "tier": 3
     },
@@ -43949,7 +44041,7 @@
       "slot": "P13.16",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks.",
       "slot_source": "P13.16's register: a row's primary source read and dated",
       "tier": 3
     },
@@ -44009,7 +44101,7 @@
       "slot": "P12.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A9), and the row stays open until that read is entered. The install-step time from the first CI runs is the coordinating session's read of the Actions API, not done here.",
       "slot_source": "G29 review 2: re-reading public pages and reading CI's own job times are a round's and the coordinator's work, not data the Owner supplies (P12.10 clause 2: not registered as an Owner row)",
       "tier": 2
     },
@@ -44163,11 +44255,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P10.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "",
       "tier": 2,
-      "slot_source": "G40 (W2327) closed P10.24 within its brief; a dossier watched by the Observatory is the person's evidence store's work: the open Science item on that store (P10.3)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; a dossier watched by the Observatory is the person's evidence store's work: the open Science item on that store (P10.3)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: a topic may watch the person's own dossier (watch {dossier: id}); a run assembles the dossier again from the same inputs as they are then (dossier.propose: nothing searched, no model) and, when it differs from the latest version, keeps an open proposal (dup-...); the person accepts (dossier.remake appends the version, refused if the records moved again since the proposal) or dismisses; no version is edited. Held by test_g63_backend test_fu2765_ (test_g33's DOSSIER_NOT_WATCHED leg changed on purpose). Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2766",
@@ -44181,11 +44278,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P10.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "",
       "tier": 2,
-      "slot_source": "G40 (W2327) closed P10.24 within its brief; an import's lookup goes through the one scholarly egress gate: the open item that owns it (P10.5)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; an import's lookup goes through the one scholarly egress gate: the open item that owns it (P10.5)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: library.add_by_id, with the Owner's retrieval setting on (egress.retrieval_on, read at the call), looks a DOI up at Crossref (work_by_doi) and a PMID at Europe PMC (search), each only through egress.request (admission, hold, class person_entered, rates); verify.level_a judges level A; a resolving record is kept by providers.keep as a re-retrieval of the entered source and the item carries level A's outcome. Off (as shipped): nothing is sent, LEVEL_A_SAID as before. The route runs it off the event loop. Held by test_g63_backend test_fu2766_ (socket check; the real gate with nothing admitted refuses). Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2767",
@@ -44200,11 +44302,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P10.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6300",
       "note": "",
       "tier": 2,
-      "slot_source": "G40 (W2327) closed P10.24 within its brief; a provider's citation relation kept is a record of the person's evidence store: the open Science item on that store (P10.3)"
+      "slot_source": "G40 (W2327) closed P10.24 within its brief; a provider's citation relation kept is a record of the person's evidence store: the open Science item on that store (P10.3)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G63: the held provider's citations() states each relation it read (citing, cited); the deep enquiry's one hop keeps each relation between a record read and a cited work kept in the person's store (map citations: citing source, cited source, the provider that said it, when; one record per pair and sayer); the atlas draws it with made_by and date, and draws the cited work's node when it lies outside the scope (it raised KeyError before). Held by test_g63_backend test_fu2767_. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2768",
@@ -44243,10 +44350,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6100",
       "note": "",
-      "slot_source": "P14.14: MCP-F01 (W2915) delivers it; it waits for the revision's publication"
+      "slot_source": "P14.14: MCP-F01 (W2915) delivers it; it waits for the revision's publication",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G61: recorded as not published (checked on the Owner's laptop on 2026-12-20; next expected 2027-03-30, the roadmap's target); the platform stays on 2026-07-28 by OD-R2; docs/PROTOCOL_REGISTER.json MCP revision_watch, locks/worker/mcp_types.txt stays pending; the next move is FU-2982. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2770",
@@ -45106,11 +45218,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.25",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3124",
       "note": "",
       "slot_source": "the migration's completion (P16.25) closes the established pathway end to end; activation is its last stage before launch",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/migration/execute.py activate() and POST /api/v1/genesis/established/activate (merged round G60): a person, the representative, under a current mandate, the blueprint's current digest approved, after the Owner's customer-import release, with migration.activate approved by a person and ratified by the Board (single use); appends the activation to the record and its profile, lifts restricted, restores status. test_fu2814_ (before the release, a machine, unratified, the biobus's decision, stale, revoked, another person, twice) Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2815",
@@ -45145,7 +45262,7 @@
       "slot": "P9.4",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) BUILT it: agentic_core/org/comms.py keeps each channel as fixed-size segments (SEG_SIZE 200 messages, seg/NNNNNN.json), message-id and idempotency buckets (ids/, keys/: 256 each, the key hashed with its author) and a head (the sequence, the commit point, and each reader's own markers, kept apart), every file written whole under the channel's one lock (W1517); post, the AI draft's send, edit, removal, acknowledgement, both markers, a page and the batched import read and write only the files they touch; the erasure, the export, the imported-subject tombstone, the census and known_here walk every segment; a channel in the one-document shape is moved into its segments at its first read or write. Guards test_g71_org_voice.py::test_fu2816_ (10,000 posts, the bytes written per post and the median time flat; every writer, reader, erasure and export; the store rules), blinds B1-B7. G42's pair channel (org_between) is not on it yet: FU-2986. To close at G71's landing under its round id.",
       "slot_source": "FU-2259's own item (P9.4 clause 3): the part of it the batched append did not close",
       "tier": 2
     },
@@ -45234,7 +45351,7 @@
       "slot": "P10.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. The panel needs GET routes the tree does not have (the roster and the records an administrator or a bound signatory may read: only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), a holds-register row (HS-7) with its site, the census, levels and allow-list rows for the new reads, and the panel on ScienceHub.tsx (G31's file, reviewed and not landed), driven with made-up accounts. It stays open (P10.25 reopened) for its own round.",
       "slot_source": "P10.25 clause 1 names the GMP panel, and P10.2 clause 5 says the panel is P10.25's",
       "tier": 2
     },
@@ -45771,7 +45888,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered.",
       "slot_source": "BM-16 (P16.19) delivers the profiles on fixtures by design; checking them against live exports needs an account, so it rides the migration's completion (P16.25), before any real record (P16.26)",
       "tier": 3
     },
@@ -45947,7 +46064,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G65 (2026-12-18) replaced this row's design on the Owner's source record of that day: the source is named and its terms read (docs/SOURCES.json row sunnah-com-hisn-al-muslim, current: the sunnah.com API maintainer, by email, read by the Owner), and in place of a pinned file a kept SELECTION of Hisn al-Muslim (docs/HISN_SELECTION.json, references only) is fetched by reference on the development worker or the server and its text kept in the data store with its digest; the reader is built (worship/duas.py, worship/hisn.py). Still failing closed: the selection is empty (FU-2884) and no scholar on the roster has approved any entry's exact text (H09), so NOT closed: the ACCEPT's scholar confirmation is not met. RETITLED by G65 from 'No licensed source of duas is recorded, so the duas of P6.6 clause 5 fail closed'.",
+      "note": "G65 (2026-12-18) replaced this row's design on the Owner's source record of that day: the source is named and its terms read (docs/SOURCES.json row sunnah-com-hisn-al-muslim, current: the sunnah.com API maintainer, by email, read by the Owner), and in place of a pinned file a kept SELECTION of Hisn al-Muslim (docs/HISN_SELECTION.json, references only) is fetched by reference on the development worker or the server and its text kept in the data store with its digest; the reader is built (worship/duas.py, worship/hisn.py). Still failing closed: the selection is empty (FU-2884) and no scholar on the roster has approved any entry's exact text (H09), so NOT closed: the ACCEPT's scholar confirmation is not met. RETITLED by G65 from 'No licensed source of duas is recorded, so the duas of P6.6 clause 5 fail closed'. G74 (2026-12-22): the kept selection is no longer empty: the Owner's run of 2026-12-22 landed as 150 references (FU-2884). It is still unapproved: no dua is shown to the public until a scholar confirms the selection (FU-2991) and approves each entry's text (H09), and the server holds no text until its own fetch (FU-2992).",
       "slot_source": "G50's own find: content only the Owner (and a named scholar or licensor) can supply"
     },
     {
@@ -45984,7 +46101,7 @@
       "slot": "P6.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A10), and the row stays open until that read is entered.",
       "slot_source": "G50's own find (W1913; P6.6 clause 5)",
       "tier": 2
     },
@@ -46528,8 +46645,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6200",
       "note": "G47 review 2: re-batched from W1904 (G48) to W1907 (G49). G48's brief is administration (moderation, counts, the translator workflow) and opens none of these files; G49 opens components/qep/LessonPlayer.tsx (W1907's quizzes), where pacing is read. The shell (layout) is G62's (components/layout/Shell.tsx): unless G49 or G62 reads layout there, the ACCEPT's other branch applies and layout is taken out of the settings worked out (api/stated_settings.py). G49 (merged round, 2026-12-19): pacing is done - the lesson player reads the person's pacing (components/qep/LessonPlayer.tsx: \"unhurried\" plays one part at a time; test_fu2140_fu2878_ and LessonQuiz.test.tsx). Layout remains, with G62 (components/layout/Shell.tsx reads it, or the ACCEPT's other branch takes it out of the settings worked out); the row stays open for it, and names Shell.tsx, where it rides G62's shell rows.",
       "tier": 3,
       "slot_source": "G47 places it on P6.2, whose clause 4 the settings worked out from what is stated serve",
@@ -46538,7 +46655,13 @@
         "file": "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx",
         "by": "W1903",
         "on": "2026-12-18"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62 (P6.2): the ACCEPT's second branch: layout is no longer worked out from what an adult states (api/stated_settings.py SETTINGS and adapt; StatedSettings.tsx prefsFrom; lib/userPrefs.ts). Theme, density, pacing and navigation remain; the shell's own controls (focus mode, the dock) carry layout by hand. Learned: nothing new was learned",
+      "reachability_check": "grep of apps/workstation-superapp/src for a reader of the layout preference: none (the shell draws one layout for everyone); test_fu2878_ holds the settings worked out",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G21 (merged round, 2026-12-18: W3313, W3314, W3317)",
@@ -46593,7 +46716,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G74 (2026-12-22): the Owner's selection landed (references only; FU-2884); this row is still the one for question 3 (the English translator and rights, and whether the whole collection may be stored), asked before the duas' public release; the English stays closed to the public until it is answered or the Owner rules.",
       "slot_source": "the Owner's rulings of 2026-12-18: question 3 is asked before public release, and no further questions to sunnah.com until then",
       "tier": 2
     },
@@ -46616,7 +46739,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G65 review 2: the gate also holds each operation of the source to its own day's cap (docs/SCHOLARLY_PROVIDERS.json daily: the list of topics 2, a topic's entries 42, an entry 150; the provider's 200 over all), so a run reads at most 42 topics' entries in a day whatever calls it; 'one request per daily-essentials topic' above means each topic of the source matched to one (at most 3 for each of the 14, 42 in all). OWNER SITTING 2026-12-20 (laptop, part B, step 2): FAILED and stopped safely. The Owner recorded the admission decision with a helper outside the repository (no command wrote it); hisn_select then refused whole: 'the list of topics could not be read in the shape expected'. Cause, from the published source (sunnah-com/api, pagination_params): limit is capped at 100, and the list was asked with limit 200 in one request, so 100 of the 132 topics came back with next 2. Nothing was chosen, written or fetched; used that day: the list 1 of 2, the provider 1 of 200; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. G66 fixed it: the list is read in pages (limit 100, page 1, then the page each answer's next names until null, at most 3 pages, each one counted request; the whole-list check runs on the joined pages and still refuses whole); the list's own day's cap is 4 (a run of two pages and one retry); the topic and entry shapes are the published source's exactly (a topic {bookNumber (a string), book [{lang, name}], hadithStartNumber, hadithEndNumber, numberOfHadith}, an entry {hadithNumber (a string), hadith [{lang, body, ...}]}), any other refusing the run; and the Owner's own terminal command records the dated decision: python scripts/source_admission.py admit retrieval_sunnah_hisn (withdraw to undo; refused in an AI session or when not typed at a terminal; it writes only the admission fields and never a key). STILL OPEN: the Owner retries at a sitting with their key and decision. OWNER SITTING C 2026-12-20 (laptop, act A): FAILED a second time and stopped safely. The Owner typed the admission with python scripts/source_admission.py admit retrieval_sunnah_hisn (the gate then answered admitted); hisn_select refused after ONE request (page 1; the list 2 of 4 that day): 'the list of topics could not be read in the shape expected, naming each of the 132 topics once'. Nothing was chosen, written or fetched; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. Cause, read by the Owner from the public page with no key: Hisn al-Muslim is ONE book (with an introduction) holding 132 CHAPTERS numbered 1 to 132, so the topics are chapters, not books; its entries are 1 to 267 and 75a (no 268), so the entry operation (1 to 268) could not ask for 75a. Also: source_admission wrote the register with CRLF and no final newline on Windows, so git showed the whole file changed. G67 fixed it: hisn_select reads the list of books once (exactly one book, or NO_BOOK), that book's chapters in pages (limit 100, following next, at most 3; each of 1 to 132 once by chapterId) and its entries in pages (limit 100, at most 3), mapping each entry to its chapter by the entry's chapterId (the published chapter carries no range of entries), every entry once, every chapter holding one, any departure refusing the run whole; hisn_entry takes 1 to 267 and 75a exactly, and the selection records the id as the source gives it (hisn:75a); the day's caps: the books 3, the chapters' pages 6, the entries' pages 7, an entry 150 (a probe, a run and one retry; 166 of 200); a structure-only probe, python scripts/hisn_select.py --probe --as <account>, under the same gate, prints counts, numbers, key names, page values and which checks pass or fail, no text and no title, and writes nothing: it is the first step of the next retry (docs/DEPLOYMENT.md); source_admission writes the register in its own convention (indent 1, LF, one final newline) on Windows too. The run now passes the one book's text through in transit (three pages, read for each entry's chapter and its Arabic's length only, never kept or printed), replacing 'never the full text of the whole book' above: for the Owner's confirmation at the round's religious-content review. STILL OPEN: the Owner runs the probe, then the run, at a sitting. OWNER SITTING 2026-12-20 (laptop, duas retry 2): STOPPED AT THE PROBE, as designed. The Owner typed the admission (git diff then showed the admission fields only: G67's convention fix works); the probe made one request (the books 1 of 3) and FAILED its book check: the list of books holds TWO items, an introduction (bookNumber a string that is not digits, hadithStartNumber 0, hadithEndNumber 0, numberOfHadith 0) and book 1 (hadithStartNumber 1, hadithEndNumber 267, numberOfHadith 268, so 75a is in it); page total 2, next null. Nothing was chosen, written or fetched; docs/PERMITTED_USE.json restored and the key only in the Owner's window. G67b fixed it: hisn_select and its probe ignore an introduction (numberOfHadith 0 with start and end 0, each a whole number, whatever its bookNumber string) and take the single remaining book, which must have a digit bookNumber and numberOfHadith above 0 (its count is not compared with its range); a second book with entries, none, an introduction of any other shape, or a total that is not the list's length still refuses whole; the probe reports the ignored introduction by count and key names only. STILL OPEN: the Owner's retry 3 (the probe, then the run) at a sitting. OWNER SITTING 2026-12-21 (laptop, duas retry 3): STOPPED AT THE PROBE. The Owner typed the admission (the diff was the admission fields only, LF); the probe PASSED the book check (an introduction with no entries ignored; book 1: entries 1-267, numberOfHadith 268), the chapters' pages (132 over 2 pages, next to null) and the chapters (chapterId str-decimal 1 to 132, all distinct, equal to the English chapterNumber, each with an English title), then was REFUSED at the first page of entries: hisn_book_entries (limit 100, with the Arabic and English texts) was larger than the row's max_bytes 200000. The probe printed that refusal only in its headline, beside three PASS lines. The run reads the same pages, so it was not run. Nothing was chosen, written or kept; the register restored and the key absent afterwards. Used that day: the books 1 of 3, the chapters' pages 2 of 6, the entries' pages 1 of 7, the provider 4 of 200. G69 fixed it: an operation may carry its own size cap (agentic_core/science/egress.py response_cap: a whole number from 1 to 4000000 replaces the row's for that operation only; any other value is ignored), and hisn_book_entries carries 2000000 (Hisn entries are short supplications: a page of 100 is of the order of 300 to 600 kilobytes even with the Arabic escaped as \\uXXXX; 2000000 is three times or more that and still bounded); every other operation keeps the row's 200000; the page size, pages and day's caps are unchanged; the text is still read in transit only. The probe prints a FAIL line, with the gate's sentence, for any step whose request is refused (the books, the chapters' pages, the first page of entries), so a refusal never shows only in the headline. STILL OPEN: the Owner's retry 4 (the probe, then the run) at a sitting.",
+      "note": "G65 review 2: the gate also holds each operation of the source to its own day's cap (docs/SCHOLARLY_PROVIDERS.json daily: the list of topics 2, a topic's entries 42, an entry 150; the provider's 200 over all), so a run reads at most 42 topics' entries in a day whatever calls it; 'one request per daily-essentials topic' above means each topic of the source matched to one (at most 3 for each of the 14, 42 in all). OWNER SITTING 2026-12-20 (laptop, part B, step 2): FAILED and stopped safely. The Owner recorded the admission decision with a helper outside the repository (no command wrote it); hisn_select then refused whole: 'the list of topics could not be read in the shape expected'. Cause, from the published source (sunnah-com/api, pagination_params): limit is capped at 100, and the list was asked with limit 200 in one request, so 100 of the 132 topics came back with next 2. Nothing was chosen, written or fetched; used that day: the list 1 of 2, the provider 1 of 200; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. G66 fixed it: the list is read in pages (limit 100, page 1, then the page each answer's next names until null, at most 3 pages, each one counted request; the whole-list check runs on the joined pages and still refuses whole); the list's own day's cap is 4 (a run of two pages and one retry); the topic and entry shapes are the published source's exactly (a topic {bookNumber (a string), book [{lang, name}], hadithStartNumber, hadithEndNumber, numberOfHadith}, an entry {hadithNumber (a string), hadith [{lang, body, ...}]}), any other refusing the run; and the Owner's own terminal command records the dated decision: python scripts/source_admission.py admit retrieval_sunnah_hisn (withdraw to undo; refused in an AI session or when not typed at a terminal; it writes only the admission fields and never a key). STILL OPEN: the Owner retries at a sitting with their key and decision. OWNER SITTING C 2026-12-20 (laptop, act A): FAILED a second time and stopped safely. The Owner typed the admission with python scripts/source_admission.py admit retrieval_sunnah_hisn (the gate then answered admitted); hisn_select refused after ONE request (page 1; the list 2 of 4 that day): 'the list of topics could not be read in the shape expected, naming each of the 132 topics once'. Nothing was chosen, written or fetched; the key removed and docs/PERMITTED_USE.json restored as shipped afterwards. Cause, read by the Owner from the public page with no key: Hisn al-Muslim is ONE book (with an introduction) holding 132 CHAPTERS numbered 1 to 132, so the topics are chapters, not books; its entries are 1 to 267 and 75a (no 268), so the entry operation (1 to 268) could not ask for 75a. Also: source_admission wrote the register with CRLF and no final newline on Windows, so git showed the whole file changed. G67 fixed it: hisn_select reads the list of books once (exactly one book, or NO_BOOK), that book's chapters in pages (limit 100, following next, at most 3; each of 1 to 132 once by chapterId) and its entries in pages (limit 100, at most 3), mapping each entry to its chapter by the entry's chapterId (the published chapter carries no range of entries), every entry once, every chapter holding one, any departure refusing the run whole; hisn_entry takes 1 to 267 and 75a exactly, and the selection records the id as the source gives it (hisn:75a); the day's caps: the books 3, the chapters' pages 6, the entries' pages 7, an entry 150 (a probe, a run and one retry; 166 of 200); a structure-only probe, python scripts/hisn_select.py --probe --as <account>, under the same gate, prints counts, numbers, key names, page values and which checks pass or fail, no text and no title, and writes nothing: it is the first step of the next retry (docs/DEPLOYMENT.md); source_admission writes the register in its own convention (indent 1, LF, one final newline) on Windows too. The run now passes the one book's text through in transit (three pages, read for each entry's chapter and its Arabic's length only, never kept or printed), replacing 'never the full text of the whole book' above: for the Owner's confirmation at the round's religious-content review. STILL OPEN: the Owner runs the probe, then the run, at a sitting. OWNER SITTING 2026-12-20 (laptop, duas retry 2): STOPPED AT THE PROBE, as designed. The Owner typed the admission (git diff then showed the admission fields only: G67's convention fix works); the probe made one request (the books 1 of 3) and FAILED its book check: the list of books holds TWO items, an introduction (bookNumber a string that is not digits, hadithStartNumber 0, hadithEndNumber 0, numberOfHadith 0) and book 1 (hadithStartNumber 1, hadithEndNumber 267, numberOfHadith 268, so 75a is in it); page total 2, next null. Nothing was chosen, written or fetched; docs/PERMITTED_USE.json restored and the key only in the Owner's window. G67b fixed it: hisn_select and its probe ignore an introduction (numberOfHadith 0 with start and end 0, each a whole number, whatever its bookNumber string) and take the single remaining book, which must have a digit bookNumber and numberOfHadith above 0 (its count is not compared with its range); a second book with entries, none, an introduction of any other shape, or a total that is not the list's length still refuses whole; the probe reports the ignored introduction by count and key names only. STILL OPEN: the Owner's retry 3 (the probe, then the run) at a sitting. OWNER SITTING 2026-12-21 (laptop, duas retry 3): STOPPED AT THE PROBE. The Owner typed the admission (the diff was the admission fields only, LF); the probe PASSED the book check (an introduction with no entries ignored; book 1: entries 1-267, numberOfHadith 268), the chapters' pages (132 over 2 pages, next to null) and the chapters (chapterId str-decimal 1 to 132, all distinct, equal to the English chapterNumber, each with an English title), then was REFUSED at the first page of entries: hisn_book_entries (limit 100, with the Arabic and English texts) was larger than the row's max_bytes 200000. The probe printed that refusal only in its headline, beside three PASS lines. The run reads the same pages, so it was not run. Nothing was chosen, written or kept; the register restored and the key absent afterwards. Used that day: the books 1 of 3, the chapters' pages 2 of 6, the entries' pages 1 of 7, the provider 4 of 200. G69 fixed it: an operation may carry its own size cap (agentic_core/science/egress.py response_cap: a whole number from 1 to 4000000 replaces the row's for that operation only; any other value is ignored), and hisn_book_entries carries 2000000 (Hisn entries are short supplications: a page of 100 is of the order of 300 to 600 kilobytes even with the Arabic escaped as \\uXXXX; 2000000 is three times or more that and still bounded); every other operation keeps the row's 200000; the page size, pages and day's caps are unchanged; the text is still read in transit only. The probe prints a FAIL line, with the gate's sentence, for any step whose request is refused (the books, the chapters' pages, the first page of entries), so a refusal never shows only in the headline. STILL OPEN: the Owner's retry 4 (the probe, then the run) at a sitting. OWNER SITTING D 2026-12-22 (laptop, duas retry 4): DONE. The Owner typed the admission and entered the key; the probe exited 0 with all five checks PASS, then the run exited 0: 150 distinct references over all 132 topics, the 32 core topics holding 50 of them, all 14 criteria topics matched; 150 of 150 texts kept in the laptop's own data store only; requests that day 160 of 166. The laptop pushed two commits, the selection and the admission, not merged. G74 LANDED THE SELECTION ONLY: docs/HISN_SELECTION.json now holds the Owner's run, references only (no Arabic, no entry text, no source title), each within 1 to 267 or 75a and named once; the tests of G65, G66, G67 and G67b hold the tree's selection to its rules (integration_tests/test_g65_hisn_duas.py owners_selection) and drive the selector from an emptied copy; docs/HISN_SELECTION.json.lock is ignored. The texts are on the Owner's laptop only: the server's own fetch waits on the Owner's decision (FU-2992). The admission commit (docs/PERMITTED_USE.json admission true, the Owner's dated decision of 2026-12-22) was NOT taken: it is the Owner's to take or leave, asked separately; the tree's row stays admission false as shipped. STILL OPEN: that decision; the scholar's confirmation before the public release is FU-2991; question 3 is FU-2883.",
       "slot_source": "the Owner's ruling of 2026-12-18 (~17:10): the selection by stated criteria, adopted by the ruling; the scholar confirms before release",
       "tier": 2
     },
@@ -46740,7 +46863,7 @@
       "slot": "P6.7",
       "status": "open",
       "closed_by": null,
-      "note": "G51 (2026-12-19): the report control is drawn on each post and each event (components/qep/CommunityLinks.tsx ReportControl, rendered in Community.test.tsx with a blind); child mode's tell-someone button and the translator's page remain, so the row stays open (tier 2: no later round names its file).",
+      "note": "G51 (2026-12-19): the report control is drawn on each post and each event (components/qep/CommunityLinks.tsx ReportControl, rendered in Community.test.tsx with a blind); child mode's tell-someone button and the translator's page remain, so the row stays open (tier 2: no later round names its file). G70 (merged round, 2026-12-22) BUILT the rest: child mode's TellAModerator (POST /api/v1/child-mode/moderation/tell-someone, held H58, in the server's words) beside the safeguarding lead's Tell someone, and the translator's page components/qep/TranslatorWork.tsx (held H60), mounted in QEPStudio; rendered tests TellAModerator.test.tsx, TranslatorWork.test.tsx. To close at G70's landing under its round id.",
       "slot_source": "the report control's place is G51's posts (P6.7 cl 1)",
       "tier": 2,
       "batched_into": {
@@ -46836,7 +46959,7 @@
       "slot": "P6.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G70 (merged round, 2026-12-22) BUILT it: pages/OutsideSignInCallback.tsx takes the 401 step token and asks for the code (or a recovery code) as the sign-in page does; rendered test OutsideSignInCallback.test.tsx (G70 block). To close at G70's landing under its round id.",
       "slot_source": "G46 placed outside sign-in on P6.1 clause 2",
       "tier": 2
     },
@@ -46908,7 +47031,7 @@
       "slot": "P6.8",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G70 (merged round, 2026-12-22) BUILT it: Breakouts on TeachingSession.tsx (the teacher's split by peer ids and its end; a learner's breakout found, moved into with ?room=breakout through useLiveRoom's new query, and back); rendered test TeachingSession.breakouts.test.tsx. To close at G70's landing under its round id.",
       "tier": 2,
       "slot_source": "G52's own departure on P6.8, the item whose clauses it leaves unbuilt"
     },
@@ -47083,7 +47206,7 @@
       "slot": "P6.4",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G70 (merged round, 2026-12-22) BUILT it: OwnStreak on MemorisationExtras.tsx (the adult's own switch and count in the server's words; a child's 403 draws nothing; a held 423 its sentence only); rendered test OwnStreak.test.tsx. To close at G70's landing under its round id.",
       "slot_source": "the streak's page is P6.4's own (memorisation extras)",
       "tier": 3
     },
@@ -47314,7 +47437,7 @@
       "slot": "P6.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) did NOT build it: moving the footer companion (hooks/useAvatarSession.ts) off the browser's recognition and /api/v1/avatar/transcribe rewrites the guards W1700, F03 (W1972) and M29 hold on that hook (test_mvp_spine's speech and transcribe legs and AvatarWidget.voice.test.tsx) and did not fit beside the round's other rows; components/LocalVoiceButton.tsx (FU-2918) is the piece it can reuse. The row stays open.",
       "slot_source": "G55 places it on P6.13, whose clause 2 the Chief by voice and the avatar serve",
       "tier": 3
     },
@@ -47374,7 +47497,7 @@
       "slot": "P6.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) BUILT it: components/LocalVoiceButton.tsx (a WAV to /api/v1/describe/voice, the local transcriber only, nothing Arabic entered, the recording not kept, appended and never sent on its own; where no transcriber is installed it says so and opens no microphone) on the Board of Directors' and the cockpit's Chief instruction fields, in place of the browser's dictation there; the avatar's 'speak to the Chief' lands on /ceo?tab=board, where the Chief is instructed. Guard test_fu2918_, blinds B17-B18; rendered test LocalVoiceButton.test.tsx. To close at G71's landing under its round id.",
       "slot_source": "review 2 of G55 places it on P6.13, whose clause 2 the Chief by voice serves",
       "tier": 3
     },
@@ -47392,7 +47515,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: an invitation by the Owner's command alone (python -m agentic_core.economy.qep_trust invite <account> <tier>; never a child's account), the invited adult's words kept for the Owner only (qep_trust/interest.json), erasable by them and by the account's erasure (hook qep_trust/interest.json), held under H20 (GET/POST /api/v1/qep/trust/interest, GET /interest/all the Owner's alone); guard test_g70_trust_money.py::test_fu2919_, blinds B9-B12. To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47411,7 +47534,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "Not the Owner's (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a build row paired with FU-2921; new gifts redirected into qep-trust booked to the channel's purpose; existing virtual balances stay until FU-2921's approved grants exist. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
+      "note": "Not the Owner's (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a build row paired with FU-2921; new gifts redirected into qep-trust booked to the channel's purpose; existing virtual balances stay until FU-2921's approved grants exist. G70 (merged round, 2026-12-22) BUILT it: a new gift through P3.23's channel to an entity of form qep_waqf_trust is booked in QEP's trust to the channel's purpose (redirected_from: the entity's id), held (H18), never posted in the entity's Workstation books; existing balances stay; guard test_g70_trust_money.py::test_fu2920_, blinds B1-B2; test_w600_ changed on purpose. To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): paired with FU-2921, it rides merged round G57 as a rider with it (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47430,7 +47553,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: agentic_core/economy/qep_movements.py - a grant (Workstation to trust) and a charge (trust to Workstation, a spend of a purpose), proposed by the Owner, posted only on a person's approval, in QEP's ledger and in the Workstation's host books (ledger.QEP_HOST_ID, which take these two sources alone, and no entity's ledger takes them), each naming the other's posting; guard test_g70_trust_money.py::test_fu2921_, blinds B3-B8. The host books start empty and no host balance is checked (FU-2983). To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47449,7 +47572,7 @@
       "slot": "P6.15",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): slotted to merged round G58.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): slotted to merged round G58. G71 (merged round, 2026-12-22) BUILT the ERASURE part: POST /api/v1/vsb/{vsb_id}/customers/{customer_id}/erase?confirm=<the customer's name> (W1797's list; the page components/enterprise/CustomersPanel.tsx asks it through AskPerson in the cockpit): the name, note, request words, move notes and a rating's words blanked, a tombstone left, the record and the scores kept; another entity's owner and a second entity's id 404 before anything is asked. Guard test_fu2922_, blinds B15-B16. The row stays open for the Owner's ruling on real customers after sign-in and the customer's own rating route.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G58 (P6.15's unbuilt part)",
       "tier": 2
     },
@@ -47467,7 +47590,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G57 (2026-12-21) did not take this rider: G57 is a one-review records round, and a change to QEP's trust's money paths needs the two reviews the plan gives money (FABLE P6 (g)); it rides the next round that opens agentic_core/economy/qep_trust.py with two reviews.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: qep_trust.impact() - learners active and courses completed per closed month, from the learners' own records, review and demonstration records left out, a figure shown only on MIN_COUNT learners, labelled measured, naming no learner, in the published books; guard test_g70_trust_money.py::test_fu2923_, blinds B13-B15. A person counted under two different keys in the two stores counts twice (FU-2984). To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47526,7 +47649,7 @@
       "slot": "P6.7",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G70 (merged round, 2026-12-22) built the READ SIDE: boards.approved_phrases() reads the list a rostered scholar approved at board-ruling-phrases:v1 through the review gate (a changed text not read), adding to the fixed list, never removing from it; guard test_g70_trust_money.py::test_fu2933_, blinds B16-B17. The row stays open for the scholar's approved list (Scholar).",
       "slot_source": "P6.7 clause 1's ACCEPT (the ruling routed to Ask a Scholar)",
       "tier": 2
     },
@@ -47567,7 +47690,7 @@
       "slot": "P6.7",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G70 (merged round, 2026-12-22) BUILT it: SharedWithMe on Boards.tsx lists GET /api/v1/qep/community/shares/mine; rendered test Boards.shared.test.tsx. To close at G70's landing under its round id.",
       "slot_source": "P6.7 clause 1's in-platform sharing",
       "tier": 2
     },
@@ -47729,7 +47852,7 @@
       "slot": "P9.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) BUILT it: POST /api/v1/organism/commissions/{commission_id}/entity-job (the founder alone; the kind fixed to entity.commission, a kind in the body refused 422; queued only for an authorised commission, then moved to in_progress naming the job through the one transition) and GET /api/v1/organism/commissions/entity/{vsb_id}/drafts (the founder alone: each delivered draft labelled with the level it rests on); the cockpit's CommissionTrace starts the job and shows the drafts. Guard test_fu2944_, blinds B10-B11; rendered test CommissionTrace.test.tsx. To close at G71's landing under its round id.",
       "slot_source": "P9.14 (R10, W2216): the entity commission's start and its shown draft",
       "tier": 2
     },
@@ -47747,7 +47870,7 @@
       "slot": "P9.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) BUILT it: observations.scheduled() keeps each entity's counts as its latest scheduled reading in the entity's own store (org/{vsb_id}/observations.json: counts, when, by; no person), replacing the one before; GET /api/v1/org/{vsb_id}/observations shows it dated beside the counts read now (components/org/Observations.tsx); the owner only. Guard test_fu2945_ (owner, seat holder, another person, another entity's owner; an unreadable store said, never overwritten), blinds B8-B9. To close at G71's landing under its round id.",
       "slot_source": "P9.13, the AI CEO's item: the scheduled reading kept and shown",
       "tier": 2
     },
@@ -47903,7 +48026,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G71 (merged round, 2026-12-22) BUILT it: a builder's delivered move may name acp_run:<run id>; api/commissions.py acp_run_read reads the run now (this commission's, its verdict read again by cascade.verdict_again from the recorded end state and equal to the verdict kept, PASS, still a lead; else NO_ARTEFACT) and keeps ids, leg, verdict and the made files' sha256; the trace lists the commission's runs (acp_runs) and which one the move named. Guard test_fu2953_, blinds B12-B14. To close at G71's landing under its round id.",
       "slot_source": "merged round G27: the clause this row carries is P17.22's"
     },
     {
@@ -48392,6 +48515,320 @@
       "note": "",
       "slot_source": "page waves 2-3 (P11.17): the table the codemod reads",
       "tier": 3
+    },
+    {
+      "id": "FU-2981",
+      "title": "Three sources named and not read (the Care Act 2014, the Citizens Advice website terms, the Quran Foundation's commentary terms) are still to be read at their publishers' pages",
+      "why": "G61 closed FU-2113 by making each of the three rows say why it is not read and what reading it waits for (their not_read), and the sources check now refuses a row named and not read that says neither. The three pages were not read: this session's network does not reach the publishers. The read-only check for each is on the Owner's laptop list (plan G61.laptop_reads.md). ACCEPT: each page read at its publisher (the Owner's laptop, reported by kind, or a session whose network allows the host) and its row set current with page, read_on, read_by and says, or the row says why it stays unread; nothing of the Act or either publisher's text is quoted before that.",
+      "source": "G61 (merged round, 2026-12-22), FU-2113's rows",
+      "found": "2026-12-22",
+      "files": [
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10: FU-2113's three rows, which G61 made say why they are not read",
+      "tier": 3
+    },
+    {
+      "id": "FU-2982",
+      "title": "MCP-F01's next revision (the publisher's roadmap targets 2027-03-30) is not yet published: when it is, the move is built and the register's MCP row follows it",
+      "why": "G61 (MCP-F01, W2915) recorded on 2026-12-22 that the 2026-12-15 revision was not published by 21 Dec (the Owner's laptop read the protocol's releases on 2026-12-20: 2026-07-28 is the latest stable release; the roadmap targets 2027-03-30), so the platform stays on 2026-07-28 by the Owner's ruling OD-R2 (C22). docs/PROTOCOL_REGISTER.json's MCP row carries the record (revision_watch) and locks/worker/mcp_types.txt stays pending. ACCEPT: once a newer revision is published (the Owner's laptop checks the releases page at or after 2027-03-30), a round serves it and checks it against its pinned types (the worker environment pinned from the Owner's install), moves the register's MCP row and dispatch.MODERN together, and re-checks FU-2946's Task messages; docs/MCP_REGISTRY_ENTRY.json (prepared by G61, never sent) is checked against the registry's own published schema, read at its publisher, and its shape rewritten from that read; no code path sends the registry entry.",
+      "source": "G61 (merged round, 2026-12-22), MCP-F01 (W2915)",
+      "found": "2026-12-22",
+      "files": [
+        "docs/PROTOCOL_REGISTER.json",
+        "locks/worker/mcp_types.txt",
+        "docs/MCP_REGISTRY_ENTRY.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.14: the revision move G61 recorded as not published",
+      "tier": 2
+    },
+    {
+      "id": "FU-2977",
+      "title": "The three heavy services (change capture, document text, process mining) have never run live: their endpoints, the change log's shape and the connector checks are from memory",
+      "why": "G60 (W3124-W3126; P16.34-P16.36) built the change-capture, text-extraction and process-mining modules on the separate-service kit, run only on the fixture maker's recordings. Each endpoint and answer shape is from memory and unverified; in particular the change log the change-capture module reads (GET /changes by table and offset) is the Owner's service bundle's, not an endpoint Kafka Connect serves, and the connector's read.only setting is read as Debezium is remembered to name it. Installing Java, the Tika server, Debezium on Kafka Connect with a loopback reference database of made-up records, and the process-mining service's image is the Owner's act at a Sitting. ACCEPT: at a Sitting, if the Owner chooses, each service runs on the Owner's own machine at a loopback literal with made-up records only, its switch set for one terminal, and each module is run against it; where an endpoint, shape or setting differed, a round corrects the module and its recording; the switches stay off in every committed file.",
+      "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/migration/cdc.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's Sitting: the heavy services' runtimes and live run (G60)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2978",
+      "title": "The lineage library's worker adapter is not written, so its offline evaluation cannot run even once promoted",
+      "why": "G60 (W3127; P16.37) exports the one lineage record type as OpenLineage-shaped events in the product (plain JSON, no library) and gates the library's own environment on its switch, a pinned lock and a person's promotion. locks/worker/openlineage.txt is pending and names no adapter: the library's API differs by version, and no version is present to write against. The events leave out the specification's schema URL (no outside host is named). ACCEPT: once the Owner pins the environment, an adapter under agentic_core/lab/workers/ validates exported events with the pinned library offline (network none), the lock names it, ext_runner's allow-list holds it, and a guard drives it on a recorded export; the schema URL is decided with it.",
+      "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/migration/lineage_export.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.37's evaluation step: the worker adapter against the pinned version",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3127",
+        "file": "agentic_core/migration/lineage_export.py",
+        "by": "W3127",
+        "on": "2026-12-22"
+      }
+    },
+    {
+      "id": "FU-2979",
+      "title": "The DuckDB worker adapter has never run: its settings and its summary's column names are from memory",
+      "why": "G60 (W3128; P16.38) wrote agentic_core/lab/workers/duckdb_worker.py (extension loads and remote file systems off, the configuration locked, SUMMARIZE over the one staged copy, no value returned), but locks/worker/duckdb.txt is pending, so it was never started; the guard drives profile_large with a stand-in runner. ACCEPT: once the Owner pins the environment, a guard runs the worker on a made-up staged file under ext_runner (network none) and checks its answer's columns, that a remote path and an extension load are refused, and that it writes nothing outside its work folder.",
+      "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/lab/workers/duckdb_worker.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.38's adapter, run once its environment is pinned",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3128",
+        "file": "agentic_core/lab/workers/duckdb_worker.py",
+        "by": "W3128",
+        "on": "2026-12-22"
+      }
+    },
+    {
+      "id": "FU-2980",
+      "title": "No route or page reaches the heavy tools: change capture, text extraction, process mining and profiling are code paths only, and the activation has a route but no page",
+      "why": "G60 (W3124-W3128, FU-2814) built each heavy tool as a module the representative's code calls and the activation as POST /api/v1/genesis/established/activate. No route starts a change-capture landing, a text extraction or a profile, and no page shows them or offers the activation (which waits on the Owner's customer-import release in any case). The extracted text is returned, not kept in a zone. ACCEPT: the mandate's page offers each tool to the representative only, behind its switch (saying off when off), shows the result labelled made-up data, keeps an extracted text only as a record of the upload's own zone, and offers the activation with the approval it needs; each with a rendered test and another person's attempt.",
+      "source": "G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/api/genesis.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.25, the migration's completion: the heavy tools and the activation reached from the mandate's page",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3123",
+        "file": "agentic_core/api/genesis.py",
+        "by": "W3124",
+        "on": "2026-12-22"
+      }
+    },
+    {
+      "id": "FU-2983",
+      "title": "The Workstation's host books for QEP's trust start empty and a grant to the trust checks no host balance",
+      "why": "G70 (FU-2921) posts an approved grant in the Workstation's host books (ledger.QEP_HOST_ID) as Dr qep_trust_grant / Cr cash and an approved charge as Dr cash / Cr qep_trust_charge. Nothing funds the host books and no host balance is checked, so their virtual cash stands below zero after a grant (the answer says so). ACCEPT: a round funds the host books from a stated source and refuses a grant above their virtual cash, with a guard and a blind (the Owner may rule instead that they may stand below zero, recorded on this row).",
+      "source": "G70 (FU-2921; P6.11)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/economy/qep_movements.py",
+        "agentic_core/economy/ledger.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "P6.11's movements between the trust and the Workstation (FU-2921), which G70 built"
+    },
+    {
+      "id": "FU-2984",
+      "title": "QEP's measured impact counts a learner once per store key, so a learner kept under different keys in the two stores counts twice",
+      "why": "G70 (FU-2923) counts learners active as distinct files in hifz_progress and qep_lesson_completions, joined by the file's key. The two stores key a learner the same way in the usual case (religious_domain/api.py _learner_key and plans.key_for), but an account whose name needed W3102's account-id suffix may be kept under different keys, and is then counted twice. ACCEPT: both stores read through one key function for the account, or the figure says it is an upper bound; a guard drives the case.",
+      "source": "G70 (FU-2923; P6.11)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/economy/qep_trust.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "P6.11 clause 1's dashboard of impact (FU-2923, built by G70)"
+    },
+    {
+      "id": "FU-2985",
+      "title": "G70's new pages were not re-read by the token and contrast census, and the teaching page's breakout keeps the main room's audio",
+      "why": "G70 drew the second factor on the outside sign-in's callback, the adult's own streak, the posts shared with a person, breakouts, child mode's tell-a-moderator and the translator's page with the existing semantic tokens. G31 and G62 (the token and contrast census on these pages) have not landed, so no census re-read them. A learner who moves into a breakout stays joined to the session's room (the server needs them there), so the main room's audio still plays. ACCEPT: G31/G62's census reads these pages in light and dark; the breakout mutes the main room's audio while the learner is in it, with a rendered test.",
+      "source": "G70 (P6.1, P6.4, P6.7, P6.8)",
+      "found": "2026-12-22",
+      "files": [
+        "apps/workstation-superapp/src/components/qep/TeachingSession.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "slot_source": "P6.8's teaching page (FU-2896, drawn by G70) and the pages G70 drew"
+    },
+    {
+      "id": "FU-2986",
+      "title": "Two entities' own channel (G42's pair channel) still rewrites its whole document on each post",
+      "why": "G71 (FU-2816) moved every channel of an entity onto fixed-size segments with a head and buckets (agentic_core/org/comms.py _Log). G42 (W3331, reviewed, not landed when G71 was built) keeps the pair channel as one document per pair (data_path(\"org_between\", \"<a>__<b>.json\")), read and written whole by between_post, between_read, between_count and erase_between. ACCEPT: at G42's landing, or the first round after it, the pair channel is a _Log folder per pair (legacy None), its post through log.by_key and log.append, its read through log.between, its census through the heads, its erasure through every segment and forget_keys, and test_fu2816_'s flat-cost leg run on it.",
+      "source": "G71 (FU-2816; P9.4)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "P9.4 clause 3, the channel store FU-2816 built (G71)"
+    },
+    {
+      "id": "FU-2990",
+      "title": "The SPA's Content-Security-Policy admits media from any https: host, because the recitation player's audio address is the one the publisher's API returns",
+      "why": "G62 (FU-2189) sent the shell's policy: scripts, reads, frames and objects are the app's own; media-src admits https: because the recitation player (qep/ReferencePlayer.tsx) plays the audio address the Quran Foundation's API returns (docs/PRIVACY_FACTS.json recitation_audio: not proxied, not fixed in the tree). ACCEPT: the audio host the publisher's API uses is pinned (a register row or the API module's constant, read by agentic_core/spa_csp.py) and media-src names it in place of https:, with a guard that the policy's media hosts are the pinned ones; or the audio is proxied by the server and media-src is 'self'.",
+      "source": "G62 (merged round, Design 3; FU-2189)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/spa_csp.py",
+        "agentic_core/religious_domain/quran_foundation.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1 owns the served headers (FU-2189's slot)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2995",
+      "title": "The demo's small model is read from the machine: on the laptop, run remember-model once with the small model's tag",
+      "why": "G63 (FU-2511, P12.7) took the small model's tag out of scripts/demo_backend.py: the launcher now reads the runtime role's setting WS_MODEL_RUNTIME_SMALL, else the demo store's sidecar written by 'python scripts/demo_backend.py remember-model <tag>'. Neither is set on the Owner's laptop, so until one is, the demo there no longer picks the small model the 14 Dec demo used (it reads no model; DEMO_MODEL still overrides for one run). The tag is on the laptop only; no round types it. ACCEPT: at the next laptop sitting the Owner runs 'python scripts/demo_backend.py remember-model <the small model's tag>' once (or sets the role setting) and 'python scripts/demo_backend.py check' answers READY; a round records it and closes this row.",
+      "source": "G63 review 2 (FU-2511's Owner step)",
+      "found": "2026-12-22",
+      "files": [
+        "scripts/demo_backend.py",
+        "docs/RESUME_ON_MY_MACHINE.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the step is on the Owner's laptop (the small model's tag is held there, never in the tree): only the Owner can run it",
+      "tier": 3
+    },
+    {
+      "id": "FU-2993",
+      "title": "The browser smoke and the appearance checks need the Quran text source reached from the backend: with no outside network they fail on the publisher's honest 503",
+      "why": "Found in G63b (2026-12-22), running the repository's browser checks for real against the built app and a loopback backend (AI_DISABLE_LOCAL=1, a fresh data root) on a machine whose network reaches no outside publisher. scripts/browser_smoke.mjs failed with 5 problems and scripts/appearance_smoke.mjs with 8, every one the same: /qep, /religion?tab=qep and /qep-religion ask /api/v1/qep/suwar and /api/v1/qep/ayah/2/1, the backend tries the Quran text source, is refused, and answers 503 as it should; the checks count the 503 and its console line as a page fault. Every other route and check passed (the smoke's 17 deep routes rendered, the change-control page verified against its data, 78 further routes swept; the appearance checks passed 68 of 68 loads on appearance, overflow, contrast, legibility, focus and motion). So Spine CI's smoke is green only while the CI runner's backend reaches the outside publisher: the job depends on an outside host, and a publisher outage fails every pull request. scripts/qep_journey.mjs already stands the publisher in from the app's own captures (it passed here at 375px and 1280px). ACCEPT: the smoke and the appearance checks stand the Quran text source in the same way (the captured answers, in the browser), so neither needs an outside host and a publisher outage reads as the page's own outage sentence; driven green with no outside network; a guard that the two scripts route the publisher's reads to the captures.",
+      "source": "G63b (merged round G63, the front-end half; 2026-12-22): the browser checks run for real",
+      "found": "2026-12-22",
+      "files": [
+        "scripts/browser_smoke.mjs"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1 (the round tools a build is checked with): the browser checks are its instruments",
+      "tier": 2
+    },
+    {
+      "id": "FU-2994",
+      "title": "Under the release machine's sustained CPU share the whole register's read takes over a minute, and a request its caller has left keeps the one worker busy",
+      "why": "Found by G63b's capped run (2026-12-22; docs/release_caps_2026-12-22.json, docs/DEPLOYMENT.md THE CAPPED RUN): held to 1 GiB and 0.25 of one CPU on a round's machine, GET /api/v1/plan/followups (the whole register, several MB, with its integrity check) answered in a median of 72 s (64 to 78), GET /api/v1/plan in 14 s, and the platform refused work at 4 callers at once on the register's read (each past 120 s). With the script's default 30 s timeout every register read was abandoned by its caller and still worked by the server: the next requests (the ramp's first step, the pacing read) queued behind them and failed, and uvicorn's shutdown waited on them until killed. The times are an upper bound (the machine was shared; the release machine may burst), but the shape holds: one person opening the plan's register page can hold the release machine's one worker for a minute. ACCEPT: the register's read on the release machine's share answers within a stated bound (for example by serving the parsed register and its check from a cache keyed on the file's digest, or by paging), measured again by the capped run; or the Owner's ruling that the page is an administrator's only and the time is accepted.",
+      "source": "G63b (merged round G63, the release-machine half; 2026-12-22): the capped run",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/api/living_plan.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.5 (the release machine): found by its pre-flight measurement",
+      "tier": 2
+    },
+    {
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "source": "G74 (FU-2884; the Owner's sitting of 2026-12-22)",
+      "found": "2026-12-22",
+      "id": "FU-2991",
+      "title": "OWNER: before the duas' public release, a scholar on the roster confirms the Owner's selection of Hisn al-Muslim (150 references, 2026-12-22) and approves each entry's exact text",
+      "why": "The Owner's laptop run of 2026-12-22 chose 150 references by the Owner's criteria of 2026-12-18 and G74 landed them in docs/HISN_SELECTION.json (references only). The criteria and the record say a scholar on the roster confirms the selection before the public release (criteria.scholar_confirms): each topic's scholar field is empty until then, and the public is shown nothing. ACCEPT: before the public release, a rostered scholar confirms the selection (or names the entries to change, changed through a round or the Owner's add command), is named on each topic they confirm, and approves each entry's exact text at its digest-bound key (H09); no machine confirms or approves.",
+      "files": [
+        "docs/HISN_SELECTION.json",
+        "agentic_core/religious_domain/worship/hisn.py"
+      ],
+      "slot_source": "the Owner's ruling of 2026-12-18: the scholar's input moves to before the public release"
+    },
+    {
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3,
+      "source": "G74 (FU-2884; the Owner's sitting of 2026-12-22)",
+      "found": "2026-12-22",
+      "id": "FU-2992",
+      "title": "OWNER: decide whether, and when, the live server fetches the selected duas' texts itself (the texts are on the Owner's laptop only)",
+      "why": "The Owner's run of 2026-12-22 kept the 150 chosen entries' texts in the laptop's own data store only; the tree holds references only, so the live server shows nothing until it fetches the texts itself (agentic_core/religious_domain/worship/hisn_fetch.py, by reference, on the server, under the one gate: the key in the server's environment, SOURCE_FETCH for that run only, and the Owner's dated admission in the server's register). Nothing fetches until the Owner decides. ACCEPT: the Owner's decision recorded; if yes, the fetch run on the server at a sitting with its result by count (no text) written into FU-2884; the public still sees nothing before FU-2991 and H09.",
+      "files": [
+        "agentic_core/religious_domain/worship/hisn_fetch.py",
+        "docs/PERMITTED_USE.json",
+        "docs/DEPLOYMENT.md"
+      ],
+      "slot_source": "the Owner's decision (the server's own fetch); FU-2884's texts are on the laptop only"
     }
   ],
   "routes": [

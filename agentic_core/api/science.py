@@ -1385,12 +1385,14 @@ async def science_library_import(req: LibraryImport, user: dict | None = Depends
 
 @router.post("/library/sources")
 async def science_library_by_id(req: LibraryById, user: dict | None = Depends(get_current_user)):
-    """A DOI or PMID entered by the person: recorded as entered, level A not checked; no lookup is made."""
+    """A DOI or PMID entered by the person: recorded as entered, level A not checked; no lookup is made while the
+    Owner's retrieval setting is off. G63 (FU-2766): with it on, looked up through the one scholarly gate."""
+    import asyncio as _aio63
     _g25_hold("H50", user)
     owner = _g15_owner(user)
     from agentic_core.science import library as _lb25
-    return _g15_call(lambda: _lb25.add_by_id(owner, req.vsb_id, doi=req.doi, pmid=req.pmid,
-                                             collection_id=req.collection_id), "collection")
+    return await _aio63.to_thread(lambda: _g15_call(lambda: _lb25.add_by_id(
+        owner, req.vsb_id, doi=req.doi, pmid=req.pmid, collection_id=req.collection_id, user=user), "collection"))
 
 
 @router.post("/library/documents")

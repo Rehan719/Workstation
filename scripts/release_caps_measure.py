@@ -39,8 +39,13 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 #  the read routes asked: each writes nothing. With sign-in off each answers; with it on all but /health answer 401
 #  (the script sends no credential and signs no one in), and the record lists those as not measured
+#  G63b (FU-1861, 2026-12-22): the dry run's two plan reads added (W1128 asked them; docs/DEPLOYMENT.md): the first capped
+#  run found every route above answering in hundredths of a second, so none was the platform's heaviest read; the
+#  register's whole read (/api/v1/plan/followups, several MB) is the heaviest; at the e2-micro's quarter of a CPU
+#  it took about 72 s (FU-2994)
 ROUTES: Tuple[str, ...] = ("/health", "/api/v1/care/tools", "/api/v1/law/tools", "/api/v1/law/urgent",
-                           "/api/v1/education/tools", "/api/v1/economy/entity-types", "/api/v1/native-ai/status")
+                           "/api/v1/education/tools", "/api/v1/economy/entity-types", "/api/v1/native-ai/status",
+                           "/api/v1/plan", "/api/v1/plan/followups")
 CALLERS = (1, 2, 4, 8, 16)
 REFUSED = (429, 503)
 ROUNDS = 5
@@ -156,6 +161,9 @@ def read_token(token_file: Optional[str], environ: Optional[Dict[str, str]] = No
     return tok or None
 
 
+REQUEST_TIMEOUT = [30.0]       # G63b: --timeout sets it (seconds a request may take before it counts as failed)
+
+
 def _http_get(base: str, token: Optional[str] = None) -> Get:
     import urllib.error
     import urllib.request
@@ -167,7 +175,7 @@ def _http_get(base: str, token: Optional[str] = None) -> Get:
             #  unredirected: a redirect to another address is never sent the token
             req.add_unredirected_header("Authorization", "Bearer " + token)
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT[0]) as r:
                 r.read()
                 return r.status, time.monotonic() - t0
         except urllib.error.HTTPError as e:
@@ -216,6 +224,26 @@ def pacing_between(read: Callable[[], Optional[Dict[str, Any]]]) -> Callable[[],
     return after
 
 
+SETTLE_TRIES = 40
+
+
+def settled_then(get: Get, after: Callable[[], Optional[Dict[str, Any]]], tries: int = SETTLE_TRIES,
+                 needed: Callable[[], bool] = lambda: True) -> Callable[[], Optional[Dict[str, Any]]]:
+    """G63b (FU-1861) - a request the script stopped waiting for is still worked by the server (its one worker does not
+    stop a read its caller left), so the wait record read straight after a refused step met that backlog and timed out
+    (the first capped run said the pacing not read for that reason). Before the closing read, /health is asked until it
+    answers 2xx (at most `tries` times, each within the request timeout), and only when `needed()` says a request was
+    left (failed or timed out) during the run; the record's figures are cumulative, so reading them later changes
+    nothing in them."""
+    def read() -> Optional[Dict[str, Any]]:
+        for _ in range(max(1, tries) if needed() else 0):
+            status, _s = get("/health")
+            if _answered(status):
+                break
+        return after()
+    return read
+
+
 def _docker_stats(container: str) -> Stats:
     factor = {"kib": 1 / 1024, "kb": 1 / 1024, "mib": 1.0, "mb": 1.0, "gib": 1024.0, "gb": 1024.0}
 
@@ -230,19 +258,113 @@ def _docker_stats(container: str) -> Stats:
     return stats
 
 
+#  G63b (FU-1861, 2026-12-22) - THE CAPS READ FROM A CONTROL GROUP, for a run with no Docker daemon: the platform's
+#  process (uvicorn and every child) is started inside a memory control group and a CPU control group that hold the
+#  release machine's caps, and the script reads the memory, its peak and the caps themselves from those groups (cgroup
+#  v1 or v2, whichever the kernel mounts). The caps are READ, never typed: what the record says is what the kernel held.
+#  The groups are made and the process put in them by whoever runs the drill (the commands are in docs/DEPLOYMENT.md);
+#  this script still starts, stops and writes nothing but its record.
+_UNLIMITED = 1 << 60
+
+
+def _read_int(path: pathlib.Path) -> Optional[int]:
+    try:
+        raw = path.read_text(encoding="ascii").split()
+    except (OSError, UnicodeDecodeError):
+        return None
+    if not raw:
+        return None
+    if raw[0] == "max":
+        return None
+    try:
+        return int(raw[0])
+    except ValueError:
+        return None
+
+
+def _cgroup_stats(mem_dir: str) -> Stats:
+    """The control group's memory now, in MiB (v2 memory.current, v1 memory.usage_in_bytes), or None unread."""
+    d = pathlib.Path(mem_dir)
+
+    def stats() -> Optional[float]:
+        for name in ("memory.current", "memory.usage_in_bytes"):
+            v = _read_int(d / name)
+            if v is not None:
+                return round(v / 1048576, 1)
+        return None
+    return stats
+
+
+def cgroup_caps(mem_dir: Optional[str], cpu_dir: Optional[str]) -> Dict[str, Any]:
+    """What the kernel held the process to, read from its groups: the memory limit (MiB, None = no limit), the
+    memory-and-swap limit, the CPU share as a fraction of one CPU (quota / period; None = no CPU cap), and the peak the
+    group's memory reached over the whole run, boot included (v2 memory.peak, v1 memory.max_usage_in_bytes)."""
+    caps: Dict[str, Any] = {"read_from": "the process's control groups", "cgroup_version": None,
+                            "memory_limit_mib": None, "memory_and_swap_limit_mib": None, "cpu_share": None,
+                            "memory_peak_whole_run_mib": None, "oom_kills": None}
+    if mem_dir:
+        d = pathlib.Path(mem_dir)
+        v2 = (d / "memory.max").exists()
+        caps["cgroup_version"] = 2 if v2 else 1
+
+        def mib(name: str) -> Optional[float]:
+            v = _read_int(d / name)
+            return None if v is None or v >= _UNLIMITED else round(v / 1048576, 1)
+        caps["memory_limit_mib"] = mib("memory.max" if v2 else "memory.limit_in_bytes")
+        caps["memory_and_swap_limit_mib"] = (None if v2 else mib("memory.memsw.limit_in_bytes"))
+        caps["memory_peak_whole_run_mib"] = mib("memory.peak" if v2 else "memory.max_usage_in_bytes")
+        try:
+            ev = (d / ("memory.events" if v2 else "memory.oom_control")).read_text(encoding="ascii")
+            m = re.search(r"^oom_kill (\d+)$", ev, re.M)
+            caps["oom_kills"] = int(m.group(1)) if m else None
+        except OSError:
+            pass
+    if cpu_dir:
+        c = pathlib.Path(cpu_dir)
+        if (c / "cpu.max").exists():
+            try:
+                quota, period = (c / "cpu.max").read_text(encoding="ascii").split()[:2]
+                caps["cpu_share"] = None if quota == "max" else round(int(quota) / int(period), 4)
+            except (OSError, ValueError):
+                pass
+        else:
+            quota, period = _read_int(c / "cpu.cfs_quota_us"), _read_int(c / "cpu.cfs_period_us")
+            if quota is not None and quota > 0 and period:
+                caps["cpu_share"] = round(quota / period, 4)
+    return caps
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="measure the platform under the release machine's caps; change nothing")
     ap.add_argument("--base-url", required=True, help="the running platform, e.g. http://127.0.0.1:8000")
     ap.add_argument("--container", default="workstation", help="the container whose memory docker stats reads")
     ap.add_argument("--out", required=True, help="the dated record to write (.json); nothing else is written")
     ap.add_argument("--rounds", type=int, default=ROUNDS)
+    ap.add_argument("--timeout", type=float, default=30.0,
+                    help="G63b: seconds a request may take before it is counted as failed (default 30)")
+    ap.add_argument("--cgroup", default=None,
+                    help="G63b: the memory control group the platform runs in (read instead of docker stats)")
+    ap.add_argument("--cpu-cgroup", default=None, help="G63b: the CPU control group the platform runs in (its cap read)")
     ap.add_argument("--token-file", default=None,
                     help=f"a file outside this repository holding the Owner's sign-in token (or set {TOKEN_ENV})")
     a = ap.parse_args(argv)
     token = read_token(a.token_file)
-    pacing = pacing_between(_http_pacing(a.base_url, token))
-    record = measure(_http_get(a.base_url, token), _docker_stats(a.container), pacing, rounds=a.rounds)
+    REQUEST_TIMEOUT[0] = a.timeout
+    plain = _http_get(a.base_url, token)
+    left: List[str] = []
+
+    def get(path: str) -> Tuple[Optional[int], float]:
+        status, seconds = plain(path)
+        if status is None:
+            left.append(path)                  # a request given up on: the server may still be working it
+        return status, seconds
+    pacing = settled_then(get, pacing_between(_http_pacing(a.base_url, token)), needed=lambda: bool(left))
+    stats = _cgroup_stats(a.cgroup) if a.cgroup else _docker_stats(a.container)
+    record = measure(get, stats, pacing, rounds=a.rounds)
     record["signed_in"] = token is not None
+    record["request_timeout_s"] = a.timeout
+    if a.cgroup or a.cpu_cgroup:
+        record["caps"] = cgroup_caps(a.cgroup, a.cpu_cgroup)
     #  integration (M21, test_w749): a run where no route answered examined nothing - a wrong address or a server not
     #  running - and is refused, with nothing written, never recorded as a measurement of the platform. Review 1 (M21):
     #  an answer that is not 2xx (another server's 404s) is not an answer from the platform either

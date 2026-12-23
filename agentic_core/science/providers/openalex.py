@@ -114,12 +114,14 @@ def search(plan: Dict[str, Any], *, user: Any = None, principal: Any = None, pri
 
 
 def citations(provider_ids: List[str], *, user: Any = None) -> Dict[str, Any]:
-    """One hop: the works the given works reference, answered only where a held copy holds them."""
+    """One hop: the works the given works reference, answered only where a held copy holds them. G63 (FU-2767): with
+    each relation the provider states (relations: citing work, cited work, both by the provider's own id), so the
+    caller can keep who cites whom, not only the cited works."""
     want = {w for w in (wid(x) for x in provider_ids or []) if w}
     st = held.state(PROVIDER)
     if not st["admitted"]:
         return {"state": "not_searched", "said": f"not searched: {st['why']}", "records": []}
-    by_id, refs = {}, set()
+    by_id, refs, cites = {}, set(), set()
     for c in held.copies(PROVIDER):
         try:
             works = items(c["data"])
@@ -131,7 +133,9 @@ def citations(provider_ids: List[str], *, user: Any = None) -> Dict[str, Any]:
                 if i:
                     by_id.setdefault(i, (w, c))
                 if i in want:
-                    refs |= {r for r in (wid(x) for x in w.get("referenced_works") or []) if r}
+                    mine = {r for r in (wid(x) for x in w.get("referenced_works") or []) if r}
+                    refs |= mine
+                    cites |= {(i, r) for r in mine}
         except held.UNSHAPED:
             return {"state": "not_searched", "records": [],
                     "said": f"not searched: the held copy {c['file']} could not be read: an item is not of the "
@@ -146,8 +150,10 @@ def citations(provider_ids: List[str], *, user: Any = None) -> Dict[str, Any]:
                 return {"state": "not_searched", "records": [],
                         "said": f"not searched: the held copy {c['file']} could not be read: an item is not of the "
                                 f"provider's shape"}
+    held_refs = {r for r in refs - want if r in by_id}
     return {"state": "searched", "said": f"{len(out)} of {len(refs - want)} referenced works held", "records": out,
-            "referenced": len(refs - want)}
+            "referenced": len(refs - want),
+            "relations": [{"citing": a, "cited": b} for a, b in sorted(cites) if b in held_refs]}
 
 
 def available() -> Dict[str, Any]:

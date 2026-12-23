@@ -1,0 +1,10 @@
+# locks/worker/openlineage.txt - a worker environment of the one set (integration I4), written alone by
+# scripts/worker_lock.py from what is present on the machine; never resolved with the product's lock.
+# status: pending
+# modules: openlineage
+# for: BM-26 (W3127; P16.37), merged round G60: the lineage-event library's offline evaluation of the ledger's own export
+# why: written by hand as pending (merged round G60): the library is not present on this machine and nothing is fetched.
+# Installing and pinning its environment is the Owner's act at a Sitting; until then the openlineage module is refused in
+# the product's process (ext_runner.refused_modules), and agentic_core/migration/lineage_export.py starts nothing. Its
+# adapter is written against the version the Owner pins (FU row of G60)
+# pending: openlineage-python

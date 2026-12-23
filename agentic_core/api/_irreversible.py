@@ -111,6 +111,10 @@ IRREVERSIBLE_ACTS = {
     "DELETE /api/v1/wellbeing/entries/{entry_id}": {
         "param": "confirm", "typed": ENTRY_WORDS, "page": "pages/MyWeek.tsx",
         "by": "G58 (FU-2703)", "on": "2026-12-19"},
+    #  FU-2922 (merged round G71; P6.15) - one customer's record erased: the customer's name typed back
+    "POST /api/v1/vsb/{vsb_id}/customers/{customer_id}/erase": {
+        "param": "confirm", "typed": "the customer's name", "page": "components/enterprise/CustomersPanel.tsx",
+        "by": "G71 (FU-2922)", "on": "2026-12-22"},
 }
 
 #  every other mounted DELETE: why it is not asked by name here (an undoable act, or a row that carries it)

@@ -411,3 +411,96 @@ async def run_job(job: Dict[str, Any], check: Any) -> str:
 
 def state(mandate_id: str) -> Dict[str, Any]:
     return _read(mandate_id)
+
+
+# ── merged round G60 (FU-2814; P16.25): A RESTRICTED CUSTOMER BUSINESS'S ACTIVATION, A PERSON'S HIGH ACT ─────────────
+#  Established Business Genesis (BM-10, G38) bears a customer business restricted: no outward act and no cascade action
+#  (api/vsb.py RESTRICTED_SAID). activate() is the ONE act that lifts it, and only when, read now and in this order:
+#    1. the caller is the mandate's current representative (anyone else meets the unknown id) and a person (a
+#       machine, the biobus, a loop principal or an MCP client is refused);
+#    2. the mandate is current and names "import" (a revoked, expired or exited mandate is refused);
+#    3. the Owner's customer-import release (P16.26) is recorded (mandate.real_import_refusal): before it, refused;
+#    4. a person's approval of the blueprint's CURRENT digest is in force (a change voids it: a stale approval is
+#       refused);
+#    5. the entity was made restricted under this very mandate and is restricted now;
+#    6. a person's exact approval of migration.activate (HIGH), bound to {vsb_id, blueprint_digest}, RATIFIED by the
+#       Board (another person), its approver still the representative and its ratifier still on the Board
+#       (ops/approvals.authorise, then claim_exact: single use).
+#  It then APPENDS the activation to the entity's record (activations, and established.activated) and so to its one
+#  profile (migration_profile gains the activation on this write: assurance/entity.py), lifts restricted, and restores
+#  an existing business's status from status_before_restriction (a business born restricted takes ACTIVE_STATUS).
+#  Nothing is deleted; the restricted record's history stays in the profile's earlier entries.
+ACTIVATE_KIND = "migration.activate"
+ACTIVE_STATUS = "active: a customer business, activated by a person"
+
+
+def activation_args(vsb_id: str, blueprint_digest: str) -> Dict[str, Any]:
+    return {"vsb_id": vsb_id, "blueprint_digest": blueprint_digest}
+
+
+def activate(mandate_id: Any, vsb_id: Any, approval_id: Any, *, by: Any) -> Dict[str, Any]:
+    """Lift a restricted customer business's restriction (see above). Refused raises with its status; nothing is
+    written on a refusal."""
+    from agentic_core.api import vsb as _V
+    from agentic_core.migration import blueprint as BP
+    from agentic_core.migration.spec import person_refusal
+    from agentic_core.ops import approvals as A
+    rec = M.current(mandate_id) if M.valid_id(mandate_id) else None
+    if rec is None or not M.is_representative(by, rec):
+        raise Refused("no such mandate", 404)
+    why = person_refusal(by)
+    if why:
+        raise Refused(why, 403)
+    chk = M.check(mandate_id, "import")
+    if not chk["allowed"]:
+        raise Refused(f"the mandate does not allow this now: {chk['why']}", 409)
+    why = M.real_import_refusal()
+    if why:
+        raise Refused("a customer business is activated only after the Owner's customer-import release (P16.26): "
+                      + why, 409)
+    ok_bp, bp = BP.approved(mandate_id), BP.current(mandate_id)
+    if ok_bp is None or bp is None or ok_bp.get("digest") != bp["digest"]:
+        raise Refused("no person's approval of the blueprint's current digest is in force (a change voids every "
+                      "approval): nothing is activated", 409)
+    ent = _V._load_vsb(vsb_id) if isinstance(vsb_id, str) and len(vsb_id) <= 40 else None
+    est = ent.get("established") if isinstance(ent, dict) else None
+    if not isinstance(est, dict) or est.get("mandate_id") != mandate_id:
+        raise Refused("no such entity under this mandate", 404)
+    if ent.get("restricted") is not True:
+        raise Refused("the business is not restricted: it is activated once", 409)
+    args = activation_args(vsb_id, bp["digest"])
+    env = A.machine_environment()[0]
+    ex = {"action_id": ACTIVATE_KIND, "targets": [mandate_id], "args": args, "approval_id": approval_id,
+          "digest": A.execution_digest(ACTIVATE_KIND, [mandate_id], args, env), "executor": dict(RUNNER)}
+    try:
+        ok = A.authorise(ex)
+    except A.Refused as r:
+        raise Refused(f"the activation's approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
+    if ok.get("ratifier") is None:
+        raise Refused("an activation is HIGH: a person's approval needs the Board's ratification by another person",
+                      403)
+    why = _standing(rec, ok["approver"], ok.get("ratifier"))
+    if why:
+        raise Refused(why, 403)
+    try:
+        ok = A.claim_exact(ex)
+    except A.Refused as r:
+        raise Refused(f"the activation's approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
+    act = {"at": _now(), "kind": ACTIVATE_KIND, "approval_id": approval_id,
+           "approver": (ok.get("approver") or {}).get("user_id"),
+           "ratified_by": (ok.get("ratifier") or {}).get("user_id"),
+           "blueprint_digest": bp["digest"], "mandate_id": mandate_id}
+    ent = _V._load_vsb(vsb_id)
+    if not isinstance(ent, dict) or ent.get("restricted") is not True:
+        raise Refused("the business is not restricted: it is activated once", 409)
+    ent.setdefault("activations", []).append(dict(act))
+    ent["established"] = {**ent["established"], "restricted": False, "activated": dict(act)}
+    ent["restricted"] = False
+    if "status_before_restriction" in ent:
+        ent["status"] = ent["status_before_restriction"]
+        ent["status_restored_at"] = act["at"]
+    else:
+        ent["status"] = ACTIVE_STATUS
+    _V._save_vsb(ent)
+    return {"api": "migration-activate/1", "mandate_id": mandate_id, "vsb_id": vsb_id, "restricted": False,
+            "status": ent["status"], "activation": act}

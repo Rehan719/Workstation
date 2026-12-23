@@ -360,7 +360,7 @@ def test_w1923_the_chief_hears_a_voice_only_by_the_local_transcriber_and_keeps_n
     assert r.status_code == 422 and "WAV" in r.json()["detail"]
 
     from agentic_core.avatars.api import _suggest_areas
-    assert _suggest_areas("I want to speak to the chief")[0]["route"] == "/ceo"
+    assert _suggest_areas("I want to speak to the chief")[0]["route"] == "/ceo?tab=board"   # G71 (FU-2918): on purpose
     spoken = []
 
     async def _mock_speak(self, text, voice_profile="default"):

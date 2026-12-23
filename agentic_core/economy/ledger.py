@@ -58,8 +58,15 @@ REFUSED_SOURCE_ROOTS = ("migration", "migrations", "finance_import", "real_money
                         "payment_rail", "card", "payout_rail")
 LEDGER_CURRENCY = "WST"
 #  G56 (W1921) - the roots of QEP's own ledger's sources and its trust id: refused in every Workstation ledger
-QEP_TRUST_ROOTS = ("qep_trust", "trust_gift", "trust_spend")
+QEP_TRUST_ROOTS = ("qep_trust", "trust_gift", "trust_spend", "trust_grant", "trust_charge")
 QEP_TRUST_ID = "qep-trust"
+#  merged round G70 (FU-2921; the ruling of 2026-11-29, 13:10 UTC) - THE WORKSTATION'S HOST BOOKS for QEP's trust: the
+#  one Workstation ledger an approved, purpose-named grant to the trust or charge from it is posted in
+#  (agentic_core/economy/qep_movements.py), each posting naming the trust's. It takes those two sources and accounts
+#  alone, and no other ledger takes them, so nothing of the trust's is co-mingled with an entity's books.
+QEP_HOST_ID = "workstation-host"
+QEP_HOST_SOURCES = ("host_grant_to_qep", "host_charge_from_qep")
+QEP_HOST_ACCOUNTS = ("qep_trust_grant", "qep_trust_charge")
 
 
 def posting_refusal(source: Optional[str], terms: Optional[Dict[str, Any]] = None) -> Optional[str]:
@@ -364,6 +371,8 @@ CHART: Dict[str, str] = {
     "operating_costs":               "expense",   # W475 (ledger v4 R6.1) — a cycle's declared costs
     "platform_fee":                  "expense",   # W1124 (FU-1057) - P5.16 clause 3: the platform's 25% of a cycle's profit
     "pay_run":                       "expense",   # W1801 (P5.8 clause 2) - a virtual pay run's lines, from the reserve
+    "qep_trust_grant":               "expense",   # G70 (FU-2921) - a grant to QEP's trust (the host books alone)
+    "qep_trust_charge":              "income",    # G70 (FU-2921) - a charge QEP's trust paid (the host books alone)
     "retained_earnings":             "equity",
 }
 _DEBIT_NORMAL = ("asset", "expense")
@@ -488,6 +497,15 @@ class VirtualLedger:
         if not _why and str(self.vsb_id).strip().lower() == QEP_TRUST_ID:
             _why = ("QEP keeps its own books as a trust (agentic_core/economy/qep_trust.py): nothing is posted to it "
                     "through a Workstation ledger; nothing was posted")
+        #  merged round G70 (FU-2921) - the host books take a trust movement's posting alone, and only they take one
+        _host = str(self.vsb_id).strip().lower() == QEP_HOST_ID
+        _moves = source in QEP_HOST_SOURCES or debit in QEP_HOST_ACCOUNTS or credit in QEP_HOST_ACCOUNTS
+        if not _why and _moves and not _host:
+            _why = ("a grant to or charge from QEP's trust is posted in the Workstation's host books alone "
+                    f"({QEP_HOST_ID}), never in an entity's; nothing was posted")
+        if not _why and _host and source not in QEP_HOST_SOURCES:
+            _why = ("the Workstation's host books for QEP's trust take only an approved grant or charge "
+                    "(agentic_core/economy/qep_movements.py); nothing was posted")
         if _why:
             raise PostingRefused(_why)
         #  §3 (W575, FU-354) — AN ACCOUNT THAT IS NOT IN THE CHART IS REFUSED. `CHART.get(name, "asset")`
@@ -619,7 +637,8 @@ class VirtualLedger:
                        "inter_vsb_transfer", "self_investment", "period_close",
                        "qep_zakat", "qep_sponsor_a_student",
                        "pay_run",      # W1801 - a released virtual pay run's lines (agentic_core/api/people.py)
-                       "reversal")     # W1803 - a contra posting that answers a wrong one, naming it (reverse())
+                       "reversal",     # W1803 - a contra posting that answers a wrong one, naming it (reverse())
+                       "host_grant_to_qep", "host_charge_from_qep")   # G70 (FU-2921) - the host books' movements
 
     def postings_by_source(self) -> Dict[str, Any]:
         """Every posting split by WHAT MOVED THE MONEY. W506 (P2.7(8)).

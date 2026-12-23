@@ -54,7 +54,10 @@ SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "A
             "MCP_APPS",
             #  merged round G27 (OS-03b W3010, OS-03c W3011, AP-23 W3322; P15.14): one switch per coding-agent adapter,
             #  off (agentic_core/adapters/agents/kit.py AGENTS; switching one on is the Owner's word, P15.20)
-            "AGENT_OPENHANDS", "AGENT_OPENCODE", "AGENT_GEMINI_CLI", "AGENT_CODEX_CLI", "AGENT_GROK_BUILD")
+            "AGENT_OPENHANDS", "AGENT_OPENCODE", "AGENT_GEMINI_CLI", "AGENT_CODEX_CLI", "AGENT_GROK_BUILD",
+            #  merged round G60 (P16.34-P16.38): the heavy tools, each off (agentic_core/adapters/service.py
+            #  HEAVY_SERVICES and WORKERS; installing and starting each is the Owner's act at a Sitting)
+            "SERVICE_CDC", "SERVICE_TIKA", "SERVICE_PM4PY", "WORKER_OPENLINEAGE", "WORKER_DUCKDB")
 DATA_ROOTS = ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR")
 WINDOWS_LIMITS = "a timeout only on Windows: no CPU or memory limit is set there (no job object is made)"
 

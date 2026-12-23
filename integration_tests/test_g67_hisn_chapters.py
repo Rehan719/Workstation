@@ -43,7 +43,7 @@ def _world(monkeypatch, tmp_path):
     day's caps are the row's), and the stand-in on the loopback."""
     from agentic_core.religious_domain.worship import hisn
     p = tmp_path / "g67_selection.json"
-    p.write_text(hisn.SELECTION.read_text(encoding="utf-8"), encoding="utf-8")
+    p.write_text(G65.empty_copy(), encoding="utf-8")      # G74: the selector writes only into an empty selection
     monkeypatch.setattr(hisn, "SELECTION", p)
     store = tmp_path / "g67_store" / "entries.json"
     monkeypatch.setattr(hisn, "store_path", lambda: store)
@@ -66,7 +66,7 @@ def _fake_gate(monkeypatch, tmp_path, answers):
     from agentic_core.science import egress
     sel = _mod("hisn_select")
     p = tmp_path / "g67_fake_selection.json"
-    p.write_text(hisn.SELECTION.read_text(encoding="utf-8"), encoding="utf-8")
+    p.write_text(G65.empty_copy(), encoding="utf-8")      # G74: the selector writes only into an empty selection
     monkeypatch.setattr(hisn, "SELECTION", p)
     asked = []
 
@@ -93,6 +93,7 @@ def test_g67_book_the_topics_are_the_chapters_of_the_one_book_and_anything_else_
     collection once, each in a listed chapter, every chapter holding one, or the run refuses NO_TOPIC, writing nothing.
     L4 the good case maps each chapter's entries by chapterId, in the source's order."""
     from agentic_core.science import egress
+    G65.owners_selection()                               # G74: the tree holds the Owner's run, to its rules
     ops = egress.operating_rows()[PROVIDER]["operations"]
     assert sorted(ops) == ["hisn_book_entries", "hisn_books", "hisn_entry", "hisn_topics"]
     assert ops["hisn_books"]["path"] == "/v1/collections/hisn/books" and ops["hisn_books"]["fixed"] == {"limit": "100"}
@@ -148,6 +149,7 @@ def test_g67_book_the_run_through_the_one_gate_chooses_75a_when_its_chapter_is_c
     the run asks the books once, the chapters' two pages and the entries' three, chooses 74, 75 and 75a for it, writes
     "hisn:75a" exactly as the source gives it, fetches /hadiths/75a and keeps it under "75a"."""
     from agentic_core.religious_domain.worship import hisn
+    G65.owners_selection()                               # G74: the tree holds the Owner's run, to its rules
     idx = [(n, "made-up dressing" if n == 28 else t, ids) for n, t, ids in G65.TOPIC_INDEX]
     monkeypatch.setattr(G65, "TOPIC_INDEX", idx)
     egress, stand, p, store, _rows = _world(monkeypatch, tmp_path)
@@ -319,6 +321,7 @@ def test_g67_caps_a_probe_a_run_and_one_retry_fit_each_operations_cap_and_all_fi
     is held back, and a retry (--replace) all go through, each operation then at its cap; one more list of books is
     refused by the gate before it is sent."""
     from agentic_core.religious_domain.worship import hisn, hisn_fetch
+    G65.owners_selection()                               # G74: the tree holds the Owner's run, to its rules
     egress, stand, p, store, rows = _world(monkeypatch, tmp_path)
     ops = rows[PROVIDER]["operations"]
     assert {k: v["daily"] for k, v in ops.items()} == {"hisn_entry": 150, "hisn_books": 3, "hisn_topics": 6,

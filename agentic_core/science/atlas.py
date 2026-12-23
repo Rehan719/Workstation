@@ -114,6 +114,9 @@ def graph(owner_id, vsb_id, scope: str, rid: str, *, cocitation: bool = False) -
         if e["from"] not in g:
             c = doc["claims"].get(e["from"]) or {}
             g.add_node(e["from"], kind="claim", label=c.get("text") or e["from"])
+        if e["to"] not in g:                            # G63 (FU-2767): a cited work kept by the hop, outside the scope
+            s = (doc.get("sources") or {}).get(e["to"]) or {}
+            g.add_node(e["to"], kind="source", label=((s.get("title") or {}).get("value") or e["to"]))
         g.add_edge(e["from"], e["to"], key=e["id"], **{k: e.get(k) for k in EDGE_FIELDS if k not in ("from", "to")})
     computed = []
     if cocitation:

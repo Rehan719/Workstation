@@ -2792,59 +2792,27 @@ def _contribution_entity(vsb_id: str, user: dict | None = None) -> dict:
 
 def _record_contribution(vsb_id: str, amount_wst: float, channel: str, donor_ref: str = "",
                          user: dict | None = None) -> dict:
-    """Credit the entity's `revenue` account and REPORT THE BALANCE READ BACK, not the amount handed in.
+    """Book a gift in QEP's own ledger, to the channel's purpose (G56, G70), and answer what was recorded.
 
     This file's own W439 note records the defect this avoids: "every award fell to a fallback claiming
-    'recorded' while persisting nothing". A channel that returns the figure it was given cannot tell a
-    caller whether anything was persisted, so the balance below is re-read from the books after the write.
+    'recorded' while persisting nothing": the answer is what qep_trust.give wrote under its lock.
     """
     #  merged round G56 (W1921, P6.11 clauses 1, 4 and 5) - A GIFT TO QEP'S TRUST is booked to this channel's purpose in
-    #  QEP's OWN ledger (agentic_core/economy/qep_trust.py), never in a Workstation ledger; held (H18), virtual WST only
+    #  QEP's OWN ledger (agentic_core/economy/qep_trust.py), never in a Workstation ledger; held (H18), virtual WST only.
+    #  merged round G70 (FU-2920, P6.11; the Owner's standing-rule call of 2026-12-19) - A NEW GIFT TO AN ENTITY OF QEP'S
+    #  FORM (_contribution_entity admits qep_waqf_trust alone, refusing any other form as W622 did) IS REDIRECTED INTO
+    #  QEP'S TRUST the same way, never posted in the entity's Workstation books; the entity's existing virtual balance
+    #  stays where it is (FU-2921's approved grants and charges are what move money between the books).
     from agentic_core.config import StoreUnavailable
     from agentic_core.economy import qep_trust as _qt
-    if str(vsb_id) == _qt.TRUST_ID:
-        _qt.require_giving_open(user)
-        try:
-            return _qt.give(channel, amount_wst, user)
-        except (_qt.TrustRefused, StoreUnavailable) as err:
-            raise _qt.http(err) from None
-    ent = _contribution_entity(vsb_id, user)
-    safe = ent["vsb_id"]
-    from agentic_core.economy.ledger import VirtualLedger
-    led = VirtualLedger(safe)
-    if led.load_error:
-        #  REFUSED where the caller can receive it: an unreadable ledger is not an empty one, and writing to
-        #  books that could not be read whole would destroy whatever is actually in them.
-        raise HTTPException(status_code=503, detail={
-            "message": f"{safe}'s ledger could not be read, so nothing was recorded. A contribution is "
-                       f"never written on top of books that could not be read whole.",
-            "load_error": led.load_error})
-    amount = round(float(amount_wst), 2)
-    memo = f"QEP contribution via {channel}" + (f" (donor ref {donor_ref})" if donor_ref else "")
+    redirected = None
+    if str(vsb_id) != _qt.TRUST_ID:
+        redirected = _contribution_entity(vsb_id, user)["vsb_id"]
+    _qt.require_giving_open(user)
     try:
-        led.record("revenue", amount, memo=memo, kind="credit", source=f"qep_{channel}")
-    except Exception as err:
-        raise HTTPException(status_code=503, detail={
-            "message": f"the contribution could not be posted to {safe}'s books, so it did NOT happen; "
-                       f"nothing is held pending and the contribution should be made again",
-            "error": f"{type(err).__name__}: {err}"})
-    #  re-read: the balance below is what the books say, not what this function was told
-    after = VirtualLedger(safe).balances()
-    return {
-        "recorded": True,
-        "vsb_id": safe,
-        "channel": channel,
-        "amount_wst": amount,
-        "revenue_balance_wst": after.get("revenue"),
-        "currency": "WST (virtual)",
-        "memo": memo,
-        "balance_basis": ("revenue_balance_wst was RE-READ from the entity's ledger after the posting, so it "
-                         "is what the books say rather than the figure this request supplied"),
-        "distribution_basis": ("a contribution is credited to `revenue`, which the entity's next economic "
-                              "cycle distributes through its own waterfall (A.8: owner 0%, surplus capped "
-                              "at 5% with reinvestment). It is not allocated by this request."),
-        "a8_basis": _A8_FINANCE_BASIS,
-    }
+        return _qt.give(channel, amount_wst, user, redirected_from=redirected)
+    except (_qt.TrustRefused, StoreUnavailable) as err:
+        raise _qt.http(err) from None
 
 
 @router.post("/contribute/zakat", dependencies=_ASKS)

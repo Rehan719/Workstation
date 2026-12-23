@@ -1692,7 +1692,9 @@ async def _transfer_core(req: TransferRequest, transfer_id: Optional[str] = None
                 #  that debited: then this answer says "this attempt debited nothing", never "nothing was debited"
                 raise HTTPException(status_code=503,
                                     headers={"X-Transfer-Id": _xfer_id,
-                                             "X-Transfer-Debited": "unknown" if transfer_id else "false"},
+                                             "X-Transfer-Debited": "unknown" if transfer_id else "false",
+                                             #  G62 (FU-2429) - the page says this refusal as the gate's own
+                                             "X-Transfer-Refused-By": "gate"},
                                     detail=(f"Refused: the constitutional gate could not be reached "
                                             f"({type(e).__name__}), so this "
                                             f"{'settlement' if context == 'settlement' else 'transfer'} did not "

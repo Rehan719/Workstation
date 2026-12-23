@@ -13,6 +13,10 @@ reactions and in-platform sharing, every post reportable to P6.2's named moderat
    marks the reply that helped them, said as a peer's answer and never a scholar's ruling).
 4. A RULING IS ASKED OF A SCHOLAR: a post or reply that asks for a ruling (RULING's words) is not posted; the answer
    names Ask a Scholar's route, where a rostered scholar answers under their own name. No model answers on a board.
+   G70 (FU-2933's read side): besides the fixed list, the phrases a rostered scholar approved at the versioned key
+   RULING_LIST_KEY (the review gate's record, its body one phrase a line, its text's hash bound to the decision) are
+   read by _ruling. Until such a list is approved, or while it cannot be read, the fixed list alone applies; an
+   approved list only adds phrases and never takes one of the fixed list away.
 5. REACTIONS are one of REACTIONS, one of each kind a person per post, given or taken back.
 6. SHARING IS IN-PLATFORM ONLY: a post is shared with a person on the platform by their account's name, and only with
    someone who may read its board (anyone else is answered as for no such person); no link, web address or email is
@@ -40,6 +44,10 @@ TEXT_CAP = 2000
 LIST_CAP = 100
 RULING = re.compile(r"(?i)\b(?:fatwa|fatwas|fatawa|fatwā|ruling|rulings|halal|haram|halāl|harām|permissible|"
                     r"impermissible|makruh|makrooh|wajib|is it (?:allowed|permitted|forbidden|a sin|sinful))\b")
+#  G70 (FU-2933's read side): the scholar-approved list of ruling phrases, at its versioned key in the review gate
+RULING_LIST_VERSION = 1
+RULING_LIST_KEY = f"board-ruling-phrases:v{RULING_LIST_VERSION}"
+RULING_PHRASES_MOST = 500
 HELD = ("Held: boards (posts, replies, peer questions, reactions and sharing on the platform) are built and held from "
         "the public until the Owner's dated release, with the moderators of hold H58 on the roster and the privacy "
         "notice saying what a post keeps. They are open only to the Owner's review accounts (hold H64), and this "
@@ -93,9 +101,31 @@ def _down(pid: str) -> bool:
     return _mo.is_taken_down(KIND, pid)
 
 
+def approved_phrases() -> List[str]:
+    """The phrases a rostered scholar approved at RULING_LIST_KEY, or [] (the fixed list alone applies). Read through
+    the review gate's published_body, so a list whose text changed after its approval is not read."""
+    try:
+        from agentic_core.api import scholar_review as _sr
+        rec = _sr._load(_sr._review_path()).get(RULING_LIST_KEY)
+        if not isinstance(rec, dict) or not isinstance(rec.get("body"), str):
+            return []
+        body, state, _why = _sr.published_body(RULING_LIST_KEY, rec["body"])
+    except Exception:                       # noqa: BLE001 - a gate not read whole adds nothing; the fixed list stands
+        return []
+    if state != _sr.APPROVED or not isinstance(body, str):
+        return []
+    out = [ln.strip().lower() for ln in body.splitlines() if 2 <= len(ln.strip()) <= 80]
+    return out[:RULING_PHRASES_MOST]
+
+
 def _ruling(*texts: Optional[str]) -> None:
     if any(t and RULING.search(t) for t in texts):
         raise Refusal(409, ASK_A_SCHOLAR)
+    phrases = approved_phrases() if any(texts) else []
+    for t in texts:
+        low = (t or "").lower()
+        if low and any(re.search(r"(?<!\w)" + re.escape(ph) + r"(?!\w)", low) for ph in phrases):
+            raise Refusal(409, ASK_A_SCHOLAR)
 
 
 def _shown(p: Dict[str, Any], d: Dict[str, Any], user: dict) -> Dict[str, Any]:

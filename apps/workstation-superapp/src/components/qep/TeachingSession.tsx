@@ -5,6 +5,10 @@
 // the live core's own components; shared materials are passage ids shown from their named source. Recording and
 // transcription are held for every account, and the page says so in the server's words. Everything shown is read
 // from /api/v1/qep/teaching and said as the server says it; a held answer is shown as it comes.
+// G70 (FU-2896; P6.8 clause 2) - BREAKOUTS: in a group session the teacher splits the room's people (by their peer ids,
+// one group a line) and ends the split; a learner asks for the breakout they were put in, moves into it (the same live
+// core, ?room=breakout) and back. The server decides everything (a group never mixes circles or institutions, and the
+// children's safeguard holds in each); the page says its answers and refusals in its own words.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { ScreenShare } from '../live/ScreenShare';
@@ -21,6 +25,73 @@ const head = 'text-xs font-semibold text-highlight';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 const field = 'bg-transparent border border-strong rounded px-1 text-xs';
+
+interface Split { breakouts: { breakout_id: string; peers: string[] }[]; said: string }
+interface Mine { breakout_id: string | null; groups: number; said: string }
+
+const BreakoutRoom: React.FC<{ base: string; onBack: () => void }> = ({ base, onBack }) => {
+  const [said, setSaid] = useState('');
+  const { joined, join, leave } = useLiveRoom<Joined>(`${base}/live`, setSaid, '?room=breakout');
+  return (
+    <div className="space-y-1" aria-label="Your breakout room">
+      {!joined
+        ? <button type="button" className={act} onClick={() => { void join(); }}>Move into my breakout</button>
+        : (
+          <>
+            <p className={small} data-testid="breakout-joined">In your breakout room{joined.peers.length ? ` with ${joined.peers.length} other(s)` : ''}.</p>
+            <button type="button" className={act} onClick={() => leave(onBack)}>Back to the session</button>
+          </>
+        )}
+      <p role="status" aria-live="polite" className={small}>{said}</p>
+    </div>
+  );
+};
+
+export const Breakouts: React.FC<{ base: string; teacher: boolean; group: boolean; peers: string[] }> = ({ base, teacher, group, peers }) => {
+  const [groups, setGroups] = useState('');
+  const [split, setSplit] = useState<Split | null>(null);
+  const [mine, setMine] = useState<Mine | null>(null);
+  const [said, setSaid] = useState('');
+  if (!group) return null;
+  const doSplit = (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const g = groups.split('\n').map(l => l.split(',').map(x => x.trim()).filter(Boolean)).filter(l => l.length);
+    if (!g.length) return;
+    apiJson<Split>(`${base}/live/breakouts`, { method: 'POST', body: { groups: g } })
+      .then(r => { setSplit(r); setSaid(r.said); }).catch(e => setSaid(errorMessage(e)));
+  };
+  const end = () => apiJson<{ ended: boolean; groups: number }>(`${base}/live/breakouts/end`, { method: 'POST' })
+    .then(r => { setSplit(null); setSaid(r.ended ? `The ${r.groups} breakout(s) ended; everyone is back in the session's room.` : ''); })
+    .catch(e => setSaid(errorMessage(e)));
+  const find = () => apiJson<Mine>(`${base}/live/breakouts`).then(r => { setMine(r); setSaid(r.said); }).catch(e => setSaid(errorMessage(e)));
+  return (
+    <section className="space-y-1" aria-label="Breakouts" data-testid="breakouts">
+      <p className={head}>Breakouts</p>
+      {teacher ? (
+        <>
+          <p className={small}>People in the room now (peer ids): {peers.join(', ') || 'none yet'}</p>
+          <form className="space-y-1" onSubmit={doSplit} aria-label="Split into breakouts">
+            <label className="block text-xs text-ink-secondary">Groups: one line a group, peer ids separated by commas
+              <textarea aria-label="Breakout groups" value={groups} rows={3} onChange={e => setGroups(e.target.value)} className={`${field} block w-full`} />
+            </label>
+            <button type="submit" className={act}>Split into breakouts</button>
+          </form>
+          {split && (
+            <ul data-testid="breakouts-split">{split.breakouts.map(b => <li key={b.breakout_id} className="text-xs text-ink-secondary">Breakout {b.breakout_id}: {b.peers.join(', ')}</li>)}</ul>
+          )}
+          <button type="button" className={act} onClick={() => { void end(); }}>End the breakouts</button>
+        </>
+      ) : (
+        <>
+          <button type="button" className={act} onClick={() => { void find(); }}>Find my breakout</button>
+          {mine && !mine.breakout_id && <p className={small} data-testid="breakout-none">You were not put in a breakout.</p>}
+          {mine?.breakout_id && <BreakoutRoom base={base} onBack={() => setMine(null)} />}
+        </>
+      )}
+      <p role="status" aria-live="polite" className={small} data-testid="breakouts-said">{said}</p>
+    </section>
+  );
+};
 
 const Room: React.FC<{ s: Session; onLeft: () => void }> = ({ s, onLeft }) => {
   const base = `/api/v1/qep/teaching/${encodeURIComponent(s.id)}`;
@@ -70,6 +141,7 @@ const Room: React.FC<{ s: Session; onLeft: () => void }> = ({ s, onLeft }) => {
             <input aria-label="Your line" value={text} maxLength={500} onChange={e => setText(e.target.value)} className={field} />
             <button type="submit" className={act}>Send</button>
           </form>
+          <Breakouts base={base} teacher={joined.you === 'teacher'} group={s.kind === 'group'} peers={[joined.peer_id, ...joined.peers]} />
           <p className={head}>Shared materials</p>
           <ul>{materials.map(m => <li key={m.seq} className="text-xs text-ink-secondary">{m.kind} {m.ref} · {m.label}</li>)}</ul>
           {joined.you === 'teacher' && (

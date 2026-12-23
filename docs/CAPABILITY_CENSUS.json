@@ -5721,6 +5721,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/organism/commissions/entity/{vsb_id}/drafts",
+   "kind": "route",
+   "owner": "agentic_core.api.commissions",
+   "sources": [
+    "agentic_core/api/commissions.py#GET /api/v1/organism/commissions/entity/{vsb_id}/drafts",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/commissions/entity/{vsb_id}/drafts",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/organism/commissions/{commission_id}",
    "kind": "route",
    "owner": "agentic_core.api.commissions",
@@ -8666,6 +8688,44 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/qep/trust/interest",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#GET /api/v1/qep/trust/interest",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/trust/interest",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/trust/interest/all",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#GET /api/v1/qep/trust/interest/all",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/trust/interest/all",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/qep/trust/ledger",
    "kind": "route",
    "owner": "agentic_core.economy.qep_trust",
@@ -8695,6 +8755,25 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/qep/trust/mine",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/trust/movements",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_movements",
+   "sources": [
+    "agentic_core/economy/qep_movements.py#GET /api/v1/qep/trust/movements",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/trust/movements",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -15243,6 +15322,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/genesis/established/activate",
+   "kind": "route",
+   "owner": "agentic_core.api.genesis",
+   "sources": [
+    "agentic_core/api/genesis.py#POST /api/v1/genesis/established/activate",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/genesis/established/activate",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/genesis/journey",
    "kind": "route",
    "owner": "agentic_core.api.genesis",
@@ -18421,6 +18520,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/organism/commissions/{commission_id}/entity-job",
+   "kind": "route",
+   "owner": "agentic_core.api.commissions",
+   "sources": [
+    "agentic_core/api/commissions.py#POST /api/v1/organism/commissions/{commission_id}/entity-job",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census commission_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/organism/commissions/{commission_id}/entity-job",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/organism/commissions/{commission_id}/transition",
    "kind": "route",
    "owner": "agentic_core.api.commissions",
@@ -20632,6 +20751,83 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/qep/translations/{locale}/proposals/{proposal_id}/review",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/trust/interest/{invite_id}",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_trust",
+   "sources": [
+    "agentic_core/economy/qep_trust.py#POST /api/v1/qep/trust/interest/{invite_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census invite_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/trust/interest/{invite_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/trust/movements",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_movements",
+   "sources": [
+    "agentic_core/economy/qep_movements.py#POST /api/v1/qep/trust/movements",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/trust/movements",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/trust/movements/{movement_id}/approve",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_movements",
+   "sources": [
+    "agentic_core/economy/qep_movements.py#POST /api/v1/qep/trust/movements/{movement_id}/approve",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census movement_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/trust/movements/{movement_id}/approve",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/trust/movements/{movement_id}/decline",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_movements",
+   "sources": [
+    "agentic_core/economy/qep_movements.py#POST /api/v1/qep/trust/movements/{movement_id}/decline",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census movement_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/trust/movements/{movement_id}/decline",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -22897,6 +23093,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/vsb/{vsb_id}/customers/requests/{request_id}/rating",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/vsb/{vsb_id}/customers/{customer_id}/erase",
+   "kind": "route",
+   "owner": "agentic_core.customers.api",
+   "sources": [
+    "agentic_core/customers/api.py#POST /api/v1/vsb/{vsb_id}/customers/{customer_id}/erase",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/vsb/{vsb_id}/customers/{customer_id}/erase",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -30746,7 +30962,8 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
-     "route_group:agentic_core/auth/outside_signin.py"
+     "route_group:agentic_core/auth/outside_signin.py",
+     "route_group:agentic_core/auth/second_factor.py"
     ],
     "guards": [
      "test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_nothing_removes_nothing_and_tells_nobody"
@@ -31724,7 +31941,7 @@
     "agentic_core/economy/qep_trust.py#holds.is_open(\"H18\", u)"
    ],
    "exists": true,
-   "reached": "agentic_core/economy/qep_trust.py (require_giving_open: GET /api/v1/qep/trust, /books, /mine, /ledger; the spends; a gift to QEP's trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student, and its statement)",
+   "reached": "agentic_core/economy/qep_trust.py (require_giving_open: GET /api/v1/qep/trust, /books, /mine, /ledger; the spends; a gift to QEP's trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student, and its statement; G70 (FU-2920): a gift to an entity of QEP's form, redirected into the trust); agentic_core/economy/qep_movements.py (G70, FU-2921: GET and POST /api/v1/qep/trust/movements, and a movement's approve and decline)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -31758,7 +31975,7 @@
     "agentic_core/economy/qep_trust.py#holds.is_open(\"H20\", u)"
    ],
    "exists": true,
-   "reached": "agentic_core/economy/qep_trust.py (GET /api/v1/qep/trust/governance)",
+   "reached": "agentic_core/economy/qep_trust.py (GET /api/v1/qep/trust/governance; G70 (FU-2919): GET /api/v1/qep/trust/interest, /interest/all and POST /api/v1/qep/trust/interest/{invite_id}, a contributor's expression of interest by the Owner's invitation)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -40485,7 +40702,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 391 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 401 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -40545,6 +40762,7 @@
     "apps/workstation-superapp/src/components/InvitePanel.test.tsx",
     "apps/workstation-superapp/src/components/KeptQuestions.test.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.test.tsx",
+    "apps/workstation-superapp/src/components/LocalVoiceButton.test.tsx",
     "apps/workstation-superapp/src/components/MatterAssemblyPanel.test.tsx",
     "apps/workstation-superapp/src/components/NativeAgentPanel.test.tsx",
     "apps/workstation-superapp/src/components/NotificationPreferences.test.tsx",
@@ -40584,6 +40802,7 @@
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/CustomersPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx",
@@ -40632,6 +40851,7 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Boards.shared.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
@@ -40647,6 +40867,7 @@
     "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx",
     "apps/workstation-superapp/src/components/qep/ModerationQueue.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.explain.test.tsx",
@@ -40662,8 +40883,10 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
+    "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
+    "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
@@ -40677,6 +40900,7 @@
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
+    "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.reserved.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.test.tsx",
@@ -40740,6 +40964,7 @@
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.insights.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.studio.test.tsx",
@@ -40798,6 +41023,7 @@
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
@@ -40900,6 +41126,7 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
     "apps/workstation-superapp/src/styles/legibility.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
@@ -43294,7 +43521,7 @@
     "package-lock.json#axios"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 125 more",
+   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 129 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43326,6 +43553,8 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.tsx",
+    "apps/workstation-superapp/src/components/LocalVoiceButton.test.tsx",
+    "apps/workstation-superapp/src/components/LocalVoiceButton.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
@@ -43350,6 +43579,7 @@
     "apps/workstation-superapp/src/lib/session.othertab.test.ts",
     "apps/workstation-superapp/src/lib/session.race.test.ts",
     "apps/workstation-superapp/src/lib/session.test.ts",
+    "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
@@ -43444,6 +43674,7 @@
     "apps/workstation-superapp/src/pages/support/Support.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
    ],
@@ -47690,7 +47921,7 @@
     "package-lock.json#lucide-react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AppearanceToggle.tsx, apps/workstation-superapp/src/components/AttachDocument.tsx, apps/workstation-superapp/src/components/BiometricStatus.tsx and 107 more",
+   "reached": "apps/workstation-superapp/src/components/AppearanceToggle.tsx, apps/workstation-superapp/src/components/AttachDocument.tsx, apps/workstation-superapp/src/components/BiometricStatus.tsx and 108 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -47725,6 +47956,7 @@
     "apps/workstation-superapp/src/components/HifzPractice.tsx",
     "apps/workstation-superapp/src/components/InvitePanel.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.tsx",
+    "apps/workstation-superapp/src/components/LocalVoiceButton.tsx",
     "apps/workstation-superapp/src/components/NativeAgentPanel.tsx",
     "apps/workstation-superapp/src/components/PlanOpening.tsx",
     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
@@ -49526,7 +49758,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 684 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 697 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -49626,6 +49858,8 @@
     "apps/workstation-superapp/src/components/LawKeptPanel.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.test.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.tsx",
+    "apps/workstation-superapp/src/components/LocalVoiceButton.test.tsx",
+    "apps/workstation-superapp/src/components/LocalVoiceButton.tsx",
     "apps/workstation-superapp/src/components/MatterAssemblyPanel.test.tsx",
     "apps/workstation-superapp/src/components/MatterAssemblyPanel.tsx",
     "apps/workstation-superapp/src/components/MyFeedback.tsx",
@@ -49713,6 +49947,8 @@
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx",
     "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx",
+    "apps/workstation-superapp/src/components/enterprise/CustomersPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/CustomersPanel.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
@@ -49810,6 +50046,7 @@
     "apps/workstation-superapp/src/components/qep/AiLabel.tsx",
     "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx",
     "apps/workstation-superapp/src/components/qep/AskAScholar.tsx",
+    "apps/workstation-superapp/src/components/qep/Boards.shared.test.tsx",
     "apps/workstation-superapp/src/components/qep/Boards.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
@@ -49842,6 +50079,7 @@
     "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePackOffer.tsx",
+    "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
@@ -49866,10 +50104,13 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx",
+    "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.tsx",
+    "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
+    "apps/workstation-superapp/src/components/qep/TranslatorWork.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.tsx",
     "apps/workstation-superapp/src/components/qep/circleFound.ts",
@@ -49900,6 +50141,7 @@
     "apps/workstation-superapp/src/lib/i18n.tsx",
     "apps/workstation-superapp/src/lib/layoutMemory.ts",
     "apps/workstation-superapp/src/lib/listening.ts",
+    "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/lib/useIdentity.ts",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
@@ -50001,6 +50243,7 @@
     "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.tsx",
+    "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.insights.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.studio.test.tsx",
@@ -50087,6 +50330,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyForAccount.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx",
@@ -50226,6 +50470,7 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
     "apps/workstation-superapp/src/styles/legibility.test.tsx",
@@ -50598,7 +50843,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 229 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 231 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50667,6 +50912,7 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.voice.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
+    "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/lib/useTab.ts",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
@@ -50852,6 +51098,7 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
    ],
@@ -53293,7 +53540,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 409 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 419 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53359,6 +53606,7 @@
     "apps/workstation-superapp/src/components/InvitePanel.test.tsx",
     "apps/workstation-superapp/src/components/KeptQuestions.test.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.test.tsx",
+    "apps/workstation-superapp/src/components/LocalVoiceButton.test.tsx",
     "apps/workstation-superapp/src/components/MatterAssemblyPanel.test.tsx",
     "apps/workstation-superapp/src/components/NativeAgentPanel.test.tsx",
     "apps/workstation-superapp/src/components/NotificationPreferences.test.tsx",
@@ -53399,6 +53647,7 @@
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/CustomersPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityBooksView.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/FundingPanel.test.tsx",
@@ -53447,6 +53696,7 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/Boards.shared.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
@@ -53462,6 +53712,7 @@
     "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx",
     "apps/workstation-superapp/src/components/qep/ModerationQueue.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPIntelligence.explain.test.tsx",
@@ -53477,8 +53728,10 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
+    "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
+    "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
@@ -53504,6 +53757,7 @@
     "apps/workstation-superapp/src/lib/session.othertab.test.ts",
     "apps/workstation-superapp/src/lib/session.race.test.ts",
     "apps/workstation-superapp/src/lib/session.test.ts",
+    "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.reserved.test.tsx",
     "apps/workstation-superapp/src/pages/Accounts.test.tsx",
@@ -53567,6 +53821,7 @@
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.insights.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.studio.test.tsx",
@@ -53625,6 +53880,7 @@
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
@@ -53727,6 +53983,7 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.preview.g62.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx",
     "apps/workstation-superapp/src/styles/legibility.test.tsx",
     "apps/workstation-superapp/src/styles/tokens.test.ts",
@@ -55358,7 +55615,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 169 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 170 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55512,6 +55769,7 @@
     "agentic_core/catalog/bto.py",
     "agentic_core/commercial/token_ledger.py",
     "agentic_core/customers/api.py",
+    "agentic_core/economy/qep_movements.py",
     "agentic_core/economy/qep_trust.py",
     "agentic_core/ingestion/api.py",
     "agentic_core/integrations/lti_launch.py",
@@ -57895,7 +58153,7 @@
     "poetry.lock#pydantic"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 98 more",
+   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 99 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58010,6 +58268,7 @@
     "agentic_core/catalog/bto.py",
     "agentic_core/consultation/interface.py",
     "agentic_core/customers/api.py",
+    "agentic_core/economy/qep_movements.py",
     "agentic_core/economy/qep_trust.py",
     "agentic_core/ingestion/api.py",
     "agentic_core/live/share_routes.py",
@@ -60106,6 +60365,63 @@
    "nature_basis": "the register's status legacy_internal: an internal record named after a protocol; not spoken; 1 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
+   "id": "outside_service:cdc",
+   "kind": "outside_service",
+   "owner": "agentic_core.migration.cdc",
+   "what": "Debezium on Kafka Connect (database change capture): a separate service (P16.34), reached on a loopback address only",
+   "sources": [
+    "agentic_core/adapters/service.py#HEAVY_SERVICES cdc",
+    "agentic_core/migration/cdc.py"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: SERVICE_CDC is off and the module runs on recorded fixtures only; its runtime (Java) and the live run are the Owner's (a Sitting)",
+   "licence_declared": "Apache-2.0",
+   "licence_class": "permissive",
+   "licence_boundary": "a separate process from the product's own release, reached over HTTP on a loopback address only; none of its code, image, package or licence text is in this tree, the product's image or its locks; production use waits on the Owner's licence choice at release (OD-O4)",
+   "switch": "SERVICE_CDC",
+   "switch_default": "off",
+   "endpoints": [
+    "GET /connectors/workstation-reference/config",
+    "GET /connectors/workstation-reference/status",
+    "GET /changes"
+   ],
+   "item": "P16.34"
+  },
+  {
+   "id": "outside_service:duckdb",
+   "kind": "outside_service",
+   "owner": "agentic_core.migration.profile_large",
+   "what": "DuckDB (fast profiling of large staged files): a library in its own pinned worker environment (P16.38), never imported",
+   "sources": [
+    "agentic_core/adapters/service.py#WORKERS duckdb",
+    "agentic_core/migration/profile_large.py",
+    "locks/worker/duckdb.txt"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: WORKER_DUCKDB is off, its lock is pending and its lead (lead_library_duckdb) is not promoted; pinning its environment is the Owner's (a Sitting)",
+   "licence_declared": "MIT",
+   "licence_class": "permissive",
+   "licence_boundary": "its own pinned worker environment behind ext_runner's subprocess boundary (network none); never in the product's process, image or lock",
+   "switch": "WORKER_DUCKDB",
+   "switch_default": "off",
+   "lock": "locks/worker/duckdb.txt",
+   "lead_id": "lead_library_duckdb",
+   "state": "lead: not promoted",
+   "item": "P16.38"
+  },
+  {
    "id": "outside_service:erpnext",
    "kind": "outside_service",
    "owner": "agentic_core.adapters.erpnext",
@@ -60134,6 +60450,90 @@
     "GET /api/resource/GL Entry",
     "GET /api/method/frappe.desk.query_report.run"
    ]
+  },
+  {
+   "id": "outside_service:openlineage",
+   "kind": "outside_service",
+   "owner": "agentic_core.migration.lineage_export",
+   "what": "OpenLineage (lineage events): a library in its own pinned worker environment (P16.37), never imported",
+   "sources": [
+    "agentic_core/adapters/service.py#WORKERS openlineage",
+    "agentic_core/migration/lineage_export.py",
+    "locks/worker/openlineage.txt"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: WORKER_OPENLINEAGE is off, its lock is pending and its lead (lead_library_openlineage) is not promoted; pinning its environment is the Owner's (a Sitting)",
+   "licence_declared": "Apache-2.0",
+   "licence_class": "permissive",
+   "licence_boundary": "its own pinned worker environment behind ext_runner's subprocess boundary (network none); never in the product's process, image or lock",
+   "switch": "WORKER_OPENLINEAGE",
+   "switch_default": "off",
+   "lock": "locks/worker/openlineage.txt",
+   "lead_id": "lead_library_openlineage",
+   "state": "lead: not promoted",
+   "item": "P16.37"
+  },
+  {
+   "id": "outside_service:pm4py",
+   "kind": "outside_service",
+   "owner": "agentic_core.migration.process_mining",
+   "what": "PM4Py behind a small HTTP service (process mining): a separate service (P16.36), reached on a loopback address only",
+   "sources": [
+    "agentic_core/adapters/service.py#HEAVY_SERVICES pm4py",
+    "agentic_core/migration/process_mining.py"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: SERVICE_PM4PY is off and the module runs on recorded fixtures only; its runtime (Python, in its own image) and the live run are the Owner's (a Sitting)",
+   "licence_declared": "AGPL-3.0",
+   "licence_class": "network_copyleft",
+   "licence_boundary": "a separate process from the product's own release, reached over HTTP on a loopback address only; none of its code, image, package or licence text is in this tree, the product's image or its locks; production use waits on the Owner's licence choice at release (OD-O4)",
+   "switch": "SERVICE_PM4PY",
+   "switch_default": "off",
+   "endpoints": [
+    "GET /health",
+    "POST /discover"
+   ],
+   "item": "P16.36"
+  },
+  {
+   "id": "outside_service:tika",
+   "kind": "outside_service",
+   "owner": "agentic_core.migration.extract_text",
+   "what": "Apache Tika server (document text extraction): a separate service (P16.35), reached on a loopback address only",
+   "sources": [
+    "agentic_core/adapters/service.py#HEAVY_SERVICES tika",
+    "agentic_core/migration/extract_text.py"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: SERVICE_TIKA is off and the module runs on recorded fixtures only; its runtime (Java) and the live run are the Owner's (a Sitting)",
+   "licence_declared": "Apache-2.0",
+   "licence_class": "permissive",
+   "licence_boundary": "a separate process from the product's own release, reached over HTTP on a loopback address only; none of its code, image, package or licence text is in this tree, the product's image or its locks; production use waits on the Owner's licence choice at release (OD-O4)",
+   "switch": "SERVICE_TIKA",
+   "switch_default": "off",
+   "endpoints": [
+    "GET /version",
+    "PUT /rmeta/text"
+   ],
+   "item": "P16.35"
   },
   {
    "id": "outside_service:twenty",
@@ -62305,6 +62705,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/org/mentoring.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/org/observations.py:_kept_path",
+   "kind": "store",
+   "owner": "agentic_core/org/observations.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/org/observations.py:_kept_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/org/observations.py:_kept_path"
     ]
    },
    "exists": true,
@@ -66739,6 +67170,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:qep_trust/interest.json",
+   "kind": "store",
+   "owner": "agentic_core/economy/qep_trust.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#qep_trust/interest.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/economy/qep_trust.py:interest_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:qep_trust/ledger.json",
    "kind": "store",
    "owner": "agentic_core/economy/qep_trust.py",
@@ -69658,7 +70120,7 @@
    "id": "route_group:agentic_core/api/commissions.py",
    "kind": "route_group",
    "owner": "agentic_core.api.commissions",
-   "what": "5 route path(s) whose handlers are written in agentic_core/api/commissions.py",
+   "what": "7 route path(s) whose handlers are written in agentic_core/api/commissions.py",
    "sources": [
     "agentic_core/api/commissions.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -69676,6 +70138,7 @@
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/interop/acp_client/cascade.py",
      "module:agentic_core/organism/jobs.py",
      "module:agentic_core/organism/loop_stop.py",
      "module:agentic_core/retention.py",
@@ -70174,7 +70637,7 @@
    "id": "route_group:agentic_core/api/genesis.py",
    "kind": "route_group",
    "owner": "agentic_core.api.genesis",
-   "what": "7 route path(s) whose handlers are written in agentic_core/api/genesis.py",
+   "what": "8 route path(s) whose handlers are written in agentic_core/api/genesis.py",
    "sources": [
     "agentic_core/api/genesis.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -70211,6 +70674,7 @@
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/migration/__init__.py",
      "module:agentic_core/migration/blueprint.py",
+     "module:agentic_core/migration/execute.py",
      "module:agentic_core/migration/mandate.py",
      "module:agentic_core/migration/spec.py",
      "module:agentic_core/molecular/work_budget.py",
@@ -70236,6 +70700,7 @@
      "store:marketplace/receipts"
     ],
     "guards": [
+     "test_w1075_",
      "test_w1719_"
     ]
    },
@@ -73174,6 +73639,7 @@
      "module:agentic_core/request_guard.py",
      "module:agentic_core/sandbox_request_log.py",
      "module:agentic_core/site_hosts.py",
+     "module:agentic_core/spa_csp.py",
      "route_group:agentic_core/ai/spend_ledger.py",
      "route_group:agentic_core/ai/use_register.py",
      "route_group:agentic_core/api/a2ui.py",
@@ -73294,6 +73760,7 @@
      "route_group:agentic_core/catalog/api.py",
      "route_group:agentic_core/catalog/bto.py",
      "route_group:agentic_core/customers/api.py",
+     "route_group:agentic_core/economy/qep_movements.py",
      "route_group:agentic_core/economy/qep_trust.py",
      "route_group:agentic_core/ingestion/api.py",
      "route_group:agentic_core/integrations/lti_launch.py",
@@ -73611,7 +74078,7 @@
    "id": "route_group:agentic_core/customers/api.py",
    "kind": "route_group",
    "owner": "agentic_core.customers.api",
-   "what": "5 route path(s) whose handlers are written in agentic_core/customers/api.py",
+   "what": "6 route path(s) whose handlers are written in agentic_core/customers/api.py",
    "sources": [
     "agentic_core/customers/api.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73644,10 +74111,44 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/economy/qep_movements.py",
+   "kind": "route_group",
+   "owner": "agentic_core.economy.qep_movements",
+   "what": "3 route path(s) whose handlers are written in agentic_core/economy/qep_movements.py",
+   "sources": [
+    "agentic_core/economy/qep_movements.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/config.py",
+     "module:agentic_core/economy/ledger.py",
+     "module:agentic_core/religious_domain/roles.py",
+     "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/economy/qep_trust.py"
+    ],
+    "guards": [
+     "test_w1719_"
+    ]
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/economy/qep_movements.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/economy/qep_trust.py",
    "kind": "route_group",
    "owner": "agentic_core.economy.qep_trust",
-   "what": "9 route path(s) whose handlers are written in agentic_core/economy/qep_trust.py",
+   "what": "12 route path(s) whose handlers are written in agentic_core/economy/qep_trust.py",
    "sources": [
     "agentic_core/economy/qep_trust.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73663,9 +74164,12 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/owner_payments.py",
+     "module:agentic_core/religious_domain/authored_lessons/completion.py",
      "module:agentic_core/religious_domain/roles.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/religious_domain/api.py",
      "store:qep_trust/governance.json",
+     "store:qep_trust/interest.json",
      "store:qep_trust/ledger.json"
     ],
     "guards": [
@@ -74543,6 +75047,7 @@
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/religious_domain/composed_text.py",
      "module:agentic_core/store_paths.py",
+     "module:agentic_core/synthesis/inert_page.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/ingestion/api.py",
      "route_group:agentic_core/interop/agui/adapter.py",
@@ -76712,6 +77217,8 @@
     "imports": [
      "agentic_core/adapters/recorded.py",
      "agentic_core/adapters/shapes.py",
+     "agentic_core/capability_lifecycle.py",
+     "agentic_core/lab/ext_runner.py",
      "agentic_core/sandbox/contain.py"
     ],
     "stores": []
@@ -77484,6 +77991,7 @@
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/acp_client/cascade.py",
      "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py",
      "agentic_core/retention.py"
@@ -77770,6 +78278,7 @@
      "agentic_core/legal/specialist.py",
      "agentic_core/migration/__init__.py",
      "agentic_core/migration/blueprint.py",
+     "agentic_core/migration/execute.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
      "agentic_core/molecular/work_budget.py",
@@ -79353,6 +79862,7 @@
      "agentic_core/catalog/bto.py",
      "agentic_core/config.py",
      "agentic_core/customers/api.py",
+     "agentic_core/economy/qep_movements.py",
      "agentic_core/economy/qep_trust.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/horizon/membrane.py",
@@ -79375,6 +79885,7 @@
      "agentic_core/request_guard.py",
      "agentic_core/sandbox_request_log.py",
      "agentic_core/site_hosts.py",
+     "agentic_core/spa_csp.py",
      "agentic_core/synthesis/api.py"
     ],
     "stores": []
@@ -80562,6 +81073,7 @@
     "file": "agentic_core/customers/records.py",
     "is": null,
     "imports": [
+     "agentic_core/api/_irreversible.py",
      "agentic_core/config.py",
      "agentic_core/customers/ratings.py",
      "agentic_core/customers/requests.py"
@@ -80867,6 +81379,18 @@
     ]
    },
    {
+    "file": "agentic_core/economy/qep_movements.py",
+    "is": "route_group:agentic_core/economy/qep_movements.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/economy/ledger.py",
+     "agentic_core/economy/qep_trust.py",
+     "agentic_core/religious_domain/roles.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/economy/qep_pricing.py",
     "is": null,
     "imports": [],
@@ -80881,10 +81405,13 @@
      "agentic_core/config.py",
      "agentic_core/economy/owner_payments.py",
      "agentic_core/holds.py",
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/authored_lessons/completion.py",
      "agentic_core/religious_domain/roles.py"
     ],
     "stores": [
      "store:qep_trust/governance.json",
+     "store:qep_trust/interest.json",
      "store:qep_trust/ledger.json"
     ]
    },
@@ -82361,6 +82888,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/lab/workers/duckdb_worker.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/lab/workers/ortools_worker.py",
     "is": null,
     "imports": [],
@@ -83034,6 +83567,21 @@
     ]
    },
    {
+    "file": "agentic_core/migration/cdc.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/service.py",
+     "agentic_core/adapters/service_load.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/contract.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/centre.py",
     "is": null,
     "imports": [
@@ -83090,15 +83638,30 @@
     "file": "agentic_core/migration/execute.py",
     "is": null,
     "imports": [
+     "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/migration/blueprint.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/extract_text.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/service.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py"
     ],
     "stores": []
    },
@@ -83147,6 +83710,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/lineage_export.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/service.py",
+     "agentic_core/lab/ext_runner.py",
+     "agentic_core/migration/fidelity.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/mandate.py",
     "is": null,
     "imports": [
@@ -83165,6 +83738,15 @@
      "store:migration_customer_import_release.json",
      "store:migrations"
     ]
+   },
+   {
+    "file": "agentic_core/migration/process_mining.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/adapters/service.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/migration/products.py",
@@ -83186,6 +83768,18 @@
      "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py",
      "agentic_core/religious_domain/subject_screen.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/profile_large.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/service.py",
+     "agentic_core/lab/ext_runner.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py"
     ],
     "stores": []
    },
@@ -84148,6 +84742,7 @@
      "agentic_core/api/commissions.py",
      "agentic_core/api/people.py",
      "agentic_core/api/vsb.py",
+     "agentic_core/config.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/org/assignments.py",
      "agentic_core/org/comms.py",
@@ -84156,7 +84751,9 @@
      "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py"
     ],
-    "stores": []
+    "stores": [
+     "store:computed:agentic_core/org/observations.py:_kept_path"
+    ]
    },
    {
     "file": "agentic_core/org/pathways.py",
@@ -84996,6 +85593,7 @@
     "file": "agentic_core/religious_domain/community/boards.py",
     "is": null,
     "imports": [
+     "agentic_core/api/scholar_review.py",
      "agentic_core/holds.py",
      "agentic_core/religious_domain/community/__init__.py",
      "agentic_core/religious_domain/moderation.py",
@@ -86063,7 +86661,12 @@
      "agentic_core/ingestion/api.py",
      "agentic_core/ingestion/documents.py",
      "agentic_core/science/bib.py",
-     "agentic_core/science/evidence.py"
+     "agentic_core/science/egress.py",
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/providers/__init__.py",
+     "agentic_core/science/providers/crossref.py",
+     "agentic_core/science/providers/europepmc.py",
+     "agentic_core/science/verify.py"
     ],
     "stores": []
    },
@@ -86085,6 +86688,7 @@
      "agentic_core/config.py",
      "agentic_core/notifications.py",
      "agentic_core/organism/jobs.py",
+     "agentic_core/science/dossier.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/hazard.py",
      "agentic_core/science/review.py",
@@ -86345,6 +86949,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/spa_csp.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/statement_text.py",
     "is": null,
     "imports": [],
@@ -86453,7 +87063,8 @@
      "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/religious_domain/composed_text.py",
-     "agentic_core/store_paths.py"
+     "agentic_core/store_paths.py",
+     "agentic_core/synthesis/inert_page.py"
     ],
     "stores": [
      "store:synthesis_outputs"
@@ -86500,6 +87111,14 @@
      "agentic_core/synthesis/__init__.py",
      "agentic_core/synthesis/cognitive_scraper.py",
      "agentic_core/ueg/ueg_manager.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/synthesis/inert_page.py",
+    "is": null,
+    "imports": [
+     "agentic_core/religious_domain/composed_text.py"
     ],
     "stores": []
    },

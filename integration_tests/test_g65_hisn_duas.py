@@ -52,6 +52,83 @@ def _selection(tmp_path, monkeypatch, entries, topics=None, english=None):
     return d, store
 
 
+#  G74: the Owner's recorded selection (the laptop run of 2026-12-22, FU-2884), held to its rules by its numbers
+OWNERS_RUN = {"on": "2026-12-22", "entries": 150, "topics": 132, "core_topics": 32, "core_entries": 50,
+              "criteria_matched": 14}
+_TOP_KEYS = {"about", "collection", "source_row", "provider", "collection_size", "cap", "cap_reasoning",
+             "core_topic_cap", "other_topic_cap", "per_topic_reasoning", "criteria", "english", "topics", "entries",
+             "changed_by"}
+_ENGLISH_KEYS = {"review_accounts", "review_ruling", "public", "public_ruling", "why"}
+_CRITERIA_KEYS = {"ruling", "reasoning", "coverage", "order", "topics", "max_entries", "max_per_core_topic",
+                  "max_per_other_topic", "source_topics", "prefer", "how_matched", "scholar_confirms", "adopted_by"}
+
+
+def owners_selection(sel=None):
+    """G74: the tree's selection is the Owner's recorded one and holds to its rules, checked here on its own terms as
+    well as by the record's check: references only (no field beyond a reference, its topic, its date and its chooser;
+    no Arabic anywhere in the file); each reference one entry, 1 to 267 or 75a, named once; every one of the 132 topics
+    once (hisn-topic-<n>, source topic n, no scholar yet, labelled in the criteria's words or by its number only);
+    every topic covered, a core topic holding at most 3 and any other exactly 1; the run's counts (150 entries, 32 core
+    topics holding 50, all 14 criteria topics matched, none by more than 3 topics of the source); the English still
+    closed to the public. Returns the selection."""
+    from agentic_core.religious_domain.worship import hisn
+    tree = ROOT / "docs/HISN_SELECTION.json"
+    raw = tree.read_text(encoding="utf-8")
+    assert not _ARABIC.search(raw), "Arabic script in the selection"
+    assert raw.isascii(), "a script other than plain ASCII in the selection (no text of an entry, in any script)"
+    sel = hisn.read_selection(tree) if sel is None else sel
+    hisn.check(sel)
+    assert set(sel) == _TOP_KEYS, sorted(set(sel) ^ _TOP_KEYS)
+    assert json.dumps(sel, ensure_ascii=False).isascii(), "a script other than ASCII in the selection (escaped)"
+    #  G74 review 1: no text tucked under a nested key either (the record's check leaves these blocks open)
+    assert set(sel["english"]) == _ENGLISH_KEYS and set(sel["english"]["review_ruling"]) == {"by", "on"}, \
+        sorted(set(sel["english"]) ^ _ENGLISH_KEYS)
+    assert set(sel["criteria"]) == _CRITERIA_KEYS and set(sel["criteria"]["ruling"]) == {"by", "on", "words"}, \
+        sorted(set(sel["criteria"]) ^ _CRITERIA_KEYS)
+    assert all(set(t) == {"id", "label", "match"} for t in sel["criteria"]["topics"])
+    assert set(sel["collection_size"]) == {"topics", "entries"}
+    crit = {t["id"]: t["label"] for t in sel["criteria"]["topics"]}
+    topics, entries = sel["topics"], sel["entries"]
+    assert len(topics) == OWNERS_RUN["topics"] == sel["collection_size"]["topics"]
+    assert sorted(t["source_topic"] for t in topics) == list(range(1, 133))
+    for t in topics:
+        n = t["source_topic"]
+        assert set(t) == {"id", "version", "label", "scholar", "source_topic", "core"}, t
+        assert (t["id"], t["version"], t["scholar"]) == (f"hisn-topic-{n}", 1, ""), t
+        want = f"{crit[t['core']]} (topic {n})" if t["core"] is not None else f"Hisn al-Muslim, topic {n}"
+        assert t["label"] == want, t
+    assert len(entries) == OWNERS_RUN["entries"] == sel["cap"]
+    refs = [e["ref"] for e in entries]
+    assert len(set(refs)) == len(refs), "an entry named twice"
+    for e in entries:
+        assert set(e) == {"ref", "topic_id", "chosen_on", "chosen_by"}, e
+        m = re.fullmatch(r"hisn:([1-9][0-9]{0,2}|75a)", e["ref"])
+        assert m and (m.group(1) == "75a" or int(m.group(1)) <= 267), e["ref"]
+        assert e["chosen_on"] == OWNERS_RUN["on"] and \
+            e["chosen_by"] == "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)", e
+    per = {t["id"]: 0 for t in topics}
+    for e in entries:
+        per[e["topic_id"]] += 1                          # a topic outside the 132 is a KeyError: red
+    core = [t for t in topics if t["core"] is not None]
+    for t in topics:
+        cap = sel["core_topic_cap"] if t["core"] is not None else sel["other_topic_cap"]
+        assert 1 <= per[t["id"]] <= cap and (t["core"] is not None or per[t["id"]] == 1), (t["id"], per[t["id"]])
+    assert (len(core), sum(per[t["id"]] for t in core)) == (OWNERS_RUN["core_topics"], OWNERS_RUN["core_entries"])
+    matched = [t["core"] for t in core]
+    assert set(matched) == set(crit) and len(crit) == OWNERS_RUN["criteria_matched"]
+    assert max(matched.count(c) for c in crit) <= 3
+    assert (sel["english"]["public"], sel["english"]["public_ruling"]) == (False, None)
+    return sel
+
+
+def empty_copy():
+    """G74: the tree's record with its topics and entries emptied, as text: where a test drives the selector (which
+    writes only into an empty selection) or builds its own selection, it starts from this, never the Owner's."""
+    d = json.loads((ROOT / "docs/HISN_SELECTION.json").read_text(encoding="utf-8"))
+    d["topics"], d["entries"] = [], []
+    return json.dumps(d, indent=1) + "\n"
+
+
 def _gate(monkeypatch, tmp_path, decided=True):
     """The registers as the Owner would leave them once fetching is admitted (tmp copies; the tree's say it is not):
     the PERMITTED_USE row given admission with a dated decision of the Owner's. Fresh egress state and counts."""
@@ -265,7 +342,7 @@ def _topics132(crit):
 
 def test_g65_selection_lists_references_only_is_empty_and_refuses_more_than_its_cap_or_a_topic_wholesale(
         tmp_path, monkeypatch):
-    """L1 the tree's selection is EMPTY, references only, its cap 150 of 268 (the Owner's ruling "utilise all as
+    """L1 the tree's selection (G74: the Owner's run of 2026-12-22, owners_selection) is references only, its cap 150 of 268 (the Owner's ruling "utilise all as
     appropriate"), 3 a core topic and 1 any other, with its reasoning. L2 one entry at a time: a range, a chapter, a
     wildcard, a list, the collection, a number past the collection and an entry twice are refused. L3 a second entry
     under a topic that is not core is refused; a fourth under a core topic is refused; every topic covered and the
@@ -273,12 +350,12 @@ def test_g65_selection_lists_references_only_is_empty_and_refuses_more_than_its_
     L4 an entry carrying text (any field beyond its reference, topic, date and chooser) is refused; the old 60/5 caps
     and a topic outside the source's 132 or named twice are refused."""
     from agentic_core.religious_domain.worship import hisn
-    sel = hisn.read_selection()
-    assert sel["entries"] == [] and sel["topics"] == [] and (sel["cap"], hisn.CAP) == (150, 150) < (268, 268)
+    sel = owners_selection()                             # G74: the Owner's recorded run, held to its rules
+    assert (sel["cap"], hisn.CAP) == (150, 150) < (268, 268)
     assert (sel["core_topic_cap"], sel["other_topic_cap"]) == (3, 1) and "per_topic_cap" not in sel
     assert sel["collection_size"] == {"topics": 132, "entries": 268} and "never the whole collection" in \
         sel["cap_reasoning"] and "FU-2883" in sel["cap_reasoning"]
-    s = dict(sel, topics=_topics132(sel["criteria"]))
+    s = dict(sel, topics=_topics132(sel["criteria"]), entries=[])
     for bad in ("hisn:1-10", "hisn:chapter:3", "hisn:*", "hisn", ["hisn:1", "hisn:2"], "hisn:0", "hisn:268",
                 "hisn:269", "hisn:75A", "hisn:76a", "hisn:75b",
                 "hisn:01", "bukhari:1", " hisn:1"):
@@ -353,8 +430,8 @@ def test_g65_selection_criteria_are_the_owners_ruling_and_bind_its_topics():
     block is the Owner's dated ruling with its reasoning ("the source permits a selection, not the whole collection;
     this covers every topic"): every one of the 132 topics covered by its single most commonly used entry; the
     daily-essentials topics in the ruling's order (waking and sleeping ... guidance (istikhara)) up to 3 each; at most
-    150; the shorter commonly used entries preferred; a scholar confirming before the public release; references still
-    EMPTY. L2 the criteria are checked: a block not the Owner's, caps not the module's (the old 60/5 among them), no
+    150; the shorter commonly used entries preferred; a scholar confirming before the public release; the references
+    the Owner's run of 2026-12-22 chose by them (G74), held to their rules. L2 the criteria are checked: a block not the Owner's, caps not the module's (the old 60/5 among them), no
     reasoning, no coverage, no topic or a topic without its match words is refused. L3 a core topic names a criteria
     topic; its scholar may be empty (named when a scholar confirms) and is never shown to the public without approval."""
     from agentic_core.religious_domain.worship import hisn
@@ -371,7 +448,7 @@ def test_g65_selection_criteria_are_the_owners_ruling_and_bind_its_topics():
         "Guidance (istikhara)"]
     assert "coverage first" in c["order"] and "shorter, commonly used" in c["prefer"]
     assert "before the public release" in c["scholar_confirms"] and "never read" in c["how_matched"]
-    assert sel["entries"] == [] and sel["topics"] == []
+    owners_selection(sel)                                # G74: the Owner's run of 2026-12-22 under these criteria
     for bad in (dict(c, ruling={"by": "a machine", "on": "2026-12-18"}), dict(c, max_entries=60),
                 dict(c, max_entries=268), dict(c, max_per_core_topic=5), dict(c, max_per_topic=5),
                 dict(c, reasoning="made-up"), dict(c, coverage=""), dict(c, topics=[]), dict(c, prefer=""),
@@ -703,10 +780,10 @@ def test_g65_select_chooses_by_the_owners_criteria_writes_references_only_and_fe
     the Owner's words, no scholar yet, no title of the source in the tree; the selection passes the record's check.
     L4 the key reaches the stand-in only; a second run without --replace refuses."""
     from agentic_core.religious_domain.worship import hisn
+    owners_selection()                                   # G74: the tree holds the Owner's run, to its rules
     sel_mod = _select_mod()
-    d = json.loads(hisn.SELECTION.read_text(encoding="utf-8"))
     p = tmp_path / "g65_selection.json"
-    p.write_text(json.dumps(d), encoding="utf-8")
+    p.write_text(empty_copy(), encoding="utf-8")         # the selector writes only into an empty selection
     monkeypatch.setattr(hisn, "SELECTION", p)
     store = tmp_path / "g65_store" / "entries.json"
     monkeypatch.setattr(hisn, "store_path", lambda: store)

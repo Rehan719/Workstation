@@ -669,6 +669,38 @@ def _build() -> Dict[str, Any]:
                   "endpoints": [f"{m} {p}" for m, p in svc.allowed]})
         caps.append(e)
 
+    #  merged round G60 (BM-23..BM-27, W3124-W3128; P16.34-P16.38; I3) - THE HEAVY TOOLS, five rows of the same kind:
+    #  three separate services on the kit (HEAVY_SERVICES) and two libraries in their own pinned worker environments
+    #  (WORKERS), each with its licence class and its switch (off). exists is the migration module that uses it
+    for name, svc in sorted(outside.HEAVY_SERVICES.items()):
+        mod = {"cdc": "cdc", "tika": "extract_text", "pm4py": "process_mining"}[name]
+        mod = f"agentic_core/migration/{mod}.py"
+        e = _entry(f"outside_service:{name}", "outside_service", mod.replace("/", ".")[:-3],
+                   ["agentic_core/adapters/service.py#HEAVY_SERVICES " + name, mod],
+                   what=f"{svc.product}: a separate service ({svc.item}), reached on a loopback address only",
+                   exists=(ROOT / mod).is_file(), nature=NOT_CLASSIFIED,
+                   nature_basis=(f"built, off: {svc.switch} is off and the module runs on recorded fixtures only; its "
+                                 f"runtime ({svc.runtime.split(' (')[0]}) and the live run are the Owner's (a Sitting)"))
+        lic = cl.classify_licence(svc.licence)
+        e.update({"licence_declared": svc.licence, "licence_class": lic["class"],
+                  "licence_boundary": outside.LICENCE_BOUNDARY, "switch": svc.switch, "switch_default": "off",
+                  "endpoints": [f"{m} {p}" for m, p in svc.allowed + svc.sends], "item": svc.item})
+        caps.append(e)
+    for name, wk in sorted(outside.WORKERS.items()):
+        e = _entry(f"outside_service:{name}", "outside_service", wk.module.replace("/", ".")[:-3],
+                   ["agentic_core/adapters/service.py#WORKERS " + name, wk.module, wk.lock],
+                   what=f"{wk.product}: a library in its own pinned worker environment ({wk.item}), never imported",
+                   exists=(ROOT / wk.module).is_file(), nature=NOT_CLASSIFIED,
+                   nature_basis=(f"built, off: {wk.switch} is off, its lock is pending and its lead "
+                                 f"({wk.lead_id}) is not promoted; pinning its environment is the Owner's (a Sitting)"))
+        lic = cl.classify_licence(wk.licence)
+        e.update({"licence_declared": wk.licence, "licence_class": lic["class"],
+                  "licence_boundary": "its own pinned worker environment behind ext_runner's subprocess boundary "
+                                      "(network none); never in the product's process, image or lock",
+                  "switch": wk.switch, "switch_default": "off", "lock": wk.lock, "lead_id": wk.lead_id,
+                  "state": "lead: not promoted", "item": wk.item})
+        caps.append(e)
+
     #  merged round G27 (OS-03b W3010, OS-03c W3011, AP-23 W3322; P15.14; I3) - EACH CODING-AGENT ADAPTER IS A ROW OF
     #  THIS ONE REGISTER, kind agent_adapter: its transport, its licence as its project states it (from memory, read at
     #  sitting (1)) and V11's class for those words, its switch (off), its pin's status and, for a hosted client, its

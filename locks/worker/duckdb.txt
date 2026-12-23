@@ -1,0 +1,10 @@
+# locks/worker/duckdb.txt - a worker environment of the one set (integration I4), written alone by
+# scripts/worker_lock.py from what is present on the machine; never resolved with the product's lock.
+# status: pending
+# modules: duckdb
+# for: BM-27 (W3128; P16.38), merged round G60: fast profiling of large staged files, read only
+# adapter: agentic_core/lab/workers/duckdb_worker.py
+# why: written by hand as pending (merged round G60): the library is not present on this machine and nothing is fetched.
+# Installing and pinning its environment is the Owner's act at a Sitting; until then the duckdb module is refused in the
+# product's process (ext_runner.refused_modules), and agentic_core/migration/profile_large.py starts nothing
+# pending: duckdb

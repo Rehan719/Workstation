@@ -560,6 +560,12 @@ ROUTE_CLASS[("GET", "/api/v1/qep/circle/events")] = (
             "circles): driven as a review account in no circle", "event_id")
 KINDS["question_id"] = (DRIVEN, "a question to the rostered scholars (G51, W1915): only a scholar on the roster answers "
                                 "it; anyone else is refused before it is read")
+#  G70 (FU-2919, FU-2921) - an invitation to express interest in QEP (the invited adult's alone) and a movement between
+#  QEP's trust and the Workstation (the administrator's alone), driven by test_g70_
+KINDS["invite_id"] = (DRIVEN, "an invitation to express interest in QEP (G70, FU-2919): the invited adult's alone; any "
+                              "other account is answered as for an id that names no invitation")
+KINDS["movement_id"] = (DRIVEN, "a grant or charge between QEP's trust and the Workstation (G70, FU-2921): the "
+                                "administrator's alone; every other account is refused before anything is read")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

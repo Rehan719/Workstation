@@ -343,6 +343,99 @@ def erpnext() -> dict:
          "body": report}])
 
 
+#  G60 (BM-23..BM-25, W3124-W3126; P16.34-P16.36): THE HEAVY SERVICES' RECORDINGS (the change-capture connector and
+#  its change log, the text-extraction server, the process-mining service), in the shapes their adapters read, from
+#  memory; and the one made-up document the text service is asked about. Sent bodies are keyed by their sha256, exactly
+#  as service.Client.send keys them, so the recording answers only that body.
+HEAVY = HERE / "heavy"
+
+
+def _sent_key(body=None, raw=None) -> list:
+    data = raw if raw is not None else json.dumps(body, ensure_ascii=False, sort_keys=True,
+                                                  separators=(",", ":")).encode("utf-8")
+    return [["body_sha256", hashlib.sha256(data).hexdigest()]]
+
+
+def heavy_document() -> bytes:
+    """A one-page made-up PDF (uncompressed, no active content) whose text names a fixture company. Made in memory by
+    the guard (the tree ignores *.pdf); the text service's recording is keyed by its sha256."""
+    text = f"Delivery note 0042 for {R.COMPANIES[0]}: three made-up crates."
+    stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode("latin-1")
+    objs = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+            b"/Resources << /Font << /F1 5 0 R >> >> >>",
+            b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    out, offs = b"%PDF-1.4\n", []
+    for i, o in enumerate(objs, 1):
+        offs.append(len(out))
+        out += f"{i} 0 obj\n".encode() + o + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode()
+    out += b"".join(f"{o:010d} 00000 n \n".encode() for o in offs)
+    out += f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    return out
+
+
+def _change(off, op, i):
+    p = person(i)
+    return {"offset": off, "table": "customers", "op": op,
+            "after": None if op == "d" else {"id": 7000 + i, "first_name": p["first"], "last_name": p["last"],
+                                              "email": p["email"], "company_name": p["company"],
+                                              "town": p["town"], "updated_at": f"2026-11-0{1 + off % 9}T10:00:00Z"}}
+
+
+def cdc() -> dict:
+    cfg = {"connector.class": "io.debezium.connector.postgresql.PostgresConnector", "database.hostname": "127.0.0.1",
+           "database.port": "5432", "database.user": "reference_reader",
+           "database.password": "${file:/run/secrets/reference.properties:password}",
+           "database.dbname": "workstation_reference", "read.only": "true", "topic.prefix": "workstation",
+           "table.include.list": "public.customers,public.orders"}
+    status = {"name": "workstation-reference", "connector": {"state": "RUNNING", "worker_id": "127.0.0.1:8083"},
+              "tasks": [{"id": 0, "state": "RUNNING", "worker_id": "127.0.0.1:8083"}], "type": "source"}
+    ex = [{"method": "GET", "path": "/connectors/workstation-reference/config", "query": [], "status": 200,
+           "body": cfg},
+          {"method": "GET", "path": "/connectors/workstation-reference/status", "query": [], "status": 200,
+           "body": status},
+          {"method": "GET", "path": "/changes", "query": [["after", "-1"], ["table", "customers"]], "status": 200,
+           "body": {"changes": [_change(101, "r", 1), _change(102, "c", 2), _change(103, "u", 1),
+                                _change(104, "d", 3)]}},
+          {"method": "GET", "path": "/changes", "query": [["after", "104"], ["table", "customers"]], "status": 200,
+           "body": {"changes": [_change(105, "u", 2)]}},
+          {"method": "GET", "path": "/changes", "query": [["after", "105"], ["table", "customers"]], "status": 200,
+           "body": {"changes": []}},
+          #  a change log whose offset goes backwards: the source pauses for a person
+          {"method": "GET", "path": "/changes", "query": [["after", "-1"], ["table", "orders"]], "status": 200,
+           "body": {"changes": [{**_change(11, "c", 4), "table": "orders"}, {**_change(9, "u", 4),
+                                                                              "table": "orders"}]}}]
+    return _recording("cdc", ex)
+
+
+def tika() -> dict:
+    ex = [{"method": "GET", "path": "/version", "query": [], "status": 200, "body": {"version": "from memory"}},
+          {"method": "PUT", "path": "/rmeta/text", "query": _sent_key(raw=heavy_document()), "status": 200,
+           "body": [{"Content-Type": "application/pdf",
+                     "X-TIKA:content": f"Delivery note 0042 for {R.COMPANIES[0]}: three made-up crates."}]}]
+    return _recording("tika", ex)
+
+
+def pm4py() -> dict:
+    from agentic_core.migration import process_mining as PM
+    log = PM.synthetic_log(3)
+    by_case: dict = {}
+    for e in log["events"]:
+        by_case.setdefault(e["case"], []).append(e["activity"])
+    edges: dict = {}
+    for acts in by_case.values():
+        for a, b in zip(acts, acts[1:]):
+            edges[(a, b)] = edges.get((a, b), 0) + 1
+    acts = sorted({e["activity"] for e in log["events"]})
+    ex = [{"method": "GET", "path": "/health", "query": [], "status": 200, "body": {"ok": True}},
+          {"method": "POST", "path": "/discover", "query": _sent_key(body=log), "status": 200,
+           "body": {"activities": acts, "edges": [[a, b, n] for (a, b), n in sorted(edges.items())]}}]
+    return _recording("pm4py", ex)
+
+
 def everything() -> dict:
     """{path relative to integration_tests/fixtures: bytes} for every file the maker makes."""
     out = {f"migration/products/{k}": v for k, v in products().items()}
@@ -355,6 +448,9 @@ def everything() -> dict:
     out["services/erpnext.json"] = js(erpnext())
     out["services/load/twenty.json"] = js(twenty_load())
     out["services/load/erpnext.json"] = js(erpnext_load())
+    out["migration/heavy/cdc.json"] = js(cdc())
+    out["migration/heavy/tika.json"] = js(tika())
+    out["migration/heavy/pm4py.json"] = js(pm4py())
     return out
 
 

@@ -28,4 +28,16 @@ describe('the AI CEO observations (W2215)', () => {
     await new Promise(r => setTimeout(r, 20));
     expect(container.textContent).toBe('');
   });
+
+  it('FU-2945 shows the latest scheduled reading, dated, beside the counts read now', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, statusText: '', json: async () => ({ by: 'the AI CEO (observations, counts only)',
+      observations: [{ kind: 'vacant_seats', count: 2, said: '2 seat(s) are vacant', may_propose: false }], never: ['hires anyone'],
+      scheduled: { kept: true, at: '2026-12-21T03:00:00Z', counts: { vacant_seats: 1 },
+        said: 'The latest scheduled reading, taken 2026-12-21T03:00:00Z (UTC); the counts above are read now.' } }) }) as unknown as Response));
+    render(<Observations vsbId="vsb-a" />);
+    const box = await screen.findByTestId('observations-scheduled');
+    expect(box.textContent).toContain('2026-12-21T03:00:00Z');
+    expect(box.textContent).toContain('vacant seats: 1');
+    expect(screen.getByText(/2 seat\(s\) are vacant/)).toBeTruthy();
+  });
 });
