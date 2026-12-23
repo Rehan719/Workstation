@@ -218,8 +218,9 @@ def test_fu2189_the_spa_shell_is_served_with_a_policy_that_names_its_one_inline_
         assert _unnamed(br.headers["content-security-policy"], br.text) == [], "L1b: the built shell's inline script"
         assert '<link rel="manifest" href="/manifest.webmanifest"' in br.text
     #  L2
-    (dist / "index.html").write_text(r.text.replace("</head>", "<script>void 'g62 planted'</script></head>"),
-                                     encoding="utf-8")
+    #  written as bytes: Windows' text mode would turn the shell's line ends into CRLF and change its own script's hash
+    (dist / "index.html").write_bytes(r.text.replace("</head>", "<script>void 'g62 planted'</script></head>")
+                                      .encode("utf-8"))
     planted = c.get("/")
     assert _unnamed(planted.headers["content-security-policy"], planted.text) == ["void 'g62 planted'"]
     #  L3
