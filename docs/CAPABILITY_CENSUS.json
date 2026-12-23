@@ -84732,6 +84732,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/field_words.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/finance.py",
     "is": null,
     "imports": [
@@ -84813,6 +84819,7 @@
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/field_words.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/screens.py",
      "agentic_core/migration/sources/files.py",
@@ -85704,7 +85711,8 @@
     "is": null,
     "imports": [
      "agentic_core/config.py",
-     "agentic_core/migration/crosswalk.py"
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/field_words.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/imported_people.py:_imported_path"

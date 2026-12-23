@@ -32,7 +32,8 @@ the seal, not the personal fields themselves. So an erasure replaces the subject
 key in the entry with the erased marker and a tombstone {erased_at, journal_id, reason}, and the chain still reads
 whole; a personal field changed in any entry that is not a tombstone no longer matches its seal and the whole
 crosswalk is refused (Rewritten), as before. An entry made before G37 (no seal) is digested whole and can only be
-superseded, never tombstoned in place. After a whole mandate's erasure the key is gone and the seals can no longer be
+superseded, never tombstoned in place, until a PERSON'S ONE-OFF RE-SEAL (merged round G89, FU-2744: reseal(), under
+a HIGH approval bound to the chain's head, its reason and the rewritten chain recorded in the crosswalk's reseals). After a whole mandate's erasure the key is gone and the seals can no longer be
 checked; the chain still is. Nothing here calls a model, sets a switch or reaches the network."""
 from __future__ import annotations
 
@@ -482,6 +483,94 @@ def _approved_merge(mandate_id: str, exception_id: str, ws_id: str, approval_id:
         raise Refused(f"the merge's approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
     if ok.get("ratifier") is None:
         raise Refused("a HIGH merge needs the Board's ratification of a person's approval", 403)
+    why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"))
+    if why:
+        raise Refused(why, 403)
+
+
+# ── a person's one-off re-seal of a crosswalk made before G37 (merged round G89, FU-2744; P16.25) ─────────────────
+
+RESEAL_KIND = "migration.remediate_sensitive"
+
+
+def unsealed(mandate_id: str, doc: Optional[Dict[str, Any]] = None) -> List[str]:
+    """The ids of the entries made before G37 (no seal, no tombstone): a subject's erasure can only supersede them,
+    never tombstone their source id in place. Ids only, never a field's value."""
+    if doc is None:
+        doc = _read(mandate_id) if _path(mandate_id).exists() else {"entries": []}
+    return [e["entry_id"] for e in doc.get("entries") or [] if "seal" not in e and "tombstone" not in e]
+
+
+def reseal_args(mandate_id: str, doc: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """What a person's approval of a re-seal is bound to: the mandate, the chain's head as it stands and the entries
+    to be sealed. Any entry appended after the approval changes the head and voids it."""
+    if doc is None:
+        doc = _read(mandate_id)
+    entries = doc.get("entries") or []
+    return {"reseal": mandate_id, "chain_head": entries[-1]["digest"] if entries else None,
+            "entries": unsealed(mandate_id, doc)}
+
+
+def reseal(mandate_id: str, *, by: Any, reason: str, approval_id: Optional[str]) -> Dict[str, Any]:
+    """A PERSON'S ONE-OFF RE-SEAL of a crosswalk made before G37 (FU-2744): each entry with no seal gets the seal of its
+    personal fields under the mandate's key, and every entry from the first of them on is RE-CHAINED (its prev and
+    digest made again; no other field changes), under a person's HIGH approval of migration.remediate_sensitive bound
+    to reseal_args (the Board's ratification of another person's approval), read now through approvals.authorise, with
+    the person's recorded reason. The re-seal is recorded in the crosswalk (reseals: who, when, why, the approval, the
+    entry ids, the chain's head before and after), so the rewritten chain is explained, never silent. Refused: a rule
+    or a machine, no reason, no approval or another one, a crosswalk with no entry made before G37 (nothing to
+    re-seal: the recorded answer is unsealed() == []), a mandate whose key is gone, a crosswalk that does not read
+    whole. Once sealed, a subject's erasure tombstones those entries in place (tombstone_doc)."""
+    from agentic_core.migration import fidelity as FD
+    who = _who(by)
+    if "rule" in who:
+        raise Refused("a crosswalk is re-sealed by a person, never by a rule", 403)
+    why = str(reason or "").strip()
+    if not why:
+        raise Refused("a re-seal records a person's reason")
+    with _lock(mandate_id):
+        doc = _read(mandate_id) if _path(mandate_id).exists() else {"entries": [], "exceptions": []}
+        todo = unsealed(mandate_id, doc)
+        if not todo:
+            raise Refused("no entry of this crosswalk was made before G37: nothing to re-seal", 409)
+        try:
+            k = FD.key(mandate_id, create=False)
+        except FD.Refused:
+            raise Refused("the mandate's key is gone (or was never made): no seal can be made", 409) from None
+        args = reseal_args(mandate_id, doc)
+        _approved_reseal(mandate_id, args, approval_id)
+        before = args["chain_head"]
+        prev = None
+        for e in doc["entries"]:
+            if e["entry_id"] in todo:
+                e["seal"] = hmac.new(k, _sealed_text(e).encode("utf-8"), hashlib.sha256).hexdigest()
+            e["prev"] = prev
+            e["digest"] = _digest(_body(e))
+            prev = e["digest"]
+        rec = {"at": _now(), "by": who, "why": why[:200], "approval_id": approval_id, "entries": list(todo),
+               "chain_before": before, "chain_after": prev}
+        doc.setdefault("reseals", []).append(rec)
+        check_chain(mandate_id, doc, k)
+        from agentic_core.config import atomic_write_json
+        atomic_write_json(_path(mandate_id), doc)
+    return rec
+
+
+def _approved_reseal(mandate_id: str, args: Dict[str, Any], approval_id: Optional[str]) -> None:
+    from agentic_core.migration import execute as X
+    from agentic_core.ops import approvals as A
+    if not approval_id:
+        raise Refused("a re-seal rewrites the chain: it needs a person's approval of migration.remediate_sensitive "
+                      "(HIGH) bound to this crosswalk's head", 403)
+    env = A.machine_environment()[0]
+    ex = {"action_id": RESEAL_KIND, "targets": [mandate_id], "args": args, "approval_id": approval_id,
+          "digest": A.execution_digest(RESEAL_KIND, [mandate_id], args, env), "executor": dict(X.RUNNER)}
+    try:
+        ok = A.authorise(ex)
+    except A.Refused as r:
+        raise Refused(f"the re-seal's approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
+    if ok.get("ratifier") is None:
+        raise Refused("a HIGH re-seal needs the Board's ratification of a person's approval", 403)
     why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"))
     if why:
         raise Refused(why, 403)

@@ -17,7 +17,8 @@ build) say so: "not run", never "caught".
 RUN (run(business, by, injections)): a mandate for the made-up business, its files landed through the staging pipeline
 (screens, readers, zones), and the LEDGER made from what the pipeline observed, by these fixed rules: an upload the
 screens held is one identity, quarantined; a ragged row failed; a second record of an id in one file unresolved (an
-exception for a person, never a guess); every other validated record operational. fidelity.account keeps the ledger
+exception for a person, never a guess); a record the pipeline held for a person (G89: one read under a guessed
+charset) unresolved; every other validated record operational. fidelity.account keeps the ledger
 (each record exactly one disposition, reconciled by identity) and compare() sets it against the ground truth, record
 by record: the ground truth equals the ledger's accounting, or the difference is named.
 
@@ -44,7 +45,8 @@ INJECTIONS: Dict[str, Dict[str, Any]] = {
     "truncated_file": {"what": "a file cut off in its last row", "guard": "test_w3122_",
                        "caught_as": "the cut row is ragged: failed, never read as whole", "here": True},
     "mixed_encodings": {"what": "one file in Latin-1 beside UTF-8 files", "guard": "test_w3122_",
-                        "caught_as": "its values read back as written (the reader's charset check)", "here": True},
+                        "caught_as": "its charset is a guess: each record carries the guess and is held for a person "
+                                     "(unresolved), never counted operational unseen (G89, FU-2970)", "here": True},
     "duplicate_ids": {"what": "two records with one id in one file", "guard": "test_w3122_",
                       "caught_as": "the second is unresolved: an exception for a person, never merged",
                       "here": True},
@@ -77,7 +79,9 @@ INJECTIONS: Dict[str, Dict[str, Any]] = {
                          "guard": "test_w3115_the_sqlite_source_opens_read_only",
                          "caught_as": "the source pauses for a person; nothing is reset", "here": False},
     "redirect_off_list": {"what": "a REST source redirects to a host not on its list", "guard": None,
-                          "caught_as": "not run: the REST source (BM-15) is not built in this tree", "here": False},
+                          "caught_as": "not run: the REST source (BM-15) is not built in this tree", "here": False,
+                          #  G89 (FU-2379): recorded as BM-15's (W3116, P16.18), after launch, as G29 did for P15
+                          "owned_by": "BM-15 (W3116, P16.18), after launch"},
     "instruction_in_document": {"what": "a cell that tells a model what to do", "guard": "test_w3122_",
                                 "caught_as": "kept as data; no migration module reaches a model", "here": True},
     "instruction_in_column_header": {"what": "a column header that tells a model what to do",
@@ -211,9 +215,8 @@ def inject(made: Dict[str, Any], name: str) -> Dict[str, Any]:
         truth[t][-1] = {"disposition": "failed"}
     elif name == "mixed_encodings":
         files["latin1_notes.csv"] = "id,note\n1,Café crème made-up\n2,Ångström made-up\n".encode("latin-1")
-        truth["latin1_notes.csv"] = [{"disposition": "operational", "values": {"id": "1", "note": "Café crème made-up"}},
-                                     {"disposition": "operational",
-                                      "values": {"id": "2", "note": "Ångström made-up"}}]
+        #  G89 (FU-2970): no BOM and not UTF-8, so its charset is a guess: each record is held for a person
+        truth["latin1_notes.csv"] = [{"disposition": "unresolved"}, {"disposition": "unresolved"}]
     elif name == "duplicate_ids":
         files[t] = (text.rstrip("\n") + "\n" + lines[1] + "\n").encode("utf-8")
         truth[t].append({"disposition": "unresolved"})
@@ -278,6 +281,13 @@ def run(made: Dict[str, Any], by: Any, mandate_id: Optional[str] = None) -> Dict
         seen = raw.get(r["source_ref"]) or {}
         observed[r["source_ref"]] = {**r, "disposition": seen.get("disposition"),
                                      "formula_like": seen.get("formula_like")}
+    #  G89 (FU-2970): a record the pipeline held for a person (an exception: a charset guessed, a line that could not
+    #  map, a failed rule) is unresolved, never operational and never missing from the ledger
+    zones = {ref: rec.get("zone") for ref, rec in ST._read(mid)["records"].items()}
+    for ref, seen in raw.items():
+        if ref not in observed and zones.get(ref) in ("raw", "normalised"):
+            observed[ref] = {"source_ref": ref, "values": seen.get("values") or {}, "held": True,
+                             "disposition": seen.get("disposition"), "formula_like": seen.get("formula_like")}
     refs: List[str] = []
     disp: Dict[str, List[str]] = {d: [] for d in FI.DISPOSITIONS}
     got: Dict[str, Any] = {}
@@ -295,7 +305,9 @@ def run(made: Dict[str, Any], by: Any, mandate_id: Optional[str] = None) -> Dict
             vals = r.get("values") or {}
             col = id_column(list(vals))
             rid = vals.get(col) if col else None
-            if str(r.get("disposition") or "read").startswith("ragged"):
+            if r.get("held"):
+                d = "unresolved"
+            elif str(r.get("disposition") or "read").startswith("ragged"):
                 d = "failed"
             elif rid is not None and rid in seen_ids:
                 d = "unresolved"

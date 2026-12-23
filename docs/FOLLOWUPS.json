@@ -40019,7 +40019,7 @@
       "slot": "P16.24",
       "status": "open",
       "closed_by": null,
-      "note": "merged round G41 (W3122) built the lab (agentic_core/migration/lab_scenarios.py, E3, OSEL-27; guard test_w3122_ with blinds): clause (2) holds for each business; clause (1) holds for seventeen of the nineteen injections. Open until the mixed-encoding finding (FU-2970) is fixed and the REST source's redirect injection can run (BM-15, FU-2373).",
+      "note": "merged round G41 (W3122) built the lab (agentic_core/migration/lab_scenarios.py, E3, OSEL-27; guard test_w3122_ with blinds): clause (2) holds for each business; clause (1) holds for seventeen of the nineteen injections. Open until the mixed-encoding finding (FU-2970) is fixed and the REST source's redirect injection can run (BM-15, FU-2373). BUILT (merged round G89, 2026-12-23) to close at G89's landing under its round id: the mixed-encoding finding is caught (FU-2970) and the REST redirect injection is recorded as BM-15's (W3116, P16.18), after launch, as G29 did for P15 (lab_scenarios.INJECTIONS owned_by; the item's text), provided G44's P16 gate key takes BM-15 as after launch. E3's kept run is docs/lab_runs/E3.json (FU-2972). Guards test_w3122_ and test_g89_.",
       "slot_source": "W3024 charters P16.24 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -44024,7 +44024,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G89, 2026-12-23) to close at G89's landing under its round id: crosswalk.reseal, a person's one-off re-seal of a crosswalk made before G37: each unsealed entry sealed under the mandate's key and the chain re-made from it, under a person's HIGH approval of migration.remediate_sensitive (Board-ratified) bound to the chain's head and the entry ids (reseal_args), with the person's reason, the approval, the entries and the chain's head before and after recorded in the crosswalk's reseals; refused for a rule, no reason, no or an unratified approval, a gone key, or nothing to re-seal (unsealed() == [] is the recorded answer that none exists). After it a subject's erasure tombstones those entries in place. Guard test_g89_.",
       "slot_source": "G37 (W3118) registers it on the migration's completion item (P16.25), before any real record (P16.26)",
       "tier": 3,
       "batched_into": {
@@ -44074,7 +44074,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G89, 2026-12-23) to close at G89's landing under its round id: the limit is said in the retention register's migrations rows for the mandate key and the fidelity ledger, in P16.25's COMPLETION NOTES (docs/FABLE_DELIVERY_PROMPT.md), in the migration package's notes and in fidelity.keyed; a guard reads every migration surface (the package, its API, the erasure journal, migration pages, the register's migrations store, the P16 items) and finds no sentence calling the digests anonymous. Guard test_g89_.",
       "slot_source": "the migration's completion item (P16.25) carries G37's recorded limits of its keyed digests, before any real record (P16.26)",
       "tier": 3,
       "batched_into": {
@@ -46173,7 +46173,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G89, 2026-12-23) to close at G89's landing under its round id: agentic_core/migration/field_words.py is the one pay and performance list (words, stems, look-alike letters, the reading of a name), imported by products.py and org/imported_people.py; the people writers add their own words (gross, net, review) from the same module and now read stems, look-alikes and digits too. test_w3117_ and test_w3112_ pass; guard test_g89_.",
       "slot_source": "BM-11 (P16.14) is DONE W3112 (merged round G38); the migration's attack round (BM-22, merged round G44; P16.25) owns the field refusals' attacks (MIG-08), so one list rides it",
       "tier": 3
     },
@@ -46237,7 +46237,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G89, 2026-12-23) to close at G89's landing under its round id: field_words.readings folds digits drawn like letters (0 o, 1 i or l, 3 e, 4 a, 5 s, 7 t) inside a run that holds a letter, so s4lary, p4y, r3ligion and p4ssword are refused by both writers while a number standing alone (2026, line 1, fy2015) is never read as letters. test_w3117_ passes; guard test_g89_.",
       "slot_source": "the migration's attack round (BM-22, merged round G44; P16.25) owns the field refusals' attacks (MIG-08); this hardening rides it",
       "tier": 3
     },
@@ -48830,7 +48830,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G89, 2026-12-23) to close at G89's landing under its round id: sources/files.py _charset_of marks a charset guessed (no BOM, not UTF-8) on each record it reads (charset_guess, delimited and calendar files); staging.normalise holds such a record in raw as an exception for a person, naming the guess and never a value, so it is never counted operational unseen; the lab's mixed_encodings ground truth names them unresolved and the arm passes; test_w3122_'s pinned finding changed with it. Guard test_g89_ (blinds in G89's record). A person's re-read under a confirmed charset is FU-3041.",
       "slot_source": "found by the simulation lab (BM-21); the reference migration's acceptance (BM-22, P16.25) holds zero unaccounted or altered records"
     },
     {
@@ -48871,7 +48871,7 @@
       "slot": "P16.24",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G89, 2026-12-23) to close at G89's landing under its round id: E3 was run through the lab runner (python -m agentic_core.lab run E3) on a Linux development worker with bwrap, its contained child per arm, and kept as docs/lab_runs/E3.json: nine arms (the baseline and the eight injections driven here), one trial each, every arm passing (mixed_encodings too, FU-2970 being fixed in the same round), the data root unchanged, no weighted total. E3's seed was 'bm21', which the tester sandbox refuses (a seed is 32 lowercase hex digits), so no run could be kept: the register gives E3 the seed e3000000000000000000000000000001 (re-digested; seeds_why says so). Guard test_g89_.",
       "slot_source": "the simulation lab's scenarios (BM-21, P16.24) are E3; its kept run is that item's record",
       "tier": 3
     },
@@ -50297,6 +50297,26 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the Command Centre (BM-20, P16.23) is where the representative acts on their own migration's approvals; found by G87 beside FU-2640"
+    },
+    {
+      "id": "FU-3041",
+      "title": "A person who confirms an upload's charset cannot have it read again under that charset: its held records wait as exceptions",
+      "why": "G89 (FU-2970) holds every record read under a guessed charset (sources/files.py charset_guess; staging.normalise) as an exception for a person, never counted operational unseen. Nothing yet lets the person act on it: no route or library act records the charset the person confirms and re-reads the upload's file under it (raw zone, the same sha256), so the held records stay exceptions until the file is uploaded again in UTF-8. ACCEPT: on the Command Centre's migration page, a person (never a rule) states an upload's charset; the file is read again from the raw zone under it, its records replace the held ones by source reference with the rule recorded (the stated charset and who stated it), and nothing is counted operational before; a guard drives a Latin-1 made-up file from held to validated.",
+      "source": "G89 (FU-2970)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/migration/staging.py",
+        "agentic_core/migration/centre.py",
+        "agentic_core/api/migrations.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "G89 landing (W3430, 2026-12-24): the Centre rows it was slotted to ride (FU-2973) closed at G87's landing first, so it names the routes file a person's confirmation would be posted through (agentic_core/api/migrations.py) and rides FU-3040's representative routes.",
+      "slot_source": "the representative's acts on the Command Centre's migration page (BM-20, P16.23) are where a person confirms a held upload's charset; it rides the Centre's open rows (centre.py)",
+      "tier": 3
     }
   ],
   "routes": [

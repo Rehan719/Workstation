@@ -4983,7 +4983,7 @@
     {
      "zone": "fidelity ledger",
      "lives": "migrations/<mandate_id>/fidelity.json",
-     "holds": "the fidelity ledgers (W3109): per source snapshot its count, the source set's digest and each disposition's count and members as HMAC-SHA256 digests under the mandate's secret key (never a source reference or a value), the exclusions' approvals, and the key's made and erased instants",
+     "holds": "the fidelity ledgers (W3109): per source snapshot its count, the source set's digest and each disposition's count and members as HMAC-SHA256 digests under the mandate's secret key (never a source reference or a value), the exclusions' approvals, and the key's made and erased instants. THE KEY HOLDER'S LIMIT (merged round G89, FU-2746; accepted): the keyed digests and seals made under this key hide a short customer id (a ledger number, a short account code) only from someone without the key; whoever holds the server's key can try every value of a short id and match it, and already holds the records the digest stands in for, so the digests are pseudonymous to the operator, never anonymous",
      "erased": "kept with the mandate's erasure, no longer linkable: the key is removed (below), so no digest can be recomputed; one subject's digests are BM-17's (G37)",
      "period": {
       "decided": false,
@@ -4995,7 +4995,7 @@
     {
      "zone": "mandate key",
      "lives": "migrations/keys/<mandate_id>.key",
-     "holds": "the mandate's secret key for keyed digests (32 random bytes, readable by the server's user only; never tracked, exported or copied into a snapshot)",
+     "holds": "the mandate's secret key for keyed digests (32 random bytes, readable by the server's user only; never tracked, exported or copied into a snapshot). THE KEY HOLDER'S LIMIT (merged round G89, FU-2746; accepted): the keyed digests and seals made under this key hide a short customer id (a ledger number, a short account code) only from someone without the key; whoever holds the server's key can try every value of a short id and match it, and already holds the records the digest stands in for, so the digests are pseudonymous to the operator, never anonymous",
      "erased": "removed with the whole mandate's erasure (SUBJECT_HOOKS migrations/fidelity) and never made again for that mandate; one subject's erasure never touches it",
      "period": {
       "decided": false,

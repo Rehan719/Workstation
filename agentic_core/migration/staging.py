@@ -337,9 +337,15 @@ def release(mandate_id: str, item_id: str, approval_id: str) -> Dict[str, Any]:
 
 # ── normalised and validated ─────────────────────────────────────────────────────────────────────────────────────
 
+CHARSET_GUESSED = ("its text was read under a guessed charset ({charset}): a person confirms the file's charset "
+                   "before it goes further")
+
+
 def normalise(mandate_id: str, spec_doc: Dict[str, Any], *, object_name: Optional[str] = None) -> Dict[str, Any]:
     """raw -> normalised for every raw record (of one object, when named) the spec maps; a record a line cannot map
-    stays in raw with the reason (an exception for a person). The rule recorded: the spec's id, version and digest."""
+    stays in raw with the reason (an exception for a person). Merged round G89 (FU-2970): so does a record its reader
+    read under a GUESSED charset (sources/files.py charset_guess): its accented letters may have changed, so it is
+    never counted operational unseen; the reason names the guess, never a value. The rule recorded: the spec's id, version and digest."""
     from agentic_core.migration import crosswalk as XW, spec as S
     _allowed(mandate_id, "stage")
     S.check(spec_doc)
@@ -352,6 +358,12 @@ def normalise(mandate_id: str, spec_doc: Dict[str, Any], *, object_name: Optiona
         out = _zone_read(mandate_id, "normalised")
         for ref, rec in doc["records"].items():
             if rec.get("zone") != "raw" or rec.get("erased") or (object_name and rec.get("object") != object_name):
+                continue
+            guess = (raw.get(ref) or {}).get("charset_guess")
+            if guess:                                   # G89 (FU-2970): text read under a guessed charset
+                held += 1
+                doc["exceptions"].append({"source_ref": ref, "zone": "raw", "why": CHARSET_GUESSED.format(
+                    charset=str(guess)[:40]), "at": _now(), "for": "a person"})
                 continue
             try:
                 mapped = S.apply(spec_doc, (raw.get(ref) or {}).get("values") or {})
