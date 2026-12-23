@@ -528,11 +528,18 @@ def score_holdout(record: Dict[str, Any], plan: Dict[str, Any]) -> Dict[str, Any
 #  handler is written in that module, path parameters filled with a made-up word). A module that serves no route of
 #  its own says so and is imported in the running app (a module imported on use is imported there). A 5xx, a module
 #  that does not import, or an app that does not start is a failure, said with the module.
+#  Review of G64: the selection is keyed on the commit, so which module is touched changes with every commit, and some
+#  GETs answer 5xx in ANY tester sandbox copy (education's frameworks runs scripts/sources_check.py, which the copy does
+#  not hold): the smoke then failed on a defect of no plant's. So the UNPLANTED copy of the same commit is booted first
+#  and, for each touched module, the first of its GETs that answers under 500 there is the route served in the planted
+#  copy; a 5xx there is a failure only when the unplanted copy answered it under 500. A module none of whose GETs
+#  answers under 500 unplanted is listed in not_smoked with the status, never passed as smoked.
 SMOKE_SEED = hashlib.sha256(b"G64 FU-2604 the boot smoke's public seed: never an Owner's").digest()
 _SMOKE_CHILD = r"""
 import json, sys, pathlib, re
 code = pathlib.Path(sys.argv[1]).resolve()
 modules = json.loads(sys.argv[2])
+chosen = json.loads(sys.argv[3]) if len(sys.argv) > 3 else None     # the planted run: the unplanted copy's routes
 sys.path.insert(0, str(code))
 from fastapi.testclient import TestClient
 from fastapi.routing import APIRoute
@@ -561,9 +568,13 @@ with TestClient(app) as c:
                                  "serves no GET route of its own and is imported on use: imported here, in the "
                                  "copy's running app") if ok else err[:300]})
             continue
-        path = re.sub(r"\{[^}]+\}", "g64-made-up", routes[0].path)
-        r = c.get(path)
-        out.append({"module": mod, "route": "GET " + routes[0].path, "status": r.status_code, "imported": True})
+        if chosen is not None:
+            routes = [r for r in routes if r.path == chosen.get(mod)] or routes[:1]
+        for rt in routes:
+            r = c.get(re.sub(r"\{[^}]+\}", "g64-made-up", rt.path))
+            if r.status_code < 500 or chosen is not None:
+                break
+        out.append({"module": mod, "route": "GET " + rt.path, "status": r.status_code, "imported": True})
 print(json.dumps(out))
 """
 
@@ -584,34 +595,53 @@ def boot_smoke(into: Path, commit: Optional[str] = None, seed: bytes = SMOKE_SEE
     commit = commit or subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True,
                                       timeout=60).stdout.strip()
     plan = select(seed, commit, enumerate_sites(commit, repo), 1)
-    code = into / "code"
+    code, base_code = into / "code", into / "unplanted"
     sb.code_copy(commit, code, repo)
+    sb.code_copy(commit, base_code, repo)
     sb.apply_plants(code, plants_of(plan) + list(also or []))
     for m in plan["mutated"]:
         if m["file"].endswith(".py"):
             ast.parse((code / m["file"]).read_text(encoding="utf-8"))
-    modules = sorted({m["file"][:-3].replace("/", ".") for m in plan["mutated"] if m["file"].endswith(".py")})
-    stores = into / "stores"
-    env = {k: v for k, v in os.environ.items() if k not in ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH",
-                                                          "PROJECTS_DIR", "LISTINGS_DIR", "PYTHONPATH")}
-    env.update(DATA_DIR=str(stores / "data"), WORKSTATION_DATA_DIR=str(stores / "data"),
-               WORKSTATION_UEG_PATH=str(stores / "data" / "ueg.json"), PROJECTS_DIR=str(stores / "projects"),
-               LISTINGS_DIR=str(stores / "data" / "listings"), AI_DISABLE_LOCAL="1", PYTHONDONTWRITEBYTECODE="1")
-    (stores / "data" / "listings").mkdir(parents=True, exist_ok=True)
-    (stores / "projects").mkdir(parents=True, exist_ok=True)
-    run = subprocess.run([sys.executable, "-c", _SMOKE_CHILD, str(code), json.dumps(modules)], cwd=str(code), env=env,
-                         capture_output=True, text=True, timeout=timeout)
+    modules = sorted({m["file"][:-3].replace("/", ".") for m in plan["mutated"] + list(also or [])
+                      if m["file"].endswith(".py")})
     sites = [{"op": m["op"], "file": m["file"], "line": m["line"]} for m in plan["mutated"]]
+
+    def _boot(copy: Path, stores: Path, chosen: Optional[Dict[str, str]]):
+        env = {k: v for k, v in os.environ.items() if k not in ("DATA_DIR", "WORKSTATION_DATA_DIR",
+                                                              "WORKSTATION_UEG_PATH", "PROJECTS_DIR",
+                                                              "LISTINGS_DIR", "PYTHONPATH")}
+        env.update(DATA_DIR=str(stores / "data"), WORKSTATION_DATA_DIR=str(stores / "data"),
+                   WORKSTATION_UEG_PATH=str(stores / "data" / "ueg.json"), PROJECTS_DIR=str(stores / "projects"),
+                   LISTINGS_DIR=str(stores / "data" / "listings"), AI_DISABLE_LOCAL="1", PYTHONDONTWRITEBYTECODE="1")
+        (stores / "data" / "listings").mkdir(parents=True, exist_ok=True)
+        (stores / "projects").mkdir(parents=True, exist_ok=True)
+        argv = [sys.executable, "-c", _SMOKE_CHILD, str(copy), json.dumps(modules)]
+        return subprocess.run(argv + ([json.dumps(chosen)] if chosen is not None else []), cwd=str(copy), env=env,
+                              capture_output=True, text=True, timeout=timeout)
+    base_run = _boot(base_code, into / "unplanted-stores", None)
+    if base_run.returncode != 0:
+        return {"booted": False, "ok": False, "sites": sites, "modules": [],
+                "failures": [f"the UNPLANTED copy did not start or serve: {base_run.stderr.strip()[-600:]}"]}
+    base = {g["module"]: g for g in json.loads(base_run.stdout.strip().splitlines()[-1])}
+    chosen = {m: g["route"][len("GET "):] for m, g in base.items() if g.get("route")}
+    run = _boot(code, into / "stores", chosen)
     if run.returncode != 0:
         return {"booted": False, "ok": False, "sites": sites, "modules": [],
                 "failures": [f"the planted copy did not start or serve: {run.stderr.strip()[-600:]}"]}
     got = json.loads(run.stdout.strip().splitlines()[-1])
-    failures = [f"{g['module']}: {g['route']} answered {g['status']}" for g in got
-                if g.get("route") and int(g.get("status") or 500) >= 500]
+    for g in got:
+        g["unplanted_status"] = (base.get(g["module"]) or {}).get("status")
+    not_smoked = [{"module": g["module"], "route": g["route"], "unplanted_status": g["unplanted_status"],
+                   "said": "no GET of this module answers under 500 in the unplanted copy, so no plant is read here"}
+                  for g in got if g.get("route") and int(g["unplanted_status"] or 500) >= 500]
+    failures = [f"{g['module']}: {g['route']} answered {g['status']} (the unplanted copy {g['unplanted_status']})"
+                for g in got if g.get("route") and int(g.get("status") or 500) >= 500
+                and int(g["unplanted_status"] or 500) < 500]
     failures += [f"{g['module']}: it does not import in the copy's app: {g.get('said')}" for g in got
                  if not g.get("imported")]
     pages = sorted({m["file"] for m in plan["mutated"] if not m["file"].endswith(".py")})
     return {"booted": True, "ok": not failures, "sites": sites, "modules": got, "failures": failures,
+            "not_smoked": not_smoked,
             "pages_not_served": [{"file": f, "said": "a page's file: the backend does not serve it, so this smoke boots "
                                                      "the app around it; its own rendered test reads it"} for f in pages],
             "seed_sha256": seed_sha256(seed), "commit": commit}

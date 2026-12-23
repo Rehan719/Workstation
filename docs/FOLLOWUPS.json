@@ -38962,11 +38962,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2915",
       "note": "",
       "slot_source": "W3024 charters P14.15 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_p14_14_the_registry_entry_is_prepared_and_no_code_path_sends_it and test_wout_l1_. Listing stays the Owner's act. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2331",
@@ -38997,11 +39002,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2914",
       "note": "",
       "slot_source": "W3024 charters P14.17 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w2914_ (the outside row's first contact refused while the hold is unreleased; no row admitted; no credential in the kit). Admission stays the Owner's act. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2333",
@@ -39411,11 +39421,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3011",
       "note": "",
       "slot_source": "W3024 charters P15.20 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3010_, test_w3011_, test_w3016_ and test_w3020_. Switching on stays the Owner's word. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2353",
@@ -39429,11 +39444,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P15.21 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1521_p1630_ (built by G64 part 2). Adding either stays the Owner's word. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2354",
@@ -39447,11 +39467,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.22",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P15.22 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1522_ (built by G64 part 2), test_wout_l1_, test_w3015_ and test_w3020_. A download stays the Owner's act. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2355",
@@ -39465,11 +39490,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P15.23 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1523_ (built by G64 part 2), test_w3012_ and test_w3006_. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2356",
@@ -40001,11 +40031,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.26",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3129",
       "note": "",
       "slot_source": "W3024 charters P16.26 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3129_synthetic_only_ and test_g58_fu2605_. The release stays the Owner's record. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2382",
@@ -40037,11 +40072,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.28",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3117",
       "note": "",
       "slot_source": "W3024 charters P16.28 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3016_, test_g39r1_the_live_transport_, test_w3117_ and test_g68_credential_. A live connector stays an outside engagement. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2384",
@@ -40055,11 +40095,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.29",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P16.29 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1629_ (built by G64 part 2). The purchase stays the Owner's. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2385",
@@ -40073,11 +40118,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P16.30 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1521_p1630_ (built by G64 part 2). A database stays the Owner's word. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2386",
@@ -40091,11 +40141,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.31",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P16.31 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1631_ (built by G64 part 2) and test_w3103_. Pricing stays the Owner's call. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2387",
@@ -45196,11 +45251,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3011",
       "note": "",
       "slot_source": "W3301 charters P17.40 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3011_ (the row is the gate: the Owner's dated decision, terms read, a cap of 20 pounds at most). A hosted agent stays the Owner's word. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2808",
@@ -45214,11 +45274,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.41",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3325",
       "note": "",
       "slot_source": "W3301 charters P17.41 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3325_ and test_w3329_ (the processor sandbox refused whatever is set). It stays the Owner's word with an outside account. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2809",
@@ -45232,11 +45297,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.42",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3414",
       "note": "",
       "slot_source": "W3301 charters P17.42 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g73_fu2888_, test_w3302_static_ and test_w3325_a_wst_checkout_ (every answer says compatible in shape, accepted by no platform). Onboarding stays an outside engagement. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2810",
@@ -45250,11 +45320,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.43",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3306",
       "note": "",
       "slot_source": "W3301 charters P17.43 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3306_ (the card served internally to an administrator only; no well-known path). Publishing stays the Owner's go. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2811",
@@ -45268,11 +45343,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.44",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3328",
       "note": "",
       "slot_source": "W3301 charters P17.44 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3328_ (no real trust root accepted) and test_w3325_ (real money refused). It stays an outside engagement. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2812",
@@ -45286,11 +45366,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.45",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3325",
       "note": "",
       "slot_source": "W3301 charters P17.45 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026: real money in any protocol is a permanent refusal, held by test_w3325_, test_w3329_, test_w3330_an_unmappable_ and test_w3302_static_; the item is marked done on its completion record as that refusal. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2813",
@@ -45304,11 +45389,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.46",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3303",
       "note": "",
       "slot_source": "W3301 charters P17.46 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3303_a_root_, test_w3302_no_standing_ and test_g64b_p1746_. A standing delegation stays the Owner's ruling. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2814",
@@ -48508,8 +48598,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "P6.14 clause 4, the phase's records",
       "tier": 3,
@@ -48518,7 +48608,12 @@
         "file": "docs/P6_RECORDS.json",
         "by": "W1955",
         "on": "2026-12-23"
-      }
+      },
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23): every Phase 6 round has landed (G46-G57, G54 after G57, G70, G71, W-ERASE; G76 changed no P6 row); docs/P6_RECORDS.json re-stated (P6.17 built and held, H22 sited; the later rounds named on P6.1, P6.2, P6.4, P6.7, P6.8, P6.11, P6.13, P6.15, P6.19; as of 2026-12-23) and re-rendered; test_g57_'s freshness guard holds it. G77's rows on P6 re-render through the same guard. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2964",
@@ -49738,6 +49833,114 @@
       "close_note": "G62b (P5.1): enrich_vsb_entity's registration is undone on /vsb/spawn's stream, the Studio's /vsb/spawn and the Studio's cascade when the door ends without saving its entity (vsb.roster_undone_unsaved, in a finally around enrich..save; an id on the roster before the door ran, or saved, is left as it is). Guard: test_g62b_ raises between the registration and the save on each door and reads the roster. Learned: nothing new was learned",
       "closed_on": "2026-12-22",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3029",
+      "title": "The phone's Output sheet is a dialog that does not trap focus: Tab leaves it, which P11.9's ACCEPT refuses, and the departure was never recorded",
+      "why": "P11.9's ACCEPT: 'tab never leaves an open dialog' (and its title: dialogs, drawers and sheets trap and return focus). Review 1 of D03 made the phone's Output sheet not modal (components/layout/Shell.tsx: Dialog modal={false}, so the composer below stays usable while it is open); Shell.overlays.w2405.test.tsx drives that the composer outside the open sheet takes focus. It is still a role=dialog the ACCEPT names, and no row or dated line records the departure, so G64 part 1's mark of P11.9 (whose record said 'Tab stays inside' for all four overlays) was withdrawn by its review. Escape and the return of focus are met for all four. ACCEPT: either the Owner's dated word accepts the non-modal Output sheet as a recorded departure from P11.9 (written on the item), or the sheet traps Tab while open with a rendered test driving it; then P11.9 is marked done citing test_w2405_ and the three keyboard tests.",
+      "source": "G64 review (records: P11.9's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "apps/workstation-superapp/src/components/layout/Shell.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P11.9's own ACCEPT (tab never leaves an open dialog), found unmet by G64's review",
+      "tier": 2
+    },
+    {
+      "id": "FU-3030",
+      "title": "No guard drives P7.3's 'no currency is converted': a balance record and a price row in different currencies are refused by spend_ledger.reserve, and no test reaches that refusal",
+      "why": "P7.3's ACCEPT ends 'no currency is converted'. agentic_core/ai/spend_ledger.py refuses a reservation whose balance record's currency differs from the price row's ('nothing here converts a currency'), but test_w2003_ only reads the shipped table's USD and AST-scans the money modules for float and division; no test plants a record in another currency and sees the call refused with nothing reserved. G64 part 1 marked P7.3 done citing test_w2003_ for every clause; its review 2 withdrew the mark (its retention clause is driven by test_w1716_). ACCEPT: a guard sets a balance record in a currency other than the price row's and drives an admission: refused naming both currencies, no ledger line written, the stand-in client never built; then P7.3 is marked done citing test_w2003_, test_w1716_ and that guard.",
+      "source": "G64 review 2 (records: P7.3's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/ai/spend_ledger.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P7.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P7.3's own ACCEPT (no currency is converted), found undriven by G64's review 2",
+      "tier": 2
+    },
+    {
+      "id": "FU-3031",
+      "title": "No guard drives P8.3's 'no score': nothing refuses a score, rank or rating field on a service row, its operations block or the services answer",
+      "why": "P8.3's ACCEPT lists 'no score' among its clauses. test_w2102_ checks each operations block's criticality, health contract, recovery actions and depends_on values, and that the versions carry no vulnerability word, but no assertion reads the rows', the blocks' or GET /api/v1/ops/services' keys for a score, rank, rating or weighted figure, and no planted score is seen refused. agentic_core/ops/inventory.py only says in its docstring that nothing is a score. G64 part 1 marked P8.3 done citing test_w2102_; its review 2 withdrew the mark. ACCEPT: a guard reads every service row, its operations block and the services answer whole and finds no score, rank, rating or weighted figure, and a score planted in a census copy is refused by --check; then P8.3 is marked done citing test_w2102_, test_w2000_ and that guard.",
+      "source": "G64 review 2 (records: P8.3's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/ops/inventory.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P8.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P8.3's own ACCEPT (no score), found undriven by G64's review 2",
+      "tier": 2
+    },
+    {
+      "id": "FU-3032",
+      "title": "No rendered test shows P11.10's Arabic interface string with the larger line height: test_w2405_ only finds the :lang rule's text in index.css",
+      "why": "P11.10's ACCEPT: 'a rendered Arabic interface string carries the larger line height'. test_w2405_ L4 asserts the text of the html:lang(ar)/html:lang(ur) rule in index.css and that i18n sets <html lang>; no rendered test (vitest or the appearance smoke) switches the interface to Arabic or Urdu and reads a string's computed line height. G64 part 1 marked P11.10 done citing test_w2405_; its review 2 withdrew the mark (the font stacks clause is driven). ACCEPT: a rendered test (a browser render, since jsdom computes no :lang cascade) switches the interface language to Arabic and reads an interface string's computed line height as the larger one, and English's as the base; then P11.10 is marked done citing test_w2405_, test_w1826_ and that test.",
+      "source": "G64 review 2 (records: P11.10's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "apps/workstation-superapp/src/index.css"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P11.10's own ACCEPT (a rendered Arabic interface string carries the larger line height), found undriven by G64's review 2",
+      "tier": 2
+    },
+    {
+      "id": "FU-3034",
+      "title": "P17.39's gate has nothing to hold yet: the private mesh and its switch (MESH_PRIVATE) are not built, so no test refuses switching it on",
+      "why": "The Owner's ruling of 18 Dec 2026 counts a gate as done once it is built, guarded (a test refuses the act while off) and off. P17.39 is the activation of the private mesh (P17.12, after launch by the merged plan): no module names MESH_PRIVATE and no peer of another instance can be configured; the mesh status says it is a single instance with peers simulated (test_w3300_), which is a statement, not a gate's refusal. ACCEPT: when P17.12 builds the private mesh with MESH_PRIVATE protected and off, a test drives a mesh call with the switch off (and with no second instance's URL and key configured by the Owner) and sees it refused; then P17.39 is marked done by that round, its record citing the guard and saying the Owner's word comes later.",
+      "source": "G64 part 2 (the owner-gate rider: P17.39's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/api/mesh.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.39",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.39's own ACCEPT, found with no gate to guard by G64 part 2",
+      "tier": 2
+    },
+    {
+      "id": "FU-3033",
+      "title": "P16.27's gate has nothing to hold yet: no platform-side pull exists, so 'a pull with the switch off is refused' is driven by no guard",
+      "why": "The Owner's ruling of 18 Dec 2026 counts a gate as done once it is built, guarded (a test refuses the act while off) and off. P16.27 (pulls only on the Owner's word) is the activation of P16.18's MIGRATION_PULL_ENABLED; P16.18 is not built (FU-2373): no REST or SFTP reader exists and no module reads the switch, so no test can refuse a pull with it off, and clause (2) is driven by nothing. ACCEPT: when P16.18 lands its readers with the switch protected and off, a test drives a pull with the switch off (and on, to a non-loopback host) and sees it refused before anything is opened; then P16.27 is marked done by P16.18's round (W3116), its record citing that guard and saying the Owner's word comes later.",
+      "source": "G64 part 2 (the owner-gate rider: P16.27's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/migration/execute.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.27",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.27's own ACCEPT (2), a pull with the switch off is refused, found with no guard by G64 part 2",
+      "tier": 2
     }
   ],
   "routes": [

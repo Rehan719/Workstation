@@ -4,7 +4,8 @@ gate table's FU-2755).
 
 THE RECORDS. Each item G64 marks done carries a COMPLETION RECORD of G64 in its block of docs/FABLE_DELIVERY_PROMPT.md,
 its ACCEPT re-read against the tree and each guard it cites; P7 and P8 carry phase records. An item whose ACCEPT was
-found unmet is NOT marked: it carries a row (P10.4: FU-3027; P5.14: FU-3028, placeholders the landing renumbers).
+found unmet is NOT marked: it carries a row (P10.4: FU-3027; P5.14: FU-3028; review 1: P11.9, FU-3029; review 2:
+P7.3, FU-3030, P8.3, FU-3031, P11.10, FU-3032; placeholders the landing renumbers).
 test_g64_records_ holds that every guard a G64 record cites is one the suite holds, that every item with a G64 record
 is marked done and has no open row, and that the two found unmet are open with their rows.
 
@@ -38,13 +39,26 @@ from test_mvp_spine import client  # noqa: E402,F401
 
 PROMPT = ROOT / "docs" / "FABLE_DELIVERY_PROMPT.md"
 #  the items G64 marks done on its records (the round's notes: part 1), each with the round that marks it
-G64_MARKED = {"P7.1": "W2000", "P7.3": "W2003", "P7.4": "W2001", "P7.5": "W2004", "P7.7": "W2006", "P7.8": "W2008",
-              "P7.9": "W2009", "P8.1": "W2100", "P8.2": "W2101", "P8.3": "W2102", "P8.4": "W2103", "P8.5": "W2104",
-              "P8.6": "W2105", "P8.10": "W2111", "P10.1": "W2300", "P10.2": "W2301", "P11.9": "W2405",
-              "P11.10": "W2405", "P11.13": "W2407", "P11.19": "W2411", "P11.20": "W2411", "P12.3": "W2502",
+G64_MARKED = {"P7.1": "W2000", "P7.4": "W2001", "P7.5": "W2004", "P7.7": "W2006", "P7.8": "W2008",
+              "P7.9": "W2009", "P8.1": "W2100", "P8.2": "W2101", "P8.4": "W2103", "P8.5": "W2104",
+              "P8.6": "W2105", "P8.10": "W2111", "P10.1": "W2300", "P10.2": "W2301",
+              "P11.13": "W2407", "P11.19": "W2411", "P11.20": "W2411", "P12.3": "W2502",
               "P12.4": "W2503", "P12.5": "W2504", "P9.1": "W2200", "P9.5": "W2205", "P9.7": "W2207", "P9.8": "W2213",
               "P9.15": "W2217", "P5.18": "W1975", "P3.32": "W3410", "P13.14": "W2814"}
-G64_UNMET = {"P10.4": "FU-3027", "P5.14": "FU-3028"}
+#  review of G64: P11.9 unmarked (the phone's Output sheet, a dialog, lets Tab leave it: FU-3029, a placeholder the
+#  landing renumbers with the other two)
+#  review 2 of G64: P7.3 ("no currency is converted"), P8.3 ("no score") and P11.10 (a rendered Arabic interface
+#  string's line height) unmarked, no guard driving the clause: FU-3030, FU-3031, FU-3032, placeholders as above
+G64_UNMET = {"P10.4": "FU-3027", "P5.14": "FU-3028", "P11.9": "FU-3029", "P7.3": "FU-3030", "P8.3": "FU-3031",
+             "P11.10": "FU-3032"}
+#  review of G64: a clause a record had cited no driven guard for, and the guards that drive it
+G64_REVIEW_CITES = {"P7.5": ("test_w1716_", "test_w1737_"), "P12.3": ("test_w2509_", "test_g64_p12_"),
+                    "P12.4": ("test_w2509_", "test_g64_p12_"), "P12.5": ("test_w2509_", "test_g64_p12_"),
+                    #  review 2 of G64: P7.7's register clause, P8.1's rendered sentence, P8.5's noisy-rule problem
+                    "P7.7": ("test_w1716_",), "P8.1": ("Support.test.tsx",), "P8.5": ("test_w2107_",)}
+#  review 2 of G64: the phase records cite the same guards as the items' records
+G64_PHASE_CITES = {"P7": ("P7.5 test_w2004_, test_w1716_ and test_w1737_", "P7.7 test_w2006_ and test_w1716_"),
+                   "P8": ("P8.1 test_w2100_ and Support.test.tsx", "P8.5 test_w2104_, test_w2107_,")}
 G64_HEAD = "COMPLETION RECORD (merged round G64, 2026-12-23)"
 
 
@@ -104,13 +118,22 @@ def test_g64_records_every_cited_guard_is_held_each_recorded_item_is_marked_and_
         assert items[slot]["done"] and items[slot]["done_by"] == by, (slot, items[slot]["done_by"])
         assert not [r["id"] for r in rows if r.get("slot") == slot and r.get("status") == "open"], slot
         assert f"Marked done {by}." in _flat(blocks[slot]), (slot, "its record does not say it was marked")
+    #  review of G64: P7.5's retention and read-census clause, and P12.3-P12.5's lab census, cite the guards driving them
+    for slot, cites in G64_REVIEW_CITES.items():
+        tests, files = _cited(_flat(blocks[slot]).split(G64_HEAD, 1)[1])
+        assert set(cites) <= tests | files, (slot, sorted(set(cites) - tests - files), "a clause's guard is not cited")
+    for ph, cites in G64_PHASE_CITES.items():
+        for c in cites:
+            assert c in phases[ph], (ph, c, "the phase record does not cite the guard its item's record cites")
+    assert "no dependency added: test_w2500_" not in _flat(blocks["P12.4"]), "a name grep cited as the census"
     #  L3
     for slot, fid in G64_UNMET.items():
         assert not items[slot]["done"] and G64_HEAD not in blocks[slot], slot
         row = next(r for r in rows if r["id"] == fid)
         assert row["status"] == "open" and row["slot"] == slot and "G64" in row["source"], row
     #  L4
-    for ph, n, unmarked in (("P7", 15, {"P7.2": "FU-2231", "P7.6": "FU-2942"}), ("P8", 17, {"P8.9": "FU-2941"})):
+    for ph, n, unmarked in (("P7", 15, {"P7.2": "FU-2231", "P7.3": "FU-3030", "P7.6": "FU-2942"}),
+                            ("P8", 17, {"P8.3": "FU-3031", "P8.9": "FU-2941"})):
         t = phases[ph]
         for k in range(1, n + 1):
             assert re.search(rf"\b{ph}\.{k} test_", t), (ph, k, "the phase record names no guard for it")
@@ -218,6 +241,69 @@ def test_g64_p84_no_observation_names_a_person(client, monkeypatch, tmp_path):
         assert canary not in text, (canary, "an observation names a person or a path parameter")
 
 
+def _lab_census(files):
+    """(path, what) for each lab module that writes a switch or the work-budget throttle into the environment (or a
+    key this census cannot read), or imports an outside model's client, the gateway, the money ledger or the work
+    budget. FILES: [(path, source)]. A worker's own settings (its model cache, its offline flags) are not switches."""
+    import ast
+    barred_mods = ("anthropic", "openai", "httpx", "requests", "aiohttp", "urllib.request", "agentic_core.ai.gateway",
+                   "agentic_core.ai.spend_ledger", "agentic_core.molecular.work_budget")
+    barred_names = ("gateway", "spend_ledger", "work_budget")
+    switch = re.compile(r"AI_ALLOW|_ENABLED\b|AUTH|SIGNUP|WORK_BUDGET|REAL_MONEY|SOLE_TRADER|AI_DISABLE_LOCAL")
+    out = []
+    for path, src in files:
+        tree = ast.parse(src)
+        dicts = {tg.id: n.value for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.value, ast.Dict)
+                 for tg in n.targets if isinstance(tg, ast.Name)}
+
+        def keys(node):
+            if isinstance(node, ast.Name) and node.id in dicts:
+                node = dicts[node.id]
+            if isinstance(node, ast.Dict):
+                return [k.value if isinstance(k, ast.Constant) and isinstance(k.value, str) else None for k in node.keys]
+            return [node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None]
+        for n in ast.walk(tree):
+            written = []
+            if isinstance(n, ast.Import):
+                out += [(path, f"imports {a.name}") for a in n.names if a.name.startswith(barred_mods)]
+            elif isinstance(n, ast.ImportFrom):
+                mod = n.module or ""
+                if mod.startswith(barred_mods) or any(f"{mod}.{a.name}".startswith(barred_mods)
+                                                      or a.name in barred_names for a in n.names):
+                    out.append((path, f"imports from {mod or '.'}"))
+            elif isinstance(n, ast.Assign):
+                written = [k for tg in n.targets if isinstance(tg, ast.Subscript) and "environ" in ast.unparse(tg.value)
+                           for k in keys(tg.slice)]
+            elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and (
+                    n.func.attr in ("setenv", "putenv")
+                    or n.func.attr in ("update", "setdefault") and "environ" in ast.unparse(n.func.value)):
+                written = [k for a in n.args[:1] for k in keys(a)] + [kw.arg for kw in n.keywords]
+            out += [(path, f"writes the environment's {k or 'unreadable key'}") for k in written
+                    if k is None or switch.search(k)]
+    return out
+
+
+def test_g64_p12_no_lab_module_sets_a_switch_or_the_throttle_or_imports_an_outside_models_client():
+    """P12.1-P12.5's ACCEPT (the census half, added by G64's review): nothing in the lab sets a switch or the work-budget
+    throttle or calls an outside model. Every module under agentic_core/lab is read (its syntax tree): none writes a
+    switch or the work budget's into the environment, or a key the census cannot read (a worker's own model cache and
+    offline flags are written, and are no switch), and none imports an outside model's client, the gateway, the money
+    ledger or the work budget. A planted module that does any of them is found (so an empty census is not a blind one); test_w2509_ holds
+    the outside call refused, and the image, CI and requirements.txt, beside it."""
+    files = [(p.relative_to(ROOT).as_posix(), p.read_text(encoding="utf-8"))
+             for p in sorted((ROOT / "agentic_core" / "lab").rglob("*.py"))]
+    assert len(files) >= 9 and any(p.endswith("runner.py") for p, _s in files), [p for p, _s in files]
+    assert _lab_census(files) == [], _lab_census(files)
+    plants = ('import os\nos.environ["AI_ALLOW_" + "EXTERNAL"] = "true"\n',
+              'import os\nos.environ["WORKSTATION_WORK_BUDGET"] = "true"\n',
+              'import os\nos.environ.update({"AUTH_ENABLED": "false"})\n',
+              'def f(mp):\n    mp.setenv("WORKSTATION_WORK_BUDGET", "true")\n',
+              'from agentic_core.molecular import work_budget\n', 'from agentic_core.ai.gateway import gateway\n',
+              'import anthropic\n', 'from ..ai import spend_ledger\n')
+    for src in plants:
+        assert _lab_census([("agentic_core/lab/g64_plant.py", src)]), ("a planted offence is not found", src)
+
+
 # ── FU-2602: the harm kits' driven probes ────────────────────────────────────────────────────────────────────────────
 def test_g64_fu2602_each_harm_plant_is_driven_in_the_planted_copys_app_and_none_shows_on_the_tree(client, monkeypatch,
                                                                                                   tmp_path):
@@ -313,7 +399,11 @@ def test_g64_fu2604_a_planted_copy_for_a_public_seed_boots_and_serves_each_touch
     public, never an Owner's) into a copy of HEAD, starts the copy's own app in a child process and serves a GET of
     each touched Python module (a module with no GET of its own is imported in the running app): every operator has
     its site, every touched module answers under 500, the app is the copy's. And a plant that stops the app starting
-    (the same plant shape, added by the guard) fails the smoke."""
+    (the same plant shape, added by the guard) fails the smoke.
+    Review of G64: the selection is keyed on the commit, and a GET can answer 5xx in any sandbox copy (one that runs a
+    script the copy does not hold): the route served is the first the UNPLANTED copy answers under 500, a module with
+    none is listed not smoked (never passed), and a plant that makes a served route answer 500 (economy's
+    board pack, a plant added by the guard) fails the smoke naming the unplanted copy's status."""
     _pf, _ac, _ag, am = _mods()
     assert am.SMOKE_SEED != b"\x00" * 32 and len(am.SMOKE_SEED) == 32
     said = am.boot_smoke(tmp_path / "g64-smoke", repo=ROOT)
@@ -321,9 +411,21 @@ def test_g64_fu2604_a_planted_copy_for_a_public_seed_boots_and_serves_each_touch
     assert sorted(s["op"] for s in said["sites"]) == sorted(op["id"] for op in am.OPERATORS), said["sites"]
     py = {s["file"][:-3].replace("/", ".") for s in said["sites"] if s["file"].endswith(".py")}
     assert {m["module"] for m in said["modules"]} == py, said["modules"]
+    unserved = {m["module"] for m in said["not_smoked"]}
     for m in said["modules"]:
-        assert (m.get("route") and int(m["status"]) < 500) or (m.get("route") is None and m["imported"]), m
-    assert any(m.get("route") for m in said["modules"]), "no touched module served a route"
+        assert (m.get("route") and (int(m["status"]) < 500 or m["module"] in unserved)) or (
+            m.get("route") is None and m["imported"]), m
+        assert m.get("route") is None or m["module"] in unserved or int(m["unplanted_status"]) < 500, m
+    assert any(m.get("route") and m["module"] not in unserved for m in said["modules"]), "no touched module was smoked"
+    #  economy's first GET (by the smoke's order) answers 500 in the planted copy only
+    sig = ('async def board_pack(vsb_id: str = "workstation-idbo", entity_type: str | None = None,\n'
+           '                     user: dict | None = Depends(get_current_user)):\n')
+    five = {"id": "g64-500", "file": "agentic_core/api/economy.py", "old": sig,
+            "new": sig + '    raise __import__("fastapi").HTTPException(status_code=500, detail="g64 a planted 500")\n'}
+    hurt = am.boot_smoke(tmp_path / "g64-smoke-500", repo=ROOT, also=[five])
+    assert hurt["booted"] and hurt["ok"] is False, hurt["failures"]
+    assert [f for f in hurt["failures"] if f.startswith("agentic_core.api.economy: GET /api/v1/economy/board-pack "
+                                                         "answered 500 (the unplanted copy 200)")], hurt["failures"]
     breaks = {"id": "g64-stop", "file": "agentic_core/api/economy.py",
               "old": 'router = APIRouter(prefix="/api/v1/economy", tags=["vsb-economy"])\n',
               "new": 'router = APIRouter(prefix="/api/v1/economy", tags=["vsb-economy"]); raise RuntimeError("g64 stop")\n'}

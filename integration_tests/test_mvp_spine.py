@@ -143252,7 +143252,9 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
         "an item after Phase 6 is not in a phase chartered by W2600, W2822 or W3024")
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46 review 2): P6.12 is marked done by its own round, W1922 (its
     #  one clause built and held, its ACCEPT met, its rows closed or slotted OWNER); every other P6 item stays not done
-    _W1949_DONE = {"P6.12": "W1922"}
+    #  CHANGED ON PURPOSE (merged round G64 part 2, 2026-12-23): P6.1 (by W3412, its last row's round), P6.3 (W1907)
+    #  and P6.19 (W1953) are marked on their completion records, each ACCEPT read against its guards, their rows closed
+    _W1949_DONE = {"P6.12": "W1922", "P6.1": "W3412", "P6.3": "W1907", "P6.19": "W1953"}
     for it, title in zip(p6, _W1949_TITLES):
         assert it["title"] == title, (it["slot"], it["title"])
         assert it["delivered_by"] == "build" and not it["malformed_done"], it
@@ -143337,7 +143339,9 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     now = _fu._block(fable, _fu.PLAN_BEGIN, _fu.PLAN_END)
     #  W3400 (2026-12-11), ON PURPOSE: P6.21 (the Owner's local preview) makes the phase twenty-one items
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46 review 2): P6.12 done by W1922, so one of the twenty-one
-    assert "P6 1/21" in now and "P6 1/21" in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    #  CHANGED ON PURPOSE (merged round G64 part 2): P6.1, P6.3 and P6.19 are marked too, so four of the twenty-one
+    _n6 = f"P6 {len(_W1949_DONE)}/21"
+    assert _n6 == "P6 4/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
@@ -169412,7 +169416,9 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
     order = " ".join(plan_now.split("Then, in order", 1)[1].split("Done:", 1)[0].split())
     import re
     at = {m.group(1): m.start() for m in re.finditer(r"(P\d+\.\d+) \d+/\d+", order)}
-    assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if k.startswith("P12.")) > at["P6.1"], order[:200]
+    #  CHANGED ON PURPOSE (merged round G64 part 2): P6.1 is marked done, so Phase 6's first open item stands for it
+    assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if k.startswith("P12.")) > min(
+        v for k, v in at.items() if k.startswith("P6.")), order[:200]
     #  the tree's own gate holds now (Phases 6 to 12 open), so no pass begins and the audit does not open
     assert pf.audit_gate_refusals(), "the tree's plan has an open item of Phases 6 to 12 and the gate passes"
     _w1975_closed("Nothing in code holds the final audit or the AI tester passes until every item of Phases 6 to 12",
@@ -185521,6 +185527,12 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
                      if r.get("status") == "done" and r.get("closed_by")}
     for i in new:
         own = i.get("done_by") in _W3024_BRIEFS.get(i["slot"], ()) and (i["slot"], i.get("done_by")) in closed_in_reg
+        #  CHANGED ON PURPOSE (merged round G64 part 2, the Owner's ruling of 18 Dec 2026 "Count gates as done"): an
+        #  owner-gate item is marked once its gate is built, guarded and off; one with no round of its own (P15.21-P15.23,
+        #  P16.29-P16.31) is marked by the round that built its gate's guard (G64 part 2, W3421), and only when the
+        #  register records that round closing the item's own row
+        if i["slot"] in _W3024_OWNER_ITEMS and not _W3024_BRIEFS.get(i["slot"]):
+            own = i.get("done_by") == "W3421" and (i["slot"], "W3421") in closed_in_reg
         if i["slot"].split(".")[0] != i["phase"] or i["delivered_by"] != "build" or (i["done"] and not own):
             out.append(f"{i['slot']}: phase {i['phase']}, kind {i['delivered_by']}, done {i['done']}")
         if i["malformed_done"] or i["held_until"] or i["hold_problem"]:

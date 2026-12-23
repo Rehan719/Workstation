@@ -342,7 +342,10 @@ def test_g57_the_p6_records_are_rendered_fresh_and_cite_every_guard(tmp_path, mo
     for k, v in f["items"].items():
         assert v["missing_guards"] == [], (k, v["missing_guards"])
         assert v["guards"] or v["state"].upper().startswith("NOT BUILT"), k
-    assert f["items"]["P6.17"]["complete"] is False and "NOT BUILT" in f["items"]["P6.17"]["state"]
+    #  CHANGED ON PURPOSE (merged round G64 part 2, FU-2963): G54 landed after G57, so P6.17's record is re-stated as
+    #  built and held (H22); it is still not COMPLETE while its own rows are open
+    assert f["items"]["P6.17"]["complete"] is False and "built and held (H22" in f["items"]["P6.17"]["state"]
+    assert f["items"]["P6.17"]["open_rows"] and "test_g54_" in f["items"]["P6.17"]["guards"]
     assert "test_g57_" in f["items"]["P6.14"]["guards"] and "test_g57_" in f["items"]["P6.21"]["guards"]
     assert f["items"]["P6.20"]["guards"] == ["test_w1950_"]
     #  an item with an open row is never COMPLETE

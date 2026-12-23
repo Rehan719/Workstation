@@ -1530,7 +1530,7 @@
   {
    "id": "P6.1",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W3412",
    "guards": [
     "test_w1719_",
     "test_w1900_",
@@ -1557,7 +1557,7 @@
   {
    "id": "P6.3",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W1907",
    "guards": [
     "test_w1905_",
     "test_w1906_",
@@ -1694,7 +1694,7 @@
     "test_w1949_",
     "test_w3400_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P6.15",
@@ -1748,7 +1748,7 @@
   {
    "id": "P6.19",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W1953",
    "guards": [
     "test_w1717_",
     "test_w1909_",
@@ -1812,7 +1812,7 @@
   {
    "id": "P7.3",
    "phase": "P7",
-   "done_by": "W2003",
+   "done_by": null,
    "guards": [
     "test_w870_",
     "test_w899_",
@@ -1822,7 +1822,7 @@
     "test_w2318_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P7.4",
@@ -1840,6 +1840,8 @@
    "done_by": "W2004",
    "guards": [
     "test_w828_",
+    "test_w1716_",
+    "test_w1737_",
     "test_w2004_",
     "test_w2600_"
    ],
@@ -1861,6 +1863,7 @@
    "phase": "P7",
    "done_by": "W2006",
    "guards": [
+    "test_w1716_",
     "test_w2006_",
     "test_w2600_"
    ],
@@ -1978,13 +1981,12 @@
   {
    "id": "P8.3",
    "phase": "P8",
-   "done_by": "W2102",
+   "done_by": null,
    "guards": [
-    "test_w2000_",
     "test_w2102_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P8.4",
@@ -2005,6 +2007,7 @@
     "test_w1904_",
     "test_w2103_",
     "test_w2104_",
+    "test_w2107_",
     "test_w2205_",
     "test_w2600_"
    ],
@@ -2276,7 +2279,7 @@
   {
    "id": "P9.13",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W3413",
    "guards": [
     "test_w2215_",
     "test_w2600_"
@@ -2286,7 +2289,7 @@
   {
    "id": "P9.14",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W3413",
    "guards": [
     "test_w2216_",
     "test_w2600_",
@@ -2330,8 +2333,10 @@
   {
    "id": "P10.3",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W6300",
    "guards": [
+    "test_w1716_",
+    "test_w1717_",
     "test_w2302_",
     "test_w2600_"
    ],
@@ -2488,7 +2493,7 @@
   {
    "id": "P10.18",
    "phase": "P10",
-   "done_by": null,
+   "done_by": "W6300",
    "guards": [
     "test_w2316_",
     "test_w2600_"
@@ -2666,28 +2671,28 @@
   {
    "id": "P11.9",
    "phase": "P11",
-   "done_by": "W2405",
+   "done_by": null,
    "guards": [
     "test_w2405_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P11.10",
    "phase": "P11",
-   "done_by": "W2405",
+   "done_by": null,
    "guards": [
     "test_w1826_",
     "test_w2405_",
     "test_w2600_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P11.11",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W6200",
    "guards": [
     "test_w1257_",
     "test_w2402_",
@@ -2833,6 +2838,7 @@
     "test_w1719_",
     "test_w1925_",
     "test_w2502_",
+    "test_w2509_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2845,8 +2851,8 @@
     "test_w1761_",
     "test_w2008_",
     "test_w2316_",
-    "test_w2500_",
     "test_w2503_",
+    "test_w2509_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2857,6 +2863,7 @@
    "done_by": "W2504",
    "guards": [
     "test_w2504_",
+    "test_w2509_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -2886,11 +2893,12 @@
   {
    "id": "P12.8",
    "phase": "P12",
-   "done_by": null,
+   "done_by": "W2508",
    "guards": [
     "test_w841_",
     "test_w1203_",
     "test_w2508_",
+    "test_w2509_",
     "test_w2600_",
     "test_w3408_"
    ],
@@ -3307,11 +3315,11 @@
   {
    "id": "P14.15",
    "phase": "P14",
-   "done_by": null,
+   "done_by": "W2915",
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P14.16",
@@ -3326,12 +3334,12 @@
   {
    "id": "P14.17",
    "phase": "P14",
-   "done_by": null,
+   "done_by": "W2914",
    "guards": [
     "test_w2914_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.1",
@@ -3540,7 +3548,7 @@
   {
    "id": "P15.20",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3011",
    "guards": [
     "test_w3010_",
     "test_w3011_",
@@ -3548,34 +3556,38 @@
     "test_w3020_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.21",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3421",
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.22",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3421",
    "guards": [
+    "test_w3015_",
+    "test_w3020_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.23",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3421",
    "guards": [
+    "test_w3006_",
+    "test_w3012_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.1",
@@ -3834,12 +3846,12 @@
   {
    "id": "P16.26",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3129",
    "guards": [
     "test_w3024_",
     "test_w3129_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.27",
@@ -3848,44 +3860,47 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P16.28",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3117",
    "guards": [
+    "test_w2914_",
+    "test_w3016_",
     "test_w3024_",
     "test_w3117_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.29",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3421",
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.30",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3421",
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.31",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3421",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3103_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.32",
@@ -4339,71 +4354,85 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.40",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3011",
    "guards": [
+    "test_w3011_",
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.41",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3325",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3325_",
+    "test_w3329_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.42",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3414",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3302_",
+    "test_w3325_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.43",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3306",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3306_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.44",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3328",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3325_",
+    "test_w3328_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.45",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3325",
    "guards": [
     "test_w3200_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3302_",
+    "test_w3325_",
+    "test_w3329_",
+    "test_w3330_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.46",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3303",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3302_",
+    "test_w3303_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   }
  ],
  "holds": [

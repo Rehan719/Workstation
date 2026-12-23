@@ -1,15 +1,19 @@
 {
  "about": "G57 (Q01: W1928; P6.14 clause 4): the Phase 6 records' stated parts. scripts/render_vision_carried.py reads this with the delivery plan's P6 block (each item's own cited guards), docs/HOLDS_REGISTER.json and docs/FOLLOWUPS.json (each item's open rows), and renders the completion records, X1-X20, Appendix A's and Part 0's carried-at tables and docs/HOLDS_REGISTER.md. A round that changes an item's state edits this file and re-renders; --check says when a rendering is stale.",
- "as_of": "2026-12-21",
+ "as_of": "2026-12-23",
  "items": {
   "P6.1": {
    "title": "Identity and roles: a second factor, an outside sign-in, the teacher role, institutions",
    "rounds": [
     "W1900",
-    "G46"
+    "G46",
+    "G58",
+    "G70"
    ],
    "round_guards": [
-    "test_g46_"
+    "test_g46_",
+    "test_g58_",
+    "test_g70_"
    ],
    "state": "built and held: clauses 1-4 (W1900, G46); the outside sign-in (H10) never opens for a review account"
   },
@@ -19,11 +23,14 @@
     "W1900",
     "R04",
     "G47",
-    "G48"
+    "G48",
+    "G58",
+    "G62"
    ],
    "round_guards": [
     "test_g47_",
-    "test_g48_"
+    "test_g48_",
+    "test_g58_"
    ],
    "state": "built and held: clause 1 (W1900), 2 and 5 (G48), 3 (R04, W2205), 4 and 6 (G47)"
   },
@@ -43,10 +50,12 @@
    "title": "Memorisation extras and an adult's streak",
    "rounds": [
     "W1908",
-    "G49"
+    "G49",
+    "G70"
    ],
    "round_guards": [
-    "test_g49_"
+    "test_g49_",
+    "test_g70_"
    ],
    "state": "built and held; the method tips (clause 4) stay held for the scholar-reviewed source (FU-2145, the Owner's)"
   },
@@ -83,10 +92,12 @@
   "P6.7": {
    "title": "Community: boards, events, Ask a Scholar by people",
    "rounds": [
-    "G51"
+    "G51",
+    "G70"
    ],
    "round_guards": [
-    "test_g51_"
+    "test_g51_",
+    "test_g70_"
    ],
    "state": "built and held (H14, H64, H65)"
   },
@@ -94,10 +105,12 @@
    "title": "Live teaching on the shared live core",
    "rounds": [
     "G17",
-    "G52"
+    "G52",
+    "G70"
    ],
    "round_guards": [
-    "test_g52_"
+    "test_g52_",
+    "test_g70_"
    ],
    "state": "built and held (H15): recording and transcription held for a recording policy"
   },
@@ -126,10 +139,12 @@
   "P6.11": {
    "title": "QEP as a trust with its own open books",
    "rounds": [
-    "G56"
+    "G56",
+    "G70"
    ],
    "round_guards": [
-    "test_g56_"
+    "test_g56_",
+    "test_g70_"
    ],
    "state": "built and held (H18, H20); X13's real-money rail built and never opened (H25)"
   },
@@ -146,7 +161,8 @@
   "P6.13": {
    "title": "The Workstation's own engines: Describe, the Chief's voice, rendered video, output kinds",
    "rounds": [
-    "G55"
+    "G55",
+    "G71"
    ],
    "round_guards": [
     "test_g55_"
@@ -168,7 +184,8 @@
   "P6.15": {
    "title": "An enterprise's customers",
    "rounds": [
-    "G56"
+    "G56",
+    "W-ERASE"
    ],
    "round_guards": [
     "test_g56_"
@@ -192,8 +209,10 @@
    "rounds": [
     "G54"
    ],
-   "round_guards": [],
-   "state": "NOT BUILT: its round (G54) has not landed; H22 has no site. This record is re-rendered when it lands"
+   "round_guards": [
+    "test_g54_"
+   ],
+   "state": "built and held (H22, G54): every sentence cited and checked against its source; no answer type is shown until a labelled set calibrates it (the Owner's set), so it fails closed"
   },
   "P6.18": {
    "title": "The AI quoting the Qur'an by reference (X9, text form)",
@@ -210,11 +229,13 @@
     "W1958",
     "W1959",
     "G47",
-    "G49"
+    "G49",
+    "G53"
    ],
    "round_guards": [
     "test_g47_",
-    "test_g49_"
+    "test_g49_",
+    "test_g53_"
    ],
    "state": "built and held (H24, H17, H63): made-up children only; the child signs in only through its guardian"
   },
@@ -225,7 +246,7 @@
     "G46-G56"
    ],
    "round_guards": [],
-   "state": "built (W1950); every built hold of this phase is sited in the register (H22 waits for G54)"
+   "state": "built (W1950); every built hold of this phase is sited in the register (H22 sited by G54)"
   },
   "P6.21": {
    "title": "The Owner's local preview of everything",
