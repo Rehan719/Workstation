@@ -49390,6 +49390,24 @@
       "note": "",
       "tier": 2,
       "slot_source": "P14.9: the conformance record's two drivers (FU-2440, FU-2441)"
+    },
+    {
+      "id": "FU-3024",
+      "title": "P14.8's last rows are closed but its ACCEPT is not yet checked and its completion line not written",
+      "why": "G72 closed FU-2839 at its landing on 2026-12-23 under W3415, the last open row of P14.8; the item is marked only once its ACCEPT is read against the tree and its guards (G64's records pass).",
+      "source": "G72 landing",
+      "found": "2026-12-23",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "P14.8: its own completion record (G64's records pass)"
     }
   ],
   "routes": [
