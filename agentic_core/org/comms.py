@@ -421,6 +421,8 @@ class _Log:
         channel, but its words and its author's id stayed in the file until the channel's next post, so an erasure
         that walked only the committed segments left them there. The erasures call this first. How many rows."""
         n = 0
+        self._sweep_temp()
+        live: Set[str] = set()                          # W-ERASE review 1: the key tokens a kept row still answers to
         seg = self.dir / "seg"
         for p in sorted(seg.glob("*.json")) if seg.is_dir() else []:
             rows = _read(p, {"messages": []}).get("messages")
@@ -428,6 +430,8 @@ class _Log:
                 raise Refused(503, f"{self.label} could not be read whole. Nothing was written.")
             kept = [m for m in rows if isinstance(m, dict) and isinstance(m.get("seq"), int)
                     and 0 < m["seq"] <= h["seq"]]
+            live.update(_token(m["author"], m["idempotency_key"]) for m in kept
+                        if m.get("author") and m.get("idempotency_key"))
             if len(kept) != len(rows):
                 n += len(rows) - len(kept)
                 _write(p, {"messages": kept})
@@ -436,13 +440,32 @@ class _Log:
             for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
                 doc = self._bucket_doc(p, kind)
 
-                def committed(r: Any) -> bool:
+                def committed(t: str, r: Any) -> bool:
                     s = r.get("seq") if isinstance(r, dict) else r
+                    if kind == "keys" and t not in live:    # W-ERASE review 1: a cut-off post's key whose number a
+                        return False                        # later post took (no kept row answers to it) goes too
                     return isinstance(s, int) and not isinstance(s, bool) and 0 < s <= h["seq"]
-                kept_b = {t: r for t, r in doc[kind].items() if committed(r)}
+                kept_b = {t: r for t, r in doc[kind].items() if committed(t, r)}
                 if len(kept_b) != len(doc[kind]):
                     _write(p, {kind: kept_b})
         return n
+
+    def _sweep_temp(self) -> None:
+        """W-ERASE review 1 - a writer killed inside atomic_write_json (before its replace) leaves its temporary file
+        (".<name>.<random>.tmp") beside the store, holding the whole document it was writing: a post's words and its
+        author's id. Every write of this channel happens inside its lock, which the erasure holds, so any such file
+        here now is a dead writer's: taken out, never read."""
+        import os as _os
+        found = list(self.dir.rglob(".*.tmp")) if self.dir.is_dir() else []
+        if self.legacy is not None and self.legacy.parent.is_dir():
+            found += list(self.legacy.parent.glob(f".{self.legacy.name}.*.tmp"))
+        for p in found:
+            if p.is_file() and p.name.startswith(".") and p.name.endswith(".tmp"):
+                try:
+                    _os.unlink(p)
+                except OSError as e:
+                    raise Refused(503, f"{self.label} could not be cleared ({type(e).__name__}). "
+                                       "Nothing more was written.") from None
 
     def _migrate(self) -> None:
         """A channel still in the one-document shape moved into its segments (inside the lock)."""

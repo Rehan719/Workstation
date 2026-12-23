@@ -162,3 +162,42 @@ def test_werase_an_imported_subjects_erasure_reaches_a_headless_channel(monkeypa
     assert _left(ifolder, "WERASE-IMPORTED") and not (ifolder / "head.json").exists()
     assert comms.tombstone_imported(v, ["p-werase"], {"at": comms._now()}) == 1
     assert not _left(ifolder, "WERASE-IMPORTED", "p-werase", "a made-up imported person")
+
+
+def test_werase_r1_a_cut_off_posts_key_outlives_a_later_post_that_took_its_number(monkeypatch, tmp_path):
+    """E5 (review 1): B's post is cut off before its head, then A's next post takes its number (append drops B's row);
+    B's key entry (a token of B's account id and key) stayed in its bucket, pointing at A's row, and B's erasure did
+    not take it out (no row of B's was left to name it). The erasure takes out every key entry no kept row answers to;
+    A's own key entries stay (A's post is still found by its key)."""
+    comms, here, c, v, folder = _channel(monkeypatch, tmp_path)
+    comms.post(v, c, A, here, "WERASE A one", "a-1", None, False, [])
+    _cut_off(comms, monkeypatch, lambda: comms.post(v, c, B, here, "WERASE-B-TAKEN words", "b-taken", None, False, []))
+    comms.post(v, c, A, here, "WERASE A two", "a-2", None, False, [])
+    tok = comms._token(B, "b-taken")
+    assert _left(folder, tok) and not _left(folder, "WERASE-B-TAKEN"), "no orphaned key planted"
+    comms.erase_messages(B)
+    assert not _left(folder, B, "WERASE-B", tok), "the erased person's key token outlived the erasure"
+    assert _left(folder, comms._token(A, "a-1")) and _left(folder, comms._token(A, "a-2"))
+    m, new = comms.post(v, c, A, here, "WERASE A two", "a-2", None, False, [])
+    assert not new and m["seq"] == 2
+
+
+def test_werase_r1_a_dead_writers_temporary_file_is_taken_out_by_the_erasure(monkeypatch, tmp_path):
+    """E6 (review 1): a writer killed inside atomic_write_json before its replace leaves ".<name>.<random>.tmp" beside
+    the store holding the whole document (B's words and account id), in the channel's folder or beside its one-document
+    file. The erasure (holding the channel's lock, under which every write happens) takes such files out; A's words in
+    the live segment stay and no head is written."""
+    comms, here, c, v, folder = _channel(monkeypatch, tmp_path)
+    _cut_off(comms, monkeypatch, lambda: comms.post(v, c, B, here, "WERASE-B-DEAD words", "b-dead", None, False, []))
+    seg = folder / "seg" / "000001.json"
+    doc = json.loads(seg.read_text("utf-8"))
+    doc["messages"].append({"message_id": "msg-" + "a" * 12, "seq": 2, "author": A, "author_label": "x",
+                            "body": "WERASE A beside", "versions": [], "at": doc["messages"][0]["at"]})
+    seg.write_text(json.dumps(doc), encoding="utf-8")
+    for p in (folder / "seg" / ".000001.json.k1l2m3.tmp", folder / ".head.json.n4o5p6.tmp",
+              folder.parent / f".{c['channel_id']}.json.q7r8s9.tmp"):
+        p.write_text(json.dumps(doc), encoding="utf-8")
+    comms.erase_messages(B)
+    assert not _left(folder, B, "WERASE-B-DEAD"), "a dead writer's temporary file kept the erased person"
+    assert not _left(folder.parent, B, "WERASE-B-DEAD"), "a temporary file beside the store kept the erased person"
+    assert _left(folder, "WERASE A beside") and not (folder / "head.json").exists()
