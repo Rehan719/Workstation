@@ -20,7 +20,7 @@ Workstation with its own accounting". Money moves between the two only as an APP
    holds half a movement. A host ledger that cannot be read whole refuses the movement.
 
 The host books start empty: no balance is checked on the Workstation's side (its virtual cash may stand below zero
-after a grant, said in the answer); FU-3200 asks the Owner whether a grant should draw on stated host funds.
+after a grant, said in the answer); FU-2983 asks the Owner whether a grant should draw on stated host funds.
 """
 from __future__ import annotations
 

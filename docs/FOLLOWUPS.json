@@ -45195,7 +45195,7 @@
       "slot": "P9.4",
       "status": "open",
       "closed_by": null,
-      "note": "G71 (merged round, 2026-12-22) BUILT it: agentic_core/org/comms.py keeps each channel as fixed-size segments (SEG_SIZE 200 messages, seg/NNNNNN.json), message-id and idempotency buckets (ids/, keys/: 256 each, the key hashed with its author) and a head (the sequence, the commit point, and each reader's own markers, kept apart), every file written whole under the channel's one lock (W1517); post, the AI draft's send, edit, removal, acknowledgement, both markers, a page and the batched import read and write only the files they touch; the erasure, the export, the imported-subject tombstone, the census and known_here walk every segment; a channel in the one-document shape is moved into its segments at its first read or write. Guards test_g71_org_voice.py::test_fu2816_ (10,000 posts, the bytes written per post and the median time flat; every writer, reader, erasure and export; the store rules), blinds B1-B7. G42's pair channel (org_between) is not on it yet: FU-3260. To close at G71's landing under its round id.",
+      "note": "G71 (merged round, 2026-12-22) BUILT it: agentic_core/org/comms.py keeps each channel as fixed-size segments (SEG_SIZE 200 messages, seg/NNNNNN.json), message-id and idempotency buckets (ids/, keys/: 256 each, the key hashed with its author) and a head (the sequence, the commit point, and each reader's own markers, kept apart), every file written whole under the channel's one lock (W1517); post, the AI draft's send, edit, removal, acknowledgement, both markers, a page and the batched import read and write only the files they touch; the erasure, the export, the imported-subject tombstone, the census and known_here walk every segment; a channel in the one-document shape is moved into its segments at its first read or write. Guards test_g71_org_voice.py::test_fu2816_ (10,000 posts, the bytes written per post and the median time flat; every writer, reader, erasure and export; the store rules), blinds B1-B7. G42's pair channel (org_between) is not on it yet: FU-2986. To close at G71's landing under its round id.",
       "slot_source": "FU-2259's own item (P9.4 clause 3): the part of it the batched append did not close",
       "tier": 2
     },
@@ -47480,7 +47480,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: agentic_core/economy/qep_movements.py - a grant (Workstation to trust) and a charge (trust to Workstation, a spend of a purpose), proposed by the Owner, posted only on a person's approval, in QEP's ledger and in the Workstation's host books (ledger.QEP_HOST_ID, which take these two sources alone, and no entity's ledger takes them), each naming the other's posting; guard test_g70_trust_money.py::test_fu2921_, blinds B3-B8. The host books start empty and no host balance is checked (FU-3200). To close at G70's landing under its round id.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: agentic_core/economy/qep_movements.py - a grant (Workstation to trust) and a charge (trust to Workstation, a spend of a purpose), proposed by the Owner, posted only on a person's approval, in QEP's ledger and in the Workstation's host books (ledger.QEP_HOST_ID, which take these two sources alone, and no entity's ledger takes them), each naming the other's posting; guard test_g70_trust_money.py::test_fu2921_, blinds B3-B8. The host books start empty and no host balance is checked (FU-2983). To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -47517,7 +47517,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: qep_trust.impact() - learners active and courses completed per closed month, from the learners' own records, review and demonstration records left out, a figure shown only on MIN_COUNT learners, labelled measured, naming no learner, in the published books; guard test_g70_trust_money.py::test_fu2923_, blinds B13-B15. A person counted under two different keys in the two stores counts twice (FU-3201). To close at G70's landing under its round id.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: qep_trust.impact() - learners active and courses completed per closed month, from the learners' own records, review and demonstration records left out, a figure shown only on MIN_COUNT learners, labelled measured, naming no learner, in the published books; guard test_g70_trust_money.py::test_fu2923_, blinds B13-B15. A person counted under two different keys in the two stores counts twice (FU-2984). To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
       "tier": 2
     },
@@ -48572,7 +48572,7 @@
       }
     },
     {
-      "id": "FU-3200",
+      "id": "FU-2983",
       "title": "The Workstation's host books for QEP's trust start empty and a grant to the trust checks no host balance",
       "why": "G70 (FU-2921) posts an approved grant in the Workstation's host books (ledger.QEP_HOST_ID) as Dr qep_trust_grant / Cr cash and an approved charge as Dr cash / Cr qep_trust_charge. Nothing funds the host books and no host balance is checked, so their virtual cash stands below zero after a grant (the answer says so). ACCEPT: a round funds the host books from a stated source and refuses a grant above their virtual cash, with a guard and a blind (the Owner may rule instead that they may stand below zero, recorded on this row).",
       "source": "G70 (FU-2921; P6.11)",
@@ -48591,7 +48591,7 @@
       "slot_source": "P6.11's movements between the trust and the Workstation (FU-2921), which G70 built"
     },
     {
-      "id": "FU-3201",
+      "id": "FU-2984",
       "title": "QEP's measured impact counts a learner once per store key, so a learner kept under different keys in the two stores counts twice",
       "why": "G70 (FU-2923) counts learners active as distinct files in hifz_progress and qep_lesson_completions, joined by the file's key. The two stores key a learner the same way in the usual case (religious_domain/api.py _learner_key and plans.key_for), but an account whose name needed W3102's account-id suffix may be kept under different keys, and is then counted twice. ACCEPT: both stores read through one key function for the account, or the figure says it is an upper bound; a guard drives the case.",
       "source": "G70 (FU-2923; P6.11)",
@@ -48609,7 +48609,7 @@
       "slot_source": "P6.11 clause 1's dashboard of impact (FU-2923, built by G70)"
     },
     {
-      "id": "FU-3202",
+      "id": "FU-2985",
       "title": "G70's new pages were not re-read by the token and contrast census, and the teaching page's breakout keeps the main room's audio",
       "why": "G70 drew the second factor on the outside sign-in's callback, the adult's own streak, the posts shared with a person, breakouts, child mode's tell-a-moderator and the translator's page with the existing semantic tokens. G31 and G62 (the token and contrast census on these pages) have not landed, so no census re-read them. A learner who moves into a breakout stays joined to the session's room (the server needs them there), so the main room's audio still plays. ACCEPT: G31/G62's census reads these pages in light and dark; the breakout mutes the main room's audio while the learner is in it, with a rendered test.",
       "source": "G70 (P6.1, P6.4, P6.7, P6.8)",
@@ -48627,7 +48627,7 @@
       "slot_source": "P6.8's teaching page (FU-2896, drawn by G70) and the pages G70 drew"
     },
     {
-      "id": "FU-3260",
+      "id": "FU-2986",
       "title": "Two entities' own channel (G42's pair channel) still rewrites its whole document on each post",
       "why": "G71 (FU-2816) moved every channel of an entity onto fixed-size segments with a head and buckets (agentic_core/org/comms.py _Log). G42 (W3331, reviewed, not landed when G71 was built) keeps the pair channel as one document per pair (data_path(\"org_between\", \"<a>__<b>.json\")), read and written whole by between_post, between_read, between_count and erase_between. ACCEPT: at G42's landing, or the first round after it, the pair channel is a _Log folder per pair (legacy None), its post through log.by_key and log.append, its read through log.between, its census through the heads, its erasure through every segment and forget_keys, and test_fu2816_'s flat-cost leg run on it.",
       "source": "G71 (FU-2816; P9.4)",
