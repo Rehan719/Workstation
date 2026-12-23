@@ -1005,8 +1005,8 @@ async def _then_keep(acct: dict, body: bytes, out):
     name = f"{at.replace(':', '').replace('-', '')}-{_secrets.token_hex(4)}.wav"
 
     def run(d):
-        if (record_of(acct)["keep_recordings"]["on"] is not True) or withdrawn(uid):
-            return None                                 # switched off (or withdrawn) meanwhile: nothing is kept
+        if (record_of(acct)["keep_recordings"]["on"] is not True) or withdrawn(uid) or not _still_signed_in(acct):
+            return None                                 # switched off, withdrawn or erased meanwhile: nothing is kept
         rs = d.setdefault(uid, {}).setdefault("recordings", [])
         if len(rs) >= RECORDINGS_KEPT:
             return False
@@ -1021,6 +1021,20 @@ async def _then_keep(acct: dict, body: bytes, out):
     if kept is False:
         return {**out, "kept": False, "kept_said": FULL_CHILD}
     return out
+
+
+def _still_signed_in(acct: dict) -> bool:
+    """Review 1 of G77: the child's account read again, whole, as the recording is kept: still there under its own id,
+    its access not revoked and its guardian's consent standing. The erasure ends the account's access BEFORE it erases
+    (retention._end_access) while the consent store, a safeguarding record, keeps the guardian's switch, so a take
+    scored while the account was erased is never kept after the erasure. A store not read whole keeps nothing."""
+    from agentic_core.auth import core
+    try:
+        now = core._get_user_strict(acct.get("username"))
+        return (isinstance(now, dict) and now.get("user_id") == acct.get("user_id") and not core.access_revoked(now)
+                and core.guardian_refusal(now) is None)
+    except Exception:                                   # noqa: BLE001 - an account not read keeps nothing
+        return False
 
 
 def _write_new(p: pathlib.Path, data: bytes) -> None:
@@ -1049,14 +1063,19 @@ def erase_recordings(child_id) -> int:
     import shutil
     if not isinstance(child_id, str) or not child_id:
         return 0
+    from agentic_core.config import store_lock
     folder = _recordings_of(child_id)
-    n = len([x for x in folder.iterdir() if x.is_file()]) if folder.is_dir() else 0
+    #  review 1 of G77: the audio goes FIRST, under the facts store's lock (the one a recording is kept under), so a
+    #  facts store that cannot be read whole never leaves a child's recordings behind a switch that reads off
+    facts_path().parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(facts_path()):
+        n = len([x for x in folder.iterdir() if x.is_file()]) if folder.is_dir() else 0
+        if folder.is_dir():
+            shutil.rmtree(folder)
     if facts_path().exists():
         def run(d):
             f = d.get(child_id)
             if isinstance(f, dict):
                 f.pop("recordings", None)
         _mutate(facts_path(), run)
-    if folder.is_dir():
-        shutil.rmtree(folder)
     return n

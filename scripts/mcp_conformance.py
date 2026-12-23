@@ -563,6 +563,11 @@ DRIVE_SECONDS = 60
 #  outside the box, and record then writes nothing.
 BOX_COPY = ("agentic_core", "config", "docs", "scripts/mcp_conformance.py")
 BOX_REFUSED = "refused: the drivers' children run only inside the namespace box (network denied), and here "
+#  review 1 of G77 (FU-3007): the Owner is told, before anything else, where record runs instead
+BOX_WHERE = ("what to do instead: run this same record command on a Linux machine with bubblewrap 0.8 or later (on "
+             "Windows: inside its Linux layer, WSL, from a copy of the clone there), with the worker setting on "
+             "(WS_LOOP_WORKER=on, WS_MACHINE_ROLE=worker); the throwaway folder's venv with the official SDK is made "
+             "there too. Nothing runs outside the box.")
 
 
 def _box() -> Dict[str, Any]:
@@ -784,6 +789,12 @@ def sdk_identity() -> Dict[str, str]:
 
 
 def record(argv: List[str], target: pathlib.Path = RECORD) -> int:
+    box = _box()                            # review 1 of G77 (FU-3007): asked first, and the Owner told what to do
+    if not box["available"]:
+        print(BOX_REFUSED + str(box["why"]))
+        print(BOX_WHERE)
+        print("nothing was started or written;", NOT_RECORDED)
+        return 2
     why = record_preconditions()
     if why:
         for w in why:

@@ -147,6 +147,51 @@ def test_fu2877_the_guardians_view_reads_the_childs_kept_recordings_beside_the_p
     assert all(d["recorded"] == [] for d in v["days"]) and not [x for x in v["digest"] if "recorded" in x]
 
 
+
+def test_fu2937_review1_a_recording_scored_while_the_childs_account_is_erased_is_not_kept_after_it(
+        client, monkeypatch, tmp_path):
+    """Review 1 of G77: E1 the erasure ends the account's access, then erases its records (the consent store, a
+    safeguarding record, keeps the guardian's switch on), so a recording whose scoring was still running when the
+    child's account was erased must not be kept after the erasure: no file in child_recordings/, nothing in the facts;
+    E2 switching keeping off erases the kept audio even when the facts store cannot be read whole."""
+    from agentic_core.auth import child_accounts as ca, core
+    from agentic_core.auth import revoke_access
+    N, hd, A, ch, wav = _scoring_child(client, monkeypatch, tmp_path)
+    cid = A["c1"]["user_id"]
+    _keep(client, hd, N, True)
+    real = ca._seam("recitation_scoring")
+
+    async def erased_meanwhile(acct, body, verse):
+        out = await real(acct, body, verse)
+        #  the Owner's erasure runs while the take is scored, in retention.erase's order: the access ends first
+        #  (revoke_access.revoke, as _end_access), then the hook table's child_facts.json row
+        _acct, ended, why = revoke_access.revoke(N["c1"])
+        assert why is None and ended is not None, why
+        ca.erase_hook(N["c1"], {"user_id": cid})
+        return out
+    monkeypatch.setitem(ca.SEAMS, "recitation_scoring", erased_meanwhile)
+    acct = core._get_user(N["c1"])
+    import asyncio
+    out = asyncio.run(ca.recording(acct, wav, "2:7"))
+    assert out["scored"] is True and out["kept"] is False, out
+    assert _kept_files(ca) == [], "E1: a recording was kept after the child's account was erased"
+    assert cid not in json.loads(ca.facts_path().read_text(encoding="utf-8")), "E1: the facts came back"
+
+
+def test_fu2937_review1_keeping_switched_off_erases_the_audio_even_when_the_facts_cannot_be_read(
+        client, monkeypatch, tmp_path):
+    """E2 switching keeping off erases every kept recording's audio first, even when the facts store cannot be read
+    whole (the switch reads off; the audio must not stay behind it)."""
+    from agentic_core.auth import child_accounts as ca
+    N, hd, A, ch, wav = _scoring_child(client, monkeypatch, tmp_path)
+    _keep(client, hd, N, True)
+    assert client.post(f"{H}/recording?verse=2:7", headers=ch, content=wav).json()["kept"] is True
+    assert len(_kept_files(ca)) == 1
+    ca.facts_path().write_text("{ torn", encoding="utf-8")
+    client.post(f"{H}/guardian/{N['c1']}/keep-recordings", headers=hd["g1"], json={"on": False})
+    assert _kept_files(ca) == [], "E2: the audio stayed behind a switch that reads off"
+
+
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 #  FU-2984 - QEP's measured impact counts a learner once, by their account
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -322,6 +367,23 @@ def test_fu3023_the_drivers_start_nothing_where_the_box_cannot_be_made(monkeypat
     from agentic_core.sandbox import namespace as NS
     assert "--unshare-all" in NS.FLAGS and "--share-net" not in NS.FLAGS
 
+
+def test_fu3480_review1_record_where_the_box_cannot_be_made_tells_the_owner_where_to_run_it(monkeypatch, capsys):
+    """Review 1 of G77: where the box cannot be made (the Owner's Windows machine; here: not a worker), record refuses
+    FIRST (before the SDK's preconditions send the Owner to install it for nothing), starts nothing, writes nothing,
+    and says plainly what to do instead: the same command on Linux with bubblewrap (on Windows, WSL), as a worker."""
+    C = _conf()
+    monkeypatch.delenv("WS_LOOP_WORKER", raising=False)
+    started = []
+    from agentic_core.sandbox import contain
+    monkeypatch.setattr(contain, "run_argv", lambda *a, **k: started.append(a))
+    monkeypatch.setattr(contain, "spawn_pipes", lambda *a, **k: started.append(a))
+    monkeypatch.setattr(C, "record_preconditions", lambda: [])
+    before = C.RECORD.read_bytes()
+    assert C.record([]) == 2 and started == [] and C.RECORD.read_bytes() == before
+    said = capsys.readouterr().out
+    for words in ("what to do instead", "Linux", "bubblewrap 0.8", "WSL", "WS_LOOP_WORKER=on", "not a worker"):
+        assert words in said, ("the Owner is not told where record runs", words, said)
 
 def test_fu3023_a_planted_outbound_call_from_a_drivers_child_is_refused_inside_the_box(monkeypatch, tmp_path):
     """N1 inside the box (a worker with bubblewrap), a stand-in server the platform's client drives tries to connect
