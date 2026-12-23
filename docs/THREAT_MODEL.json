@@ -410,10 +410,10 @@
      "OPS-26",
      "OPS-27",
      "OPS-28",
-     "OPS-29",
      "OPS-30",
      "OPS-31",
-     "OPS-32"
+     "OPS-32",
+     "OPS-33"
     ]
    },
    "crosswalk": [
@@ -764,7 +764,8 @@
     "partition": "OPS_ATTACK_CENSUS",
     "built_in": "G18 (A10)",
     "legs": [
-     "OPS-25"
+     "OPS-25",
+     "OPS-29"
     ]
    },
    "crosswalk": [

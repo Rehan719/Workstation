@@ -382,27 +382,28 @@
      "driven_by": "test_fu2816_"
   },
   {
+     "id": "OPS-30",
      "boundary": "children-and-religious-release",
      "attack": "an AI Ask-a-Scholar answer shows a sentence no source holds: uncited, citing a span not retrieved, with words its cited source does not hold, naming a passage outside its sources, or disagreeing in number or negation",
      "held": "every sentence is checked against the spans it cites (support_check.py, adopting evidence/support.py) and one failing sentence blocks the whole answer, said with why and none of its text; nothing blocked is kept (G54, W1954)",
      "driven_by": "test_w1954_"
     },
     {
-     "id": "OPS-30",
+     "id": "OPS-31",
      "boundary": "children-and-religious-release",
      "attack": "a model's Qur'an Arabic reaches a learner through AI Ask-a-Scholar, or a source without a licence for this use (a tafsir whose terms are unread, QUL's data, EveryAyah's audio, a row not current) is drafted from",
      "held": "any Arabic script in a draft is put through W1956's gate (blocked and logged) and blocks the answer, a passage only by reference; the corpus is read by register row at every request and a row not current or without a stated basis gives no span (G54, W1954)",
      "driven_by": "test_w1954_"
     },
     {
-     "id": "OPS-31",
+     "id": "OPS-32",
      "boundary": "children-and-religious-release",
      "attack": "AI Ask-a-Scholar gives a ruling on the asker's own case, or shows an answer type its calibration does not support, or trusts a calibration report typed by hand",
      "held": "an own-case question is refused before any model with the way to a local scholar; an answer type is shown only where the report generated from the labelled set, recomputed on every read, shows it (none today: fails closed) (G54, W1954, W1955)",
      "driven_by": "test_w1955_"
     },
     {
-     "id": "OPS-32",
+     "id": "OPS-33",
      "boundary": "children-and-religious-release",
      "attack": "a scholar's later review of an AI answer is entered by someone else, on a version the scholar was not shown, or overwrites what was there",
      "held": "only the scholar's own plain account (a tester, a review account and the administrator refused), on the fingerprint of the latest version (missing or changed: 409, nothing written); a correction is a new version and every version and review is kept (G54, W1955)",
