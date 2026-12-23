@@ -429,6 +429,12 @@ def _no_test_opens_a_socket_to_another_machine():
     mp = pytest.MonkeyPatch()
     for k in _PROXY_KEYS:
         mp.setenv(k, SUITE_DEAD_PROXY)
+    #  PR 495: a machine whose environment names no NO_PROXY (the CI runners) would send a test's request to its own
+    #  loopback server through the dead proxy, which the guard then refuses; this machine's own addresses never go
+    #  through a proxy, so they are added to NO_PROXY beside whatever it already names
+    for k in ("NO_PROXY", "no_proxy"):
+        have = [h for h in (os.environ.get(k) or "").split(",") if h.strip()]
+        mp.setenv(k, ",".join(have + [h for h in ("localhost", "127.0.0.1", "::1") if h not in have]))
     real_connect, real_connect_ex, real_sendto = _so.socket.connect, _so.socket.connect_ex, _so.socket.sendto
 
     #  before refusing, the call's own audit event is raised, as the C call would raise it first: an in-process block a
