@@ -137972,6 +137972,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "agentic_core/interop/ap2/mapping.py": "G36 (W3330) - the ACP to AP2 mapping runs in the synthetic mode only; no "
                                                "account's tester field is read",
         #  CHANGED ON PURPOSE (G48, W1910, 2026-12-18): counts read a tester's fields to leave the account out of every count
+        #  CHANGED ON PURPOSE (merged round G54, review 1; landed 2026-12-23): until H22 is released the child's form
+        #  answers only a made-up child marked synthetic (a review account); it reads the mark to hold everyone else
+        "agentic_core/religious_domain/ask_scholar/draft.py": "G54 (W1955, P6.17 cl 6) - the child's form answers only "
+                                                              "a made-up child marked synthetic until H22 is released",
         "agentic_core/religious_domain/counts.py": "G48 (W1910, P6.5 cl 4) - an AI tester's or a tester-role account is "
                                                    "never counted; it reads to leave out",
         #  CHANGED ON PURPOSE (G51, W1914, W1915, 2026-12-19): community refuses an AI tester's account any write
@@ -176156,7 +176160,9 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         #  post's cost is the open row FU-2816, which the hold's condition now rests on
         cost = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
                 if r.get("title", "").startswith("A single post still rewrites its channel's whole document")]
-        assert len(cost) == 1 and cost[0]["status"] == "open" and "before the hold" in cost[0]["title"], [
+        #  CHANGED ON PURPOSE (merged round G71, landed 2026-12-23): G71's segment store made a post's cost flat and
+        #  closed FU-2816 under W3413; the hold still waits on the solicitor and a dated release
+        assert len(cost) == 1 and cost[0]["status"] == "done" and cost[0].get("closed_by") == "W3413", [
             (r["id"], r["status"]) for r in cost]
     finally:
         for s in list(capi._STREAMS):
@@ -190217,6 +190223,8 @@ W2808_RELEASED_CALLERS = {
     "agentic_core/religious_domain/study_companion/__init__.py": 1,
     #  CHANGED ON PURPOSE (2026-12-22, merged round G54, W1954): AI Ask-a-Scholar's gate asks H22's dated release
     "agentic_core/religious_domain/ask_scholar/__init__.py": 1,
+    #  CHANGED ON PURPOSE (merged round G54, review 1; landed 2026-12-23): the child's form asks H22's release too
+    "agentic_core/religious_domain/ask_scholar/draft.py": 1,
 }
 W2808_CHILDREN_ROW = ("The children's tools are released to the public by their own gate (the Owner's children-release "
                       "record), which does not ask holds.released, so the release manifest does not yet refuse them")
