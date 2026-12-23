@@ -59,6 +59,8 @@ RESERVED_TLDS = (".example", ".test", ".invalid", ".localhost")
 RESERVED_PHONES = ("07700900", "01632960", "02079460")
 PERSON_WORDS_IGNORED = ("mailto", "cn")
 EMAIL = re.compile(r"[A-Za-z0-9._%+'-]{1,64}@([A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63})+)")
+# a record id a service hands back (a UUID) is no phone number: its hex groups can hold 07 and nine digits by chance
+RECORD_UUID = re.compile(r"(?<![0-9A-Fa-f])[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}(?![0-9A-Fa-f])")
 UK_MOBILE = re.compile(r"(?<![\d])(?:\+44\s?|0)7\d{3}[\s-]?\d{3}[\s-]?\d{3}(?![\d])")
 PHONE_WORDS = ("phone", "tel", "mobile", "fax", "telephone", "cell")
 PHONE_DIGITS_LEAST = 7
@@ -200,7 +202,7 @@ def _digits(text: str) -> str:
 
 
 def phone_refusal(text: str, *, phone_field: bool = False) -> Optional[str]:
-    cands = [m.group(0) for m in UK_MOBILE.finditer(text)]
+    cands = [m.group(0) for m in UK_MOBILE.finditer(RECORD_UUID.sub(" ", text))]
     if phone_field and len(re.findall(r"\d", text)) >= PHONE_DIGITS_LEAST:     # a country code alone is no number
         cands.append(text)
     for c in cands:

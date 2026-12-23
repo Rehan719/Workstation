@@ -208,3 +208,16 @@ def test_g75_message_review1_a_value_or_the_credential_split_across_words_is_wit
     out = L.error_detail(tw, {"statusCode": 400, "error": "BadRequestException",
                               "messages": ["Object company doesn't have any \"employees\" field."]}, old)
     assert "withheld" not in out and "\"employees\" field." in out, out
+
+
+def test_g75_ci_a_record_id_whose_hex_holds_a_mobile_shape_is_no_phone_but_a_real_mobile_still_refuses():
+    """PR 493 CI: a stand-in's random record id (companyId) whose last group read 07 and nine digits was refused as
+    a phone. A UUID is masked before the mobile scan; a mobile beside it, or a phone field, is still refused."""
+    from agentic_core.adapters import recorded as R
+    rid = "3f2b9c1e-5d4a-4e7b-8c21-a07123456789"
+    assert R.UK_MOBILE.search(rid), "the plant must hold the mobile shape"
+    assert R.phone_refusal(rid) is None
+    assert R.phone_refusal(f"companyId {rid}") is None
+    assert R.phone_refusal(f"{rid} call 07123 456789") is not None
+    assert R.phone_refusal("07123456789") is not None
+    assert R.phone_refusal("07700 900123") is None
