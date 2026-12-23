@@ -41,7 +41,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 #  (the script sends no credential and signs no one in), and the record lists those as not measured
 #  G63b (FU-1861, 2026-12-22): the dry run's two plan reads added (W1128 asked them; docs/DEPLOYMENT.md): the first capped
 #  run found every route above answering in hundredths of a second, so none was the platform's heaviest read; the
-#  register's whole read (/api/v1/plan/followups, several MB) is the heaviest; at the e2-micro's quarter of a CPU it took about 72 s (FU-2994)
+#  register's whole read (/api/v1/plan/followups, several MB) is the heaviest; at the e2-micro's quarter of a CPU
+#  it took about 72 s (FU-2994)
 ROUTES: Tuple[str, ...] = ("/health", "/api/v1/care/tools", "/api/v1/law/tools", "/api/v1/law/urgent",
                            "/api/v1/education/tools", "/api/v1/economy/entity-types", "/api/v1/native-ai/status",
                            "/api/v1/plan", "/api/v1/plan/followups")
