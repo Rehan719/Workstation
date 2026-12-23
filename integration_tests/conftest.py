@@ -352,6 +352,159 @@ def _the_suite_calls_no_outside_service():
         mp.undo()
 
 
+#  W-OUT (FU-3360) - NO TEST OPENS A SOCKET TO ANOTHER MACHINE, BY ANY LIBRARY, AND ONE THAT TRIES FAILS. The httpx
+#  guard above refuses before any connection, but only for httpx: a proxy log still showed four requests to the Qur'an
+#  text provider from a suite run. So every socket this process opens is checked where it connects
+#  (socket.socket.connect, connect_ex and sendto, where every library's dial ends, asyncio's included) and where it
+#  looks a name up first (socket.getaddrinfo, gethostbyname): this machine's own addresses and names (the loopback
+#  range, ::1, localhost, its own host name) and local Unix sockets pass; any other address is refused as
+#  ConnectionRefusedError, and any other name as unresolvable (what an unreachable source raises, so a caller takes its
+#  source-down path), and recorded; the test that made the attempt then FAILS at its teardown, naming the address, even
+#  when the code under test swallowed the error. A proxy is a way out though it listens on loopback: the proxy
+#  addresses in this process's environment are refused too, and the environment's proxy settings point at a closed
+#  loopback port (SUITE_DEAD_PROXY) for the session, so a child process a test starts that would go through a proxy
+#  reaches nothing. socket.socketpair builds its own loopback pair (Windows asyncio's self-pipe), which passes as
+#  loopback. A test that stands its own connect in place of this one (test_g19_peers.py) is unaffected, and this one is
+#  back when its patch is undone.
+SUITE_DEAD_PROXY = "http://127.0.0.1:47"           # a port nothing serves and no test names
+SUITE_REFUSED_SOCKETS = []           # (test id, address) of each refused socket attempt, for a guard to read
+_SOCKET_TEST = {"id": "(outside any test)"}
+_PROXY_KEYS = ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "http_proxy", "all_proxy")
+
+
+def _endpoint(host, port):
+    host = str(host).lower().strip("[]")
+    return ("this machine" if host in ("localhost", "127.0.0.1", "::1") else host), port
+
+
+def _proxy_addresses(env):
+    import urllib.parse
+    out = set()
+    for k in _PROXY_KEYS:
+        v = env.get(k) or ""
+        try:
+            u = urllib.parse.urlsplit(v if "://" in v else f"http://{v}")
+            if u.hostname and u.port:
+                out.add(_endpoint(u.hostname, u.port))
+        except ValueError:
+            continue
+    return out
+
+
+def socket_address_is_this_machine(family, address, proxies=()):
+    """True when a connect to `address` stays on this machine and is not a proxy's address."""
+    import ipaddress
+    import socket as _so
+    if getattr(_so, "AF_UNIX", None) is not None and family == _so.AF_UNIX:
+        return True
+    if not isinstance(address, tuple) or not address:
+        return False
+    if _endpoint(address[0], address[1] if len(address) > 1 else None) in proxies:
+        return False
+    host = str(address[0]).lower().strip("[]")
+    if host == "localhost":
+        return True
+    try:
+        ip = ipaddress.ip_address(host.split("%")[0])
+    except ValueError:
+        return False
+    mapped = getattr(ip, "ipv4_mapped", None)
+    return bool(ip.is_loopback or (mapped is not None and mapped.is_loopback))
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _no_test_opens_a_socket_to_another_machine():
+    import ipaddress
+    import socket as _so
+    proxies = _proxy_addresses(os.environ) | _proxy_addresses({"HTTPS_PROXY": SUITE_DEAD_PROXY})
+    mp = pytest.MonkeyPatch()
+    for k in _PROXY_KEYS:
+        mp.setenv(k, SUITE_DEAD_PROXY)
+    real_connect, real_connect_ex, real_sendto = _so.socket.connect, _so.socket.connect_ex, _so.socket.sendto
+
+    #  before refusing, the call's own audit event is raised, as the C call would raise it first: an in-process block a
+    #  test is driving (the preview's outbound block, w3400) then refuses with its own answer, and this guard records
+    #  only what nothing else stopped
+    def _check(sock, address, event="socket.connect"):
+        if socket_address_is_this_machine(sock.family, address, proxies):
+            return
+        _sys.audit(event, sock, address)
+        SUITE_REFUSED_SOCKETS.append((_SOCKET_TEST["id"], repr(address)))
+        raise ConnectionRefusedError(f"the test suite opens no socket to another machine: {address!r} was refused "
+                                     f"(test {_SOCKET_TEST['id']})")
+
+    def connect(self, address):
+        _check(self, address)
+        return real_connect(self, address)
+
+    def connect_ex(self, address):
+        _check(self, address)
+        return real_connect_ex(self, address)
+
+    def sendto(self, data, *rest):
+        if rest:
+            _check(self, rest[-1], "socket.sendto")
+        return real_sendto(self, data, *rest)
+    real_getaddrinfo, real_gethostbyname = _so.getaddrinfo, _so.gethostbyname
+    own_names = {"localhost", "", (_so.gethostname() or "").lower()}
+
+    def _name_check(host, port=None, audit=()):
+        #  a name lookup is the first packet out: a name that is not this machine's is refused as unresolvable
+        if host is None or isinstance(host, (bytes, bytearray)) and not host:
+            return
+        name = (host.decode("ascii", "replace") if isinstance(host, (bytes, bytearray)) else str(host)).lower()
+        if name in own_names or name.endswith(".localhost"):
+            return
+        try:
+            ipaddress.ip_address(name.strip("[]").split("%")[0])
+            return                                   # a numeric address: no lookup; its connect is checked
+        except ValueError:
+            pass
+        if audit:
+            _sys.audit(*audit)
+        SUITE_REFUSED_SOCKETS.append((_SOCKET_TEST["id"], repr((name, port))))
+        raise _so.gaierror(_so.EAI_NONAME, f"the test suite looks up no other machine's name: {name!r} was refused "
+                                           f"(test {_SOCKET_TEST['id']})")
+
+    def getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+        _name_check(host, port, ("socket.getaddrinfo", host, port, family, type, proto))
+        return real_getaddrinfo(host, port, family, type, proto, flags)
+
+    def gethostbyname(host):
+        _name_check(host, None, ("socket.gethostbyname", host))
+        return real_gethostbyname(host)
+    mp.setattr(_so.socket, "connect", connect)
+    mp.setattr(_so.socket, "connect_ex", connect_ex)
+    mp.setattr(_so.socket, "sendto", sendto)
+    mp.setattr(_so, "getaddrinfo", getaddrinfo)
+    mp.setattr(_so, "gethostbyname", gethostbyname)
+    try:
+        yield
+    finally:
+        mp.undo()
+
+
+def socket_refusal_verdict(test_id, since=0):
+    """The failure a test earns for the refused socket attempts recorded under its id from `since` on, or None."""
+    mine = [a for t, a in SUITE_REFUSED_SOCKETS[since:] if t == test_id]
+    if not mine:
+        return None
+    return (f"this test tried to open a socket to another machine ({len(mine)} attempt(s)): "
+            f"{', '.join(sorted(set(mine)))[:400]} - tests never connect outward; serve the answer from a recorded or "
+            f"stub fixture")
+
+
+@pytest.fixture(autouse=True)
+def _this_test_opened_no_socket_to_another_machine(request, _no_test_opens_a_socket_to_another_machine):
+    _SOCKET_TEST["id"] = request.node.nodeid
+    before = len(SUITE_REFUSED_SOCKETS)
+    yield
+    _SOCKET_TEST["id"] = "(outside any test)"
+    verdict = socket_refusal_verdict(request.node.nodeid, before)
+    if verdict:
+        pytest.fail(verdict, pytrace=False)
+
+
 # ── W537 (FU-301, P2.17 bar (b)2b) — A STALLED RUN MUST NOT READ AS A PASS ──────────────────────
 # Three of six parallel runs stalled at 74%, 89% and 57% with every worker in flight, and NOTHING
 # reported it: on a stall the session never finishes, so pytest_sessionfinish never fires and no summary

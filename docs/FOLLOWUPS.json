@@ -49097,6 +49097,26 @@
       "note": "",
       "tier": 2,
       "slot_source": "P17.14: its own completion record (G64's records pass)"
+    },
+    {
+      "id": "FU-3400",
+      "title": "The browser checks' own Chromium still opens connections outward (its sign-in and component-update services)",
+      "why": "W-OUT measured it: with the Qur'an text routes stood in and the backend asking nothing, the appearance checks' headless Chromium still sent CONNECT requests for its own account and component-update hosts through the environment's proxy (6 on one run of the 68 loads); nothing of the product, but the rule is that nothing in a check connects outward. Launching Chromium with its background networking off (a launch argument in scripts/browser_smoke.mjs, appearance_smoke.mjs and qep_journey.mjs), or with the proxy pointed at a closed loopback port, would close it; measure with a logging proxy.",
+      "source": "W-OUT build",
+      "found": "2026-12-22",
+      "files": [
+        "scripts/browser_smoke.mjs",
+        "scripts/appearance_smoke.mjs",
+        "scripts/qep_journey.mjs"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the browser smoke's own item, as FU-920",
+      "tier": 3
     }
   ],
   "routes": [
