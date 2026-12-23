@@ -1,0 +1,36 @@
+{
+ "kit": "recorded-fixture/1",
+ "service": "tika",
+ "marker": "synthetic: made up by the fixture maker from invented records; no real person, business, address or account",
+ "basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "licence_boundary": "the service's code and licence are not in this tree; this file holds only invented answers in the shape its adapter reads",
+ "exchanges": [
+  {
+   "method": "GET",
+   "path": "/version",
+   "query": [],
+   "status": 200,
+   "body": {
+    "version": "from memory"
+   }
+  },
+  {
+   "method": "PUT",
+   "path": "/rmeta/text",
+   "query": [
+    [
+     "body_sha256",
+     "625d0dc0fb530394436296389deebd3a0ebdd4ff73d23f57bdfb5f74605b1ec2"
+    ]
+   ],
+   "status": 200,
+   "body": [
+    {
+     "Content-Type": "application/pdf",
+     "X-TIKA:content": "Delivery note 0042 for Samplewood Joinery Ltd (made up): three made-up crates."
+    }
+   ]
+  }
+ ]
+}

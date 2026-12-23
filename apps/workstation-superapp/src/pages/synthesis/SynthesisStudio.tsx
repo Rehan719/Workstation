@@ -20,6 +20,7 @@ import { FILE_WORDS } from '../../lib/deleteWords';
 import { PresentationPlayer } from './PresentationPlayer';
 import { BusinessModelDashboard } from './BusinessModelDashboard';
 import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
+import { previewDocument } from '../../lib/inertPage';   // G62 (FU-2186) - the website preview drawn inert
 
 // ── Output type registry ──────────────────────────────────────────────────────
 
@@ -408,7 +409,8 @@ export const SynthesisStudio: React.FC = () => {
   };
 
   const handleWebsitePreview = (content: string) => {
-    setPreviewHtml(content);
+    // G62 (FU-2186, P2.41) - drawn inert: no script a model wrote, no generated style content (lib/inertPage.ts)
+    setPreviewHtml(previewDocument(content));
   };
 
   // ── Textarea auto-resize ─────────────────────────────────────────────────────
@@ -1243,7 +1245,8 @@ export const SynthesisStudio: React.FC = () => {
             srcDoc={previewHtml}
             title="Generated website preview"
             className="flex-1 w-full border-0"
-            sandbox="allow-scripts"
+            sandbox=""
+            data-testid="website-preview-frame"
           />
         </div>
       )}

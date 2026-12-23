@@ -160,7 +160,7 @@
         ],
         "environment": "pyproject.toml's dev group (W2902), the 2026-07-28 revision's oracle; locks/worker/mcp_types.txt is pending for the revision P14.14 moves to",
         "role": "oracle",
-        "state": "the dev group's copy is pinned with its hashes in poetry.lock; the worker environment waits for the 2026-12-15 revision to be published (MCP-F01, W2915)"
+        "state": "the dev group's copy is pinned with its hashes in poetry.lock; the worker environment stays pending: the 2026-12-15 revision was not published by 21 Dec (recorded by G61, MCP-F01, W2915), so no package version carries a newer revision"
       },
       "refused_packages": [],
       "downgrade_policy": "2026-07-28 served stateless; 2025-11-25 only as the handshake the official reference client uses (agentic_core/mcp/dispatch.py LEGACY); anything older is refused",
@@ -168,7 +168,18 @@
         "agentic_core/mcp/"
       ],
       "activation_item": "P14.15, P14.17 and the Owner's dated PERMITTED_USE rows (admission false)",
-      "note": "P14's pin; when MCP-F01 (W2915, P14.14) moves the platform to the 2026-12-15 revision, this row follows it"
+      "note": "P14's pin. MCP-F01 (W2915, P14.14) recorded on 2026-12-22 (merged round G61) that the 2026-12-15 revision was not published, so the platform stays on 2026-07-28 (the Owner's ruling OD-R2, decision C22); when a newer revision is published, this row follows it",
+      "revision_watch": {
+        "revision": "2026-12-15",
+        "state": "not published",
+        "checked_on": "2026-12-20",
+        "checked_by": "the Owner's laptop, at the protocol's own releases page: the latest stable release is 2026-07-28 and no revision after it is published",
+        "next_expected": "2027-03-30",
+        "next_expected_from": "the publisher's roadmap, as read on the Owner's laptop on 2026-12-20; a target, not a release",
+        "ruling": "OD-R2 (decision C22, 11 Dec): move if published by about 21 Dec, otherwise stay on 2026-07-28, recorded",
+        "recorded_by": "merged round G61 (MCP-F01, W2915; P14.14), on 2026-12-22",
+        "rides_the_next_release": ["FU-2946", "FU-2982"]
+      }
     },
     {
       "namespace": "ACP_CLIENT",

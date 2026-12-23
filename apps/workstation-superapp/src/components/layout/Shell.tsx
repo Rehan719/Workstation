@@ -61,7 +61,10 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   const [commandOpen, setCommandOpen] = useState(false);
   const { updateSystemVitals } = useStore();
 
-  const avatar = useAvatarSession();
+  //  G62 (FU-2256, P2.40) - before anyone signs in (the session answered 401) the avatar's status is not asked: the
+  //  identity is read first (it was read further down, for the vitals; one read serves both)
+  const identity = useIdentity();
+  const avatar = useAvatarSession(identity !== null && identity.mode !== 'anonymous');
 
   //  W2406 (merged round G12, D04; P11.12) - THE LAYOUT: the navigation's share, the dock (width, fold, tab) and the
   //  footer's height. Kept under the sign-in held now where saved layouts open (H41, the appearance hold: the Owner's
@@ -163,7 +166,6 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
 
   //  W2407 first-impression pass (D4) - the vitals are asked once the session says a signed-in account or sign-in off,
   //  never on the sign-in page before anyone signs in
-  const identity = useIdentity();
   //  W2708 (an adviser demo) - asked ONCE per session (0: no polling), not every six seconds on every page
   const biometrics = useWorkstationBiometrics(0, identity?.mode === 'authenticated' || identity?.mode === 'auth-off');
 

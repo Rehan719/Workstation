@@ -332,23 +332,37 @@ export interface WhoAmI {
  *  refusal, an unreachable server, or an answer that names no user and does not say sign-in is off is 'unknown',
  *  with its reason. It used to be 'auth-off', so a 503 told a signed-out person the platform needs no sign-in. */
 export async function whoami(): Promise<WhoAmI> {
-  let r: Response;
-  try {
-    r = await fetch('/api/v1/auth/me');
-  } catch {
-    return { mode: 'unknown', basis: 'the server could not be reached' };
-  }
-  if (r.status === 401) return { mode: 'anonymous' };
-  let d: any = null;
-  d = await bodyOrNull(r);              // W960 (FU-1181) - no body is said just below
-  if (!r.ok) {
-    return { mode: 'unknown', basis: `Failed (HTTP ${r.status}): ${bodyDetail(d, 'no reason given')}` };   // W1013 - a field check by its field
-  }
-  const u = d?.user ?? d;
-  if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role, ...(d?.review_account ? { review: true as const } : {}) };
-  if (d?.auth_enabled === false) return { mode: 'auth-off' };
-  return { mode: 'unknown', basis: 'the session answer named no user and did not say sign-in is off' };
+  //  G62 (FU-2256, P2.40) - THE SESSION READ ONCE. Every reader of the session asked GET /auth/me itself, so the first
+  //  screen asked it five times at once. A read still out for the token held now is shared: a reader that asks while it
+  //  is out gets its answer. A read for another token (a sign-in or a renewal since, W1691/W1700) is never shared, and
+  //  nothing is kept once the answer is in, so a later reader asks again.
+  let held: string | null = null;
+  try { held = getToken(); } catch { held = null; }
+  if (_whoOut && _whoOut.token === held) return _whoOut.answer;
+  const answer = (async (): Promise<WhoAmI> => {
+    let r: Response;
+    try {
+      r = await fetch('/api/v1/auth/me');
+    } catch {
+      return { mode: 'unknown', basis: 'the server could not be reached' };
+    }
+    if (r.status === 401) return { mode: 'anonymous' };
+    let d: any = null;
+    d = await bodyOrNull(r);              // W960 (FU-1181) - no body is said just below
+    if (!r.ok) {
+      return { mode: 'unknown', basis: `Failed (HTTP ${r.status}): ${bodyDetail(d, 'no reason given')}` };   // W1013 - a field check by its field
+    }
+    const u = d?.user ?? d;
+    if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role, ...(d?.review_account ? { review: true as const } : {}) };
+    if (d?.auth_enabled === false) return { mode: 'auth-off' };
+    return { mode: 'unknown', basis: 'the session answer named no user and did not say sign-in is off' };
+  })();
+  const out = { token: held, answer };
+  _whoOut = out;
+  try { return await answer; } finally { if (_whoOut === out) _whoOut = null; }
 }
+
+let _whoOut: { token: string | null; answer: Promise<WhoAmI> } | null = null;
 
 /** W1233 - the boot probe: a signed-out visitor is sent to the sign-in page before the shell's reads fail one by
  *  one. Only 'anonymous' (the server answered 401) redirects, and never from /login itself: 'auth-off' needs no

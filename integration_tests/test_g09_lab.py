@@ -451,10 +451,15 @@ def test_w2505_an_env_arms_requests_are_signed_in_as_its_own_sandbox_person(monk
                 users = json.loads((box / "box" / "data" / "users.json").read_text(encoding="utf-8"))
                 u = users.get(form["username"])
                 if u and u["role"] == "user" and pbkdf2_sha256.verify(form["password"], u["hashed_password"]):
-                    issued[box.name] = f"made-up-token-{uuid.uuid4().hex}"
-                    return 200, {}, json.dumps({"access_token": issued[box.name]}).encode()
+                    #  CHANGED ON PURPOSE (G63, FU-2685): each person of the arm signs in; the first's token is kept
+                    #  by name, since the cases checked here are sent as the first
+                    tok = f"made-up-token-{uuid.uuid4().hex}"
+                    issued[(box.name, form["username"])] = tok
+                    if form["username"] == runner.ARM_PERSON:
+                        issued[box.name] = tok
+                    return 200, {}, json.dumps({"access_token": tok}).encode()
                 return 401, {}, b'{"detail": "Not authenticated"}'
-            if auth != f"Bearer {issued.get(box.name)}":
+            if auth not in {f"Bearer {t}" for k, t in issued.items() if isinstance(k, tuple) and k[0] == box.name}:
                 return 401, {}, b'{"detail": "Not authenticated"}'
             return 200, {}, b'{"answered": true}'
         return send
@@ -474,7 +479,9 @@ def test_w2505_an_env_arms_requests_are_signed_in_as_its_own_sandbox_person(monk
     for arm_id in ("AE01", "AE03"):
         made = runner._default_make(tmp_path / "boxes", arm_id, "HEAD", "0" * 32, serve=True)
         assert made["data"] == tmp_path / "boxes" / arm_id / "box" / "data"
-        assert list(json.loads((made["data"] / "users.json").read_text(encoding="utf-8"))) == [runner.ARM_PERSON]
+        #  CHANGED ON PURPOSE (G63, FU-2685): the arm's two synthetic people, the first and a second
+        assert list(json.loads((made["data"] / "users.json").read_text(encoding="utf-8"))) == list(
+            runner.ARM_PEOPLE.values())
         state = drives.environment_request(made, "0" * 32, 0, envs[arm_id])
         sent = [x for x in seen if x[1] == envs[arm_id]["request"]["path"]]
         assert state["status"] == 200 and sent and sent[-1][2] == f"Bearer {issued[arm_id]}", (state, seen)

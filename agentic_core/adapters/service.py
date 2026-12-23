@@ -43,6 +43,21 @@ case), held in no attribute, global, call list, log line, exception or answer, a
 never its value, when it is missing or not in its expected form (so nothing can be smuggled into the header). The
 contained-process screen never hands either variable to a contained process (contain.forbidden_name: a key, a token).
 
+THE HEAVY TOOLS (merged round G60; P16.34-P16.38, the Owner's ruling OD-B6/OD-B7 of 6 Dec, "heavy tools kept"). Three
+more separate services on this same kit, each one kind (HEAVY_SERVICES): database change capture (a Java service,
+kind cdc, P16.34), document text extraction (a Java service, kind text_extraction, P16.35) and process mining (an AGPL
+Python service, kind process_mining, P16.36). Two more tools run in their own pinned worker environments behind the
+subprocess boundary (agentic_core/lab/ext_runner.py), never as a service and never in the product's process (WORKERS):
+lineage events (kind lineage_events, P16.37) and fast profiling of large files (kind large_file_profiling, P16.38).
+Each has one protected switch, off (SERVICE_CDC, SERVICE_TIKA, SERVICE_PM4PY, WORKER_OPENLINEAGE, WORKER_DUCKDB),
+among contain.SWITCHES and in docs/PROTECTED_PATHS.json; the migration modules that use them are
+agentic_core/migration/cdc.py, extract_text.py, process_mining.py, lineage_export.py and profile_large.py. Their
+runtimes (Java, the AGPL service's image, the two pinned environments) are the Owner's to install, at a Sitting; no
+round installs, downloads or starts one. A heavy service takes no credential of its own (credential_form "none": no
+header is sent, and the same switch, loopback and contained-process refusals are read before anything is opened); a
+service that is sent a body names each such endpoint in `sends` (a JSON POST, or a PUT of a file's bytes), and the
+recorded transport keys it by the sha256 of what would be sent, so a test sends nothing anywhere.
+
 Nothing here calls a model, sets a switch, deletes anything or reaches anything but a loopback address."""
 from __future__ import annotations
 
@@ -77,6 +92,10 @@ CREDENTIAL_FORMS = {
     "token": (re.compile(r"[A-Za-z0-9]{6,128}:[A-Za-z0-9]{6,128}"), "<api key>:<api secret>, letters and digits"),
 }
 CREDENTIAL_SCHEMES = {"bearer": "Bearer", "token": "token"}
+#  G60: a heavy service takes no credential of its own; no Authorization header is ever put on its request
+NO_CREDENTIAL = "none"
+SEND_METHODS = ("POST", "PUT")
+SEND_BYTES_MOST = 64 * 1024 * 1024
 
 
 class Refused(ValueError):
@@ -103,6 +122,10 @@ class Service:
     notes: Tuple[str, ...] = field(default_factory=tuple)
     credential_env: str = ""
     credential_form: str = "bearer"
+    #  G60: the (method, path) pairs a body is sent to (a JSON POST, or a PUT of a file's bytes); empty for G39's two
+    sends: Tuple[Tuple[str, str], ...] = ()
+    runtime: str = ""
+    item: str = ""
 
     @property
     def switch(self) -> str:
@@ -137,14 +160,132 @@ SERVICES: Dict[str, Service] = {
 }
 
 
+#  merged round G60 (P16.34-P16.36): THE HEAVY SERVICES, each one kind, on this kit. Endpoints are from memory (the
+#  basis of each recording says so); the Owner's run at a Sitting checks them (FU rows). None takes a credential.
+HEAVY_SERVICES: Dict[str, Service] = {
+    "cdc": Service(
+        name="cdc", product="Debezium on Kafka Connect (database change capture)", kind="cdc", licence="Apache-2.0",
+        brief="BM-23 (W3124)", port=8083, runtime="Java (a separate service; never in the product's image or lock)",
+        item="P16.34",
+        #  the connector's own configuration and status (Kafka Connect's REST interface), and the captured changes
+        #  as the Owner's service bundle serves them read only (the change log, by table and offset)
+        allowed=(("GET", "/connectors/workstation-reference/config"),
+                 ("GET", "/connectors/workstation-reference/status"), ("GET", "/changes")),
+        #  every write to the connector set: the adapter never makes, changes, pauses or deletes a connector
+        refused=("/connectors/workstation-reference/restart", "/connectors/workstation-reference/pause",
+                 "/connectors/workstation-reference/resume", "/connectors/workstation-reference/offsets",
+                 "/connector-plugins"),
+        refused_why="a change to the connector set: the adapter only reads",
+        person_fields=("first_name", "last_name"), company_fields=("company_name",),
+        recording="integration_tests/fixtures/migration/heavy/cdc.json",
+        notes=("loopback reference databases with made-up records only", "read only"),
+        credential_form=NO_CREDENTIAL),
+    "tika": Service(
+        name="tika", product="Apache Tika server (document text extraction)", kind="text_extraction",
+        licence="Apache-2.0", brief="BM-24 (W3125)", port=9998,
+        runtime="Java (a separate service; never in the product's image or lock)", item="P16.35",
+        allowed=(("GET", "/version"),), sends=(("PUT", "/rmeta/text"),),
+        refused=("/tika/form", "/unpack", "/unpack/all", "/rmeta/form", "/meta/form"),
+        refused_why="a form upload or an unpack of embedded files: only one screened file's text is asked",
+        recording="integration_tests/fixtures/migration/heavy/tika.json",
+        notes=("offline", "a file only after the migration screens"), credential_form=NO_CREDENTIAL),
+    "pm4py": Service(
+        name="pm4py", product="PM4Py behind a small HTTP service (process mining)", kind="process_mining",
+        licence="AGPL-3.0", brief="BM-25 (W3126)", port=8099,
+        runtime="Python, in its own image (AGPL: a separate service, never imported, linked or copied)", item="P16.36",
+        allowed=(("GET", "/health"),), sends=(("POST", "/discover"),),
+        refused=("/import", "/upload", "/admin"),
+        refused_why="the service is sent one synthetic event log at a time and never asked to fetch or keep one",
+        person_fields=("resource",), recording="integration_tests/fixtures/migration/heavy/pm4py.json",
+        notes=("synthetic event logs only",), credential_form=NO_CREDENTIAL),
+}
+
+
+@dataclass(frozen=True)
+class Worker:
+    """A heavy tool run in its own pinned worker environment (locks/worker/<lock>.txt) behind ext_runner's subprocess
+    boundary: never a service, never imported into the product's process (merged round G60, P16.37 and P16.38)."""
+    name: str
+    product: str
+    kind: str
+    licence: str
+    brief: str
+    lock: str
+    lead_id: str
+    item: str
+    module: str
+
+    @property
+    def switch(self) -> str:
+        return "WORKER_" + self.name.upper()
+
+
+WORKERS: Dict[str, Worker] = {
+    "openlineage": Worker(name="openlineage", product="OpenLineage (lineage events)", kind="lineage_events",
+                          licence="Apache-2.0", brief="BM-26 (W3127)", lock="locks/worker/openlineage.txt",
+                          lead_id="lead_library_openlineage", item="P16.37",
+                          module="agentic_core/migration/lineage_export.py"),
+    "duckdb": Worker(name="duckdb", product="DuckDB (fast profiling of large staged files)",
+                     kind="large_file_profiling", licence="MIT", brief="BM-27 (W3128)", lock="locks/worker/duckdb.txt",
+                     lead_id="lead_library_duckdb", item="P16.38", module="agentic_core/migration/profile_large.py"),
+}
+
+
 def get(name: str) -> Service:
-    if name not in SERVICES:
-        raise Refused("no such separate service", 404)
-    return SERVICES[name]
+    if name in SERVICES:
+        return SERVICES[name]
+    if name in HEAVY_SERVICES:
+        return HEAVY_SERVICES[name]
+    raise Refused("no such separate service", 404)
 
 
 def switches() -> Tuple[str, ...]:
-    return tuple(s.switch for s in SERVICES.values())
+    """Every switch of this kit: G39's services, G60's heavy services and its two worker tools."""
+    return (tuple(s.switch for s in SERVICES.values()) + tuple(s.switch for s in HEAVY_SERVICES.values())
+            + tuple(w.switch for w in WORKERS.values()))
+
+
+def worker_on(w: Worker) -> bool:
+    """Whether a worker tool's switch is exactly "true" (read, never written)."""
+    return os.environ.get(w.switch, "") == "true"
+
+
+def lead_state(w: Worker) -> str:
+    """"promoted" only when the last promotion or retirement of the tool's lead in the lifecycle's decisions
+    (data/capability_decisions.json, appended only by capability_lifecycle.promote and retire after a person's
+    approval) is a person's promotion; "retired" after a person's retirement; else "lead" (P16.37, P16.38 clause 3)."""
+    from agentic_core import capability_lifecycle as CL
+    state = "lead"
+    for d in CL.decisions(w.lead_id):
+        if not CL.decided_by_a_person(d):
+            continue
+        if d.get("kind") == "promote":
+            state = "promoted"
+        elif d.get("kind") == "retire":
+            state = "retired"
+    return state
+
+
+def worker_refusal(w: Worker) -> Optional[str]:
+    """Why the tool's own environment may not be started now, or None: in this order, inside a contained process,
+    the switch off, the lock not pinned (nothing is fetched: a pin is the Owner's, at a Sitting), the lead not
+    promoted by a person. Read at every call."""
+    from agentic_core.sandbox import contain
+    from agentic_core.lab import ext_runner as X
+    if contain.contained():
+        return "a contained process never starts a heavy tool's environment; nothing was started"
+    if not worker_on(w):
+        return (f"{w.switch} is off: the tool's environment is not started (switching it on is the Owner's act); "
+                "nothing was started")
+    try:
+        head = X.lock(w.name)
+    except X.Refused as e:
+        return f"{e}; nothing was started"
+    if head.get("status") != "pinned":
+        return f"{w.lock} is pending: its environment is the Owner's to install and pin; nothing was started"
+    if lead_state(w) != "promoted":
+        return (f"{w.lead_id} is a lead until a person promotes it (capability.promote); nothing was started")
+    return None
 
 
 def switch_on(svc: Service) -> bool:
@@ -198,6 +339,8 @@ def _authorization(svc: Service, host: Any, url: str) -> str:
         raise Refused(why, 403)
     if urllib.parse.urlsplit(url).hostname not in LOOPBACK_LITERALS or urllib.parse.urlsplit(url).hostname != host:
         raise Refused(REFUSE_HOST, 403)
+    if svc.credential_form == NO_CREDENTIAL and not svc.credential_env:
+        return ""                                       # G60: a heavy service takes no credential; no header is put on
     env = svc.credential_env
     if not env or svc.credential_form not in CREDENTIAL_FORMS:
         raise Refused("this service names no credential; nothing was opened", 403)
@@ -212,8 +355,9 @@ def _authorization(svc: Service, host: Any, url: str) -> str:
 
 
 def _live(svc: Service, host: str, port: int, method: str, path: str, query: Any,
-          body: Optional[Any] = None) -> Tuple[int, Any]:
-    """One live request: GET for the adapters, POST (body JSON) for the made-up-record loader only."""
+          body: Optional[Any] = None, raw: Optional[bytes] = None) -> Tuple[int, Any]:
+    """One live request: GET for the adapters, POST (body JSON) for the made-up-record loader and a heavy service's
+    named send, PUT (raw: a screened file's bytes) for a heavy service's named send only (G60)."""
     import urllib.error
     import urllib.parse
     import urllib.request
@@ -226,13 +370,21 @@ def _live(svc: Service, host: str, port: int, method: str, path: str, query: Any
     q = urllib.parse.urlencode([tuple(x) for x in R._canonical_query(query)])
     hostpart = f"[{host}]" if ":" in host else host
     url = f"http://{hostpart}:{int(port)}{urllib.parse.quote(path)}" + (f"?{q}" if q else "")
-    if method not in ("GET", "POST") or (method == "GET") != (body is None):
+    if raw is not None:
+        if method != "PUT" or body is not None or (method, path) not in svc.sends or not isinstance(raw, bytes):
+            raise Refused("a PUT of a file's bytes is a heavy service's named send only", 422)
+    elif method not in ("GET", "POST") or (method == "GET") != (body is None):
         raise Refused("a live request is a GET, or the loader's POST with a body", 422)
-    data = None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
+    data = raw if raw is not None else (None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8"))
     req = urllib.request.Request(url, data=data, method=method, headers={"Accept": "application/json"})
-    if data is not None:
+    if raw is not None:
+        req.add_header("Content-Type", "application/octet-stream")
+    elif data is not None:
         req.add_header("Content-Type", "application/json")
-    req.add_unredirected_header("Authorization", _authorization(svc, host, url))
+    auth = _authorization(svc, host, url)
+    if auth:
+        req.add_unredirected_header("Authorization", auth)
+    auth = ""
     #  Review 1 of G68: the refusal is raised OUTSIDE the except block. "raise ... from None" only hides the context
     #  from a printed traceback; __context__ still held urllib's exception, whose frames (do_open's headers,
     #  http.client's request bytes) held the Authorization header. Raised here, it has no context at all.
@@ -300,14 +452,48 @@ class Client:
             status, body = _live(self.svc, self.host, self.port, "GET", path, query)
         else:
             status, body = self.replay.request("GET", path, query)
+        return self._answer("GET", path, status, body)
+
+    def _answer(self, method: str, path: str, status: Any, body: Any) -> Any:
         from agentic_core.adapters import shapes as SH
-        self.shapes.append(("GET", path, int(status), SH.shape_of(body)))
+        self.shapes.append((method, path, int(status), SH.shape_of(body)))
         if status != 200:
             raise Refused(f"the service answered {int(status)}", 502)
         why = R.synthetic_refusal(body, self.svc.person_fields, self.svc.company_fields)
         if why:
             raise Refused(f"synthetic data only: the answer holds a person's record ({why}); nothing was kept", 422)
         return body
+
+    def send(self, method: str, path: str, *, body: Any = None, raw: Optional[bytes] = None) -> Any:
+        """G60: one body sent to a heavy service's NAMED send endpoint (a JSON POST, or a PUT of bytes): refused for
+        any other (method, path) and for G39's services (which name none). Recorded, it is matched by the sha256 of
+        what would be sent (nothing is sent anywhere); live, under the same refusals as a read, re-read now."""
+        import hashlib
+        m, p = str(method), str(path or "")
+        for r in self.svc.refused:
+            if p == r or p.startswith(r.rstrip("/") + "/") or p.lower().startswith(r.lower()):
+                raise Refused(REFUSE_REFUSED.format(path=p[:80], why=self.svc.refused_why), 403)
+        if m not in SEND_METHODS or (m, p) not in self.svc.sends:
+            raise Refused(REFUSE_PATH.format(method=m[:8], path=p[:80]), 403)
+        if (m == "PUT") != (raw is not None) or (m == "POST") != (body is not None):
+            raise Refused("a PUT sends a file's bytes and a POST a JSON body", 422)
+        data = raw if raw is not None else json.dumps(body, ensure_ascii=False, sort_keys=True,
+                                                      separators=(",", ":")).encode("utf-8")
+        if len(data) > SEND_BYTES_MOST:
+            raise Refused("what would be sent is larger than the kit sends", 413)
+        self.calls.append((m, p))
+        if self.live:
+            why = live_refusal(self.svc, self.host)
+            if why:
+                raise Refused(why, 403)
+            status, ans = _live(self.svc, self.host, self.port, m, p, None, body=body, raw=raw)
+        else:
+            status, ans = self.replay.request(m, p, [["body_sha256", hashlib.sha256(data).hexdigest()]])
+        return self._answer(m, p, status, ans)
+
+
+def heavy_switches() -> Tuple[str, ...]:
+    return tuple(s.switch for s in HEAVY_SERVICES.values()) + tuple(w.switch for w in WORKERS.values())
 
 
 def row(svc: Service) -> Dict[str, Any]:

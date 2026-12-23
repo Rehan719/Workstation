@@ -1,10 +1,9 @@
 import { create } from 'zustand';
-import { AgentVitals, SystemVitals, UserProfile, RealmType, ModeType } from './types';
+import { AgentVitals, SystemVitals, UserProfile, RealmType } from './types';
 import { mockAgentVitals, mockSystemVitals, mockUserProfile, mockBTOProducts, BTOProduct, generateSimulationData } from './simulation';
 
 export interface AppState {
   currentRealm: RealmType;
-  currentMode: ModeType;
   user: UserProfile | null;
   agentVitals: AgentVitals[];
   systemVitals: SystemVitals;
@@ -13,7 +12,6 @@ export interface AppState {
   genomicMetadata: any;
   setCurrentRealm: (realm: RealmType) => void;
   setCurrentTab: (tab: string) => void;
-  setCurrentMode: (mode: ModeType) => void;
   setUser: (user: UserProfile | null) => void;
   updateSystemVitals: (vitals: Partial<SystemVitals>) => void;
   updateAgentVitals: (vitals: AgentVitals[]) => void;
@@ -22,7 +20,6 @@ export interface AppState {
 
 export const useStore = create<AppState>((set, get) => ({
   currentRealm: 'UNIFIED',
-  currentMode: 'ACTIVE',
   user: mockUserProfile,
   genomicMetadata: {
     fidelity: 0.9998,
@@ -35,7 +32,6 @@ export const useStore = create<AppState>((set, get) => ({
   products: mockBTOProducts,
   setCurrentRealm: (realm) => set({ currentRealm: realm }),
   setCurrentTab: (tab) => set({ currentTab: tab }),
-  setCurrentMode: (mode) => set({ currentMode: mode }),
   setUser: (user) => set({ user }),
   updateSystemVitals: (vitals) =>
     set((state) => ({ systemVitals: { ...state.systemVitals, ...vitals } })),

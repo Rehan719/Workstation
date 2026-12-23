@@ -19,7 +19,12 @@ shared, sent outside the platform, or given to any model outside the machine.
   notes        {id nte-..., span_id, source_id, text, versions}: a person's note or annotation bound to one span.
 
 IMPORT (clause 1): BibTeX and RIS by the parser written here (bib.py: no network); a DOI or a PMID is recorded as
-"entered by the person", its identity at level A NOT CHECKED (no lookup is made on import: nothing is sent). DELETE
+"entered by the person", its identity at level A NOT CHECKED (no lookup is made on import: nothing is sent) while
+the Owner's retrieval setting is off. G63 (FU-2766, P10.15 clause 1 through P10.6): with it on (egress.retrieval_on,
+read at the call), a DOI is looked up at Crossref and a PMID at Europe PMC, each only through the one egress gate
+(egress.request: admission, the hold, the class person_entered, the rates); level A is judged by verify.level_a, and a
+record that resolves the identifier is kept by the providers' keep (a re-retrieval of the entered source, with its
+version) and the item carries level A's outcome. A provider not admitted is said, and nothing else is sent. DELETE
 (clause 5): a source, a collection or everything, each answer saying what was removed and what remains."""
 from __future__ import annotations
 
@@ -34,6 +39,8 @@ IMPORT_MOST = 500
 NAME_MOST = 200
 NOTE_MOST = 5_000
 LEVEL_A_SAID = "identity not checked: entered by the person; no lookup was made on import, so nothing was sent"
+#  G63 (FU-2766): what the import says when the Owner's retrieval setting is on and the lookup went through the gate
+LOOKUP_SAID = "looked up through the one scholarly gate (the Owner's retrieval setting is on): {said}"
 UPLOAD_RIGHTS_BY = "the person who uploaded it (kept in their own library, private to them)"
 BYTES_NOT_KEPT = ("the file's bytes are not kept: its text is kept page by page as this source's spans, with its "
                   "sha256, and only you (and your entity, when made in its scope) can read it")
@@ -178,9 +185,33 @@ def import_text(owner_id, vsb_id, text: str, fmt: str, collection_id: Optional[s
             "network": "nothing was sent: the text was read by the parser written here"}
 
 
+def _provider_source(src: Dict[str, Any]) -> Dict[str, Any]:
+    """A provider's record in the shape add_source takes (its own source fields only), as search._as_source shapes it;
+    written here so the library imports nothing that reaches a model (the writers' census, test_g25)."""
+    out = {k: copy.deepcopy(src[k]) for k in evidence.SOURCE_KEYS if k in src and src[k] is not None}
+    if isinstance(out.get("ids"), dict):
+        out["ids"] = {k: v for k, v in out["ids"].items() if k in evidence.ID_KEYS}
+    return out
+
+
+def _import_lookup(user: Any) -> Callable[[Dict[str, Any]], Dict[str, Any]]:
+    """G63 (FU-2766): the lookup an import makes, only through the one gate: a DOI at Crossref (work_by_doi), else a
+    PMID at Europe PMC (a search for the number; level_a resolves only a record carrying that PMID)."""
+    def look(ref: Dict[str, Any]) -> Dict[str, Any]:
+        if ref.get("doi"):
+            from agentic_core.science.providers import crossref
+            return crossref.by_doi(ref["doi"], user=user, data_class="person_entered")
+        from agentic_core.science.providers import europepmc
+        return europepmc.search({"query": str(ref["pmid"]), "rows": 25, "data_class": "person_entered"}, user=user)
+    return look
+
+
 def add_by_id(owner_id, vsb_id, *, doi: Optional[str] = None, pmid: Optional[str] = None,
-              collection_id: Optional[str] = None) -> Dict[str, Any]:
-    """A DOI or a PMID entered by the person: a source "entered by the person", level A not checked (no lookup)."""
+              collection_id: Optional[str] = None, user: Any = None,
+              lookup: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """A DOI or a PMID entered by the person: a source "entered by the person", level A not checked (no lookup) while
+    retrieval is off. G63 (FU-2766): with the Owner's retrieval setting on, looked up through the one gate (LOOKUP
+    stands in for the provider only in a guard); a resolving record is kept as a re-retrieval."""
     ids: Dict[str, Any] = {}
     if doi:
         ids["doi"] = doi
@@ -199,7 +230,24 @@ def add_by_id(owner_id, vsb_id, *, doi: Optional[str] = None, pmid: Optional[str
         _into(lib, collection_id, scope, [src["id"]], at)
         return copy.deepcopy(lib["items"][src["id"]])
     item = evidence.mutate(owner_id, change)
-    return {"source": src, "item": item, "level_a": LEVEL_A_SAID}
+    from agentic_core.science import egress
+    if not egress.retrieval_on():
+        return {"source": src, "item": item, "level_a": LEVEL_A_SAID, "sent": False}
+    from agentic_core.science import verify
+    lvl = verify.level_a({k: v for k, v in ids.items() if k in ("doi", "pmid")}, lookup=lookup or _import_lookup(user))
+    rec = lvl.get("record")
+    if lvl.get("outcome") == "resolved" and isinstance(rec, dict) and isinstance(rec.get("source"), dict):
+        from agentic_core.science.providers import keep
+        src = keep(user, scope, {**rec, "source": _provider_source(rec["source"])})
+    said = {k: lvl.get(k) for k in ("level", "outcome", "said", "basis") if k in lvl}
+
+    def mark(doc):
+        it = _lib(doc)["items"][src["id"]]
+        it["level_a"] = {**said, "at": evidence._now()}
+        return copy.deepcopy(it)
+    item = evidence.mutate(owner_id, mark)
+    return {"source": src, "item": item, "level_a": LOOKUP_SAID.format(said=lvl.get("said")), "sent": True,
+            "lookup": said}
 
 
 # ── a PDF through the one ingestion path (clause 2) ─────────────────────────────────────────────────────────────────

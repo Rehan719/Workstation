@@ -239,7 +239,8 @@ def test_w3016_the_separate_service_kit_is_off_loopback_only_made_up_only_and_im
     assert "separate process" in SV.LICENCE_BOUNDARY and "OD-O4" in SV.LICENCE_BOUNDARY
     census = json.loads((ROOT / "docs/CAPABILITY_CENSUS.json").read_text(encoding="utf-8"))
     rows = {c["id"]: c for c in census["capabilities"] if c["kind"] == "outside_service"}
-    assert set(rows) == {f"outside_service:{n}" for n in SV.SERVICES}, sorted(rows)
+    #  CHANGED ON PURPOSE (merged round G60, P16.34-P16.38): the heavy tools are rows of the same kind (test_g60_)
+    assert set(rows) == {f"outside_service:{n}" for n in (*SV.SERVICES, *SV.HEAVY_SERVICES, *SV.WORKERS)}, sorted(rows)
     for n, svc in SV.SERVICES.items():
         r = rows[f"outside_service:{n}"]
         assert r["licence_declared"] == svc.licence and r["licence_boundary"] == SV.LICENCE_BOUNDARY

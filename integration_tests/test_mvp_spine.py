@@ -45250,18 +45250,24 @@ def test_w600_p311_the_qep_vsb_has_an_economic_model_that_is_its_own(client):
             "the established QEP entity carries an owner share, so it silently got the generic template",
             _econ["waterfall"])
 
+    #  G70 (FU-2920; CHANGED ON PURPOSE) - A NEW GIFT TO AN ENTITY OF QEP'S FORM IS REDIRECTED INTO QEP'S TRUST: booked to
+    #  the channel's purpose in QEP's own ledger, never posted in the entity's Workstation books. READ THE BOOKS BACK, not
+    #  the channel's own response (W439): QEP's ledger moved by the gifts, the entity's books did not.
     from agentic_core.economy.ledger import VirtualLedger
+    from agentic_core.economy import qep_trust as _qt600
     _before = VirtualLedger(_qid).balances()
+    _gifts_before = len(_qt600._read()["gifts"])
     for _path600, _amount in (("/api/v1/qep/contribute/zakat", 250.0),
                               ("/api/v1/qep/contribute/sponsor-a-student", 100.0)):
         _c = client.post(_path600, json={"vsb_id": _qid, "amount_wst": _amount})
         assert _c.status_code == 200, (_path600, _c.status_code, _c.text[:180])
-    #  READ THE BOOKS BACK, not the channel's own response: a route returning {"recorded": true} while
-    #  posting nothing is the W439 defect this platform already found once
-    _after = VirtualLedger(_qid).balances()
-    assert _after.get("revenue", 0.0) - _before.get("revenue", 0.0) == 350.0, (
-        "a contribution through the channels did not reach the entity's BOOKS; the routes answered but the "
-        "ledger did not move", _before.get("revenue"), _after.get("revenue"))
+        assert _c.json().get("redirected_from") == _qid and _c.json().get("trust_id") == "qep-trust", _c.json()
+    _new600 = _qt600._read()["gifts"][_gifts_before:]
+    assert [(g["purpose"], g["amount_wst"], g.get("redirected_from")) for g in _new600] == [
+        ("zakat", 250.0, _qid), ("sponsor_a_student", 100.0, _qid)], (
+        "a gift to an entity of QEP's form did not reach QEP's own ledger, to the channel's purpose", _new600)
+    assert VirtualLedger(_qid).balances() == _before, (
+        "a gift to an entity of QEP's form was posted in its Workstation books, not redirected into QEP's trust")
     #  the Zakat channel must NOT rule on anyone's zakat obligation — §11 forbids the platform ruling on a
     #  religious matter, and whether a donor's obligation is discharged is exactly such a ruling
     _z = client.post("/api/v1/qep/contribute/zakat", json={"vsb_id": _qid, "amount_wst": 1.0}).json()
@@ -45297,33 +45303,21 @@ def test_w600_p311_the_qep_vsb_has_an_economic_model_that_is_its_own(client):
         "a path segment in vsb_id was not refused, and it is interpolated into a ledger file path",
         _bad.status_code, _bad.text[:200])
 
-    #  THE DECLARED-TAG CONSUMER, DRIVEN. Posting a tag outside POSTING_SOURCES makes
-    #  postings_by_source() report it under `unknown_sources` with declared: False, and
-    #  /api/v1/economy/board-pack surfaces that to a donor as "a source nobody recognises".
-    _split = VirtualLedger(_qid).postings_by_source()
-    _bysrc = {r["source"]: r for r in _split["by_source"]}
+    #  THE DECLARED TAGS STAY DECLARED: qep_zakat and qep_sponsor_a_student remain in POSTING_SOURCES, so an entity's
+    #  postings made through the channels before G70 (FU-2920) still read as a recognised source on its board pack
     for _tag in ("qep_zakat", "qep_sponsor_a_student"):
-        assert _tag in _bysrc, (
-            f"the channel did not tag its posting {_tag}, so the money is in the books with nothing saying "
-            f"which channel brought it in", sorted(_bysrc))
-        assert _bysrc[_tag]["declared"] is True, (
-            f"{_tag} is emitted but NOT declared in POSTING_SOURCES, so a donor reading this entity's board "
-            f"pack is told its own channel is a source nobody recognises", _split["unknown_sources"])
+        assert _tag in VirtualLedger.POSTING_SOURCES, _tag
+    _split = VirtualLedger(_qid).postings_by_source()
     assert [s for s in _split["unknown_sources"] if str(s).startswith("qep_")] == [], (
         "a qep_ channel tag is undeclared", _split["unknown_sources"])
 
-    #  THE DONOR STATEMENT READS THE POSTINGS, NOT THE LEGACY ENTRIES. record() writes an entry carrying no
-    #  source at all - the tag goes on the balanced posting - so a statement built from `entries` reports
-    #  0.00 for every channel while the money sits in the books: silently empty, not honestly zero.
+    #  THE DONOR STATEMENT READS THE POSTINGS, NOT THE LEGACY ENTRIES: the entity's own books, where (G70) no new gift
+    #  lands, so its channels read 0.00, honestly, and the gifts are in QEP's trust's statement instead
     _st = client.get(f"/api/v1/qep/contribute/statement/{_qid}")
     assert _st.status_code == 200, (_st.status_code, _st.text[:200])
     _sj = _st.json()
-    assert _sj["contributions_by_channel_wst"].get("zakat") == 251.0, (
-        "the donor statement does not report the Zakat channel's real total; a statement built from the "
-        "legacy entries finds no source tag anywhere and reports zero",
-        _sj["contributions_by_channel_wst"])
-    assert _sj["contributions_by_channel_wst"].get("sponsor_a_student") == 101.0, (
-        _sj["contributions_by_channel_wst"])
+    assert sum(_sj["contributions_by_channel_wst"].values()) == 0.0, (
+        "the entity's statement shows a gift that G70 redirected into QEP's trust", _sj["contributions_by_channel_wst"])
     #  WOULD-ALLOCATE IS NOT A RECORD OF DISTRIBUTIONS MADE, and says so
     assert "not a record of distributions made" in _sj["allocation_basis"], _sj["allocation_basis"]
     assert _sj["would_allocate_wst"]["owner"] == 0.0, (
@@ -55582,15 +55576,17 @@ def test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold(client, mon
         "the basis is not rendered as body text")
     assert "title={boardResult.status_basis" not in _form, "the basis is a tooltip"
 
-    # -- 3. C3 (R3.14) DICTATION IS MOUNTED ON BOTH INSTRUCTION BOXES (mounted, not driven - see the docstring)
-    assert "import { DictateButton } from '../../components/DictateButton';" in _bd
+    # -- 3. C3 (R3.14) VOICE IS MOUNTED ON BOTH INSTRUCTION BOXES (mounted, not driven - see the docstring)
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2918): the voice is the LOCAL transcriber's
+    #  (components/LocalVoiceButton.tsx), no longer the browser's dictation; test_fu2918_ drives what it is
+    assert "import { LocalVoiceButton } from '../../components/LocalVoiceButton';" in _bd
     _box = _between(_bd, 'placeholder="Give your Chief an instruction', "Delegate a timelined action plan")
-    assert "<DictateButton" in _box and "setInstruction(prev => (prev ? prev + ' ' : '') + text)" in _box, (
-        "the Board page's instruction box has no dictation, or it does not append to the instruction")
-    assert "import { DictateButton } from '../../components/DictateButton';" in _ck
+    assert "<LocalVoiceButton" in _box and "setInstruction(prev => (prev ? prev + ' ' : '') + text)" in _box, (
+        "the Board page's instruction box has no voice, or it does not append to the instruction")
+    assert "import { LocalVoiceButton } from '../../components/LocalVoiceButton';" in _ck
     _cbox = _between(_ck, "Instruct this entity's Chief", "Issue instruction")
-    assert "<DictateButton" in _cbox and "setChiefText(prev => (prev ? prev + ' ' : '') + text)" in _cbox, (
-        "the Cockpit's instruction box has no dictation, or it does not append to the instruction")
+    assert "<LocalVoiceButton" in _cbox and "setChiefText(prev => (prev ? prev + ' ' : '') + text)" in _cbox, (
+        "the Cockpit's instruction box has no voice, or it does not append to the instruction")
 
     # -- 4. C4 (R3.9) THE ACTION-PLAN LAYER REACHES THE PLAN PAYLOAD AND THE PAGE, with what wrote it ---------
     from agentic_core.organism import cadence as _cad
@@ -71103,7 +71099,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (merged round G22, W3318, 2026-12-19): a generator, not a census: it copies A2UI's one
         #  rules file to the client and writes the parity fixture; its check exits 1 when either is not current
         "scripts/a2ui_rules.py": "copies agentic_core/interop/a2ui/rules.json to packages/ui and writes the parity "
-                                 "fixture (check exits 1 when either is not current)"}
+                                 "fixture (check exits 1 when either is not current)",
+        #  CHANGED ON PURPOSE (merged round G62, FU-2700, 2026-12-22): a generator, not a census: it draws the installed
+        #  app's PNG icons from the favicon; its --check exits 1 when a written icon differs from what the mark draws
+        "scripts/render_app_icons.py": "draws public/icon-192.png and icon-512.png from public/favicon.svg (--check "
+                                       "exits 1 when either is not what the mark draws)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -104886,7 +104886,10 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     CU = "/api/v1/vsb/{vsb_id}/customers"
     HELD_G56 = {("POST", CU + "/{customer_id}/requests"): ("test_w1926", "test_w1207"),
                 ("POST", CU + "/requests/{request_id}/move"): ("test_w1926", "test_w1207"),
-                ("POST", CU + "/requests/{request_id}/rating"): ("test_w1926", "test_w1207")}
+                ("POST", CU + "/requests/{request_id}/rating"): ("test_w1926", "test_w1207"),
+                #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2922): one customer's erasure, behind the same
+                #  owner check (test_fu2922_ drives another entity's owner and a second entity), driven here (B2c) too
+                ("POST", CU + "/{customer_id}/erase"): ("test_fu2922", "test_w1207")}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56))
     assert mixed == HELD_ALL, (
@@ -104897,7 +104900,8 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g18_ops.py"),
                                                            here.with_name("test_g28_org2.py"),
                                                            here.with_name("test_g30_books.py"),
-                                                           here.with_name("test_g56_trust_customers.py")))
+                                                           here.with_name("test_g56_trust_customers.py"),
+                                                           here.with_name("test_g71_org_voice.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values())
@@ -119261,6 +119265,11 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
             "(W2204); a reviewer is answered by the channel's membership and hold"),
         #  CHANGED ON PURPOSE (2026-12-12, G17: W2206, W2209, W2214): an AI role's removal from a channel, a knowledge
         #  record's withdrawal and a participant's removal of their own part of a meeting's records
+        #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2922): one made-up customer's record erased
+        ("POST", "/api/v1/vsb/{vsb_id}/customers/{customer_id}/erase"): (
+            "erases one made-up customer's record of the caller's own entity with the customer's name typed back "
+            "(FU-2922): their words blanked, the record kept; it moves no money, setting or account, and anyone but the "
+            "entity's owner or an administrator is answered as for no entity"),
         ("POST", "/api/v1/org/{vsb_id}/channels/{channel_id}/ai/{role_id}/remove"): (
             "takes the organisation's AI drafter out of one channel (W2206), kept as a record; it moves no money, "
             "setting or account; a reviewer is answered by the channel's membership and hold"),
@@ -127119,6 +127128,11 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                                                      "the exact text it serves, once a scholar approved it, and says the "
                                                      "roster's role word, never the scholar"),
             "agentic_core/organism/selection.py": "it reads the satisfaction figure (summary), declared platform-wide",
+            #  CHANGED ON PURPOSE (2026-12-22, merged round G70: FU-2933's read side): the boards read one record, the
+            #  list of ruling phrases a rostered scholar approved at its own versioned key, through published_body
+            "agentic_core/religious_domain/community/boards.py": (
+                "it reads only the record at board-ruling-phrases:v<n>, the scholar-approved list of ruling phrases, "
+                "and only while published_body says it stands approved at its text; no person's item or queue"),
             "agentic_core/reactor/religion/qep_authoring/qep_authoring.py": (
                 "its get_pending task lists the queue, and no route reaches a reactor: the factory and registry that "
                 "build one are imported by nothing outside agentic_core/reactor"),
@@ -147199,6 +147213,19 @@ def _g08_w1719_grant(client, headers, full):
     return _AG.request(adm, vid, ["entity"], "read", _AG.PURPOSES[0], "w1719 a made-up support request", 1)["id"]
 
 
+def _g70_w1719_invite(a_name):
+    """G70 (FU-2919) - an invitation to A's account (the Owner's command), one a tier: a tier A is not yet invited to,
+    else A's invitation already kept (the recipe is asked once a route)."""
+    from agentic_core.economy import qep_trust as qt
+    for tier in qt.TIERS:
+        try:
+            return qt.invite(a_name, tier)["invite_id"]
+        except qt.TrustRefused as e:
+            if e.status != 409:
+                raise
+    return qt._interest_read()["invites"][-1]["invite_id"]
+
+
 def _g58_w1719_offer(a_name, can):
     """G58 (FU-2424) - an administrator's offer to A of a record that is no one's, kept as record_returns keeps it."""
     import uuid as _u
@@ -148115,6 +148142,14 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         #  under A's account id, approved and declined as B; QEP's ledger's bytes held unchanged
         "spend_id": (lambda: __import__("agentic_core.economy.qep_trust", fromlist=["x"]).propose_spend(
             {"purpose": "zakat", "amount_wst": 1.0, "what_for": f"w1719 made up {can}"}, full["a"] + "-id")["spend_id"],
+            None, lambda i: digest(__import__("agentic_core.economy.qep_trust", fromlist=["x"]).ledger_path())),
+        #  CHANGED ON PURPOSE (2026-12-22, merged round G70: FU-2919, FU-2921): an invitation to A's account to express
+        #  interest in QEP (the Owner's command), written to and read as B; a grant between QEP's trust and the
+        #  Workstation proposed under A's account id, approved and declined as B; the stores' bytes held unchanged
+        "invite_id": (lambda: _g70_w1719_invite(full["a"]), None, lambda i: digest(__import__("agentic_core.economy.qep_trust", fromlist=["x"]).interest_path())),
+        "movement_id": (lambda: __import__("agentic_core.economy.qep_movements", fromlist=["x"]).propose(
+            {"kind": "grant", "purpose": "zakat", "amount_wst": 1.0, "what_for": f"w1719 made up {can}"},
+            full["a"] + "-id")["movement_id"],
             None, lambda i: digest(__import__("agentic_core.economy.qep_trust", fromlist=["x"]).ledger_path())),
         #  CHANGED ON PURPOSE (2026-12-19, merged round G58: FU-2424): an offer to A of a record that is no one's,
         #  confirmed and declined as B: answered as for no offer; the offers' bytes held unchanged
@@ -150695,7 +150730,10 @@ def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_sta
                                                                            r1060.get("status"))
     for title in W1739_FOUND:
         f = by_title.get(title)
-        assert f and f["status"] == "open" and f.get("slot") and f.get("severity") == "low", (
+        #  CHANGED ON PURPOSE (2026-12-22, merged round G61, FU-2111 and FU-2113): a found row may be closed by the round
+        #  that built it (closed_by and a close note); it is never dropped or left with no slot
+        assert f and (f["status"] == "open" or (f["status"] == "done" and f.get("closed_by") and f.get("close_note"))) \
+            and f.get("slot") and f.get("severity") == "low", (
             "(c) a gap FU-1060's measurement found has no open row", title)
         assert f["id"] in (r1060.get("note") or "") + (r1060.get("close_note") or ""), (
             "(c) FU-1060's note does not name its row", f["id"])
@@ -152943,9 +152981,14 @@ _M29_LISTENERS = {
     #  useLiveRoom.ts), which a live teaching session uses, asks for the microphone when its teacher or learner joins and
     #  sends it browser to browser only (no relay, no ICE server, host candidates only, never a child's account), held
     #  by H15; nothing records or transcribes it; held by test_w1917_. The Quran platform's own files still never listen
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2918): the Chief's instruction fields (the Board of
+    #  Directors' and the cockpit's Chief tab) take the same local voice through components/LocalVoiceButton.tsx: a WAV
+    #  at the person's click, posted to /api/v1/describe/voice only where the local transcriber is installed, never kept
+    #  and never the browser's speech recognition (test_fu2918_ holds it)
     "getusermedia": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "components/org/LiveMeeting.tsx",
-                     "components/live/useLiveRoom.ts", "pages/CEOChat.tsx"},
-    "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "pages/CEOChat.tsx"},
+                     "components/live/useLiveRoom.ts", "pages/CEOChat.tsx", "components/LocalVoiceButton.tsx"},
+    "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "pages/CEOChat.tsx",
+                      "components/LocalVoiceButton.tsx"},
     "speechrecognition": {"components/DictateButton.tsx", "hooks/useAvatarSession.ts", "pages/enterprise/VSBCockpit.tsx",
                           "pages/Settings.tsx"},
 }
@@ -161598,8 +161641,10 @@ def test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice():
             continue
         app_files[p.relative_to(src).as_posix()] = p.read_text(encoding="utf-8")
     drawers = sorted(rel for rel, t in app_files.items() if _w1971_tags(_code_only(t), "DictateButton"))
-    assert drawers == ["components/DomainTool.tsx", "pages/enterprise/BoardOfDirectors.tsx",
-                       "pages/enterprise/VSBCockpit.tsx", "pages/synthesis/GenesisJourney.tsx"], drawers
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2918): the Board's Chief instruction takes the local voice
+    #  (LocalVoiceButton), not the browser's dictation; the cockpit keeps dictation on its other box
+    assert drawers == ["components/DomainTool.tsx", "pages/enterprise/VSBCockpit.tsx",
+                       "pages/synthesis/GenesisJourney.tsx"], drawers
     religious = re.compile(r"(^pages/children/|^components/qep/|QEP|Qep|Hifz|HearYourself|Religion|Quran|Tajwid)")
     for rel, t in app_files.items():
         if religious.search(rel):
@@ -164917,7 +164962,10 @@ def test_w2401_one_appearance_state_is_migrated_synced_and_set_before_paint_and_
 
     #  L4 - nothing dynamic in the script; the rows this round found
     assert not re.search(r"\$\{|`|%[A-Z_]+%|\{\{|<%", script), "L4: a dynamic value in the pre-paint script"
-    assert _d01_row("The SPA is served with no Content-Security-Policy")["status"] == "open"
+    #  CHANGED ON PURPOSE (merged round G62, FU-2189, 2026-12-22): the policy is sent (agentic_core/spa_csp.py), which
+    #  admits the pre-paint script by its hash; the row is closed by its round, and test_g62_design3.py holds the header
+    _r2189 = _d01_row("The SPA is served with no Content-Security-Policy")
+    assert _r2189["status"] == "open" or (_r2189["status"] == "done" and _r2189.get("closed_by")), _r2189
     #  CHANGED ON PURPOSE (2026-12-19, merged round G58): FU-2190 is built (the newcomer's stored preferences win over
     #  what the browser held for someone else; lib/outputHistory.prefs.test.ts), so the row is closed
     _r2190 = _d01_row("On a shared browser, the previous person's locally kept preferences (the appearance among them) "
@@ -171342,9 +171390,6 @@ _W2002_KEPT = {
     "scripts/blinds_w593.json":
         (1, ("a blind's recorded text, pinned with its round: it records what was planted, and is not "
         "configuration")),
-    "scripts/demo_backend.py":
-        (1, ("the adviser demo's small model (W2708, SMALL_MODEL, the only tag the launcher names), kept for the "
-        "14 Dec demo and its laptop freeze; it moves to the machine in its own row (G04)")),
 }
 
 
@@ -175617,7 +175662,7 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         a2 = got(msg("bo", ch, "w2204 the first words again", "k-1"))
         assert a1["said"] is None and a2["said"] == _cm.ALREADY, (a1, a2)
         assert a1["message"]["message_id"] == a2["message"]["message_id"] and a1["message"]["seq"] == 1
-        stored = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))
+        stored = _cm.read_messages(ea, ch)  # G71 (FU-2816): the channel's segments read whole
         assert [m["seq"] for m in stored["messages"]] == [1] and stored["messages"][0]["author"] == N["bo_id"]
         assert stored["messages"][0]["body"] == "w2204 the first words", "L2: a repeat key replaced the first"
         q1 = got(msg("q", ch, "w2204 a reply", "q-1", reply_to=a1["message"]["message_id"]))
@@ -175640,7 +175685,7 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         assert no.status_code == 409 and "typed back" in no.json()["detail"], no.text[:200]
         gone = got(client.post(f"{base}/{ch}/messages/{mid}/remove", headers=H["bo"], json={"confirm_seq": 1}))
         assert gone["message"]["body"] is None and gone["message"]["removed"] == "removed by its author", gone
-        kept_now = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))["messages"][0]
+        kept_now = _cm.read_messages(ea, ch)["messages"][0]  # G71 (FU-2816)
         assert kept_now["body"] is None and len(kept_now["versions"]) == 2, "L2: a removal kept the body in the record's view"
         view = got(client.get(f"{base}/{ch}/messages", headers=H["q"]))
         first = view["messages"][0]
@@ -176014,7 +176059,7 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
             assert ("is_open(\"H" in t) == (p_.parent.name == "api"), p_     # review 2: the gate in the routes only
         assert [f for a in seen_answers for f in _no_person_metadata(a)] == [], "L7: per-person metadata in an answer"
         q_view = got(client.get(base, headers=H["q"]))
-        stored = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))
+        stored = _cm.read_messages(ea, ch)  # G71 (FU-2816): changed on purpose, segments not one file
         qch = [c for c in q_view["channels"] if c["channel_id"] == ch][0]
         assert qch["yours"] == {"read_up_to": stored["marks"][N["q_id"]]["read"],
                                 "delivered_up_to": stored["marks"][N["q_id"]]["delivered"]}, qch
@@ -176033,7 +176078,7 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         assert _rt.ERASERS["computed:agentic_core/org/comms.py:_channels_path"][2](N["bo"], U[N["bo"]]) >= 1
         n = _rt.ERASERS["computed:agentic_core/org/comms.py:_messages_path"][2](N["bo"], U[N["bo"]])
         assert n >= 2, n
-        after = json.loads((org / ea / "messages" / f"{ch}.json").read_text(encoding="utf-8"))
+        after = _cm.read_messages(ea, ch)  # G71 (FU-2816): changed on purpose, segments not one file
         assert [m["seq"] for m in after["messages"]] == [m["seq"] for m in stored["messages"]], "L7: the thread's shape"
         er = [m for m in after["messages"] if m["seq"] == 1][0]
         assert (er["author"], er["body"], er["versions"], er["tombstone"]["by_role"], er["author_label"]) == (
@@ -177190,12 +177235,10 @@ def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_of
     assert entry["runtimeArgs"] == ["scripts/demo_backend.py"] and entry["port"] == 8040 and demo.PORT in (8040, int(
         os.environ.get("DEMO_PORT", "8040")))
     assert not email.search(src) and not ip.search(src.replace("127.0.0.1", "")), "an address in the launcher"
-    #  CHANGED ON PURPOSE (2026-12-06, W2708): the launcher names the one small model it picks when the local runtime has it
-    #  (the adviser demo's laptop dry run: the larger default was too slow on a laptop's CPU), in its SMALL_MODEL
-    #  constant only; no other line of it names a model
-    assert len(re.findall(r'^SMALL_MODEL = "[^"\n]+"$', src, re.M)) == 1
-    assert not re.search(r"[A-Za-z]:[\\/]+Users|/home/[a-z]|/Users/[a-z]|\bllama|\bgpt-|\bclaude-",
-                         re.sub(r'^SMALL_MODEL = "[^"\n]+"$', "", src, flags=re.M), re.I)
+    #  CHANGED ON PURPOSE (2026-12-06, W2708; again G63, FU-2511): the small model the launcher picks is read from the
+    #  machine (the runtime role's setting, else the demo store's sidecar), so no line of it names a model
+    assert "SMALL_MODEL" not in src
+    assert not re.search(r"[A-Za-z]:[\\/]+Users|/home/[a-z]|/Users/[a-z]|\bllama|\bgpt-|\bclaude-", src, re.I)
     assert pe.scan_one("scripts/demo_backend.py", src.encode("utf-8")) == []
 
 
@@ -180640,8 +180683,9 @@ def _w2708_ollama(tags, delays=None):
 def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_not_ready_means(
         tmp_path, monkeypatch, capsys):
     """W2708 F1 (the laptop dry run of 6 Dec 2026: item 2 FAILED, a cold model gave no answer within 60 s) and F5.
-    (a) The launcher's model is DEMO_MODEL when it names one, else the small model (SMALL_MODEL, the ONLY model tag the
-        file names, in one constant) when the local runtime lists it, else the usual setting's; `configure` sets it for
+    (a) The launcher's model is DEMO_MODEL when it names one, else the small model when the local runtime lists it (G63,
+        FU-2511: read from the machine, the runtime role's setting, else the demo store's sidecar; the file names no
+        model), else the usual setting's; `configure` sets it for
         the served platform and `serve` and the check say which.
     (b) Item 2 says the model, WARMS it first (one tiny request, up to WARM_LIMIT_S, said as "warming the model"), then
         TIMES a short prompt against MODEL_LIMIT_S; a model that does not warm, or is warm and still too slow, FAILs in a
@@ -180657,18 +180701,22 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
     import sys
     demo, src = _w2708_load("scripts/demo_backend.py", "w2708_demo")
 
-    #  (a) one constant names the tag, and nothing else in the file names a model
-    assert re.fullmatch(r"[a-z0-9.]+:[a-z0-9.]+", demo.SMALL_MODEL), demo.SMALL_MODEL
+    #  (a) the file names no model (G63, FU-2511): the small one is the role's, read from the machine, as the guard reads it
+    from agentic_core.ai import model_roles
     tag_lines = [ln for ln in src.splitlines() if re.search(r"\bllama|\bgpt-|\bclaude-", ln, re.I)]
-    assert tag_lines == [f'SMALL_MODEL = "{demo.SMALL_MODEL}"'], tag_lines
-    small_url, _, small_srv = _w2708_ollama(["other-model:latest", demo.SMALL_MODEL])
+    assert tag_lines == [] and not hasattr(demo, "SMALL_MODEL"), tag_lines
+    assert demo.SMALL_ROLE_SETTING == model_roles.RUNTIME_SMALL_SETTING
+    SMALL = "made-up-small:1b"
+    monkeypatch.setenv(demo.SMALL_ROLE_SETTING, SMALL)
+    small_url, _, small_srv = _w2708_ollama(["other-model:latest", SMALL])
     other_url, _, other_srv = _w2708_ollama(["other-model:latest"])
     try:
         monkeypatch.delenv("DEMO_MODEL", raising=False)
         monkeypatch.setenv("OLLAMA_MODEL", "the-usual-model")
         monkeypatch.setenv("OLLAMA_URL", small_url)
-        assert demo.installed_models() == sorted(["other-model:latest", demo.SMALL_MODEL])
-        assert demo.demo_model()[0] == demo.SMALL_MODEL and "small model is installed" in demo.demo_model()[1]
+        assert demo.installed_models() == sorted(["other-model:latest", SMALL])
+        assert demo.demo_model()[0] == SMALL and "small model is installed" in demo.demo_model()[1]
+        assert demo.SMALL_ROLE_SETTING in demo.demo_model()[1]
         monkeypatch.setenv("OLLAMA_URL", other_url)
         assert demo.demo_model() == ("the-usual-model", "the usual setting names it; the small model is not installed")
         monkeypatch.setenv("OLLAMA_URL", "http://127.0.0.1:9/api/generate")      # nobody answers
@@ -180685,13 +180733,13 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
                  "d.configure(pathlib.Path(sys.argv[2]), local_model=True)\n"
                  "print(os.environ.get('OLLAMA_MODEL'))\n")
         env = {k: v for k, v in os.environ.items() if k not in ("DEMO_MODEL", "OLLAMA_MODEL")}
-        for url, want in ((small_url, demo.SMALL_MODEL), (other_url, None)):
+        for url, want in ((small_url, SMALL), (other_url, None)):
             r = subprocess.run([sys.executable, "-c", probe, str(demo.ROOT / "scripts" / "demo_backend.py"),
                                 str(tmp_path / "store")], capture_output=True, text=True, timeout=120,
                                env=dict(env, OLLAMA_URL=url))
             assert r.returncode == 0, r.stderr[-600:]
             got = r.stdout.strip().splitlines()[-1]
-            assert (got == want) if want else (got != demo.SMALL_MODEL), (url, got)
+            assert (got == want) if want else (got != SMALL), (url, got)
         assert "model, _why = demo_model()" in src and "demo_model()[1]" in src.split("def serve(", 1)[1]
 
         #  (b) said, warmed, then timed
@@ -180699,20 +180747,20 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
         capsys.readouterr()
         ok, said = demo._model_answers()
         out = capsys.readouterr().out
-        assert ok and demo.SMALL_MODEL in said, said
-        assert f"the model: {demo.SMALL_MODEL}" in out and "warming the model" in out and "now timing" in out, out
+        assert ok and SMALL in said, said
+        assert f"the model: {SMALL}" in out and "warming the model" in out and "now timing" in out, out
     finally:
         small_srv.shutdown()
         other_srv.shutdown()
-    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[0, 0])
+    url, seen, srv = _w2708_ollama([SMALL], delays=[0, 0])
     try:
         monkeypatch.setenv("OLLAMA_URL", url)
         assert demo._model_answers()[0]
-        assert [s["options"]["num_predict"] for s in seen] == [1, 8] and all(s["model"] == demo.SMALL_MODEL for s in seen)
+        assert [s["options"]["num_predict"] for s in seen] == [1, 8] and all(s["model"] == SMALL for s in seen)
         assert demo.WARM_LIMIT_S == 180 and demo.MODEL_LIMIT_S == 60
     finally:
         srv.shutdown()
-    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[0, 3])
+    url, seen, srv = _w2708_ollama([SMALL], delays=[0, 3])
     try:
         monkeypatch.setenv("OLLAMA_URL", url)
         monkeypatch.setattr(demo, "MODEL_LIMIT_S", 1)
@@ -180720,7 +180768,7 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
         assert not ok and "was warm but gave no answer within 1 s" in said and len(seen) == 2, said
     finally:
         srv.shutdown()
-    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[3])
+    url, seen, srv = _w2708_ollama([SMALL], delays=[3])
     try:
         monkeypatch.setenv("OLLAMA_URL", url)
         monkeypatch.setattr(demo, "WARM_LIMIT_S", 1)
@@ -180731,14 +180779,14 @@ def test_w2708_the_demo_launcher_picks_the_small_model_warms_it_and_says_what_no
         srv.shutdown()
     #  review 1: the running demo backend was started with another model (Ollama was not up when it started, say): nothing
     #  is warmed, and the item says to restart it; started with the same model, it is warmed and timed
-    url, seen, srv = _w2708_ollama([demo.SMALL_MODEL], delays=[0, 0])
+    url, seen, srv = _w2708_ollama([SMALL], delays=[0, 0])
     try:
         monkeypatch.setenv("OLLAMA_URL", url)
         monkeypatch.setattr(demo, "WARM_LIMIT_S", 180)
         ok, said = demo._model_answers(served="the-usual-model")
         assert not ok and "started with the model the-usual-model" in said and "restart the demo backend" in said, said
         assert seen == [], seen
-        assert demo._model_answers(served=demo.SMALL_MODEL)[0] and len(seen) == 2
+        assert demo._model_answers(served=SMALL)[0] and len(seen) == 2
         life = {"configured_default": "the-usual-model"}
         assert demo.served_model(lambda p: (200, json.dumps(life)) if p == demo.LIFECYCLE else (404, "")) == \
             "the-usual-model"
@@ -182593,7 +182641,8 @@ def test_w2404_shared_components_say_their_state_in_words_from_tokens_and_keep_e
     for tid in ("image-not-read", "profile-applied", "avatar-not-cleared", "avatar-grounded-in", "profile-unreadable",
                 "profile-not-usable", "language-not-honoured", "suggested-areas-basis", "avatar-send-error"):
         assert f'data-testid="{tid}"' in view, ("L6: a host's test id was dropped", tid)
-    assert shell.count("useAvatarSession()") == 1, "L6: a second conversation store"
+    #  changed on purpose (G62, FU-2256): the shell passes whether the session may be asked about (not before sign-in)
+    assert shell.count("useAvatarSession(") == 1, "L6: a second conversation store"
 
     #  V1-V4 - the rendered tests
     for rel, n in (("components/ui/SharedPrimitives.w2404.test.tsx", 8), ("components/conversation/ConversationView.test.tsx", 4)):
@@ -195512,11 +195561,57 @@ def test_w2309_claim_support_is_calibrated_against_peoples_labels_or_says_it_is_
     assert (r["found"], r["size"]) == (2, 4) and r["said"] == "2 of 4 known-relevant records retrieved"
 
 
+def _w2316_half_unit(printed):
+    """Half a unit in the last digit printed ('0.474' -> 0.0005; '0.4297E-03' -> 5e-8), never finer than 1e-12."""
+    from decimal import Decimal
+    return max(0.5 * 10 ** Decimal(printed.strip()).as_tuple().exponent, 1e-12 * max(1.0, abs(float(printed))))
+
+
+def _w2316_studies_from_summary(s):
+    """A raw mean difference per study with the pooled SD (metafor's vtype 'HO'); each checked against the page's
+    printed sdpi, yi and vi before it is used."""
+    import math
+    out = []
+    for i, label in enumerate(s["study"]):
+        n1, n2, s1, s2 = s["n1i"][i], s["n2i"][i], s["sd1i"][i], s["sd2i"][i]
+        sdp = math.sqrt(((n1 - 1) * s1 ** 2 + (n2 - 1) * s2 ** 2) / (n1 + n2 - 2))
+        yi, vi = s["m1i"][i] - s["m2i"][i], sdp ** 2 * (1 / n1 + 1 / n2)
+        for got, printed in ((sdp, s["sdpi_printed"][i]), (yi, s["yi_printed_2dp"][i]), (vi, s["vi_printed_2dp"][i])):
+            assert abs(got - float(printed)) <= _w2316_half_unit(printed), (label, got, printed)
+        out.append({"label": label, "effect": yi, "variance": vi, "origin": "entered"})
+    return out
+
+
+def _w2316_published_compare(S, examples):
+    """Run each recorded published example through the engine and compare every printed figure; returns the methods
+    compared. A figure is never typed here: each comes from docs/SCIENCE_STATS_VALIDATION.json."""
+    compared = set()
+    for ex in examples:
+        call = ex["call"]
+        src = ex["source"]
+        assert src["title"] and src["section_or_page"] and src["recorded_from"].startswith(
+            "docs/owner_sitting1/stats_examples.json"), ex["method"]
+        args = call.get("args") or [_w2316_studies_from_summary(call["studies_from_summary"])]
+        r = getattr(S, call["fn"])(*args, **call.get("kwargs", {}))
+        assert r["method"] == ex["method"], (r["method"], ex["method"])
+        assert ex["expect"], ex["method"]
+        for e in ex["expect"]:
+            got = r
+            for part in e["path"].split("."):
+                got = got[part]
+            got = got * e.get("scale", 1)
+            assert abs(got - float(e["printed"])) <= _w2316_half_unit(e["printed"]), (
+                ex["method"], ex["example"], e["path"], got, e["printed"])
+        compared.add(ex["method"])
+    return compared
+
+
 def test_w2316_the_statistics_workspace_reproduces_its_recorded_cases_says_failed_assumptions_and_refuses_drafts(
         client, monkeypatch, tmp_path):
     """W2316 (merged round G05; P10.18 clauses 1-5). SciPy only (statsmodels is not installed and not added).
     L1 every method in the table reproduces each closed-form case of docs/SCIENCE_STATS_VALIDATION.json to its
-       tolerance, and every method has one; the published examples are recorded as not read (FU-2521);
+       tolerance, and every method has one; each published worked example recorded from Owner sitting 1 is reproduced
+       to half a unit of its last printed digit, at least one for every method (FU-2521, G63);
     L2 a failed assumption is said with what it means (a low expected count; a non-normal sample);
     L3 a meta-analysis with a missing variance is refused; inputs from a model's draft are refused; a column named like a
        participant identifier and an e-mail-shaped value are refused;
@@ -195541,7 +195636,11 @@ def test_w2316_the_statistics_workspace_reproduces_its_recorded_cases_says_faile
                 got = got[part]
             assert abs(got - want) <= c["tolerance"], (c["method"], k, got, want)
     assert covered == set(S.METHODS), set(S.METHODS) - covered
-    assert val["published_worked_examples"] == [] and "FU-2521" in val["published_worked_examples_said"]
+    #  G63 (FU-2521): the published worked examples read at Owner sitting 1 are recorded, one or more for every method,
+    #  and the engine reproduces each printed figure to half a unit of its last digit (_w2316_published_compare)
+    compared = _w2316_published_compare(S, val["published_worked_examples"])
+    assert set(compared) == set(S.METHODS), set(S.METHODS) - set(compared)
+    assert "FU-2521" in val["published_worked_examples_said"]
 
     #  L2 - A FAILED ASSUMPTION IS SAID
     chi = S.chi_square([[1, 2], [3, 1]])

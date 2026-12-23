@@ -1,0 +1,72 @@
+{
+ "kit": "recorded-fixture/1",
+ "service": "pm4py",
+ "marker": "synthetic: made up by the fixture maker from invented records; no real person, business, address or account",
+ "basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "licence_boundary": "the service's code and licence are not in this tree; this file holds only invented answers in the shape its adapter reads",
+ "exchanges": [
+  {
+   "method": "GET",
+   "path": "/health",
+   "query": [],
+   "status": 200,
+   "body": {
+    "ok": true
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/discover",
+   "query": [
+    [
+     "body_sha256",
+     "1609fb80400c27bea90abe8316e1a49c5948b50135ef6dbc59a6b2af88822d17"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "activities": [
+     "Check stock",
+     "Pack parcel",
+     "Pick items",
+     "Receive order",
+     "Receive payment",
+     "Send invoice"
+    ],
+    "edges": [
+     [
+      "Check stock",
+      "Pack parcel",
+      1
+     ],
+     [
+      "Check stock",
+      "Pick items",
+      2
+     ],
+     [
+      "Pack parcel",
+      "Send invoice",
+      3
+     ],
+     [
+      "Pick items",
+      "Pack parcel",
+      2
+     ],
+     [
+      "Receive order",
+      "Check stock",
+      3
+     ],
+     [
+      "Send invoice",
+      "Receive payment",
+      3
+     ]
+    ]
+   }
+  }
+ ]
+}

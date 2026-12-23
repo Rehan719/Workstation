@@ -71,11 +71,11 @@
  "totals": {
   "yes": 13,
   "no": 0,
-  "not_streaming": 322
+  "not_streaming": 326
  },
  "religion_children": {
   "about": "P17.16 ACCEPT (2): the religion, Qur'an and children's pages, each held to the label, Arabic and interrupt rules (see the script); 'applies when built': no page of the set streams today",
-  "files": 60,
+  "files": 61,
   "readers": [],
   "refusals": {}
  },
@@ -121,6 +121,7 @@
   {"path": "apps/workstation-superapp/src/components/KeptQuestions.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/LawKeptPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/LearnTeachModule.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/LocalVoiceButton.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/MatterAssemblyPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/MyFeedback.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/NativeAgentPanel.tsx", "agui": "not_streaming"},
@@ -169,6 +170,7 @@
   {"path": "apps/workstation-superapp/src/components/conversation/ConversationView.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/enterprise/CustomersPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx", "agui": "not_streaming"},
@@ -247,6 +249,7 @@
   {"path": "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/TeachingSession.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/TrackPage.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/qep/TranslatorWork.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/Worship.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/circleFound.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx", "agui": "not_streaming"},
@@ -280,6 +283,7 @@
   {"path": "apps/workstation-superapp/src/lib/highContrast.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/i18n.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/immersive.ts", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/lib/inertPage.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/layoutMemory.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/listening.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/memorisationExtras.ts", "agui": "not_streaming"},

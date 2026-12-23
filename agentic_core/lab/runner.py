@@ -110,7 +110,7 @@ def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: 
     made: Dict[str, Any] = {"root": box, "code": box / "code", "data": box / "box" / "data", "marker": ts.marker(box),
                             "_ts": ts}
     if serve:                                               # its own loopback server, from the copy, no keys
-        person = _arm_person(made["data"])                  # Owner Sitting 1 (fault 2): before the server reads it
+        people = _arm_people(made["data"])                  # Owner Sitting 1 (fault 2): before the server reads it
         prior = os.environ.get("OLLAMA_MODEL")
         if model_tag:
             os.environ["OLLAMA_MODEL"] = model_tag          # read by the sandbox's env() for this one server only
@@ -125,12 +125,14 @@ def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: 
         send = ts.http_transport(timeout=case_seconds(arm))     # W3408 - the case's own cap, not the transport's
         base = f"http://127.0.0.1:{port}"
         try:
-            signed = _bearer(ts.sign_in(send, base, ARM_PERSON, person))
+            #  G63 (FU-2685, P12.6): every synthetic person of the arm signs in through the sandbox's own route, and
+            #  an environment's request is sent as the person it names ("as"): AE09 as one who owns no sibling
+            signed = {as_: _bearer(ts.sign_in(send, base, name, pw)) for as_, (name, pw, _uid) in people.items()}
         except Exception:
             _default_teardown(made)                         # its server is stopped and its sandbox removed
             raise
         made.update(base=base, transport=lambda m, u, body, headers: ts._json(send, m, u, body, headers),
-                    headers={"first": signed})
+                    headers=signed, people={as_: uid for as_, (_n, _pw, uid) in people.items()})
     return made
 
 
@@ -141,22 +143,30 @@ def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: 
 #  signs in through the sandbox's own /api/v1/auth/token. The store is the arm's (R/box/data/users.json): no real key,
 #  account or password is read or named, and nothing is written outside the arm's sandbox.
 ARM_PERSON = "lab-arm-first"
+#  G63 (FU-2685, P12.6) - the arm's synthetic people, by the name an environment's request carries in "as": the first
+#  (every case but AE09) and a second, who owns nothing the first owns, so AE09's "not found" is an isolation measure
+ARM_PEOPLE = {"first": ARM_PERSON, "second": "lab-arm-second"}
 
 
-def _arm_person(data: pathlib.Path) -> str:
+def _arm_people(data: pathlib.Path) -> Dict[str, tuple]:
+    """Each synthetic person of ARM_PEOPLE written into the arm's own users store before its server starts: {as:
+    (username, password, user_id)}. The passwords are made at random here and held in memory only."""
     import json
     import secrets as _secrets
     from passlib.hash import pbkdf2_sha256
-    pw = _secrets.token_urlsafe(24)
     store = pathlib.Path(data) / "users.json"
     if store.exists():
         raise Refused("the arm's sandbox already holds a users store: its person is not written over it")
+    out, rows = {}, {}
+    for as_, name in ARM_PEOPLE.items():
+        pw, uid = _secrets.token_urlsafe(24), f"{name}-{uuid.uuid4().hex[:12]}"
+        rows[name] = {"user_id": uid, "username": name, "role": "user", "hashed_password": pbkdf2_sha256.hash(pw),
+                      "created_at": stamp(), "api_keys": [], "synthetic": True}
+        out[as_] = (name, pw, uid)
     store.parent.mkdir(parents=True, exist_ok=True)
-    store.write_text(json.dumps({ARM_PERSON: {
-        "user_id": f"{ARM_PERSON}-{uuid.uuid4().hex[:12]}", "username": ARM_PERSON, "role": "user",
-        "hashed_password": pbkdf2_sha256.hash(pw), "created_at": stamp(), "api_keys": [], "synthetic": True}}),
-        encoding="utf-8", newline="\n")
-    return pw
+    store.write_text(json.dumps(rows), encoding="utf-8", newline="\n")
+    return out
+
 
 
 def _bearer(signed: Dict[str, Any]) -> Dict[str, str]:

@@ -265,9 +265,46 @@ def fill_value(field, seeds: dict, name: str):
         return seeds["cca_id"]
     if name == "deliverable_id":
         return seeds["deliverable_id"]
-    s = str(getattr(field, "annotation", "") or getattr(field, "type_", ""))
-    return (False if "bool" in s else 1 if ("int" in s or "float" in s) else [] if "ist" in s else
-            {} if "ict" in s else "w1737-none")
+    return _fill_for(param_type(field))
+
+
+def param_type(field):
+    """The parameter's declared type. FastAPI's ModelField carries it on field_info.annotation (G63, FU-2222: the
+    census read field.annotation or field.type_, which the field no longer has, so a number was filled with a word
+    and every GET with a numeric path parameter answered 422 and was never reached)."""
+    for t in (getattr(field, "annotation", None), getattr(field, "type_", None),
+              getattr(getattr(field, "field_info", None), "annotation", None)):
+        if t is not None:
+            return t
+    return None
+
+
+def _fill_for(t):
+    import enum
+    import typing
+    origin = typing.get_origin(t)
+    if origin is typing.Annotated:
+        return _fill_for(typing.get_args(t)[0])
+    if origin is typing.Union or type(t).__name__ == "UnionType":
+        args = [a for a in typing.get_args(t) if a is not type(None)]
+        return _fill_for(args[0]) if args else "w1737-none"
+    if origin is typing.Literal:
+        return typing.get_args(t)[0]
+    if origin in (list, set, tuple):
+        return []
+    if origin is dict:
+        return {}
+    if t is bool:
+        return False
+    if t in (int, float):
+        return 1
+    if isinstance(t, type) and issubclass(t, enum.Enum):
+        return next(iter(t)).value
+    if t in (list, set, tuple):
+        return []
+    if t is dict:
+        return {}
+    return "w1737-none"
 
 
 def _required(p) -> bool:

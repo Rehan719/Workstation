@@ -188,10 +188,12 @@ _PLATFORM_AREAS: List[Dict[str, Any]] = [
      "keywords": ["marketplace", "catalogue", "products", "buy", "listing"]},
     {"route": "/my-work", "label": "My Work",
      "keywords": ["my work", "history", "past results", "saved outputs", "previous"]},
+    #  FU-2918 (merged round G71; P6.13 clause 2) - 'speak to the Chief' lands WHERE THE CHIEF IS INSTRUCTED: the Board
+    #  tab (the Board of Directors' Chief instruction, which takes the local voice too), no longer the AI CEO chat's tab
+    {"route": "/ceo?tab=board", "label": "The Chief's instruction (Board of Directors)",
+     "keywords": ["speak to the chief", "talk to the chief", "instruct the chief", "the chief's instruction", "the chief"]},
     {"route": "/ceo", "label": "Living Organisation (AI CEO · Board)",
-     "keywords": ["ceo", "c-suite", "board", "chief", "org chart", "organisation",
-                  #  W1923 (G55; P6.13 clause 2) - the path to the Chief, whose chat takes the voice (heard locally)
-                  "speak to the chief", "talk to the chief", "instruct the chief"]},
+     "keywords": ["ceo", "c-suite", "board", "chief", "org chart", "organisation"]},
 ]
 
 ALLOWED_NAVIGATION_ROUTES = {a["route"] for a in _PLATFORM_AREAS}

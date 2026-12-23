@@ -335,6 +335,92 @@ def remake(owner_id, vsb_id, dossier_id: str, *, drafter: Optional[Callable] = N
     return evidence.mutate(owner_id, put)
 
 
+# ── G63 (FU-2765, P10.17 clause 4): a dossier watched by the Observatory; a run PROPOSES a new version ─────────────
+_DUP = re.compile(r"dup-[0-9a-f]{16}")
+PROPOSAL_SAID = ("a new version drawn from the same inputs as they are now differs from version {v}; it is made only "
+                 "if you accept it (the versions before stay as they were)")
+UNCHANGED_SAID = "drawn from the same inputs as they are now, the dossier is unchanged: no new version is proposed"
+MOVED_SAID = ("the records changed again after this proposal was made: run the topic again for a proposal drawn from "
+              "them as they are now")
+
+
+def _drawn(built: Dict[str, Any]) -> str:
+    """What a new version would hold, as a digest: its parts (the R&D suggestions aside, which a model composes and a
+    run never asks for), its sources and its evidence cutoff."""
+    parts = {k: v for k, v in built["parts"].items() if k != "rd_opportunities"}
+    return hashlib.sha256(json.dumps({"parts": parts, "source_ids": built["source_ids"],
+                                      "evidence_cutoff": built["evidence_cutoff"]}, sort_keys=True,
+                                     ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def propose(owner_id, vsb_id, dossier_id: str, *, topic_id: str) -> Dict[str, Any]:
+    """An Observatory run's proposal for a watched dossier: the dossier assembled again from the same inputs as they
+    are now (nothing searched or fetched; no model asked) and compared with its latest version. When it differs, an
+    open proposal is kept on the dossier; nothing in any version changes."""
+    rec = get(owner_id, vsb_id, dossier_id)
+    built = assemble(owner_id, rec["vsb_id"], evidence.read(owner_id), _type(rec["type"]), rec["inputs"], None)
+    latest = rec["versions"][-1]
+    drawn = _drawn(built)
+    if drawn == _drawn(latest):
+        return {"dossier": dossier_id, "proposal_id": None, "state": "unchanged", "said": UNCHANGED_SAID}
+    pid = f"dup-{uuid.uuid4().hex[:16]}"
+
+    def put(d):
+        r = d["dossiers"][dossier_id]
+        prop = {"id": pid, "on_version": latest["version"], "drawn": drawn, "topic": topic_id, "at": evidence._now(),
+                "state": "proposed", "said": PROPOSAL_SAID.format(v=latest["version"]),
+                "sources_then": len(built["source_ids"]), "sources_before": len(latest["source_ids"])}
+        r.setdefault("proposals", {})[pid] = prop
+        return copy.deepcopy(prop)
+    prop = evidence.mutate(owner_id, put)
+    return {"dossier": dossier_id, "proposal_id": pid, "state": "proposed", "said": prop["said"]}
+
+
+def _open_proposal(rec: Dict[str, Any], proposal_id: str) -> Dict[str, Any]:
+    if not isinstance(proposal_id, str) or not _DUP.fullmatch(proposal_id):
+        raise Refused("no proposal of that id")
+    prop = (rec.get("proposals") or {}).get(proposal_id)
+    if not isinstance(prop, dict) or prop.get("state") != "proposed":
+        raise Refused("no open proposal of that id")
+    if prop.get("on_version") != len(rec["versions"]):
+        raise Refused("the dossier has a newer version than the proposal was made on")
+    return prop
+
+
+def accept_proposal(owner_id, vsb_id, dossier_id: str, proposal_id: str) -> Dict[str, Any]:
+    """The person accepts the proposal: remake() appends the new version, drawn from the inputs as they are now, and
+    only when they are still what the proposal drew (else it is refused, nothing made). Earlier versions are kept."""
+    rec = get(owner_id, vsb_id, dossier_id)
+    prop = _open_proposal(rec, proposal_id)
+    built = assemble(owner_id, rec["vsb_id"], evidence.read(owner_id), _type(rec["type"]), rec["inputs"], None)
+    if _drawn(built) != prop["drawn"]:
+        raise Refused(MOVED_SAID)
+    out = remake(owner_id, vsb_id, dossier_id)
+
+    def put(d):
+        p = d["dossiers"][dossier_id]["proposals"][proposal_id]
+        p.update(state="accepted", accepted_at=evidence._now(), version=len(d["dossiers"][dossier_id]["versions"]))
+        return copy.deepcopy(p)
+    p = evidence.mutate(owner_id, put)
+    return {"proposal": proposal_id, "state": "accepted", "version": p["version"],
+            "said": f"accepted: version {p['version']} was made; versions 1 to {p['version'] - 1} stay as they were",
+            "versions": len(out["versions"])}
+
+
+def dismiss_proposal(owner_id, vsb_id, dossier_id: str, proposal_id: str) -> Dict[str, Any]:
+    """The person dismisses the proposal: marked dismissed; no version is made or changed."""
+    rec = get(owner_id, vsb_id, dossier_id)
+    _open_proposal(rec, proposal_id)
+
+    def put(d):
+        p = d["dossiers"][dossier_id]["proposals"][proposal_id]
+        p.update(state="dismissed", dismissed_at=evidence._now())
+        return copy.deepcopy(p)
+    evidence.mutate(owner_id, put)
+    return {"proposal": proposal_id, "state": "dismissed", "version": len(rec["versions"]),
+            "said": "dismissed; the dossier is unchanged"}
+
+
 def get(owner_id, vsb_id, dossier_id: str) -> Dict[str, Any]:
     """One of the caller's dossiers (evidence.ANY: in any of their scopes); another's answered as unknown. A version
     whose parts no longer match its digest is refused (a dossier is never edited in place)."""

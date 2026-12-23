@@ -145,7 +145,10 @@ export const voiceOffHere = (pathname: string): boolean => {
   return VOICE_OFF_PREFIXES.some(p => p.endsWith('/') ? path.startsWith(p) : (path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}-`)));
 };
 
-export function useAvatarSession() {
+//  G62 (FU-2256, P2.40) - `asks`: whether the session may be asked about (the shell passes false until the session is
+//  read, and while it answers that nobody is signed in); the status route needs a signed-in session, so the sign-in page
+//  asked it for a 401. Asked once `asks` turns true (a sign-in), as before when it is true from the start.
+export function useAvatarSession(asks: boolean = true) {
   const location = useLocation();
   const context = routeToContext(location.pathname);
   const voiceAllowed = !voiceOffHere(location.pathname);       // F03 (W1972) - no microphone on the Quran pages
@@ -208,8 +211,8 @@ export function useAvatarSession() {
   }, []);
 
   useEffect(() => {
-    checkAiStatus();
-  }, [checkAiStatus]);
+    if (asks) checkAiStatus();
+  }, [checkAiStatus, asks]);
 
   // Continuous sampling loop — only reads real analyser data, defaults to 0
   // (not a fake idle wobble) whenever there's no actual audio to measure.

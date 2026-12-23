@@ -21,7 +21,8 @@ ADAPTER = re.compile(r"^(?:agentic_core/lab/workers|integration_tests/fixtures/l
 #  path the parent hands over (WS_EXT_ADAPTER, the lock in WS_EXT_LOCKS) is run only when it is one of these and its
 #  resolved real path is that same repo-tracked file inside the repo.
 ADAPTERS = ("integration_tests/fixtures/lab_ext/g09_stats_worker.py", "agentic_core/lab/workers/docling_worker.py",
-            "agentic_core/lab/workers/simpy_worker.py", "agentic_core/lab/workers/ortools_worker.py")   # G40 (W3014)
+            "agentic_core/lab/workers/simpy_worker.py", "agentic_core/lab/workers/ortools_worker.py",
+            "agentic_core/lab/workers/duckdb_worker.py")   # G40 (W3014); G60 (W3128) duckdb
 EXIT_NO_BLOCK = 3
 EXIT_REFUSED = 4
 

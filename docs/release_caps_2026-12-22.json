@@ -1,0 +1,192 @@
+{
+ "measured_on": "2026-12-22",
+ "what": "the platform's read routes under the release machine's caps (W1755); nothing was changed",
+ "routes": [
+  {
+   "route": "/health",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0045,
+   "seconds_median": 0.0113,
+   "seconds_max": 0.0166
+  },
+  {
+   "route": "/api/v1/care/tools",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0193,
+   "seconds_median": 0.0243,
+   "seconds_max": 0.0278
+  },
+  {
+   "route": "/api/v1/law/tools",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0074,
+   "seconds_median": 0.012,
+   "seconds_max": 0.0364
+  },
+  {
+   "route": "/api/v1/law/urgent",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0164,
+   "seconds_median": 0.0238,
+   "seconds_max": 0.0248
+  },
+  {
+   "route": "/api/v1/education/tools",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0058,
+   "seconds_median": 0.0117,
+   "seconds_max": 0.0148
+  },
+  {
+   "route": "/api/v1/economy/entity-types",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0046,
+   "seconds_median": 0.0158,
+   "seconds_max": 0.016
+  },
+  {
+   "route": "/api/v1/native-ai/status",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0117,
+   "seconds_median": 0.0169,
+   "seconds_max": 0.0307
+  },
+  {
+   "route": "/api/v1/plan",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 12.3412,
+   "seconds_median": 14.407,
+   "seconds_max": 16.5087
+  },
+  {
+   "route": "/api/v1/plan/followups",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 64.3129,
+   "seconds_median": 72.3302,
+   "seconds_max": 78.4294
+  }
+ ],
+ "not_measured": [],
+ "not_measured_said": "a route that answered no 2xx (with sign-in on, 401: the script signs no one in) is not measured: its times are not the route's, and it is never the heaviest",
+ "memory_peak_mib": 461.3,
+ "memory_said": null,
+ "refusal": {
+  "route": "/api/v1/plan/followups",
+  "callers_tried": [
+   {
+    "callers": 1,
+    "statuses": [
+     200
+    ],
+    "seconds_max": 75.5718
+   },
+   {
+    "callers": 2,
+    "statuses": [
+     200,
+     200
+    ],
+    "seconds_max": 114.9385
+   },
+   {
+    "callers": 4,
+    "statuses": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "seconds_max": 120.1045
+   }
+  ],
+  "refused_at": 4,
+  "said": "refused or failed with 4 callers at once (4 of 4)"
+ },
+ "run_seconds": 742.749,
+ "gateway_pacing": {
+  "rpm": 20,
+  "read_from": "/api/v1/organism/gateway-pacing",
+  "during_the_run": {
+   "calls": 0,
+   "waited": 0,
+   "slept_s": 0.0,
+   "in_limiter_s": 0.0
+  }
+ },
+ "gateway_pacing_said": null,
+ "pacing_apart": "the gateway's sleep is its own figure, not part of a route's time above",
+ "signed_in": false,
+ "request_timeout_s": 120.0,
+ "caps": {
+  "read_from": "the process's control groups",
+  "cgroup_version": 1,
+  "memory_limit_mib": 1024.0,
+  "memory_and_swap_limit_mib": 1024.0,
+  "cpu_share": 0.25,
+  "memory_peak_whole_run_mib": 465.4,
+  "oom_kills": 0
+ }
+}

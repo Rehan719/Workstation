@@ -31,10 +31,12 @@ NEW_BUSINESS_PINS = {
     "agentic_core/api/genesis.py": {
         "JourneyRequest": "bec1ed17afd3be45", "genesis_status": "96bd142ebb7f2012",
         "genesis_journey": "a93f11c4d4668ea9", "EstablishRequest": "727e9a1b12246a20",
-        "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "84f4011548487551",
+        "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "1dbe3e61a389cc20",
         #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the establish stream answers through the one
         #  AG-UI adapter (agui_respond with the request); the journey's stages and machinery are unchanged
-        "genesis_establish_stream": "c2240bc268c1255c", "journey_summary1825": "11aa0d368000c6e3"},
+        #  CHANGED ON PURPOSE (merged round G62, FU-2089, landed 2026-12-23): both establish paths record the id they
+        #  minted on the request (_g62_vsb_id), so an unsaved entity's roster entry is undone; the stages are unchanged
+        "genesis_establish_stream": "2438000522d225a4", "journey_summary1825": "11aa0d368000c6e3"},
     "agentic_core/api/vsb.py": {"_CONCEPT_TO_COMMERCIALISE_STAGES": "183a0fc842d14a4b"},
 }
 REAL_STAGES = ("intake", "research", "design", "build", "validate", "commercialise", "genome", "launch")
@@ -515,14 +517,17 @@ def test_w3112_assimilation_refuses_credentials_and_pay_keeps_authorship_and_rer
     mr = _land(mid, rep, "messages.csv", ["channel", "author", "body", "at"], msgs)
     writes = []
     real = comms._write
-    monkeypatch.setattr(comms, "_write", lambda p, d: (writes.append(p.name), real(p, d))[1])
+    #  G71 (FU-2816), changed on purpose: a channel is segments now, and a batch is ONE COMMIT of its head (its segment
+    #  and buckets are written first, a bounded few files whatever the channel's length); the commits are counted
+    monkeypatch.setattr(comms, "_write", lambda p, d: (writes.append(p.parent.name) if p.name == "head.json" else None,
+                                                       real(p, d))[1])
     with pytest.raises(AS.Killed):
         AS.batch(mid, "message", mr, by=rep, crash_after=6)     # C2's one written; C1's five pending are lost
-    assert writes == [f"{comms.imported_channel_id(AS._read(mid)['channels'][AS._key(mid, 'channel', 'C2')])}.json"]
+    assert writes == [comms.imported_channel_id(AS._read(mid)['channels'][AS._key(mid, 'channel', 'C2')])]
     writes.clear()
     out = AS.batch(mid, "message", mr, by=rep)
     assert out["written"] == 7 and not out["refused"], out
-    assert sorted(writes) == sorted(set(writes)) and len(writes) == 1, "C1's six messages: ONE write (FU-2259)"
+    assert sorted(writes) == sorted(set(writes)) and len(writes) == 1, "C1's six messages: ONE commit (FU-2259)"
     c1 = comms.imported_channel_id(AS._read(mid)["channels"][AS._key(mid, "channel", "C1")])
     c2 = comms.imported_channel_id(AS._read(mid)["channels"][AS._key(mid, "channel", "C2")])
     got = comms.read_messages(vid, c1)["messages"]
@@ -543,7 +548,7 @@ def test_w3112_assimilation_refuses_credentials_and_pay_keeps_authorship_and_rer
                  for i in range(6)])
     writes.clear()
     assert AS.batch(mid, "message", mix, by=rep)["written"] == 6
-    assert sorted(writes) == sorted({f"{c1}.json", f"{c2}.json"}), ("one write per channel per batch (FU-2259)", writes)
+    assert sorted(writes) == sorted({c1, c2}), ("one commit per channel per batch (FU-2259; G71 review 1)", writes)
     assert [m["body"].split()[3] for m in comms.read_messages(vid, c1)["messages"][-3:]] == ["0", "2", "4"]
     #  L5: every write asks the authority register (a stale fence refuses it, nothing written)
     projects = _land(mid, rep, "projects.csv", ["title", "description"], [["G38 made-up refit", "a made-up plan"]])
@@ -682,7 +687,7 @@ def test_w3112_erasure_reaches_every_assimilated_record_and_the_knowledge_index_
     for word in (body0, names[0], f"made-up lesson body {o['run']}"):
         assert _bytes_under(org, word) == [] and _bytes_under(data_path("people"), word) == [], word
     assert _bytes_under(org, body1) and _bytes_under(data_path("people"), names[1]), "another person's records stay"
-    msgs = comms.read_messages(vid, comms._messages_path(vid, "x").parent.glob("*.json").__next__().stem)["messages"]
+    msgs = comms.read_messages(vid, comms.channel_ids_kept(vid)[0])["messages"]   # G71 (FU-2816): segments
     gone = [m for m in msgs if m.get("erased")]
     assert len(msgs) == 2 and len(gone) == 1 and gone[0]["tombstone"]["journal_id"] == line["id"]
     kdoc = knowledge._read(vid)
@@ -889,8 +894,7 @@ def test_g38_review1_a_subsidiary_never_takes_the_parents_assimilated_records(mo
                  [["C1", "U0", "made-up words of the parent", "2025-01-01T09:00:00Z"]])
     r = AS.batch(mid, "message", msgs, by=rep, vsb_id=sub)
     assert r["written"] == 0 and len(r["refused"]) == 1, r
-    folder = comms._messages_path(sub, "x").parent
-    assert not (folder.is_dir() and list(folder.glob("*.json"))), "the parent's channel reached the subsidiary"
+    assert not comms.channel_ids_kept(sub), "the parent's channel reached the subsidiary"   # G71 (FU-2816)
     mt = _land(mid, rep, "meetings.csv", ["title", "starts_at", "organiser", "attendees", "notes"],
                [["G38 made-up review", "2025-04-04T10:00Z", "U0", "U0", "made-up notes"]])
     assert AS.batch(mid, "meeting", mt, by=rep, vsb_id=sub)["written"] == 1

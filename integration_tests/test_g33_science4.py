@@ -363,7 +363,9 @@ def test_w2323_a_second_run_reports_only_the_new_record_and_the_planted_retracti
     assert d["state"] == "dismissed" and evidence.read(None)["reviews"][rv["id"]]["versions"] == before
     with pytest.raises(review.Refused, match="no open proposal"):
         observatory.decide(None, None, w["id"], r2["proposal"]["proposal_id"], "accept")
-    with pytest.raises(observatory.Refused, match=re.escape(observatory.DOSSIER_NOT_WATCHED)):
+    #  CHANGED ON PURPOSE (G63, FU-2765): a topic may watch a dossier now (test_g63_backend's guard drives it); an id
+    #  that names none of the person's dossiers is answered as unknown
+    with pytest.raises(evidence.Unknown):
         observatory.create_topic(None, None, question="q", terms=["x"], watch={"dossier": "dos-1"})
 
     #  a run whose screen is held runs nothing and keeps nothing

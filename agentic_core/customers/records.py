@@ -12,6 +12,13 @@
 3. Read whole, written whole by replace under the store's lock (W1517), bounded (CUSTOMERS_MOST, REQUESTS_MOST). The
    account id of who recorded a record, a move or a rating is a row of the one erasure journal's table (erase_hook):
    taken out as "an erased account"; the records are the entity's, kept with it (decision 19).
+4. FU-2922 (merged round G71; P6.15) - ONE CUSTOMER'S ERASURE, asked by name typed back (W1797): erase_customer() blanks
+   the customer's made-up name and note, the words of every request opened for them and of each move's note, and the
+   words of any rating they gave, leaving ERASED_CUSTOMER where the name stood and a tombstone (who asked, by account id,
+   and when). The record keeps its place and its id (nothing is deleted; a rating's score and date stay, so the counts
+   of scores given do not change after the fact). Another entity's customer id is not found before anything is asked;
+   a record erased already is refused (409). The customer's own rating route waits on the Owner's ruling on real
+   customers after sign-in (FU-2922's other part).
 """
 from __future__ import annotations
 
@@ -30,6 +37,8 @@ FIELDS = ("name", "note", "made_up")
 ERASED = "an erased account"
 MADE_UP_ONLY = ("Customer records are for made-up parties only in this round: a record says made_up: true. Nothing was "
                 "kept.")
+ERASED_CUSTOMER = "[erased]"
+ERASE_WORDS_WHAT = "the customer's name"
 SAID = ("This entity's own customers, made-up parties only: a second entity reads none of them, and a rating is only "
         "what a customer gave.")
 _VSB = re.compile(r"[A-Za-z0-9_-]{1,64}")
@@ -111,6 +120,36 @@ def add(vsb_id: str, given: Any, who: str) -> Dict[str, Any]:
     return rec
 
 
+def erase_customer(vsb_id: str, customer_id: Any, confirm: Any, who: str) -> Dict[str, Any]:
+    """FU-2922 - one customer's record erased (see 4.): {customer, requests, ratings} counts of what was blanked.
+    Refused (404) for an id naming none of THIS entity's customers, before anything is asked; refused (409, nothing
+    changed) unless the customer's name comes back exactly (W1797)."""
+    from agentic_core.api import _irreversible
+    from agentic_core.customers import ratings as _ratings
+    with store_lock(path(vsb_id)):
+        doc = read(vsb_id)
+        c = customer_of(doc, customer_id)
+        if c.get("erased"):
+            raise CustomerRefused("This customer's record is erased already. Nothing was changed.", 409)
+        _irreversible.typed_back(confirm, c.get("name") or "", ERASE_WORDS_WHAT)
+        at = now()
+        c.update({"name": ERASED_CUSTOMER, "note": None, "erased": True,
+                  "tombstone": {"by": str(who or "")[:120], "at": at, "said": "erased at the entity's word (FU-2922)"}})
+        n_req = n_rate = 0
+        for r in doc["requests"].values():
+            if not isinstance(r, dict) or r.get("customer_id") != c["customer_id"]:
+                continue
+            r["what"] = ERASED_CUSTOMER
+            for step in r.get("history") or []:
+                if isinstance(step, dict) and step.get("note"):
+                    step["note"] = None
+            r["erased"] = True
+            n_req += 1
+            n_rate += _ratings.blank_words(r)
+        write(vsb_id, doc)
+    return {"customer": c, "requests": n_req, "ratings": n_rate}
+
+
 def listing(vsb_id: str) -> Dict[str, Any]:
     from agentic_core.customers import ratings, requests
     doc = read(vsb_id)
@@ -135,7 +174,8 @@ def erase_hook(name: str, acct: Any) -> int:
             for rec in list((doc.get("customers") or {}).values()) + list((doc.get("requests") or {}).values()):
                 if not isinstance(rec, dict):
                     continue
-                for holder in [rec, *(rec.get("history") or []), rec.get("rating") or {}]:
+                for holder in [rec, *(rec.get("history") or []), rec.get("rating") or {},
+                               rec.get("tombstone") or {}]:                    # FU-2922: who asked an erasure
                     if isinstance(holder, dict) and holder.get("recorded_by") in keys:
                         holder["recorded_by"] = ERASED
                         hit += 1

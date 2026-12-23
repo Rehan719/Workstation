@@ -5,6 +5,8 @@
 // moderators). A ruling is asked of a scholar: the server refuses it here and names Ask a Scholar. Nothing is shared
 // outside the platform: a post is shared with a person on it by their account's name. Every answer is said as the
 // server says it; a held answer is shown as it comes.
+// G70 (FU-2935; P6.7 clause 1's in-platform sharing) - the posts shared with the person (GET /shares/mine: only while
+// they may still read each one's board), listed with who shared each and when, each post shown as on its board.
 import React, { useCallback, useEffect, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { act, box, field, head, Legal, Passage, Passages, passagesOf, PostingLinks, ReportControl, small } from './CommunityLinks';
@@ -64,6 +66,40 @@ const PostView: React.FC<{ p: Post; reactions: string[]; onChange: () => void; s
         </>
       )}
     </li>
+  );
+};
+
+type Share = { id: string; by: string; on: string; post: Post };
+
+export const SharedWithMe: React.FC<{ reactions: string[]; say: (s: string) => void }> = ({ reactions, say }) => {
+  const [shares, setShares] = useState<Share[] | null>(null);
+  const [basis, setBasis] = useState('');
+  const [unread, setUnread] = useState('');
+  const load = useCallback(() => {
+    apiJson<{ shares: Share[]; basis: string }>('/api/v1/qep/community/shares/mine')
+      .then(r => { setShares(Array.isArray(r?.shares) ? r.shares : []); setBasis(r?.basis ?? ''); setUnread(''); })
+      .catch(e => setUnread(e instanceof ApiError ? e.detail : errorMessage(e)));   // the server's own words
+  }, []);
+  useEffect(load, [load]);
+  if (unread) return <p data-testid="boards-shared-unread" className={small}>Posts shared with you could not be read: {unread}</p>;
+  if (shares === null) return null;
+  return (
+    <section aria-label="Shared with you" data-testid="boards-shared-with-me" className="space-y-2">
+      <p className={head}>Shared with you</p>
+      {shares.length === 0
+        ? <p className={small} data-testid="boards-shared-none">No post has been shared with you.</p>
+        : (
+          <ul className="space-y-2">
+            {shares.map(s => (
+              <li key={s.id} className="space-y-1">
+                <p className={small}>Shared by {s.by} · {s.on}</p>
+                <ul><PostView p={s.post} reactions={reactions} onChange={load} say={say} /></ul>
+              </li>
+            ))}
+          </ul>
+        )}
+      {basis && <p className={small}>{basis}</p>}
+    </section>
   );
 };
 
@@ -133,6 +169,7 @@ export const Boards: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
         </form>
       )}
       <p role="status" aria-live="polite" className={small}>{said}</p>
+      <SharedWithMe reactions={reactions} say={setSaid} />
       <Events signedIn={signedIn} board={board} />
     </section>
   );

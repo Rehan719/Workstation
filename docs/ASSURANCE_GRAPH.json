@@ -678,7 +678,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 13
+   "open_rows": 12
   },
   {
    "id": "P2.41",
@@ -687,7 +687,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P3.0",
@@ -1143,7 +1143,7 @@
     "test_w1263_",
     "test_w1501_"
    ],
-   "open_rows": 4
+   "open_rows": 5
   },
   {
    "id": "P4.6",
@@ -1279,7 +1279,7 @@
     "test_w676_",
     "test_w1737_"
    ],
-   "open_rows": 8
+   "open_rows": 6
   },
   {
    "id": "P5.11",
@@ -1545,7 +1545,7 @@
     "test_w1949_",
     "test_w2205_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.3",
@@ -1619,7 +1619,7 @@
     "test_w2213_",
     "test_w2214_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P6.9",
@@ -1654,7 +1654,7 @@
     "test_w1921_",
     "test_w1949_"
    ],
-   "open_rows": 4
+   "open_rows": 6
   },
   {
    "id": "P6.12",
@@ -2161,7 +2161,7 @@
     "test_w2600_",
     "test_w3112_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P9.5",
@@ -2311,7 +2311,7 @@
     "test_w2302_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P10.4",
@@ -2333,7 +2333,7 @@
     "test_w2304_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P10.6",
@@ -2468,7 +2468,7 @@
     "test_w2316_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P10.19",
@@ -2669,7 +2669,7 @@
     "test_w2406_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P11.12",
@@ -2843,7 +2843,7 @@
     "test_w2506_",
     "test_w2600_"
    ],
-   "open_rows": 8
+   "open_rows": 7
   },
   {
    "id": "P12.7",
@@ -2854,7 +2854,7 @@
     "test_w2507_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P12.8",
@@ -3275,7 +3275,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 5
+   "open_rows": 4
   },
   {
    "id": "P14.15",
@@ -3884,47 +3884,52 @@
   {
    "id": "P16.34",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3124",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3124_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.35",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3125",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3125_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.36",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3126",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3126_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.37",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3127",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3127_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.38",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3128",
    "guards": [
-    "test_w3024_"
+    "test_w3024_",
+    "test_w3128_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.1",
@@ -4781,7 +4786,7 @@
   },
   {
    "id": "capital-pricing-payments",
-   "routes": 39,
+   "routes": 46,
    "pages": 0
   },
   {
@@ -4831,7 +4836,7 @@
   },
   {
    "id": "entities",
-   "routes": 85,
+   "routes": 86,
    "pages": 7
   },
   {
@@ -4841,7 +4846,7 @@
   },
   {
    "id": "genesis",
-   "routes": 12,
+   "routes": 13,
    "pages": 6
   },
   {
@@ -4851,7 +4856,7 @@
   },
   {
    "id": "horizon-and-evolution",
-   "routes": 32,
+   "routes": 34,
    "pages": 1
   },
   {
@@ -4921,7 +4926,7 @@
   }
  ],
  "census": {
-  "routes": 1242,
+  "routes": 1253,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -4936,16 +4941,16 @@
    "mcp_projection": 12,
    "mcp_server_row": 12,
    "mcp_tool": 16,
-   "outside_service": 2,
+   "outside_service": 7,
    "page": 75,
    "protocol": 10,
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1242,
-   "route_group": 145,
+   "route": 1253,
+   "route_group": 146,
    "step": 29,
-   "store": 271,
+   "store": 273,
    "volume": 1
   }
  },
@@ -4972,7 +4977,7 @@
   }
  },
  "retention": {
-  "rows": 271,
+  "rows": 273,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -5004,6 +5009,7 @@
    "qep_teaching_sessions.json",
    "qep_translations.json",
    "qep_trust",
+   "qep_trust/interest.json",
    "record_returns.json",
    "reflection_private",
    "science_reviews",

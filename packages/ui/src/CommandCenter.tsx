@@ -35,7 +35,6 @@ interface CommandCenterProps {
 }
 
 export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'down', tiled = false }) => {
-  const { currentMode } = useStore();
   const [open, setOpen] = useState(false);
   const [activeChannel, setActiveChannel] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -176,7 +175,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ dropDirection = 'd
         onClick={() => setOpen(o => !o)}
         aria-label="Channels"
         title="Channels"
-        className={`p-3 rounded-xl transition-all flex items-center gap-1 ${open ? 'bg-accent text-accent-ink' : 'bg-surface-raised text-accent hover:scale-105'} ${currentMode === 'REST' ? 'grayscale-[50%] opacity-80' : ''}`}
+        className={`p-3 rounded-xl transition-all flex items-center gap-1 ${open ? 'bg-accent text-accent-ink' : 'bg-surface-raised text-accent hover:scale-105'}`}
       >
         {/* A STATIC three-bar glyph. W491 (FU-179): these bars used to animate continuously, which on a
             Channels control reads as live channel traffic - nothing here measures any. A control's icon

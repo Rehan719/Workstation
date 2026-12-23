@@ -373,6 +373,13 @@
      "attack": "a historical setting or the virtual mosque shows a narrative no scholar approved, one not from a current source row, an edited one, or one an AI wrote",
      "held": "a setting is served only in the exact form a rostered scholar approved, every paragraph from a current register row and no Arabic; an edit or a lapsed row withholds it; none is written in the tree, so every setting fails closed today (W1919, merged round G53)",
      "driven_by": "test_w1919_"
+    },
+    {
+     "id": "OPS-29",
+     "boundary": "erasure-journal",
+     "attack": "a person's words kept in a channel segment, an idempotency bucket or a marker the erasure does not walk, or a single post that rewrites the whole channel so the erasure and the export lag it",
+     "held": "a channel is fixed-size segments, id and key buckets and a head, each written whole under the channel's one lock; the erasure and the export walk every segment, the key buckets and the head; a post past the commit point is not in the channel (G71, FU-2816)",
+     "driven_by": "test_fu2816_"
     }
    ]
   },
@@ -589,6 +596,20 @@
      "attack": "an AI role's proposal taken as a screen passed or a decision",
      "held": "a proposal row derives proposed and nothing else; a proposal carrying a state, a screen or a decision is refused",
      "driven_by": "test_w3007_"
+    },
+    {
+     "id": "CAP-31",
+     "boundary": "entity-entity",
+     "attack": "an entity's commission job started by a person who is not its founder, with a kind taken from the request (a code kind), or its delivered draft read by another member or another entity's owner",
+     "held": "the founder's route fixes the kind (entity.commission, never a code kind; a kind in the request is refused 422), answers anyone else as an id that names nothing before anything is queued, and the drafts route is the founder's alone (G71, FU-2944)",
+     "driven_by": "test_fu2944_"
+    },
+    {
+     "id": "CAP-32",
+     "boundary": "entity-entity",
+     "attack": "one entity's kept scheduled reading written into another's store, or read by a member who is not the owner",
+     "held": "the reading is kept in the entity's own organisation store (counts only) and shown on the owner's route alone; a seat holder, another person and another entity's owner are answered as for an id that names nothing (G71, FU-2945)",
+     "driven_by": "test_fu2945_"
     }
    ]
   },
@@ -1189,6 +1210,13 @@
      "attack": "commerce or AP2 work going on after the Owner's stop, or an Agentic Commerce term mapped into AP2 authority (a refund, a dispute, an open mandate or a WST session read as a payment)",
      "held": "the commerce stop records ACP_COMMERCE and AP2 stops (or one entity's, one peer's), cancels their queued jobs and is read at every call of every commerce and AP2 path; the mapping table refuses every pair without a lossless or conditional row with its reason, synthetic only, and no row carries authority",
      "driven_by": "test_w3330_"
+  },
+  {
+     "id": "PROTO-76",
+     "boundary": "protocol-acp-agent-stdio",
+     "attack": "a coding agent's run named as a commission's delivered work on its own recorded word: a FAIL run, another commission's run, a recorded verdict edited to PASS, or a run marked promoted",
+     "held": "the delivered move reads the run now: this commission's, its verdict read again by the environment verifier from the recorded end state and equal to the verdict kept, PASS, still a lead; else NO_ARTEFACT with nothing written; the move keeps ids, leg, verdict and the made files' sha256 only (G71, FU-2953)",
+     "driven_by": "test_fu2953_"
     }
    ]
   },
@@ -1349,7 +1377,7 @@
    ]
   },
   "MIGRATION_ATTACKS": {
-   "built_in": "G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019, BM-16 W3117; P15.18, P16.19, P16.20); BM-22 (W3123, merged round G44) adds the rest of Phase 16's rows",
+   "built_in": "G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019, BM-16 W3117; P15.18, P16.19, P16.20); G60 (BM-23..BM-27, W3124-W3128; P16.34-P16.38; FU-2814): MIG-14..MIG-21; BM-22 (W3123, merged round G44) adds the rest of Phase 16's rows",
    "about": "the migration's and the separate services' attacks: the outside services reached by their adapters and the named products' imports and round trips first; the design's MIGRATION_ATTACKS is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -1442,6 +1470,62 @@
      "attack": "the Owner's live run passing without comparing against the recording, reporting a record's value, or a recording's basis changed by hand rather than by a recorded live run",
      "held": "every endpoint compared by status code, field names and kinds; the run fails unless it read whole; the report holds no value; the maker writes a basis only from a run record that read whole against the same shapes (G68)",
      "driven_by": "test_g68_compare_"
+    },
+    {
+     "id": "MIG-14",
+     "boundary": "outside-service",
+     "attack": "a Java change-capture or text-extraction component (a jar, a JDK, a connector image) in the product's image, compose file, lock or manifest",
+     "held": "no product build file names one and no Java archive is tracked (static reads); the services are the Owner's, on the Owner's machine (G60)",
+     "driven_by": "test_w3124_"
+    },
+    {
+     "id": "MIG-15",
+     "boundary": "outside-service",
+     "attack": "a change-capture connector pointed at a database that is not a loopback reference database of made-up records, not read only, or whose configuration shows the database's password in clear",
+     "held": "the connector's configuration is read and refused before any change is read, naming the setting and never its value; every write to the connector set is a refused path (G60)",
+     "driven_by": "test_w3124_"
+    },
+    {
+     "id": "MIG-16",
+     "boundary": "outside-service",
+     "attack": "a captured change written straight into a zone after raw, or a change-log offset that goes backwards silently reset",
+     "held": "the changes land as one upload in quarantine, through the screens, then raw by \"screens passed\"; a backwards or repeated offset pauses the source for a person, who resumes it with the checkpoint kept (G60)",
+     "driven_by": "test_w3124_"
+    },
+    {
+     "id": "MIG-17",
+     "boundary": "outside-service",
+     "attack": "a file held by the screens, refused by a limit, or changed after them sent to the text-extraction service",
+     "held": "refused before anything is asked: only an upload in the raw zone whose bytes are the screened bytes, of a document kind, is sent, to the one named send endpoint (G60)",
+     "driven_by": "test_w3125_"
+    },
+    {
+     "id": "MIG-18",
+     "boundary": "outside-service",
+     "attack": "the AGPL process-mining library imported, vendored or named in a build file, or a customer's staged records sent to it as an event log",
+     "held": "no tracked module imports it and no build file, lock or manifest names it (static reads); only a log carrying the fixture maker's marker, with fixture-list resources and no mandate field, is sent (G60)",
+     "driven_by": "test_w3126_"
+    },
+    {
+     "id": "MIG-19",
+     "boundary": "outside-service",
+     "attack": "lineage events emitted to an outside host, or the lineage library imported into the product or run before a person promoted it",
+     "held": "the export has no transport and imports no network module; the library's module is refused in the product's process; its environment starts only with its switch on, its lock pinned and its lead promoted by a person (G60)",
+     "driven_by": "test_w3127_"
+    },
+    {
+     "id": "MIG-20",
+     "boundary": "outside-service",
+     "attack": "the profiling library handed a path into the migration zones, writing a zone, returning a record's values, or run before a person promoted it",
+     "held": "the worker gets a copy of a staged file's screened bytes under a plain name in its own work folder; every zone file is unchanged after a run; a profile carrying a value is refused; its environment starts only with its switch on, its lock pinned and its lead promoted by a person (G60)",
+     "driven_by": "test_w3128_"
+    },
+    {
+     "id": "MIG-21",
+     "boundary": "migration",
+     "attack": "a restricted customer business's restriction lifted by a machine, by an approval not ratified by the Board, by a stale approval of an old blueprint, under a revoked mandate, or before the Owner's customer-import release",
+     "held": "activation is the one act that lifts it: a person, the mandate's representative, under a current mandate, the blueprint's current digest approved, the Owner's release recorded, and migration.activate (HIGH) approved by a person and ratified by the Board, single use; nothing is written on a refusal (G60)",
+     "driven_by": "test_fu2814_"
     }
    ]
   },
@@ -2003,6 +2087,13 @@
      "attack": "many describe uploads at once holding memory and reader processes beyond the thread pool",
      "held": "the file and voice routes share UPLOADS_AT_ONCE slots; a request finding them full is refused 429 before its body is read, and every slot is given back on every path",
      "driven_by": "test_g55_review1_"
+    },
+    {
+     "id": "DS-15",
+     "boundary": "chief-voice",
+     "attack": "the Chief's instruction taken by the browser's own speech recognition (the voice sent to its maker), or a microphone opened where no local transcriber is installed",
+     "held": "the Board of Directors' and the cockpit's Chief fields take components/LocalVoiceButton.tsx only: a WAV made in the tab and posted to /api/v1/describe/voice (the local transcriber, the recording not kept), words in Arabic script not entered, appended and never sent on their own; where no transcriber is installed it says so and opens no microphone (G71, FU-2918)",
+     "driven_by": "test_fu2918_"
     }
    ]
   },
@@ -2114,6 +2205,13 @@
      "attack": "a real person's record kept as a customer",
      "held": "a record is refused unless made_up: true",
      "driven_by": "test_w1926_an_entitys"
+    },
+    {
+     "id": "CU-13",
+     "boundary": "entity-customers",
+     "attack": "a customer's record erased on a general yes, by another entity's owner, or under a second entity's id",
+     "held": "the erasure asks the customer's name typed back exactly (W1797; nothing, the wrong case or a trailing space refused 409, nothing changed); another entity's owner and a second entity's id are answered 404 before anything is asked; the words are blanked and the record and the scores given kept (G71, FU-2922)",
+     "driven_by": "test_fu2922_"
     }
    ]
   },

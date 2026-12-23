@@ -74,6 +74,21 @@ async def add_customer(vsb_id: str, body: Dict[str, Any], user: dict | None = De
         raise _http(e) from None
 
 
+@router.post("/{vsb_id}/customers/{customer_id}/erase")
+async def erase_customer(vsb_id: str, customer_id: str, confirm: Optional[str] = None,
+                         user: dict | None = Depends(get_current_user)):
+    """FU-2922 (merged round G71) - one customer's record erased: their name, note and words blanked and a tombstone
+    left; asked by the customer's name typed back (confirm, W1797). Nothing is deleted."""
+    _entity(vsb_id, user)
+    who = _person(user)
+    try:
+        got = _rc.erase_customer(vsb_id, customer_id, confirm, who)
+    except (_rc.CustomerRefused, StoreUnavailable) as e:
+        raise _http(e) from None
+    return {**got, "erased": True, "said": ("The customer's name, note and words were blanked; the record keeps its "
+                                            "place, and the scores they gave stay counted. Nothing was deleted.")}
+
+
 @router.get("/{vsb_id}/customers/requests")
 async def customer_requests(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """W1926 - this entity's requests, and the queue: those not closed, oldest first."""

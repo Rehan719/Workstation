@@ -131,6 +131,7 @@ def observe(vsb_id: str, here, today: str = "") -> Dict[str, Any]:
                               "may_propose": isinstance(counts[k], int) and counts[k] > 0 and k in PROPOSALS}
                              for k in KINDS],
             "inputs": {k: list(v) for k, v in INPUTS.items()},
+            "scheduled": latest_scheduled(vsb_id),
             "never": sorted(FORBIDDEN.values())}
 
 
@@ -164,7 +165,54 @@ def scheduled(check: Any = None) -> str:
             out[vid] = {"unread": type(e).__name__}
             continue
         out[vid] = {o["kind"]: o["count"] for o in got["observations"] if isinstance(o["count"], int)}
+        try:
+            keep_scheduled(vid, out[vid])               # FU-2945 (G71): kept in the entity's own store, counts only
+        except Exception as e:                          # noqa: BLE001 - a reading not kept is said in the result
+            out[vid]["kept"] = f"not kept ({type(e).__name__})"
     return _json.dumps({"observed": out, "filed": 0}, sort_keys=True)[:2000]
+
+
+#  FU-2945 (merged round G71; P9.13) - THE LATEST SCHEDULED READING IS KEPT PER ENTITY, in the entity's own
+#  organisation store (org/{vsb_id}/observations.json: counts by kind and when, never a person, an account or a
+#  record's words), written whole under its lock by the scheduled run only, and shown to the entity's owner beside the
+#  reading made now, dated (observe()'s "scheduled"). Another member is answered by the route as for an id that names
+#  nothing; one entity's reading is never kept in, or read from, another's store.
+SCHEDULED_NONE = "No scheduled reading has been kept for this entity yet."
+SCHEDULED_SAID = "The latest scheduled reading, taken {at} (UTC); the counts above are read now."
+
+
+def _kept_path(vsb_id: str):
+    import pathlib
+    from agentic_core.config import data_path
+    return pathlib.Path(data_path("org", vsb_id, "observations.json"))
+
+
+def keep_scheduled(vsb_id: str, counts: Dict[str, Any]) -> Dict[str, Any]:
+    """The scheduled run's counts for one entity kept as its latest reading (replacing the one before)."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    path = _kept_path(vsb_id)
+    row = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "by": AI_CEO,
+           "counts": {k: int(counts[k]) for k in KINDS if isinstance(counts.get(k), int)
+                      and not isinstance(counts.get(k), bool)}}
+    with store_lock(path):
+        doc = read_json_strict(path, dict, expect=dict)        # an unreadable store is refused, never overwritten
+        doc["latest_scheduled"] = row
+        atomic_write_json(path, doc)
+    return row
+
+
+def latest_scheduled(vsb_id: str) -> Dict[str, Any]:
+    """The kept reading as shown to the owner: dated, counts only; or said absent."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        row = read_json_strict(_kept_path(vsb_id), dict, expect=dict).get("latest_scheduled")
+    except StoreUnavailable as e:
+        return {"kept": False, "said": f"The kept reading could not be read ({e.problem}); nothing was written."}
+    if not isinstance(row, dict) or not isinstance(row.get("counts"), dict):
+        return {"kept": False, "said": SCHEDULED_NONE}
+    return {"kept": True, "at": row.get("at"), "by": row.get("by"),
+            "counts": {k: row["counts"][k] for k in KINDS if isinstance(row["counts"].get(k), int)},
+            "said": SCHEDULED_SAID.format(at=row.get("at"))}
 
 
 def scheduled_due() -> bool:

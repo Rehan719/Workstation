@@ -59,7 +59,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
-  const { currentMode, user } = useStore();
+  const { user } = useStore();
   const navigate = useNavigate();
   const { t } = useT();
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
@@ -109,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
   };
 
   return (
-    <aside className={`w-full min-w-0 flex flex-col px-3 pt-3 pb-4 h-full transition-all duration-500 border-r bg-slate-950 border-slate-900 z-30 ${currentMode === 'REST' ? 'grayscale-[30%] opacity-90' : ''}`}>
+    <aside className={`w-full min-w-0 flex flex-col px-3 pt-3 pb-4 h-full transition-all duration-500 border-r bg-slate-950 border-slate-900 z-30`}>
 
       <div className="shrink-0 px-2 pt-3 pb-4 space-y-2">
         <p className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-600 hidden @[110px]:block">Navigation</p>

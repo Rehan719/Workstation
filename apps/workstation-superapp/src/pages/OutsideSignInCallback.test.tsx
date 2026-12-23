@@ -3,7 +3,7 @@
 // sentence, a refusal's detail). The sign-in keeps the pair as the password sign-in does and goes back to the path the
 // sign-in started from, only ever on this site; a refusal is said in the server's words and keeps nothing; the code and
 // state are sent once. Made-up stand-ins only: no token here is one the platform issued.
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -58,6 +58,55 @@ describe('OutsideSignInCallback (G58, FU-2862)', () => {
     render(<MemoryRouter initialEntries={['/signin/outside/callback?code=c&state=s']}><OutsideSignInCallback /></MemoryRouter>);
     await waitFor(() => expect(screen.getByTestId('outside-callback-said').textContent)
       .toBe('Your account is linked to this outside sign-in.'));
+    expect(localStorage.getItem('workstation_token')).toBeNull();
+  });
+});
+
+// G70 (FU-2928; P6.1 clause 2) - the second factor's step on the callback page: the server's 401 with a step token (as
+// agentic_core/auth/second_factor.needed_answer writes it), the code asked for, nothing sent until one is typed, and the
+// pair kept only from the verify route's answer. Made-up stand-ins only.
+describe('OutsideSignInCallback takes the second factor (G70, FU-2928)', () => {
+  beforeEach(() => { localStorage.clear(); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  function serveStep(verify: { status: number; body: unknown }) {
+    const calls: { url: string; body?: string }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { body?: string }) => {
+      calls.push({ url, body: init?.body });
+      const r = url.startsWith('/api/v1/auth/outside/callback?')
+        ? { status: 401, body: { detail: 'G70 stand-in: this account asks for its second factor.', second_factor_needed: true,
+          step_token: 'g70-made-up-step', step_token_minutes: 5 } }
+        : url === '/api/v1/auth/second-factor/verify' ? verify
+          : { status: 404, body: { detail: `not served in this test: ${url}` } };
+      return { ok: r.status < 400, status: r.status, statusText: '', json: async () => r.body };
+    }));
+    return calls;
+  }
+
+  it('asks for the code, sends the step token with it, and keeps the pair from the verify answer', async () => {
+    const calls = serveStep({ status: 200, body: { access_token: 'g70-made-up-access', refresh_token: 'g70-made-up-refresh' } });
+    render(<MemoryRouter initialEntries={['/signin/outside/callback?code=c&state=s']}><OutsideSignInCallback /><Where /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByTestId('outside-callback-said').textContent)
+      .toBe('G70 stand-in: this account asks for its second factor.'));
+    const verify = screen.getByTestId('outside-second-factor-verify') as HTMLButtonElement;
+    expect(verify.disabled).toBe(true);                       // nothing is sent until a code is typed
+    expect(localStorage.getItem('workstation_token')).toBeNull();
+    fireEvent.change(screen.getByTestId('outside-second-factor-code'), { target: { value: '123456' } });
+    fireEvent.click(verify);
+    await waitFor(() => expect(screen.getByText('G58 stand-in for the page at /')).toBeTruthy());
+    expect(localStorage.getItem('workstation_token')).toBe('g70-made-up-access');
+    expect(calls[1]).toEqual({ url: '/api/v1/auth/second-factor/verify', body: JSON.stringify({ step_token: 'g70-made-up-step', code: '123456' }) });
+    expect(JSON.stringify(localStorage)).not.toContain('g70-made-up-step');
+  });
+
+  it("says a wrong code in the server's words and keeps nothing", async () => {
+    serveStep({ status: 401, body: { detail: 'G70 stand-in: that code is not right. Nothing was kept.' } });
+    render(<MemoryRouter initialEntries={['/signin/outside/callback?code=c&state=s']}><OutsideSignInCallback /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByTestId('outside-second-factor-code')).toBeTruthy());
+    fireEvent.change(screen.getByTestId('outside-second-factor-code'), { target: { value: '000000' } });
+    fireEvent.click(screen.getByTestId('outside-second-factor-verify'));
+    await waitFor(() => expect(screen.getByTestId('outside-callback-said').textContent)
+      .toBe('G70 stand-in: that code is not right. Nothing was kept.'));
     expect(localStorage.getItem('workstation_token')).toBeNull();
   });
 });

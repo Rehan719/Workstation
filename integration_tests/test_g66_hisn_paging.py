@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "integration_tests"))
 
 from test_g65_hisn_duas import (BOOKS, KEY, SOURCE_ORDER, TOPIC_INDEX, _gate, _StandIn, chapter_item,  # noqa: E402
-                                entry_item)
+                                empty_copy, entry_item, owners_selection)
 
 PROVIDER = "retrieval_sunnah_hisn"
 
@@ -47,7 +47,7 @@ def _selector_against(monkeypatch, tmp_path, pages):
     from agentic_core.science import egress
     sel = _mod("hisn_select")
     p = tmp_path / "g66_selection.json"
-    p.write_text(hisn.SELECTION.read_text(encoding="utf-8"), encoding="utf-8")
+    p.write_text(empty_copy(), encoding="utf-8")          # G74: the selector writes only into an empty selection
     monkeypatch.setattr(hisn, "SELECTION", p)
     asked = []
 
@@ -74,6 +74,7 @@ def test_g66_pages_the_list_is_read_in_pages_of_100_following_next_and_never_pas
     nothing; a malformed "next" never loops (at most 3 pages are asked). L3 joined pages that miss or repeat a topic
     refuse whole, as before."""
     from agentic_core.science import egress
+    owners_selection()                                   # G74: the tree holds the Owner's run, to its rules
     o = egress.operating_rows()[PROVIDER]["operations"]["hisn_topics"]
     assert (o["fixed"], o["query"], o["required"]) == ({"limit": "100"}, {"page": "int:1-3"}, ["page"])
     books = [_book(*t) for t in TOPIC_INDEX]
@@ -331,10 +332,16 @@ def test_g66_admission_refuses_a_linked_or_foreign_owned_register(monkeypatch, t
     real = tmp_path / "elsewhere.json"
     real.write_bytes(p.read_bytes())
     p.unlink()
-    p.symlink_to(real)
-    before = real.read_bytes()
-    assert adm.main(["admit", PROVIDER]) == 2 and "not one this command writes" in capsys.readouterr().out
-    assert p.is_symlink() and real.read_bytes() == before
+    try:                                                 # G74: skipped only where Windows cannot make a link (PR 479)
+        p.symlink_to(real)
+    except OSError:
+        assert os.name != "posix", "a link could not be made"
+        import warnings
+        warnings.warn("G74: the link leg is skipped: this system refuses to make a symbolic link here")
+    else:
+        before = real.read_bytes()
+        assert adm.main(["admit", PROVIDER]) == 2 and "not one this command writes" in capsys.readouterr().out
+        assert p.is_symlink() and real.read_bytes() == before
     #  another user may write it
     adm, p, _a = _admission(monkeypatch, tmp_path)
     os.chmod(p, 0o666)

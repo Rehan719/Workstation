@@ -1,7 +1,6 @@
 import { provenanceMapBadge, apiJson, errorMessage } from '../../lib/api';
 import { refusalOf } from '../../lib/agui';   // W1025 - a refused instruction by its reason
-import { DictateButton } from '../../components/DictateButton';   // P3.30 (ledger v16 R3.14)
-import { getPrefs } from '../../lib/userPrefs';
+import { LocalVoiceButton } from '../../components/LocalVoiceButton';   // FU-2918 (G71) - the Chief's instruction by the local voice
 import { RichText } from '../../components/RichText';   // W2701 - a floor or model answer is drawn clean, never raw markdown or the floor's own notes
 import React, { useState, useEffect } from 'react';
 import { Card, Button } from '@workstation/ui';
@@ -347,10 +346,11 @@ export const BoardOfDirectors: React.FC = () => {
           rows={3}
           className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none"
         />
-        {/* P3.30 (ledger v16 R3.14) — the Chief could be instructed by typed text only. The button renders nothing
-            where the browser has no speech recognition; what is dictated is appended, never sent on its own. */}
+        {/* FU-2918 (G71; P6.13 clause 2, ledger v16 R3.14) — the Chief is instructed by voice heard on this platform
+            only (a WAV to the local transcriber, never the browser's speech recognition); what is heard is appended,
+            never sent on its own. Where no local transcriber is installed it says so and does not listen. */}
         <div data-testid="chief-instruction-dictate">
-          <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'}
+          <LocalVoiceButton testId="chief-instruction-voice"
             onTranscript={text => setInstruction(prev => (prev ? prev + ' ' : '') + text)} />
         </div>
         <div className="flex flex-wrap items-center gap-4">

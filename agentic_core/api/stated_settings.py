@@ -12,7 +12,7 @@ click (pages/Settings.tsx, components/StatedSettings.tsx), where they are kept a
 core.child_may_call), and the age bands are adult bands only.
 
     GET  /api/v1/settings/stated/options   the four fixed lists and what each setting means
-    POST /api/v1/settings/stated/adapt     the four stated fields -> the five settings, each with its basis
+    POST /api/v1/settings/stated/adapt     the four stated fields -> the four settings, each with its basis
 """
 from __future__ import annotations
 
@@ -22,6 +22,11 @@ from pydantic import BaseModel
 from agentic_core.auth.core import get_current_user
 
 HOLD = "H57"
+#  G62 (FU-2878, P6.2) - LAYOUT IS NOT WORKED OUT. G47 worked out a fifth setting, layout (simple or standard), and kept
+#  it as the person's choice, but no page read it (the shell draws one layout for everyone), so Settings offered a
+#  choice that changed nothing. The row's ACCEPT gave two branches (the shell reads layout, or layout leaves the settings
+#  worked out); G62 takes the second: P6.2 clause 4's layout is carried by the shell's own controls (the navigation's
+#  focus mode, the dock and its width), which a person sets by hand. Theme, density, pacing and navigation remain.
 LEARNER = "learner"
 OPTIONS = {
     "age_band": ("18-24", "25-39", "40-59", "60 and over"),
@@ -33,7 +38,6 @@ SETTINGS = {
     "theme": ("light", "high contrast"),
     "density": ("standard", "large"),
     "pacing": ("unhurried", "standard"),
-    "layout": ("simple", "standard"),
     "navigation": ("guided", "open"),
 }
 STATED_ONLY = ("Worked out only from the four things you stated here: nothing you did, no device, no voice and no "
@@ -52,7 +56,7 @@ class Stated(BaseModel):
 
 
 def adapt(*, age_band: str, role: str, skill: str, preference: str) -> dict:
-    """The five settings from the four stated fields, and the field each came from. A pure function: the same four
+    """The four settings from the four stated fields, and the field each came from. A pure function: the same four
     answers always give the same settings, and nothing else is read."""
     for k, v in (("age_band", age_band), ("role", role), ("skill", skill), ("preference", preference)):
         if v not in OPTIONS[k]:
@@ -66,8 +70,6 @@ def adapt(*, age_band: str, role: str, skill: str, preference: str) -> dict:
                     f"your age band ({age_band}) and skill ({skill})"),
         "pacing": ("unhurried" if new or preference == "step by step" else "standard",
                    f"your skill ({skill}) and how you like to learn ({preference})"),
-        "layout": ("simple" if new or role == LEARNER and preference == "step by step" else "standard",
-                   f"your skill ({skill}), role ({role}) and how you like to learn ({preference})"),
         "navigation": ("guided" if new or preference in ("step by step", "listening") else "open",
                        f"your skill ({skill}) and how you like to learn ({preference})"),
     }

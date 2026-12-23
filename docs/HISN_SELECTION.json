@@ -192,7 +192,1965 @@
   "public_ruling": null,
   "why": "Gate 1 OPEN: the Owner ruled on 2026-12-18 that the English is included: a review account sees it beside the Arabic now. Gate 2 CLOSED: who translated the English text and who holds its rights was not answered (the source row's question 3); it is asked before the duas' public release (FU-2883). The public sees the English only once public is true with public_ruling {by: the Owner, on: a date, basis: the answer to FU-2883 as recorded, or the Owner's ruling on it}. The Arabic and the English are each shown word for word as stored, never altered or generated."
  },
- "topics": [],
- "entries": [],
+ "topics": [
+  {
+   "id": "hisn-topic-1",
+   "version": 1,
+   "label": "Waking and sleeping (topic 1)",
+   "scholar": "",
+   "source_topic": 1,
+   "core": "waking-sleeping"
+  },
+  {
+   "id": "hisn-topic-2",
+   "version": 1,
+   "label": "Dressing (topic 2)",
+   "scholar": "",
+   "source_topic": 2,
+   "core": "dressing"
+  },
+  {
+   "id": "hisn-topic-3",
+   "version": 1,
+   "label": "Dressing (topic 3)",
+   "scholar": "",
+   "source_topic": 3,
+   "core": "dressing"
+  },
+  {
+   "id": "hisn-topic-4",
+   "version": 1,
+   "label": "Dressing (topic 4)",
+   "scholar": "",
+   "source_topic": 4,
+   "core": "dressing"
+  },
+  {
+   "id": "hisn-topic-5",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 5",
+   "scholar": "",
+   "source_topic": 5,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-6",
+   "version": 1,
+   "label": "The toilet (topic 6)",
+   "scholar": "",
+   "source_topic": 6,
+   "core": "toilet"
+  },
+  {
+   "id": "hisn-topic-7",
+   "version": 1,
+   "label": "The toilet (topic 7)",
+   "scholar": "",
+   "source_topic": 7,
+   "core": "toilet"
+  },
+  {
+   "id": "hisn-topic-8",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 8",
+   "scholar": "",
+   "source_topic": 8,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-9",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 9",
+   "scholar": "",
+   "source_topic": 9,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-10",
+   "version": 1,
+   "label": "Entering and leaving the home (topic 10)",
+   "scholar": "",
+   "source_topic": 10,
+   "core": "home"
+  },
+  {
+   "id": "hisn-topic-11",
+   "version": 1,
+   "label": "Entering and leaving the home (topic 11)",
+   "scholar": "",
+   "source_topic": 11,
+   "core": "home"
+  },
+  {
+   "id": "hisn-topic-12",
+   "version": 1,
+   "label": "The mosque and the call to prayer (topic 12)",
+   "scholar": "",
+   "source_topic": 12,
+   "core": "mosque-call"
+  },
+  {
+   "id": "hisn-topic-13",
+   "version": 1,
+   "label": "The mosque and the call to prayer (topic 13)",
+   "scholar": "",
+   "source_topic": 13,
+   "core": "mosque-call"
+  },
+  {
+   "id": "hisn-topic-14",
+   "version": 1,
+   "label": "The mosque and the call to prayer (topic 14)",
+   "scholar": "",
+   "source_topic": 14,
+   "core": "mosque-call"
+  },
+  {
+   "id": "hisn-topic-15",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 15",
+   "scholar": "",
+   "source_topic": 15,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-16",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 16",
+   "scholar": "",
+   "source_topic": 16,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-17",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 17",
+   "scholar": "",
+   "source_topic": 17,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-18",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 18",
+   "scholar": "",
+   "source_topic": 18,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-19",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 19",
+   "scholar": "",
+   "source_topic": 19,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-20",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 20",
+   "scholar": "",
+   "source_topic": 20,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-21",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 21",
+   "scholar": "",
+   "source_topic": 21,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-22",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 22",
+   "scholar": "",
+   "source_topic": 22,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-23",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 23",
+   "scholar": "",
+   "source_topic": 23,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-24",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 24",
+   "scholar": "",
+   "source_topic": 24,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-25",
+   "version": 1,
+   "label": "After prayer (topic 25)",
+   "scholar": "",
+   "source_topic": 25,
+   "core": "after-prayer"
+  },
+  {
+   "id": "hisn-topic-26",
+   "version": 1,
+   "label": "Guidance (istikhara) (topic 26)",
+   "scholar": "",
+   "source_topic": 26,
+   "core": "istikhara"
+  },
+  {
+   "id": "hisn-topic-27",
+   "version": 1,
+   "label": "Morning and evening (topic 27)",
+   "scholar": "",
+   "source_topic": 27,
+   "core": "morning-evening"
+  },
+  {
+   "id": "hisn-topic-28",
+   "version": 1,
+   "label": "Waking and sleeping (topic 28)",
+   "scholar": "",
+   "source_topic": 28,
+   "core": "waking-sleeping"
+  },
+  {
+   "id": "hisn-topic-29",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 29",
+   "scholar": "",
+   "source_topic": 29,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-30",
+   "version": 1,
+   "label": "Waking and sleeping (topic 30)",
+   "scholar": "",
+   "source_topic": 30,
+   "core": "waking-sleeping"
+  },
+  {
+   "id": "hisn-topic-31",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 31",
+   "scholar": "",
+   "source_topic": 31,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-32",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 32",
+   "scholar": "",
+   "source_topic": 32,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-33",
+   "version": 1,
+   "label": "After prayer (topic 33)",
+   "scholar": "",
+   "source_topic": 33,
+   "core": "after-prayer"
+  },
+  {
+   "id": "hisn-topic-34",
+   "version": 1,
+   "label": "Distress and anxiety (topic 34)",
+   "scholar": "",
+   "source_topic": 34,
+   "core": "distress"
+  },
+  {
+   "id": "hisn-topic-35",
+   "version": 1,
+   "label": "Distress and anxiety (topic 35)",
+   "scholar": "",
+   "source_topic": 35,
+   "core": "distress"
+  },
+  {
+   "id": "hisn-topic-36",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 36",
+   "scholar": "",
+   "source_topic": 36,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-37",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 37",
+   "scholar": "",
+   "source_topic": 37,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-38",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 38",
+   "scholar": "",
+   "source_topic": 38,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-39",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 39",
+   "scholar": "",
+   "source_topic": 39,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-40",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 40",
+   "scholar": "",
+   "source_topic": 40,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-41",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 41",
+   "scholar": "",
+   "source_topic": 41,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-42",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 42",
+   "scholar": "",
+   "source_topic": 42,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-43",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 43",
+   "scholar": "",
+   "source_topic": 43,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-44",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 44",
+   "scholar": "",
+   "source_topic": 44,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-45",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 45",
+   "scholar": "",
+   "source_topic": 45,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-46",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 46",
+   "scholar": "",
+   "source_topic": 46,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-47",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 47",
+   "scholar": "",
+   "source_topic": 47,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-48",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 48",
+   "scholar": "",
+   "source_topic": 48,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-49",
+   "version": 1,
+   "label": "Illness and visiting the sick (topic 49)",
+   "scholar": "",
+   "source_topic": 49,
+   "core": "illness"
+  },
+  {
+   "id": "hisn-topic-50",
+   "version": 1,
+   "label": "Illness and visiting the sick (topic 50)",
+   "scholar": "",
+   "source_topic": 50,
+   "core": "illness"
+  },
+  {
+   "id": "hisn-topic-51",
+   "version": 1,
+   "label": "Illness and visiting the sick (topic 51)",
+   "scholar": "",
+   "source_topic": 51,
+   "core": "illness"
+  },
+  {
+   "id": "hisn-topic-52",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 52",
+   "scholar": "",
+   "source_topic": 52,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-53",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 53",
+   "scholar": "",
+   "source_topic": 53,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-54",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 54",
+   "scholar": "",
+   "source_topic": 54,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-55",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 55",
+   "scholar": "",
+   "source_topic": 55,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-56",
+   "version": 1,
+   "label": "Parents and family (topic 56)",
+   "scholar": "",
+   "source_topic": 56,
+   "core": "family"
+  },
+  {
+   "id": "hisn-topic-57",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 57",
+   "scholar": "",
+   "source_topic": 57,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-58",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 58",
+   "scholar": "",
+   "source_topic": 58,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-59",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 59",
+   "scholar": "",
+   "source_topic": 59,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-60",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 60",
+   "scholar": "",
+   "source_topic": 60,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-61",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 61",
+   "scholar": "",
+   "source_topic": 61,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-62",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 62",
+   "scholar": "",
+   "source_topic": 62,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-63",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 63",
+   "scholar": "",
+   "source_topic": 63,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-64",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 64",
+   "scholar": "",
+   "source_topic": 64,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-65",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 65",
+   "scholar": "",
+   "source_topic": 65,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-66",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 66",
+   "scholar": "",
+   "source_topic": 66,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-67",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 67",
+   "scholar": "",
+   "source_topic": 67,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-68",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 68",
+   "scholar": "",
+   "source_topic": 68,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-69",
+   "version": 1,
+   "label": "Eating and drinking (topic 69)",
+   "scholar": "",
+   "source_topic": 69,
+   "core": "eating-drinking"
+  },
+  {
+   "id": "hisn-topic-70",
+   "version": 1,
+   "label": "Eating and drinking (topic 70)",
+   "scholar": "",
+   "source_topic": 70,
+   "core": "eating-drinking"
+  },
+  {
+   "id": "hisn-topic-71",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 71",
+   "scholar": "",
+   "source_topic": 71,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-72",
+   "version": 1,
+   "label": "Eating and drinking (topic 72)",
+   "scholar": "",
+   "source_topic": 72,
+   "core": "eating-drinking"
+  },
+  {
+   "id": "hisn-topic-73",
+   "version": 1,
+   "label": "Entering and leaving the home (topic 73)",
+   "scholar": "",
+   "source_topic": 73,
+   "core": "home"
+  },
+  {
+   "id": "hisn-topic-74",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 74",
+   "scholar": "",
+   "source_topic": 74,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-75",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 75",
+   "scholar": "",
+   "source_topic": 75,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-76",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 76",
+   "scholar": "",
+   "source_topic": 76,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-77",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 77",
+   "scholar": "",
+   "source_topic": 77,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-78",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 78",
+   "scholar": "",
+   "source_topic": 78,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-79",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 79",
+   "scholar": "",
+   "source_topic": 79,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-80",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 80",
+   "scholar": "",
+   "source_topic": 80,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-81",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 81",
+   "scholar": "",
+   "source_topic": 81,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-82",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 82",
+   "scholar": "",
+   "source_topic": 82,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-83",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 83",
+   "scholar": "",
+   "source_topic": 83,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-84",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 84",
+   "scholar": "",
+   "source_topic": 84,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-85",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 85",
+   "scholar": "",
+   "source_topic": 85,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-86",
+   "version": 1,
+   "label": "Seeking forgiveness (topic 86)",
+   "scholar": "",
+   "source_topic": 86,
+   "core": "forgiveness"
+  },
+  {
+   "id": "hisn-topic-87",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 87",
+   "scholar": "",
+   "source_topic": 87,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-88",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 88",
+   "scholar": "",
+   "source_topic": 88,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-89",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 89",
+   "scholar": "",
+   "source_topic": 89,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-90",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 90",
+   "scholar": "",
+   "source_topic": 90,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-91",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 91",
+   "scholar": "",
+   "source_topic": 91,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-92",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 92",
+   "scholar": "",
+   "source_topic": 92,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-93",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 93",
+   "scholar": "",
+   "source_topic": 93,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-94",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 94",
+   "scholar": "",
+   "source_topic": 94,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-95",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 95",
+   "scholar": "",
+   "source_topic": 95,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-96",
+   "version": 1,
+   "label": "Travel (topic 96)",
+   "scholar": "",
+   "source_topic": 96,
+   "core": "travel"
+  },
+  {
+   "id": "hisn-topic-97",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 97",
+   "scholar": "",
+   "source_topic": 97,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-98",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 98",
+   "scholar": "",
+   "source_topic": 98,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-99",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 99",
+   "scholar": "",
+   "source_topic": 99,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-100",
+   "version": 1,
+   "label": "Travel (topic 100)",
+   "scholar": "",
+   "source_topic": 100,
+   "core": "travel"
+  },
+  {
+   "id": "hisn-topic-101",
+   "version": 1,
+   "label": "Travel (topic 101)",
+   "scholar": "",
+   "source_topic": 101,
+   "core": "travel"
+  },
+  {
+   "id": "hisn-topic-102",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 102",
+   "scholar": "",
+   "source_topic": 102,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-103",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 103",
+   "scholar": "",
+   "source_topic": 103,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-104",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 104",
+   "scholar": "",
+   "source_topic": 104,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-105",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 105",
+   "scholar": "",
+   "source_topic": 105,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-106",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 106",
+   "scholar": "",
+   "source_topic": 106,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-107",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 107",
+   "scholar": "",
+   "source_topic": 107,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-108",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 108",
+   "scholar": "",
+   "source_topic": 108,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-109",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 109",
+   "scholar": "",
+   "source_topic": 109,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-110",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 110",
+   "scholar": "",
+   "source_topic": 110,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-111",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 111",
+   "scholar": "",
+   "source_topic": 111,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-112",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 112",
+   "scholar": "",
+   "source_topic": 112,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-113",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 113",
+   "scholar": "",
+   "source_topic": 113,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-114",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 114",
+   "scholar": "",
+   "source_topic": 114,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-115",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 115",
+   "scholar": "",
+   "source_topic": 115,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-116",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 116",
+   "scholar": "",
+   "source_topic": 116,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-117",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 117",
+   "scholar": "",
+   "source_topic": 117,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-118",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 118",
+   "scholar": "",
+   "source_topic": 118,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-119",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 119",
+   "scholar": "",
+   "source_topic": 119,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-120",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 120",
+   "scholar": "",
+   "source_topic": 120,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-121",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 121",
+   "scholar": "",
+   "source_topic": 121,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-122",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 122",
+   "scholar": "",
+   "source_topic": 122,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-123",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 123",
+   "scholar": "",
+   "source_topic": 123,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-124",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 124",
+   "scholar": "",
+   "source_topic": 124,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-125",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 125",
+   "scholar": "",
+   "source_topic": 125,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-126",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 126",
+   "scholar": "",
+   "source_topic": 126,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-127",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 127",
+   "scholar": "",
+   "source_topic": 127,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-128",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 128",
+   "scholar": "",
+   "source_topic": 128,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-129",
+   "version": 1,
+   "label": "Seeking forgiveness (topic 129)",
+   "scholar": "",
+   "source_topic": 129,
+   "core": "forgiveness"
+  },
+  {
+   "id": "hisn-topic-130",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 130",
+   "scholar": "",
+   "source_topic": 130,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-131",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 131",
+   "scholar": "",
+   "source_topic": 131,
+   "core": null
+  },
+  {
+   "id": "hisn-topic-132",
+   "version": 1,
+   "label": "Hisn al-Muslim, topic 132",
+   "scholar": "",
+   "source_topic": 132,
+   "core": null
+  }
+ ],
+ "entries": [
+  {
+   "ref": "hisn:1",
+   "topic_id": "hisn-topic-1",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:5",
+   "topic_id": "hisn-topic-2",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:6",
+   "topic_id": "hisn-topic-3",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:7",
+   "topic_id": "hisn-topic-4",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:9",
+   "topic_id": "hisn-topic-5",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:10",
+   "topic_id": "hisn-topic-6",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:11",
+   "topic_id": "hisn-topic-7",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:12",
+   "topic_id": "hisn-topic-8",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:13",
+   "topic_id": "hisn-topic-9",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:16",
+   "topic_id": "hisn-topic-10",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:18",
+   "topic_id": "hisn-topic-11",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:19",
+   "topic_id": "hisn-topic-12",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:20",
+   "topic_id": "hisn-topic-13",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:21",
+   "topic_id": "hisn-topic-14",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:22",
+   "topic_id": "hisn-topic-15",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:27",
+   "topic_id": "hisn-topic-16",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:33",
+   "topic_id": "hisn-topic-17",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:38",
+   "topic_id": "hisn-topic-18",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:41",
+   "topic_id": "hisn-topic-19",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:48",
+   "topic_id": "hisn-topic-20",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:50",
+   "topic_id": "hisn-topic-21",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:52",
+   "topic_id": "hisn-topic-22",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:53",
+   "topic_id": "hisn-topic-23",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:55",
+   "topic_id": "hisn-topic-24",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:66",
+   "topic_id": "hisn-topic-25",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:74",
+   "topic_id": "hisn-topic-26",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:91",
+   "topic_id": "hisn-topic-27",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:105",
+   "topic_id": "hisn-topic-28",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:112",
+   "topic_id": "hisn-topic-29",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:113",
+   "topic_id": "hisn-topic-30",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:114",
+   "topic_id": "hisn-topic-31",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:116",
+   "topic_id": "hisn-topic-32",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:119",
+   "topic_id": "hisn-topic-33",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:121",
+   "topic_id": "hisn-topic-34",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:125",
+   "topic_id": "hisn-topic-35",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:126",
+   "topic_id": "hisn-topic-36",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:129",
+   "topic_id": "hisn-topic-37",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:131",
+   "topic_id": "hisn-topic-38",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:132",
+   "topic_id": "hisn-topic-39",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:133",
+   "topic_id": "hisn-topic-40",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:136",
+   "topic_id": "hisn-topic-41",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:138",
+   "topic_id": "hisn-topic-42",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:139",
+   "topic_id": "hisn-topic-43",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:140",
+   "topic_id": "hisn-topic-44",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:141",
+   "topic_id": "hisn-topic-45",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:144",
+   "topic_id": "hisn-topic-46",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:145",
+   "topic_id": "hisn-topic-47",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:146",
+   "topic_id": "hisn-topic-48",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:147",
+   "topic_id": "hisn-topic-49",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:149",
+   "topic_id": "hisn-topic-50",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:150",
+   "topic_id": "hisn-topic-51",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:153",
+   "topic_id": "hisn-topic-52",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:154",
+   "topic_id": "hisn-topic-53",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:155",
+   "topic_id": "hisn-topic-54",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:156",
+   "topic_id": "hisn-topic-55",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:161",
+   "topic_id": "hisn-topic-56",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:162",
+   "topic_id": "hisn-topic-57",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:163",
+   "topic_id": "hisn-topic-58",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:164",
+   "topic_id": "hisn-topic-59",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:165",
+   "topic_id": "hisn-topic-60",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:166",
+   "topic_id": "hisn-topic-61",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:168",
+   "topic_id": "hisn-topic-62",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:169",
+   "topic_id": "hisn-topic-63",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:172",
+   "topic_id": "hisn-topic-64",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:173",
+   "topic_id": "hisn-topic-65",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:174",
+   "topic_id": "hisn-topic-66",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:175",
+   "topic_id": "hisn-topic-67",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:176",
+   "topic_id": "hisn-topic-68",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:178",
+   "topic_id": "hisn-topic-69",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:180",
+   "topic_id": "hisn-topic-70",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:182",
+   "topic_id": "hisn-topic-71",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:183",
+   "topic_id": "hisn-topic-72",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:184",
+   "topic_id": "hisn-topic-73",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:185",
+   "topic_id": "hisn-topic-74",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:186",
+   "topic_id": "hisn-topic-75",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:187",
+   "topic_id": "hisn-topic-76",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:188",
+   "topic_id": "hisn-topic-77",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:189",
+   "topic_id": "hisn-topic-78",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:190",
+   "topic_id": "hisn-topic-79",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:191",
+   "topic_id": "hisn-topic-80",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:192",
+   "topic_id": "hisn-topic-81",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:193",
+   "topic_id": "hisn-topic-82",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:194",
+   "topic_id": "hisn-topic-83",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:195",
+   "topic_id": "hisn-topic-84",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:196",
+   "topic_id": "hisn-topic-85",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:197",
+   "topic_id": "hisn-topic-86",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:198",
+   "topic_id": "hisn-topic-87",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:199",
+   "topic_id": "hisn-topic-88",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:200",
+   "topic_id": "hisn-topic-89",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:201",
+   "topic_id": "hisn-topic-90",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:202",
+   "topic_id": "hisn-topic-91",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:203",
+   "topic_id": "hisn-topic-92",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:204",
+   "topic_id": "hisn-topic-93",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:205",
+   "topic_id": "hisn-topic-94",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:206",
+   "topic_id": "hisn-topic-95",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:207",
+   "topic_id": "hisn-topic-96",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:208",
+   "topic_id": "hisn-topic-97",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:209",
+   "topic_id": "hisn-topic-98",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:210",
+   "topic_id": "hisn-topic-99",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:211",
+   "topic_id": "hisn-topic-100",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:212",
+   "topic_id": "hisn-topic-101",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:214",
+   "topic_id": "hisn-topic-102",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:215",
+   "topic_id": "hisn-topic-103",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:216",
+   "topic_id": "hisn-topic-104",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:217",
+   "topic_id": "hisn-topic-105",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:218",
+   "topic_id": "hisn-topic-106",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:219",
+   "topic_id": "hisn-topic-107",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:224",
+   "topic_id": "hisn-topic-108",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:227",
+   "topic_id": "hisn-topic-109",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:228",
+   "topic_id": "hisn-topic-110",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:229",
+   "topic_id": "hisn-topic-111",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:230",
+   "topic_id": "hisn-topic-112",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:231",
+   "topic_id": "hisn-topic-113",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:232",
+   "topic_id": "hisn-topic-114",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:233",
+   "topic_id": "hisn-topic-115",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:234",
+   "topic_id": "hisn-topic-116",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:235",
+   "topic_id": "hisn-topic-117",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:236",
+   "topic_id": "hisn-topic-118",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:237",
+   "topic_id": "hisn-topic-119",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:238",
+   "topic_id": "hisn-topic-120",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:239",
+   "topic_id": "hisn-topic-121",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:240",
+   "topic_id": "hisn-topic-122",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:242",
+   "topic_id": "hisn-topic-123",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:243",
+   "topic_id": "hisn-topic-124",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:244",
+   "topic_id": "hisn-topic-125",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:245",
+   "topic_id": "hisn-topic-126",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:246",
+   "topic_id": "hisn-topic-127",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:247",
+   "topic_id": "hisn-topic-128",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:252",
+   "topic_id": "hisn-topic-129",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:254",
+   "topic_id": "hisn-topic-130",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:266",
+   "topic_id": "hisn-topic-131",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:267",
+   "topic_id": "hisn-topic-132",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:3",
+   "topic_id": "hisn-topic-1",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:2",
+   "topic_id": "hisn-topic-1",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:104",
+   "topic_id": "hisn-topic-28",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:110",
+   "topic_id": "hisn-topic-28",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:98",
+   "topic_id": "hisn-topic-27",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:96",
+   "topic_id": "hisn-topic-27",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:17",
+   "topic_id": "hisn-topic-10",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:73",
+   "topic_id": "hisn-topic-25",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:67",
+   "topic_id": "hisn-topic-25",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:179",
+   "topic_id": "hisn-topic-69",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:181",
+   "topic_id": "hisn-topic-70",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:8",
+   "topic_id": "hisn-topic-4",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:213",
+   "topic_id": "hisn-topic-101",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:120",
+   "topic_id": "hisn-topic-34",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:124",
+   "topic_id": "hisn-topic-35",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:123",
+   "topic_id": "hisn-topic-35",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:148",
+   "topic_id": "hisn-topic-49",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  },
+  {
+   "ref": "hisn:151",
+   "topic_id": "hisn-topic-51",
+   "chosen_on": "2026-12-22",
+   "chosen_by": "the Owner's rulings of 2026-12-18, by their criteria (scripts/hisn_select.py)"
+  }
+ ],
  "changed_by": "the Owner's ruling of 2026-12-18 through scripts/hisn_select.py and a reviewed commit, or the Owner through a round or `python -m agentic_core.religious_domain.worship.hisn add`"
 }

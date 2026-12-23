@@ -1,6 +1,7 @@
 // G52 (W1916, W1917; P6.8) - THE LIVE CORE'S ROOM IN A PAGE: join, the room's signals, leave, and a shared screen's
 // track. Every peer connection is made with no ICE servers, and only a host candidate is sent or taken (the platform's
-// own network; no relay, no STUN or TURN server). The microphone is asked for when the person joins and its audio
+// own network; no relay, no STUN or TURN server). G70 (FU-2896): query (e.g. '?room=breakout') is added to each of the
+// room's routes, so the same hook joins a teaching session's breakout room. The microphone is asked for when the person joins and its audio
 // goes browser to browser to the room's people only: nothing here records, transcribes or sends it to a server or a
 // machine. base: a room's live routes ({base}/join, /signal, /signals, /leave), each behind its domain's own gate.
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -9,13 +10,13 @@ import { hostOnly } from '../org/LiveMeeting';
 
 interface Signal { from: string; kind: string; payload: string }
 
-export function useLiveRoom<J extends { peers: string[] }>(base: string, onSaid: (s: string) => void) {
+export function useLiveRoom<J extends { peers: string[] }>(base: string, onSaid: (s: string) => void, query = '') {
   const [joined, setJoined] = useState<J | null>(null);
   const peers = useRef<Record<string, RTCPeerConnection>>({});
   const media = useRef<MediaStream | null>(null);
 
   const send = useCallback((to: string, k: string, payload: string) =>
-    apiJson(`${base}/signal`, { method: 'POST', body: { to_peer: to, kind: k, payload } }).catch(e => onSaid(errorMessage(e))), [base, onSaid]);
+    apiJson(`${base}/signal${query}`, { method: 'POST', body: { to_peer: to, kind: k, payload } }).catch(e => onSaid(errorMessage(e))), [base, onSaid, query]);
 
   const connection = useCallback((peer: string): RTCPeerConnection | null => {
     if (typeof RTCPeerConnection === 'undefined') return null;
@@ -30,7 +31,7 @@ export function useLiveRoom<J extends { peers: string[] }>(base: string, onSaid:
   useEffect(() => {
     if (!joined) return undefined;
     const t = window.setInterval(() => {
-      apiJson<{ signals: Signal[] }>(`${base}/signals`).then(async r => {
+      apiJson<{ signals: Signal[] }>(`${base}/signals${query}`).then(async r => {
         for (const sg of r.signals) {
           const pc = connection(sg.from);
           if (!pc) continue;
@@ -46,12 +47,12 @@ export function useLiveRoom<J extends { peers: string[] }>(base: string, onSaid:
       }).catch(e => onSaid(errorMessage(e)));
     }, 1500);
     return () => window.clearInterval(t);
-  }, [joined, base, connection, send, onSaid]);
+  }, [joined, base, query, connection, send, onSaid]);
 
   const join = async () => {
     onSaid('');
     try {
-      const j = await apiJson<J>(`${base}/join`, { method: 'POST' });
+      const j = await apiJson<J>(`${base}/join${query}`, { method: 'POST' });
       if (navigator.mediaDevices?.getUserMedia) media.current = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       setJoined(j);
       for (const p of j.peers) {
@@ -80,7 +81,7 @@ export function useLiveRoom<J extends { peers: string[] }>(base: string, onSaid:
     media.current?.getTracks().forEach(t => t.stop());
     media.current = null;
     setJoined(null);
-    apiJson(`${base}/leave`, { method: 'POST' }).then(() => then?.()).catch(e => onSaid(errorMessage(e)));
+    apiJson(`${base}/leave${query}`, { method: 'POST' }).then(() => then?.()).catch(e => onSaid(errorMessage(e)));
   };
 
   return { joined, join, leave, shareScreen };

@@ -226,7 +226,7 @@ def _link_shown(link: Dict[str, Any], vsb_id: str, me: str, here) -> Dict[str, A
         ch, mid = lid.split("/", 1)
         try:
             c = comms.find_channel(vsb_id, ch, me, here)
-            opens = any(x.get("message_id") == mid for x in comms.read_messages(vsb_id, c["channel_id"])["messages"])
+            opens = comms.message_by_id(vsb_id, c["channel_id"], mid) is not None     # FU-2816: its own segment
         except comms.Refused:
             opens = False
     if opens:

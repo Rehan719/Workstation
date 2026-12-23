@@ -1834,10 +1834,10 @@ Where each of A.6's fifteen features is built, by Phase 6 item, with each item's
 | 9. Immersive learning | P6.9 | P6.9 not complete (holds H16) |
 | 10. Guided reflection | P6.6 | P6.6 not complete (holds H09, H13, H42, H43, H51, H52, H53, H54) |
 | 11. Collaborative learning insights | P6.5 | P6.5 not complete (holds H11, H12) |
-| 12. Adaptive experience | P6.2 | P6.2 not complete (holds H57, H58, H59, H60) |
-| 13. Access, languages and completion | P6.2, P6.3 | P6.2 not complete (holds H57, H58, H59, H60); P6.3 complete (holds H09, H35, H37, H61) |
+| 12. Adaptive experience | P6.2 | P6.2 complete (holds H57, H58, H59, H60) |
+| 13. Access, languages and completion | P6.2, P6.3 | P6.2 complete (holds H57, H58, H59, H60); P6.3 complete (holds H09, H35, H37, H61) |
 | 14. Donations and stewardship | P6.11 | P6.11 not complete (holds H18, H20) |
-| 15. Administration and safeguards | P6.2, P6.20 | P6.2 not complete (holds H57, H58, H59, H60); P6.20 not complete |
+| 15. Administration and safeguards | P6.2, P6.20 | P6.2 complete (holds H57, H58, H59, H60); P6.20 not complete |
 
 <!-- G57: end of the rendering -->
 

@@ -32,6 +32,7 @@ import { Reflection } from './qep/Reflection';   // G50 (W1912, P6.6 cl 3-4) - p
 import { TeachingSession } from './qep/TeachingSession';   // G52 (W1916, W1917; P6.8) - live teaching sessions (held, H15)
 import { Boards } from './qep/Boards';   // G51 (W1914, W1915; P6.7 cl 1-2) - boards and their events (held, H64, H65)
 import { AskAScholar } from './qep/AskAScholar';   // G51 (W1915; P6.7 cl 3) - Ask a Scholar by people (held, H14)
+import { TranslatorWork } from './qep/TranslatorWork';   // G70 (FU-2894; P6.5 cl 4-5) - the translator's page (held, H60)
 import { Worship } from './qep/Worship';   // G50 (W1913, P6.6 cl 5-6) - prayer times on the device, the deeds log, duas and ayat, guidance (held)
 import { markListening } from '../lib/listening';   // W1918 review 2 - the articulation view closes while the learner records
 const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);   // W1918 review 2 - one stable callback
@@ -343,6 +344,7 @@ export const QEPStudio: React.FC = () => {
       <TeachingSession signedIn={signedIn} />{/* G52 (P6.8) - live teaching sessions, held (H15): the server's answer */}
       <Boards signedIn={signedIn} />{/* G51 (P6.7 cl 1-2) - boards and their events, held (H64, H65): the server's answer */}
       <AskAScholar signedIn={signedIn} />{/* G51 (P6.7 cl 3) - Ask a Scholar by people, held (H14): the server's answer */}
+      <TranslatorWork signedIn={signedIn} />{/* G70 (FU-2894) - the translator's page, held (H60): the server's answer */}
       {/* W2702 - delivered for review: with sign-in off the panels are drawn and the server decides */}
       <Competitions signedIn={signedIn || authOff} circleReads={signedIn} />
       <LessonAuthoring signedIn={signedIn || authOff} />

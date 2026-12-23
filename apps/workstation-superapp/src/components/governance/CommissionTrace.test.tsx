@@ -8,7 +8,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './CommissionTrace.fixture.json';
-import { COMMISSIONS, CommissionTrace, traceUrl } from './CommissionTrace';
+import { COMMISSIONS, CommissionTrace, draftsUrl, entityJobUrl, traceUrl } from './CommissionTrace';
 
 type Reply = { status: number; body: unknown };
 const ok = (body: unknown): Reply => ({ status: 200, body });
@@ -70,5 +70,28 @@ describe('CommissionTrace, rendered against the commission routes\' own answers'
     await waitFor(() => expect(asked).toContain(ME));
     expect(container.textContent).toBe('');
     expect(asked.filter(u => u.startsWith(COMMISSIONS))).toEqual([]);
+  });
+
+  it('FU-2944 the founder starts an authorised commission\'s job and reads the delivered draft, labelled', async () => {
+    const asked: { url: string; method: string; body?: string }[] = [];
+    const cid = 'cm-aaaaaaaaaaaa';
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      asked.push({ url, method: init?.method ?? 'GET', body: init?.body as string | undefined });
+      const r: Reply = url === COMMISSIONS ? ok({ commissions: [{ id: cid, scope: 'vsb-a', state: 'authorised', need: { what: 'a made-up plan note' } }] })
+        : url === draftsUrl('vsb-a') ? ok({ drafts: [{ commission_id: 'cm-bbbbbbbbbbbb', state: 'delivered', what: 'made-up',
+          draft: { text: 'A made-up draft.', label: 'a draft composed on the native floor', at: '2026-12-22T00:00:00Z', evidence_level: 'behaviour' } }] })
+        : url === entityJobUrl(cid) ? ok({ job: { id: 'job-aaaa', kind: 'entity.commission' }, said: 'runs only while the switch is on' })
+        : { status: 404, body: { detail: 'not served' } };
+      return { ok: r.status < 400, status: r.status, statusText: '', json: async () => r.body };
+    }));
+    render(<CommissionTrace entity="vsb-a" />);
+    const draft = await screen.findByTestId('commission-draft-cm-bbbbbbbbbbbb');
+    expect(draft.textContent).toContain('a draft composed on the native floor');
+    expect(draft.textContent).toContain('level: behaviour');
+    fireEvent.click(screen.getByTestId(`commission-start-job-${cid}`));
+    await waitFor(() => expect(text('commission-start-said')).toContain('job-aaaa'));
+    const post = asked.find(a => a.method === 'POST')!;
+    expect(post.url).toBe(entityJobUrl(cid));
+    expect(JSON.parse(post.body!)).toEqual({ from_state: 'authorised' });
   });
 });

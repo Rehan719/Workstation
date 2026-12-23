@@ -1,0 +1,213 @@
+{
+ "kit": "recorded-fixture/1",
+ "service": "cdc",
+ "marker": "synthetic: made up by the fixture maker from invented records; no real person, business, address or account",
+ "basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "licence_boundary": "the service's code and licence are not in this tree; this file holds only invented answers in the shape its adapter reads",
+ "exchanges": [
+  {
+   "method": "GET",
+   "path": "/connectors/workstation-reference/config",
+   "query": [],
+   "status": 200,
+   "body": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "127.0.0.1",
+    "database.port": "5432",
+    "database.user": "reference_reader",
+    "database.password": "${file:/run/secrets/reference.properties:password}",
+    "database.dbname": "workstation_reference",
+    "read.only": "true",
+    "topic.prefix": "workstation",
+    "table.include.list": "public.customers,public.orders"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/connectors/workstation-reference/status",
+   "query": [],
+   "status": 200,
+   "body": {
+    "name": "workstation-reference",
+    "connector": {
+     "state": "RUNNING",
+     "worker_id": "127.0.0.1:8083"
+    },
+    "tasks": [
+     {
+      "id": 0,
+      "state": "RUNNING",
+      "worker_id": "127.0.0.1:8083"
+     }
+    ],
+    "type": "source"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/changes",
+   "query": [
+    [
+     "after",
+     "-1"
+    ],
+    [
+     "table",
+     "customers"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "changes": [
+     {
+      "offset": 101,
+      "table": "customers",
+      "op": "r",
+      "after": {
+       "id": 7001,
+       "first_name": "Bexima",
+       "last_name": "Dummerfield",
+       "email": "bexima.dummerfield@example.org",
+       "company_name": "Mockridge Cycles Ltd (made up)",
+       "town": "Sampleford",
+       "updated_at": "2026-11-03T10:00:00Z"
+      }
+     },
+     {
+      "offset": 102,
+      "table": "customers",
+      "op": "c",
+      "after": {
+       "id": 7002,
+       "first_name": "Corvane",
+       "last_name": "Synthwick",
+       "email": "corvane.synthwick@example.net",
+       "company_name": "Fixtureby Foods Ltd (made up)",
+       "town": "Mockbury",
+       "updated_at": "2026-11-04T10:00:00Z"
+      }
+     },
+     {
+      "offset": 103,
+      "table": "customers",
+      "op": "u",
+      "after": {
+       "id": 7001,
+       "first_name": "Bexima",
+       "last_name": "Dummerfield",
+       "email": "bexima.dummerfield@example.org",
+       "company_name": "Mockridge Cycles Ltd (made up)",
+       "town": "Sampleford",
+       "updated_at": "2026-11-05T10:00:00Z"
+      }
+     },
+     {
+      "offset": 104,
+      "table": "customers",
+      "op": "d",
+      "after": null
+     }
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/changes",
+   "query": [
+    [
+     "after",
+     "104"
+    ],
+    [
+     "table",
+     "customers"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "changes": [
+     {
+      "offset": 105,
+      "table": "customers",
+      "op": "u",
+      "after": {
+       "id": 7002,
+       "first_name": "Corvane",
+       "last_name": "Synthwick",
+       "email": "corvane.synthwick@example.net",
+       "company_name": "Fixtureby Foods Ltd (made up)",
+       "town": "Mockbury",
+       "updated_at": "2026-11-07T10:00:00Z"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/changes",
+   "query": [
+    [
+     "after",
+     "105"
+    ],
+    [
+     "table",
+     "customers"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "changes": []
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/changes",
+   "query": [
+    [
+     "after",
+     "-1"
+    ],
+    [
+     "table",
+     "orders"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "changes": [
+     {
+      "offset": 11,
+      "table": "orders",
+      "op": "c",
+      "after": {
+       "id": 7004,
+       "first_name": "Elowyn",
+       "last_name": "Fictionsby",
+       "email": "elowyn.fictionsby@example.org",
+       "company_name": "Exampleson Logistics Ltd (made up)",
+       "town": "Placeham",
+       "updated_at": "2026-11-03T10:00:00Z"
+      }
+     },
+     {
+      "offset": 9,
+      "table": "orders",
+      "op": "u",
+      "after": {
+       "id": 7004,
+       "first_name": "Elowyn",
+       "last_name": "Fictionsby",
+       "email": "elowyn.fictionsby@example.org",
+       "company_name": "Exampleson Logistics Ltd (made up)",
+       "town": "Placeham",
+       "updated_at": "2026-11-01T10:00:00Z"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

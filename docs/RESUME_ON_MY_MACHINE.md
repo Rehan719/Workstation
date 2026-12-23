@@ -647,6 +647,16 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2962 (G69, the sitting of 21 Dec 2026): act 8's ERP half (ERPNext) needs about 25 GB free disk and more than
     8 GB of memory; choose another machine, or a cloud worker with Docker, for steps 14 to 25. Default if you say
     nothing: the ERP stays off and its adapter runs on its recording only.
+  - FU-2977 (G60, W3124-W3126): at a sitting, if you choose, install Java, the Tika server, Debezium on Kafka Connect
+    with a loopback reference database of made-up records, and the process-mining service's image, on your own
+    machine only; set one switch (SERVICE_CDC, SERVICE_TIKA or SERVICE_PM4PY) for one terminal and run each module
+    against its service. Default if you say nothing: all three stay off and run on recordings only.
+  - FU-2978 (G60, W3127): at a sitting, if you choose, pin the lineage library's own environment
+    (`scripts/worker_lock.py`); a round then writes its adapter. Default if you say nothing: the lock stays pending and
+    the export runs without the library.
+  - FU-2979 (G60, W3128): at a sitting, if you choose, pin DuckDB's own environment (`scripts/worker_lock.py`); a round
+    then runs its adapter once on a made-up staged file. Default if you say nothing: the lock stays pending and nothing
+    is profiled.
   - FU-2855 (G50, W1913; G65): the duas come from a kept selection of Hisn al-Muslim (the sunnah.com source row is
     current); it closes when a scholar on the roster approves the entries' exact texts. Default if you say nothing: no
     dua is shown, and the page says why.
@@ -667,6 +677,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     It covers all 132 topics (the daily essentials up to 3 each, at most 150 of 268). The selection is adopted by
     your rulings of 2026-12-18; a scholar confirms it before the public release. Default if
     you say nothing: the selection stays empty and no dua is shown.
+    G74 (your sitting of 22 Dec 2026, retry 4 done): your selection landed, 150 references, references only; the
+    texts are on your laptop only. Your admission commit was not taken: whether it lands is yours to decide.
+  - FU-2991 (G74): before the duas' public release, a scholar on the roster confirms your selection and approves each
+    entry's exact text (H09). Default if you say nothing: the public is shown no dua.
+  - FU-2992 (G74): whether, and when, the live server fetches the selected texts itself. Default if you say nothing:
+    nothing is fetched there and the server shows no dua.
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
     each list says it is empty.
@@ -699,6 +715,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (GNU GPL) needs a solicitor's advice before use; EveryAyah needs written permission from each reciter or
     publisher; Archnet (non-commercial) needs written permission if wanted. Default if you say nothing: none is
     used; nothing is released.
+  - FU-2995 (G63, FU-2511): the demo's launcher no longer names its small model; at your next laptop sitting run
+    `python scripts/demo_backend.py remember-model <the small model's tag>` once (or set WS_MODEL_RUNTIME_SMALL),
+    then `python scripts/demo_backend.py check`. Default if you do nothing: the demo there reads no small model.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
@@ -795,6 +814,7 @@ and says which. Type the address yourself: preview refuses a link from another s
 From the repository folder, with the pages built as above:
 
     python scripts/demo_backend.py seed      # once: the made-up example, in the demo's own store
+    python scripts/demo_backend.py remember-model TAG   # once: the tag of the small local model the demo uses
     python scripts/demo_backend.py prepare   # online, once: the Qur'an text the search and studio show
     python scripts/demo_backend.py check     # READY, or which item failed
     python scripts/demo_backend.py           # serves the demo on http://127.0.0.1:8040
@@ -802,7 +822,9 @@ From the repository folder, with the pages built as above:
 
 `--minutes N` sets the whole walk, `--search WORD` (or DEMO_SEARCH) changes the search word (default "guidance"),
 and `--live` adds one short live step with the local model: not on the day unless the check timed the model fast.
-The demo never reads your real data, keeps sign-in off and sets none of the held switches.
+The demo never reads your real data, keeps sign-in off and sets none of the held switches. The small model is
+read from your machine, never from the repository (G63): the role setting WS_MODEL_RUNTIME_SMALL, else the tag
+`remember-model` kept in the demo's own store; DEMO_MODEL still overrides both for one run.
 
 ## Deciding an approval while sign-in is off: the console (W2111 item 10, merged round G10)
 

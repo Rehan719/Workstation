@@ -53,6 +53,7 @@ def test_g67b_books_the_owners_shape_passes_the_book_step_and_the_whole_run(monk
     chapters (1 to 132) and the entries (1 to 267 and 75a) exactly as before and chooses: the book step no longer
     refuses this shape."""
     from agentic_core.religious_domain.worship import hisn
+    G65.owners_selection()                               # G74: the tree holds the Owner's run, to its rules
     sel = _mod("hisn_select")
     book1 = BOOKS["data"][0]
     assert (book1["hadithStartNumber"], book1["hadithEndNumber"], book1["numberOfHadith"]) == (1, 267, 268)
@@ -94,6 +95,7 @@ def test_g67b_books_refuses_a_second_book_none_or_an_introduction_with_entries(m
     L1 a second book with entries; L2 no book with entries (the introduction alone, or two); L3 an introduction that is
     not the empty shape (entries counted, a start or end not 0, a count written as false or a string, no bookNumber
     string); L4 the one book without entries counted, or a total that is not the list's length."""
+    G65.owners_selection()                               # G74: the tree holds the Owner's run, to its rules
     book1 = BOOKS["data"][0]
     cases = {
         "L1 two books": _list(_intro(), book1, dict(book1, bookNumber="2", hadithStartNumber=1, hadithEndNumber=9,

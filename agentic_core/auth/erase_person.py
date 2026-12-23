@@ -178,6 +178,10 @@ HOOKS = {
                   "month's published figures do not change; who proposed or decided a spend shown as \"an erased "
                   "account\"; the gifts stay in QEP's books (G56, W1921)", "the account's id",
                   "agentic_core.economy.qep_trust:erase_hook"),
+    #  G70 (FU-2919): an invited adult's invitations and their own words, taken out whole
+    "qep_trust/interest.json": ("an invited adult's invitations to express interest in QEP and their own words, taken out "
+                           "whole (G70, FU-2919)", "the account's id",
+                           "agentic_core.economy.qep_trust:erase_interest_hook"),
     "customers": ("who recorded an entity's customer record, a request's move or a customer's rating, shown as \"an erased "
                   "account\"; the records are the entity's, kept with it (decision 19; G56, W1926)",
                   "the account's id and name", "agentic_core.customers.records:erase_hook"),
