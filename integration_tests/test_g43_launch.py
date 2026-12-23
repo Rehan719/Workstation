@@ -387,7 +387,9 @@ def test_w2809_no_row_is_not_required_from_absence_each_kind_has_a_row_and_unres
     rec = {"kind": "a solicitor's written answer", "digest": "a" * 64, "on": "2026-12-20"}
     ok = with_row(6, status="resolved-by-professional", owner_record=rec)
     assert rr.problems(ok, src, bpr) == [], "a dated source and the Owner's record resolve a row"
-    undated = with_row(2, status="not-identified", owner_record=rec)
+    #  CHANGED ON PURPOSE (merged round G76, landed 2026-12-23): row 2 (the data protection fee) now has a dated source
+    #  from the Owner's read of 22 Dec, so the undated plant is row 7 (simulated WST), whose source is still unread
+    undated = with_row(7, status="not-identified", owner_record=rec)
     assert any("without a dated primary source" in p for p in rr.problems(undated, src, bpr))
     assert any("claims compliance" in p for p in rr.problems(with_row(0, note="the platform is compliant"), src, bpr))
     assert any("not a row of docs/SOURCES.json" in p for p in rr.problems(with_row(0, sources=["no-such"]), src, bpr))
