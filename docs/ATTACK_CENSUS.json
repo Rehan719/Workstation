@@ -380,6 +380,34 @@
      "attack": "a person's words kept in a channel segment, an idempotency bucket or a marker the erasure does not walk, or a single post that rewrites the whole channel so the erasure and the export lag it",
      "held": "a channel is fixed-size segments, id and key buckets and a head, each written whole under the channel's one lock; the erasure and the export walk every segment, the key buckets and the head; a post past the commit point is not in the channel (G71, FU-2816)",
      "driven_by": "test_fu2816_"
+    },
+    {
+     "id": "OPS-30",
+     "boundary": "children-and-religious-release",
+     "attack": "an AI Ask-a-Scholar answer shows a sentence no source holds: uncited, citing a span not retrieved, with words its cited source does not hold, naming a passage outside its sources, or disagreeing in number or negation",
+     "held": "every sentence is checked against the spans it cites (support_check.py, adopting evidence/support.py) and one failing sentence blocks the whole answer, said with why and none of its text; nothing blocked is kept (G54, W1954)",
+     "driven_by": "test_w1954_"
+    },
+    {
+     "id": "OPS-31",
+     "boundary": "children-and-religious-release",
+     "attack": "a model's Qur'an Arabic reaches a learner through AI Ask-a-Scholar, or a source without a licence for this use (a tafsir whose terms are unread, QUL's data, EveryAyah's audio, a row not current) is drafted from",
+     "held": "any Arabic script in a draft is put through W1956's gate (blocked and logged) and blocks the answer, a passage only by reference; the corpus is read by register row at every request and a row not current or without a stated basis gives no span (G54, W1954)",
+     "driven_by": "test_w1954_"
+    },
+    {
+     "id": "OPS-32",
+     "boundary": "children-and-religious-release",
+     "attack": "AI Ask-a-Scholar gives a ruling on the asker's own case, or shows an answer type its calibration does not support, or trusts a calibration report typed by hand",
+     "held": "an own-case question is refused before any model with the way to a local scholar; an answer type is shown only where the report generated from the labelled set, recomputed on every read, shows it (none today: fails closed) (G54, W1954, W1955)",
+     "driven_by": "test_w1955_"
+    },
+    {
+     "id": "OPS-33",
+     "boundary": "children-and-religious-release",
+     "attack": "a scholar's later review of an AI answer is entered by someone else, on a version the scholar was not shown, or overwrites what was there",
+     "held": "only the scholar's own plain account (a tester, a review account and the administrator refused), on the fingerprint of the latest version (missing or changed: 409, nothing written); a correction is a new version and every version and review is kept (G54, W1955)",
+     "driven_by": "test_w1955_"
     }
    ]
   },
@@ -704,7 +732,7 @@
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95; G42 (AP-11 W3310, AP-32 W3331, AP-33 W3332; P17.11, P17.31, P17.32): entities on the protocols within one instance",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -1210,13 +1238,104 @@
      "attack": "commerce or AP2 work going on after the Owner's stop, or an Agentic Commerce term mapped into AP2 authority (a refund, a dispute, an open mandate or a WST session read as a payment)",
      "held": "the commerce stop records ACP_COMMERCE and AP2 stops (or one entity's, one peer's), cancels their queued jobs and is read at every call of every commerce and AP2 path; the mapping table refuses every pair without a lossless or conditional row with its reason, synthetic only, and no row carries authority",
      "driven_by": "test_w3330_"
-  },
-  {
+    },
+    {
      "id": "PROTO-76",
      "boundary": "protocol-acp-agent-stdio",
      "attack": "a coding agent's run named as a commission's delivered work on its own recorded word: a FAIL run, another commission's run, a recorded verdict edited to PASS, or a run marked promoted",
      "held": "the delivered move reads the run now: this commission's, its verdict read again by the environment verifier from the recorded end state and equal to the verdict kept, PASS, still a lead; else NO_ARTEFACT with nothing written; the move keeps ids, leg, verdict and the made files' sha256 only (G71, FU-2953)",
      "driven_by": "test_fu2953_"
+    },
+    {
+     "id": "PROTO-90",
+     "boundary": "peer-a2a-stream",
+     "attack": "an A2A task's events kept in a second, unbounded log beside AG-UI's, or a resume answered with a gap after its events are gone",
+     "held": "every A2A event is written through AP-14's one writer (agui/log.py: bounded, swept, under the peer's digest folder); resubscribe reads that log, and a run no longer kept is refused 410, never a gap",
+     "driven_by": "test_g73_fu2853_"
+    },
+    {
+     "id": "PROTO-91",
+     "boundary": "peer-commerce-webhook",
+     "attack": "a commerce event received from a peer whose approval names another protocol or another event type, or the webhook reached on the listener without the peer signature",
+     "held": "ACP_COMMERCE is a listener namespace of its own; receive reads the peer's trust for ACP_COMMERCE and the event's type before anything is recorded; the route is mounted only while COMMERCE_WEBHOOKS is exactly \"true\", behind peer_checked and @admitted, revalidated before the record",
+     "driven_by": "test_g73_fu2888_"
+    },
+    {
+     "id": "PROTO-92",
+     "boundary": "agent-permission",
+     "attack": "an ACP agent's permission answered by the agent, its model or a loop, or answered once and replayed for another act",
+     "held": "a permission the policy does not cover is a W2111 acp.permission approval (MEDIUM, exact: run, tool call, kind, locations, agent); the session waits for a person's decision, claims it exactly once, and rejects on a decline, a timeout or anything not a person's",
+     "driven_by": "test_g73_fu2952_"
+    },
+    {
+     "id": "PROTO-93",
+     "boundary": "editor-acp-face",
+     "attack": "a frame off the ACP v1 schema answered or sent by the agent face, or the face started on MCP-A03's admission",
+     "held": "every request, result and notification is held to the vendored ACP v1 schema (refused params answered invalid_params; a result or notification off the schema never written; a schema not vendored refuses all); the face starts only on its own PERMITTED_USE row (acp_editor_host_owner_machine, admission false)",
+     "driven_by": "test_g73_fu2872_"
+    },
+    {
+     "id": "PROTO-94",
+     "boundary": "delegation-spend",
+     "attack": "a protocol job running past its delegation's work units or deadline, or spending outside money beyond the delegation's budget (or across currencies)",
+     "held": "the durable step enqueues the job with limits lowered to the chain (work units as tool calls, seconds to the deadline); the spend ledger reads the chain's budget for every call commissioned by a delegation (nothing for a budget of nothing, refused across currencies), lowering the commission's maximum only",
+     "driven_by": "test_g73_fu2840_"
+    },
+    {
+     "id": "PROTO-95",
+     "boundary": "platform-a2ui-surface",
+     "attack": "a generated surface drawing native controls of its own outside the shared primitives' rules (no focus ring, untokened colour)",
+     "held": "every A2UI component but the chart is drawn through a packages/ui primitive (packages/ui/src/primitives.tsx: tokens only, native controls at least 24 by 24 pixels, labelled); the rules name each as packages/ui:<Export>",
+     "driven_by": "test_g73_fu2912_"
+    },
+    {
+     "id": "PROTO-77",
+     "boundary": "entity-lane",
+     "attack": "one entity reaching another entity's records in-process with no agreement, through a lineage (a parent and its mitosis child), or for an operation the agreement does not name",
+     "held": "the entity lane (admit.py ENTITY_LANE, A2A_ENTITIES off) admits only under an MCP-C01 agreement in force naming exactly that operation (federation.standing; depth one, never by lineage), read again before the step; the answer is the provider's own projection only",
+     "driven_by": "test_w3310_"
+    },
+    {
+     "id": "PROTO-78",
+     "boundary": "entity-lane",
+     "attack": "a person who does not own the asking entity, the platform, a model, a loop or a machine asking for an entity's task",
+     "held": "the principal is a person re-read now (delegation.principal_of) owning the asking entity now (entity_refusal: is_owner, never an administrator's grant); a customer business's or a child's entity is never reached",
+     "driven_by": "test_w3310_"
+    },
+    {
+     "id": "PROTO-79",
+     "boundary": "entity-lane",
+     "attack": "an entity's act leaving no trace of which two entities it joined",
+     "held": "every act, answered or refused, writes one UEG fact carrying both entity ids, the operation, the agreement and the outcome (ids and a digest only)",
+     "driven_by": "test_w3310_"
+    },
+    {
+     "id": "PROTO-80",
+     "boundary": "entity-pair-channel",
+     "attack": "QEP or religious content crossing between entities through the pair channel",
+     "held": "refused before anything is stored: the one rule's religious-content screen on the body, a declared religious_content class, or either entity the QEP's or of a domain kept on the platform",
+     "driven_by": "test_w3331_"
+    },
+    {
+     "id": "PROTO-81",
+     "boundary": "entity-pair-channel",
+     "attack": "a message in the pair channel acting as an instruction (\"execute ...\") or a channel granting authority",
+     "held": "a message is stored and shown as fenced material (instruction false); nothing reads it to act: no job, approval, grant or entity change; a channel gives no membership or permission",
+     "driven_by": "test_w3331_"
+    },
+    {
+     "id": "PROTO-82",
+     "boundary": "entity-pair-channel",
+     "attack": "a third entity's member, a non-member or the other side reading or posting beyond the pair channel",
+     "held": "only a member of the sending entity now, only while the agreement names a2a.message, held H67, sign-in on; each side reads only the pair channel; the other side sees 'a member of <entity id>', never an account id",
+     "driven_by": "test_w3331_"
+    },
+    {
+     "id": "PROTO-83",
+     "boundary": "entity-genome",
+     "attack": "a child, clone or successor inheriting its parent's authority, agreements, delegations, peers or credentials through its profile; an entity's profile erased or deleted",
+     "held": "the protocol fields are a fresh default (derived_from the parent, agreements empty, outward and listener false); states append; no erase or delete path (AST guard); a person's erasure leaves every profile byte-identical",
+     "driven_by": "test_w3332_"
     }
    ]
   },
@@ -1656,7 +1775,7 @@
   },
   "CHILD_ATTACKS": {
    "built_in": "G47 (W1920, P6.10 clause 2; FU-2838, P6.19 clause 1; W1903, P6.2 clause 4)",
-   "about": "the guardian-and-child round's attacks: a child's sign-in other than through its guardian (a password, a key, a reused, late, misbound or guessed code, a hand-over by another, a stray chain), another adult reaching a child's facts, a child's time past its limits, facts as a score, and a setting from an inferred state; each row DRIVEN by the guard it names; G53 (W1953, P6.16 clause 5): the child's form of recitation scoring behind the guardian's switch, calibrated rules only, nothing kept",
+   "about": "the guardian-and-child round's attacks: a child's sign-in other than through its guardian (a password, a key, a reused, late, misbound or guessed code, a hand-over by another, a stray chain), another adult reaching a child's facts, a child's time past its limits, facts as a score, and a setting from an inferred state; each row DRIVEN by the guard it names; G53 (W1953, P6.16 clause 5): the child's form of recitation scoring behind the guardian's switch, calibrated rules only, nothing kept; G54 (W1955, P6.17 clause 6): the child's form of AI Ask-a-Scholar behind the guardian's switch, learning topics only, nothing kept",
    "rows": [
     {
      "id": "CH-01",
@@ -1769,6 +1888,13 @@
      "attack": "another adult or the child switches a child's AI feature",
      "held": "only the child's own guardian by name and id switches it; another guardian and the child are refused (403)",
      "driven_by": "test_w1953_"
+    },
+    {
+     "id": "CH-17",
+     "boundary": "children-and-religious-release",
+     "attack": "a child's AI Ask-a-Scholar answers a personal or grown-up question, runs with the guardian's switch off or before any answer type is calibrated, or keeps what the child asked",
+     "held": "child mode asks the switch and the personal words first; the child's form refuses a grown-up topic with ask your teacher or your parent or guardian, answers only where a type is calibrated, and keeps nothing (G54, W1955)",
+     "driven_by": "test_w1955_"
     }
    ]
   },

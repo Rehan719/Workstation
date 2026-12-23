@@ -71103,7 +71103,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (merged round G62, FU-2700, 2026-12-22): a generator, not a census: it draws the installed
         #  app's PNG icons from the favicon; its --check exits 1 when a written icon differs from what the mark draws
         "scripts/render_app_icons.py": "draws public/icon-192.png and icon-512.png from public/favicon.svg (--check "
-                                       "exits 1 when either is not what the mark draws)"}
+                                       "exits 1 when either is not what the mark draws)",
+        #  CHANGED ON PURPOSE (W-OUT review 1, FU-3360): a module the browser smoke and appearance checks import, not a
+        #  census: it answers the Qur'an text routes in their own browser from the app's captured answers
+        "scripts/qep_text_stood_in.mjs": "answers the Qur'an text routes in the browser checks' own browser from the "
+                                         "app's captured answers (a 503 for a reference no capture holds)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -83675,6 +83679,10 @@ def test_w970_p522_every_census_surface_is_in_exactly_one_slice_and_the_slices_a
     held_pages = sorted(x for s in out["slices"].values() for x in s["pages"])
     assert held_routes == sorted(routes) and held_pages == sorted(pg["path"] for pg in pages), "the slices are not the census"
     assert declared["overlap"] == [] and all(s["holds"] for s in declared["slices"])
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2948, P14.9): agentic_core/mcp/* serves no route, so it is a
+    #  place BESIDE the entities slice (declared "beside"), read by partition (beside_problems) and handed with its slice
+    assert [(b["id"], b["joins"]) for b in declared["beside"]] == [("mcp-stdio", "entities")]
+    assert "agentic_core.mcp.server" in declared["beside"][0]["modules"]
 
     #  each failure, planted on a small census
     small = {"routes": ["GET /a", "GET /b"], "pages": [{"path": "/p", "component": "P"}],
@@ -137972,6 +137980,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "agentic_core/interop/ap2/mapping.py": "G36 (W3330) - the ACP to AP2 mapping runs in the synthetic mode only; no "
                                                "account's tester field is read",
         #  CHANGED ON PURPOSE (G48, W1910, 2026-12-18): counts read a tester's fields to leave the account out of every count
+        #  CHANGED ON PURPOSE (merged round G54, review 1; landed 2026-12-23): until H22 is released the child's form
+        #  answers only a made-up child marked synthetic (a review account); it reads the mark to hold everyone else
+        "agentic_core/religious_domain/ask_scholar/draft.py": "G54 (W1955, P6.17 cl 6) - the child's form answers only "
+                                                              "a made-up child marked synthetic until H22 is released",
         "agentic_core/religious_domain/counts.py": "G48 (W1910, P6.5 cl 4) - an AI tester's or a tester-role account is "
                                                    "never counted; it reads to leave out",
         #  CHANGED ON PURPOSE (G51, W1914, W1915, 2026-12-19): community refuses an AI tester's account any write
@@ -138772,8 +138784,13 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (merged round G41): a round's placeholder hold (H100 and up) is renumbered at its landing
     #  CHANGED ON PURPOSE (2026-12-23, merged round G41: W3121, W3333): H66 (the one Centre page), held for the review
     #  accounts like the rest
-    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 67)], list(rows)
-    assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G42: W3331, FU-2734): H67 (two entities' own channel; placeholder
+    #  H67 at the build, numbered at G42's carry onto G71), built and held as a gate (found by its id in test_g42_entities.py's test_g42_)
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2682): H68 (placeholder H128 at the build, numbered
+    #  at its landing), the hold "MCP connectors" sited in agentic_core/mcp/perimeter.py (how "release": found by its what,
+    #  released only by the Owner's dated record, never opened for a review account), so ordered by number
+    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 69)], list(rows)
+    assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25", "H68"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
     assert set(built) >= {"H01", "H24", "H25"}, set(built)
@@ -138845,6 +138862,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 #  sentence, in the two modules that ask it
                 p.name in ("articulation.py", "palace.py") and p.parent.name == "immersive"
                 and 'holds.is_open("H16", ' in t) or (
+                #  CHANGED ON PURPOSE (2026-12-22, merged round G54, W1954): H22's gate, AI Ask-a-Scholar; its routes
+                #  answer the standing 423 and ask the package's opens(), which holds is_open("H22", ...)
+                p.as_posix().endswith("religious_domain/ask_scholar/api.py") and "_pkg.opens(who)" in t and
+                'holds.is_open("H22", ' in (p.parent / "__init__.py").read_text(encoding="utf-8")) or (
                 #  moved on purpose 2026-12-05: W1975 (F05) review - H21's, H29's, H35's and H37's gates answer 423 as every hold does
                 p.as_posix().endswith("religious_domain/recitation_scoring/__init__.py") and 'is_open("H21", ' in t) or (
                 p.as_posix().endswith("religious_domain/memorisation_extras/__init__.py") and 'is_open("H29", ' in t) or (
@@ -142166,8 +142187,11 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     #  G53 (W1953, P6.16 clause 5), ON PURPOSE: recitation scoring's seam is filled - built, and on this machine (no
     #  acoustic model installed) it says so in a child's words instead of "coming"
     from agentic_core.religious_domain.recitation_scoring import pipeline as _rsp
+    #  G54 (W1955, P6.17 clause 6), ON PURPOSE: AI Ask-a-Scholar's seam is filled - built, and with no answer type
+    #  calibrated on this machine it says so in a child's words instead of "coming"
+    from agentic_core.religious_domain.ask_scholar import draft as _asd
     assert [(f["id"], f["on"], f["coming"], f["said"]) for f in home["learning"]] == [
-        ("recitation_scoring", True, False, _rsp.CHILD_NOT_READY), ("ask_a_scholar", True, True, ca.COMING_CHILD)]
+        ("recitation_scoring", True, False, _rsp.CHILD_NOT_READY), ("ask_a_scholar", True, False, _asd.CHILD_NOT_READY)]
     assert all("computer" in f["label"].lower() and "not" in f["label"] for f in home["learning"])
     ts = home["tell_someone"]
     #  W3402 (2026-12-12), ON PURPOSE: the Owner is the named safeguarding lead (the Owner's ruling of 12 Dec; FU-2076)
@@ -142211,8 +142235,9 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
         n = notice[f["id"]]
         assert "AI-generated" in n["ai"] and "teacher or scholar does not check" in n["ai"], n
         #  G53 (W1953), ON PURPOSE: recitation scoring is built; its notice says it does not work on this machine yet
-        assert n["calibrated"] and "switch this off" in n["switch"] and (
-            n["now"] == _rsp.GUARDIAN_NOT_READY if f["id"] == "recitation_scoring" else f["rounds"] in n["now"]), n
+        #  G54 (W1955), ON PURPOSE: AI Ask-a-Scholar is built too; its notice says no answer type is calibrated yet
+        assert n["calibrated"] and "switch this off" in n["switch"] and n["now"] == (
+            _rsp.GUARDIAN_NOT_READY if f["id"] == "recitation_scoring" else _asd.GUARDIAN_NOT_READY), n
     #  review 2 (2026-11-29): keeping is said as coming while scoring is, and nothing says a recording is scored today
     #  G53 (W1953), ON PURPOSE: scoring is built; this version keeps nothing of a child's recording, either way
     assert notice["keep_recordings"]["now"] == ca.KEEP_NOTHING_YET and "scored" not in notice["keep_recordings"]["does"]
@@ -142244,7 +142269,8 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
         a = client.post(f"{H}/ask", headers=heads["child"], json={"question": q}).json()
         assert (a["answered"], a["said"]) == (False, ca.PERSONAL) and ca.ASK_WORDS in a["said"].lower(), a
     a = client.post(f"{H}/ask", headers=heads["child"], json={"question": f"what is a long vowel {mark}"}).json()
-    assert (a["answered"], a["said"]) == (False, ca.COMING_CHILD), a
+    #  G54 (W1955), ON PURPOSE: the child's form answers that it is not ready (no answer type calibrated), not "coming"
+    assert (a["answered"], a["said"], a["kept"]) == (False, _asd.CHILD_NOT_READY, False), a
     audio = bytes(range(256)) * 40 + mark.encode()                     # a made-up signal, no voice
     for keep_on in (False, True):
         k = client.post(f"{H}/guardian/{N['child']}/keep-recordings", headers=heads["adult"], json={"on": keep_on})
@@ -142348,7 +142374,8 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
     assert not re.search(r"complian", json.dumps(hd), re.I)
     #  review 2 (2026-11-29): no heading says a feature still coming works today
     #  G53 (W1953), ON PURPOSE: recitation scoring's seam is filled (the child's form); AI Ask-a-Scholar's waits
-    assert set(ca.SEAMS) == {"recitation_scoring"} and not re.search(r"is scored|are scored", json.dumps(hd["headings"]), re.I)
+    #  G54 (W1955), ON PURPOSE: AI Ask-a-Scholar's seam is filled too (its child's form)
+    assert set(ca.SEAMS) == {"recitation_scoring", "ask_a_scholar"} and not re.search(r"is scored|are scored", json.dumps(hd["headings"]), re.I)
     gate = (root / "apps/workstation-superapp/src/components/ChildModeGate.tsx").read_text(encoding="utf-8")
     assert "if (mode === 'held') return <Holding failed again={again} />;" in gate      # review 2: it fails closed
     assert ".catch(() => { if (live) setMode('held'); });" in gate
@@ -147300,6 +147327,18 @@ def _g51_w1719(kind, a_name, can):
     return rid
 
 
+def _g54_w1719_answer(a_name, can):
+    """G54 (W1955) - A's AI Ask-a-Scholar answer, kept as answers.keep keeps one. Returns its id."""
+    from agentic_core.religious_domain.ask_scholar import answers as _a54
+    return _a54.keep({"username": a_name, "user_id": a_name + "-id"}, f"w1719 {can}", "theme",
+                     [{"text": f"w1719 {can}", "cites": ["E1"]}], [])
+
+
+def _g54_w1719_store():
+    from agentic_core.religious_domain.ask_scholar import answers as _a54
+    return _a54._path()
+
+
 def _g51_w1719_store():
     from agentic_core.religious_domain import community as _c51
     return _c51._path()
@@ -148134,6 +148173,9 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "community_event_id": (lambda: _g51_w1719("event", full["a"], can), None,
                                lambda i: digest(_g51_w1719_store())),
         "question_id": (lambda: _g51_w1719("question", full["a"], can), None, lambda i: digest(_g51_w1719_store())),
+        #  CHANGED ON PURPOSE (2026-12-22, merged round G54: W1955): A's AI Ask-a-Scholar answer (kept as the module
+        #  keeps one), read and reviewed as B (not its asker, no scholar): answered as for no answer; bytes unchanged
+        "answer_id": (lambda: _g54_w1719_answer(full["a"], can), None, lambda i: digest(_g54_w1719_store())),
         #  CHANGED ON PURPOSE (2026-12-18, merged round G52, W1916): a live teaching session the circle's onboarded
         #  teacher schedules for A alone, read, joined, signalled and changed as B (a learner of the same circle, not in
         #  it); the sessions' store bytes held
@@ -158943,8 +158985,9 @@ def test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held
         "L2: a reviewer's account approved the wording", r.text[:200])
     assert client.get("/api/v1/qep/circle/teaching", headers=H[A]).json()["attestations"] == []
     panel = (root / "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx").read_text(encoding="utf-8")
-    assert "const WORDING_KEY = 'circle-attestation-wording:';" in panel and \
-        "(content_key.startsWith(TAJWID_KEY) || content_key.startsWith(WORDING_KEY)) && seen_hash" in panel, (
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G54, FU-2154's panel part): the panel sends the fingerprint the
+    #  queue lists for every item, the wording's among them, in place of a list of the keys that send one
+    assert "const seen = seen_hash ? { seen_hash } : {};" in panel and "...seen" in panel, (
             "L2: the panel does not send the fingerprint of the wording shown")
     assert _pn.WORDING_KEY.startswith(_sr.ATTESTATION_WORDING_PREFIX)
     r = client.post("/api/v1/scholar-review/decide", json={**ask, "seen_hash": _sr.body_hash(_pn.WORDING)},
@@ -173696,20 +173739,24 @@ def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_p
     #  L2 - a ruling question: no passage as its answer, "this needs a scholar", where Ask a Scholar is, nothing sent
     #  CHANGED ON PURPOSE (2026-12-19, merged round G51, W1915): Ask a Scholar by people is built (H14 built and sited),
     #  so the answer names it (ASK_BUILT); H22 (the AI draft) is still not built
-    built_said = ss.NEEDS_SCHOLAR + ss.ASK_BUILT.format(which="Ask a Scholar, answered by people")
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G54, W1954): AI Ask-a-Scholar is built too (H22 built and sited), so
+    #  the answer names both
+    _g54_which = "Ask a Scholar, answered by people; AI Ask-a-Scholar, every sentence checked against its source"
+    built_said = ss.NEEDS_SCHOLAR + ss.ASK_BUILT.format(which=_g54_which)
     for q in ("Is it haram to listen to music?", "patient in prayer: is it allowed"):
         r = client.post(S, json={"query": q}, headers=LA)
         got = r.json()
         assert r.status_code == 200 and got["passages"] == [] and got["matched"] == 0, json.dumps(got)[:300]
         assert got["ruling"]["said"] == built_said and got["ruling"]["sent"] is False
         assert got["ruling"]["built"] is True and got["ruling"]["which"] == [
-            {"hold": "H14", "what": "Ask a Scholar, answered by people"}], got["ruling"]
+            {"hold": "H14", "what": "Ask a Scholar, answered by people"},
+            {"hold": "H22", "what": "AI Ask-a-Scholar, every sentence checked against its source"}], got["ruling"]
         assert "Ask a Scholar is where this question goes" in got["said"] and en[(2, 5)] not in r.text
         r = client.post(C, json={"question": q}, headers=LA)
         got = r.json()
         assert r.status_code == 200 and got["ruling"]["said"] == got["said"] == built_said
         assert got["appearance"] == ss.APPEARANCE, got
-    assert _holds.row("H14")["built"] and not _holds.row("H22")["built"]
+    assert _holds.row("H14")["built"] and _holds.row("H22")["built"]     # CHANGED ON PURPOSE (2026-12-22, G54): H22 built
 
     #  L3 and L5 - the companion: only its constants, its appearance fixed; nothing of a question said back
     allowed = {v for v in vars(ss).values() if isinstance(v, str)} | {x for row in ss.LINKS for x in row}
@@ -176126,7 +176173,9 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         #  post's cost is the open row FU-2816, which the hold's condition now rests on
         cost = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
                 if r.get("title", "").startswith("A single post still rewrites its channel's whole document")]
-        assert len(cost) == 1 and cost[0]["status"] == "open" and "before the hold" in cost[0]["title"], [
+        #  CHANGED ON PURPOSE (merged round G71, landed 2026-12-23): G71's segment store made a post's cost flat and
+        #  closed FU-2816 under W3413; the hold still waits on the solicitor and a dated release
+        assert len(cost) == 1 and cost[0]["status"] == "done" and cost[0].get("closed_by") == "W3413", [
             (r["id"], r["status"]) for r in cost]
     finally:
         for s in list(capi._STREAMS):
@@ -177374,8 +177423,10 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     monkeypatch.delenv("SELF_SERVE_SIGNUP_ENABLED", raising=False)
     monkeypatch.setenv("ENVIRONMENT", "development")
     opened = {k for k in table if H.is_open(k, None)}
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2682): H68, "MCP connectors", is built and never opens for a
+    #  review account or the administrator (opens_for_review_accounts false: only the Owner's dated release opens it)
     assert opened == {k for k, r in table.items() if r.get("built") is True and k not in never
-                      and not H.stays_held(r)}, sorted(opened)
+                      and not H.stays_held(r) and r.get("opens_for_review_accounts") is True}, sorted(opened)
     r = client.get("/api/v1/qep/quran-companion")
     got = r.json()
     assert r.status_code == 200 and got.pop("content_role", "platform") == "platform", r.text[:300]
@@ -177466,7 +177517,9 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     monkeypatch.setattr(core, "review_account_kind", lambda user: None)
     monkeypatch.setattr(core, "access_revoked", lambda a: bool(isinstance(a, dict) and a.get("access_revoked_at")))
     monkeypatch.setattr(core, "guardian_refusal", lambda acct, get=None: None)    # the child is refused as a child
-    built = {k for k, r in table.items() if r.get("built") is True and k not in never and not H.stays_held(r)}
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2682): H68 never opens for the administrator either
+    built = {k for k, r in table.items() if r.get("built") is True and k not in never and not H.stays_held(r)
+             and r.get("opens_for_review_accounts") is True}
     rel_built = {k for k in built if H.religious_delivery(table[k])}
     assert {k for k in table if H.is_open(k, dict(accts["owner"]))} == built
     assert {k for k in table if H.is_open(k, dict(accts["person"]))} == rel_built and rel_built
@@ -180102,7 +180155,8 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
        copy, the live repository's git control files unchanged; git status and a plain child Python still work; a
        child started in a session of its own (past the process-group kill) is killed when the copy is removed;
     C2 a candidate's path naming the copy's .git, a Windows stream, a trailing dot or an 8.3 short name: refused; the
-       blinds command's file given as an absolute path: refused; vitest_file (no block reaches Node): held;
+       blinds command's file given as an absolute path: refused; vitest_file (no block reaches Node): refused where the
+       namespace layer is not evaluable (held until merged round G72; FU-2622);
     C3 the copy is a repository of its own: no worktree of the live repository is ever made;
     C4 a manifest naming a kept domain's module outside the old prefixes (agentic_core/api/religion.py, care.py,
        qep_children.py, reactor/religion/): refused; no private-marker list: refused; a register row carrying
@@ -180259,10 +180313,15 @@ def test_w2008c_a_candidates_code_never_reaches_the_live_tree_a_key_or_a_shell_a
             R.norm_path(bad)
     with pytest.raises(R.Refused):
         R.build_argv("blinds", ["/tmp/blinds_w1.py", "-k", "test_w1_"])
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2622): vitest_file is no longer held; it runs only inside the
+    #  namespace layer, and where that layer is not evaluable (here: bubblewrap read as absent) it is refused before any
+    #  copy is made. Its run inside the box is test_fu2622_'s
+    from agentic_core.sandbox import namespace as _ns2622
+    monkeypatch.setattr(_ns2622, "bwrap_path", lambda: None)
     with pytest.raises(R.Refused) as held:
         R.run({"commit": head, "allow": ["pkg/lf.py"], "disk_mb": 1, "candidate": None,
                "commands": [{"name": "vitest_file", "args": ["src/a.test.ts"]}]}, job_id="n05c-held")
-    assert "held" in str(held.value)
+    assert "runs only inside the namespace layer" in str(held.value) and "not evaluable here" in str(held.value)
     #  C2 through the queue: a job whose candidate names the copy's git folder fails, and the jobs route says why
     from agentic_core.organism import jobs as J
     monkeypatch.setattr(J, "free_mb", lambda *a, **k: 1 << 20)     # the disk floor is not what this leg is about
@@ -190185,6 +190244,10 @@ W2808_RELEASED_CALLERS = {
     "agentic_core/religious_domain/screening.py": 1,
     "agentic_core/religious_domain/sourced_search.py": 2,
     "agentic_core/religious_domain/study_companion/__init__.py": 1,
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G54, W1954): AI Ask-a-Scholar's gate asks H22's dated release
+    "agentic_core/religious_domain/ask_scholar/__init__.py": 1,
+    #  CHANGED ON PURPOSE (merged round G54, review 1; landed 2026-12-23): the child's form asks H22's release too
+    "agentic_core/religious_domain/ask_scholar/draft.py": 1,
 }
 W2808_CHILDREN_ROW = ("The children's tools are released to the public by their own gate (the Owner's children-release "
                       "record), which does not ask holds.released, so the release manifest does not yet refuse them")
@@ -193042,7 +193105,9 @@ def test_w2903_every_entity_has_mcp_profile_from_birth_children_carry_no_grant_a
     child = f"vsb-{uuid.uuid4().hex[:10]}"
     V._save_vsb({"vsb_id": child, "name": "G03 child", "born_of": {"parent": vid, "cca_id": "g03"}})
     ch = ae.history(child)
-    assert ch[0]["parent_vsb"] == vid and ch[0]["mcp_profile"] == ae.mcp_default(), ch
+    #  CHANGED ON PURPOSE (G42, AP-33 W3332; P17.32): the interop genome's protocol fields in mcp_profile name the parent
+    #  a child came from (derived_from: capability only); nothing else of the default changes
+    assert ch[0]["parent_vsb"] == vid and ch[0]["mcp_profile"] == ae.mcp_default(None, vid), ch
     assert not [r for r in grants.read() if child in json.dumps(r)], "L3: a grant names the child"
     with _g03_pytest.raises(Exception) as ex:
         server.PlatformSurface(gp).read(f"workstation://entity/{child}/overview")
@@ -194300,7 +194365,9 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     assert lib["library:pypi:websockets"]["imported_by"] == ["agentic_core/app_mvp.py (loads it)"]
     #  CHANGED ON PURPOSE (merged round G26, W3306, 2026-12-13): A2A's types check a message against the vendored A2A
     #  schema with jsonschema (already the lock's, kept as a direct dependency by FU-2502's ruling; nothing added)
+    #  CHANGED ON PURPOSE (merged round G73, FU-2872): the ACP agent face checks its frames against the vendored ACP schema
     assert lib["library:pypi:jsonschema"]["imported_by"] == ["agentic_core/interop/a2a/types.py",
+                                                             "agentic_core/interop/acp_agent/handlers.py",
                                                              "scripts/mcp_conformance.py (loads it)"]
     assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True
     #  imported_by is read, not written down: a file that imports autogen makes it imported, and its finding goes
@@ -196616,7 +196683,8 @@ def test_w3009_the_namespace_layer_refuses_where_it_cannot_seal_and_its_box_bind
     monkeypatch.setattr(NS, "_disables_userns", lambda b: True)
     assert NS.availability()["available"] is True
     assert R.table()["shell_script"].get("namespace") is True
-    assert [n for n, c in R.table().items() if c.get("namespace")] == ["shell_script"]
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2622): vitest_file is a namespace command too
+    assert [n for n, c in R.table().items() if c.get("namespace")] == ["vitest_file", "shell_script"]
 
     #  L2 - the box, as argv
     #  on Windows the test's own temporary folder lies inside the real home, which the box never sees, so the copy
@@ -196679,7 +196747,9 @@ def test_w3009_the_namespace_layer_refuses_where_it_cannot_seal_and_its_box_bind
         if c["argv"][0] == "{python}":
             assert c.get("network_block") is True and not c.get("namespace"), name
     assert "PYTHONNOUSERSITE" in R._block_env(folder / "block", copy, folder, repo)
-    assert R.HELD_COMMANDS.get("vitest_file"), "vitest is held until the worker's boundary is evaluable"
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2622): the boundary is evaluable where bubblewrap is, so
+    #  vitest is no longer held: it runs only inside the box, refused (L1 above) where the layer is not evaluable
+    assert R.HELD_COMMANDS == {} and R.table()["vitest_file"].get("namespace") is True
 
 
 def test_w3009_snoop_inside_the_box_every_way_out_is_refused(client, monkeypatch, tmp_path):

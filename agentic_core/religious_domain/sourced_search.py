@@ -104,7 +104,8 @@ NEEDS_SCHOLAR = ("This needs a scholar: it reads as a question asking for a ruli
 ASK_NOT_BUILT = " Ask a Scholar is not built yet, so nothing was sent; a qualified scholar you choose is the route."
 ASK_BUILT = " Ask a Scholar is where this question goes ({which}); nothing was sent from here: ask it there."
 #  where Ask a Scholar is, by the hold that holds it (P6.7's people, P6.17's AI draft): whichever is built is named
-ASK_HOLDS = (("H14", "Ask a Scholar, answered by people"), ("H22", "Ask a Scholar, an AI draft a scholar reviews"))
+ASK_HOLDS = (("H14", "Ask a Scholar, answered by people"),
+             ("H22", "AI Ask-a-Scholar, every sentence checked against its source"))
 
 #  ── the companion's words: every string it answers is one of these (test_w1911 L3 counts them) ──────────────────────
 COMPANION_SAYS = ("I point to approved material and to the search of the sourced text. I do not explain the Qur'an, I "

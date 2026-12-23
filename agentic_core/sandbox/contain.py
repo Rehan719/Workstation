@@ -41,6 +41,8 @@ SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "A
             "PEER_OUTBOUND",
             #  W3308, W3309 (AP-09, AP-10; merged round G32): the A2A client and A2A push notifications, each off
             "A2A_OUTBOUND", "A2A_PUSH",
+            #  G42 (W3310, W3331; P17.11, P17.31): the entity lane, one entity's A2A acts toward another, off
+            "A2A_ENTITIES",
             #  merged round G39 (OS-07a W3016, P15.18): each separate service's switch, off (agentic_core/adapters/
             #  service.py SERVICES; starting a service is the Owner's act at Sitting 1)
             "SERVICE_TWENTY", "SERVICE_ERPNEXT",
@@ -113,6 +115,46 @@ def scrubbed_env(work: str, extra: Optional[Dict[str, str]] = None) -> Dict[str,
             raise Refused(f"the variable {k} is not handed to a contained process: {why}")
         env[str(k)] = str(v)
     return env
+
+
+#  merged round G72 (FU-2681, P14.13) - THE ONE NAMED RULE THAT HANDS A CONNECTOR'S CREDENTIAL TO ITS CHILD. scrubbed_env
+#  refuses every variable named as a key or secret, and that rule is not weakened: hand_credential is the only exception,
+#  and it is exact. A row of docs/MCP_SERVERS.json may name, as its credential_ref, only the machine variable
+#  credential_name(its own id) (WS_MCP_CREDENTIAL_<ROW ID>): never another row's, never a switch, never any other
+#  variable. At launch its value is read from the machine environment, by that name, and handed to that row's child alone
+#  as HANDED_AS (MCP_SERVER_CREDENTIAL), after the environment is built from nothing; the result names the variable read
+#  and the name handed, never the value. Nothing is admitted before the audit and no named connector exists before launch
+#  (the Owner's C15), so no row names one in this tree; the guard (test_fu2681_) plants a synthetic row and a made-up
+#  value.
+CREDENTIAL_PREFIX = "WS_MCP_CREDENTIAL_"
+HANDED_AS = "MCP_SERVER_CREDENTIAL"
+_CRED_ROW = __import__("re").compile(r"[A-Za-z0-9_]{1,48}")
+
+
+def credential_name(row_id: Any) -> str:
+    """The one machine variable a row's credential is read from: WS_MCP_CREDENTIAL_<ROW ID, upper case>."""
+    if not isinstance(row_id, str) or not _CRED_ROW.fullmatch(row_id):
+        raise Refused("a credential is named only for a row id of letters, digits and underscores")
+    return CREDENTIAL_PREFIX + row_id.upper()
+
+
+def hand_credential(env: Dict[str, str], *, row_id: Any, credential_ref: Any) -> Dict[str, str]:
+    """FU-2681 - hand exactly this row's credential to exactly the child whose environment `env` is (built by
+    scrubbed_env), as HANDED_AS. Refused (nothing handed) when credential_ref is not credential_name(row_id), names a
+    switch, the machine holds no value by that name, or the environment already carries a credential. Returns
+    {row, read_from, handed_as}: names only."""
+    want = credential_name(row_id)
+    if credential_ref != want:
+        raise Refused(f"row {row_id} names a credential other than its own ({want}); nothing is handed")
+    if want.upper() in SWITCHES or HANDED_AS.upper() in SWITCHES:
+        raise Refused("a credential is never a switch")
+    if any(str(k).upper() == HANDED_AS or str(k).upper().startswith(CREDENTIAL_PREFIX) for k in env):
+        raise Refused("the child's environment already carries a credential; one child receives one row's only")
+    value = os.environ.get(want)
+    if not isinstance(value, str) or not value.strip():
+        raise Refused(f"the machine holds no value for {want}; nothing is launched")
+    env[HANDED_AS] = value
+    return {"row": str(row_id), "read_from": want, "handed_as": HANDED_AS}
 
 
 def _limits(cpu_seconds: int, address_mb: int):

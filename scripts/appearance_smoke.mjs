@@ -95,6 +95,7 @@ const known = [];
 
 const started = Date.now();
 const { chromium } = await import('playwright');
+const { standInQuranText } = await import('./qep_text_stood_in.mjs');
 const browser = await chromium.launch({ args: ['--disable-dev-shm-usage'], ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
 const failures = [];
 const passed = Object.fromEntries(CHECKS.map((c) => [c, 0]));
@@ -186,6 +187,9 @@ for (const appearance of APPEARANCES) {
       status: 200, contentType: 'application/json',
       body: JSON.stringify({ hold: 'stood-in', open: true, said: 'stood in by scripts/appearance_smoke.mjs, in its own browser only', basis: '' }),
     }));
+    //  W-OUT (FU-3360) - the Qur'an text routes answered from the app's own captures in this browser only, so no load
+    //  asks an outside source through the backend (scripts/qep_text_stood_in.mjs)
+    await standInQuranText(ctx);
     const page = await ctx.newPage();
     for (const [route] of ROUTES) {
       const leg = `${route} ${appearance} ${width}px`;

@@ -30,6 +30,16 @@ decision's person is re-checked as that side's owner now.
 THE READ (agentic_core/mcp/server.py): a consumer entity's grant reads workstation://agreed/<provider>/overview or
 .../cascades only when allows(consumer, provider, projection); anything else is the same unknown answer, byte for byte.
 
+G42 (AP-11 W3310, AP-32 W3331; P17.11, P17.31) - THE SAME AGREEMENT CARRIES THE ENTITIES' A2A OPERATIONS IN ONE
+INSTANCE: an entity's A2A task to another (agentic_core/interop/a2a/entities.py, in-process, through the one admission
+order) is admitted only when allows() names exactly that operation for that consumer and provider; and an agreement
+may also name MESSAGE_TOOLS ("a2a.message"): the two entities' own inter-entity channel (agentic_core/org/comms.py's
+A2A carrier), where each side's members post MATERIAL (never an instruction; a channel gives no authority) and read
+only that channel. message_allows() asks for it in either direction (a pair has one live agreement at most: the cycle
+rule refuses the second direction). A message never reaches either entity's own stores, so the agreement's reads stay
+S0; an agreement naming a message records message_ceiling "the pair's own channel, material only". A lineage (a
+parent and its mitosis child) gives no agreement and so opens nothing.
+
 Nothing here listens, connects, launches, reaches a model or issues a token."""
 from __future__ import annotations
 
@@ -42,6 +52,10 @@ AGR_ID = re.compile(r"^agr-[0-9a-f]{16}\Z")
 ENTITY = re.compile(r"^vsb-[0-9a-f]{10}\Z")
 #  S0 reads only: the entity's metadata projections (side-effect class S0, data class entity_metadata)
 TOOLS = ("entity.overview", "entity.cascades")
+#  G42 (AP-32 W3331, P17.31): the one message operation an agreement may also name (the pair's own channel only)
+MESSAGE_TOOLS = ("a2a.message",)
+ALL_TOOLS = TOOLS + MESSAGE_TOOLS
+MESSAGE_CEILING = "the pair's own channel, material only (never an instruction, never either entity's own stores)"
 SIDES = ("provider", "consumer")
 DEPTH = 1
 MAX_DAYS = 30
@@ -162,8 +176,9 @@ def propose(provider: Any, consumer: Any, tools: Any, days: Any, *, side: Any, b
         raise Refused("refused: an agreement's depth is one: a consumer reads the provider's own reads, nothing further")
     if transitive is not False:
         raise Refused("refused: an agreement is never transitive")
-    if not isinstance(tools, (list, tuple)) or not tools or any(t not in TOOLS for t in tools):
-        raise Refused(f"refused: an agreement opens S0 reads only ({', '.join(TOOLS)})")
+    if not isinstance(tools, (list, tuple)) or not tools or any(t not in ALL_TOOLS for t in tools):
+        raise Refused(f"refused: an agreement opens S0 reads only ({', '.join(TOOLS)}) and the pair's own channel "
+                      f"({', '.join(MESSAGE_TOOLS)})")
     if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= MAX_DAYS:
         raise Refused(f"refused: an agreement lasts 1 to {MAX_DAYS} days")
     if side not in SIDES:
@@ -182,6 +197,8 @@ def propose(provider: Any, consumer: Any, tools: Any, days: Any, *, side: Any, b
            "signin_mode": G.signin_mode(), "data_root": G.data_root(), "made_at": _stamp(now),
            "expires_at": _stamp(now + datetime.timedelta(days=days)),
            "decisions": {"provider": None, "consumer": None}, "revoked_at": None, "revoked_by_side": None}
+    if any(t in MESSAGE_TOOLS for t in tools):
+        rec["message_ceiling"] = MESSAGE_CEILING
     rec["decisions"][side] = _decision(by)
     p = G.ledger_path()
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -271,7 +288,9 @@ def refusal(r: Any, ledger: Optional[List[Dict[str, Any]]] = None, now: Optional
     if r.get("depth") != DEPTH or isinstance(r.get("depth"), bool) or r.get("transitive") is not False:
         return "void"
     tools = r.get("tools")
-    if not isinstance(tools, list) or not tools or any(t not in TOOLS for t in tools):
+    if not isinstance(tools, list) or not tools or any(t not in ALL_TOOLS for t in tools):
+        return "void"
+    if any(t in MESSAGE_TOOLS for t in tools) and r.get("message_ceiling") != MESSAGE_CEILING:
         return "void"
     if r.get("revoked_at"):
         return "revoked"
@@ -325,6 +344,32 @@ def allows(consumer: Any, provider: Any, projection: Any) -> bool:
                 and refusal(r, ledger, now) is None:
             return True
     return False
+
+
+def standing(consumer: Any, provider: Any, operation: Any) -> Optional[str]:
+    """G42 (AP-11 W3310): the id of the ONE agreement in force naming exactly this consumer, this provider and this
+    operation now, or None (read fresh; a ledger not read whole names none). Never through a third entity, never by
+    lineage."""
+    if not (isinstance(consumer, str) and ENTITY.match(consumer) and isinstance(provider, str)
+            and ENTITY.match(provider)) or consumer == provider or operation not in ALL_TOOLS:
+        return None
+    try:
+        ledger = _grants().read()
+    except Exception:                                    # noqa: BLE001
+        return None
+    now = _now()
+    for r in ledger:
+        if r.get("kind") == _grants().KIND_AGREEMENT and r.get("provider") == provider \
+                and r.get("consumer") == consumer and operation in (r.get("tools") or []) \
+                and refusal(r, ledger, now) is None:
+            return str(r.get("id"))
+    return None
+
+
+def message_allows(a: Any, b: Any) -> Optional[str]:
+    """G42 (AP-32 W3331): the id of the agreement in force between these two entities, in either direction, naming
+    a2a.message, or None: the pair's own channel is open to both sides' members only while it stands."""
+    return standing(a, b, MESSAGE_TOOLS[0]) or standing(b, a, MESSAGE_TOOLS[0])
 
 
 def opened_to(consumer: Any) -> List[Tuple[str, List[str]]]:

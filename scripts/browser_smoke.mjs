@@ -113,6 +113,10 @@ if (process.env.SMOKE_PARSE_ONLY === "1") {
 const { chromium } = await import('playwright');
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+//  W-OUT (FU-3360) - the Qur'an text routes are answered in this browser from the app's own captures, so the smoke asks
+//  no outside source through the backend (scripts/qep_text_stood_in.mjs)
+const { standInQuranText } = await import('./qep_text_stood_in.mjs');
+const stoodIn = await standInQuranText(ctx);
 const page = await ctx.newPage();
 
 for (const [route, landmarks] of ROUTES) {
@@ -378,4 +382,5 @@ if (failures.length) {
   for (const f of failures) console.error(`  - ${f}`);
   process.exit(1);
 }
+note(`the Qur'an text routes were answered from captures ${stoodIn.length} time(s), and the backend was asked for none`);
 console.log(`\nBROWSER SMOKE PASSED — ${ROUTES.length} routes rendered, plus ${swept.length} swept, no console errors, no fabrications.`);

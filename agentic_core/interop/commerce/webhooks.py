@@ -2,14 +2,19 @@
 
 receive(peer_id, headers, body) verifies one inbound commerce event from a peer and records it. Nothing here sends a
 webhook anywhere: there is no outbound sender (the design's outbound leg waits for an outside engagement, P17.41/42).
-No route mounts it in the platform's app; the protocol listener, itself off, is where a later round mounts it.
+No route mounts it in the platform's app. G73 (FU-2888, P17.42) mounts it on the protocol listener (routes(): POST
+/interop/v1/commerce/webhook, only while COMMERCE_WEBHOOKS is exactly "true"; the listener itself off), behind the peer
+signature (listener_app.peer_checked) and the one admission order (@admitted: the listener's switch for ACP_COMMERCE,
+the peer a listener's caller, its trust naming ACP_COMMERCE and the event's type, peer_material), revalidated before the
+record is written (admit.run).
 
 THE SWITCH: COMMERCE_WEBHOOKS, exactly "true" to receive; OFF (absent) by default and protected (PROTECTED_PATHS,
 contain.SWITCHES). Off, every event is refused before anything is read.
 
 THE CHECKS, in order, the first failure answering (nothing recorded on a refusal):
   the switch; the peer is a current peer on the one list (interop/peers.py) whose trust is not revoked, suspended or
-  degraded, and the scoped stop does not hold it; the peer has a webhook key; the timestamp is within 5 minutes of this
+  degraded, and the scoped stop does not hold it; (G73, FU-2888) a person's approval of the peer names ACP_COMMERCE
+  and the event's type (peers.trust_refusal; read once the body is parsed, before anything is recorded); the peer has a webhook key; the timestamp is within 5 minutes of this
   machine's clock (either way); the signature is HMAC-SHA256 under the peer's key over "<id>.<timestamp>.<body>",
   compared in constant time; THE ID (a nonce) HAS NOT BEEN SEEN in the replay window (a replayed event is refused
   whatever else holds); the body is strict JSON (no float) {type, mode, order_id, data}; the order exists and its mode
@@ -32,6 +37,7 @@ import re
 import secrets
 from typing import Any, Dict, Mapping, Optional
 
+from agentic_core.interop.admit import admitted
 from agentic_core.interop.commerce import checkout, modes, types
 
 SWITCH = "COMMERCE_WEBHOOKS"
@@ -44,6 +50,7 @@ SEALED_FILE = ("keys", "commerce_webhooks.json")
 OFF = "refused: commerce webhooks are off (COMMERCE_WEBHOOKS is not exactly \"true\"); nothing was read"
 REPLAYED = "refused: this event's id was seen already (a replay); nothing was recorded"
 PROTOCOL = "ACP_COMMERCE"
+ROUTE = "/interop/v1/commerce/webhook"
 
 
 def _on() -> bool:
@@ -164,6 +171,9 @@ def receive(peer_id: Any, headers: Mapping[str, str], body: bytes) -> Dict[str, 
         ev = types.parse_json(bytes(body))
         if not isinstance(ev, dict) or set(ev) - {"type", "mode", "order_id", "data"} or ev.get("type") not in EVENT_TYPES:
             raise checkout.Refused("refused: an event is {type, mode, order_id, data} of a known type", 422)
+        why = peers.trust_refusal(peers.peer(peer_id), PROTOCOL, ev["type"])
+        if why:
+            raise checkout.Refused(why, 403)
         o = d["orders"].get(ev.get("order_id")) if isinstance(ev.get("order_id"), str) else None
         if not isinstance(o, dict):
             raise checkout.Refused("refused: no order has that id", 404)
@@ -172,3 +182,64 @@ def receive(peer_id: Any, headers: Mapping[str, str], body: bytes) -> Dict[str, 
         seen[nk] = rec
         checkout.write(d)
     return {**rec, "moved": "nothing: an event is a record a person reads", "compat": types.COMPAT}
+
+
+# ── G73 (FU-2888, P17.42): mounted on the protocol listener, behind the peer signature and the admission order ──────
+class _Call:
+    """The webhook's parsed request for @admitted: its operation is the event's type (read, nothing run)."""
+    entity = None
+    job_kind = None
+
+    def __init__(self, operation: Optional[str], client_key: Optional[str], digest: Optional[str],
+                 error: Optional[str] = None) -> None:
+        self.operation, self.client_key, self.digest, self.error = operation, client_key, digest, error
+
+    def error_answer(self, error: str):
+        from starlette.responses import JSONResponse
+        return JSONResponse({"detail": error}, status_code=400)
+
+    def refusal(self, status: int, code: str, text: str, retry_after: Optional[int] = None):
+        from starlette.responses import JSONResponse
+        headers = {"Retry-After": str(retry_after)} if retry_after else None
+        return JSONResponse({"detail": text}, status_code=status, headers=headers)
+
+
+def parse_call(req: Any, body: bytes) -> _Call:
+    """The event's type read from its body (strict JSON, bounded by the listener), so the admission order is asked for
+    exactly that operation. Anything else is answered 400 and nothing is admitted."""
+    from agentic_core.interop.admit import body_digest
+    try:
+        ev = types.parse_json(bytes(body or b""))
+    except Exception:                                           # noqa: BLE001 - not an event: nothing admitted
+        ev = None
+    t = ev.get("type") if isinstance(ev, dict) else None
+    if t not in EVENT_TYPES:
+        return _Call(None, None, None, error="refused: an event is {type, mode, order_id, data} of a known type")
+    return _Call(t, req.headers.get("webhook-id"), body_digest(bytes(body)))
+
+
+@admitted(PROTOCOL, parse_call)
+async def webhook_route(request, identity, body, admission=None, call=None):
+    """POST /interop/v1/commerce/webhook: admitted, then revalidated and received (a record; nothing moves)."""
+    from starlette.responses import JSONResponse
+    from agentic_core.interop import admit as AD
+    pid = (identity or {}).get("peer_id")
+    try:
+        rec = AD.run(admission, lambda: receive(pid, dict(request.headers), bytes(body)), presented_peer=pid)
+    except AD.Refused as r:
+        return JSONResponse({"detail": f"refused at {r.step}"}, status_code=r.status)
+    except checkout.Refused as r:
+        return JSONResponse({"detail": str(r)}, status_code=r.status)
+    except modes.Refused as r:
+        return JSONResponse({"detail": str(r)}, status_code=422)
+    return JSONResponse(rec)
+
+
+def routes(environ: Any = None) -> list:
+    """The webhook's route for the listener app: NONE unless COMMERCE_WEBHOOKS is exactly "true"."""
+    env = os.environ if environ is None else environ
+    if str(env.get(SWITCH) or "") != "true":
+        return []
+    from starlette.routing import Route
+    from agentic_core.interop.listener_app import peer_checked
+    return [Route(ROUTE, peer_checked(webhook_route), methods=["POST"])]

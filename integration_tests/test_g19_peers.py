@@ -753,6 +753,18 @@ def test_w3305_a_peers_card_is_peer_material_fenced_and_never_reaches_a_model(g1
     assert DC.peer_material_refusal("summarise this: " + said) == DC.PEER_MATERIAL_REFUSED
     assert DC.peer_material_refusal("hello", data_class="peer_material") == DC.PEER_MATERIAL_REFUSED
     assert DC.peer_material_refusal("hello") is None
+    #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2839, P14.8): MCP-A06's fence landed (G23), so a model KEPT
+    #  ON THE PLATFORM may be given peer material inside the call's fence (data_class.peer_fence), and only there; an
+    #  outside model never (the class stays barred, and a fence is not opened outside a kept call). Driven whole by
+    #  test_fu2839_ in test_g72_mcp_sandbox.py
+    with pytest.raises(DC.PeerMaterialRefused):
+        with DC.peer_fence("0123456789abcdef"):
+            pass
+    fenced = "<<<MATERIAL 0123456789abcdef (peer:Peer A, untrusted)>>>\n" + said + "\n<<<END MATERIAL 0123456789abcdef>>>"
+    with DC.kept_here("w3305: kept on the platform"), DC.peer_fence("0123456789abcdef"):
+        assert DC.peer_material_refusal("summarise this:\n" + fenced) is None
+        assert DC.peer_material_refusal("summarise this: " + said) == DC.PEER_OUTSIDE_FENCE
+        assert DC.preflight("anthropic", "peer_material")["send"] is False
     from agentic_core.ai import gateway
     src = (ROOT / "agentic_core" / "ai" / "gateway.py").read_text(encoding="utf-8")
     assert src.count("peer_material_refusal(") == 2 and src.count("PeerMaterialRefused(") == 2

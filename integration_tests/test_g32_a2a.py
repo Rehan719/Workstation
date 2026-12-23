@@ -398,12 +398,11 @@ def test_w3309_a_kill_mid_stream_then_resubscribe_answers_exactly_the_missed_eve
     bad = _rpc(c, peer, "SubscribeToTask", {"id": tid}, headers={"Last-Event-ID": "9"})
     assert bad.json()["error"]["code"] == -32602
     assert _rpc(c, other, "SubscribeToTask", {"id": tid}).json()["error"]["code"] == -32001
-    #  the log keeps at most EVENTS_CAP: a resume needing a dropped event is refused (410), never a gap
-    M["mp"].setattr(ST, "EVENTS_CAP", 2)
-    with TK._locked() as d:
-        rec = [t for t in d["tasks"] if t["id"] == tid][0]
-        rec["events"] = rec["events"][-2:]
-        TK._save(d, rec)
+    #  the log is AP-14's (G73, FU-2853): once the task's run is no longer kept (swept past its period), a resume is
+    #  refused (410), never answered with a gap
+    import datetime as _dt
+    from agentic_core.interop.agui import log as _L
+    assert _L.sweep(now=_L._now() + _dt.timedelta(days=_L.KEEP_DAYS + 1)) >= 1
     gone = _rpc(c, peer, "SubscribeToTask", {"id": tid}, headers={"Last-Event-ID": "0"})
     assert gone.status_code == 410 and gone.json()["error"]["message"] == ST.GONE
     #  the client's side, against the stand-in: cut in the third event, resumed from the second

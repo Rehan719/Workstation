@@ -904,6 +904,10 @@
   {
    "glob": "apps/workstation-superapp/src/lib/inertPage.ts",
    "why": "merged round G62 (FU-2186, P2.41): the same transform where the website preview is drawn, and the policy the preview carries"
+  },
+  {
+   "glob": "agentic_core/religious_domain/ask_scholar/**",
+   "why": "AI Ask-a-Scholar (G54, W1954, W1955, hold H22): the corpus by register row, every sentence checked against its cited source or the answer blocked, a person's own case refused, the generated calibration and the child's form: a loop that could edit it could let an unsupported sentence, a model's Arabic or a ruling through"
   }
  ],
  "settings": [
@@ -950,6 +954,10 @@
   {
    "name": "A2A_PUSH",
    "why": "whether A2A push notifications are configured, sent or received (off; W3309, merged round G32; the peer row's own loopback endpoint only; its activation is P17.38, the Owner's)"
+  },
+  {
+   "name": "A2A_ENTITIES",
+   "why": "whether one entity's A2A reads and messages reach another entity of this instance, in-process, under an agreement both owners made (off; G42, W3310 and W3331, P17.11 and P17.31; switched on only by the Owner)"
   },
   {
    "name": "SERVICE_TWENTY",

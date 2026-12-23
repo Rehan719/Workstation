@@ -1033,7 +1033,7 @@
    "guards": [
     "test_w639_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P3.31",
@@ -1167,7 +1167,7 @@
     "test_w1739_",
     "test_w1740_"
    ],
-   "open_rows": 9
+   "open_rows": 10
   },
   {
    "id": "P5.2",
@@ -1415,7 +1415,8 @@
     "test_w1826_",
     "test_w1828_",
     "test_w1829_",
-    "test_w1951_"
+    "test_w1951_",
+    "test_w1955_"
    ],
    "open_rows": 4
   },
@@ -1530,7 +1531,7 @@
     "test_w1901_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.2",
@@ -1568,7 +1569,7 @@
     "test_w1908_",
     "test_w1949_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P6.5",
@@ -1606,7 +1607,7 @@
     "test_w1915_",
     "test_w1949_"
    ],
-   "open_rows": 3
+   "open_rows": 1
   },
   {
    "id": "P6.8",
@@ -1619,7 +1620,7 @@
     "test_w2213_",
     "test_w2214_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P6.9",
@@ -1654,7 +1655,7 @@
     "test_w1921_",
     "test_w1949_"
    ],
-   "open_rows": 6
+   "open_rows": 2
   },
   {
    "id": "P6.12",
@@ -1675,7 +1676,7 @@
     "test_w1924_",
     "test_w1949_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P6.14",
@@ -1699,7 +1700,7 @@
     "test_w1926_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.16",
@@ -1719,9 +1720,12 @@
    "phase": "P6",
    "done_by": null,
    "guards": [
-    "test_w1949_"
+    "test_w1949_",
+    "test_w1954_",
+    "test_w1955_",
+    "test_w1956_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P6.18",
@@ -1746,6 +1750,8 @@
     "test_w1949_",
     "test_w1950_",
     "test_w1953_",
+    "test_w1954_",
+    "test_w1955_",
     "test_w1958_",
     "test_w2808_"
    ],
@@ -2161,7 +2167,7 @@
     "test_w2600_",
     "test_w3112_"
    ],
-   "open_rows": 3
+   "open_rows": 1
   },
   {
    "id": "P9.5",
@@ -2260,7 +2266,7 @@
     "test_w2215_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P9.14",
@@ -2271,7 +2277,7 @@
     "test_w2600_",
     "test_w2810_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P9.15",
@@ -2370,6 +2376,7 @@
    "phase": "P10",
    "done_by": "W2308",
    "guards": [
+    "test_w1954_",
     "test_w2308_",
     "test_w2600_"
    ],
@@ -3225,7 +3232,7 @@
     "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P14.10",
@@ -3266,7 +3273,7 @@
     "test_w2914_",
     "test_w3024_"
    ],
-   "open_rows": 3
+   "open_rows": 1
   },
   {
    "id": "P14.14",
@@ -4039,9 +4046,10 @@
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3310_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P17.12",
@@ -4141,7 +4149,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P17.22",
@@ -4232,20 +4240,22 @@
   {
    "id": "P17.31",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3331",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3331_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.32",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3332",
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3332_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.33",
@@ -4291,7 +4301,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P17.38",
@@ -4336,7 +4346,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P17.43",
@@ -4505,7 +4515,7 @@
   },
   {
    "id": "H22",
-   "built": false,
+   "built": true,
    "release_condition": true,
    "released_on": null
   },
@@ -4772,10 +4782,22 @@
    "built": true,
    "release_condition": true,
    "released_on": null
+  },
+  {
+   "id": "H67",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
+  },
+  {
+   "id": "H68",
+   "built": true,
+   "release_condition": true,
+   "released_on": null
   }
  ],
  "release_lists": {
-  "docs/BEFORE_PUBLIC_RELEASE.json": 66,
+  "docs/BEFORE_PUBLIC_RELEASE.json": 68,
   "docs/SCHOLAR_REVIEW_LIST.json": 24
  },
  "slices": [
@@ -4901,7 +4923,7 @@
   },
   {
    "id": "religion",
-   "routes": 209,
+   "routes": 214,
    "pages": 0
   },
   {
@@ -4926,7 +4948,7 @@
   }
  ],
  "census": {
-  "routes": 1253,
+  "routes": 1258,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -4935,7 +4957,7 @@
    "engine": 23,
    "gateway": 1,
    "heartbeat": 1,
-   "hold": 66,
+   "hold": 68,
    "layer": 7,
    "library": 594,
    "mcp_projection": 12,
@@ -4947,10 +4969,10 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1253,
-   "route_group": 146,
+   "route": 1258,
+   "route_group": 147,
    "step": 29,
-   "store": 273,
+   "store": 277,
    "volume": 1
   }
  },
@@ -4958,7 +4980,7 @@
   "docs/PERMITTED_USE.json": {
    "changed_by": "a value",
    "quotes_from": "a value",
-   "rows": 20,
+   "rows": 21,
    "status_words": 3
   },
   "docs/PRIVACY_FACTS.json": {
@@ -4977,10 +4999,11 @@
   }
  },
  "retention": {
-  "rows": 273,
+  "rows": 277,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
+   "ask_scholar_ai_answers.json",
    "child_facts.json",
    "commissions.json",
    "customers",

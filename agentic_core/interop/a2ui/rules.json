@@ -142,7 +142,7 @@
  ],
  "components": {
   "Text": {
-   "primitive": "element:p",
+   "primitive": "packages/ui:TextBlock",
    "children": false,
    "props": {
     "text": {
@@ -178,7 +178,7 @@
    ]
   },
   "Heading": {
-   "primitive": "element:h2-h4",
+   "primitive": "packages/ui:Heading",
    "children": false,
    "props": {
     "text": {
@@ -204,7 +204,7 @@
    ]
   },
   "Image": {
-   "primitive": "element:img",
+   "primitive": "packages/ui:Picture",
    "children": false,
    "props": {
     "dataId": {
@@ -219,7 +219,7 @@
    "draws": []
   },
   "List": {
-   "primitive": "element:ul-ol",
+   "primitive": "packages/ui:ItemList",
    "children": true,
    "props": {
     "ordered": {
@@ -235,7 +235,7 @@
    ]
   },
   "Card": {
-   "primitive": "element:section",
+   "primitive": "packages/ui:Panel",
    "children": true,
    "props": {
     "title": {
@@ -257,7 +257,7 @@
    ]
   },
   "Row": {
-   "primitive": "element:div",
+   "primitive": "packages/ui:Row",
    "children": true,
    "props": {
     "gap": {
@@ -272,7 +272,7 @@
    "draws": []
   },
   "Column": {
-   "primitive": "element:div",
+   "primitive": "packages/ui:Column",
    "children": true,
    "props": {
     "gap": {
@@ -287,7 +287,7 @@
    "draws": []
   },
   "Tabs": {
-   "primitive": "element:div-tablist",
+   "primitive": "packages/ui:Tabs",
    "children": true,
    "child_components": [
     "Tab"
@@ -308,7 +308,7 @@
    "interactive": true
   },
   "Tab": {
-   "primitive": "element:div-tabpanel",
+   "primitive": "packages/ui:Tabs",
    "children": true,
    "parent_components": [
     "Tabs"
@@ -362,7 +362,7 @@
    "interactive": true
   },
   "TextField": {
-   "primitive": "element:input-textarea",
+   "primitive": "packages/ui:TextField",
    "children": false,
    "props": {
     "name": {
@@ -398,7 +398,7 @@
    "edge": true
   },
   "CheckBox": {
-   "primitive": "element:input-checkbox",
+   "primitive": "packages/ui:CheckBox",
    "children": false,
    "props": {
     "name": {
@@ -425,7 +425,7 @@
    "edge": true
   },
   "Select": {
-   "primitive": "element:select",
+   "primitive": "packages/ui:SelectField",
    "children": false,
    "props": {
     "name": {
@@ -458,7 +458,7 @@
    "edge": true
   },
   "DateField": {
-   "primitive": "element:input-date",
+   "primitive": "packages/ui:DateField",
    "children": false,
    "props": {
     "name": {
@@ -487,7 +487,7 @@
    "edge": true
   },
   "Divider": {
-   "primitive": "element:hr",
+   "primitive": "packages/ui:Divider",
    "children": false,
    "props": {},
    "draws": []
@@ -917,5 +917,5 @@
  },
  "text_refusals_about": "review 1 (G22): each pattern is read alike by validate.py and catalogue.ts: white space is written out as one class (never \\s, which Python and JavaScript read differently), a case-blind pattern folds ASCII letters only (Python's re.ASCII, as JavaScript's i flag without u), and the u flag is read by JavaScript only (so a lone surrogate, and never a pair, is matched)",
  "trusted_pages_about": "the static list of the trusted pages, read after the route is folded (percent-decoded, lower-cased, repeated slashes made one), as the router reads a path without regard to case; a trusted page that redirects carries its target too (/wallet to /economy, /board to /ceo, /constitution and /vault to /governance-hub): review 1 of G22; every routed page that draws an approve decision (VSBCockpit at /vsb-cockpit and GenesisJourney at /genesis decide a gate) is on it, held by test_g22_every_routed_page_with_an_approve_control_is_a_trusted_page",
- "primitive_forms": "each component's `primitive` names what draws it, as it is: `packages/ui:<Export>` a primitive packages/ui exports and A2UISurface.tsx uses; `app:<Component>` a component of the app; `element:<name>` a native semantic element drawn with the design tokens. Review 2 of G22 found fourteen of sixteen named as packages/ui primitives that packages/ui does not have; moving them into packages/ui is FU-2912"
+ "primitive_forms": "each component's `primitive` names what draws it, as it is: `packages/ui:<Export>` a primitive packages/ui exports and A2UISurface.tsx uses; `app:<Component>` a component of the app; `element:<name>` a native semantic element drawn with the design tokens. Review 2 of G22 found fourteen of sixteen named as packages/ui primitives that packages/ui did not have; merged round G73 (FU-2912) drew them through packages/ui/src/primitives.tsx (a Tab is drawn by its Tabs), so every component but the chart is a packages/ui primitive"
 }

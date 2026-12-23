@@ -775,7 +775,10 @@ def test_w3322_the_snoop_and_every_escape_under_an_acp_agent_are_refused_in_the_
     try:
         s = S.open_session(A, [sys.executable, str(prog / "fake_agent.py"), "bad"], program=prog / "fake_agent.py",
                            copy=copy, work=work, recording=FIX / "stub_recording.json", kit_folder=kitf,
-                           pins=_pins(prog), read_timeout=120)
+                           pins=_pins(prog), read_timeout=120,
+                           #  CHANGED ON PURPOSE (G73, FU-2952): open_session now waits on the approvals path by
+                           #  default; no person answers here, so this leg keeps its earlier "no person" answer
+                           ask_person=None)
         try:
             res = s.prompt(json.dumps(prompt))
         finally:

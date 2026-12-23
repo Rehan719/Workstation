@@ -152,3 +152,5 @@ export const RecombinerNode = ({ data }: FlowNodeProps<{ strategy: React.ReactNo
 export * from './CommandCenter';
 export * from './AvatarPlaceholder';
 export * from './RealmSelector';
+//  G73 (FU-2912): the primitives A2UI's catalogue draws through (a2ui_rules.json `packages/ui:<Export>`)
+export * from './primitives';

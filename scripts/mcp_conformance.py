@@ -66,6 +66,42 @@ DIRECTIONS = (
      "recordable_after": "MCP-A04 (W2904)", "needs": "agentic_core/mcp/client.py"},
 )
 TOKENS = {"home": "<HOME>", "user": "<USER>", "host": "<HOST>", "time": "<TIME>"}
+#  merged round G72 (FU-2947, P14.9) - THE TEST MATRIX (MCP-A06's section, read by V09): each MCP guard, by the prefix
+#  its tests carry, against the protocol surface it drives. check() goes red when a row names a guard no test of
+#  integration_tests/ defines (guard_problems), and the record is what render writes from this table.
+TEST_MATRIX = (
+    ("test_w2901_", "P14.1 (MCP-A01)", "the contracts, the exclusions, the two classes and use types, the one kept-text "
+                                       "form and the strict reading of docs/MCP_SERVERS.json"),
+    ("test_w2902_", "P14.2 (MCP-A02)", "the protocol core over stdio: bounded frames, a refusal echoing only the id, "
+                                       "nothing but frames on stdout, the pinned official types, the transcript scrub"),
+    ("test_w2903_", "P14.3 (MCP-A03)", "the platform's read-only server: started only on the Owner's dated row and a "
+                                       "grant, an entity grant answering its own entity only, projections and propose"),
+    ("test_w2904_", "P14.5 (MCP-A04)", "the outbound client and the one perimeter: the admission order, the fixed "
+                                       "launcher with the network none, hostile servers, the one fabric adapter"),
+    ("test_w2905_", "P14.6, P14.7 (MCP-A05)", "side-effect classes and a person's exact mcp.call approval, the "
+                                              "ceilings and a durable intent dispatched at most once"),
+    ("test_w2906_", "P14.8, P14.9 (MCP-A06)", "the fence for outside material, memory and the log holding no result "
+                                              "text, the pinned description only, the attack rows and the plants"),
+    ("test_w2907_", "P14.5 (W2907)", "a child python started past the sandbox's block refused"),
+    ("test_w2912_", "P14.11 (MCP-C01)", "federation agreements: both owners' decisions, depth one, expiry and "
+                                        "revocation at the next call, the census"),
+    ("test_w2913_", "P14.12 (MCP-D01)", "tasks started only by a person, an unknown outcome never retried, MCP Apps "
+                                        "off and serving the two metadata classes"),
+    ("test_w2914_", "P14.13 (MCP-E01)", "the connector kit: create, update and send refused, a first contact "
+                                        "quarantined, no credential value in the tree"),
+    ("test_w2917_", "P14.16 (MCP-B04)", "a person's own scope by their own proof, read only for them, the governance "
+                                        "panel held"),
+    ("test_fu2440_", "P14.9 (FU-2440, merged round G72)", "record's driver for the SDK client against serve "
+                                                          "--reference, over stdio, every frame captured"),
+    ("test_fu2441_", "P14.9 (FU-2441, merged round G72)", "record's driver for the platform's client against the "
+                                                          "SDK's example server, over stdio, every frame captured"),
+    ("test_fu2680_", "P14.13 (FU-2680, merged round G72)", "an admitted tool composed, saved and run, and refused "
+                                                           "once its admission is withdrawn"),
+    ("test_fu2681_", "P14.13 (FU-2681, merged round G72)", "one row's credential handed by name to its own child "
+                                                           "only"),
+    ("test_fu2682_", "P14.13 (FU-2682, merged round G72)", "the hold MCP connectors a row of the register, an "
+                                                           "outside row refused until its release"),
+)
 
 M = {"v": dispatch.META_VERSION, "c": dispatch.META_CAPABILITIES}
 
@@ -477,7 +513,200 @@ def record_preconditions() -> List[str]:
     return why
 
 
-def record(argv: List[str]) -> int:
+#  merged round G72 (FU-2440, FU-2441; P14.9) - THE TWO DRIVERS. Each starts local processes over stdio only (nothing
+#  listens on a port and nothing connects outward), each process contained by agentic_core/sandbox/contain.py (an argv
+#  list, an environment built from nothing, limits, its own process group), and captures EVERY frame of the session,
+#  in order, as {from: client | server, frame} (a line that is not JSON is kept as {from, line}), for write_transcripts.
+#    drive_sdk_client   the official SDK's client (2025-11-25 handshake) against the served surface: the client runs
+#                       with the throwaway folder's python (sys.executable under record) and starts, as its server,
+#                       this script's `tap`, which starts python -m agentic_core.mcp.dispatch serve --reference and
+#                       relays each line both ways, writing it down
+#    drive_platform_client  the platform's client (agentic_core/mcp/client.py's own request writer and strict reader,
+#                       _ask) against the official SDK's example stdio server (its README's MCPServer with one tool,
+#                       SDK_EXAMPLE_SERVER, run with the throwaway folder's python), asked tools/list and, when it lists
+#                       a tool, tools/call. NOT under the fixed launcher: the launcher starts in-tree modules only, and
+#                       the SDK's server lives in the throwaway folder; it is contained as every child here is
+#  A guard drives each against a stand-in with no SDK (test_fu2440_, test_fu2441_); record runs them with the SDK.
+SDK_CLIENT = (
+    "import sys\n"
+    "import anyio\n"
+    "from mcp.client.session import ClientSession\n"
+    "from mcp.client.stdio import StdioServerParameters, stdio_client\n"
+    "async def main():\n"
+    "    params = StdioServerParameters(command=sys.argv[1], args=sys.argv[2:])\n"
+    "    async with stdio_client(params) as (r, w):\n"
+    "        async with ClientSession(r, w) as s:\n"
+    "            await s.initialize()\n"
+    "            listed = await s.list_tools()\n"
+    "            if listed.tools:\n"
+    "                await s.call_tool(listed.tools[0].name, {\"a\": 2, \"b\": 3})\n"
+    "anyio.run(main)\n")
+#  the SDK's own README example (its stdio server with one tool), written to the throwaway work folder and run with the
+#  throwaway python: `python -m mcp.server` needs the trio backend, which the SDK does not install (tried 2026-12-22)
+SDK_EXAMPLE_SERVER = (
+    "from mcp.server.mcpserver import MCPServer\n"
+    "mcp = MCPServer(\"Demo\")\n"
+    "@mcp.tool()\n"
+    "def add(a: int, b: int) -> int:\n"
+    "    \"\"\"Add two numbers\"\"\"\n"
+    "    return a + b\n"
+    "mcp.run()\n")
+DRIVE_SECONDS = 60
+
+
+def _frame(side: str, line: bytes) -> Dict[str, Any]:
+    text = line.decode("utf-8", errors="replace").rstrip("\r\n")
+    try:
+        return {"from": side, "frame": json.loads(text)}
+    except ValueError:
+        return {"from": side, "line": text[:2000]}
+
+
+def tap(frames_path: str, server: List[str]) -> int:
+    """The relay the SDK's client starts as its server: `server` contained, each line passed on both ways and written
+    to frames_path (one JSON object a line), until either side ends."""
+    import threading
+    import tempfile
+    from agentic_core.sandbox import contain
+    work = tempfile.mkdtemp(prefix="mcp-tap-")
+    pipes = contain.spawn_pipes(list(server), str(ROOT), contain.scrubbed_env(work, {"PYTHONPATH": str(ROOT)}),
+                                cpu_seconds=DRIVE_SECONDS, cap=wire.MAX_MESSAGE + 4096)
+    lock = threading.Lock()
+    out = open(frames_path, "a", encoding="utf-8", newline="\n")
+
+    def note(side: str, line: bytes) -> None:
+        with lock:
+            out.write(json.dumps(_frame(side, line), ensure_ascii=False) + "\n")
+            out.flush()
+
+    def upward() -> None:
+        while True:
+            kind, raw = pipes.read_line(DRIVE_SECONDS)
+            if kind != "line":
+                return
+            note("server", raw)
+            sys.stdout.buffer.write(raw.rstrip(b"\r\n") + b"\n")
+            sys.stdout.buffer.flush()
+    th = threading.Thread(target=upward, daemon=True)
+    th.start()
+    try:
+        for line in sys.stdin.buffer:
+            if not line.strip():
+                continue
+            note("client", line)
+            if not pipes.send(line.rstrip(b"\r\n")):
+                break
+    finally:
+        pipes.close()
+        th.join(5)
+        out.close()
+    return 0
+
+
+def _frames(path: pathlib.Path) -> List[Dict[str, Any]]:
+    if not path.exists():
+        return []
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+def drive_sdk_client(client: Optional[List[str]] = None, *, seconds: float = DRIVE_SECONDS,
+                     python: Optional[str] = None) -> Dict[str, Any]:
+    """FU-2440 - the SDK's client against serve --reference, through the tap: {direction, frames, exit}. `client` is
+    the client's argv before the server command it starts (default: this python running SDK_CLIENT)."""
+    import tempfile
+    from agentic_core.sandbox import contain
+    py = python or sys.executable
+    work = pathlib.Path(tempfile.mkdtemp(prefix="mcp-drive-sdk-"))
+    try:
+        if client is None:
+            (work / "sdk_client.py").write_text(SDK_CLIENT, encoding="utf-8", newline="\n")
+            client = [py, "-I", str(work / "sdk_client.py")]
+        frames = work / "frames.jsonl"
+        server = [py, "-I", str(ROOT / "scripts" / "mcp_conformance.py"), "tap", str(frames), "--",
+                  py, "-m", "agentic_core.mcp.dispatch", "serve", "--reference"]
+        r = contain.run_argv(list(client) + server, str(work), contain.scrubbed_env(str(work)), seconds,
+                             cpu_seconds=int(seconds) + 5, address_mb=4096)
+        return {"direction": DIRECTIONS[0]["id"], "frames": _frames(frames), "exit": r["exit"],
+                "timed_out": r["timed_out"]}
+    finally:
+        import shutil
+        shutil.rmtree(str(work), ignore_errors=True)
+
+
+class _Taped:
+    """A client's pipes with every line written and read kept, in order."""
+
+    def __init__(self, pipes: Any, frames: List[Dict[str, Any]]) -> None:
+        self.pipes, self.frames = pipes, frames
+
+    def send(self, line: bytes) -> bool:
+        self.frames.append(_frame("client", line))
+        return self.pipes.send(line)
+
+    def read_line(self, timeout: float):
+        kind, raw = self.pipes.read_line(timeout)
+        if kind == "line" and raw.strip():
+            self.frames.append(_frame("server", raw))
+        return kind, raw
+
+
+def drive_platform_client(server: Optional[List[str]] = None, *, seconds: float = DRIVE_SECONDS,
+                          arguments: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """FU-2441 - the platform's client (client._ask: its request writer and strict reader) against the SDK's example
+    server (default: SDK_EXAMPLE_SERVER run with this python): tools/list, then tools/call of the first tool listed.
+    {direction, frames, outcome, why}."""
+    import shutil
+    import tempfile
+    import time
+    from agentic_core.mcp import client as K
+    from agentic_core.sandbox import contain
+    work = pathlib.Path(tempfile.mkdtemp(prefix="mcp-drive-platform-"))
+    if server is None:
+        (work / "sdk_server.py").write_text(SDK_EXAMPLE_SERVER, encoding="utf-8", newline="\n")
+        server = [sys.executable, "-I", str(work / "sdk_server.py")]
+    frames: List[Dict[str, Any]] = []
+    out: Dict[str, Any] = {"direction": DIRECTIONS[1]["id"], "frames": frames, "outcome": "failed", "why": None}
+    pipes = None
+    try:
+        pipes = contain.spawn_pipes(server, str(work), contain.scrubbed_env(str(work)), cpu_seconds=int(seconds) + 5,
+                                    cap=wire.MAX_MESSAGE + K.FRAME_SLACK)
+        taped = _Taped(pipes, frames)
+        deadline = time.monotonic() + float(seconds)
+        listed = K._ask(taped, 1, "tools/list", {}, deadline)
+        tools = (listed.get("result") or {}).get("tools") if isinstance(listed.get("result"), dict) else None
+        out["outcome"] = "listed"
+        if isinstance(tools, list) and tools and isinstance(tools[0], dict) and isinstance(tools[0].get("name"), str):
+            K._ask(taped, 2, "tools/call", {"name": tools[0]["name"], "arguments": dict(arguments or {"a": 2, "b": 3})},
+               deadline)
+            out["outcome"] = "called"
+    except (TimeoutError, EOFError, OverflowError, ValueError) as e:
+        out["why"] = str(e)[:200]
+    finally:
+        if pipes is not None:
+            pipes.close()
+        shutil.rmtree(str(work), ignore_errors=True)
+    return out
+
+
+def sdk_identity() -> Dict[str, str]:
+    """The SDK's version and its MIT notice, as the installed distribution ships them ("" when unread)."""
+    import importlib.metadata as md
+    try:
+        dist = md.distribution(SDK_PACKAGE)
+    except md.PackageNotFoundError:
+        return {"version": "", "notice": ""}
+    notice = ""
+    for f in dist.files or []:
+        if f.name.upper().startswith(("LICENSE", "LICENCE", "COPYING")):
+            try:
+                notice = f.read_text(encoding="utf-8")
+                break
+            except (OSError, UnicodeDecodeError):
+                continue
+    return {"version": dist.version, "notice": notice}
+
+
+def record(argv: List[str], target: pathlib.Path = RECORD) -> int:
     why = record_preconditions()
     if why:
         for w in why:
@@ -490,11 +719,21 @@ def record(argv: List[str]) -> int:
     if waiting:
         print("nothing was written;", NOT_RECORDED)
         return 2
-    #  each direction's driver is its own round's (MCP-A03 and MCP-A04 add them here); with both landed and no driver
-    #  this says so rather than writing anything
-    print("refused: the drivers for the two directions are not in this script yet; nothing was written;",
-          NOT_RECORDED)
-    return 2
+    #  merged round G72 (FU-2440, FU-2441) - both drivers run; a direction that captured no frame writes nothing
+    sessions = [drive_sdk_client(), drive_platform_client()]
+    empty = [s["direction"] for s in sessions if not any("frame" in f for f in s["frames"])]
+    if empty:
+        print("refused: no frame was captured for " + ", ".join(empty) + "; nothing was written;", NOT_RECORDED)
+        return 2
+    from agentic_core import privacy_exposure as pe
+    try:
+        write_transcripts([{"direction": s["direction"], "frames": s["frames"]} for s in sessions], sdk_identity(),
+                          identities(), target=target, markers=pe.load_markers())
+    except RecordRefused as e:
+        print("refused:", e, ";", NOT_RECORDED)
+        return 2
+    print(f"recorded {len(sessions)} direction(s) into {target.name}; recorded_by {RECORDED_BY}")
+    return 0
 
 
 # ------------------------------------------------------------------------------------------------------- the record
@@ -557,8 +796,31 @@ def rendered(transcripts: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
             "sdk_notice": None,
             "sessions": [],
         },
-        "test_matrix": None,
+        "test_matrix": {
+            "about": ("each MCP guard, by the prefix its tests carry, against the protocol surface it drives (MCP-A06, "
+                      "read by V09); check is red when a row names a guard no test of integration_tests/ defines"),
+            "rows": [{"guard": g, "item": item, "drives": drives} for g, item, drives in TEST_MATRIX],
+        },
     }
+
+
+def defined_guards(guards: List[str], tests: Optional[pathlib.Path] = None) -> Dict[str, List[str]]:
+    """FU-2947 - each guard prefix and the test files of integration_tests/ that define a test carrying it."""
+    folder = tests or (ROOT / "integration_tests")
+    texts = {f.name: f.read_text(encoding="utf-8", errors="replace") for f in sorted(folder.glob("test_*.py"))}
+    return {g: sorted(n for n, x in texts.items() if re.search(r"^def " + re.escape(g) + r"\w*\(", x, re.M))
+            for g in guards}
+
+
+def guard_problems(doc: Optional[Dict[str, Any]] = None, tests: Optional[pathlib.Path] = None) -> List[str]:
+    """FU-2947 - each test_matrix row naming a guard no test defines (and a matrix naming no guard)."""
+    m = (doc if doc is not None else rendered()).get("test_matrix")
+    rows = m.get("rows") if isinstance(m, dict) else None
+    if not isinstance(rows, list) or not rows:
+        return ["the test matrix is missing or names no guard"]
+    names = [str((r or {}).get("guard") if isinstance(r, dict) else r) for r in rows]
+    have = defined_guards(names, tests)
+    return [f"the test matrix names {g!r}, which no test of integration_tests/ defines" for g in names if not have[g]]
 
 
 def render(with_oracle: bool) -> int:
@@ -629,6 +891,7 @@ def check() -> Tuple[int, List[str]]:
         problems += transcripts_problems(t)
         if doc != rendered(t):
             problems.append("docs/MCP_CONFORMANCE.json is not what render writes (run render)")
+        problems += guard_problems(doc)                                     # FU-2947 (merged round G72)
         if isinstance(t, dict) and t.get("state") == "recorded":
             for s in t.get("sessions") or []:
                 left = leftovers(json.dumps(s, ensure_ascii=False), {"home": [], "user": [], "host": []})
@@ -648,7 +911,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     r = sub.add_parser("render")
     r.add_argument("--oracle", action="store_true", help="also re-render the vendored schemas (needs mcp-types)")
     sub.add_parser("record")
+    tp = sub.add_parser("tap", help="the relay the SDK's client starts as its server (record's, never by hand)")
+    tp.add_argument("frames")
+    tp.add_argument("server", nargs=argparse.REMAINDER)
     a = ap.parse_args(argv)
+    if a.cmd == "tap":
+        server = a.server[1:] if a.server[:1] == ["--"] else a.server
+        return tap(a.frames, server)
     if a.cmd == "render":
         return render(a.oracle)
     if a.cmd == "record":

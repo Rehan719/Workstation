@@ -635,7 +635,10 @@ def test_w2906_each_part_of_the_brief_left_undone_is_an_open_row_on_its_item():
     and a place for agentic_core/mcp/* in docs/AUDIT_SLICES.json) and listed them as remaining with no register row. Each
     is now an open row on P14.9, so P14.9 cannot be marked done while either is undone."""
     reg = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
-    rows = [r for r in reg["items"] if isinstance(r, dict) and r.get("status") == "open" and r.get("slot") == "P14.9"]
+    #  CHANGED ON PURPOSE (merged round G72, landed 2026-12-23): G72 built both parts (FU-2947 the test matrix, FU-2948
+    #  the audit slice) and closed them under W3415, so each part is now a row DONE by that round, still on P14.9
+    rows = [r for r in reg["items"] if isinstance(r, dict) and r.get("slot") == "P14.9" and (
+        r.get("status") == "open" or (r.get("status") == "done" and r.get("closed_by") == "W3415"))]
 
     def held(path, word):
         return [r["id"] for r in rows if path in (r.get("files") or []) and word in r.get("title", "")]

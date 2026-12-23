@@ -62,11 +62,13 @@ from typing import Any, Dict, List, Optional, Tuple
 KIND = "protocol_peer"
 PEER_KINDS = ("protocol_peer", "mcp_client")
 #  the namespaces a caller may be listed for (compatibility register rows that take an inbound caller)
-PROTOCOLS = ("A2A", "AG_UI", "ACP_CLIENT", "MCP")
+#  G73 (FU-2888, P17.42): ACP_COMMERCE, a commerce platform's peer whose signed webhooks the listener receives (inbound
+#  only, COMMERCE_WEBHOOKS off); its trust names ACP_COMMERCE and each event type it may send (webhooks.receive)
+PROTOCOLS = ("A2A", "AG_UI", "ACP_CLIENT", "MCP", "ACP_COMMERCE")
 #  review 1 of G13: the namespaces a protocol LISTENER serves. A remote MCP client (peer_kind mcp_client, listed for
 #  MCP only) and a caller listed for MCP alone are callers of MCP-B03's token door, never of a listener: a key issued
 #  to one of them is refused there (listener_caller), so the one list never mixes MCP's callers into the listeners'
-LISTENER_PROTOCOLS = ("A2A", "AG_UI", "ACP_CLIENT")
+LISTENER_PROTOCOLS = ("A2A", "AG_UI", "ACP_CLIENT", "ACP_COMMERCE")
 #  review 1 of G13: the Ed25519 points of small order (the y coordinate, the sign bit apart): a "public key" among
 #  them verifies a forged signature (R the identity, S zero) for many messages, so key_lookup never answers one;
 #  nor any encoding whose y is not below the field's prime (a non-canonical encoding)

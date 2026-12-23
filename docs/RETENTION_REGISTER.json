@@ -4035,6 +4035,29 @@
    "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it; since FU-2816 (merged round G71) in fixed-size segments per channel (seg/), with a head (the sequence and each reader's own markers, kept apart from the messages), message-id buckets (ids/: id to number) and idempotency buckets (keys/: the sha256 of the author's account id and the key, to the message's number and time, kept a day); a channel in the earlier one-document shape (org/{vsb_id}/messages/{channel_id}.json) is moved into its segments at its first read or write and the old document removed"
   },
   {
+   "store": "org_between",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/org/comms.py:_between_root"
+   ],
+   "lives": [
+    "org_between/*"
+   ],
+   "reached": false,
+   "why_not_reached": "held (hold H67, W3331) and off (A2A_ENTITIES): no route serves it, sign-in off keeps nothing, and only a member of an entity under an agreement both owners made posts, so the retention drive's made-up person writes nothing here; W3331's guard opens it in its own process and drives the eraser below",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, through comms.erase_messages -> erase_between: each message the person wrote between entities has its parts blanked, their account id and label taken out and \"removed: erased\" left where it stood (the pair channel keeps its sequence); their own markers taken out (W3331, held: hold H67)",
+    "key": "the account's id (author; marks)"
+   },
+   "holds": "per pair of entities (one file named by the two entity ids): each message in A2A's Message shape (role, its text part up to 4,000 characters), the sending and receiving entity ids, its author's account id and their seat's display label (shown only to their own entity's members; the other side sees \"a member of <entity id>\"), when it was written, its idempotency key, the agreement's id, its data class, and that it is material and never an instruction; the pair's sequence; no read receipt, presence or typing field; no AI reads it"
+  },
+  {
    "store": "demo_seed.json",
    "kind": "beside_a_store",
    "writer": [
@@ -5259,7 +5282,7 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "this instance's origin id, and each A2A task a listed peer proposed (W3307, merged round G26): its ids (task, context, the peer's message id), the peer id, the entity id, the digest a person's approval is bound to, the peer's message as read (class peer_material: never sent onward, never echoed, never to a model), the trace's origin and hops, its state, the approval, delegation and job ids, the artifacts made for the peer with their data class, and a person's input to it; merged round G32 adds each task's event log (W3309: event ids, kinds, the A2A state and artifact id each event named, and when; at most 256 a task); no account id (the deciding person is read from the entity's binding when the approval is claimed)",
+   "holds": "this instance's origin id, and each A2A task a listed peer proposed (W3307, merged round G26): its ids (task, context, the peer's message id), the peer id, the entity id, the digest a person's approval is bound to, the peer's message as read (class peer_material: never sent onward, never echoed, never to a model), the trace's origin and hops, its state, the approval, delegation and job ids, the artifacts made for the peer with their data class, and a person's input to it; merged round G32 added each task's event log, which merged round G73 (FU-2853) moved into AG-UI's one durable log (agentic_core/interop/agui/log.py, the row agui_runs: the task's own run under the peer's digest folder): this store keeps only the stream's cursor (the next event id, the last state and artifacts logged, the run's id and thread id); no account id (the deciding person is read from the entity's binding when the approval is claimed)",
    "erasure": {
     "method": "none needed by account: it holds no account id; a person's typed input to a task is kept with the task's record (the approval that carried it names the person in Change Control's own store, which erasure reaches)",
     "key": "none"
@@ -5282,7 +5305,7 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "per owner, one folder named \"local\" (sign-in off), or \"a-\" and a digest of an account's id, or \"p-\" and a digest of a peer's id (never an id itself): each AG-UI run's first row (its id, owner folder, entity id or none, route, thread id, the state's declared keys, its data class) and its events (W3313, merged round G21): the frames of the route's own answer as streamed (a care or a children's page's answer included), a remote run's newest user message as taken (class peer_material), state snapshots and deltas, an interrupt's approval id and reason; no reasoning, never a client's state; at most 10,000 events and 16 MB a run, removed 30 days after the run started",
+   "holds": "per owner, one folder named \"local\" (sign-in off), or \"a-\" and a digest of an account's id, or \"p-\" and a digest of a peer's id (never an id itself): each AG-UI run's first row (its id, owner folder, entity id or none, route, thread id, the state's declared keys, its data class) and its events (W3313, merged round G21): the frames of the route's own answer as streamed (a care or a children's page's answer included), a remote run's newest user message as taken (class peer_material), state snapshots and deltas, an interrupt's approval id and reason; and (merged round G73, FU-2853) each A2A task's stream events as CUSTOM ws.a2a (event id, kind, the A2A state and artifact id it named, and when; nothing of the peer's message), the task's run under the peer's folder; no reasoning, never a client's state; at most 10,000 events and 16 MB a run, removed 30 days after the run started",
    "erasure": {
     "method": "agentic_core.retention.erase, the hook table's row \"agui_runs\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/interop/agui/log.py erase_hook): the person's folder removed whole (their runs are theirs alone); log.sweep removes every run 30 days after it started",
     "key": "the account's id (the folder is named by a digest of it)"
@@ -5774,6 +5797,67 @@
    "erasure": {
     "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person's name replaced by an erased account wherever it stands and their own words taken out (an event they organised loses its address; a scholar's answer's text is blanked in the scholar review too); nothing deleted (G51, W1914, W1915, held: H64, H65, H14)",
     "key": "the account's name"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "ask_scholar_calibration_set.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/ask_scholar/calibration.py:_set_path"
+   ],
+   "lives": [
+    "ask_scholar_calibration_set.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the Owner places it on their machine; no route writes it (G54, W1955)",
+   "kept": "kept by rule as the labelled set the Owner supplies for AI Ask-a-Scholar's calibration (G54, W1955): sentences with their spans and labels, own-case questions with their labels, labellers by id only; no name; never in the tree",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "ask_scholar_calibration.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/ask_scholar/calibration.py:_report_path"
+   ],
+   "lives": [
+    "ask_scholar_calibration.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: only the module's generate command writes it, from the set beside it; no route writes it (G54, W1955)",
+   "kept": "kept by rule as the calibration report generated from the set beside it (G54, W1955): the set's digest and the figures per answer type and for routing; no name; never in the tree",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "ask_scholar_ai_answers.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/ask_scholar/answers.py:_path"
+   ],
+   "lives": [
+    "ask_scholar_ai_answers.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: AI Ask-a-Scholar is held (H22) until the Owner's dated release or a review account opens it (G54, W1955)",
+   "holds": "AI Ask-a-Scholar's shown answers: the asker's name and id, when, their question, the answer type, the sources cited (each span's text and credit) and every version (the platform model's draft, a scholar's typed correction) with the reviews (the scholar's roster id and name, when, the version, the verdict, the note, the fingerprint seen). A blocked answer, a refusal and anything a child asked are never kept",
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the asker's name replaced by an erased account and their question taken out; the versions and reviews kept; nothing deleted (G54, W1955, held: H22)",
+    "key": "the account's name and id"
    },
    "period": {
     "decided": false,

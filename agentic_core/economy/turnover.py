@@ -281,6 +281,9 @@ def apply_retirement(vsb_id: str, cca_id: str) -> Dict[str, Any]:
                 {"from": prev, "to": "retired", "by": f"cca:{cca_id}", "at": stamp, "note": "governed retirement"})
             rec["retirement"] = {"cca_id": cca_id, "at": stamp, "conserved_wst": total, "moved": moved}
             _lv._save(d)
+    #  W3332 (AP-33, G42): the profile appends the retired state; its record and history are kept. Never raises
+    from agentic_core.assurance import entity as _ae3332
+    _ae3332.append_state(_ae3332._entity_record(vsb_id), "retired")
     out.update(retired=True, conserved_wst=total, moved=moved, fund_after=fund_after)
     out["basis"] = (f"retired: {total} WST moved from its books to the Capital Fund "
                       f"({', '.join(f'{k} {v}' for k, v in moved.items()) or 'it held nothing'}); its record and books "

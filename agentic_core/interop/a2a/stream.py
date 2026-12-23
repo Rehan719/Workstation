@@ -1,20 +1,26 @@
 """W3309 (AP-10, P17.10; merged round G32) - A2A STREAMING WITH EVENT IDS, AND RESUBSCRIBE.
 
-THE EVENT LOG. Each task a peer proposed (interop/a2a/tasks.py) carries its own log of events, in the task's own
-record of the one task store (no second store): {"n": 1, 2, 3 ... (monotonically increasing, never reused), "kind":
+THE EVENT LOG (folded into AP-14's writer: merged round G73, FU-2853). Each task a peer proposed (interop/a2a/tasks.py)
+has its events written through AG-UI's one event writer (interop/agui/log.py append, built by events.make): the task's
+own run in that durable log, under the peer's folder (log.peer_owner: "p-" and a digest of the peer's id, never the id),
+opened at the task's first event (the run's id kept in the task's record as event_run). Each A2A event is one CUSTOM
+event "ws.a2a" whose value is {"n": 1, 2, 3 ... (monotonically increasing, never reused: the stream's id), "kind":
 "task" | "status" | "artifact", "state", "artifact_id", "at"}. observe() appends: the first event is the task as
 proposed; a later one is written when the task's A2A state (tasks.state_of: its record and its N04 job) differs from
-the last one logged, and one for each artifact this platform put on the task that the log has not yet named. An event
-is written ONCE, with what was true when it was written, so a replay answers the same bytes every time. At most
-EVENTS_CAP events a task: past that the oldest are dropped, and a resubscribe that would need a dropped event is
-refused (never answered with a gap: "no loss").
+the last one logged, and one for each artifact this platform put on the task that the log has not yet named; a
+terminal state also ends the run (RUN_FINISHED). An event is written ONCE, with what was true when it was written, so a
+replay answers the same bytes every time. The log's bounds, retention and sweep are AP-14's (10,000 events or 16 MB a
+run, KEEP_DAYS from its start): past a bound the writer ends the run and writes nothing more (the stream answers what
+was kept); once the run is no longer kept (swept, or past its period), a resubscribe is refused (never answered with a
+gap: "no loss"). The task store keeps only the cursor (event_next, event_state, event_artifacts, event_run): no second
+log.
 
 THE STREAM. message/stream answers every event of the task, each as one server-sent event carrying its id ("id: n").
 tasks/resubscribe (A2A 1.0's SubscribeToTask) answers the events AFTER the Last-Event-ID the caller names (the SSE
 header), so a caller whose stream dropped after event k is answered exactly k+1 onward: no loss and no duplicate
 (P17.10 ACCEPT 3). Every task waits for a person first (decision C6), so a stream answers the log as it stands and
-ends; the caller resubscribes for what came after. This is AP-10's own writer: AG-UI's event writer and its durable
-log are AP-14's (P17.14), and this one is folded into it when that lands (FU-2853).
+ends; the caller resubscribes for what came after. The writer and the durable log are AP-14's (P17.14); this module
+keeps only the A2A shape of each event and the stream's ids.
 
 THE CLIENT'S SIDE. parse() reads a peer's answer of server-sent events, bounded (at most EVENTS_CAP events; each data
 line read by types.loads); an event the stream did not finish (no blank line after it: the stream was cut) is NOT
@@ -56,14 +62,42 @@ def last_event_id(headers: Any) -> Optional[int]:
     return int(v)
 
 
-def _append(rec: Dict[str, Any], kind: str, **kw: Any) -> None:
+CUSTOM_NAME = "ws.a2a"
+
+
+def _owner(rec: Dict[str, Any]) -> str:
+    from agentic_core.interop.agui import log as L
+    return L.peer_owner(str(rec.get("peer")))
+
+
+def _append(rec: Dict[str, Any], kind: str, **kw: Any) -> bool:
+    """One A2A event written through AP-14's writer (the task's run opened at its first event). False when the run's
+    log has ended or is full: nothing more is written for the task (the stream answers what was kept)."""
     from agentic_core.interop.a2a import tasks as TK
-    ev = rec.setdefault("events", [])
+    from agentic_core.interop.agui import log as L
+    if rec.get("event_closed"):
+        return False
+    owner = _owner(rec)
+    if not rec.get("event_run"):
+        h = L.open_run(owner, route="a2a.task", entity=rec.get("entity"), data_class="peer_material",
+                       producer="a2a.stream")
+        rec["event_run"], rec["event_thread"] = h["run_id"], h["thread_id"]
     n = int(rec.get("event_next") or 1)
-    ev.append({"n": n, "kind": kind, "at": TK._stamp(TK._now()), **kw})
+    value = {"n": n, "kind": kind, "at": TK._stamp(TK._now()), **kw}
+    try:
+        L.append(owner, rec["event_run"], "CUSTOM", name=CUSTOM_NAME, value=value)
+    except (L.Full, L.Ended, L.Unknown):
+        rec["event_closed"] = True
+        return False
     rec["event_next"] = n + 1
-    if len(ev) > EVENTS_CAP:
-        del ev[:len(ev) - EVENTS_CAP]
+    if kind != "artifact" and kw.get("state") in T.TERMINAL:
+        try:
+            L.append(owner, rec["event_run"], "RUN_FINISHED", threadId=rec.get("event_thread"), runId=rec["event_run"],
+                     outcome={"type": "success"})
+        except (L.Full, L.Ended, L.Unknown):
+            pass
+        rec["event_closed"] = True
+    return True
 
 
 def _note(rec: Dict[str, Any]) -> bool:
@@ -71,20 +105,32 @@ def _note(rec: Dict[str, Any]) -> bool:
     from agentic_core.interop.a2a import tasks as TK
     before = int(rec.get("event_next") or 1)
     st = TK.state_of(rec)
-    if before == 1:
-        _append(rec, "task", state=st)
-        rec["event_state"] = st
-    elif st != rec.get("event_state"):
-        _append(rec, "status", state=st)
-        rec["event_state"] = st
     named = list(rec.get("event_artifacts") or [])
+    if before == 1:
+        if _append(rec, "task", state=st):
+            rec["event_state"] = st
     for a in rec.get("artifacts") or []:
         aid = a.get("artifactId") if isinstance(a, dict) else None
-        if aid and aid not in named:
-            _append(rec, "artifact", artifact_id=aid)
+        if aid and aid not in named and _append(rec, "artifact", artifact_id=aid):
             named.append(aid)
+    if before != 1 and st != rec.get("event_state"):
+        if _append(rec, "status", state=st):
+            rec["event_state"] = st
     rec["event_artifacts"] = named
-    return int(rec.get("event_next") or 1) != before
+    return int(rec.get("event_next") or 1) != before or bool(rec.get("event_closed"))
+
+
+def logged(rec: Dict[str, Any]) -> Optional[List[Dict[str, Any]]]:
+    """The task's A2A events as AP-14's log holds them, in order; None when its run is no longer kept."""
+    from agentic_core.interop.agui import log as L
+    if not rec.get("event_run"):
+        return []
+    try:
+        evs = L.events(_owner(rec), rec["event_run"])
+    except L.Unknown:
+        return None
+    return [dict(ev["value"]) for _i, ev in evs
+            if ev.get("type") == "CUSTOM" and ev.get("name") == CUSTOM_NAME and isinstance(ev.get("value"), dict)]
 
 
 def observe(task_id: Any) -> Optional[Dict[str, Any]]:
@@ -114,11 +160,14 @@ def payload(rec: Dict[str, Any], ev: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def events_after(rec: Dict[str, Any], after: Optional[int]) -> List[Dict[str, Any]]:
-    """The events after `after` (all for None); Refused when one of them is no longer kept (never a gap)."""
-    ev = [e for e in rec.get("events") or [] if isinstance(e, dict)]
+    """The events after `after` (all for None), read from AP-14's log; Refused when one of them is no longer kept
+    (never a gap)."""
     a = 0 if after is None else after
     if a >= int(rec.get("event_next") or 1):
         raise Refused(400, "invalid_params", "Last-Event-ID names no event of this stream")
+    ev = logged(rec)
+    if ev is None:
+        raise Refused(410, "refused", GONE)
     first = ev[0]["n"] if ev else int(rec.get("event_next") or 1)
     if a + 1 < first:
         raise Refused(410, "refused", GONE)

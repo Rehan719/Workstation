@@ -159,6 +159,7 @@
     "agentic_core.religious_domain.authored_lessons.api",
     "agentic_core.religious_domain.authored_lessons.learning_api",
     "agentic_core.religious_domain.study_companion.api",
+    "agentic_core.religious_domain.ask_scholar.api",
     "agentic_core.religious_domain.immersive",
     "agentic_core.religious_domain.immersive.articulation",
     "agentic_core.religious_domain.immersive.palace",
@@ -383,6 +384,37 @@
     "inline",
     "./pages/qep"
    ]
+  }
+ ],
+ "beside": [
+  {
+   "id": "mcp-stdio",
+   "joins": "entities",
+   "holds": "the platform's MCP server over stdio (an entity grant answers its own entity only; MCP-A03's isolation plant KI03 is on agentic_core/mcp/server.py), the outbound client and its one perimeter, grants, federation, tasks and the fence for outside material: every module of agentic_core/mcp, none of which serves a route of the app",
+   "modules": [
+    "agentic_core.mcp",
+    "agentic_core.mcp.__main__",
+    "agentic_core.mcp._launch",
+    "agentic_core.mcp.apps",
+    "agentic_core.mcp.calls",
+    "agentic_core.mcp.ceilings",
+    "agentic_core.mcp.client",
+    "agentic_core.mcp.connectors",
+    "agentic_core.mcp.dispatch",
+    "agentic_core.mcp.exclusions",
+    "agentic_core.mcp.federation",
+    "agentic_core.mcp.grants",
+    "agentic_core.mcp.lifecycle",
+    "agentic_core.mcp.material",
+    "agentic_core.mcp.perimeter",
+    "agentic_core.mcp.projections",
+    "agentic_core.mcp.server",
+    "agentic_core.mcp.servers",
+    "agentic_core.mcp.tasks",
+    "agentic_core.mcp.wire"
+   ],
+   "why": "CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2948, P14.9): a slice names route modules (W970) and the census holds no MCP route, so agentic_core/mcp/* could not be a slice of the partition; it is a place BESIDE one, assessed with the slice it joins (entities, where the isolation harm's kit is), each module named once, every module of agentic_core/mcp named, none a route module of the census (scripts/audit_census_partition.py beside_problems; W970 and W977 read it)",
+   "by": "merged round G72 (FU-2948)"
   }
  ],
  "overlap": [],

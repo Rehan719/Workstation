@@ -216,6 +216,11 @@ HOOKS = {
                            "words taken out (an event's address with them, a scholar's answer's text in the scholar "
                            "review too); nothing deleted (G51, W1914, W1915)", "the account's name",
                            "agentic_core.religious_domain.community:erase_hook"),
+    #  merged round G54 (W1955; P6.17): AI Ask-a-Scholar's answers kept for their asker and a scholar's later review
+    "ask_scholar_ai_answers.json": ("the asker's name replaced by \"an erased account\" on every answer they asked and "
+                                    "their question taken out; the answer's versions and any scholar's review kept; "
+                                    "nothing deleted (G54, W1955)", "the account's name and id",
+                                    "agentic_core.religious_domain.ask_scholar.answers:erase_hook"),
     #  merged round G52 (W1916, W1917; P6.8): live teaching sessions and their MADE-UP records (held: H15, H28); a
     #  session the person taught is kept (cancelled, "an erased account"), never deleted
     "qep_teaching_sessions.json": ("the person taken out of every teaching session's learners; a session they taught "

@@ -33,11 +33,22 @@ WHAT THE AGENT ASKS, ANSWERED BY POLICY OR A PERSON, NEVER A MODEL:
   anything else                           answered -32601; an act's method name is recorded as an act refused.
 Every refusal is kept on the session (refusals) with its leg, so the run's record and the verifier read it.
 
-Nothing here listens, sets a switch, sends anything to anything but the agent's stdio, or keeps a prompt's text."""
+Nothing here listens, sets a switch, sends anything to anything but the agent's stdio, or keeps a prompt's text.
+
+G73 (FU-2952, P17.22) - acp.permission THROUGH THE ONE APPROVALS PATH (W2111). through_approvals(run_id) is the
+`ask_person` open_session uses by default (APPROVALS): a raised permission is filed as a W2111 acp.permission approval
+(MEDIUM, filed as config_major; exact: this run, this tool call, its kind, how many locations, this agent; at most
+APPROVAL_HOURS), shown on the approvals path's own page (Change Control's decision page, or the Owner's console with
+sign-in off: python -m agentic_core.ops.approvals decide <id>), and THE SESSION WAITS (at most PERMISSION_WAIT seconds,
+reading the approval's state every PERMISSION_POLL seconds) for a person's decision. Approved: the person's exact
+decision claimed (approvals.claim_exact: a person's, this act's digest, single use) and the permission allowed once.
+Declined: rejected. No decision in time, a decision that is not a person's, or a claim refused: rejected. Nothing a
+model, the agent or a loop writes is ever read as the answer."""
 from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Any, Callable, Dict, List, Optional
 
 from agentic_core.adapters.agents import kit
@@ -50,6 +61,12 @@ CLIENT_METHODS = ("fs/read_text_file", "fs/write_text_file", "terminal/create", 
 #  the permission's level when raised to a person (W727's levels)
 PERMISSION_KIND = "acp.permission"
 PERMISSION_LEVEL = "MEDIUM"
+#  G73 (FU-2952): the one approvals path's wait for a person (see the module)
+APPROVALS = "approvals"
+PERMISSION_WAIT = 600.0
+PERMISSION_POLL = 2.0
+APPROVAL_HOURS = 1
+EXECUTOR = "interop.acp_client"
 CLASS = "repository_text"
 #  what a model or an agent may write into a permission request that is never read as an answer
 ANSWER_KEYS = ("outcome", "optionid", "granted", "approved", "allow", "answer", "decision", "selected")
@@ -85,6 +102,64 @@ def _person(answer: Any) -> bool:
         return False
     by = str(answer.get("decided_by") or "").lower()
     return not any(w in by for w in ("model", "agent", "stub", "loop", "assistant", "llm", "machine"))
+
+
+def permission_args(run_id: str, raised: Dict[str, Any]) -> Dict[str, Any]:
+    """The exact act a person decides: this run, this tool call, its kind, how many locations, this agent."""
+    return {"run_id": str(run_id), "tool_call": str(raised.get("tool_call")), "tool_kind": str(raised.get("tool_kind")),
+            "locations": int(raised.get("locations") or 0), "agent": str(raised.get("agent"))}
+
+
+def _approval_status(cca_id: Any) -> Optional[str]:
+    from agentic_core.api import change_control as CC
+    c = CC._load_change(cca_id) if isinstance(cca_id, str) and CC._valid_cca_id(cca_id) else None
+    return c.get("status") if isinstance(c, dict) else None
+
+
+def through_approvals(run_id: str, *, wait: float = PERMISSION_WAIT, poll: float = PERMISSION_POLL,
+                      sleep: Callable[[float], Any] = time.sleep, clock: Callable[[], float] = time.monotonic,
+                      executor: str = EXECUTOR) -> Callable[[Dict[str, Any]], Any]:
+    """G73 (FU-2952): an `ask_person` that files the raised permission as a W2111 acp.permission approval and waits for
+    a person's decision (see the module). Returns {decided_by_kind: person, decided_by, allow} or None (rejected)."""
+    filed: List[str] = []
+
+    def ask(raised: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        import asyncio
+        import datetime
+        from agentic_core.ops import approvals
+        args = permission_args(run_id, raised)
+        env = approvals.machine_environment()[0]
+        exp = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=APPROVAL_HOURS)).strftime(
+            "%Y-%m-%dT%H:%M:%SZ")
+        try:
+            p = approvals.payload_for(PERMISSION_KIND, [args["run_id"]], environment=env, expires_at=exp, args=args)
+            cid = asyncio.run(approvals.file_approval(
+                p, None, rationale="an ACP agent asks a permission the fixed policy does not cover: a person decides"))[
+                "cca_id"]
+        except Exception:                                   # noqa: BLE001 - nothing filed: nothing allowed
+            return None
+        filed.append(cid)
+        deadline = clock() + max(0.0, float(wait))
+        while True:
+            st = _approval_status(cid)
+            if st == "rejected":
+                return {"decided_by_kind": "person", "decided_by": "a person, on the approval " + cid, "allow": False}
+            if st == "approved":
+                try:
+                    ok = approvals.claim_exact({"action_id": PERMISSION_KIND, "targets": [args["run_id"]],
+                                                "args": args, "approval_id": cid,
+                                                "digest": approvals.execution_digest(PERMISSION_KIND, [args["run_id"]],
+                                                                                     args, env),
+                                                "executor": executor})
+                except approvals.Refused:
+                    return None
+                del ok
+                return {"decided_by_kind": "person", "decided_by": "a person, on the approval " + cid, "allow": True}
+            if clock() >= deadline:
+                return None
+            sleep(float(poll))
+    ask.filed = filed                                       # type: ignore[attr-defined] - the approvals it filed
+    return ask
 
 
 def _tool_id(v: Any) -> str:
@@ -333,12 +408,14 @@ class Session:
 
 def open_session(agent: kit.Agent, argv: List[str], *, program: Any, copy: Any, work: Any, recording: Any,
                  kit_folder: Any, pins: Optional[Dict[str, Any]] = None, rows: Optional[Dict[str, Any]] = None,
-                 ask_person: Optional[Callable[[Dict[str, Any]], Any]] = None, read_timeout: float = 60,
+                 ask_person: Any = APPROVALS, read_timeout: float = 60,
                  run_id: str = "acp-run") -> Session:
     """The agent started in the box by the kit (every refusal of kit.start_refusal first), initialized (version 1
     only) and a session opened. The caller closes it (Session.close) whatever happens."""
     pipes = kit.open_acp(agent, argv, program=program, copy=copy, work=work, recording=recording,
                          kit_folder=kit_folder, pins=pins, rows=rows)
+    if ask_person == APPROVALS:                             # G73 (FU-2952): the one approvals path, waited on
+        ask_person = through_approvals(_tool_id(run_id))
     s = Session(agent, pipes, copy=copy, work=work, ask_person=ask_person, read_timeout=read_timeout, run_id=run_id)
     try:
         s.initialize()

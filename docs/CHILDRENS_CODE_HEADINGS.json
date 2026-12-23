@@ -40,7 +40,7 @@
   {
    "n": 7,
    "heading": "Default settings",
-   "built": "High privacy by default: keeping recordings is off; the AI features say coming until their rounds land, and the guardian can switch each off.",
+   "built": "High privacy by default: keeping recordings is off; each AI feature is built behind the guardian's switch and says plainly when it cannot answer on this machine (no model installed, nothing calibrated), and the guardian can switch each off; AI Ask-a-Scholar keeps nothing a child asks (G54).",
    "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
   },
   {
