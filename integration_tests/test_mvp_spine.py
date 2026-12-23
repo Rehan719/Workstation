@@ -85065,7 +85065,9 @@ def test_w989_fu399_the_deliverables_page_never_shows_an_unread_list_as_empty_an
     #  a refused export: the server's reason, on the page
     #  W1015 - a failed export is said as what it was (it said the error's own message)
     assert "catch (e: any) { setError(errorMessage(e)); }" in code and "alert(" not in code
-    assert dl.count("if (!r.ok) throw await refused(r);") == 2 and "throw new Error(`Export failed (HTTP ${r.status})`)" not in dl
+    #  CHANGED ON PURPOSE (2026-12-23, merged round G87, FU-2743): 2 -> 3, + postDownload (a bundle made by a person's
+    #  act, a POST), which says the server's reason the same way
+    assert dl.count("if (!r.ok) throw await refused(r);") == 3 and "throw new Error(`Export failed (HTTP ${r.status})`)" not in dl
     assert "const d = bodyDetail(await bodyOrNull(r), '');" in dl and "Export failed (HTTP ${r.status})${d ?" in dl   # W1013
     fx = json.loads((src / "pages/Deliverables.fixture.json").read_text(encoding="utf-8"))
     assert fx["export_missing"]["status"] == 404 and fx["export_missing"]["body"]["detail"].startswith("Deliverable ")

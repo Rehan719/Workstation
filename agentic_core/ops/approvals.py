@@ -685,6 +685,8 @@ def persons_decision(c: Dict[str, Any]) -> Dict[str, Any]:
     src = CC.approval_source(c)
     if src == CONSOLE_SOURCE:
         return _console_decision(c)
+    if src == REPRESENTATIVE_SOURCE:
+        return _representative_decision(c)
     if src != "admin_override" or c.get("decision") != "approved":
         raise Refused("not_a_person", f"change {c.get('cca_id')} was approved by {src} (decision "
                                       f"{c.get('decision')}), not by a person's explicit decision; only a person "
@@ -697,6 +699,42 @@ def persons_decision(c: Dict[str, Any]) -> Dict[str, Any]:
         raise Refused("not_a_person", f"change {c.get('cca_id')}'s approval was not decided by a verified person's "
                                       f"account (a loop principal, a machine or an unchecked name never decides)")
     return {"name": last["by"], "user_id": _account_key(acct, last["by"])}
+
+
+REPRESENTATIVE_SOURCE = "mandate_representative"
+
+
+def _representative_decision(c: Dict[str, Any]) -> Dict[str, Any]:
+    """G87 (FU-2640) - a mandate's representative's own decision (api/change_control.representative_decision), accepted
+    only for a MEDIUM migration kind filed as migration_step whose one target is that mandate, decided at a signed-in
+    session by the account that is the mandate's CURRENT representative now (read again here), that account a person's
+    (no loop principal, no machine name, not revoked). Anything else is not a person's decision here."""
+    from agentic_core.auth import loop_principals, owner_ids
+    from agentic_core.migration import execute as X, mandate as M
+    cid = c.get("cca_id")
+    p, _why = payload_of(c)
+    ev = [e for e in (c.get("audit_trail") or []) if isinstance(e, dict) and e.get("event") == "approved"]
+    last = ev[-1] if ev else {}
+    if not (_signin_on() and c.get("decision") == "approved" and c.get("change_type") == "migration_step"
+            and p is not None and p.get("action_id") in X.KINDS and p.get("action_id") not in X.HIGH_KINDS
+            and p.get("filed_as") == "migration_step" and isinstance(p.get("targets"), list)
+            and len(p["targets"]) == 1 and last.get("via") == REPRESENTATIVE_SOURCE
+            and last.get("decided_by") == REPRESENTATIVE_SOURCE and last.get("by_verified") is True
+            and last.get("mandate_id") == p["targets"][0] and last.get("typed_digest") == digest(p)
+            and isinstance(last.get("user_id"), str) and last.get("by") not in MACHINE_NAMES):
+        raise Refused("not_a_person", f"change {cid} is not recorded as a representative's own decision of a MEDIUM "
+                                      f"migration step of their mandate, at a signed-in session")
+    try:
+        rec = M.current(p["targets"][0])
+    except Exception:                                   # noqa: BLE001 - a mandate that cannot be read has no one
+        rec = None
+    rep = ((rec or {}).get("versions") or [{}])[-1].get("representative") or {}
+    acct = owner_ids.account_by_id(last["user_id"])
+    if not (rec is not None and rep.get("account_id") == last["user_id"] and isinstance(acct, dict)
+            and not loop_principals.is_loop_principal(acct) and not acct.get("revoked_at")):
+        raise Refused("not_a_person", f"change {cid} was decided by an account that is not the mandate's current "
+                                      f"representative in standing")
+    return {"name": last["by"], "user_id": last["user_id"]}
 
 
 def _ratified_by_a_person(c: Dict[str, Any]) -> Dict[str, Any]:

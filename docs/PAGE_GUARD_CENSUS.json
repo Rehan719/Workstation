@@ -15,11 +15,11 @@
   "scan_only_no_open_clause": 43,
   "pages": 288,
   "rendered_test_files": 406,
-  "testids_declared": 2720,
-  "testids_exercised": 1945,
-  "testids_not_exercised": 775,
-  "testid_templates": 151,
-  "testid_templates_exercised": 93
+  "testids_declared": 2729,
+  "testids_exercised": 1952,
+  "testids_not_exercised": 777,
+  "testid_templates": 158,
+  "testid_templates_exercised": 100
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -7799,8 +7799,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 29,
-   "testids_exercised": 12
+   "testids": 38,
+   "testids_exercised": 19
   },
   "apps/workstation-superapp/src/pages/children/ChildMode.tsx": {
    "tests": 2,
@@ -25817,10 +25817,60 @@
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-authority": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
    "exercised": false,
    "queried_by": []
   },
-  "centre-authority": {
+  "centre-bundle-entity": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-bundle-made": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-bundle-me": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-bundle-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-bundles": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-bundles-unread": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],
@@ -25903,6 +25953,24 @@
    "exercised": false,
    "queried_by": []
   },
+  "centre-exit": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-exit-typed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
   "centre-ledger": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -25979,6 +26047,15 @@
    ]
   },
   "centre-peers": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
+  "centre-restore": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],
@@ -45956,7 +46033,49 @@
    ],
    "exercised": true
   },
+  "centre-decide-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-decide-said-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-decide-typed-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-exception-new-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-exception-said-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
   "centre-ns-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-release-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-release-said-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],

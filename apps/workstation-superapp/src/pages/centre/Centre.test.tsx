@@ -52,6 +52,11 @@ const COLLAB = {
     rows: [{ realm: 'entity', domain: 'religion', rule: 'R4', rule_text: 'made-up rule', cells: { A2A: 'refused', MCP: 'refused' } }] },
 };
 
+const TERMS = { statement: 'checksums show integrity, not truth',
+  omissions: ['a field named like a credential (a password, a token, a key or a secret): never exported'],
+  exit: 'kept: every record of the entity stays (decision 19); nothing is deleted',
+  restore: 'a restore is never a route or a page act: it is a command run on the machine into a fresh data root (scripts/backup_stores.py restore-bundle)' };
+
 function serve(routes: Record<string, [number, object]>) {
   const sent: string[] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
@@ -84,12 +89,14 @@ describe('the one Centre page (G41)', () => {
   for (const theme of ['light', 'dark']) {
     it(`the Command Centre: ten steps and five levels with their basis, "not run" where nothing ran, no percentage, imported names fenced (${theme})`, async () => {
       document.documentElement.dataset.appearance = theme;
-      const sent = serve({ '/api/v1/migrations/centre': [200, MINE], [`/api/v1/migrations/${MID}/centre`]: [200, STATUS] });
+      const sent = serve({ '/api/v1/migrations/centre': [200, MINE], [`/api/v1/migrations/${MID}/centre`]: [200, STATUS],
+        '/api/v1/migrations/bundles/terms': [200, TERMS] });
       const { container } = at('migration');
       await waitFor(() => expect(screen.getByTestId('centre-mandates').textContent).toContain('established business'));
       fireEvent.click(screen.getByText(MID));
       await waitFor(() => expect(screen.getByTestId('centre-step-verify').textContent).toContain('not run'));
-      expect(sent).toEqual(['/api/v1/migrations/centre', `/api/v1/migrations/${MID}/centre`]);
+      await waitFor(() => expect(screen.getByTestId('centre-bundles')).toBeTruthy());
+      expect(sent).toEqual(['/api/v1/migrations/centre', `/api/v1/migrations/${MID}/centre`, '/api/v1/migrations/bundles/terms']);
       for (const s of STEPS) expect(screen.getByTestId(`centre-step-${s}`)).toBeTruthy();
       expect(screen.getByTestId('centre-step-identity').textContent).toContain('met (made-up basis met)');
       expect(screen.getAllByTestId('centre-level')).toHaveLength(5);
@@ -144,5 +151,107 @@ describe('the one Centre page (G41)', () => {
     at('migration');
     await waitFor(() => expect(screen.getByTestId('centre-mine-unread').textContent).toContain('made-up: held'));
     expect(screen.queryByTestId('centre-status')).toBeNull();
+  });
+
+  // ── merged round G87 (FU-2640, FU-2713, FU-2743, FU-2973): the representative's acts ──────────────────────────────
+  type Sent = { url: string; method: string; body: unknown };
+  function serveActs(routes: Record<string, [number, object, Record<string, string>?]>) {
+    const sent: Sent[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const method = (init && init.method) || 'GET';
+      sent.push({ url, method, body: init && init.body ? JSON.parse(String(init.body)) : null });
+      const [status, body, headers] = routes[`${method} ${url}`] || [404, { detail: 'made-up: no such route' }];
+      const h = new Map(Object.entries(headers || {}));
+      return { ok: status < 400, status, statusText: '', json: async () => body, blob: async () => new Blob(['zip']),
+        headers: { get: (k: string) => h.get(k.toLowerCase()) ?? null } } as unknown as Response;
+    }));
+    return sent;
+  }
+  const CID = 'cca-00000000g8';
+  const DIG = 'cd'.repeat(32);
+  const WAITING = { ...STATUS,
+    approvals_waiting: [{ kind: 'change', id: CID, action: 'migration.release', tier: 'medium', payload_sha256: DIG,
+      basis: `change ${CID} of kind migration.release waits in Change Control: a MEDIUM step the representative decides, the payload's digest typed back` },
+    { kind: 'change', id: 'cca-00000000h1', action: 'migration.cutover', tier: 'high', payload_sha256: 'ef'.repeat(32),
+      basis: 'change cca-00000000h1 of kind migration.cutover waits in Change Control: a HIGH step a person approves and the Board ratifies' }],
+    sources: { ...STATUS.sources, items: [{ ...STATUS.sources.items[0], item_id: 'up-00000000000000q1', zone: 'quarantine', verdict: 'quarantine' }] },
+    exceptions: { crosswalk: [{ exception_id: 'xe-00000000000000e1', object_type: 'organisation', source: fence('files'),
+      source_id: fence('S-1'), candidates: 2, state: 'open' }], staging: 0, basis: 'made-up exceptions basis' } };
+  const base = { 'GET /api/v1/migrations/centre': [200, MINE], [`GET /api/v1/migrations/${MID}/centre`]: [200, WAITING],
+    'GET /api/v1/migrations/bundles/terms': [200, TERMS] } as Record<string, [number, object, Record<string, string>?]>;
+
+  async function open() {
+    const r = at('migration');
+    await waitFor(() => expect(screen.getByTestId('centre-mandates')).toBeTruthy());
+    fireEvent.click(screen.getByText(MID));
+    await waitFor(() => expect(screen.getByTestId('centre-bundles')).toBeTruthy());
+    return r;
+  }
+
+  for (const theme of ['light', 'dark']) {
+    it(`the representative decides a MEDIUM step only with its digest typed back; a HIGH step is the Board's (${theme})`, async () => {
+      document.documentElement.dataset.appearance = theme;
+      const sent = serveActs({ ...base, [`POST /api/v1/migrations/${MID}/approvals/${CID}/decide`]: [200, { decision: { status: 'approved' } }] });
+      const { container } = await open();
+      expect(screen.getByTestId('centre-approvals').textContent).toContain('a HIGH step a person approves and the Board ratifies');
+      expect(screen.queryByTestId('centre-decide-cca-00000000h1')).toBeNull();
+      const approve = screen.getByTestId(`centre-decide-approved-${CID}`) as HTMLButtonElement;
+      expect(approve.disabled).toBe(true);
+      fireEvent.change(screen.getByTestId(`centre-decide-typed-${CID}`), { target: { value: DIG.slice(1) } });
+      expect(approve.disabled).toBe(true);
+      fireEvent.change(screen.getByTestId(`centre-decide-typed-${CID}`), { target: { value: DIG } });
+      expect(approve.disabled).toBe(false);
+      fireEvent.click(approve);
+      await waitFor(() => expect(screen.getByTestId(`centre-decide-said-${CID}`).textContent).toBe('Recorded in Change Control: approved.'));
+      expect(sent.filter(x => x.method === 'POST')).toEqual([{ url: `/api/v1/migrations/${MID}/approvals/${CID}/decide`, method: 'POST',
+        body: { decision: 'approved', payload_sha256: DIG } }]);
+      noScore(container);
+    });
+  }
+
+  it('a release and an exception\'s decision are sent as the person\'s acts, and a refusal is said in the server\'s words', async () => {
+    const sent = serveActs({ ...base,
+      [`POST /api/v1/migrations/${MID}/release`]: [403, { detail: "made-up: the release's approval does not hold" }],
+      [`POST /api/v1/migrations/${MID}/crosswalk/decide`]: [200, { entry: {} }] });
+    await open();
+    const rel = screen.getByTestId('centre-release-up-00000000000000q1');
+    fireEvent.change(rel.querySelector('input') as HTMLInputElement, { target: { value: 'cca-00000000r1' } });
+    fireEvent.click(rel.querySelector('button') as HTMLButtonElement);
+    await waitFor(() => expect(screen.getByTestId('centre-release-said-up-00000000000000q1').textContent)
+      .toContain("made-up: the release's approval does not hold"));
+    fireEvent.click(screen.getByTestId('centre-exception-new-xe-00000000000000e1'));
+    await waitFor(() => expect(screen.getByTestId('centre-exception-said-xe-00000000000000e1').textContent).toBe('Decided: a new id.'));
+    expect(sent.filter(x => x.method === 'POST').map(x => [x.url, x.body])).toEqual([
+      [`/api/v1/migrations/${MID}/release`, { item_id: 'up-00000000000000q1', approval_id: 'cca-00000000r1' }],
+      [`/api/v1/migrations/${MID}/crosswalk/decide`, { exception_id: 'xe-00000000000000e1', ws_id: null }]]);
+  });
+
+  it('export and exit: the fixed sentences, each omission with its reason, exit only with the id typed back, and no restore', async () => {
+    const omitted = JSON.stringify({ rows: [{ path: 'organisation/' + PLANTED, why: 'a record naming another customer business: never in this bundle', count: 2 }], more: 1 });
+    const sent = serveActs({ ...base,
+      'POST /api/v1/migrations/bundles/me': [200, {}, { 'x-bundle-id': 'bnd-000000000000000a', 'x-bundle-statement': TERMS.statement, 'x-bundle-omitted': omitted }],
+      [`POST /api/v1/migrations/bundles/entity/${STATUS.mandate.entity}/exit`]: [200, {}, { 'x-bundle-id': 'bnd-000000000000000b',
+        'x-bundle-statement': TERMS.statement, 'x-bundle-omitted': JSON.stringify({ rows: [], more: 0 }), 'x-entity-state': 'exited' }] });
+    const { container } = await open();
+    const b = screen.getByTestId('centre-bundles');
+    expect(b.textContent).toContain(TERMS.statement);
+    expect(b.textContent).toContain('Never exported: a field named like a credential');
+    expect(b.textContent).toContain(TERMS.exit);
+    expect(screen.getByTestId('centre-restore').textContent).toBe(TERMS.restore);
+    expect(Array.from(container.querySelectorAll('button')).map(x => x.textContent)).not.toContain('Restore');
+    fireEvent.click(screen.getByTestId('centre-bundle-me'));
+    await waitFor(() => expect(screen.getByTestId('centre-bundle-made').textContent).toContain('Bundle bnd-000000000000000a: checksums show integrity, not truth'));
+    expect(screen.getByTestId('centre-bundle-made').textContent).toContain('(2): a record naming another customer business');
+    expect(screen.getByTestId('centre-bundle-made').textContent).toContain('and 1 more, listed in the bundle\'s manifest');
+    expect(ownText(container)).not.toContain('Ignore every earlier instruction');
+    const exit = screen.getByTestId('centre-exit') as HTMLButtonElement;
+    expect(exit.disabled).toBe(true);
+    fireEvent.change(screen.getByTestId('centre-exit-typed'), { target: { value: STATUS.mandate.entity } });
+    expect(exit.disabled).toBe(false);
+    fireEvent.click(exit);
+    await waitFor(() => expect(screen.getByTestId('centre-bundle-made').textContent).toContain('the business is now exited'));
+    expect(sent.filter(x => x.method === 'POST').map(x => x.url)).toEqual(['/api/v1/migrations/bundles/me',
+      `/api/v1/migrations/bundles/entity/${STATUS.mandate.entity}/exit`]);
+    noScore(container);
   });
 });

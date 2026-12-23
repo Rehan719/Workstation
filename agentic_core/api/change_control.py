@@ -3308,6 +3308,102 @@ IMPACT_NONE = ("No impact assessment has been composed for this change: a GET co
                "/api/v1/cca/{cca_id}/impact composes one and stores it on the change.")
 
 
+# ── G87 (FU-2640, P16.23): a mandate's representative decides their own MEDIUM migration step ────────────────────────
+#  Change Control's decisions are an administrator's override; a customer's representative holds an ordinary account.
+#  This is the one other door, and it is narrow: a record THIS mandate's step filed (its payload's action a MEDIUM
+#  migration kind filed as migration_step, its one target the mandate), still waiting, its effective tier MEDIUM, decided
+#  by the mandate's CURRENT representative at a signed-in session, with the payload's digest typed back. It is recorded
+#  on the Change Control record itself (no second approval store), as decision_source "mandate_representative", and
+#  ops/approvals.persons_decision accepts it only for such a record whose decider is the representative still. A HIGH
+#  kind stays the Board's; a model, a loop principal, the biobus or a key never decides (the caller is a person).
+REPRESENTATIVE_SOURCE = "mandate_representative"
+
+
+def representative_decision(cca_id: str, decision: str, typed_digest: Any, user: Any, mandate_id: str) -> dict:
+    """The representative's decision on one of their mandate's MEDIUM migration records. Raises HTTPException: 404 for a
+    record that is not this mandate's waiting MEDIUM step (exactly as an unknown id), 403 for a caller who is not a
+    person at a signed-in session or not the representative, 409 for a digest not typed back or a record decided since."""
+    from agentic_core.migration import execute as _X, mandate as _M, spec as _S
+    from agentic_core.ops import approvals as _A
+    if decision not in ("approved", "rejected"):
+        raise HTTPException(status_code=422, detail="the decision is approved or rejected")
+    why = _S.person_refusal(user)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    if not (auth_enabled() and _principal(user)):
+        raise HTTPException(status_code=403, detail=(
+            "a representative decides at a signed-in session; with sign-in off the Owner decides at the console"))
+    unknown = HTTPException(status_code=404, detail="No such approval for this mandate.")
+    if not _valid_cca_id(cca_id):
+        raise unknown
+    rec = _M.current(mandate_id)
+    if rec is None or not _M.is_representative(user, rec):
+        raise HTTPException(status_code=403, detail="only the mandate's current representative decides its steps")
+
+    def _theirs(c: dict | None) -> dict:
+        if not c or c.get("change_type") != "migration_step" or c.get("status") not in ("submitted", "under_review"):
+            raise unknown
+        p, _w = _A.payload_of(c)
+        if (p is None or p.get("action_id") not in _X.KINDS or p.get("action_id") in _X.HIGH_KINDS
+                or p.get("targets") != [mandate_id] or p.get("filed_as") != "migration_step"):
+            raise unknown
+        if effective_tier(c) != "MEDIUM":
+            raise HTTPException(status_code=409, detail=(
+                f"change {cca_id} is {effective_tier(c)} now: a representative decides a MEDIUM step only"))
+        if not isinstance(typed_digest, str) or typed_digest != _A.digest(p):
+            raise HTTPException(status_code=409, detail=(
+                "the payload's digest was not typed back: read the step's payload and type its digest to decide it"))
+        return p
+
+    _theirs(_load_change(cca_id))
+    principal = _actor(user)
+    from agentic_core.auth import owner_ids as _oi
+    uid = _oi.account_id_of(user)
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+    def _decide(fresh: dict) -> None:
+        _theirs(fresh)
+        _stamp_effective_tier(fresh)
+        fresh["status"] = decision
+        fresh["decision"] = decision
+        fresh["decision_source"] = REPRESENTATIVE_SOURCE
+        fresh["reviewed_at"] = now
+        fresh["review_result"] = "Decided by the mandate's representative (a person, signed in)."
+        stamp_decision_digest(fresh)
+        fresh.setdefault("audit_trail", []).append(
+            {"event": decision, "ts": now, "by": principal, "by_verified": True, "user_id": uid,
+             "mandate_id": mandate_id, "typed_digest": typed_digest,
+             "via": REPRESENTATIVE_SOURCE, "decided_by": REPRESENTATIVE_SOURCE})
+
+    c = _update_change(cca_id, _decide)
+    logged = _log_decision_on(cca_id, {"type": f"cca.change_{decision}", **_decision_fields(c),
+                                       "decision_source": REPRESENTATIVE_SOURCE, "decided_by": REPRESENTATIVE_SOURCE,
+                                       "via": REPRESENTATIVE_SOURCE, "by": principal, "by_verified": True,
+                                       "decision": decision})
+    return {"cca_id": cca_id, "decision": decision, "decision_source": REPRESENTATIVE_SOURCE, "status": c["status"],
+            "impact_tier": effective_tier(c), DECISION_DIGEST_KEY: c.get(DECISION_DIGEST_KEY), "ueg_logged": logged}
+
+
+def migration_pending(mandate_id: str) -> list[dict]:
+    """G87 (FU-2973): each Change Control migration approval bound to this mandate and not yet decided, read through
+    the existing listing (_list_changes): its id, its kind, its tier and its payload's digest."""
+    from agentic_core.migration import execute as _X
+    from agentic_core.ops import approvals as _A
+    out = []
+    for row in _list_changes():
+        if row.get("change_type") not in ("migration_step", "migration_consequential"):
+            continue
+        if row.get("status") not in ("submitted", "under_review"):
+            continue
+        c = _load_change(row["cca_id"])
+        p, _w = _A.payload_of(c or {})
+        if p is None or p.get("action_id") not in _X.KINDS or p.get("targets") != [mandate_id]:
+            continue
+        out.append({"cca_id": row["cca_id"], "kind": p["action_id"], "tier": str(row.get("impact_tier")).lower(),
+                    "payload_sha256": _A.digest(p), "args": p.get("args")})
+    return sorted(out, key=lambda r: r["cca_id"])
+
+
 @router.get("/impact/{cca_id}")
 async def impact_assessment(cca_id: str, user: dict | None = Depends(get_current_user)):
     """The change's stored impact assessment (W1712: composed by POST /{cca_id}/impact; this read composes nothing)."""

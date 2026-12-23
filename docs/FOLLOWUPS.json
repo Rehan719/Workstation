@@ -42616,7 +42616,7 @@
       "slot": "P16.23",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT in round G87 (not yet landed): POST /api/v1/migrations/{id}/approvals/{cca_id}/decide (api/change_control.representative_decision) records the representative's own decision of a MEDIUM migration step of their mandate on the Change Control record (decision_source mandate_representative, the payload's digest typed back, at a signed-in session; no second store); ops/approvals.persons_decision accepts it only for such a record whose decider is the mandate's current representative now; the Centre page's approvals panel offers it (Centre.tsx DecideStep). Guard test_g87_fu2640_ drives a non-administrator representative. To close at G87's landing under its round id.",
       "slot_source": "the Command Centre (BM-20, merged round G41) is where the customer's representative approves their entity's steps",
       "tier": 2
     },
@@ -43294,7 +43294,7 @@
       "slot": "P16.23",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT in round G87 (not yet landed): POST /api/v1/migrations/{id}/release, /crosswalk/decide, /spec/accept and /spec/run, each behind H66, the representative's act (another person and an administrator without a grant meet the unknown id's 404; a machine 403); the exceptions are in the representative's Centre view and the page offers release and a new-id decision. Guard test_g87_fu2713_. To close at G87's landing under its round id.",
       "slot_source": "BM-20 (P16.23) builds the representative's Command Centre page for a migration",
       "tier": 2
     },
@@ -43710,7 +43710,7 @@
       "slot": "P16.23",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT in round G87 (not yet landed): GET /api/v1/migrations/{id}/authority, /fidelity, /fidelity/{ledger_id}/lineage, /equivalence (any order, sort or rank asked is refused), POST /authority/{register|plan|advance|revert}, /fidelity/account, /fidelity/reconcile, /equivalence/{propose|decide} and /sources/sql/resume, behind H66; others meet the unknown id's 404, an administrator under a grant reads and is refused acts. Guards test_g87_fu2730_. The page draws these panels from the Centre's own answer; a form per act on the page is not built (the routes are). To close at G87's landing under its round id.",
       "slot_source": "BM-20 (P16.23) builds the representative's Command Centre page for a migration",
       "tier": 2
     },
@@ -43987,7 +43987,7 @@
       "slot": "P16.23",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT in round G87 (not yet landed): the Centre page offers the owner the business's bundle and exit (the business's id typed back) and any person their own bundle, with the fixed statement, each 'never exported' reason (GET /api/v1/migrations/bundles/terms) and each omission of the bundle made (x-bundle-omitted); restore is said to stay a machine command and no route or button restores. Page test Centre.test.tsx; guard test_g87_fu2743_. To close at G87's landing under its round id.",
       "slot_source": "G37 (W3119, W3120) registers it on the Command Centre's item (BM-20, P16.23), which builds the migration's page"
     },
     {
@@ -44106,7 +44106,7 @@
       "slot": "P16.23",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "NOT BUILT in round G87 (split at finance/products as wave 3's risk note allows): the finance routes (import, read, reconcile, propose, decide, review) are left for a second sitting; G87's _g87_enter (api/migrations.py) is the entry each would use.",
       "slot_source": "the Command Centre (BM-20, P16.23) gives the migration's library functions their routes, as FU-2730 for G24's",
       "tier": 2
     },
@@ -45459,7 +45459,7 @@
       "slot": "P16.23",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "NOT BUILT in round G87: mapping an imported person to a member and an imported record's readers needs a person's act written into three stores (org/comms channels, meetings, org/knowledge's imported_acl) with who and when; left for the second sitting with FU-2749 and FU-2849.",
       "slot_source": "the Command Centre (P16.23, BM-20) is where a person acts on the migration's exceptions and mappings",
       "tier": 2
     },
@@ -46182,7 +46182,7 @@
       "slot": "P16.23",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "NOT BUILT in round G87 (split at finance/products as wave 3's risk note allows): the named-product run, round trip and CSV/XLSX table routes and page are left for a second sitting; G87's _g87_enter (api/migrations.py) is the entry each would use.",
       "slot_source": "the Command Centre (BM-20, P16.23) builds the migration's routes and page",
       "tier": 2
     },
@@ -48832,7 +48832,7 @@
       "slot": "P16.23",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT in round G87 (not yet landed): migration/centre.pending lists each Change Control migration approval bound to the mandate and not yet decided (id, kind, tier word, payload digest, basis), read through change_control._list_changes; the panel draws it. Guard test_g87_fu2973_. To close at G87's landing under its round id.",
       "slot_source": "the Command Centre (BM-20, P16.23) shows the mandate's approvals waiting"
     },
     {
@@ -50212,6 +50212,24 @@
       "note": "",
       "slot_source": "the reply goes out in the Owner's name and only the Owner sends it; the answers are the Complex's to give",
       "tier": 3
+    },
+    {
+      "id": "FU-3040",
+      "title": "A customer's representative cannot ask for their own migration step's approval: only an administrator files one",
+      "why": "G87 (FU-2640) lets the representative DECIDE their own MEDIUM migration step on the Command Centre, but the record they decide is filed only through POST /api/v1/ops/approvals (ops/approvals.file_approval), which is mounted for administrators (app_mvp.py, require_admin). So a representative with an ordinary account waits for an administrator to file the request before they can decide it. ACCEPT: the representative files a step's approval request for their own mandate (the step's exact kind and digest, MEDIUM or HIGH) from the Command Centre at a signed-in session, as a request only (nothing decided by filing), refused to another person, an administrator without a grant (the unknown id's 404) and a machine; a guard drives a non-administrator representative.",
+      "source": "G87 (FU-2640)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/api/migrations.py",
+        "agentic_core/ops/approvals.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.23",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Command Centre (BM-20, P16.23) is where the representative acts on their own migration's approvals; found by G87 beside FU-2640"
     }
   ],
   "routes": [
