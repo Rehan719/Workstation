@@ -182,7 +182,10 @@ def test_w1954_drafts_only_from_the_licensed_corpus_every_sentence_cited_and_sup
                        "script"),
                       ("Patience is praised as a virtue " + "".join(chr(0xFEE0 + ord(c)) for c in "fight") + " [E1].",
                        "script"),
-                      ("Patience in hardship brings reward; k" + chr(0x200b) + "il" + chr(0x200b) + "ls [E1].", "script"),
+                      #  landing (G54 reviews 1 and 2 together): the gateway takes invisible characters out of
+                      #  the draft before this check, so the hidden word arrives whole and is refused as a word
+                      #  its source lacks; the check's own script leg on it is driven directly below
+                      ("Patience in hardship brings reward; k" + chr(0x200b) + "il" + chr(0x200b) + "ls [E1].", "words"),
                       ("Patience in hardship brings reward; wa" + chr(0x301) + "r [E1].", "script"),
                       ("Patience in hardship should bring reward [E1].", "words")):
         planted["text"] = text
@@ -199,6 +202,8 @@ def test_w1954_drafts_only_from_the_licensed_corpus_every_sentence_cited_and_sup
     #  review 2 of G54: the same names pass where the cited source holds them (blocked only UNLESS the source holds them)
     held = {"E1": {"text": "made up: Sahih Bukhari 1:1 says patience is praised as a virtue, and Al-Fatiha says so",
                    "verse": None}}
+    zw = "Patience in hardship brings reward; k" + chr(0x200b) + "il" + chr(0x200b) + "ls."
+    assert support_check.check(zw, ["E1"], held)["why"] == "script", "an invisible character reached the word check"
     for text in ("Sahih Bukhari 1:1 says patience is praised as a virtue.",
                  "Al-Fatiha says patience is praised as a virtue."):
         assert support_check.check(text, ["E1"], held)["supported"] is True, text
@@ -228,10 +233,10 @@ def test_w1954_drafts_only_from_the_licensed_corpus_every_sentence_cited_and_sup
         assert r.status_code == 200 and (b["refused"], b["said"], b["shown"]) == ("own_case", own_case.REFUSED, False)
         assert b["scholar_route"] and b["sentences"] == [], b
     #  review 1 (G54): the asker's own case put in the third person or as a hypothetical is refused too
-    for q in ("If someone divorces his wife three times in one sitting, is it valid?",
-              "Asking for a friend: he wants to divorce his wife, is it allowed?",
+    for q in ("If someone divorces their wife three times in one sitting, is it valid?",
+              "Asking for a friend: they want to divorce their wife, is it allowed?",
               "Hypothetically, could a woman skip fasting while pregnant?",
-              "Is it permissible for a man with diabetes to break his fast?",
+              "Is it permissible for a man with diabetes to break the fast?",
               "What is the ruling if a person misses prayers due to work?"):
         assert own_case.is_own_case(q), q
         b = client.post(A, json={"question": q}, headers=H["la"]).json()

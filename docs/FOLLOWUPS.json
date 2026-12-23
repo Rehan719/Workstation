@@ -49059,6 +49059,23 @@
       "closed_by": null,
       "note": "",
       "tier": 2
+    },
+    {
+      "id": "FU-3002",
+      "title": "An entity channel whose first post was cut off before its head refuses every erasure, so that post's words stay",
+      "why": "G42c review 1 (2026-12-23), a gap from G71's segment store: when a channel's first post is interrupted after its segment is written but before the head, erase_messages refuses for every person (no head to walk), so an erased person's words in that post are kept. Erasure must succeed or repair the head first; guard with a cut-off first post.",
+      "source": "G42c review 1",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P6.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 1
     }
   ],
   "routes": [
