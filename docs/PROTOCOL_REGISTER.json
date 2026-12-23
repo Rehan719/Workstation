@@ -23,24 +23,10 @@
         {
           "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a.json",
           "source_repo": "a2aproject/A2A",
-          "source_path": null,
-          "commit": null,
-          "sha256": null,
-          "read_on": null,
-          "derived_from": {
-            "rule": "proto_to_json_schema/1",
-            "from": "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
-            "generator": "agentic_core/interop/proto_schema.py",
-            "generator_sha256": "281af1080f5e7fbe33d93827b64db42edc727a4b8f34127abb6bff93e5f8ec96"
-          }
-        },
-        {
-          "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
-          "source_repo": "a2aproject/A2A",
-          "source_path": null,
-          "commit": null,
-          "sha256": null,
-          "read_on": null
+          "source_path": "v1.0.1/spec/a2a.json",
+          "commit": "6298693d1b905577c9d74b23d72c413ae019c332",
+          "sha256": "ba4b702b5edbdcbfe972c272484eb38e1fcd72af3c0b7eaa114b50e97455d8dd",
+          "read_on": "2026-12-23"
         }
       ],
       "licence": "Apache-2.0",
@@ -121,7 +107,96 @@
         "1.0"
       ],
       "floor": "0.9",
-      "schema_files": [],
+      "schema_files": [
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/agent_capabilities.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/agent_capabilities.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "6a4282dfb26af95a73d960572a31b91c5d5c89d1f9e54cbb8d24c599afcbc3a2",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/agent_to_renderer.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/agent_to_renderer.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "d15e9233bffd8a73f7e5b043a2b095eb5418d5779364b45db30a2f9ce70c3b61",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/agent_to_renderer_list.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/agent_to_renderer_list.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "3d3fef882fe5cc22932d3a91713defaeeb329126200954c06bf9f2c56df51c56",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/agent_to_renderer_list_wrapper.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/agent_to_renderer_list_wrapper.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "e306af2521e731db673415115d55b3d0e66453945c071e34298b4cb1dff88014",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/catalog_definition.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/catalog_definition.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "3c5b18ba73249b8bfbf7c92bfd18f13b88eec367bc3164905ee4d9639ba982cc",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/common_types.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/common_types.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "a0b7eba6314bc286b7e97164a7c024a81c79f351abb56937074fb65bad515754",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/renderer_capabilities.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/renderer_capabilities.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "2a47c1220216840eef5424b1876ce1341a26d8b0525e5e6f86ee1a3fbcc09921",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/renderer_data_model.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/renderer_data_model.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "16f7d6a9aa31fed6fd3a1deb924db14a759ff6514bfe386a0dca8c48389cdbc8",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/renderer_to_agent.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/renderer_to_agent.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "37943270bac2435bf3c571ce88bf22d0905c0e3fd4a4bea7e5a1387759828931",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/renderer_to_agent_list.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/renderer_to_agent_list.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "98899d7d16222207af3bfd9aab12aa7b8f68dc8b5267dcf76d867236235ec5d8",
+          "read_on": "2026-12-23"
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2ui/1.0/renderer_to_agent_list_wrapper.json",
+          "source_repo": "google/A2UI",
+          "source_path": "specification/v1_0/json/renderer_to_agent_list_wrapper.json",
+          "commit": "64e7a9d541b549ea663b1bf57a92c2e36c04a9b1",
+          "sha256": "a0dbcaf2340def4485c287c19888aa81041ddee75e5717129457d4a39fbcc593",
+          "read_on": "2026-12-23"
+        }
+      ],
       "schema_release": {
         "folder": "agentic_core/interop/schemas/a2ui/1.0/",
         "source_repo": "google/A2UI",
@@ -261,13 +336,16 @@
         "2026-04-17"
       ],
       "floor": "2026-04-17",
-      "schema_files": [],
-      "schema_release": {
-        "folder": "agentic_core/interop/schemas/acp_commerce/2026-04-17/",
-        "source_repo": "agentic-commerce-protocol/agentic-commerce-protocol",
-        "files_expected": 7,
-        "note": "G85 (FU-2869): the 2026-04-17 release publishes its schema as seven JSON files (found at Owner Sitting 1, act 6), so the register declares the release in the several-files form G22 built (FU-2868) and names no file before it is read: at the Owner's terminal each file is vendored by `python scripts/protocol_register.py vendor ACP_COMMERCE FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH` (NAME its name in this folder, one subfolder at most), all seven from one commit; the release is handed out only whole"
-      },
+      "schema_files": [
+        {
+          "path": "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json",
+          "source_repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+          "source_path": "spec/2026-04-17/json-schema/schema.agentic_checkout.json",
+          "commit": "17adf494cf8b4bcb41967a0386188b8103316d2f",
+          "sha256": "d0e4290617d66bf05d002b8ace388732be2b3eb9a92a1003db7a2daa1e0436f2",
+          "read_on": "2026-12-23"
+        }
+      ],
       "licence": "Apache-2.0 (the specification)",
       "sdk": null,
       "refused_packages": [
