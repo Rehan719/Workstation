@@ -71,7 +71,7 @@
  "totals": {
   "yes": 13,
   "no": 0,
-  "not_streaming": 328
+  "not_streaming": 331
  },
  "religion_children": {
   "about": "P17.16 ACCEPT (2): the religion, Qur'an and children's pages, each held to the label, Arabic and interrupt rules (see the script); 'applies when built': no page of the set streams today",
@@ -98,6 +98,7 @@
   {"path": "apps/workstation-superapp/src/components/ChildCodeSignIn.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/ChildModeGate.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/CockpitDomains.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/CockpitTerms.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/DecisionCard.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/DescribeMedia.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/DictateButton.tsx", "agui": "not_streaming"},
@@ -111,6 +112,7 @@
   {"path": "apps/workstation-superapp/src/components/FeedbackBox.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/FirstRunTour.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/GenerationPrice.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/GenesisFreeList.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/GenesisIdeas.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/GuardianPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/HearYourself.tsx", "agui": "not_streaming"},
@@ -301,6 +303,7 @@
   {"path": "apps/workstation-superapp/src/lib/reminders.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/roles.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/sameSignIn.ts", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/lib/sessionAnswer.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/taxonomy.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/toolRegistry.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/useIdentity.ts", "agui": "not_streaming"},

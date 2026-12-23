@@ -164204,7 +164204,9 @@ def test_w1787_a_priced_deliverable_is_sold_in_virtual_wst_as_a_revenue_event_an
     r = [x for k, x in rows.items() if k.startswith("The generation price's statement names three conditions")]
     assert len(r) == 1 and (r[0]["status"], r[0]["slot"], r[0]["closed_by"]) == ("done", "P5.1", "W1824"), r
     r = [x for k, x in rows.items() if k.startswith("The Cockpit draws no terms and usage panel")]
-    assert len(r) == 1 and (r[0]["status"], r[0]["slot"]) == ("open", "P5.1"), r
+    #  CHANGED ON PURPOSE (merged round G62b, FU-2169): the Cockpit's panel and the Genesis free list are built
+    #  (components/CockpitTerms.tsx, GenesisFreeList.tsx; test_g62b_design3b.py test_fu2169_), so the row is closed
+    assert len(r) == 1 and r[0]["slot"] == "P5.1" and (r[0]["status"] == "open" or r[0].get("closed_by") == "W6201"), r
     assert not [r for r in rows.values() if r.get("slot") == "P5.2" and r.get("status") == "open"]
 
 
@@ -175500,7 +175502,8 @@ def test_w2407_first_impression_the_navigation_is_the_page_audits_and_its_ten_fa
     assert ("export const NARROW_TOUR = '(max-width: 767px), (max-height: 559px)';" in tour
             and "export const TOUR_CARD = { maxHeight: 'calc(100vh - 192px)', overflowY: 'auto' as const };" in tour
             and "  const shown: Step[] = run && narrowNow() ? steps.map(s => ({ ...s, placement: 'center' as const })) : steps;"
-            in tour and "styles={{ tooltip: TOUR_CARD, buttonNext: TOUR_NEXT }}" in tour)   # CHANGED ON PURPOSE (2026-12-06,
+            in tour and "styles={{ options: TOUR_THEME, tooltip: TOUR_CARD, buttonNext: TOUR_NEXT, buttonBack: TOUR_BACK }}"
+            in tour)   # CHANGED ON PURPOSE (G62b, FU-2240: the card, Back and the arrow in the tokens) and (2026-12-06,
     #  after W2702): the Next button wears the accent and its ink (the library default measured 3.94:1 in the appearance check)
     assert "export const TOUR_NEXT = { backgroundColor: 'rgb(var(--ws-accent))', color: 'rgb(var(--ws-accent-ink))' };" in tour
     assert ("<Joyride steps={shown} run={run}" in tour and " disableOverlay" in tour
@@ -179085,8 +179088,10 @@ def test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_p
     assert '<Card className="p-12 pt-28 border-slate-900 bg-slate-950/20 relative min-h-[500px]' in qep
     assert '<div className="absolute top-10 left-10 right-10 flex flex-wrap items-center gap-x-4 gap-y-2">' in qep
     av = _w2704_read("apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx")
+    #  CHANGED ON PURPOSE (merged round G62b, FU-2240): the note's ink is text-ink-secondary (text-slate-500 measured
+    #  3.19 and 3.54:1 on the dock in the appearance smoke); the layout is as it was
     assert ('<p data-testid="avatar-voice-off" title={VOICE_OFF_HERE} className="w-full min-w-0 shrink-0 line-clamp-2 '
-            'break-words text-[8px] text-slate-500 text-center leading-snug">{VOICE_OFF_HERE}</p>') in av
+            'break-words text-[8px] text-ink-secondary text-center leading-snug">{VOICE_OFF_HERE}</p>') in av
     gj = _w2704_read("apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx")
     head = gj[gj.index("Workstation IDBO · Offering 2 · Build an Enterprise"):gj.index("<GenesisIdeas />")]
     #  CHANGED ON PURPOSE (2026-12-06, after W2703/W2704/W2705): the strip goes through the masking pair (W872)

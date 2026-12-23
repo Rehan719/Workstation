@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 286,
-  "rendered_test_files": 403,
-  "testids_declared": 2710,
-  "testids_exercised": 1935,
-  "testids_not_exercised": 775,
+  "pages": 288,
+  "rendered_test_files": 405,
+  "testids_declared": 2719,
+  "testids_exercised": 1943,
+  "testids_not_exercised": 776,
   "testid_templates": 151,
   "testid_templates_exercised": 93
  },
@@ -5968,7 +5968,7 @@
    "source": 1,
    "unclassified": 1,
    "driving_a_route": 2,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 3,
    "testids_exercised": 3
   },
@@ -5981,6 +5981,16 @@
    "rendered_tests": 2,
    "testids": 9,
    "testids_exercised": 6
+  },
+  "apps/workstation-superapp/src/components/CockpitTerms.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/DecisionCard.tsx": {
    "tests": 0,
@@ -6091,6 +6101,16 @@
    "rendered_tests": 1,
    "testids": 7,
    "testids_exercised": 7
+  },
+  "apps/workstation-superapp/src/components/GenesisFreeList.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 3,
+   "testids_exercised": 3
   },
   "apps/workstation-superapp/src/components/GenesisIdeas.tsx": {
    "tests": 1,
@@ -6388,7 +6408,7 @@
    "source": 0,
    "unclassified": 1,
    "driving_a_route": 1,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 5,
    "testids_exercised": 5
   },
@@ -12928,6 +12948,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/GuardianInsights.test.tsx",
     "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ]
@@ -13901,7 +13922,8 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/ReviewBand.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
-    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx"
+    "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
+    "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx"
    ]
   },
   "test_w1822_what_education_did_not_check_is_in_the_saved_and_downloaded_text_and_the_forms_say_so_first": {
@@ -14325,6 +14347,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx"
    ],
@@ -26476,6 +26499,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
    ]
   },
@@ -27693,6 +27717,58 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx"
+   ]
+  },
+  "cockpit-terms": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitTerms.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "cockpit-terms-means": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitTerms.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx"
+   ]
+  },
+  "cockpit-terms-not-listed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitTerms.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx"
+   ]
+  },
+  "cockpit-terms-nothing-charged": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitTerms.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx"
+   ]
+  },
+  "cockpit-terms-says": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitTerms.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx"
+   ]
+  },
+  "cockpit-terms-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitTerms.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx"
    ]
   },
   "cockpit-transformation-error": {
@@ -31231,6 +31307,33 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx"
+   ]
+  },
+  "genesis-free-item": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisFreeList.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx"
+   ]
+  },
+  "genesis-free-list": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisFreeList.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx"
+   ]
+  },
+  "genesis-free-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenesisFreeList.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx"
    ]
   },
   "genesis-idea": {
@@ -38554,6 +38657,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx",
     "apps/workstation-superapp/src/pages/Pricing.test.tsx"
    ]
   },
@@ -41456,7 +41560,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/ReviewBand.test.tsx"
+    "apps/workstation-superapp/src/components/ReviewBand.test.tsx",
+    "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx"
    ]
   },
   "review-band-child-view": {
@@ -41483,7 +41588,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/ReviewBand.test.tsx"
+    "apps/workstation-superapp/src/components/ReviewBand.test.tsx",
+    "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx"
    ]
   },
   "review-credit": {

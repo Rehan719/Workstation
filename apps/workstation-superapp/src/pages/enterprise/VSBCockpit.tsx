@@ -41,6 +41,7 @@ import { Mentoring } from '../../components/org/Mentoring';   // W2210 (G28) - m
 import { Headquarters } from '../../components/org/Headquarters';   // W2211, W2212 (G28) - the headquarters and the 3D viewer
 import { CommissionTrace } from '../../components/governance/CommissionTrace';   // W2014 (G07) - the entity's own commissions
 import { OpsEntitySupport } from '../../components/enterprise/OpsEntitySupport';   // G18 (W2116) - the entity's own support
+import { CockpitTerms } from '../../components/CockpitTerms';   // G62b (FU-2169) - the entity's terms and usage
 
 // The VSB Enterprise Cockpit — interact with a generated living VSB IDBO Enterprise: its
 // organisational structure, the Chief's digital twin + Board, the living business plan
@@ -1553,6 +1554,7 @@ export const VSBCockpit: React.FC = () => {
               {selected && <Card className="p-6"><EntityBooksView vsbId={selected} /></Card>}{/* G30 (W1805, W1806; P5.9 clauses 4-6) */}
               {selected && <Card className="p-6"><CommissionTrace entity={selected} /></Card>}{/* W2013, W2014 (P7.14, P7.12): the founder's own commissions */}
               {selected && <Card className="p-6"><OpsEntitySupport vsbId={selected} /></Card>}{/* G18 (W2116, W2117; P8.15): the entity's own support */}
+              {selected && <Card className="p-6"><CockpitTerms vsbId={selected} /></Card>}{/* G62b (FU-2169): its terms and usage, the server's words */}
               <Card className="p-6 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <h4 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><Coins size={14} /> Economic model — {economy.entity_name || economy.entity_type || 'entity'}</h4>

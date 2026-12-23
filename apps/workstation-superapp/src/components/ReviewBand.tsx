@@ -8,8 +8,10 @@
 // answer has no review_account and nothing is drawn: the page is as before.
 // W1958 - 2026-11-29: the child's own view is built (child mode replaces the app for the child), and the guardian's
 // page (components/GuardianPanel) is drawn under an adult's notices.
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { GuardianPanel } from './GuardianPanel';
+import { sessionBody } from '../lib/auth';
+import { SessionAnswer } from '../lib/sessionAnswer';
 
 type Notice = { child: string; said: string };
 type Review = { band: string; mode: string; said: string; child_view?: string; guardian_notices?: Notice[] };
@@ -24,14 +26,16 @@ const noReviewRead = (): undefined => undefined;
 
 export function ReviewBand() {
   const [review, setReview] = useState<Review | null>(null);
+  const read = useContext(SessionAnswer);    // G62b - the gate's answer, when it read one: nothing asked again
   useEffect(() => {
+    if (read !== undefined) { setReview(reviewOf(read)); return undefined; }
     let live = true;
-    fetch('/api/v1/auth/me')
-      .then(r => (r.ok ? r.json() : null))
+    //  G62b (FU-2256) - the session answer read once: whoami's read, shared (lib/auth.ts sessionBody)
+    sessionBody()
       .then(d => { if (live) setReview(reviewOf(d)); })
       .catch(noReviewRead);
     return () => { live = false; };
-  }, []);
+  }, [read]);
   if (!review) return null;
   const notices = Array.isArray(review.guardian_notices) ? review.guardian_notices : [];
   return (

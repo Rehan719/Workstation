@@ -28,6 +28,12 @@ export const TOUR_CARD = { maxHeight: 'calc(100vh - 192px)', overflowY: 'auto' a
 //  after W2702 (2026-12-06) - the tour's Next button wore the tour library's default red under white text (3.94:1, under
 //  4.5:1; PR 473's appearance check); it wears the design system's accent and its own ink instead
 export const TOUR_NEXT = { backgroundColor: 'rgb(var(--ws-accent))', color: 'rgb(var(--ws-accent-ink))' };
+//  G62b (FU-2240) - THE TOUR IN THE TOKEN COLOURS. The card was the library's white in both themes, its Back button and
+//  the arrow in the library's red (under 4.5:1 on the white card: W2403's appearance smoke). The card is the surface,
+//  its words the ink, Back the ink, the arrow the surface and the library's primary the accent, in either theme.
+export const TOUR_THEME = { backgroundColor: 'rgb(var(--ws-surface))', textColor: 'rgb(var(--ws-ink))',
+  arrowColor: 'rgb(var(--ws-surface))', primaryColor: 'rgb(var(--ws-accent))' };
+export const TOUR_BACK = { color: 'rgb(var(--ws-ink))' };
 const narrowNow = (): boolean => {
   try { return typeof window.matchMedia === 'function' && window.matchMedia(NARROW_TOUR).matches; } catch { return false; }
 };
@@ -73,7 +79,7 @@ export const FirstRunTour: React.FC<{ steps: Step[] }> = ({ steps }) => {
 
   return (
     <Joyride steps={shown} run={run} callback={onTour} continuous showProgress showSkipButton disableOverlay
-      disableCloseOnEsc floaterProps={{ disableFlip: true }} styles={{ tooltip: TOUR_CARD, buttonNext: TOUR_NEXT }} />
+      disableCloseOnEsc floaterProps={{ disableFlip: true }} styles={{ options: TOUR_THEME, tooltip: TOUR_CARD, buttonNext: TOUR_NEXT, buttonBack: TOUR_BACK }} />
   );
 };
 

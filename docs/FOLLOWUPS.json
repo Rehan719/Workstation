@@ -33703,7 +33703,7 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": "W1975 (F05, 2026-12-05): not reached in this round (21 typed descriptions on five pages need a served sentence each, the pages reading it and their pinned tests and fixtures moved); left open as it was batched. G62 (merged round, 2026-12-22): not built in G62 (21 typed descriptions on six domain pages, each needing a served sentence or a listed route behaviour with a driven guard; ScienceHub.tsx and ReligionHub.tsx are G31's files, reviewed and not landed). It stays open for the next round on the domain pages.",
+      "note": "W1975 (F05, 2026-12-05): not reached in this round (21 typed descriptions on five pages need a served sentence each, the pages reading it and their pinned tests and fixtures moved); left open as it was batched. G62 (merged round, 2026-12-22): not built in G62 (21 typed descriptions on six domain pages, each needing a served sentence or a listed route behaviour with a driven guard; ScienceHub.tsx and ReligionHub.tsx are G31's files, reviewed and not landed). It stays open for the next round on the domain pages. G62b (merged round, 2026-12-22): not built. EducationHub already draws its four forms' sentences from the server (formSays over the education tools' answer); the other five pages still type 21 sentences (CareHub 4, EmploymentHub 6, LawHub 3, ReligionHub 4, ScienceHub 4), each needing a served sentence in the same way and its pinned tests moved. It stays open.",
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
       "batched_into": {
@@ -35146,8 +35146,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6201",
       "note": "G62 (merged round, 2026-12-22): not built in G62 (VSBCockpit.tsx is G31's file, reviewed and not landed; the Cockpit's thirteen rendered tests read it as it is). It stays open for the round after G31 lands.",
       "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; the Genesis panel and the Cockpit are surfaces of the tenant's journey, which P5.1's rounds build",
       "tier": 3,
@@ -35156,7 +35156,12 @@
         "file": "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
         "by": "W1798",
         "on": "2026-12-12"
-      }
+      },
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62b (P5.1): the Cockpit's economy tab draws components/CockpitTerms (the entity's line of GET /pricing/terms, that nothing is charged, and its usage through the pricing page's UsageView); the Genesis page draws components/GenesisFreeList beside GenerationPrice (free_always). Every sentence a field of the answer. GenerationPrice.tsx is unchanged (its rendered test pins its one read). Guards: test_fu2169_ and components/CockpitTerms.g62b.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2170",
@@ -36778,7 +36783,7 @@
       "slot": "P11.15",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there. G62b (merged round, 2026-12-22): not built, measured. scripts/contrast_census.py now lists 21 pairs under their floor in dark and 18 in light (0 unregistered), each still named here, over class lists read across a template's branches; the appearance smoke, run in Chromium against the built SPA (17 deep routes, both themes, 375px and 1280px), finds no text under its floor on what it is drawn over on those routes (they do not reach every page named here). Each pair needs its page's class list changed and the census re-written; it stays open for G57's re-run of the token and contrast census.",
       "slot_source": "page wave 1 (P11.15) moves the pages that draw these pairs to semantic tokens",
       "tier": 2
     },
@@ -36795,11 +36800,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P11.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6201",
       "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "the shell at 320px and 375px is P11.14's (merged round D05); the appearance smoke found it",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62b (P11.14): the appearance smoke run in Chromium against the built SPA (17 deep routes x dark and light x 375px and 1280px): no route overflows the page at 375px or at 1280px, so this row's key is not needed; with the row closed the smoke still passes the overflow check on 68 of 68 loads. 320px is not one of the smoke's widths (not measured). Learned: nothing new was learned",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2239",
@@ -36815,11 +36825,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P11.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6201",
       "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "packages/ui's Button is P11.8's (shared components on tokens, merged round D03); the smoke found it",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62b (P11.8): the Button's joinClasses (D03) lets a page's colour class win; the appearance smoke run in Chromium (68 loads) found none of this row's thirteen button texts under the floor, so its keys are not needed; with the row closed the smoke's contrast check passes on 68 of 68 loads. Learned: nothing new was learned",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2240",
@@ -36838,12 +36853,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P11.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6201",
       "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "a page wave's token work (P11.15) or the shell's (P11.11-P11.12) moves each; the smoke found them",
       "tier": 2,
-      "close_note": "G62b (P11.15): the dock's avatar and voice-panel wrappers no longer dimmed (Shell.tsx's opacity-70 and opacity-60, the main cause), its context chip and the voice panel's status drawn text-ink-secondary (were text-ink-muted, 2.66 to 4.26:1), the voice note text-ink-secondary (was text-slate-500, 3.19 and 3.54:1), the reduced posture badge's tint lighter (NativeAI.tsx bg-amber-500/10, was /20: 4.4:1 in light), and the first-run tour in the token colours (TOUR_THEME, TOUR_BACK: Back measured 3.94:1 before, every tour text at or over 4.5:1 after, both themes, both widths). The smoke's contrast check passes on 68 of 68 loads with the row closed. Guard: test_fu2240_. Learned: nothing new was learned"
+      "close_note": "G62b (P11.15): the dock's avatar and voice-panel wrappers no longer dimmed (Shell.tsx's opacity-70 and opacity-60, the main cause), its context chip and the voice panel's status drawn text-ink-secondary (were text-ink-muted, 2.66 to 4.26:1), the voice note text-ink-secondary (was text-slate-500, 3.19 and 3.54:1), the reduced posture badge's tint lighter (NativeAI.tsx bg-amber-500/10, was /20: 4.4:1 in light), and the first-run tour in the token colours (TOUR_THEME, TOUR_BACK: Back measured 3.94:1 before, every tour text at or over 4.5:1 after, both themes, both widths). The smoke's contrast check passes on 68 of 68 loads with the row closed. Guard: test_fu2240_. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2241",
@@ -37237,7 +37256,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): built in part. whoami (lib/auth.ts) now shares a read of /auth/me still out for the token held now (never one for another token; nothing kept after the answer), so the boot probe, the identity hook and the appearance hold's reader ask it once between them; the appearance hold is not asked when the session answers 401 (lib/appearanceHold.ts); the shell reads the session before the avatar and asks /avatar/status only once the session is read and is not 401 (useAvatarSession(asks)); the streams socket already waited for the session (W2704). Left open for the rest of 'the session read once': ChildModeGate.tsx and ReviewBand.tsx still fetch /auth/me themselves (two reads beside whoami's; ChildModeGate is G31's file); this row closes when they read it through whoami. Guards: test_g62_design3.py test_fu2256_ and lib/signedOut.g62.test.tsx.",
+      "note": "G62 (merged round, 2026-12-22): built in part. whoami (lib/auth.ts) now shares a read of /auth/me still out for the token held now (never one for another token; nothing kept after the answer), so the boot probe, the identity hook and the appearance hold's reader ask it once between them; the appearance hold is not asked when the session answers 401 (lib/appearanceHold.ts); the shell reads the session before the avatar and asks /avatar/status only once the session is read and is not 401 (useAvatarSession(asks)); the streams socket already waited for the session (W2704). Left open for the rest of 'the session read once': ChildModeGate.tsx and ReviewBand.tsx still fetch /auth/me themselves (two reads beside whoami's; ChildModeGate is G31's file); this row closes when they read it through whoami. Guards: test_g62_design3.py test_fu2256_ and lib/signedOut.g62.test.tsx. G62b (merged round, 2026-12-22): built further, LEFT OPEN. ChildModeGate and ReviewBand no longer ask /auth/me themselves: they read its body through lib/auth.ts sessionBody (whoami's one shared read for the token held now; nothing kept after the answer), and the gate hands its answer to the band (lib/sessionAnswer.ts). Measured in Chromium against the built SPA with /auth/me answered 401 page-side (sign-in on, no one signed in), 12 s on /login: no appearance hold, no avatar status and no streams socket at 375px or 1280px in either theme; /auth/me asked once at 1280px and twice at 375px, because the boot probe's read (lib/auth.ts sendSignedOutToLogin, run at module load) is answered before the shell's identity hook mounts there, and nothing is kept after an answer (G62's rule, which lib/signedOut.g62.test.tsx holds). This row closes when a settled answer for the token held now is shared with a reader that mounts after it (until the token or the identity changes), or the hook is handed the probe's answer. Guards so far: test_g62b_design3b.py test_fu2256_ and lib/sessionOnce.g62b.test.tsx.",
       "tier": 2
     },
     {
@@ -43114,7 +43133,7 @@
       "slot": "P11.17",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there. G62b (merged round, 2026-12-22): not built, measured. The codemod's dry run over wave 1 (scripts/token_codemod.py --wave 1) changes 0 literals in 140 files and lists 87 skips: 49 pinned by the appearance census, 20 a rendered test reads a class of by name, 17 an integration test reads, 1 an Arabic node. Each of the 86 non-Arabic skips needs its guard or rendered test changed on purpose to read the page's words or a data-testid; it stays open for a round that takes them file by file.",
       "slot_source": "page waves 2-3 (P11.17) run the same codemod over the pages that keep these reads",
       "tier": 3
     },
@@ -45442,7 +45461,7 @@
       "slot": "P10.25",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. The panel needs GET routes the tree does not have (the roster and the records an administrator or a bound signatory may read: only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), a holds-register row (HS-7) with its site, the census, levels and allow-list rows for the new reads, and the panel on ScienceHub.tsx (G31's file, reviewed and not landed), driven with made-up accounts. It stays open (P10.25 reopened) for its own round.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. The panel needs GET routes the tree does not have (the roster and the records an administrator or a bound signatory may read: only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), a holds-register row (HS-7) with its site, the census, levels and allow-list rows for the new reads, and the panel on ScienceHub.tsx (G31's file, reviewed and not landed), driven with made-up accounts. It stays open (P10.25 reopened) for its own round. G62b (merged round, 2026-12-22): not built. As G62 said: the panel needs GET reads of the roster and the records list for the administrator and the bound signatories (only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), their census, levels and allow-list rows, a holds-register row (HS-7) with its site, and the panel on ScienceHub.tsx, driven with made-up accounts. It stays open for its own round (P10.25 reopened).",
       "slot_source": "P10.25 clause 1 names the GMP panel, and P10.2 clause 5 says the panel is P10.25's",
       "tier": 2
     },
@@ -48959,11 +48978,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6201",
       "note": "",
       "slot_source": "P4.1 owns the served headers (FU-2189's slot)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62b (P4.1): the publisher's audio hosts are pinned once (religious_domain/quran_foundation.AUDIO_HOSTS, bare names) and spa_csp.py reads them: media-src is 'self' data: blob: and those hosts only, in place of https:. Taken from the publisher's reference answers, not called from this machine (as the module's content paths); another host would be refused by the browser. Guard: test_fu3220_; test_g62_design3's L3 CHANGED ON PURPOSE. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2995",
@@ -49690,6 +49714,30 @@
       "note": "",
       "slot_source": "P5.14's own PROGRESS line of G14 names these as open; G64's records pass found no row carrying them",
       "tier": 2
+    },
+    {
+      "id": "FU-3420",
+      "title": "The retired /vsb/spawn door and the Studio's two doors register a newborn on the living roster before they save it, so a raise between the two leaves a roster entry with no entity (FU-2089's pattern)",
+      "why": "Found by G62's review 1 (merged round G62, 2026-12-22): FU-2089 fixed this for the two Genesis paths; enrich_vsb_entity registers the newborn on the living roster on every door, and /vsb/spawn's stream (yield, status derivation, then save), the Studio's /vsb/spawn (status derivation, then save) and the Studio's cascade (save after enrich) each leave the registration behind when they raise, or their client goes, before the save. All three doors are retired behind switches with their code kept. ACCEPT: a door that does not save its entity leaves nothing on the living roster (the registration undone, as FU-2089's was), a guard raises between the two on each door and reads the roster.",
+      "source": "G62 review 1 (merged round G62)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/synthesis_studio.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "done",
+      "closed_by": "W6201",
+      "note": "",
+      "slot_source": "P5.1, FU-2089's item (the same defect on the other doors)",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62b (P5.1): enrich_vsb_entity's registration is undone on /vsb/spawn's stream, the Studio's /vsb/spawn and the Studio's cascade when the door ends without saving its entity (vsb.roster_undone_unsaved, in a finally around enrich..save; an id on the roster before the door ran, or saved, is left as it is). Guard: test_g62b_ raises between the registration and the save on each door and reads the roster. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

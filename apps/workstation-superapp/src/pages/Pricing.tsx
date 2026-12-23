@@ -25,7 +25,8 @@ interface WouldBill { label: string; says: string; shown_as: string; arithmetic:
   page_says?: string }
 
 //  an entity's month of AI work against its allowance, in the server's sentences (W1784's usage read)
-const UsageView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
+//  G62b (FU-2169) - exported: the Cockpit's terms and usage panel draws the same read (components/CockpitTerms)
+export const UsageView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const [usage, setUsage] = useState<Usage | null>(null);
   const [unread, setUnread] = useState<string | null>(null);
   useEffect(() => {

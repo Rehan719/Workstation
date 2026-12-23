@@ -54,6 +54,13 @@ _CHAPTER_AUDIO = "/content/api/v4/chapter_recitations/{reciter_id}/{chapter}"
 _CHAPTER_RECITERS = "/content/api/v4/resources/chapter_reciters"
 _VERSE_WORDS = "/content/api/v4/verses/by_key/{verse_key}"          # W1774 - the publisher's words, to compare only
 _EARLY_S = 120          # a token is replaced this long before the publisher's stated expiry
+#  G62b (FU-2990, P4.1) - THE HOST THE PUBLISHER'S CHAPTER RECITATIONS ARE SERVED FROM, pinned here once. The audio
+#  address chapter_audio returns is loaded by the person's browser (not by this server), so the SPA's policy
+#  (agentic_core/spa_csp.py) admits media from these hosts only, in place of any https: host. Taken from the
+#  publisher's reference answers for chapter_recitations, like the content paths above, and not called from this
+#  machine (see WHAT IS NOT YET ESTABLISHED): if the publisher answers with another host, the browser refuses to play
+#  it, and this tuple is the one place to change. Bare host names (no scheme, no path); nothing here is fetched.
+AUDIO_HOSTS = ("download.quranicaudio.com",)
 CREDIT = "Audio and word timings from the Quran Foundation (quran.foundation), fetched for this request and not stored."
 
 #  the access token only, in this process's memory: never on disk, never in an answer

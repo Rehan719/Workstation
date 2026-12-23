@@ -11,8 +11,9 @@
 // And a sign-in changed in another tab of this browser ('ws:page-signin-changed') is asked about again, so a child
 // signed in there is drawn child mode here too, not the adult shell the page was showing.
 import React, { useEffect, useState } from 'react';
-import { getToken } from '../lib/auth';
+import { getToken, sessionBody } from '../lib/auth';
 import { PAGE_SIGN_IN_CHANGED_EVENT } from '../lib/pageSignIn';
+import { SessionAnswer } from '../lib/sessionAnswer';
 import { ChildMode } from '../pages/children/ChildMode';
 import { PageSignInShell } from './PageSignInShell';
 
@@ -41,6 +42,7 @@ const Holding: React.FC<{ failed: boolean; again: () => void }> = ({ failed, aga
 export const ChildModeGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [mode, setMode] = useState<Mode>(() => (getToken() ? 'checking' : 'adult'));
   const [asked, setAsked] = useState(0);
+  const [answer, setAnswer] = useState<unknown>(undefined);   // G62b - handed to what the gate draws
   const again = () => { setMode(getToken() ? 'checking' : 'adult'); setAsked(n => n + 1); };
   useEffect(() => {
     //  another tab's sign-in: asked again, the page drawn as it is until the answer comes
@@ -53,18 +55,18 @@ export const ChildModeGate: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   }, []);
   useEffect(() => {
-    if (!getToken()) { setMode('adult'); return undefined; }
+    if (!getToken()) { setMode('adult'); setAnswer(undefined); return undefined; }
     let live = true;
-    fetch('/api/v1/auth/me')
-      .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (live) setMode(d ? modeOf(d) : 'held'); })
+    //  G62b (FU-2256) - the session answer read once: whoami's read, shared (lib/auth.ts sessionBody)
+    sessionBody()
+      .then(d => { if (live) { setAnswer(d ?? undefined); setMode(d ? modeOf(d) : 'held'); } })
       .catch(() => { if (live) setMode('held'); });
     return () => { live = false; };
   }, [asked]);
   if (mode === 'checking') return <Holding failed={false} again={again} />;
   if (mode === 'held') return <Holding failed again={again} />;
   if (mode === 'child') return <PageSignInShell><ChildMode /></PageSignInShell>;
-  return <>{children}</>;
+  return <SessionAnswer.Provider value={answer}>{children}</SessionAnswer.Provider>;
 };
 
 export default ChildModeGate;
