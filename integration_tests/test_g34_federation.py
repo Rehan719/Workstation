@@ -514,6 +514,9 @@ def _acp_peer(M, protocols=("ACP_CLIENT",), operations=("acp.read", "acp.propose
     PE, A = M["PE"], M["A"]
     rec = PE.add("Editor", "protocol_peer", list(protocols), list(entities), [], None)
     key, pem = PE.issue_key(rec["id"], 5)
+    import owner_key_helper                             # G84 (FU-2924): the Owner signs its admission (a throwaway
+    owner_key_helper.pin(M["mp"])                       # key pinned for this test only)
+    owner_key_helper.sign_peer(rec["id"])
     if approve:
         PE.transition(rec["id"], "assessed", by=OWNER, why="read")
         args = {"peer_id": rec["id"], "protocols": sorted(protocols), "operations": sorted(operations)}
@@ -749,6 +752,8 @@ def test_w3323_review1_a_person_scopes_own_lists_never_pass_the_peers_listed_ent
         if r.get("id") == pid:
             r["signin_mode"], r["account_id"] = "on", f"{M['names']['adm']}-id"
     G.ledger_path().write_text(json.dumps(led), encoding="utf-8")
+    import owner_key_helper                             # G84 (FU-2924): the admission changed, so the Owner signs it
+    owner_key_helper.sign_peer(pid)
     mp.setenv("AUTH_ENABLED", "true")
     gb = G.make("person", 5, M["acct"]["b"], proof=G.prove_person(M["names"]["b"], M["pw"]["b"]))
     a = _Agent(gb)

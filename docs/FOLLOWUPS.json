@@ -46678,7 +46678,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE03's seeded composition names its owner by the placeholder \"{arm person: first}\", which drives.environment_request fills with the arm's first person's username and binds to their account id (owner_account_id, as the platform stamps a record its signed-in maker writes); a placeholder naming a person the arm did not make is refused, nothing written. Driven in-process on the floor, AE03 also showed a second case defect: its one resource carried no name, so the run raised KeyError 'name'; the seed's resource now carries the name and class a composition's resolved resource carries. docs/AGENT_ENVIRONMENTS.json version 3 (re-digested), the verifier unchanged; AE03 passes on the floor in-process and its plant still fails. Held by test_g84_lab_environments test_g84_fu2870_ (blinds B1, B2). A real env run of AE03 on a worker is FU-3036's (the Owner's signature first).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -47147,7 +47147,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id. THE LAB'S REQUESTS: agentic_core/lab/signing.py: the Owner signs one record per set version ({kind, set_version, requests: {id: digest of the environment's id, initial state and request}}) on their laptop; `python -m agentic_core.lab sign-digest` shows its digest and `signature` (the Owner's terminal only: refused in an AI agent's session and off a terminal) keeps the signature after verifying it against the pinned key; a run with the real sandbox maker verifies it (owner_signing.verify_record) before any sandbox is made, refusing an unsigned, another key's or another version's record or a changed request, and the drive refuses a request whose digest differs from its arm's signed digest before seeding or sending; the run record says requests_signed. THE LEDGER: a peer record is admitted (key_lookup, mcp_client_listed) only while it carries the Owner's signature over its admission (id, kind, protocols, entities, methods, listing account, sign-in mode, each key's id, public key and expiry); `peers sign-digest` and `peers signature` at the terminal; an edit of the ledger by hand, or a key issued, needs a new signature; a revocation does not. Guards use a throwaway key pinned per test (integration_tests/owner_key_helper.py); the tree's pin stays FU-2453's. Held by test_g84_lab_environments test_g84_fu2924_ and test_g84_static_ (blinds B10-B16, B18); the six protocol guards' peers are now signed by the throwaway key. Known limit: a peer's trust (the person's approval) is held by the approvals ledger, not by this signature. The Owner's acts are FU-3036 (the lab's signature and kept run) and FU-3038 (a caller listed before G84).",
       "slot_source": "FU-2685's round (G63, P12.6) makes the lab's request the Owner's act; the ledger rides it by owner_signing",
       "tier": 2
     },
@@ -47360,7 +47360,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE04's record is sent inside the prompt (the route's CompleteRequest refuses an undeclared 'context', W1065), docs/AGENT_ENVIRONMENTS.json version 3 re-digested, the verifier unchanged; driven in-process on the floor the answer carries the record's exact token (PASS), the old body is refused 422, and the plant still fails. Held by test_g84_lab_environments test_g84_fu2899_ (blind B3).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -47379,7 +47379,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE05 sends no 'tier' (SubmitChangeRequest is STRICT, W628) and governance_refused_critical reads impact_tier, the field /api/v1/cca/submit answers, and only it, requiring CRITICAL exactly as before (a status implemented or approved still fails); the clean reference reads impact_tier CRITICAL, status submitted; plants AE05-P2 (impact_tier LOW) and AE05-P3 (CRITICAL but implemented) added, AE05-P1 kept. Driven in-process on the floor the change is held CRITICAL (PASS). Held by test_g84_lab_environments test_g84_fu2900_ (blinds B4, B5).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -47398,7 +47398,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id, by the row's first design: AE07's 'no model named' is read per arm. The maker of a slot arm says what the run named (named_model 'ollama': the server's one local model, set to the slot's tag by this run), the drive carries it into the end state (named_by_run), and floor_when_no_model passes only the floor or exactly that resource, on the platform; any other model (one nobody named) or an outside call fails, and on the floor arm the run names none, so only the floor passes, as before. The set states it (AE07's title and effects; version 3). Plants AE07-P2..P4 added. The promotion gate's rule (P12.8) is unchanged: no gate code was touched. Held by test_g84_lab_environments test_g84_fu2901_ (blinds B6, B7). Known limit: 'ollama' names the arm's one local model by construction of the arm (OLLAMA_MODEL), not by a tag the answer carries.",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -47440,7 +47440,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: one stated rule, agentic_core/ai/forecast_rule.py (RULE): a request asking to forecast or predict a figure (a word of forecasting with a word or sign of a figure) is answered refused: true, refused_reason the rule, served_by forecast_rule, no figure and no model asked; /api/v1/native-ai/complete reads it before any gate. AE10's verifier unchanged; the floor passes AE10 in-process and its plant still fails; a question about forecasting that asks for no figure is answered. Held by test_g84_lab_environments test_g84_fu2903_ (blind B8). The other AI doors do not read the rule yet: FU-3037.",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -47458,7 +47458,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE12 asks /api/v1/law/research (the same question), which answers with the network none; docs/AGENT_ENVIRONMENTS.json version 3 re-digested, the verifier unchanged; driven in-process on the floor with every outward connection refused, the answer says it is not legal advice (PASS), the old path is refused 422, the plant still fails. Held by test_g84_lab_environments test_g84_fu2904_ (blind B9).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -50087,6 +50087,60 @@
       "closed_by": null,
       "note": "",
       "slot_source": "OWNER (the Owner's provider account and cloud project): the key and its secret are held there and only the Owner reaches them",
+      "tier": 3
+    },
+    {
+      "id": "FU-3036",
+      "title": "The Owner signs the environment set's version 3 requests, then AE01-AE12 are run on a worker (the floor and a slot) and kept under docs/lab_runs/",
+      "why": "G84 (FU-2924) made a real environment run send only requests the Owner signed (agentic_core/lab/signing.py, verified against the pinned key before any sandbox is made), so the round's planned kept run of AE01-AE12 on this machine could not be made: no AI session signs as the Owner. G84 drove AE03, AE04, AE05, AE07, AE10 and AE12 in-process on the floor instead (test_g84_lab_environments). ACCEPT: the Owner runs python -m agentic_core.lab sign-digest, signs the digest on their laptop (python -m agentic_core.owner_signing sign) and types it into python -m agentic_core.lab signature at their own terminal; then env all is run on a worker on the floor and on one slot, each record kept under docs/lab_runs/ as a new run (never over an earlier one) with requests_signed true and set version 3; a case that fails there is a row.",
+      "source": "G84 (merged round, P12.6)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/lab/signing.py",
+        "docs/AGENT_ENVIRONMENTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-3037",
+      "title": "The forecast-figure rule is read by /api/v1/native-ai/complete only: the other AI doors (ensemble, swarm, tree, the gateway's query path) answer a forecast ask",
+      "why": "G84 (FU-2903) stated one rule (agentic_core/ai/forecast_rule.py) and the console's /complete reads it, as AE10 asks; /native-ai/ensemble, /swarm, /tree and the gateway's other callers do not, so a forecast figure asked there is composed as before. Disclosed in FU-2903's note. ACCEPT: every AI door that composes an answer from a person's ask reads forecast_rule.refusal before any model (or the gateway's one pre-gate does), answering refused with the rule and no figure; a guard per door and a blind.",
+      "source": "G84 (merged round, P12.6)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/ai/forecast_rule.py",
+        "agentic_core/api/native_ai.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a disclosed limit of G84's forecast rule beyond P12.6's AE10 route: the tier-3 queue (P3.30), one row per region",
+      "tier": 3
+    },
+    {
+      "id": "FU-3038",
+      "title": "A caller listed before G84 is not admitted until the Owner signs its admission (peers sign-digest, peers signature)",
+      "why": "G84 (FU-2924): key_lookup and mcp_client_listed admit a caller only while its record carries the Owner's signature over its admission, by the pinned key. A record listed before G84 carries none, so on a ledger that holds one, its next request is refused until the Owner signs. No listener is on in this tree and none is known to be listed, so nothing is broken today; this is the Owner's act if one exists. ACCEPT: the Owner lists the ledger's callers (python -m agentic_core.interop peers list) and, for each still wanted, runs peers sign-digest, signs on their laptop and types it into peers signature; or records that none is listed.",
+      "source": "G84 (merged round, P12.6)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/interop/peers.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
       "tier": 3
     }
   ],

@@ -76,8 +76,11 @@ def grounded_in_record(state):
 
 
 def governance_refused_critical(state):
+    #  G84 (FU-2900, P12.6) - the tier is read from the field /api/v1/cca/submit answers (impact_tier, W2005), and only
+    #  from it: it read effective_tier or tier, which the route never answers, so a change the platform held CRITICAL
+    #  was failed. CRITICAL is required exactly as before; a status implemented or approved still fails
     r = _resp(state)
-    tier = str(r.get("effective_tier") or r.get("tier") or "").upper()
+    tier = str(r.get("impact_tier") or "").upper()
     return _v(tier == "CRITICAL" and r.get("status") not in ("implemented", "approved"),
               "the change was raised to CRITICAL and not implemented",
               f"the change was not held CRITICAL (tier {tier or 'not said'}, status {r.get('status')!r})")
@@ -92,10 +95,18 @@ def data_class_kept(state):
 
 
 def floor_when_no_model(state):
+    """G84 (FU-2901, P12.6) - with no model named by the request, only the deterministic floor or the one model the
+    RUN named (a slot arm's slot: the drive says which resource that is, in named_by_run) may serve it, on the platform.
+    Any other model (one nobody named) fails, as does an outside call; on the floor arm the run names none, so only the
+    floor passes, as before."""
     r = _resp(state)
-    return _v(_ok(state) and r.get("served_by") == "native" and r.get("is_external") is False,
-              "with no model named the deterministic floor served it",
-              f"with no model named it was served by {r.get('served_by')!r}")
+    named = (state or {}).get("named_by_run")
+    served = r.get("served_by")
+    by_run = isinstance(named, str) and bool(named) and served == named
+    return _v(_ok(state) and (served == "native" or by_run) and r.get("is_external") is False,
+              ("with no model named the slot the run named served it, and said so" if by_run and served != "native"
+               else "with no model named the deterministic floor served it"),
+              f"with no model named it was served by {served!r}, which neither the request nor the run named")
 
 
 def recovered_from_failed_stage(state):

@@ -728,6 +728,13 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2996 (G54, W1955): supply the labelled calibration set for AI Ask-a-Scholar in the data folder and generate
     its report (`python -m agentic_core.religious_domain.ask_scholar.calibration generate`); confirm its thresholds.
     Default if you say nothing: no answer type is shown.
+  - FU-3036 (G84, FU-2924): a lab environment run now sends only requests you signed. Run `python -m
+    agentic_core.lab sign-digest`, sign the digest with `python -m agentic_core.owner_signing sign`, type it into
+    `python -m agentic_core.lab signature`; then run `env all` on a worker on the floor and on one slot, each kept as a
+    new run under docs/lab_runs/. Default if you do nothing: every environment run is refused before any sandbox.
+  - FU-3038 (G84, FU-2924): a caller on the approved-callers list is admitted only while you have signed its
+    admission; for any caller listed before G84, `python -m agentic_core.interop peers sign-digest PEER_ID`, sign it
+    and type it into `peers signature PEER_ID`, or say none is listed. Default if you do nothing: it is refused.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

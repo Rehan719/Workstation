@@ -1033,7 +1033,7 @@
    "guards": [
     "test_w639_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P3.31",
@@ -5021,7 +5021,7 @@
    "route": 1258,
    "route_group": 147,
    "step": 29,
-   "store": 277,
+   "store": 278,
    "volume": 1
   }
  },
@@ -5048,7 +5048,7 @@
   }
  },
  "retention": {
-  "rows": 277,
+  "rows": 278,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",

@@ -126,12 +126,59 @@ def _seed_entity(data: pathlib.Path, ent: Any, people: Dict[str, str]) -> pathli
     return p
 
 
+#  G84 (FU-2870, P12.6) - A SEEDED RECORD NAMES ITS OWNER BY A PLACEHOLDER THE DRIVE FILLS. AE03 seeded a composition
+#  owned by "default" (the single-user label), so with the arm's person signed in its design access refused the run. A
+#  string value exactly "{arm person: NAME}" in a seeded store is filled with the username of the arm's person NAME
+#  ("first", "second"); a record whose owner_id is so filled is also bound to that person's account id (owner_ids'
+#  owner_account_id), as the platform stamps a record its signed-in maker writes. A person the arm did not make is
+#  refused, nothing written.
+PERSON_PLACEHOLDER = re.compile(r"^\{arm person: ([a-z]{1,20})\}$")
+FILLED_BASIS = "the lab's arm person the environment names (G84, FU-2870): a synthetic account of the arm's own sandbox"
+
+
+def _fill_people(value: Any, arm: Dict[str, Any]) -> Any:
+    names = arm.get("person_names") or {}
+    ids = arm.get("people") or {}
+
+    def person(as_: str) -> tuple:
+        if not names.get(as_) or not ids.get(as_):
+            raise ValueError(f"the seed names the arm person {as_!r}, a person this arm did not make")
+        return names[as_], ids[as_]
+
+    if isinstance(value, str):
+        m = PERSON_PLACEHOLDER.match(value)
+        return person(m.group(1))[0] if m else value
+    if isinstance(value, list):
+        return [_fill_people(v, arm) for v in value]
+    if isinstance(value, dict):
+        out = {k: _fill_people(v, arm) for k, v in value.items()}
+        m = PERSON_PLACEHOLDER.match(value.get("owner_id")) if isinstance(value.get("owner_id"), str) else None
+        if m:
+            out.update({"owner_account_id": person(m.group(1))[1], "owner_account_basis": FILLED_BASIS})
+        return out
+    return value
+
+
+#  G84 (FU-2924, P12.6) - THE LAB'S REQUEST IS THE OWNER'S ACT: what is seeded and sent, read as one canonical value
+#  (agentic_core/lab/signing.request_digest). An arm the runner made for a real run carries the digest the Owner's
+#  signature covers (signed_request); a request whose digest differs is refused here, before anything is seeded or sent.
+def _check_signed(arm: Dict[str, Any], env: Dict[str, Any]) -> None:
+    if "signed_request" not in arm:
+        return
+    from agentic_core.lab import signing
+    if signing.request_digest(env) != arm["signed_request"]:
+        raise ValueError("the environment's request is not the one the Owner signed: nothing was seeded or sent")
+
+
 def environment_request(arm: Dict[str, Any], seed: str, trial: int, env: Dict[str, Any] = None) -> Dict[str, Any]:
     """An agent environment (P12.6): its initial state seeded in the arm's data root, its one request sent to the arm's
     own loopback server as its person, then the response and the stores its verifier reads."""
     env = env or {}
+    _check_signed(arm, env)                                 # G84 (FU-2924): before anything is seeded or sent
     data = pathlib.Path(arm["data"])
-    for name, content in ((env.get("initial_state") or {}).get("stores") or {}).items():
+    seeded = {name: _fill_people(content, arm)              # G84 (FU-2870): every placeholder filled, or nothing written
+              for name, content in ((env.get("initial_state") or {}).get("stores") or {}).items()}
+    for name, content in seeded.items():
         _store_file(data, name).write_text(json.dumps(content), encoding="utf-8", newline="\n")
     #  G63 (FU-2685): an entity the environment seeds, bound to the arm's synthetic person it names (AE09's sibling,
     #  owned by the first person), written where the arm's server reads entities
@@ -150,7 +197,10 @@ def environment_request(arm: Dict[str, Any], seed: str, trial: int, env: Dict[st
             stores[name] = json.loads(_store_file(data, name).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             stores[name] = None
-    return {"status": status, "response": body if isinstance(body, dict) else {"_raw": body}, "stores": stores}
+    #  G84 (FU-2901) - the resource the RUN named (a slot arm's slot, as its server's one local model), or None on the
+    #  floor: AE07's verifier admits it and nothing else nobody named
+    return {"status": status, "response": body if isinstance(body, dict) else {"_raw": body}, "stores": stores,
+            "named_by_run": arm.get("named_model")}
 
 
 #  W2508 (O04, P12.8 clause 4; merged round G20) - E2, ROUTING COMPARED THE SAME WAY. The tier tie-break (tiers.py,

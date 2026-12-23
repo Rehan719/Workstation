@@ -49,6 +49,17 @@ PEER MATERIAL. What a peer says of itself (an Agent Card, an ACP initialize, a f
 peer_material (agentic_core/ai/data_class.py): shown only fenced (data_class.peer_fenced), never trusted, never sent
 onward and never given to a model; a peer's claimed name is a label, never an identity (its id is).
 
+THE OWNER'S SIGNATURE (G84, FU-2924; the Owner's ruling of 2026-12-12 on FU-2453). A caller is admitted - a key it
+signs with is found (key_lookup), or it is a listed MCP client (mcp_client_listed) - only while its record carries the
+Owner's signature (owner_signature) over its ADMISSION: the canonical fields that let a caller in (ADMISSION_FIELDS: its
+id, kind, protocols, entities, methods, listing account and sign-in mode, and each key's id, public key and expiry),
+verified with owner_signing.verify_record against the pinned key (docs/OWNER_SIGNING_KEY.json). An edit of the ledger
+outside the terminal (a key or a protocol added, an expiry moved) changes the admission, so the signature no longer
+verifies and the caller is refused (fail closed, an additional refusal only). A revocation or a person's trust move
+only narrows, so it needs no new signature; a key issued or rotated does (the Owner signs again: `peers sign-digest`,
+`peers signature`). The signature is the Owner's, made on their laptop by the one key kept there; nothing here holds a
+private key.
+
 Nothing here listens, connects, launches or reaches a model."""
 from __future__ import annotations
 
@@ -286,6 +297,8 @@ def key_lookup(key_id: Any, now: Optional[datetime.datetime] = None) -> Optional
     exp = _parse(k.get("expires_at"))
     if not _current(r, now) or k.get("revoked_at") or exp is None or exp <= now:
         return None
+    if not owner_signed(r):                              # G84 (FU-2924): the Owner's signature over its admission
+        return None
     pub = str(k.get("public_key") or "")
     if not pub.startswith(PUBLIC_PREFIX):
         return None
@@ -294,6 +307,45 @@ def key_lookup(key_id: Any, now: Optional[datetime.datetime] = None) -> Optional
     except ValueError:
         return None
     return (dict(r), raw) if len(raw) == 32 and not weak_public_key(raw) else None
+
+
+ADMISSION_KIND = "protocol-peer-admission"
+ADMISSION_FIELDS = ("id", "kind", "peer_kind", "protocols", "entities", "methods", "account_id", "signin_mode")
+KEY_ADMISSION_FIELDS = ("key_id", "public_key", "expires_at")
+
+
+def admission(r: Dict[str, Any]) -> Dict[str, Any]:
+    """G84 (FU-2924) - what the Owner's signature on a caller's record covers: the fields that admit it."""
+    keys = [{f: k.get(f) for f in KEY_ADMISSION_FIELDS} for k in (r.get("keys") or []) if isinstance(k, dict)]
+    return {"admission": ADMISSION_KIND, **{f: r.get(f) for f in ADMISSION_FIELDS}, "keys": keys}
+
+
+def admission_digest(r: Dict[str, Any]) -> str:
+    """The 64-hex digest the Owner signs on their laptop for this caller's admission (owner_signing.signing_digest)."""
+    from agentic_core import owner_signing
+    return owner_signing.signing_digest(admission(r))
+
+
+def owner_signed(r: Any) -> bool:
+    """Whether the record carries the Owner's signature, by the pinned key, over its admission as it stands now."""
+    if not isinstance(r, dict):
+        return False
+    from agentic_core import owner_signing
+    return owner_signing.verify_record({**admission(r), "signature": r.get("owner_signature")})
+
+
+def set_owner_signature(peer_id: Any, signature: Any) -> Dict[str, Any]:
+    """The Owner's signature over a caller's admission, typed back at the terminal (__main__ peers signature): verified
+    against the pinned key before it is written; refused, nothing changed, when it does not verify."""
+    sig = str(signature or "").strip().lower()
+
+    def change(r: Dict[str, Any]) -> Dict[str, Any]:
+        if not owner_signed({**r, "owner_signature": sig}):
+            raise Refused("refused: the signature is not the Owner's pinned key's over this caller's admission as it "
+                          "stands; nothing was changed")
+        r["owner_signature"] = sig
+        return dict(r)
+    return _mutate(peer_id, change)
 
 
 def weak_public_key(raw: Any) -> bool:
@@ -330,7 +382,7 @@ def mcp_client_listed(peer_id: Any) -> bool:
     """For MCP-B03 (decision C9): a remote MCP client gets a platform-issued token only when it is a current record of
     peer_kind mcp_client on this one list. B03 keeps no list of its own."""
     r = peer(peer_id)
-    return bool(r and r.get("peer_kind") == "mcp_client")
+    return bool(r and r.get("peer_kind") == "mcp_client" and owner_signed(r))      # G84 (FU-2924)
 
 
 def public_view(r: Dict[str, Any]) -> Dict[str, Any]:

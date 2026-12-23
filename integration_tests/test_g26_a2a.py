@@ -121,6 +121,9 @@ def _peer(M, methods=A2A_OPS, entities=(ENT,), trust=A2A_OPS, label="Peer A"):
     PE, A = M["PE"], M["A"]
     rec = PE.add(label, "protocol_peer", ["A2A"], list(entities), list(methods), None)
     key, pem = PE.issue_key(rec["id"], 30)
+    import owner_key_helper                             # G84 (FU-2924): the Owner signs its admission (a throwaway
+    owner_key_helper.pin(M["mp"])                       # key pinned for this test only)
+    owner_key_helper.sign_peer(rec["id"])
     if trust:
         PE.transition(rec["id"], "assessed", by=OWNER, why="read")
         args = {"peer_id": rec["id"], "protocols": ["A2A"], "operations": sorted(trust)}
