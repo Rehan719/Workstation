@@ -530,6 +530,21 @@ def _no_test_opens_a_socket_to_another_machine():
     mp.setattr(_so, "getnameinfo", getnameinfo)
     if real_sendmsg is not None:
         mp.setattr(_so.socket, "sendmsg", sendmsg)
+    #  W-OUT review 2 - WINDOWS' EVENT LOOP DIALS WITHOUT socket.connect: asyncio's proactor loop (the Windows default,
+    #  which the Windows CI job runs) connects through the I/O completion port's ConnectEx and sends a datagram through
+    #  WSASendTo, so neither patch above sees a numeric address it is handed. Its two entry points are checked too.
+    import asyncio.proactor_events as _pe
+    real_sock_connect, real_sock_sendto = _pe.BaseProactorEventLoop.sock_connect, _pe.BaseProactorEventLoop.sock_sendto
+
+    async def sock_connect(self, sock, address):
+        _check(sock, address)
+        return await real_sock_connect(self, sock, address)
+
+    async def sock_sendto(self, sock, data, address):
+        _check(sock, address, "socket.sendto")
+        return await real_sock_sendto(self, sock, data, address)
+    mp.setattr(_pe.BaseProactorEventLoop, "sock_connect", sock_connect)
+    mp.setattr(_pe.BaseProactorEventLoop, "sock_sendto", sock_sendto)
     try:
         yield
     finally:

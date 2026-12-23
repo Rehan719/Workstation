@@ -95,6 +95,39 @@ def test_wout_l2_a_proxy_is_a_way_out_and_is_closed_for_the_session_and_its_chil
     assert cf.socket_address_is_this_machine(socket.AF_INET, ("127.0.0.1", 39406), proxies)
 
 
+def test_wout_review2_windows_proactor_loop_dials_are_refused_too(request):
+    """Windows' asyncio loop connects through ConnectEx and sends through WSASendTo, not socket.connect/sendto: its
+    entry points are checked as well. Driven here with a stand-in completion port, so it holds on every system."""
+    import asyncio
+    import asyncio.proactor_events as pe
+    cf = _cf(request)
+    since = len(cf.SUITE_REFUSED_SOCKETS)
+    dialled = []
+
+    class _Port:
+        async def connect(self, sock, address):
+            dialled.append(address)
+
+        async def sendto(self, sock, data, flags, address):
+            dialled.append(address)
+
+    loop = object.__new__(pe.BaseProactorEventLoop)
+    loop._debug, loop._proactor = False, _Port()
+
+    async def drive():
+        with socket.socket() as s:
+            with pytest.raises(ConnectionRefusedError, match="opens no socket to another machine"):
+                await pe.BaseProactorEventLoop.sock_connect(loop, s, ("192.0.2.1", 443))
+            await pe.BaseProactorEventLoop.sock_connect(loop, s, ("127.0.0.1", 1))
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            with pytest.raises(ConnectionRefusedError):
+                await pe.BaseProactorEventLoop.sock_sendto(loop, s, b"x", ("192.0.2.1", 53))
+    asyncio.run(drive())
+    mine, verdict = _take_mine(cf, request, since)
+    assert dialled == [("127.0.0.1", 1)], dialled
+    assert len(mine) == 2 and verdict, mine
+
+
 def test_wout_l3_this_machine_stays_reachable(request):
     cf = _cf(request)
     since = len(cf.SUITE_REFUSED_SOCKETS)
