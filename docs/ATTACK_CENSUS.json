@@ -378,7 +378,7 @@
      "id": "OPS-29",
      "boundary": "erasure-journal",
      "attack": "a person's words kept in a channel segment, an idempotency bucket or a marker the erasure does not walk, or a single post that rewrites the whole channel so the erasure and the export lag it",
-     "held": "a channel is fixed-size segments, id and key buckets and a head, each written whole under the channel's one lock; the erasure and the export walk every segment, the key buckets and the head; a post past the commit point is not in the channel (G71, FU-2816)",
+     "held": "a channel is fixed-size segments, id and key buckets and a head, each written whole under the channel's one lock; the erasure and the export walk every segment, the key buckets and the head; a post past the commit point is not in the channel (G71, FU-2816); a channel whose first post was cut off before its head is walked by the erasure on a head rebuilt in memory, never written, and refused (503) to every other reader and writer (W-ERASE, FU-3002)",
      "driven_by": "test_fu2816_"
     },
     {

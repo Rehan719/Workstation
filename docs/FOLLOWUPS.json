@@ -49593,6 +49593,24 @@
       "note": "",
       "slot_source": "P5.13: the register of sources' own rows (W955)",
       "tier": 3
+    },
+    {
+      "id": "FU-3025",
+      "title": "A channel whose first post was cut off before its head stays refused (503) to every reader and poster until its head is repaired",
+      "why": "W-ERASE (FU-3002 on the landing tree) made the erasure walk a channel whose head is missing beside its segments, on a head rebuilt in memory and never written, so the erasure refuses nobody. The channel itself is still refused to every other reader and writer (G71's L6 rule: a missing head is never read as a fresh channel), because what was committed cannot be told from the segments alone. ACCEPT: a repair the entity's owner asks for by their own act (typed back, W1797) writes the head from the segments present, saying which rows it takes as committed, or the post's staged append (G71's _migrate) records its intent before its segment so a first post cut off is told apart from a head lost; with a guard that a cut-off first post is repaired and the channel goes on.",
+      "source": "W-ERASE (FU-3002; G42c review 1)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "P9.4 clause 3, the channel store FU-2816 built (G71); the erasure part closed by FU-3002 (W-ERASE)"
     }
   ],
   "routes": [

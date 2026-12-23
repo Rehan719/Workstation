@@ -44,6 +44,8 @@ an attestation or an audit writer: the one log line names ids and an event's kin
 """
 from __future__ import annotations
 
+import contextvars
+import functools
 import hashlib
 import logging
 import pathlib
@@ -202,8 +204,30 @@ def read_messages(vsb_id: str, channel_id: str) -> Dict[str, Any]:
 #  segments under its lock at its first read or write (the head records the old document's sha256; the old document
 #  is then removed, so the erasure and the export have one shape to reach). An unreadable file is refused (503), never
 #  read as empty; a head missing beside segments is refused too (never read as a fresh channel).
+#  W-ERASE (FU-3002) - the one exception is the erasure: a channel whose FIRST post was cut off after its segment was
+#  written but before its head (or whose head is otherwise gone) has no head to walk, and the erasure refused for every
+#  person, so an erased person's words in that post were kept. Inside the erasures (_erasure_walk: erase_messages, and
+#  so every pair channel it reaches through this same _Log, and tombstone_imported) such a channel is walked by a head
+#  REBUILT IN MEMORY from the segments present (_head_from_segments: every row in every segment file, no markers). It is
+#  never written (put_head and append refuse it), nothing of another person is dropped (what was committed cannot be
+#  told, so every row is kept), and the person's rows are blanked as G71 blanks them, "removed: erased" where each
+#  stood, their idempotency entries taken out of the key buckets. Every other reader and writer still refuses (503).
 SEG_SIZE = 200
 LOG_FORMAT = "segments-1"
+REBUILT = "rebuilt_for_erasure"
+_ERASING: contextvars.ContextVar[bool] = contextvars.ContextVar("org_comms_erasing", default=False)
+
+
+def _erasure_walk(fn):
+    """W-ERASE (FU-3002) - an erasure walks a channel whose head is missing beside its segments (see above)."""
+    @functools.wraps(fn)
+    def run(*a, **k):
+        tok = _ERASING.set(True)
+        try:
+            return fn(*a, **k)
+        finally:
+            _ERASING.reset(tok)
+    return run
 
 
 def _new_head() -> Dict[str, Any]:
@@ -235,6 +259,8 @@ class _Log:
             with self.lock():
                 self._migrate()
         if not self.head_path.exists() and (self.dir / "seg").is_dir() and any((self.dir / "seg").glob("*.json")):
+            if _ERASING.get():                          # W-ERASE (FU-3002): the erasure walks it without a head
+                return self._head_from_segments()
             raise Refused(503, f"{self.label}'s head is missing beside its messages; it is not read as empty. "
                                "Nothing was written.")
         h = _read(self.head_path, _new_head)
@@ -242,6 +268,24 @@ class _Log:
                 or not isinstance(h.get("marks"), dict) or not isinstance(h.get("seg_size"), int) \
                 or h["seg_size"] < 1:
             raise Refused(503, f"{self.label} could not be read whole. Nothing was written.")
+        return h
+
+    def _head_from_segments(self) -> Dict[str, Any]:
+        """W-ERASE (FU-3002) - for the erasure only: a head rebuilt in memory from the segments present, covering every
+        row of every segment file (its sequence the highest number found, or the last file's first number), with no
+        reader's markers. Never written. An unreadable segment is refused (503), as anywhere."""
+        top, last = 0, 0
+        for p in sorted((self.dir / "seg").glob("*.json")):
+            rows = _read(p, {"messages": []}).get("messages")
+            if not isinstance(rows, list):
+                raise Refused(503, f"{self.label} could not be read whole. Nothing was written.")
+            if p.stem.isdigit():
+                last = max(last, int(p.stem))
+            top = max([top] + [m["seq"] for m in rows if isinstance(m, dict) and isinstance(m.get("seq"), int)
+                               and not isinstance(m.get("seq"), bool)])
+        h = _new_head()
+        h["seq"] = max(top, (last - 1) * h["seg_size"] + 1 if last else 0)
+        h[REBUILT] = True
         return h
 
     def _seg_path(self, k: int) -> pathlib.Path:
@@ -316,6 +360,8 @@ class _Log:
         How many files were written."""
         if not rows:
             return 0
+        if h.get(REBUILT):
+            raise Refused(503, f"{self.label}'s head is missing beside its messages; nothing was written.")
         writes = 0
         by_seg: Dict[int, List[Dict[str, Any]]] = {}
         for m in rows:
@@ -351,14 +397,19 @@ class _Log:
         _write(self._seg_path(k), {"messages": rows})
 
     def put_head(self, h: Dict[str, Any]) -> None:
+        if h.get(REBUILT):                              # W-ERASE: a head rebuilt for the erasure is never written
+            raise Refused(503, f"{self.label}'s head is missing beside its messages; nothing was written.")
         _write(self.head_path, h)
 
-    def forget_keys(self, seqs: Set[int]) -> int:
-        """Take the idempotency entries of these messages out of every key bucket (the erasure). How many."""
+    def forget_keys(self, seqs: Set[int], tokens: Iterable[str] = ()) -> int:
+        """Take the idempotency entries of these messages (by number, or by their token) out of every key bucket (the
+        erasure). How many."""
         n = 0
+        toks = set(tokens)
         for path in sorted((self.dir / "keys").glob("*.json")) if (self.dir / "keys").is_dir() else []:
             doc = self._bucket_doc(path, "keys")
-            kept = {t: r for t, r in doc["keys"].items() if not (isinstance(r, dict) and r.get("seq") in seqs)}
+            kept = {t: r for t, r in doc["keys"].items()
+                    if not (t in toks or (isinstance(r, dict) and r.get("seq") in seqs))}
             if len(kept) != len(doc["keys"]):
                 n += len(doc["keys"]) - len(kept)
                 _write(path, {"keys": kept})
@@ -1111,6 +1162,7 @@ def append_batch(vsb_id: str, channel_id: str, rows: List[Dict[str, Any]]) -> Di
     return {"added": added, "kept": kept, "writes": 1 if added else 0, "files": writes}
 
 
+@_erasure_walk
 def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> int:
     """One data subject's erasure (migration/assimilate.py's row of the one journal): each imported message they wrote,
     or that names them as author, blanked with its versions and given the tombstone; each imported channel's member
@@ -1390,10 +1442,13 @@ def erase_channels(account_id: Optional[str]) -> int:
     return n
 
 
+@_erasure_walk
 def erase_messages(account_id: Optional[str]) -> int:
     """The person's messages: each body and every version blanked, the author's id and label taken out and the
     tombstone "removed: erased" left where it stood (the thread keeps its shape: its sequence and replies); their
-    acknowledgements and their own markers taken out. How many records were changed."""
+    acknowledgements and their own markers taken out. How many records were changed. A channel whose head is missing
+    beside its segments (a first post cut off before its head) is walked too, by a head rebuilt in memory and never
+    written (W-ERASE, FU-3002): the erasure no longer refuses for every person."""
     from agentic_core.config import StoreUnavailable
     if not account_id:
         return 0
@@ -1406,11 +1461,14 @@ def erase_messages(account_id: Optional[str]) -> int:
                     h = log.head()
                     n += log.drop_uncommitted(h)    # review 1 of G71: a cut-off post's words are not left behind
                     erased: Set[int] = set()
+                    toks: Set[str] = set()
                     for seg in range(1, log.seg_of(h, h["seq"]) + 1 if h["seq"] else 1):
                         rows = log.segment(seg, h)
                         k = 0
                         for m in rows:
                             if m.get("author") == account_id:
+                                if m.get("idempotency_key"):
+                                    toks.add(_token(account_id, m["idempotency_key"]))
                                 m.update({"author": None, "author_label": ERASED_LABEL, "body": None, "versions": [],
                                           "idempotency_key": None, "links": [],
                                           "tombstone": {"by_role": "erased", "at": _now()}})
@@ -1428,7 +1486,7 @@ def erase_messages(account_id: Optional[str]) -> int:
                             log.put_segment(seg, rows)
                         n += k
                     if erased:
-                        log.forget_keys(erased)
+                        log.forget_keys(erased, toks)
                     if account_id in h["marks"]:
                         del h["marks"][account_id]
                         log.put_head(h)
