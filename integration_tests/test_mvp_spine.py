@@ -121871,7 +121871,7 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  appearance step (W2403): its 68 loads took about 90 s on the build machine, 3 minutes on a 2-CPU runner
     #  CHANGED ON PURPOSE (2026-12-13): the Windows suite job rose with the suite (75 -> 100; its step 65 -> 90)
     limits = {"backend": 60, "backend-windows": 100, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
-              "lint-and-sync": 40, "release-image": 30}
+              "lint-and-sync": 40, "release-image": 10}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
     p90 = {"import-integrity": 1, "browser-smoke": 7, "frontend": 5, "lint-and-sync": 6.5}
@@ -121892,12 +121892,16 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  the two suites keep 60 and 75: twice their slowest measured job (26.1 and 33.0 minutes, early November) fits
     assert 2 * 26.1 <= limits["backend"] and 2 * 33.0 <= limits["backend-windows"], (limits["backend"],
                                                                                     limits["backend-windows"])
-    #  W1823 (2026-11-29) - the release image job, not yet measured on a runner. W1128 built the image in 206 s and it
-    #  was healthy 8.3 s later, on a round's machine with its two base images local: this rule over that run (twice it
-    #  on a 2-CPU runner, rounded up to 5) gives 15, doubled because a runner also pulls both base images and every
-    #  wheel. Its own runs, once read, are the measure the rule is applied to
-    w1128_on_2cpu = 2 * (206 + 8.3) / 60
-    assert limits["release-image"] == 2 * max(5, 5 * math.ceil(2 * w1128_on_2cpu / 5)), limits["release-image"]
+    #  CHANGED ON PURPOSE (G90, FU-2131, 2026-12-23): the release image job's limit by this rule over its OWN runs, no
+    #  longer over W1128's run doubled for the pulls (30). Read job by job on GitHub (started to completed): its 42 green
+    #  runs (2 to 44 but 9, 2026-12-04 to 2026-12-20), the slowest 170 s (run 27), the p90 147 s, each run pulling both
+    #  base images and every wheel; the repository is public (a 4-CPU runner), so a 2-CPU runner takes twice as long
+    rel_secs = {"p90": 147, "slowest": 170, "runs": 42}
+    assert rel_secs["runs"] >= 20 and rel_secs["p90"] <= rel_secs["slowest"], rel_secs
+    rel_on_2cpu = 2 * rel_secs["slowest"] / 60
+    assert limits["release-image"] == max(5, 5 * math.ceil(max(2 * rel_secs["p90"] / 60, rel_on_2cpu) / 5)), (
+        "the release image's limit is not the rule's over its own runs", limits["release-image"])
+    assert limits["release-image"] > rel_on_2cpu, "the limit would end the release image's slowest run on a 2-CPU runner"
 
     #  5. EVERY STEP KEPT, and the jobs as they were
     heads = {"backend": ("Backend — boot + integration suite", "ubuntu-latest"),

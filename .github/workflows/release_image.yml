@@ -11,10 +11,11 @@ name: Release image (built and booted under the 1 GiB cap)
 #  deployed with (the Dockerfile, .dockerignore, startup.sh, the requirements, deploy/, Spine CI's file and this one), and when
 #  started by hand. A path filter is a workflow's trigger, not a job's condition, so it is a workflow of its own (W1678
 #  holds every Spine CI job but Windows to no condition, and a run of Spine CI started by hand runs all of them).
-#  BOUNDED, and not yet measured on a runner: W1128 built the image in 206 s and it was healthy 8.3 s later, on a
-#  round's machine with its two base images local. W1678's rule over that figure (twice the run on a 2-CPU runner,
-#  rounded up to 5) gives 15; a runner also pulls both base images and every wheel, so the limit is twice that, 30,
-#  until this job's own runs are read and the rule is applied to them.
+#  BOUNDED BY ITS OWN RUNS (G90, FU-2131, 2026-12-23): W1678's rule applied to this job's 42 green runs on GitHub
+#  (runs 2 to 44 but 9, 2026-12-04 to 2026-12-20, job by job, started to completed): the slowest 170 s (run 27,
+#  2026-12-06), the p90 147 s. The repository is public, so its runner has 4 CPUs; a 2-CPU private runner would take
+#  twice as long (340 s, 5.7 minutes), against twice the p90 (4.9 minutes): rounded up to 5, the limit is 10. Each run
+#  already pulled both base images and every wheel, so the extra doubling W1823 put on W1128's run (30) is gone.
 on:
   pull_request:
     branches: [ main ]
@@ -41,7 +42,7 @@ jobs:
   release-image:
     name: Release image — built and booted under the 1 GiB cap
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Build the image from the Dockerfile
