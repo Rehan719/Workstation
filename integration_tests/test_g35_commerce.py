@@ -18,6 +18,7 @@ import hashlib
 import json
 import pathlib
 import re
+import secrets
 import socket
 import subprocess
 import sys
@@ -116,7 +117,8 @@ def _approval(A, action_id, targets, args, high=False):
 
 
 def _k():
-    return "idem-" + hashlib.sha256(str(time.time_ns()).encode()).hexdigest()[:20]
+    # a fresh key each call: Windows' clock is too coarse for time_ns() to tell racing threads apart (PR 493)
+    return "idem-" + secrets.token_hex(10)
 
 
 def _session(C, mode="wst", items=None, principal="platform", buyer=None, merchant=ENT):
