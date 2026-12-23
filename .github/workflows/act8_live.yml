@@ -67,6 +67,7 @@ jobs:
       #  NOTHING LEAVES THE RUNNER: once the images are pulled (by the runner's Docker daemon), no container may open a
       #  connection beyond the runner's own container networks; replies to the job's own loopback requests pass
       - name: Containers may not reach beyond the runner
+        id: egress
         run: |
           sudo iptables -I DOCKER-USER 1 -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
           sudo iptables -I DOCKER-USER 2 -s 172.16.0.0/12 ! -d 172.16.0.0/12 -j REJECT
@@ -103,8 +104,10 @@ jobs:
         if: ${{ always() }}
         run: |
           docker compose -f .github/act8/twenty.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" down --volumes --rmi all --timeout 30 > /dev/null 2>&1 && echo "twenty: removed (containers, volumes and images)" || echo "twenty: removal ended non-zero; the runner is discarded when the job ends"
+      #  ERPNext starts after Twenty whatever Twenty's outcome, but never unless the egress block above took (review 1 of
+      #  G100: a bare !cancelled() would have started it with the containers free to reach out had that step failed)
       - name: ERPNext - ports check and start
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.egress.outcome == 'success' }}
         run: |
           umask 077
           docker compose -f .github/act8/erpnext.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" config --format json > "$RUNNER_TEMP/act8/erpnext.resolved.json"

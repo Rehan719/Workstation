@@ -7,6 +7,11 @@
 #  - every secret comes from the job's environment, made random in the job, with no default (":?"): the release's
 #    "postgres" password default is gone; the file holds no value;
 #  - SERVER_URL is the loopback address; telemetry is off; no restart policy ("no"), so nothing outlives the job.
+#  - DIGESTS: each tag's index digest as Docker Hub's tag API gave it on 23 Dec 2026 (read again by G100's review 1
+#    the same day, the same), the tag it was read for, and where:
+#    twentycrm/twenty:v2.74.0 sha256:b31a8ac3a15595c615ba304750915e8750f1566abd13e7361c5e6fa2066ba170 (hub.docker.com/v2/repositories/twentycrm/twenty/tags/v2.74.0, its "digest")
+#    postgres:16 sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084 (hub.docker.com/v2/repositories/library/postgres/tags/16, its "digest")
+#    redis:8 sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71 (hub.docker.com/v2/repositories/library/redis/tags/8, its "digest")
 name: act8-twenty
 
 services:

@@ -127,6 +127,15 @@ def workflow_refusals(text: str) -> list:
     egress = [i for i, r in enumerate(runs) if "DOCKER-USER" in r and "REJECT" in r]
     if not starts or not egress or egress[0] > starts[0]:
         out.append("W2 containers may reach beyond the runner when the first service starts")
+    #  review 1 of G100: a later start whose condition outlives a failed step (!cancelled(), always()) must still need
+    #  the egress block to have taken; and the block itself may not be let fail
+    eg = steps[egress[0]] if egress else {}
+    if eg.get("continue-on-error") or not eg.get("id"):
+        out.append("W2 the egress block may fail and the services still start (no id, or continue-on-error)")
+    for i in starts:
+        cond = str(steps[i].get("if") or "").replace(" ", "")
+        if cond and f"steps.{eg.get('id')}.outcome=='success'" not in cond:
+            out.append("W2 a service starts under a condition that does not need the egress block to have taken")
     for i in starts:
         r = runs[i]
         for m in re.finditer(r"docker compose -f (\S+)[^\n]*\b(up|pull)\b", r):
@@ -183,6 +192,14 @@ def compose_refusals(service: str, text: str) -> list:
         cmd = json.dumps(sv.get("command") or "")
         if re.search(r"--(admin|db-root)-password=(?!(\\)?\"?\$\$ACT8_)", cmd):
             out.append(f"C {name}: a password typed into a command")
+    #  review 1 of G100: each digest is recorded with the tag it was read for and where it was read
+    for sv in svcs.values():
+        m = re.fullmatch(r"(?P<ref>[^@]+)@(?P<dig>sha256:[0-9a-f]{64})", str(sv.get("image") or ""))
+        if m:
+            repo, tag = m.group("ref").rsplit(":", 1)
+            where = f"hub.docker.com/v2/repositories/{repo if '/' in repo else 'library/' + repo}/tags/{tag}"
+            if not re.search(rf"(?m)^#\s+{re.escape(m.group('ref'))} {m.group('dig')} \({re.escape(where)}\b", text):
+                out.append(f"W5 {m.group('ref')}: the digest is not recorded with its tag and where it was read")
     if images != RELEASE_IMAGES[service]:
         out.append(f"W5 the images are not the release's ({sorted(images)})")
     if re.search(r"\$\{[A-Z_]+:-", text):
@@ -235,6 +252,9 @@ def test_g100_workflow_is_started_by_hand_loopback_only_secret_free_artifact_fre
     (lambda t: t.replace("echo \"containers: no route", "docker run -d -p 3000:3000 x\n          echo \"containers: no route"),
      "W2 a container is started"),
     (lambda t: t.replace("-j REJECT", "-j ACCEPT"), "W2 containers may reach"),
+    (lambda t: t.replace("steps.egress.outcome == 'success'", "true"), "W2 a service starts under a condition"),
+    (lambda t: t.replace("        id: egress\n", "        id: egress\n        continue-on-error: true\n"),
+     "W2 the egress block may fail"),
     (lambda t: t.replace("[ \"$rc\" -eq 0 ] || exit 1", "true", 1), "W2 a service starts before"),
     (lambda t: t.replace("      - name: Twenty - removal (act 8 step 12)\n        if: ${{ always() }}",
                          "      - name: Twenty - removal (act 8 step 12)"), "W6 twenty"),
@@ -271,6 +291,8 @@ def test_g100_compose_files_are_the_releases_pinned_loopback_only_and_hold_no_pa
 @pytest.mark.parametrize("svc, plant, refusal", [
     ("twenty", lambda t: t.replace('"127.0.0.1:3000:3000"', '"3000:3000"'), "W2 server: a port published"),
     ("twenty", lambda t: t.replace('"127.0.0.1:3000:3000"', '"0.0.0.0:3000:3000"'), "W2 server: a port published"),
+    ("twenty", lambda t: t.replace("#    postgres:16 sha256:", "#    postgres:16 was "), "W5 postgres:16: the digest is not"),
+    ("erpnext", lambda t: t.replace("tags/11.8,", "tags/latest,"), "W5 mariadb:11.8: the digest is not"),
     ("erpnext", lambda t: t.replace('"127.0.0.1:8080:8080"', '"8080:8080"'), "W2 frontend: a port published"),
     ("twenty", lambda t: t.replace("image: postgres:16@sha256:", "image: postgres:16#", 1), "W5 db: the image is not "),
     ("erpnext", lambda t: re.sub(r"(image: mariadb:11\.8)@sha256:[0-9a-f]{64}", r"\1", t), "W5 db: the image is not"),
