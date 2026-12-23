@@ -385,6 +385,17 @@ ROUTE_CLASS[("POST", "/api/v1/ops/fixes/{offer_id}/verify")] = (
     PLATFORM, _ADMIN + "an entity's applied fix is verified (the ops router: dependencies=[_require_admin], W2117); an "
                        "offer is ATS's own record of a platform-verified fix offered to one entity, and verify_fix "
                        "answers an administrator admin_reach does not allow as for an unknown offer")
+#  merged round G88 (FU-2941, FU-2841) - two acts keyed on the platform's own records: a typed recovery action queued
+#  by its action kind and a standing approval's id (the ops router, mounted with the administrator's dependency), and
+#  an administrator's move of a peer (the one list of outside callers, W3302): the administrator's own account only,
+#  and a peer that lists an entity another account owns is answered as a peer not listed, before anything is moved
+ROUTE_CLASS[("POST", "/api/v1/ops/recover")] = (
+    PLATFORM, _ADMIN + "a typed recovery action is queued (the ops router: dependencies=[_require_admin], G88): its "
+                       "action id names ATS's registry and its approval id a Change Control record, never a person's")
+ROUTE_CLASS[("POST", "/api/v1/interop/centre/peers/{peer_id}/move")] = (
+    PLATFORM, "a peer is the platform's own record of an outside caller (the one list, W3302); moved only by an "
+              "administrator's own account (G88), and a peer listing an entity another account owns is answered as one "
+              "not listed")
 #  W2205 (the brief W2207) - AN ENTITY'S MEETINGS (routes in agentic_core/api/org.py): GETs and POSTs name the entity, so
 #  they are ENTITY's (test_w1075_); the PUTs are driven by the "vsb_id" recipe as the channels' are (a caller who is not a
 #  member is answered before a meeting or item id is read); test_w2207_ drives the meeting ids themselves

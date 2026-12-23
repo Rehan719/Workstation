@@ -1126,13 +1126,13 @@
    "site": {
     "file": "agentic_core/api/migrations.py",
     "check": "holds.is_open(\"H66\", user)",
-    "asked_by": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), read by pages/centre/Centre.tsx"
+    "asked_by": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), and from merged round G88 agentic_core/api/centre_acts.py (the stop, the peer moves, the card and the lifecycle under /api/v1/interop/centre), agentic_core/api/change_control.py (/api/v1/cca/immune-day) and agentic_core/api/ops.py (the acts under /api/v1/ops/recover), read by pages/centre/Centre.tsx, pages/enterprise/ImmuneDayList.tsx and pages/support/RecoveryActions.tsx"
    },
    "how": "gate",
    "opens_to_the_public_when": "the page reviewed in both themes, the representative's acts on it built (their rows of docs/FOLLOWUPS.json), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "read-only: ids, counts and three-valued words with their basis, never a percentage, a progress bar or a single score; a mandate is read only by its representative (or an administrator under a current grant, logged)",
+   "review_note": "ids, counts and three-valued words with their basis, never a percentage, a progress bar or a single score; a mandate is read only by its representative (or an administrator under a current grant, logged); from merged round G88 a person's acts (a scoped stop with its scope typed back, an administrator's peer moves, the Owner's one act for the day's held immune defences, a typed recovery action queued, a lever's rollback and its verification by another person) each a verified person's, never a review account's or a machine's, refused across entities; the review accounts read the Agent Card and the capability lifecycle's states and bases, never the evidence",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {

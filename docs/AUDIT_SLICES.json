@@ -309,7 +309,7 @@
   },
   {
    "id": "fabric-and-operations",
-   "holds": "the resource fabric, operations, management systems and digital twins, and the A2A Agent Card built from the fabric's registrations, read internally (W3306, merged round G26); and the one Centre page's reads (W3121, W3333; merged round G41): the protocols' computed states, the coverage matrix and the MCP grants tab",
+   "holds": "the resource fabric, operations, management systems and digital twins, and the A2A Agent Card built from the fabric's registrations, read internally (W3306, merged round G26); and the one Centre page's reads (W3121, W3333; merged round G41): the protocols' computed states, the coverage matrix and the MCP grants tab; and a person's acts on it with its reviewer-safe reads (merged round G88): the scoped stop, an administrator's peer moves, the Agent Card and the capability lifecycle read by the review accounts",
    "modules": [
     "agentic_core.api.resource_fabric",
     "agentic_core.api.operational_excellence",
@@ -317,7 +317,8 @@
     "agentic_core.api.digital_twin",
     "agentic_core.api.mesh",
     "agentic_core.api.agent_card",
-    "agentic_core.api.collaboration"
+    "agentic_core.api.collaboration",
+    "agentic_core.api.centre_acts"
    ],
    "pages": [
     "./pages/centre"

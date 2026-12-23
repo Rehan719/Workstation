@@ -3,10 +3,15 @@ import { useSearchParams } from 'react-router-dom';
 import { Card } from '@workstation/ui';
 import { apiJson, errorMessage } from '../../lib/api';
 import { postDownload } from '../../lib/download';
+import { AgentCardRead, PeerMoves, StopForm } from './CentreActs';
 
 // Merged round G41 (W3121 BM-20, P16.23; W3333 AP-34, P17.33; integration I11) - THE ONE CENTRE PAGE: the Command
 // Centre (Migration), the Collaboration Centre, the MCP grants tab (MCP-B04's governance panel) and the capability tab
 // (OS-02b's panel), one page in the shell with four tabs. Held (H66) for the review accounts.
+//
+// Merged round G88 (P17.33): the Collaboration tab also offers a person's acts (CentreActs.tsx): a scoped stop with
+// the scope typed back (no lift) and an administrator's move of a peer; and two reviewer-safe reads, the Agent Card and
+// the capability lifecycle's states and bases (no evidence). Every other word below stays the server's, read-only.
 //
 // READ-ONLY. Every word, state and basis here is the server's: each step, level and protocol state is three-valued
 // (met / not met / not run; verified true / verified false / not assessed; true / false / not run) with the basis the
@@ -78,7 +83,7 @@ export function FencedText({ f }: { f: Fenced | null | undefined }) {
   );
 }
 
-function useRead<T>(url: string | null): { data: T | null; err: string } {
+function useRead<T>(url: string | null, tick = 0): { data: T | null; err: string } {
   const [data, setData] = useState<T | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -87,7 +92,7 @@ function useRead<T>(url: string | null): { data: T | null; err: string } {
     setData(null); setErr('');
     apiJson<T>(url).then(d => { if (live) setData(d); }).catch(e => { if (live) setErr(errorMessage(e)); });
     return () => { live = false; };
-  }, [url]);
+  }, [url, tick]);
   return { data, err };
 }
 
@@ -307,7 +312,8 @@ function MigrationTab() {
 const STATE_ORDER = ['built', 'connected', 'enabled', 'native', 'live', 'verified', 'authorised', 'operational'];
 
 function CollaborationTab() {
-  const { data: c, err } = useRead<Collab>('/api/v1/interop/centre');
+  const [tick, setTick] = useState(0);
+  const { data: c, err } = useRead<Collab>('/api/v1/interop/centre', tick);
   if (err) return <p data-testid="centre-collab-unread" className="text-xs text-ink-muted">{err}</p>;
   if (!c) return <p className="text-xs text-ink-muted">Reading the protocol states.</p>;
   return (
@@ -345,6 +351,9 @@ function CollaborationTab() {
             <p className="text-xs text-ink-muted">{c.stops.said}</p></>
           : <p className="text-xs text-ink-muted">{c.stops.basis}</p>}
       </section>
+      <StopForm onDone={() => setTick(t => t + 1)} />
+      <PeerMoves peerIds={c.peers.read ? (c.peers.rows || []).map(p => p.id) : []} onDone={() => setTick(t => t + 1)} />
+      <AgentCardRead />
       <section data-testid="centre-coverage"><h4 className="text-xs font-semibold text-ink-muted">The coverage matrix</h4>
         {c.coverage.read && c.coverage.rows ? (
           <div className="overflow-x-auto">
@@ -384,7 +393,8 @@ function McpTab() {
 }
 
 function CapabilityTab() {
-  const { data: l, err } = useRead<Lifecycle>('/api/v1/resources/cell/lifecycle');
+  //  G88 (FU-2974): the reviewers' read of the lifecycle (states and bases, no evidence), not the administrator's route
+  const { data: l, err } = useRead<Lifecycle>('/api/v1/interop/centre/lifecycle');
   if (err) return <p data-testid="centre-capability-unread" className="text-xs text-ink-muted">{err}</p>;
   if (!l) return <p className="text-xs text-ink-muted">Reading the capability register.</p>;
   const by: Record<string, number> = {};
@@ -405,8 +415,8 @@ export const Centre: React.FC = () => {
   return (
     <div className="p-6 space-y-4">
       <h1 className="text-lg font-semibold text-ink">Centre</h1>
-      <p className="text-xs text-ink-muted">Every state is computed with its basis. An act here is the mandate's representative's own,
-        sent from their signed-in session and decided by the server's rules; no machine decides, approves or sends.</p>
+      <p className="text-xs text-ink-muted">Every state is computed with its basis. An act here (the mandate's representative's, a stop or a peer's move)
+        is a person's own, sent from their signed-in session and decided by the server's rules; nothing here is decided, approved or sent by a machine.</p>
       <div role="tablist" className="flex flex-wrap gap-2">
         {TABS.map(t => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} data-testid={`centre-tab-${t.id}`}

@@ -167270,7 +167270,12 @@ def test_w2101_ats_stops_without_approval_starts_only_through_change_control_and
                 #  CHANGED ON PURPOSE (2026-12-12, G18: W2113, W2117): proposing, accepting, re-confirming or
                 #  deprecating a known error and offering or verifying an entity's fix write ATS's knowledge and entity
                 #  actions stores only, never the mode (agentic_core/ops/knowledge.py and actions.py never import it)
-                and not r.path.startswith(("/api/v1/ops/knowledge", "/api/v1/ops/fixes"))], (
+                and not r.path.startswith(("/api/v1/ops/knowledge", "/api/v1/ops/fixes"))
+                #  CHANGED ON PURPOSE (2026-12-23, merged round G88: FU-2941): queueing a typed recovery action, a
+                #  lever's rollback and a rollback's verification write the job store, ATS's runs record, the lever's
+                #  own write path and the verifications store, never the mode (agentic_core/ops/run.py and verify.py
+                #  never call the mode's writers; run() reads the mode through W2111's gate)
+                and not r.path.startswith("/api/v1/ops/recover")], (
         "L3: an ops route other than the stop writes")
 
     def body(value="ACT_LOW", **over):

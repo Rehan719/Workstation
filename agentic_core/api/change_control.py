@@ -92,6 +92,7 @@ reflex, the VSB evolution apply, the economy cycle) name the mechanism instead. 
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from contextlib import contextmanager
@@ -100,7 +101,7 @@ from agentic_core.config import data_path
 from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from agentic_core.api._strict_models import STRICT
 
@@ -2165,6 +2166,66 @@ async def immune_reconfigure_revert(cca_id: str, user: dict = Depends(require_ad
     carried a rollback SENTENCE over a prior value nothing had stored.
     """
     return revert_immune_defence(cca_id, reason=f"requested by {_actor(user)}")
+
+
+#  ── merged round G88 (FU-2942; P7.6): THE OWNER'S ONE ACT FOR THE DAY'S HELD IMMUNE DEFENCES, WITH SIGN-IN ON ─────────
+#  GET  /api/v1/cca/immune-day?day=YYYY-MM-DD   the UK day's held list (ids, threat, lever, value, tier, filed) and its
+#                                               digest: an administrator's read, held with the one Centre page (H66)
+#  POST /api/v1/cca/immune-day/approve          {day, ids, digest}: the Owner's own signed-in account approves exactly
+#                                               the shown list, the digest typed back (ops/immune_approvals.py
+#                                               approve_day_signed_in); any other caller is refused and nothing changes
+_DAY_G88 = re.compile(r"^\d{4}-\d\d-\d\d\Z")
+
+
+def _held_g88(user: Any) -> None:
+    """A person first, then the one Centre page's hold (H66): the Collaboration Centre's own gate, read there."""
+    from agentic_core.api import collaboration
+    collaboration._gate(user)
+
+
+def _day_g88(day: str | None) -> str:
+    if day is None:
+        return _uk_day_now()
+    if not _DAY_G88.match(str(day)):
+        raise HTTPException(status_code=422, detail="a day is YYYY-MM-DD")
+    return str(day)
+
+
+@router.get("/immune-day")
+async def immune_day_list(day: str | None = None, user: dict = Depends(require_admin)):
+    """FU-2942: the day's held immune defences and the list's digest, for the Owner's one act. Reads."""
+    _held_g88(user)
+    from agentic_core.ops import immune_approvals as IA
+    d = _day_g88(day)
+    rows = IA.held(d)
+    return {"day": d, "digest": IA.list_digest(rows) if rows else None,
+            "held": [{"cca_id": c.get("cca_id"), "threat": c.get("immune_threat_at_submit"),
+                      "lever": f"{(c.get('reconfiguration') or {}).get('section')}."
+                               f"{(c.get('reconfiguration') or {}).get('key')}",
+                      "value": (c.get("reconfiguration") or {}).get("value"), "tier": c.get("impact_tier"),
+                      "filed": c.get("submitted_at")} for c in rows],
+            "said": ("the Owner's own signed-in account approves this list in one act, the digest typed back; another "
+                     "administrator decides each held defence on its own")}
+
+
+class ImmuneDayApproval(BaseModel):
+    model_config = STRICT
+    day: str = Field(..., max_length=10)
+    ids: list[str] = Field(..., min_length=1, max_length=200)
+    digest: str = Field(..., max_length=80)
+
+
+@router.post("/immune-day/approve")
+async def immune_day_approve(req: ImmuneDayApproval, user: dict = Depends(require_admin)):
+    """FU-2942: the Owner's one act over the shown day list (each by its id, the digest typed back)."""
+    _held_g88(user)
+    from agentic_core.ops import immune_approvals as IA
+    try:
+        return IA.approve_day_signed_in(_day_g88(req.day), req.digest, shown=list(req.ids), user=user)
+    except IA.Refused as r:
+        code = 403 if r.reason.startswith("refused: with sign-in") or r.reason == IA.NO_OWNER_NAMED \
+            or r.reason.startswith("refused: this is a person's act") else 409
+        raise HTTPException(status_code=code, detail=r.reason) from None
 
 
 @router.get("/ledger-gaps")

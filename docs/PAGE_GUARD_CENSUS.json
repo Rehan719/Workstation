@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 288,
-  "rendered_test_files": 406,
-  "testids_declared": 2729,
-  "testids_exercised": 1952,
-  "testids_not_exercised": 777,
-  "testid_templates": 158,
-  "testid_templates_exercised": 100
+  "pages": 291,
+  "rendered_test_files": 409,
+  "testids_declared": 2761,
+  "testids_exercised": 1977,
+  "testids_not_exercised": 784,
+  "testid_templates": 163,
+  "testid_templates_exercised": 104
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -7798,9 +7798,19 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 0,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 38,
    "testids_exercised": 19
+  },
+  "apps/workstation-superapp/src/pages/centre/CentreActs.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 15,
+   "testids_exercised": 13
   },
   "apps/workstation-superapp/src/pages/children/ChildMode.tsx": {
    "tests": 2,
@@ -8182,6 +8192,16 @@
    "testids": 17,
    "testids_exercised": 13
   },
+  "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 11,
+   "testids_exercised": 7
+  },
   "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx": {
    "tests": 9,
    "seen": 6,
@@ -8441,6 +8461,16 @@
    "rendered_tests": 1,
    "testids": 8,
    "testids_exercised": 6
+  },
+  "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/pages/support/Support.tsx": {
    "tests": 7,
@@ -25440,6 +25470,63 @@
    "exercised": false,
    "queried_by": []
   },
+  "cca-immune-day": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "cca-immune-day-approve": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx"
+   ]
+  },
+  "cca-immune-day-digest": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx"
+   ]
+  },
+  "cca-immune-day-none": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "cca-immune-day-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx"
+   ]
+  },
+  "cca-immune-day-typed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx"
+   ]
+  },
+  "cca-immune-day-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "cca-implementation-effect": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx"
@@ -25463,6 +25550,40 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.test.tsx"
+   ]
+  },
+  "cca-lever-rollback": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "cca-lever-rollback-id": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx"
+   ]
+  },
+  "cca-lever-rollback-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx"
+   ]
+  },
+  "cca-lever-rollback-send": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx"
    ]
   },
   "cca-method-withheld": {
@@ -25902,6 +26023,31 @@
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
    ]
   },
+  "centre-card": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
+  "centre-card-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
+  "centre-card-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "centre-collab": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -26046,6 +26192,60 @@
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
    ]
   },
+  "centre-peer-id": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
+  "centre-peer-move": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
+  "centre-peer-moves": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
+  "centre-peer-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
+  "centre-peer-send": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
+  "centre-peer-typed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
   "centre-peers": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -26102,6 +26302,58 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "centre-stop-form": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
+  "centre-stop-kind": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "centre-stop-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
+  "centre-stop-send": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
+  "centre-stop-typed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
+  },
+  "centre-stop-value": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx"
+   ]
   },
   "centre-stops": {
    "pages": [
@@ -41235,6 +41487,15 @@
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx"
    ]
   },
+  "recovery-actions": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.test.tsx"
+   ]
+  },
   "recovery-codes": {
    "pages": [
     "apps/workstation-superapp/src/components/SecurityPanel.tsx"
@@ -41250,6 +41511,49 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "recovery-jobs": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "recovery-queue": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.test.tsx"
+   ]
+  },
+  "recovery-runs": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.test.tsx"
+   ]
+  },
+  "recovery-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.test.tsx"
+   ]
+  },
+  "recovery-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.test.tsx"
+   ]
   },
   "refine-approved": {
    "pages": [
@@ -46626,6 +46930,36 @@
     "apps/workstation-superapp/src/pages/governance/MethodAppraisal.tsx"
    ],
    "exercised": false
+  },
+  "recovery-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": true
+  },
+  "recovery-verify-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": true
+  },
+  "recovery-verify-evidence-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": false
+  },
+  "recovery-verify-said-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": true
+  },
+  "recovery-verify-send-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx"
+   ],
+   "exercised": true
   },
   "repo-file-": {
    "pages": [

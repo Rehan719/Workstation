@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { RecoveryActions } from './RecoveryActions';
 import axios from 'axios';
 import { LifeBuoy, CheckCircle2, XCircle, AlertTriangle, FileText } from 'lucide-react';
 import { provenanceBadge, axiosDetail } from '../../lib/api';
@@ -499,6 +500,8 @@ export const Support: React.FC = () => {
       <SupportClaims />
       {/* W953 (P5.20 clause 6) - the one page of where help is: a qualified scholar, legal help, how to complain */}
       <WhereHelpIs />
+      {/* G88 (FU-2941, P8.9) - the administrator's recovery actions, folded until opened */}
+      <RecoveryActions />
     </div>
   );
 };

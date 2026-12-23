@@ -71,7 +71,7 @@
  "totals": {
   "yes": 13,
   "no": 0,
-  "not_streaming": 331
+  "not_streaming": 334
  },
  "religion_children": {
   "about": "P17.16 ACCEPT (2): the religion, Qur'an and children's pages, each held to the label, Arabic and interrupt rules (see the script); 'applies when built': no page of the set streams today",
@@ -339,6 +339,7 @@
   {"path": "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/TransformationDashboard.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/centre/Centre.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/pages/centre/CentreActs.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/children/ChildMode.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/children/CircleTotal.tsx", "agui": "not_streaming"},
@@ -377,6 +378,7 @@
   {"path": "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/EconomyForAccount.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx", "agui": "not_streaming"},
@@ -404,6 +406,7 @@
   {"path": "apps/workstation-superapp/src/pages/profile/Wallet.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/projects/ProjectsHub.tsx", "agui": "yes"},
   {"path": "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/support/Support.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx", "agui": "yes"},
   {"path": "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx", "agui": "not_streaming"},

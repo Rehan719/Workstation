@@ -134,14 +134,14 @@ describe('the one Centre page (G41)', () => {
   });
 
   it('the capability tab counts the leads by their derived state; a refusal is said in the server\'s words', async () => {
-    serve({ '/api/v1/resources/cell/lifecycle': [200, { leads: [{ lead_id: 'lead_model_1', kind: 'model', function: null, state: 'held', basis: 'made-up' }],
+    serve({ '/api/v1/interop/centre/lifecycle': [200, { leads: [{ lead_id: 'lead_model_1', kind: 'model', function: null, state: 'held', basis: 'made-up' }],
       states: ['proposed', 'held'], basis: 'made-up lifecycle basis' }] });
     const { container, unmount } = at('capability');
     await waitFor(() => expect(screen.getByTestId('centre-capability-counts').textContent).toContain('held: 1'));
     expect(screen.getByTestId('centre-capability-counts').textContent).toContain('proposed: 0');
     noScore(container);
     unmount();
-    serve({ '/api/v1/resources/cell/lifecycle': [403, { detail: 'Made-up: admin access required.' }] });
+    serve({ '/api/v1/interop/centre/lifecycle': [403, { detail: 'Made-up: admin access required.' }] });
     at('capability');
     await waitFor(() => expect(screen.getByTestId('centre-capability-unread').textContent).toContain('Made-up: admin access required.'));
   });

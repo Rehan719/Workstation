@@ -1725,6 +1725,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/cca/immune-day",
+   "kind": "route",
+   "owner": "agentic_core.api.change_control",
+   "sources": [
+    "agentic_core/api/change_control.py#GET /api/v1/cca/immune-day",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/cca/immune-day",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/cca/impact/{cca_id}",
    "kind": "route",
    "owner": "agentic_core.api.change_control",
@@ -3602,6 +3621,44 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/interop/centre/card",
+   "kind": "route",
+   "owner": "agentic_core.api.centre_acts",
+   "sources": [
+    "agentic_core/api/centre_acts.py#GET /api/v1/interop/centre/card",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/interop/centre/card",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/interop/centre/lifecycle",
+   "kind": "route",
+   "owner": "agentic_core.api.centre_acts",
+   "sources": [
+    "agentic_core/api/centre_acts.py#GET /api/v1/interop/centre/lifecycle",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/interop/centre/lifecycle",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/interop/centre/mcp",
    "kind": "route",
    "owner": "agentic_core.api.collaboration",
@@ -5097,6 +5154,25 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/ops/ready",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/ops/recover",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#GET /api/v1/ops/recover",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ops/recover",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -13793,6 +13869,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/cca/immune-day/approve",
+   "kind": "route",
+   "owner": "agentic_core.api.change_control",
+   "sources": [
+    "agentic_core/api/change_control.py#POST /api/v1/cca/immune-day/approve",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/cca/immune-day/approve",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/cca/immune-reconfigure",
    "kind": "route",
    "owner": "agentic_core.api.change_control",
@@ -16145,6 +16238,40 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/interop/centre/peers/{peer_id}/move",
+   "kind": "route",
+   "owner": "agentic_core.api.centre_acts",
+   "sources": [
+    "agentic_core/api/centre_acts.py#POST /api/v1/interop/centre/peers/{peer_id}/move",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/centre/peers/{peer_id}/move",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/interop/centre/stop",
+   "kind": "route",
+   "owner": "agentic_core.api.centre_acts",
+   "sources": [
+    "agentic_core/api/centre_acts.py#POST /api/v1/interop/centre/stop",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/centre/stop",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/interop/commerce/checkout_sessions",
    "kind": "route",
    "owner": "agentic_core.api.agent_commerce",
@@ -17856,6 +17983,63 @@
    "reached": "POST /api/v1/ops/problems/{problem_id}/state",
    "executes": "not run here",
    "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/recover",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/recover",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/recover",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/recover/lever/{cca_id}/rollback",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/recover/lever/{cca_id}/rollback",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census cca_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/recover/lever/{cca_id}/rollback",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/recover/runs/{run_id}/verify",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/recover/runs/{run_id}/verify",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census run_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/recover/runs/{run_id}/verify",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -28639,8 +28823,8 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "route_group:agentic_core/api/centre_acts.py",
      "route_group:agentic_core/api/collaboration.py",
-     "route_group:agentic_core/api/instrument_cell.py",
      "route_group:agentic_core/api/migrations.py"
     ],
     "guards": "none",
@@ -33183,7 +33367,7 @@
     "agentic_core/api/migrations.py#holds.is_open(\"H66\", user)"
    ],
    "exists": true,
-   "reached": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), read by pages/centre/Centre.tsx",
+   "reached": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), and from merged round G88 agentic_core/api/centre_acts.py (the stop, the peer moves, the card and the lifecycle under /api/v1/interop/centre), agentic_core/api/change_control.py (/api/v1/cca/immune-day) and agentic_core/api/ops.py (the acts under /api/v1/ops/recover), read by pages/centre/Centre.tsx, pages/enterprise/ImmuneDayList.tsx and pages/support/RecoveryActions.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41163,7 +41347,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 405 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 408 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41418,6 +41602,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.plan.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -41491,6 +41676,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
@@ -41559,6 +41745,7 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx",
     "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx",
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
@@ -50223,7 +50410,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 706 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 712 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50696,6 +50883,8 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.tsx",
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
@@ -50807,6 +50996,8 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
@@ -50902,6 +51093,8 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx",
     "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx",
     "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx",
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.test.tsx",
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
@@ -51317,7 +51510,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 231 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 232 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51429,6 +51622,7 @@
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.tsx",
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
@@ -54014,7 +54208,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 423 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 426 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54288,6 +54482,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.plan.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -54361,6 +54556,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
@@ -54429,6 +54625,7 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx",
     "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx",
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
@@ -56093,7 +56290,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 171 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 172 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56138,6 +56335,7 @@
     "agentic_core/api/capital_fund.py",
     "agentic_core/api/care.py",
     "agentic_core/api/career.py",
+    "agentic_core/api/centre_acts.py",
     "agentic_core/api/change_control.py",
     "agentic_core/api/child_mode.py",
     "agentic_core/api/cognition.py",
@@ -58633,7 +58831,7 @@
     "poetry.lock#pydantic"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 99 more",
+   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 100 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58668,6 +58866,7 @@
     "agentic_core/api/capital_fund.py",
     "agentic_core/api/care.py",
     "agentic_core/api/career.py",
+    "agentic_core/api/centre_acts.py",
     "agentic_core/api/change_control.py",
     "agentic_core/api/child_mode.py",
     "agentic_core/api/cognition.py",
@@ -70543,10 +70742,49 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/centre_acts.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.centre_acts",
+   "what": "4 route path(s) whose handlers are written in agentic_core/api/centre_acts.py",
+   "sources": [
+    "agentic_core/api/centre_acts.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "module:agentic_core/ai/native/model_resource.py",
+     "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/loop_principals.py",
+     "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/capability_lifecycle.py",
+     "module:agentic_core/interop/a2a/card.py",
+     "module:agentic_core/interop/peers.py",
+     "module:agentic_core/interop/stop.py",
+     "route_group:agentic_core/api/collaboration.py",
+     "route_group:agentic_core/api/instrument_cell.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/centre_acts.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/change_control.py",
    "kind": "route_group",
    "owner": "agentic_core.api.change_control",
-   "what": "15 route path(s) whose handlers are written in agentic_core/api/change_control.py",
+   "what": "17 route path(s) whose handlers are written in agentic_core/api/change_control.py",
    "sources": [
     "agentic_core/api/change_control.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -70575,9 +70813,11 @@
      "module:agentic_core/migration/spec.py",
      "module:agentic_core/ops/alerts.py",
      "module:agentic_core/ops/approvals.py",
+     "module:agentic_core/ops/immune_approvals.py",
      "module:agentic_core/ops/mode.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/simulation/stage2.py",
+     "route_group:agentic_core/api/collaboration.py",
      "route_group:agentic_core/api/method.py",
      "route_group:agentic_core/api/registers.py",
      "route_group:agentic_core/api/vsb.py",
@@ -72089,7 +72329,7 @@
    "id": "route_group:agentic_core/api/ops.py",
    "kind": "route_group",
    "owner": "agentic_core.api.ops",
-   "what": "25 route path(s) whose handlers are written in agentic_core/api/ops.py",
+   "what": "28 route path(s) whose handlers are written in agentic_core/api/ops.py",
    "sources": [
     "agentic_core/api/ops.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -72104,6 +72344,7 @@
      "check:holds",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/loop_principals.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/ops/actions.py",
      "module:agentic_core/ops/alerts.py",
      "module:agentic_core/ops/approvals.py",
@@ -72118,10 +72359,12 @@
      "module:agentic_core/ops/observations.py",
      "module:agentic_core/ops/probes.py",
      "module:agentic_core/ops/problems.py",
+     "module:agentic_core/ops/run.py",
      "module:agentic_core/ops/scope.py",
      "module:agentic_core/ops/scorecard.py",
      "module:agentic_core/ops/snapshots.py",
      "module:agentic_core/ops/verify.py",
+     "module:agentic_core/organism/jobs.py",
      "route_group:agentic_core/api/commissions.py",
      "route_group:agentic_core/auth/core.py"
     ],
@@ -74307,6 +74550,7 @@
      "route_group:agentic_core/api/capital_fund.py",
      "route_group:agentic_core/api/care.py",
      "route_group:agentic_core/api/career.py",
+     "route_group:agentic_core/api/centre_acts.py",
      "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/api/child_mode.py",
      "route_group:agentic_core/api/cognition.py",
@@ -78587,6 +78831,25 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/centre_acts.py",
+    "is": "route_group:agentic_core/api/centre_acts.py",
+    "imports": [
+     "agentic_core/ai/native/model_resource.py",
+     "agentic_core/api/_strict_models.py",
+     "agentic_core/api/collaboration.py",
+     "agentic_core/api/instrument_cell.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/capability_lifecycle.py",
+     "agentic_core/holds.py",
+     "agentic_core/interop/a2a/card.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/interop/stop.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/change_control.py",
     "is": "route_group:agentic_core/api/change_control.py",
     "imports": [
@@ -78594,6 +78857,7 @@
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_strict_models.py",
+     "agentic_core/api/collaboration.py",
      "agentic_core/api/method.py",
      "agentic_core/api/registers.py",
      "agentic_core/api/vsb.py",
@@ -78610,6 +78874,7 @@
      "agentic_core/migration/spec.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/approvals.py",
+     "agentic_core/ops/immune_approvals.py",
      "agentic_core/ops/mode.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/immune.py",
@@ -79366,6 +79631,7 @@
      "agentic_core/api/commissions.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/holds.py",
      "agentic_core/ops/actions.py",
      "agentic_core/ops/alerts.py",
@@ -79381,10 +79647,12 @@
      "agentic_core/ops/observations.py",
      "agentic_core/ops/probes.py",
      "agentic_core/ops/problems.py",
+     "agentic_core/ops/run.py",
      "agentic_core/ops/scope.py",
      "agentic_core/ops/scorecard.py",
      "agentic_core/ops/snapshots.py",
-     "agentic_core/ops/verify.py"
+     "agentic_core/ops/verify.py",
+     "agentic_core/organism/jobs.py"
     ],
     "stores": []
    },
@@ -80462,6 +80730,7 @@
      "agentic_core/api/capital_fund.py",
      "agentic_core/api/care.py",
      "agentic_core/api/career.py",
+     "agentic_core/api/centre_acts.py",
      "agentic_core/api/change_control.py",
      "agentic_core/api/child_mode.py",
      "agentic_core/api/cognition.py",
@@ -85013,6 +85282,10 @@
     "imports": [
      "agentic_core/api/change_control.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/holds.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/approvals.py"
     ],

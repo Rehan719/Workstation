@@ -4638,7 +4638,7 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "ATS's record of the typed recovery actions' runs (W2110, P8.9; FU-2719): per run its action and target ids, its typed argument values, the standing approval's Change Control id, its attempts with their outcomes and sentences, its rollback (ran, outcome, sentence) and the alerts it raised; the newest 2000 kept. Of a person it keeps only the account name or id of whoever executed it (an administrator, or ATS's own name)"
+   "holds": "ATS's record of the typed recovery actions' runs (W2110, P8.9; FU-2719): per run its action and target ids, its typed argument values, the standing approval's Change Control id, its attempts with their outcomes and sentences, its rollback (ran, outcome, sentence) and the alerts it raised; the newest 2000 kept. Of a person it keeps only the account name or id of whoever executed it (an administrator, or ATS's own name) and, from G88 (FU-2941), the account id of the person who queued it (requested_by), both taken out by its erase hook"
   },
   {
    "store": "ops_entity_actions.json",
