@@ -45260,11 +45260,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P9.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3413",
       "note": "G71 (merged round, 2026-12-22) BUILT it: agentic_core/org/comms.py keeps each channel as fixed-size segments (SEG_SIZE 200 messages, seg/NNNNNN.json), message-id and idempotency buckets (ids/, keys/: 256 each, the key hashed with its author) and a head (the sequence, the commit point, and each reader's own markers, kept apart), every file written whole under the channel's one lock (W1517); post, the AI draft's send, edit, removal, acknowledgement, both markers, a page and the batched import read and write only the files they touch; the erasure, the export, the imported-subject tombstone, the census and known_here walk every segment; a channel in the one-document shape is moved into its segments at its first read or write. Guards test_g71_org_voice.py::test_fu2816_ (10,000 posts, the bytes written per post and the median time flat; every writer, reader, erasure and export; the store rules), blinds B1-B7. G42's pair channel (org_between) is not on it yet: FU-2986. To close at G71's landing under its round id.",
       "slot_source": "FU-2259's own item (P9.4 clause 3): the part of it the batched append did not close",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G71 (no brief number at its build) landed on 2026-12-23; closed under the round id W3413 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2817",
@@ -45791,7 +45796,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "G26 (W3307, 2026-12-13) served A2A's first act through the order: a peer's task is a proposal admitted without a delegation and, once a person approves it, admitted again with the person's root delegation (zero spend, depth 1, no child). Its a2a.input clearance is claimed by the task's own give_input (a person's exact decision), not by a CLEARANCE row; A2A's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2851 (P17.11). Reslotted to P17.14 for AG-UI's and ACP's parts. G21 (W3313, W3317, 2026-12-18) served AG-UI's acts through the order: a remote run is admitted WITH the peer's delegation (admit.DELEGATED_ACTS: the delegation step, single use, the job agui.run enqueued, its switch off), its reads and re-checks as proposals (admit.PROPOSALS[\"AG_UI\"]); its agui.interrupt is claimed by the run's own re-check (adapter.recheck: a person's exact decision, single use), as A2A's a2a.input is, not by a CLEARANCE row. AG-UI's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2881 (P17.16). Reslotted to P17.22 for ACP's part (AP-23). G73 (merged round, 2026-12-22) built ACP's part as far as an act is served: the chain's ceilings flow into every protocol job's N04 limits at the durable step (delegation.job_limits: work units the job's tool calls, seconds no later than the chain's deadline, never above the kind's), and into the spend ledger (ai/spend_ledger.reserve reads delegation.spend_max for a call commissioned by a delegation: the chain's budget in pence, nothing across currencies; it only lowers the commission's maximum, the cap untouched); ACP's run clearance row (admit.RUN_CLEARANCE: acp.turn -> acp.permission, claimed by the session's through_approvals, as agui.interrupt and a2a.input are by theirs; CLEARANCE at admission stays empty). Held by test_g73_fu2840_. NOT done: no ACP turn is yet admitted through the order (the cascade's legs run on the commission, not a delegation) and so no fabric registration is named for it: FU-3340.",
+      "note": "G26 (W3307, 2026-12-13) served A2A's first act through the order: a peer's task is a proposal admitted without a delegation and, once a person approves it, admitted again with the person's root delegation (zero spend, depth 1, no child). Its a2a.input clearance is claimed by the task's own give_input (a person's exact decision), not by a CLEARANCE row; A2A's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2851 (P17.11). Reslotted to P17.14 for AG-UI's and ACP's parts. G21 (W3313, W3317, 2026-12-18) served AG-UI's acts through the order: a remote run is admitted WITH the peer's delegation (admit.DELEGATED_ACTS: the delegation step, single use, the job agui.run enqueued, its switch off), its reads and re-checks as proposals (admit.PROPOSALS[\"AG_UI\"]); its agui.interrupt is claimed by the run's own re-check (adapter.recheck: a person's exact decision, single use), as A2A's a2a.input is, not by a CLEARANCE row. AG-UI's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2881 (P17.16). Reslotted to P17.22 for ACP's part (AP-23). G73 (merged round, 2026-12-22) built ACP's part as far as an act is served: the chain's ceilings flow into every protocol job's N04 limits at the durable step (delegation.job_limits: work units the job's tool calls, seconds no later than the chain's deadline, never above the kind's), and into the spend ledger (ai/spend_ledger.reserve reads delegation.spend_max for a call commissioned by a delegation: the chain's budget in pence, nothing across currencies; it only lowers the commission's maximum, the cap untouched); ACP's run clearance row (admit.RUN_CLEARANCE: acp.turn -> acp.permission, claimed by the session's through_approvals, as agui.interrupt and a2a.input are by theirs; CLEARANCE at admission stays empty). Held by test_g73_fu2840_. NOT done: no ACP turn is yet admitted through the order (the cascade's legs run on the commission, not a delegation) and so no fabric registration is named for it: FU-2999.",
       "slot_source": "G19 placed it on P17.8; G26 reslotted it to P17.14 (AG-UI), the next round serving acts through the order, its A2A part done or carried by FU-2851; G21 reslotted it to P17.22 (ACP, AP-23), its A2A and AG-UI parts done or carried by FU-2851 and FU-2881"
     },
     {
@@ -46028,11 +46033,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3414",
       "note": "G32 (W3309, 2026-12-18) built the clause's substance on its own per-task event log (agentic_core/interop/a2a/stream.py): every streamed event carries an id and tasks/resubscribe answers exactly the events after the caller's Last-Event-ID (test_w3309_a_kill_mid_stream_then_resubscribe_answers_exactly_the_missed_events). What remains is the ACCEPT's 'through AP-14's writer': folding this log into AP-14's event writer, so the row rides P17.14. G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: interop/a2a/stream.py writes each A2A event through AP-14's one writer (agui/log.py append, CUSTOM ws.a2a, ids kept), the task's own run under the peer's folder, ended at a terminal state; resubscribe reads the log; a run no longer kept refuses a resume (410); the task store keeps only the cursor. Held by test_g73_fu2853_ (integration_tests/test_g73_protocols.py); test_w3309_'s dropped-event leg changed on purpose (the log's own period).",
       "tier": 2,
-      "slot_source": "G32 (W3309) built the stream's event ids and resubscribe on its own per-task event log (stream.py); what remains is folding that log into AP-14's event writer, which is P17.14's"
+      "slot_source": "G32 (W3309) built the stream's event ids and resubscribe on its own per-task event log (stream.py); what remains is folding that log into AP-14's event writer, which is P17.14's",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G73 (no brief number at its build) landed on 2026-12-23; closed under the round id W3414 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2854",
@@ -46304,11 +46314,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.42",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3414",
       "note": "G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: ACP_COMMERCE on peers.PROTOCOLS and LISTENER_PROTOCOLS; webhooks.receive requires the peer's trust to name ACP_COMMERCE and the event's type; POST /interop/v1/commerce/webhook mounted on the listener only while COMMERCE_WEBHOOKS is exactly \"true\" (it never starts a listener), behind the peer signature and @admitted (admit.PROPOSALS[\"ACP_COMMERCE\"], LISTENER_SWITCH), revalidated before the record. Held by test_g73_fu2888_; test_w3326_'s peers changed on purpose (approved for ACP_COMMERCE). No commerce peer is admitted before the outside engagement (FU-2809).",
       "tier": 2,
-      "slot_source": "P17.42, the Owner's act (merchant onboarding with a commerce platform only as an outside engagement): no commerce peer is admitted before that gate"
+      "slot_source": "P17.42, the Owner's act (merchant onboarding with a commerce platform only as an outside engagement): no commerce peer is admitted before that gate",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G73 (no brief number at its build) landed on 2026-12-23; closed under the round id W3414 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2864",
@@ -46482,10 +46497,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.37",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3414",
       "note": "G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: every request, result and notification of the ACP agent face is held to the ACP v1 schema vendored at Sitting 1 (handlers.schema_refusal; refused params answered invalid_params, a result or notification off the schema never written); no model is asked, and the package imports no gateway, provider or local-model client (any model use would be through the native slot, W2909). Held by test_g73_fu2872_; test_w3323_'s empty authenticate leg changed on purpose (invalid_params).",
-      "slot_source": "the ACP agent face's activation item (P17.37, the Owner's act): P17.23's build is done; what remains is before its switch. The check against the vendored ACP schema is built with merged round G27 (AP-23, W3322: the ACP client and fixtures/interop/acp/, which read the same schema), or at P17.37 if that comes first (G34 review 2)"
+      "slot_source": "the ACP agent face's activation item (P17.37, the Owner's act): P17.23's build is done; what remains is before its switch. The check against the vendored ACP schema is built with merged round G27 (AP-23, W3322: the ACP client and fixtures/interop/acp/, which read the same schema), or at P17.37 if that comes first (G34 review 2)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G73 (no brief number at its build) landed on 2026-12-23; closed under the round id W3414 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2873",
@@ -46500,10 +46520,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.37",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3414",
       "note": "G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: docs/PERMITTED_USE.json acp_editor_host_owner_machine (an MCP host on the Owner's machine, the two metadata classes, held, admission false); the face starts only on it (mcp/__main__.serve_refusal takes the row), MCP-A03's serve only on its own. Held by test_g73_fu2873_.",
-      "slot_source": "the ACP agent face's activation item (P17.37)"
+      "slot_source": "the ACP agent face's activation item (P17.37)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G73 (no brief number at its build) landed on 2026-12-23; closed under the round id W3414 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2874",
@@ -46866,8 +46891,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3412",
       "note": "G51 (2026-12-19): the report control is drawn on each post and each event (components/qep/CommunityLinks.tsx ReportControl, rendered in Community.test.tsx with a blind); child mode's tell-someone button and the translator's page remain, so the row stays open (tier 2: no later round names its file). G70 (merged round, 2026-12-22) BUILT the rest: child mode's TellAModerator (POST /api/v1/child-mode/moderation/tell-someone, held H58, in the server's words) beside the safeguarding lead's Tell someone, and the translator's page components/qep/TranslatorWork.tsx (held H60), mounted in QEPStudio; rendered tests TellAModerator.test.tsx, TranslatorWork.test.tsx. To close at G70's landing under its round id.",
       "slot_source": "the report control's place is G51's posts (P6.7 cl 1)",
       "tier": 2,
@@ -46876,7 +46901,12 @@
         "file": "agentic_core/api/qep_moderation.py",
         "by": "W1902",
         "on": "2026-12-18"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G70 (no brief number at its build) landed on 2026-12-23; closed under the round id W3412 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2924",
@@ -46962,11 +46992,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3412",
       "note": "G70 (merged round, 2026-12-22) BUILT it: pages/OutsideSignInCallback.tsx takes the 401 step token and asks for the code (or a recovery code) as the sign-in page does; rendered test OutsideSignInCallback.test.tsx (G70 block). To close at G70's landing under its round id.",
       "slot_source": "G46 placed outside sign-in on P6.1 clause 2",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G70 (no brief number at its build) landed on 2026-12-23; closed under the round id W3412 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2929",
@@ -47034,11 +47069,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3412",
       "note": "G70 (merged round, 2026-12-22) BUILT it: Breakouts on TeachingSession.tsx (the teacher's split by peer ids and its end; a learner's breakout found, moved into with ?room=breakout through useLiveRoom's new query, and back); rendered test TeachingSession.breakouts.test.tsx. To close at G70's landing under its round id.",
       "tier": 2,
-      "slot_source": "G52's own departure on P6.8, the item whose clauses it leaves unbuilt"
+      "slot_source": "G52's own departure on P6.8, the item whose clauses it leaves unbuilt",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G70 (no brief number at its build) landed on 2026-12-23; closed under the round id W3412 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2897",
@@ -47209,11 +47249,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3412",
       "note": "G70 (merged round, 2026-12-22) BUILT it: OwnStreak on MemorisationExtras.tsx (the adult's own switch and count in the server's words; a child's 403 draws nothing; a held 423 its sentence only); rendered test OwnStreak.test.tsx. To close at G70's landing under its round id.",
       "slot_source": "the streak's page is P6.4's own (memorisation extras)",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G70 (no brief number at its build) landed on 2026-12-23; closed under the round id W3412 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2906",
@@ -47377,8 +47422,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3414",
       "note": "G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: packages/ui/src/primitives.tsx (TextBlock, Heading, Picture, ItemList, Panel, Row, Column, Tabs with TabPanel, TextField, CheckBox, SelectField, DateField, Divider), exported by packages/ui's index; the rules name each as packages/ui:<Export> (a Tab drawn by its Tabs) and A2UISurface.tsx draws through them; test_w3318_'s guard and test_g73_fu2912_ hold it.",
       "slot_source": "AP-22 (P17.21) is the next round over the A2UI catalogue and its surface",
       "tier": 3,
@@ -47387,7 +47432,12 @@
         "file": "packages/ui/src/catalogue.ts",
         "by": "W3318",
         "on": "2026-12-19"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G73 (no brief number at its build) landed on 2026-12-23; closed under the round id W3414 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2913",
@@ -47500,11 +47550,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3413",
       "note": "G71 (merged round, 2026-12-22) BUILT it: components/LocalVoiceButton.tsx (a WAV to /api/v1/describe/voice, the local transcriber only, nothing Arabic entered, the recording not kept, appended and never sent on its own; where no transcriber is installed it says so and opens no microphone) on the Board of Directors' and the cockpit's Chief instruction fields, in place of the browser's dictation there; the avatar's 'speak to the Chief' lands on /ceo?tab=board, where the Chief is instructed. Guard test_fu2918_, blinds B17-B18; rendered test LocalVoiceButton.test.tsx. To close at G71's landing under its round id.",
       "slot_source": "review 2 of G55 places it on P6.13, whose clause 2 the Chief by voice serves",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G71 (no brief number at its build) landed on 2026-12-23; closed under the round id W3413 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2919",
@@ -47518,11 +47573,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3412",
       "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: an invitation by the Owner's command alone (python -m agentic_core.economy.qep_trust invite <account> <tier>; never a child's account), the invited adult's words kept for the Owner only (qep_trust/interest.json), erasable by them and by the account's erasure (hook qep_trust/interest.json), held under H20 (GET/POST /api/v1/qep/trust/interest, GET /interest/all the Owner's alone); guard test_g70_trust_money.py::test_fu2919_, blinds B9-B12. To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G70 (no brief number at its build) landed on 2026-12-23; closed under the round id W3412 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2920",
@@ -47537,11 +47597,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P6.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3412",
       "note": "Not the Owner's (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a build row paired with FU-2921; new gifts redirected into qep-trust booked to the channel's purpose; existing virtual balances stay until FU-2921's approved grants exist. G70 (merged round, 2026-12-22) BUILT it: a new gift through P3.23's channel to an entity of form qep_waqf_trust is booked in QEP's trust to the channel's purpose (redirected_from: the entity's id), held (H18), never posted in the entity's Workstation books; existing balances stay; guard test_g70_trust_money.py::test_fu2920_, blinds B1-B2; test_w600_ changed on purpose. To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): paired with FU-2921, it rides merged round G57 as a rider with it (P6.11's unbuilt part)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G70 (no brief number at its build) landed on 2026-12-23; closed under the round id W3412 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2921",
@@ -47556,11 +47621,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3412",
       "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: agentic_core/economy/qep_movements.py - a grant (Workstation to trust) and a charge (trust to Workstation, a spend of a purpose), proposed by the Owner, posted only on a person's approval, in QEP's ledger and in the Workstation's host books (ledger.QEP_HOST_ID, which take these two sources alone, and no entity's ledger takes them), each naming the other's posting; guard test_g70_trust_money.py::test_fu2921_, blinds B3-B8. The host books start empty and no host balance is checked (FU-2983). To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G70 (no brief number at its build) landed on 2026-12-23; closed under the round id W3412 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2922",
@@ -47593,11 +47663,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3412",
       "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): a rider on merged round G57. G70 (merged round, 2026-12-22) BUILT it: qep_trust.impact() - learners active and courses completed per closed month, from the learners' own records, review and demonstration records left out, a figure shown only on MIN_COUNT learners, labelled measured, naming no learner, in the published books; guard test_g70_trust_money.py::test_fu2923_, blinds B13-B15. A person counted under two different keys in the two stores counts twice (FU-2984). To close at G70's landing under its round id.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G57 as a rider (P6.11's unbuilt part)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G70 (no brief number at its build) landed on 2026-12-23; closed under the round id W3412 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2931",
@@ -47693,11 +47768,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3412",
       "note": "G70 (merged round, 2026-12-22) BUILT it: SharedWithMe on Boards.tsx lists GET /api/v1/qep/community/shares/mine; rendered test Boards.shared.test.tsx. To close at G70's landing under its round id.",
       "slot_source": "P6.7 clause 1's in-platform sharing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G70 (no brief number at its build) landed on 2026-12-23; closed under the round id W3412 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2936",
@@ -47861,11 +47941,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3413",
       "note": "G71 (merged round, 2026-12-22) BUILT it: POST /api/v1/organism/commissions/{commission_id}/entity-job (the founder alone; the kind fixed to entity.commission, a kind in the body refused 422; queued only for an authorised commission, then moved to in_progress naming the job through the one transition) and GET /api/v1/organism/commissions/entity/{vsb_id}/drafts (the founder alone: each delivered draft labelled with the level it rests on); the cockpit's CommissionTrace starts the job and shows the drafts. Guard test_fu2944_, blinds B10-B11; rendered test CommissionTrace.test.tsx. To close at G71's landing under its round id.",
       "slot_source": "P9.14 (R10, W2216): the entity commission's start and its shown draft",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G71 (no brief number at its build) landed on 2026-12-23; closed under the round id W3413 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2945",
@@ -47879,11 +47964,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3413",
       "note": "G71 (merged round, 2026-12-22) BUILT it: observations.scheduled() keeps each entity's counts as its latest scheduled reading in the entity's own store (org/{vsb_id}/observations.json: counts, when, by; no person), replacing the one before; GET /api/v1/org/{vsb_id}/observations shows it dated beside the counts read now (components/org/Observations.tsx); the owner only. Guard test_fu2945_ (owner, seat holder, another person, another entity's owner; an unreadable store said, never overwritten), blinds B8-B9. To close at G71's landing under its round id.",
       "slot_source": "P9.13, the AI CEO's item: the scheduled reading kept and shown",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G71 (no brief number at its build) landed on 2026-12-23; closed under the round id W3413 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2946",
@@ -48017,10 +48107,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.22",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3414",
       "note": "G73 (merged round, 2026-12-22) BUILT it, to close at G73's landing under its round id: acp_client/session.through_approvals files the raised permission as a W2111 acp.permission approval (MEDIUM, config_major; exact: run, tool call, kind, locations, agent), shown on the approvals path's own page (Change Control's decision page; the Owner's console with sign-in off), and the session WAITS for a person's decision (claimed exactly once; declined or no decision in time: rejected); open_session uses it by default. Held by test_g73_fu2952_.",
-      "slot_source": "merged round G27: the clause this row carries is P17.22's"
+      "slot_source": "merged round G27: the clause this row carries is P17.22's",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G73 (no brief number at its build) landed on 2026-12-23; closed under the round id W3414 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2953",
@@ -48035,10 +48130,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.22",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3413",
       "note": "G71 (merged round, 2026-12-22) BUILT it: a builder's delivered move may name acp_run:<run id>; api/commissions.py acp_run_read reads the run now (this commission's, its verdict read again by cascade.verdict_again from the recorded end state and equal to the verdict kept, PASS, still a lead; else NO_ARTEFACT) and keeps ids, leg, verdict and the made files' sha256; the trace lists the commission's runs (acp_runs) and which one the move named. Guard test_fu2953_, blinds B12-B14. To close at G71's landing under its round id.",
-      "slot_source": "merged round G27: the clause this row carries is P17.22's"
+      "slot_source": "merged round G27: the clause this row carries is P17.22's",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "merged round G71 (no brief number at its build) landed on 2026-12-23; closed under the round id W3413 given at landing Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2954",
@@ -48690,7 +48790,13 @@
       "closed_by": null,
       "note": "",
       "tier": 3,
-      "slot_source": "P6.11 clause 1's dashboard of impact (FU-2923, built by G70)"
+      "slot_source": "P6.11 clause 1's dashboard of impact (FU-2923, built by G70)",
+      "batched_into": {
+        "round": "W3420",
+        "file": "agentic_core/economy/qep_trust.py",
+        "by": "W3412",
+        "on": "2026-12-23"
+      }
     },
     {
       "id": "FU-2985",
@@ -48708,7 +48814,13 @@
       "closed_by": null,
       "note": "",
       "tier": 3,
-      "slot_source": "P6.8's teaching page (FU-2896, drawn by G70) and the pages G70 drew"
+      "slot_source": "P6.8's teaching page (FU-2896, drawn by G70) and the pages G70 drew",
+      "batched_into": {
+        "round": "W3420",
+        "file": "apps/workstation-superapp/src/components/qep/TeachingSession.tsx",
+        "by": "W3412",
+        "on": "2026-12-23"
+      }
     },
     {
       "id": "FU-2986",
@@ -48842,7 +48954,7 @@
       "slot_source": "the Owner's decision (the server's own fetch); FU-2884's texts are on the laptop only"
     },
     {
-      "id": "FU-3140",
+      "id": "FU-2996",
       "title": "AI Ask-a-Scholar shows no answer type until the Owner supplies the labelled calibration set",
       "why": "G54 (W1955, P6.17 clause 5) built the calibration as a report generated from a labelled set in the data folder (sentences with the span each cites and a person's supports or does_not label, and own-case questions labelled, by independent labellers listed by id), recomputed on every read; no set is supplied, so every answer type is not shown, the child's form says it is not ready, and the feature fails closed. ACCEPT: the Owner supplies the set (its labellers' qualifications and independence stated), the report is generated by the module's command, and the guard's shown legs pass on it; the thresholds are the Owner's to confirm.",
       "source": "G54 (W1955)",
@@ -48860,7 +48972,7 @@
       "tier": 3
     },
     {
-      "id": "FU-3141",
+      "id": "FU-2997",
       "title": "A scholar reviews an AI Ask-a-Scholar answer only through its route: the scholar review panel does not list the answers",
       "why": "G54 (W1955, P6.17 clause 4) built a scholar's later review of a kept answer (the scholar's name and date shown, every edit a kept version, on the fingerprint of the version shown) at POST /api/v1/qep/ask-scholar-ai/answers/{answer_id}/review, and the asker's page lists their answers; components/qep/ScholarReviewPanel.tsx does not list the AI answers for a scholar to spot-check, so a scholar needs the route. ACCEPT: the scholar review panel lists the kept answers for a scholar on the roster and sends a review (agrees, corrected with the scholar's typed sentences, does not agree) with the fingerprint shown; rendered test.",
       "source": "G54 (W1955)",
@@ -48878,7 +48990,7 @@
       "tier": 2
     },
     {
-      "id": "FU-3142",
+      "id": "FU-2998",
       "title": "AI Ask-a-Scholar's support check reads words, numbers and negation, not meaning",
       "why": "G54 (W1954, P6.17 clause 2) checks every sentence deterministically: a citation to a retrieved span, every content word of the sentence in its cited spans (light stemming only), no Arabic script, a passage named only by reference to a cited verse, and evidence/support.py finding nothing inconsistent. A paraphrase is blocked (the safe side), and a sentence made only of its source's words can still say what the source does not (word order is not read). No automated entailment check is built. ACCEPT: an automated meaning check, labelled uncalibrated until the generated report calibrates it, beside the deterministic one, never replacing it; a planted reordering that inverts a source's meaning is blocked.",
       "source": "G54 (W1954)",
@@ -48896,7 +49008,7 @@
       "tier": 2
     },
     {
-      "id": "FU-3340",
+      "id": "FU-2999",
       "title": "An ACP turn is not yet admitted through the one order, so no fabric registration is named for it",
       "why": "G73 (FU-2840) carried the chain's ceilings into every protocol job's N04 limits and the spend ledger, and declared ACP's run clearance (acp.permission, claimed by the session's through_approvals). The ACP client's legs (acp_client/cascade.run) still run on a commission's own authority, not on a person's delegation through admit.admit, so the capability and appraisal steps read nothing for ACP: no acp.turn op names a fabric registration. ACCEPT: an ACP turn admitted through the one order (internal ingress, a person's protocol.delegate for the exact prompt's digest, job acp.turn) naming its own fabric registration (agentic_core/api/resource_fabric.py, with the census rows that registry's guards read), the capability and appraisal steps reading it, the turn's side effects revalidated (admit.run); driven red by its guard.",
       "source": "G73 (merged round, 2026-12-22: agent protocols 3)",
@@ -48912,6 +49024,40 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P17.22 (AP-23): FU-2840's remaining ACP part",
+      "tier": 2
+    },
+    {
+      "id": "FU-3000",
+      "title": "A delegation's work units are counted per commission, so sibling children can each spend their parent's whole work-unit allowance",
+      "why": "G73 review 1 (2026-12-23) fixed the same shape for money (delegation.tree_budgets with spend_ledger.delegation_tree_refusal: each link caps all spend under it) but not for work units: a root with fan-out 2 can see its children together use twice its work units. The cap is the platform's own; nothing real is spent.",
+      "source": "G73 review 1",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/interop/delegation.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-3001",
+      "title": "The ACP agent face accepts fields its vendored schema does not name",
+      "why": "G73 review 1 (2026-12-23): input is checked against the vendored ACP schema, but the schema allows additional properties, so a peer's extra fields pass the check unread; tighten to the fields the schema names where the vendored version permits, with a guard.",
+      "source": "G73 review 1",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/interop/acp_agent/handlers.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.37",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
       "tier": 2
     }
   ],

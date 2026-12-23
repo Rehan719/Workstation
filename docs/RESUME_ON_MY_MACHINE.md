@@ -718,7 +718,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2995 (G63, FU-2511): the demo's launcher no longer names its small model; at your next laptop sitting run
     `python scripts/demo_backend.py remember-model <the small model's tag>` once (or set WS_MODEL_RUNTIME_SMALL),
     then `python scripts/demo_backend.py check`. Default if you do nothing: the demo there reads no small model.
-  - FU-3140 (G54, W1955): supply the labelled calibration set for AI Ask-a-Scholar in the data folder and generate
+  - FU-2996 (G54, W1955): supply the labelled calibration set for AI Ask-a-Scholar in the data folder and generate
     its report (`python -m agentic_core.religious_domain.ask_scholar.calibration generate`); confirm its thresholds.
     Default if you say nothing: no answer type is shown.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22

@@ -2,7 +2,7 @@
 
 Rendered by `scripts/render_vision_carried.py` from `docs/HOLDS_REGISTER.json` (the register itself; this page is not edited by hand). A held feature is built and held from the public, on for the Owner's review accounts and shown in the Owner's local preview; none is released. H10 and H25 never open for a review account.
 
-66 holds; 62 built; 0 released.
+66 holds; 63 built; 0 released.
 
 | Hold | What it holds | Built | Site | Opens for review accounts | Opens to the public when | Built by |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Rendered by `scripts/render_vision_carried.py` from `docs/HOLDS_REGISTER.json` (
 | H19 | launch from an institution's learning platform | yes | agentic_core/integrations/lti_launch.py | yes | per institution: its switch (QEP_LAUNCH_ENABLED, off), the institution's launch registration by the Owner's command, and the Owner's dated release | P6.12; W1922 (merged round G46) |
 | H20 | governance records labelled proposed | yes | agentic_core/economy/qep_trust.py | yes | stays labelled | P6.11; W1921 (merged round G56) |
 | H21 | recitation scores | yes | agentic_core/religious_domain/recitation_scoring/__init__.py | yes | teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release | P6.16; W1951 (clauses 1-2: the scope and the pipeline), W1952 (clause 3: the calibration), W1953 (merged round G53, clauses 4-6: the one label on every surface, the child's form behind the guardian's switch, X2's adult practice competitions) |
-| H22 | AI Ask-a-Scholar drafts and answers | no | no site yet | yes | a named scholar rostered, the source corpus approved, the solicitor and the Owner's release | P6.17 |
+| H22 | AI Ask-a-Scholar drafts and answers | yes | agentic_core/religious_domain/ask_scholar/__init__.py | yes | a named scholar rostered, the source corpus approved, the solicitor has read it and the Owner's dated release | P6.17; W1954, W1955 (merged round G54) |
 | H23 | the AI study companion over the Qur'an's text | yes | agentic_core/religious_domain/study_companion/__init__.py | yes | a scholar approves the explanation sources and the Owner's release | P6.18; W1957 (clause 3) |
 | H24 | child accounts (under 13) | yes | agentic_core/auth/review_accounts.py | yes | the solicitor, the DPIA, a safeguarding lead, vetted teachers, the consent method and the Owner's release | P6.19; W1950 (made-up children only) |
 | H25 | real-money operation | yes | agentic_core/economy/owner_payments.py | never | its own authorisation (never this phase) | REAL_MONEY_ENABLED |
