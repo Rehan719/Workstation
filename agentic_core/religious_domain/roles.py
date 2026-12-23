@@ -53,6 +53,11 @@ ROLES: Dict[str, str] = {
                      "theirs to the people of that board (or to the scholars) and labelled with the typist's role and "
                      "'not verified' (it may be Arabic: FU-2897): not scripture, a translation, a commentary or "
                      "approved teaching, never composed and never reviewed by a scholar"),
+    #  G54 (W1954, W1955; P6.17) - AI Ask-a-Scholar's sentences: the platform's own model's, each checked against the
+    #  source it cites, labelled AI-generated and not reviewed by a scholar (a scholar's review is a later spot-check)
+    "ai_labelled": ("sentences the platform's own model drafted only from the sources they cite, each checked "
+                    "automatically against its source or the whole answer withheld, labelled AI-generated and not "
+                    "reviewed by a teacher or scholar; a scholar's later review, if any, is shown with their name"),
     "platform": ("this platform's own statement or computation (a status, a count, a comparison, a reason): not "
                  "scripture, a translation, a commentary or teaching"),
 }
@@ -194,6 +199,13 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/study-companion": "platform",
     f"POST {_Q}/study-companion": ("platform", {"quote": "scripture", "rendering": "translation",
                                                 "explanations": "scholar_approved"}),
+    #  G54 (W1954, W1955; P6.17): AI Ask-a-Scholar (held, H22) - the sentences are the model's, checked and labelled;
+    #  a kept answer is the asker's record, its versions the model's draft and a scholar's typed correction
+    f"GET {_Q}/ask-scholar-ai": "platform",
+    f"POST {_Q}/ask-scholar-ai": ("platform", {"sentences": "ai_labelled"}),
+    f"GET {_Q}/ask-scholar-ai/answers": "learner_record",
+    f"GET {_Q}/ask-scholar-ai/answers/{{answer_id}}": ("learner_record", {"sentences": "ai_labelled"}),
+    f"POST {_Q}/ask-scholar-ai/answers/{{answer_id}}/review": ("learner_record", {"sentences": "ai_labelled"}),
     #  W1911 (P6.6 clauses 1-2): the search of the sourced text (held) - each passage's Arabic is the source's text
     #  at its id, its English the named translation's; the companion (held) answers only the platform's sentences
     f"POST {_Q}/sourced-search": ("platform", {"text_arabic": "scripture", "translation_text": "translation"}),

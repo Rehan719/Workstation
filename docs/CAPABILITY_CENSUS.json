@@ -6638,6 +6638,66 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/qep/ask-scholar-ai",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.ask_scholar.api",
+   "sources": [
+    "agentic_core/religious_domain/ask_scholar/api.py#GET /api/v1/qep/ask-scholar-ai",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/ask-scholar-ai",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/ask-scholar-ai/answers",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.ask_scholar.api",
+   "sources": [
+    "agentic_core/religious_domain/ask_scholar/api.py#GET /api/v1/qep/ask-scholar-ai/answers",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/ask-scholar-ai/answers",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/qep/ask-scholar-ai/answers/{answer_id}",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.ask_scholar.api",
+   "sources": [
+    "agentic_core/religious_domain/ask_scholar/api.py#GET /api/v1/qep/ask-scholar-ai/answers/{answer_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census answer_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/qep/ask-scholar-ai/answers/{answer_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/qep/authored-lessons",
    "kind": "route",
    "owner": "agentic_core.religious_domain.authored_lessons.api",
@@ -19039,6 +19099,43 @@
    "reached": "POST /api/v1/qep/admin/settings",
    "executes": "not run here",
    "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/ask-scholar-ai",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.ask_scholar.api",
+   "sources": [
+    "agentic_core/religious_domain/ask_scholar/api.py#POST /api/v1/qep/ask-scholar-ai",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/ask-scholar-ai",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/ask-scholar-ai/answers/{answer_id}/review",
+   "kind": "route",
+   "owner": "agentic_core.religious_domain.ask_scholar.api",
+   "sources": [
+    "agentic_core/religious_domain/ask_scholar/api.py#POST /api/v1/qep/ask-scholar-ai/answers/{answer_id}/review",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census answer_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/ask-scholar-ai/answers/{answer_id}/review",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -32002,13 +32099,14 @@
   {
    "id": "hold:H22",
    "kind": "hold",
-   "owner": "docs/HOLDS_REGISTER.json",
+   "owner": "agentic_core/religious_domain/ask_scholar/__init__.py",
    "what": "AI Ask-a-Scholar drafts and answers",
    "sources": [
-    "docs/HOLDS_REGISTER.json#H22"
+    "docs/HOLDS_REGISTER.json#H22",
+    "agentic_core/religious_domain/ask_scholar/__init__.py#_holds.is_open(\"H22\", u)"
    ],
-   "exists": false,
-   "reached": "not reached",
+   "exists": true,
+   "reached": "agentic_core/religious_domain/ask_scholar/api.py (GET and POST /api/v1/qep/ask-scholar-ai, and the asker's GET of its answers), read by components/qep/AskAScholarAI.tsx, mounted once in components/QEPStudio.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -32757,6 +32855,40 @@
    ],
    "exists": true,
    "reached": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), read by pages/centre/Centre.tsx",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H67",
+   "kind": "hold",
+   "owner": "agentic_core/api/comms.py",
+   "what": "two entities' own channel: messages between the members of two entities of this instance, only while an agreement both owners made names it",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H67",
+    "agentic_core/api/comms.py#holds.is_open(\"H67\", user)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier (no HTTP route serves it yet: FU-2987), after sign-in and child mode; then the one admission order's entity lane (A2A_ENTITIES off)",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H68",
+   "kind": "hold",
+   "owner": "agentic_core/mcp/perimeter.py",
+   "what": "MCP connectors",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H68",
+    "agentic_core/mcp/perimeter.py#def _hold_released("
+   ],
+   "exists": true,
+   "reached": "agentic_core/mcp/perimeter.py admission() step 8 (hold): every MCP_SERVERS.json row of the trust class outside, at every call, task and listing the perimeter admits; found by its what",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -40702,7 +40834,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 401 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 402 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -40851,6 +40983,7 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx",
     "apps/workstation-superapp/src/components/qep/Boards.shared.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
@@ -49758,7 +49891,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 697 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 700 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50046,6 +50179,8 @@
     "apps/workstation-superapp/src/components/qep/AiLabel.tsx",
     "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx",
     "apps/workstation-superapp/src/components/qep/AskAScholar.tsx",
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx",
     "apps/workstation-superapp/src/components/qep/Boards.shared.test.tsx",
     "apps/workstation-superapp/src/components/qep/Boards.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
@@ -50480,6 +50615,7 @@
     "packages/ui/src/CommandCenter.tsx",
     "packages/ui/src/RealmSelector.tsx",
     "packages/ui/src/index.tsx",
+    "packages/ui/src/primitives.tsx",
     "packages/ui/src/states.tsx",
     "packages/ui/src/toaster.tsx"
    ],
@@ -53540,7 +53676,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 419 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 420 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53696,6 +53832,7 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx",
     "apps/workstation-superapp/src/components/qep/Boards.shared.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
@@ -55615,7 +55752,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 170 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 171 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55785,6 +55922,7 @@
     "agentic_core/organism/self_healing.py",
     "agentic_core/projects/api.py",
     "agentic_core/religious_domain/api.py",
+    "agentic_core/religious_domain/ask_scholar/api.py",
     "agentic_core/religious_domain/authored_lessons/api.py",
     "agentic_core/religious_domain/authored_lessons/learning_api.py",
     "agentic_core/religious_domain/circle_extras/__init__.py",
@@ -56511,7 +56649,7 @@
     "poetry.lock#jsonschema"
    ],
    "exists": true,
-   "reached": "agentic_core/interop/a2a/types.py, scripts/mcp_conformance.py (loads it)",
+   "reached": "agentic_core/interop/a2a/types.py, agentic_core/interop/acp_agent/handlers.py, scripts/mcp_conformance.py (loads it)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56536,6 +56674,7 @@
    "advisories": [],
    "imported_by": [
     "agentic_core/interop/a2a/types.py",
+    "agentic_core/interop/acp_agent/handlers.py",
     "scripts/mcp_conformance.py (loads it)"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -59363,7 +59502,7 @@
     "poetry.lock#starlette"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 9 more",
+   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 10 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -59396,6 +59535,7 @@
     "agentic_core/interop/admit.py",
     "agentic_core/interop/agui/adapter.py",
     "agentic_core/interop/agui/remote.py",
+    "agentic_core/interop/commerce/webhooks.py",
     "agentic_core/interop/listener_app.py",
     "agentic_core/sandbox_request_log.py",
     "agentic_core/site_hosts.py"
@@ -60990,6 +61130,99 @@
     "register": "in the register",
     "writers": [
      "agentic_core/interop/acp_client/cascade.py:store"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ask_scholar_ai_answers.json",
+   "kind": "store",
+   "owner": "agentic_core/religious_domain/ask_scholar/answers.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ask_scholar_ai_answers.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/religious_domain/ask_scholar/answers.py:_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ask_scholar_calibration.json",
+   "kind": "store",
+   "owner": "agentic_core/religious_domain/ask_scholar/calibration.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ask_scholar_calibration.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/religious_domain/ask_scholar/calibration.py:_report_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ask_scholar_calibration_set.json",
+   "kind": "store",
+   "owner": "agentic_core/religious_domain/ask_scholar/calibration.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ask_scholar_calibration_set.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/religious_domain/ask_scholar/calibration.py:_set_path"
     ]
    },
    "exists": true,
@@ -65889,6 +66122,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:org_between",
+   "kind": "store",
+   "owner": "agentic_core/org/comms.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#org_between"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/org/comms.py:_between_root"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:org_cascade_runs.json",
    "kind": "store",
    "owner": "agentic_core/api/board.py",
@@ -69259,6 +69523,7 @@
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/model_roles.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/interop/delegation.py",
      "module:agentic_core/organism/loop_stop.py",
      "route_group:agentic_core/ai/use_register.py",
      "route_group:agentic_core/api/commissions.py",
@@ -74531,6 +74796,7 @@
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/religious_domain/ask_scholar/__init__.py",
      "module:agentic_core/religious_domain/authored_lessons/__init__.py",
      "module:agentic_core/religious_domain/circle.py",
      "module:agentic_core/religious_domain/composed_text.py",
@@ -74569,6 +74835,44 @@
    },
    "exists": true,
    "reached": "the routes whose handlers are written in agentic_core/religious_domain/api.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "route_group:agentic_core/religious_domain/ask_scholar/api.py",
+   "kind": "route_group",
+   "owner": "agentic_core.religious_domain.ask_scholar.api",
+   "what": "4 route path(s) whose handlers are written in agentic_core/religious_domain/ask_scholar/api.py",
+   "sources": [
+    "agentic_core/religious_domain/ask_scholar/api.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "module:agentic_core/religious_domain/ask_scholar/__init__.py",
+     "module:agentic_core/religious_domain/ask_scholar/answers.py",
+     "module:agentic_core/religious_domain/ask_scholar/calibration.py",
+     "module:agentic_core/religious_domain/ask_scholar/corpus.py",
+     "module:agentic_core/religious_domain/ask_scholar/draft.py",
+     "module:agentic_core/religious_domain/roles.py",
+     "route_group:agentic_core/api/scholar_review.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": [
+     "test_w1719_"
+    ]
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/religious_domain/ask_scholar/api.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -77522,6 +77826,7 @@
      "agentic_core/ai/use_register.py",
      "agentic_core/api/commissions.py",
      "agentic_core/config.py",
+     "agentic_core/interop/delegation.py",
      "agentic_core/organism/loop_stop.py"
     ],
     "stores": [
@@ -79934,10 +80239,13 @@
     "file": "agentic_core/assurance/entity.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/data_class.py",
      "agentic_core/capability_scope.py",
      "agentic_core/config.py",
      "agentic_core/design_tokens.py",
-     "agentic_core/economy/living_vsbs.py"
+     "agentic_core/economy/living_vsbs.py",
+     "agentic_core/interop/coverage.py",
+     "agentic_core/mcp/grants.py"
     ],
     "stores": [
      "store:vsb_assurance"
@@ -81255,6 +81563,7 @@
     "is": null,
     "imports": [
      "agentic_core/api/vsb.py",
+     "agentic_core/assurance/entity.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
@@ -81462,6 +81771,7 @@
      "agentic_core/api/capital_fund.py",
      "agentic_core/api/change_control.py",
      "agentic_core/api/vsb.py",
+     "agentic_core/assurance/entity.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
@@ -82163,6 +82473,24 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/a2a/entities.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/assurance/entity.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/interop/a2a/card.py",
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/mcp/federation.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/mcp/projections.py",
+     "agentic_core/model_tag.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/a2a/http_json.py",
     "is": null,
     "imports": [
@@ -82220,7 +82548,8 @@
     "is": null,
     "imports": [
      "agentic_core/interop/a2a/tasks.py",
-     "agentic_core/interop/a2a/types.py"
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/agui/log.py"
     ],
     "stores": []
    },
@@ -82326,6 +82655,7 @@
      "agentic_core/interop/admit.py",
      "agentic_core/interop/peer_auth.py",
      "agentic_core/interop/peers.py",
+     "agentic_core/interop/versions.py",
      "agentic_core/mcp/dispatch.py",
      "agentic_core/mcp/grants.py",
      "agentic_core/mcp/server.py",
@@ -82370,10 +82700,12 @@
      "agentic_core/adapters/agents/kit.py",
      "agentic_core/ai/context_manifest.py",
      "agentic_core/ai/data_class.py",
+     "agentic_core/api/change_control.py",
      "agentic_core/capability_lifecycle.py",
      "agentic_core/interop/acp_client/fs_policy.py",
      "agentic_core/interop/acp_client/terminal.py",
      "agentic_core/interop/agui/events.py",
+     "agentic_core/ops/approvals.py",
      "agentic_core/religious_domain/subject_screen.py"
     ],
     "stores": []
@@ -82394,13 +82726,16 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/api/resource_fabric.py",
+     "agentic_core/assurance/entity.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/interop/delegation.py",
      "agentic_core/interop/peers.py",
+     "agentic_core/mcp/federation.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/ops/approvals.py",
+     "agentic_core/org/comms.py",
      "agentic_core/organism/jobs.py"
     ],
     "stores": [
@@ -82665,10 +83000,12 @@
     "is": null,
     "imports": [
      "agentic_core/config.py",
+     "agentic_core/interop/admit.py",
      "agentic_core/interop/commerce/checkout.py",
      "agentic_core/interop/commerce/modes.py",
      "agentic_core/interop/commerce/safety.py",
      "agentic_core/interop/commerce/types.py",
+     "agentic_core/interop/listener_app.py",
      "agentic_core/interop/peers.py",
      "agentic_core/interop/stop.py",
      "agentic_core/mcp/grants.py"
@@ -82712,6 +83049,7 @@
      "agentic_core/interop/a2a/server.py",
      "agentic_core/interop/admit.py",
      "agentic_core/interop/agui/remote.py",
+     "agentic_core/interop/commerce/webhooks.py",
      "agentic_core/interop/peer_auth.py",
      "agentic_core/interop/peers.py",
      "agentic_core/mcp/grants.py",
@@ -83164,6 +83502,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/use_register.py",
+     "agentic_core/assurance/entity.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/mcp/dispatch.py",
      "agentic_core/mcp/federation.py",
@@ -84604,12 +84943,15 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/a2a/entities.py",
+     "agentic_core/interop/admit.py",
      "agentic_core/org/membership.py",
      "agentic_core/projects/api.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/comms.py:_channels_path",
-     "store:computed:agentic_core/org/comms.py:_messages_path"
+     "store:computed:agentic_core/org/comms.py:_messages_path",
+     "store:org_between"
     ]
    },
    {
@@ -84633,6 +84975,7 @@
      "agentic_core/assurance/entity.py",
      "agentic_core/config.py",
      "agentic_core/mcp/federation.py",
+     "agentic_core/mcp/grants.py",
      "agentic_core/org/comms.py",
      "agentic_core/science/evidence.py"
     ],
@@ -85281,6 +85624,7 @@
      "agentic_core/economy/qep_trust.py",
      "agentic_core/holds.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/religious_domain/ask_scholar/__init__.py",
      "agentic_core/religious_domain/authored_lessons/__init__.py",
      "agentic_core/religious_domain/authored_lessons/learning_api.py",
      "agentic_core/religious_domain/circle.py",
@@ -85324,6 +85668,109 @@
      "store:owner_release_records.json",
      "store:scholar_pack_decisions.json"
     ]
+   },
+   {
+    "file": "agentic_core/religious_domain/ask_scholar/__init__.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/child_accounts.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py",
+     "agentic_core/religious_domain/ask_scholar/api.py",
+     "agentic_core/religious_domain/ask_scholar/draft.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/ask_scholar/answers.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/config.py",
+     "agentic_core/religious_domain/ask_scholar/support_check.py"
+    ],
+    "stores": [
+     "store:ask_scholar_ai_answers.json"
+    ]
+   },
+   {
+    "file": "agentic_core/religious_domain/ask_scholar/api.py",
+    "is": "route_group:agentic_core/religious_domain/ask_scholar/api.py",
+    "imports": [
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
+     "agentic_core/religious_domain/ask_scholar/__init__.py",
+     "agentic_core/religious_domain/ask_scholar/answers.py",
+     "agentic_core/religious_domain/ask_scholar/calibration.py",
+     "agentic_core/religious_domain/ask_scholar/corpus.py",
+     "agentic_core/religious_domain/ask_scholar/draft.py",
+     "agentic_core/religious_domain/roles.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/ask_scholar/calibration.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/religious_domain/ask_scholar/own_case.py",
+     "agentic_core/religious_domain/ask_scholar/support_check.py"
+    ],
+    "stores": [
+     "store:ask_scholar_calibration.json",
+     "store:ask_scholar_calibration_set.json"
+    ]
+   },
+   {
+    "file": "agentic_core/religious_domain/ask_scholar/corpus.py",
+    "is": null,
+    "imports": [
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/authored_lessons/store.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/ask_scholar/draft.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/ai/gateway.py",
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/auth/child_accounts.py",
+     "agentic_core/holds.py",
+     "agentic_core/religious_domain/ask_scholar/__init__.py",
+     "agentic_core/religious_domain/ask_scholar/answers.py",
+     "agentic_core/religious_domain/ask_scholar/calibration.py",
+     "agentic_core/religious_domain/ask_scholar/corpus.py",
+     "agentic_core/religious_domain/ask_scholar/own_case.py",
+     "agentic_core/religious_domain/ask_scholar/support_check.py",
+     "agentic_core/religious_domain/composed_text.py",
+     "agentic_core/religious_domain/recitation_scoring/label.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/ask_scholar/own_case.py",
+    "is": null,
+    "imports": [
+     "agentic_core/religious_domain/composed_text.py",
+     "agentic_core/religious_domain/study_companion/companion.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/ask_scholar/support_check.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/evidence/support.py",
+     "agentic_core/religious_domain/ask_scholar/corpus.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/religious_domain/authored_lessons/__init__.py",

@@ -29,6 +29,17 @@ bubblewrap present cannot disable user namespaces inside the box (--disable-user
 is installed by the platform: the Owner installs bubblewrap on the development machine (FU-2620). Nothing here
 weakens W2907's block: a Python command inside the box still runs under it.
 
+Merged round G72 (FU-2622): vitest_file is a namespace command too. Its box binds, read-only at their own real paths,
+the tree's linked node_modules folders and Node's own install folder (runner.box_reads, passed as extra_ro): nothing
+else of the live tree, so a candidate's test reads neither the parent's /proc/<pid>/environ (a fresh /proc) nor the
+live tree's .env (never bound). Two things more, each the work folder's: vite bundles the app's config into
+node_modules/.vite-temp, so a folder of the work folder is shown there, writable (work_at; the live node_modules gains
+only that empty folder as its mount point), and Node's tools look localhost up, so the box has its OWN hosts file
+(localhost only; the machine's /etc/hosts is never bound). Tried 2026-12-22 with the app's own vitest 3.2: a planted
+test ran in the box and read neither the parent's environ nor the live .env. A test importing a workspace package
+(node_modules/@workstation/*, a link into the live tree's packages/) does not resolve inside the box: the link's target
+is never bound.
+
   availability()                  -> {available, why, bwrap}
   wrap(argv, copy, work, env, ...) -> the bubblewrap argv (pure; refused where a bind would reach a denied root)
   run(argv, copy, work, ...)      -> contain.run_argv's result, inside the box (used by the snoop fixture's guard)"""
@@ -132,7 +143,8 @@ def stub_port() -> int:
 
 def wrap(argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, env: Dict[str, str],
          cwd: Optional[pathlib.Path] = None, tree: Optional[pathlib.Path] = None, bwrap: Optional[str] = None,
-         extra_ro: Optional[List[str]] = None) -> List[str]:
+         extra_ro: Optional[List[str]] = None, work_at: Optional[List[tuple]] = None,
+         own_hosts: bool = False) -> List[str]:
     """The bubblewrap argv that runs `argv` in the box (see the module). Pure: nothing is started. The copy and the work
     folder are bound at their own paths (so the W2008 block's settings, written for the copy, stay true inside)."""
     if isinstance(argv, (str, bytes)) or not argv or not all(isinstance(a, str) for a in argv):
@@ -167,6 +179,22 @@ def wrap(argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, env: Dict[s
                               "is made")
         out += ["--ro-bind", pre, pre]
     out += ["--ro-bind", c, c, "--bind", w, w]
+    #  merged round G72 (FU-2622) - a folder OF THE WORK FOLDER shown, writable, at a path inside a read-only bind (vite
+    #  writes its bundled config to node_modules/.vite-temp): the source is the work folder's, never the tree's, and the
+    #  place it is shown at must already be a folder inside one of the read-only binds above
+    for src, dst in (work_at or []):
+        s, d = _real(src), _real(dst)
+        if not _inside(s, w) or s == w:
+            raise Refused(f"a writable folder shown in the box ({s}) is not inside the work folder, so no box is made")
+        if not os.path.isdir(d) or not any(_inside(d, _real(r)) and d != _real(r) for r in (extra_ro or [])):
+            raise Refused(f"a writable folder is shown only at a folder inside a read-only bind ({d}), so no box is made")
+        out += ["--bind", s, d]
+    if own_hosts:
+        #  merged round G72 (FU-2622) - the box's OWN hosts file (localhost only, the box's own loopback): Node's tools
+        #  look localhost up, and the machine's /etc/hosts (its names) is never bound
+        hosts = pathlib.Path(w) / ".box_hosts"
+        hosts.write_text("127.0.0.1 localhost\n::1 localhost\n", encoding="utf-8")
+        out += ["--ro-bind", str(hosts), "/etc/hosts"]
     block = env.get("WS_SANDBOX_BLOCK")
     if block:
         b = _real(block)

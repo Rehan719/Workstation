@@ -11,4 +11,6 @@
                 route signed (peer_checked) and @admitted, one dispatcher authorising after parsing.
   tasks.py      a peer's task: a proposal that waits for a person's root delegation bound to its digest; one peer,
                 one entity; kept as peer_material, never echoed, never to a model.
+  entities.py   G42 (AP-11, W3310; P17.11): each entity's internal card, and one entity's task to another of this
+                instance, in-process through the one admission order's entity lane, only under an agreement (off).
 Importing this package imports nothing."""

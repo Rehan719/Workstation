@@ -272,6 +272,9 @@ def set_lifecycle(vsb_id: str, to: str, by: str = "", note: str = "") -> Dict[st
                                                          "note": str(note or "")[:200]})
         rec["lifecycle_basis"] = lifecycle(rec)["basis"]
         _save(d)
+    #  W3332 (AP-33, G42): the profile's protocol fields append the state (dormant; active again on waking). Never raises
+    from agentic_core.assurance import entity as _ae3332
+    _ae3332.append_state(_ae3332._entity_record(vsb_id), "dormant" if to == "dormant" else "active")
     out.update(changed=True, basis=f"{cur} -> {to}, recorded as made by {who}")
     return out
 

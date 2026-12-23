@@ -9,8 +9,11 @@ A CALL (call_tool):
      root denied; writes only in the work folder), with WS_SANDBOX_NET=none (every connection, bind, datagram and name
      lookup refused, the loopback included), WS_SANDBOX_READ widened to exactly what the launcher needs (its own file,
      docs/MCP_SERVERS.json and the row's module folder) and WS_MCP_MODULE naming the admitted module. No key, no switch
-     (MCP_CLIENT among them: contain.SWITCHES) and no credential reaches it: a row naming a credential is refused (none
-     is admitted before the audit). argv is fixed: [python, -s, -B, agentic_core/mcp/_launch.py, <module>].
+     (MCP_CLIENT among them: contain.SWITCHES) and no credential reaches it, but by contain.hand_credential (merged
+     round G72, FU-2681): a row naming as credential_ref exactly its own machine variable (WS_MCP_CREDENTIAL_<ROW ID>)
+     has that one value handed to its child alone as MCP_SERVER_CREDENTIAL, its name said in the result and its value
+     withheld from the answer and the child's words; any other credential_ref is refused (none is admitted before the
+     audit). argv is fixed: [python, -s, -B, agentic_core/mcp/_launch.py, <module>].
      POSIX only: on another system nothing is launched (the block's /proc and process-group limits are POSIX's).
   2. APPRAISAL ON EACH LAUNCH: tools/list is asked first. The live tool names must equal the row's pinned names, and
      each tool's sha256 over RFC 8785 JSON of {name, description, inputSchema} its pinned live_digest. Any difference
@@ -66,8 +69,17 @@ def _module_folder(module: str) -> pathlib.Path:
 def launch_spec(row: Dict[str, Any], work: pathlib.Path) -> Dict[str, Any]:
     """{argv, env, cwd} for the row's server, built as the module says (the guard reads it too)."""
     from agentic_core.sandbox import contain, runner
-    if row.get("credential_ref") is not None:
-        raise Refused("a row naming a credential is not launched: no credential is admitted before the audit")
+    #  merged round G72 (FU-2681, P14.13) - a row naming a credential is launched only through contain's one named rule
+    #  (hand_credential): exactly its own credential, read by name from the machine, handed to this child alone
+    cred = row.get("credential_ref")
+    if cred is not None:
+        try:
+            contain.credential_name(row.get("id"))
+        except contain.Refused as e:
+            raise Refused(f"{e}; nothing was launched") from None
+        if cred != contain.credential_name(row.get("id")):
+            raise Refused(f"the row names a credential other than its own ({contain.credential_name(row.get('id'))}); "
+                          "nothing was launched")
     block, cwd = work / "block", work / "cwd"
     block.mkdir()
     cwd.mkdir()
@@ -80,8 +92,22 @@ def launch_spec(row: Dict[str, Any], work: pathlib.Path) -> Dict[str, Any]:
     benv["WS_SANDBOX_NET"] = "none"
     benv["WS_MCP_MODULE"] = row["module"]
     env = contain.scrubbed_env(str(work), benv)
+    handed = None
+    if cred is not None:
+        try:
+            handed = contain.hand_credential(env, row_id=row.get("id"), credential_ref=cred)
+        except contain.Refused as e:
+            raise Refused(f"{e}; nothing was launched") from None
     argv = [contain.python(), "-s", "-B", str(LAUNCHER), row["module"]]
-    return {"argv": argv, "env": env, "cwd": str(cwd)}
+    return {"argv": argv, "env": env, "cwd": str(cwd), "credential": handed}
+
+
+def _withheld(text: Any, spec: Optional[Dict[str, Any]]) -> Any:
+    """FU-2681 - the handed credential's value never leaves the call: withheld from the child's answer and its words."""
+    value = ((spec or {}).get("env") or {}).get("MCP_SERVER_CREDENTIAL") if (spec or {}).get("credential") else None
+    if not value or not isinstance(text, str):
+        return text
+    return text.replace(value, "[a credential, withheld]")
 
 
 def _reply(raw: bytes, want_id: int) -> Dict[str, Any]:
@@ -192,10 +218,12 @@ def call_tool(row: Dict[str, Any], tool: str, arguments: Dict[str, Any], *, seco
                            "result_sha256": None, "network": NETWORK_SAID, "limits": None, "exit": None,
                            "row": row.get("id"), "tool": tool}
     pipes = None
+    spec = None
     t0 = time.monotonic()
     deadline = t0 + float(seconds)
     try:
         spec = launch_spec(row, work)
+        out["credential"] = spec.get("credential")                 # FU-2681: names only, never the value
         pipes = contain.spawn_pipes(spec["argv"], spec["cwd"], spec["env"], cap=int(result_cap) + FRAME_SLACK,
                                     cpu_seconds=max(5, int(seconds) + 5))
         out["limits"] = pipes.limits
@@ -224,7 +252,7 @@ def call_tool(row: Dict[str, Any], tool: str, arguments: Dict[str, Any], *, seco
         if "error" in ans:
             out.update(outcome="tool_error", why="the server answered with an error")
             return out
-        texts = _content(ans["result"], int(result_cap))
+        texts = [_withheld(x, spec) for x in _content(ans["result"], int(result_cap))]
         blob = "\n".join(texts)
         out.update(outcome="tool_error" if ans["result"].get("isError") is True else "answered", texts=texts,
                    bytes=len(blob.encode("utf-8")),
@@ -237,7 +265,7 @@ def call_tool(row: Dict[str, Any], tool: str, arguments: Dict[str, Any], *, seco
         if pipes is not None:
             end = pipes.close()
             out["exit"], out["limits"] = end["exit"], end["limits"]
-            out["stderr_tail"] = end["stderr"][-300:]          # the child's own words, for the caller's reading
+            out["stderr_tail"] = _withheld(end["stderr"], spec)[-300:]   # the child's own words, a credential withheld
         out["seconds"] = round(time.monotonic() - t0, 3)
         shutil.rmtree(str(work), ignore_errors=True)
 

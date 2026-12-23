@@ -563,8 +563,51 @@ def block_env(block: pathlib.Path, copy: pathlib.Path, folder: pathlib.Path, tre
 #  vitest needs (ERR_DLOPEN_DISABLED, tried 2026-12-06), so the command is HELD here - refused before any copy is made -
 #  until the worker runs the sandbox inside an operating-system boundary (a container or a user namespace). tsc reads
 #  files and runs none of the candidate's code, and stays.
-HELD_COMMANDS = {"vitest_file": "vitest runs the candidate's code in Node, where the sandbox's block does not reach; it "
-                                "is held until the worker gives the sandbox an operating-system boundary"}
+#  merged round G72 (FU-2622, P15.14) - the boundary is built (W3009's namespace layer), so vitest_file is no longer held
+#  here: the table marks it "namespace", and it runs ONLY inside the box (node_modules and Node's own folder bound
+#  read-only, box_reads), refused before any copy is made where the layer is not evaluable (_validate). Nothing is held
+#  now; the table's other commands are unchanged.
+HELD_COMMANDS = __import__("types").MappingProxyType({})     # nothing held; read-only, never a store
+NODE_COMMANDS = ("vitest_file",)
+
+
+def node_prefix() -> Optional[str]:
+    """Node's own install folder (the folder above the bin holding `node`), by its real path, or None."""
+    n = shutil.which("node")
+    if not n:
+        return None
+    return os.path.dirname(os.path.dirname(os.path.realpath(n)))
+
+
+def box_reads(name: str, tree: pathlib.Path) -> List[str]:
+    """FU-2622 - what a command in the box reads beside the copy, read-only: for a Node command, the tree's linked
+    node_modules folders (the copy's links lead there) and Node's own folder; for every other command, nothing. Refused
+    where Node is not on this machine."""
+    if name not in NODE_COMMANDS:
+        return []
+    pre = node_prefix()
+    if not pre:
+        raise Refused(f"{name} needs Node, which is not on this machine's PATH")
+    return sorted(set(_modules(tree)) | {pre})
+
+
+VITE_TEMP = ".vite-temp"
+
+
+def box_writes(name: str, tree: pathlib.Path, work: pathlib.Path) -> List[tuple]:
+    """FU-2622 - for a Node command, the one place inside the read-only node_modules a tool must write: vite bundles the
+    app's config into node_modules/.vite-temp before vitest starts. A folder of the WORK folder is shown there, writable
+    (namespace.wrap work_at); the live node_modules gains only that empty folder as its mount point, never a file."""
+    if name not in NODE_COMMANDS:
+        return []
+    out = []
+    for m in _modules(tree)[:1]:                         # the root node_modules: vite's nearest from the copy's config
+        point = pathlib.Path(m) / VITE_TEMP
+        point.mkdir(exist_ok=True)
+        mine = pathlib.Path(work) / "vite-temp"
+        mine.mkdir(exist_ok=True)
+        out.append((str(mine), str(point)))
+    return out
 
 
 #  W2010 (G07) - the verifier's two files: the guard is appended to the spine's one file, the blinds file sits at the root
@@ -752,7 +795,9 @@ def run(spec: Any, *, job_id: str, tree: Optional[pathlib.Path] = None, stop: Op
                 #  W3009 (OS-03a) - inside the namespace layer: the copy read-only, the work folder the only write
                 from agentic_core.sandbox import namespace as _ns3009
                 argv = _ns3009.wrap(c["argv"], copy=copy, work=pathlib.Path(work), env=env, cwd=copy / c["cwd"],
-                                    tree=tree)
+                                    tree=tree, extra_ro=box_reads(c["name"], tree),   # FU-2622 (merged round G72)
+                                    work_at=box_writes(c["name"], tree, pathlib.Path(work)),
+                                    own_hosts=c["name"] in NODE_COMMANDS)
             r = contain.run_argv(argv, str(copy / c["cwd"]), env, min(c["timeout"], left), stop=halt,
                                  cpu_seconds=c["cpu_seconds"], address_mb=c["address_mb"])
             r.update(name=c["name"], stdout_sha256=_sha(r["stdout"]), stderr_sha256=_sha(r["stderr"]))

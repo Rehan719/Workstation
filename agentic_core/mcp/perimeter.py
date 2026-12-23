@@ -18,8 +18,10 @@ ADMISSION, in this order, the first failure answering (admission()):
   6. circuit          fewer than lifecycle.FAILS_TO_OPEN calls failed in a row
   7. daily_cap        the row's 24-hour count is under its ceiling (ceilings.ROW_PER_DAY)
   8. hold             an outside row (trust_class outside) only once the hold whose `what` is "MCP connectors" is
-                      released by the Owner (agentic_core/holds.py): no such hold is in docs/HOLDS_REGISTER.json, so no
-                      outside row passes (the Owner's C15: no named connector before launch)
+                      released by the Owner (agentic_core/holds.py): merged round G72 (FU-2682) made it a row of
+                      docs/HOLDS_REGISTER.json (H68, found here by its what), released only by the Owner's dated record
+                      (released_on, and every list before public release closed for it); none is, so no outside row
+                      passes (the Owner's C15: no named connector before launch)
 A suggestion that a server be admitted, by a model or anyone, is never admission: only the Owner's dated row is.
 
 THE ONE ORDER (I5; G19's landing): every crossing, an MCP call or an agent protocol's act (inbound on the listener or
@@ -395,7 +397,9 @@ def _shape(row: Dict[str, Any], tool: Dict[str, Any], cls: str, got: Dict[str, A
     return {"ran": got["outcome"] != "quarantined", "untrusted": UNTRUSTED, "row": row["id"], "tool": tool["name"],
             "side_effect_class": cls, "outcome": got["outcome"], "texts": list(got.get("texts") or []),
             "bytes": got.get("bytes") or 0, "seconds": got.get("seconds"), "why": got.get("why"),
-            "result_sha256": got.get("result_sha256"), "network": got.get("network"), "limits": got.get("limits")}
+            "result_sha256": got.get("result_sha256"), "network": got.get("network"), "limits": got.get("limits"),
+            #  merged round G72 (FU-2681): the credential handed to this call's child, by name only (or None)
+            "credential": got.get("credential")}
 
 
 def call(row_id: Any, tool_name: Any, arguments: Any, *, principal: Optional[str] = None,

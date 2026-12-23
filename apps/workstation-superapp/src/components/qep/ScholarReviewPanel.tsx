@@ -47,12 +47,8 @@ interface Status { scholars_on_roster: number; roster_is_empty: boolean; items: 
 //  over a store that holds items is said as items withheld from this reader, with the route's reason; with sign-in off
 //  (no basis), or over a store that holds none, it is nothing submitted, as before.
 const NOTHING_SUBMITTED = 'Nothing has been composed and submitted for review.';
-//  review 2 of M36 - a tajwid rule (W1814) is decided on the text shown: the decision carries its fingerprint
-const TAJWID_KEY = 'children-tajwid:';
-//  M44 (W1828), review 2: the sentence around an educator's attestation is decided on the text shown, as a rule is
-const WORDING_KEY = 'circle-attestation-wording:';
-//  W1905 - a named author's lesson and its explanations: decided on the version shown, by its fingerprint
-const AUTHORED_KEYS = ['lesson:', 'explanation:'];
+//  review 2 of M36 (a tajwid rule), M44 (W1828, the attestation's sentence), W1905 (a lesson and its explanations) and
+//  G54 (FU-2154: every other key) - an item is decided on the text shown: the decision carries its fingerprint
 const queueEmptySaid = (basis: string, status: Status | null): string => {
   if (!basis) return NOTHING_SUBMITTED;
   if (!status) return `No item is listed for you. Listed for you: ${asClause(basis)}.`;
@@ -142,8 +138,9 @@ const ScholarReviewPanel: React.FC = () => {
     setDeciding(null);
     setBusy(true); setMsg('');
     try {
-      const seen = (content_key.startsWith(TAJWID_KEY) || content_key.startsWith(WORDING_KEY)) && seen_hash
-        ? { seen_hash } : AUTHORED_KEYS.some(k => content_key.startsWith(k)) && seen_hash ? { seen_hash } : {};
+      //  G54 (FU-2154, the panel's part) - every item is decided on the text shown: its fingerprint is sent for every key
+      //  the queue lists one for (the server refuses a decision whose fingerprint is not the text's now)
+      const seen = seen_hash ? { seen_hash } : {};
       await apiJson('/api/v1/scholar-review/decide', { method: 'POST', body: { content_key, scholar_id: chosen, approve, ...seen } });
       setMsg(approve ? 'Approval recorded.' : 'Rejection recorded.');
       await load();

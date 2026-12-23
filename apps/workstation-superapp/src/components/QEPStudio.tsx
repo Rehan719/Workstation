@@ -24,6 +24,7 @@ import { Competitions } from './qep/Competitions';   // W1829 (M44) - competitio
 import { LessonAuthoring } from './qep/LessonAuthoring';   // W1905 (P6.3) - a named author's lessons, explanations (held)
 import { TrackPage } from './qep/TrackPage';   // W1906 (P6.3) - the four tracks, the player, the next lesson (held)
 import { StudyCompanion } from './qep/StudyCompanion';   // W1957 (P6.18 clause 3) - the study companion (held, H23)
+import { AskAScholarAI } from './qep/AskAScholarAI';   // G54 (P6.17) - AI Ask-a-Scholar, labelled, every sentence checked (held, H22)
 import { Articulation } from './immersive/Articulation';   // W1918 (P6.9) - where each letter is said (held: H16)
 import { MemoryPalace } from './immersive/MemoryPalace';   // W1918 (P6.9) - the learner's memory palace (held: H16)
 import { HistoricalSettings } from './immersive/HistoricalSettings';   // W1919 (P6.9 clause 2) - the historical settings and the virtual mosque (held: H16)
@@ -351,6 +352,7 @@ export const QEPStudio: React.FC = () => {
       <TrackPage signedIn={signedIn || authOff} />
       <StudyCompanion signedIn={signedIn || authOff} />
       <QuranCompanion signedIn={signedIn || authOff} onOpenSurah={n => { setSurahNo(n); void loadSurah(n); }} />{/* W1911 (P6.6) - the companion, held */}
+      <AskAScholarAI signedIn={signedIn || authOff} />
       <Reflection signedIn={signedIn || authOff} />{/* G50 (P6.6 cl 3-4) - reflection for adults, held */}
       <Worship signedIn={signedIn || authOff} />{/* G50 (P6.6 cl 5-6) - worship tools and guidance, held */}
       <div data-testid="qep-immersive"><Articulation compact /><MemoryPalace signedIn={signedIn || authOff} /><HistoricalSettings /></div>{/* W1918 (P6.9) - immersive learning, held */}

@@ -81,7 +81,9 @@ SEAMS: dict = {}
 #  ({"ready", "child_said", "guardian_said"}): built but not ready is said plainly to the child and the guardian
 SEAM_STATUS: dict = {}
 #  the module that fills each seam, imported on first ask (so the seam is filled whichever module the app loaded first)
-SEAM_MODULES = {"recitation_scoring": "agentic_core.religious_domain.recitation_scoring"}
+SEAM_MODULES = {"recitation_scoring": "agentic_core.religious_domain.recitation_scoring",
+                #  G54 (W1955, P6.17 clause 6) - the child's form of AI Ask-a-Scholar
+                "ask_a_scholar": "agentic_core.religious_domain.ask_scholar"}
 COMING_CHILD = "This is coming soon. It is not ready yet, so nothing happens when you use it today."
 COMING_GUARDIAN = ("Coming: the round that builds it ({rounds}) has not landed, so it does nothing for your child yet; "
                    "your choice below is kept and used once it lands.")
@@ -453,7 +455,7 @@ def ask(acct: dict, question: str) -> dict:
         return {"answered": False, "said": PERSONAL}
     if now["coming"]:
         return {"answered": False, "said": COMING_CHILD, "label": f["child_label"]}
-    return SEAMS[f["id"]](acct, question)               # pragma: no cover - the feature's round fills it
+    return _seam(f["id"])(acct, question)               # G54 (W1955) - the child's form, asked after the switch
 
 
 def recording(acct: dict, body: bytes, verse=None):

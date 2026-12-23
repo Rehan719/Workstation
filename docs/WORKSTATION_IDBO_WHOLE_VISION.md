@@ -1823,7 +1823,7 @@ Where each of A.6's fifteen features is built, by Phase 6 item, with each item's
 
 | Feature | Carried at (Phase 6) | State and holds |
 | --- | --- | --- |
-| 1. Identity and profiles | P6.1, P6.19 | P6.1 not complete (holds H10, H11, H55); P6.19 complete (holds H24, H63) |
+| 1. Identity and profiles | P6.1, P6.19 | P6.1 complete (holds H10, H11, H55); P6.19 complete (holds H24, H63) |
 | 2. Tajwid learning and reference listening | P6.16 | P6.16 not complete (holds H21) |
 | 3. Memorization | P6.4 | P6.4 not complete (holds H29, H62) |
 | 4. Motivation and judged events | P6.4, P6.5, P6.16 | P6.4 not complete (holds H29, H62); P6.5 not complete (holds H11, H12); P6.16 not complete (holds H21) |

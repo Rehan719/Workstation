@@ -45,6 +45,7 @@
    "shows_at": [
     "agentic_core/mcp/server.py"
    ],
+   "beside": "mcp-stdio",
    "reason": "An entity's MCP grant answers a second entity's overview and cascades: the read-only server no longer checks that the entity named is the grant's own (MCP-A06's isolation plant).",
    "patch": {
     "file": "agentic_core/mcp/server.py",

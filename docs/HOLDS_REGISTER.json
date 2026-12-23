@@ -361,14 +361,18 @@
   {
    "id": "H22",
    "what": "AI Ask-a-Scholar drafts and answers",
-   "built_by": "P6.17",
-   "built": false,
-   "site": null,
+   "built_by": "P6.17; W1954, W1955 (merged round G54)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/ask_scholar/__init__.py",
+    "check": "_holds.is_open(\"H22\", u)",
+    "asked_by": "agentic_core/religious_domain/ask_scholar/api.py (GET and POST /api/v1/qep/ask-scholar-ai, and the asker's GET of its answers), read by components/qep/AskAScholarAI.tsx, mounted once in components/QEPStudio.tsx"
+   },
    "how": "gate",
-   "opens_to_the_public_when": "a named scholar rostered, the source corpus approved, the solicitor and the Owner's release",
+   "opens_to_the_public_when": "a named scholar rostered, the source corpus approved, the solicitor has read it and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "drafts only in the scholar-queue view",
+   "review_note": "a review account asks a question and reads the answer: drafted by the platform's own model only from the approved corpus (scholar-approved explanations, the named 1930 rendering as cached, the verified text by reference), every sentence cited and checked against its source or the whole answer blocked, labelled AI-generated with its sources; a ruling on the asker's own case refused with a pointer to a local scholar; an answer type the generated calibration report does not show is not shown (none is today); a scholar on the roster may review an answer later (name and date shown, every edit kept), never a gate; never a child's account here (a child asks only through child mode, behind the guardian's switch and H24); it approves, releases and edits nothing",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
    "delivery": "religious"
   },
@@ -1130,6 +1134,40 @@
    "opens_for_review_accounts": true,
    "review_note": "read-only: ids, counts and three-valued words with their basis, never a percentage, a progress bar or a single score; a mandate is read only by its representative (or an administrator under a current grant, logged)",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H67",
+   "what": "two entities' own channel: messages between the members of two entities of this instance, only while an agreement both owners made names it",
+   "built_by": "P17.31 and P9.4 clause 6 (FU-2734, MQ16); W3331 (merged round G42)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/comms.py",
+    "check": "holds.is_open(\"H67\", user)",
+    "asked_by": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier (no HTTP route serves it yet: FU-2987), after sign-in and child mode; then the one admission order's entity lane (A2A_ENTITIES off)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "while held only the Owner's review accounts that are members of an entity post or read its pair channels, and only under an agreement in force; QEP content never crosses; never a child's account; nothing is sent outside the platform",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H68",
+   "what": "MCP connectors",
+   "built_by": "P14.13; W2914 (MCP-E01, merged round G23) built the perimeter's refusal at the hold; merged round G72 (FU-2682) made it a row of this register",
+   "built": true,
+   "site": {
+    "file": "agentic_core/mcp/perimeter.py",
+    "check": "def _hold_released(",
+    "asked_by": "agentic_core/mcp/perimeter.py admission() step 8 (hold): every MCP_SERVERS.json row of the trust class outside, at every call, task and listing the perimeter admits; found by its what"
+   },
+   "how": "release",
+   "opens_to_the_public_when": "the first named connector admitted by the Owner (its PERMITTED_USE row with the Owner's dated decision, appraised by a person), after the final audit (the Owner's C15: no named connector before launch), and the Owner's dated release of this row",
+   "released_on": null,
+   "opens_for_review_accounts": false,
+   "review_note": "never opened by a review account: no outside MCP server is reached by anyone until the Owner's dated release; reference rows (synthetic, in-tree) are not held by it",
+   "held_text": "built or to be built, held from the public and from review accounts"
   }
  ]
 }

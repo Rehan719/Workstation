@@ -127,8 +127,11 @@ def build_app(extra_routes: Iterable[Any] = ()):
     from agentic_core.interop.agui import remote as agui_remote
     #  G26 (W3307): the A2A server's routes, only while A2A_LISTEN is exactly "true" (a2a/server.py routes())
     #  G21 (W3317): the AG-UI remote routes, only while AGUI_LISTEN is exactly "true" (agui/remote.py routes())
+    #  G73 (FU-2888, P17.42): a commerce peer's signed webhooks, only while COMMERCE_WEBHOOKS is exactly "true"
+    #  (commerce/webhooks.py routes()); they ride a listener another switch started, and never start one
+    from agentic_core.interop.commerce import webhooks as commerce_webhooks
     routes = ([Route(PREFIX + "/peer", peer_checked(_peer), methods=["POST"])] + a2a_server.routes()
-              + agui_remote.routes() + list(extra_routes))
+              + agui_remote.routes() + commerce_webhooks.routes() + list(extra_routes))
     why = routes_refusal(routes)
     if why:
         raise Refused(why)

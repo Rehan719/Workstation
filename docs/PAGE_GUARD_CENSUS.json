@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 285,
-  "rendered_test_files": 402,
-  "testids_declared": 2694,
-  "testids_exercised": 1926,
-  "testids_not_exercised": 768,
+  "pages": 286,
+  "rendered_test_files": 403,
+  "testids_declared": 2710,
+  "testids_exercised": 1935,
+  "testids_not_exercised": 775,
   "testid_templates": 151,
   "testid_templates_exercised": 93
  },
@@ -7091,6 +7091,16 @@
    "rendered_tests": 1,
    "testids": 1,
    "testids_exercised": 1
+  },
+  "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 16,
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/qep/Boards.tsx": {
    "tests": 0,
@@ -23083,6 +23093,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx",
     "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
    ]
   },
@@ -23117,7 +23128,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx"
+    "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx"
    ]
   },
   "ai-model-note": {
@@ -23522,6 +23534,136 @@
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx"
+   ]
+  },
+  "ask-scholar-ai": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ask-scholar-ai-answer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ask-scholar-ai-ask": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx"
+   ]
+  },
+  "ask-scholar-ai-calibration": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ask-scholar-ai-corpus": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ask-scholar-ai-delivered": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ask-scholar-ai-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx"
+   ]
+  },
+  "ask-scholar-ai-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ask-scholar-ai-never": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ask-scholar-ai-question": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx"
+   ]
+  },
+  "ask-scholar-ai-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx"
+   ]
+  },
+  "ask-scholar-ai-scholar-route": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx"
+   ]
+  },
+  "ask-scholar-ai-sentences": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx"
+   ]
+  },
+  "ask-scholar-ai-sources": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx"
+   ]
+  },
+  "ask-scholar-ai-what": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx"
+   ]
+  },
+  "ask-scholar-ai-why": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.test.tsx"
    ]
   },
   "ask-type-back": {

@@ -33,7 +33,17 @@ THE METHODS, in order:
   A BARRED CLASS IS NEVER ANSWERED: an answer goes to the editor only when its class is one of ANSWER_CLASSES (the two
   metadata classes an MCP host carries) and ai/data_class.preflight lets it out; anything else, and anything the
   surface's screen withholds, is answered WITHHELD.
-NEVER SERVED: session/load, session/set_mode, any fs/ or terminal/ method, any write, shell, commerce or approval."""
+NEVER SERVED: session/load, session/set_mode, any fs/ or terminal/ method, any write, shell, commerce or approval.
+
+G73 (FU-2872, P17.37) - EVERY FRAME AGAINST THE VENDORED SCHEMA. The ACP version 1 schema vendored at the Owner's
+Sitting 1 (docs/PROTOCOL_REGISTER.json ACP_CLIENT schema_files; read through interop/versions.py, its sha256 checked)
+holds every frame of the face: a request's params against its definition (REQUEST_DEFS; one that does not hold is
+answered invalid_params and runs nothing), every result (RESULT_DEFS) and every notification (NOTE_DEFS) before it is
+written (one that does not hold is never sent: a result becomes the fixed internal error, a notification is dropped).
+A schema missing, unread or of another sha256 refuses every frame (schema_refusal names why): nothing is answered on a
+schema not read. THE MODEL: none is asked here. Any model use by this face is through the native slot only (the slot
+SLOT_LABEL names; W2909, not built): the package imports no gateway, provider or local-model client (a guard holds it),
+and the start turns the local model off in its process."""
 from __future__ import annotations
 
 import asyncio
@@ -130,6 +140,64 @@ def verify_authenticate(params: Any, grant_id: str, now: Optional[float] = None)
     return {"peer_id": rec["id"], "key_id": key_id}
 
 
+# ── G73 (FU-2872): every frame against the vendored ACP version 1 schema ─────────────────────────────────────────
+REQUEST_DEFS = {"initialize": "InitializeRequest", "authenticate": "AuthenticateRequest",
+                "session/new": "NewSessionRequest", "session/prompt": "PromptRequest"}
+RESULT_DEFS = {"initialize": "InitializeResponse", "authenticate": "AuthenticateResponse",
+               "session/new": "NewSessionResponse", "session/prompt": "PromptResponse"}
+NOTE_DEFS = {"session/update": "SessionNotification"}
+
+
+def schema_refusal(defname: str, v: Any) -> Optional[str]:
+    """None when the vendored ACP version 1 schema holds `v` to be a `defname`; else a fixed sentence (never quoting
+    the input). A schema not vendored, unread or of another sha256 refuses."""
+    from agentic_core.interop import versions
+    try:
+        path = versions.schema(PROTOCOL)
+    except versions.Refused as r:
+        return str(r)
+    #  read whole at every check (no cache kept in the process: the stdio face answers one frame at a time)
+    try:
+        sch = json.loads(path.read_bytes().decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return "refused: the vendored ACP schema could not be read"
+    defs = sch.get("$defs") if isinstance(sch, dict) else None
+    if not isinstance(defs, dict) or defname not in defs:
+        return f"refused: the vendored ACP schema names no {defname}"
+    import jsonschema
+    sub = {"$defs": defs, "$ref": f"#/$defs/{defname}"}
+    if "$schema" in sch:
+        sub["$schema"] = sch["$schema"]
+    try:
+        val = jsonschema.validators.validator_for(sub)(sub)
+    except jsonschema.exceptions.SchemaError:
+        return "refused: the vendored ACP schema is not a schema"
+    try:
+        bad = next(iter(val.iter_errors(v)), None)
+    except Exception:                                         # noqa: BLE001 - a frame not checked is not sent
+        return f"refused: not a {defname} by the vendored ACP schema"
+    return None if bad is None else f"refused: not a {defname} by the vendored ACP schema"
+
+
+class _CheckedWriter:
+    """The writer every notification of the face goes through: a frame the vendored schema does not hold is never
+    written."""
+
+    def __init__(self, writer: Any):
+        self._w = writer
+        self.dropped = 0
+
+    def send(self, msg: Dict[str, Any]) -> Any:
+        m = msg.get("method") if isinstance(msg, dict) else None
+        if m in NOTE_DEFS and schema_refusal(NOTE_DEFS[m], msg.get("params")) is None:
+            return self._w.send(msg)
+        self.dropped += 1
+        return None
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._w, name)
+
+
 # ── the one call shape the @admitted method form takes ────────────────────────────────────────────────────────────
 class Call:
     """One editor command, as @admitted's method form reads it: its operation, its params and how to refuse it."""
@@ -192,7 +260,8 @@ class Agent:
     def __init__(self, grant: Dict[str, Any], writer: wire.FrameWriter, surface: Any = None):
         from agentic_core.mcp import server
         self.grant = dict(grant)
-        self.writer = writer
+        self.raw_writer = writer
+        self.writer = _CheckedWriter(writer)                # G73 (FU-2872): every notification held to the schema
         self.surface = surface if surface is not None else server.PlatformSurface(self.grant)
         self.identity: Optional[Dict[str, Any]] = None
         self.sessions: List[str] = []
@@ -261,6 +330,18 @@ class Agent:
 
     # the methods ---------------------------------------------------------------------------------------------------
     def handle(self, f: wire.Frame, cancelled: Callable[[], bool]) -> Optional[Dict[str, Any]]:
+        """G73 (FU-2872): the request's params held to the vendored schema first (refused: invalid_params, nothing
+        run), the answer held to it before it is written (refused: the fixed internal error, nothing of it sent)."""
+        d = REQUEST_DEFS.get(f.method)
+        if d is not None and schema_refusal(d, f.params if f.params is not None else {}) is not None:
+            return wire.error(f.id, "invalid_params")
+        out = self._handle(f, cancelled)
+        rd = RESULT_DEFS.get(f.method)
+        if isinstance(out, dict) and "result" in out and (rd is None or schema_refusal(rd, out["result"]) is not None):
+            return wire.error(f.id, "internal")
+        return out
+
+    def _handle(self, f: wire.Frame, cancelled: Callable[[], bool]) -> Optional[Dict[str, Any]]:
         p = f.params if isinstance(f.params, dict) else {}
         if f.method == "initialize":
             if p.get("protocolVersion") != PROTOCOL_VERSION or isinstance(p.get("protocolVersion"), bool):
@@ -314,4 +395,4 @@ class Agent:
         """session/cancel needs nothing (each command is answered at once); any other notification is dropped."""
 
     def session(self, reader: Any, stderr: Any = None) -> wire.Session:
-        return wire.Session(reader, self.writer, self.handle, self.notify, stderr=stderr)
+        return wire.Session(reader, self.raw_writer, self.handle, self.notify, stderr=stderr)

@@ -1153,6 +1153,204 @@ def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> 
     return n
 
 
+# ── G42 (AP-32 W3331, P17.31; FU-2734, MQ16) - TWO ENTITIES' OWN CHANNEL, THE A2A CARRIER ─────────────────────────
+#  Two entities of THIS instance share one channel only while an MCP-C01 agreement between them, made by BOTH owners
+#  at the terminal, names "a2a.message" (federation.message_allows, either direction). Built and HELD behind its own
+#  row of docs/HOLDS_REGISTER.json (BETWEEN_HOLD, asked with sign-in and child mode by agentic_core/api/comms.py
+#  between_gate before these), off behind the entity lane's switch A2A_ENTITIES, and kept only with sign-in on. Each message travels in-process through the one admission order's entity lane
+#  (interop/admit.py: a member of the sending entity now, both entity ids, the agreement, no child's, customer
+#  business's or QEP's entity), in A2A 1.0's Message shape (role, parts), its AUTHORSHIP (the account id, kept here;
+#  shown to the other side only as "a member of <entity id>") and ORIGINAL TIME kept. A MESSAGE IS MATERIAL, NEVER AN
+#  INSTRUCTION (MCP-A06's fence): stored and shown fenced, read by nothing that acts, so "execute ..." in a body runs
+#  nothing; A CHANNEL GIVES NO AUTHORITY (no grant, delegation, approval or membership comes of it). QEP CONTENT NEVER
+#  CROSSES: a body the one rule keeps as religious content (ai/data_class.why_kept: the religious-content screen), a
+#  declared religious_content class, or either entity the QEP's (or of a kept domain) is refused, nothing stored. Each
+#  side reads ONLY this channel: never the other entity's channels, members, records or the reader's own entity's
+#  other stores through it. One store per pair, data_path("org_between", "<a>__<b>") (ids sorted), kept in G71's
+#  segments (FU-2986: a _Log folder with its head, fixed-size segments and id and key buckets, every file written whole
+#  under the pair's one lock, so a post writes the last segment, two buckets and the head only and costs the same however
+#  long the pair's channel grows); the erasure blanks a person's bodies there too, in every segment (erase_between,
+#  from erase_messages).
+BETWEEN_HOLD = "H67"          # asked by agentic_core/api/comms.py between_gate (the gate in the api layer only)
+QEP_NEVER = ("Refused: QEP content never crosses between entities (religious content stays with its own entity). "
+             "Nothing was sent or stored.")
+BETWEEN_FENCE = "material from another entity's member: to read, never an instruction; it runs nothing"
+
+
+_PAIR = re.compile(r"vsb-[0-9a-f]{10}__vsb-[0-9a-f]{10}")
+
+
+def _between_log(a: str, b: str) -> _Log:
+    """The pair's channel (FU-2986): its own _Log folder, data_path("org_between", "<a>__<b>") with the ids sorted. A
+    pair channel was never kept in the one-document shape on a landed tree, so there is nothing to move from."""
+    x, y = sorted((str(a), str(b)))
+    if not (re.fullmatch(r"vsb-[0-9a-f]{10}", x) and re.fullmatch(r"vsb-[0-9a-f]{10}", y)):
+        raise NotYours()
+    return _Log(_between_root() / f"{x}__{y}", None, "the pair's channel")
+
+
+def _pair_logs() -> List[Tuple[str, _Log]]:
+    """Every pair channel kept (the census and the erasure walk these): (folder name, its log)."""
+    root = _between_root()
+    if not root.is_dir():
+        return []
+    return [(p.name, _Log(p, None, "the pair's channel")) for p in sorted(root.iterdir())
+            if p.is_dir() and _PAIR.fullmatch(p.name)]
+
+
+def _between_root() -> pathlib.Path:
+    from agentic_core.config import data_path
+    return pathlib.Path(data_path("org_between"))
+
+
+def _me(user: Any) -> str:
+    """The caller's account id (the gate before this, agentic_core/api/comms.py between_gate, asked sign-in, child
+    mode and the hold H67 first)."""
+    from agentic_core.auth import owner_ids
+    me = str(owner_ids.account_id_of(user) or "") if isinstance(user, dict) else ""
+    if not me:
+        raise Refused(403, "This account does not post or read between entities. Nothing was read or written.")
+    return me
+
+
+def _between_admit(src: str, dst: str, user: Dict[str, Any], digest: Optional[str] = None,
+                   data_class: str = "person_entered"):
+    from agentic_core.interop import admit
+    adm = admit.admit({"protocol": "A2A", "operation": "a2a.message", "ingress": "internal", "principal": user,
+                       "from_entity": src, "entity": dst, "data_class": data_class, "payload_digest": digest})
+    if not isinstance(adm, admit.Admitted):
+        from agentic_core.interop.a2a import entities
+        entities.ueg(src, dst, "a2a.message", None, "refused:" + adm.step, digest)
+        raise Refused(adm.status if adm.status in (403, 404, 409, 423, 503) else 403, f"{adm.step}: {adm.why}")
+    return adm
+
+
+def qep_refusal(body: Any, data_class: Any = None) -> Optional[str]:
+    """QEP_NEVER when this body or its declared class may not cross, else None. The screen is the one rule's
+    deterministic religious-content screen, asked through the entity lane's module (interop/a2a/entities.py
+    qep_screen): no AI reads a message, and this module imports none."""
+    from agentic_core.interop.a2a import entities
+    return QEP_NEVER if entities.qep_screen(body, data_class) else None
+
+
+def between_post(src: str, dst: str, user: Any, body: Any, key: Any,
+                 data_class: str = "person_entered") -> Tuple[Dict[str, Any], bool]:
+    """A member of entity src posts into the pair's own channel (see above): (the message as its author sees it,
+    is_new). Refused with nothing stored for every rule; a repeat of the key by the same author within a day returns
+    the first message."""
+    import hashlib
+    me = _me(user)
+    body = str(body if body is not None else "")
+    if not body.strip() or len(body) > BODY_CAP:
+        raise Refused(422, f"a message's body is 1 to {BODY_CAP} characters; nothing was written")
+    if not _KEY.match(str(key or "")):
+        raise Refused(422, "idempotency_key is 1 to 80 letters, digits or . _ : -; nothing was written")
+    qep = qep_refusal(body, data_class)
+    if qep:
+        from agentic_core.interop.a2a import entities
+        entities.ueg(src, dst, "a2a.message", None, "refused:qep")
+        raise Refused(403, qep)
+    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    adm = _between_admit(src, dst, user, digest, data_class)
+    log = _between_log(src, dst)
+    here = Here(src)
+
+    def store() -> Tuple[Dict[str, Any], bool]:
+        with log.lock():                                # FU-2986: the last segment, two buckets and the head only
+            h = log.head()
+            first = log.by_key(me, key, h)
+            if first is not None:
+                return first, False
+            m = {"message_id": f"msg-{uuid.uuid4().hex[:12]}", "seq": h["seq"] + 1, "kind": "message",
+                 "role": "ROLE_USER", "parts": [{"text": body}], "from_entity": src, "to_entity": dst,
+                 "author": me, "author_kind": "person", "author_label": here.label(me), "at": _now(),
+                 "idempotency_key": key, "agreement": adm.op.get("agreement_id"), "data_class": data_class,
+                 "material": True, "instruction": False, "tombstone": None}
+            log.append([m], h)
+            return m, True
+    from agentic_core.interop import admit
+    try:
+        m, new = admit.run(adm, store)
+    except admit.Refused as r:
+        raise Refused(403, f"{r.step}: {r.why}") from None
+    from agentic_core.interop.a2a import entities
+    entities.ueg(src, dst, "a2a.message", adm.op.get("agreement_id"), "stored" if new else "already", digest)
+    _log.info("org comms: a message between entities stored %s -> %s seq %s", src, dst, m["seq"])
+    return between_shown(m, src, me), new
+
+
+def between_shown(m: Dict[str, Any], reader_entity: str, me: str) -> Dict[str, Any]:
+    """A message of the pair's channel as one side's member sees it: fenced as material; the author by label to their
+    own entity's members, else as a member of their entity (never an account id or a person's name across)."""
+    tomb = m.get("tombstone") if isinstance(m.get("tombstone"), dict) else None
+    own = m.get("from_entity") == reader_entity
+    text = None if tomb else next((p.get("text") for p in m.get("parts") or [] if isinstance(p, dict)), None)
+    return {"message_id": m.get("message_id"), "seq": m.get("seq"), "kind": "message", "role": m.get("role"),
+            "from_entity": m.get("from_entity"), "to_entity": m.get("to_entity"), "at": m.get("at"),
+            "author_label": (m.get("author_label") or ERASED_LABEL) if own else
+            f"a member of {m.get('from_entity')}" if not tomb else ERASED_LABEL,
+            "yours": bool(me and m.get("author") == me),
+            "material": None if text is None else {"untrusted": text, "fence": BETWEEN_FENCE},
+            "removed": REMOVED.get(tomb.get("by_role")) if tomb else None,
+            "instruction": False, "data_class": m.get("data_class")}
+
+
+def between_read(vsb_id: str, other: str, user: Any, since_seq: int = 0,
+                 limit: int = PAGE_DEFAULT) -> List[Dict[str, Any]]:
+    """A member of entity vsb_id reads the pair's channel with entity other, after since_seq, oldest first: only that
+    channel, through the same order (the agreement in force now)."""
+    me = _me(user)
+    _between_admit(vsb_id, other, user)
+    log = _between_log(vsb_id, other)
+    since = max(0, int(since_seq))
+    rows = log.between(log.head(), since + 1, since + max(1, min(int(limit), PAGE_MAX)))   # only the segments it needs
+    return [between_shown(m, vsb_id, me) for m in rows]
+
+
+def between_count(vsb_id: str) -> int:
+    """R10's census: the messages of every pair channel naming this entity (a fresh entity reads zero): each pair's
+    head, not its messages."""
+    return sum(log.head()["seq"] for name, log in _pair_logs() if vsb_id in name.split("__"))
+
+
+def erase_between(account_id: Optional[str]) -> int:
+    """The person's messages between entities, in every segment of every pair channel: each body blanked, the author's
+    id and label taken out, the tombstone "removed: erased" left where it stood; their idempotency entries taken out of
+    the key buckets, and what a post cut off before its head left behind dropped first (as erase_messages does for an
+    entity's own channels). How many records were changed."""
+    from agentic_core.config import StoreUnavailable
+    if not account_id:
+        return 0
+    n = 0
+    for _name, log in _pair_logs():
+        with log.lock():
+            try:
+                h = log.head()
+                n += log.drop_uncommitted(h)
+                erased: Set[int] = set()
+                for seg in range(1, log.seg_of(h, h["seq"]) + 1 if h["seq"] else 1):
+                    rows = log.segment(seg, h)
+                    k = 0
+                    for m in rows:
+                        if m.get("author") == account_id:
+                            m.update({"author": None, "author_label": ERASED_LABEL, "parts": [],
+                                      "idempotency_key": None, "tombstone": {"by_role": "erased", "at": _now()}})
+                            erased.add(m["seq"])
+                            k += 1
+                    if k:
+                        log.put_segment(seg, rows)
+                    n += k
+                if erased:
+                    log.forget_keys(erased)
+                if account_id in h["marks"]:
+                    del h["marks"][account_id]
+                    log.put_head(h)
+                    n += 1
+            except Refused as e:
+                raise StoreUnavailable(log.head_path, e.detail) from None
+    return n
+
+
 # ── the erasure (agentic_core/retention.py calls these) ────────────────────────────────────────────────────────────
 
 def _entities_here() -> List[pathlib.Path]:
@@ -1237,4 +1435,4 @@ def erase_messages(account_id: Optional[str]) -> int:
                         n += 1
                 except Refused as e:
                     raise StoreUnavailable(log.head_path, e.detail) from None
-    return n
+    return n + erase_between(account_id)              # G42 (W3331): the pair channels too

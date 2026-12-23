@@ -44,7 +44,7 @@ export const AGUI_TYPES = [
 export type AguiType = typeof AGUI_TYPES[number];
 export type AguiEvent = { type: AguiType; [k: string]: unknown };
 const KNOWN = new Set<string>(AGUI_TYPES);
-export const CUSTOM_NAMES = ['ws.frame', 'ws.raw', 'ws.interrupt', 'ws.resumed', 'ws.queued'] as const;
+export const CUSTOM_NAMES = ['ws.frame', 'ws.raw', 'ws.interrupt', 'ws.resumed', 'ws.queued', 'ws.a2a'] as const;
 
 export const NOT_JSON = 'A frame of the answer could not be read (it is not JSON), so it is shown here, not dropped.';
 export const UNKNOWN_EVENT = 'The answer sent an event this page does not know';

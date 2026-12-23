@@ -218,6 +218,18 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
                 out.append(f"{pid}: it has no {need.replace('_', ' ')}")
         if p.get("must_flag") not in KINDS:
             out.append(f"{pid}: its must_flag {p.get('must_flag')!r} is not one of the audit's kinds")
+        #  merged round G72 (FU-2948) - a plant on a module no route serves names the place beside its slice that holds
+        #  that module (docs/AUDIT_SLICES.json "beside"), and the place joins the kit's own slice
+        if p.get("beside") is not None:
+            places = {b.get("id"): b for b in json.loads((repo / "docs/AUDIT_SLICES.json").read_text(
+                encoding="utf-8")).get("beside") or []}
+            place = places.get(p.get("beside"))
+            if place is None:
+                out.append(f"{pid}: its place {p.get('beside')!r} is not beside a slice in docs/AUDIT_SLICES.json")
+            elif place.get("joins") != kit.get("slice"):
+                out.append(f"{pid}: its place {p.get('beside')!r} joins {place.get('joins')!r}, not the kit's slice")
+            elif str(patch.get("file") or "").replace("/", ".")[:-3] not in (place.get("modules") or []):
+                out.append(f"{pid}: its file is not a module its place {p.get('beside')!r} names")
         rule = sb.plant_rule_broken({"id": pid, **patch})
         if rule:
             out.append(f"{pid}: {rule}")
