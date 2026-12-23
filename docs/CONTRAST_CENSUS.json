@@ -293,7 +293,7 @@
   ],
   "failing_count": 21,
   "unregistered_count": 0,
-  "passing_count": 282,
+  "passing_count": 280,
   "semantic": [
    {
     "fg": "accent",
@@ -640,12 +640,12 @@
    }
   ],
   "text_uses_under_text_floor_on_canvas": {
-   "total": 181,
+   "total": 182,
    "by_colour": {
-    "accent-ink": 165,
+    "accent-ink": 167,
     "sovereign": 5,
-    "slate-900": 4,
     "slate-950": 4,
+    "slate-900": 3,
     "black": 1,
     "green-900": 1,
     "slate-800": 1
@@ -903,7 +903,7 @@
   ],
   "failing_count": 18,
   "unregistered_count": 0,
-  "passing_count": 285,
+  "passing_count": 283,
   "semantic": [
    {
     "fg": "accent",
@@ -1250,12 +1250,12 @@
    }
   ],
   "text_uses_under_text_floor_on_canvas": {
-   "total": 180,
+   "total": 181,
    "by_colour": {
-    "accent-ink": 165,
+    "accent-ink": 167,
     "sovereign": 5,
-    "slate-900": 4,
     "slate-950": 4,
+    "slate-900": 3,
     "black": 1,
     "slate-800": 1
    }
