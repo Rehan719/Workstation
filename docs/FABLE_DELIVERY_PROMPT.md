@@ -631,6 +631,14 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     FU-2962 (G69, the sitting of 21 Dec 2026): act 8's ERP half (ERPNext) needs about 25 GB free disk and more than
     8 GB of memory, more than the laptop has; choose another machine, or a cloud worker with Docker, to run steps 14
     to 25 on. Default if you say nothing: the ERP stays off and its adapter runs on its recording only.
+    FU-2977 (G60, W3124-W3126): the change-capture, text-extraction and process-mining services have run only on
+    recorded fixtures. At a sitting, if you choose, install Java, the Tika server, Debezium on Kafka Connect with a
+    loopback reference database of made-up records, and the process-mining service's image on your own machine only,
+    set one switch (SERVICE_CDC, SERVICE_TIKA or SERVICE_PM4PY) for one terminal and run its module. Default if you
+    say nothing: all three stay off and run on their recordings only.
+    FU-2978 (G60, W3127) and FU-2979 (G60, W3128): at a sitting, if you choose, pin the lineage library's and DuckDB's
+    own environments with scripts/worker_lock.py; a round then writes or runs their adapters. Default if you say
+    nothing: both locks stay pending, and neither library is started.
     FU-2855 (G50, W1913; G65): the duas now come from a kept selection of Hisn al-Muslim on the sunnah.com source
     row (current, read by you from the maintainer's email of 2026-12-18), and the selection is empty and unapproved,
     so no dua is shown. It closes when a scholar on the roster approves the entries' exact texts (H09). Default if you
