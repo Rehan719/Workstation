@@ -18,7 +18,8 @@ shown). Each census is driven red by a plant in this test's own folder.
 
 THE LEGS A RECORD FOUND MISSING: P10.3 (a retracted source keeps its notice and its checked date, through a
 re-retrieval), P12.8 (the promotion's code sets no switch and reaches no outside model), P6.1 (each clause's coverage row
-names the test that drives it), P17.46 (a delegation past 24 hours is refused by the 24-hour rule itself).
+names the test that drives it), P17.46 (a delegation past 24 hours is refused by the 24-hour rule itself);
+added by this round's review: P17.43 (no well-known card path on the product or the listener).
 
 Sign-in is never switched on outside a test's own process; every account and record is made up and in the test's own
 folder or data root; nothing leaves the machine."""
@@ -443,6 +444,15 @@ def test_g64b_p103_a_retracted_source_keeps_its_notice_and_checked_date_through_
     assert again["id"] == rec["id"] and again["status"] == status and again["versions"] == [], again["status"]
     read = ev.get(owner, None, "source", rec["id"])
     assert read["status"] == status, read["status"]
+    #  G64 part 2 review: the docstring's third re-retrieval (another checked date) was not driven; it is here. The new
+    #  check is the status now, and the earlier notice id, sayer and checked date are kept whole as a version's before
+    later = dict(status, checked_at="2026-12-20")
+    third = ev.add_source(owner, None, {"title": "a made-up retracted study", "ids": {"doi": "10.1000/g64b.retracted"},
+                                        "status": later}, "entered_by_person")
+    assert third["id"] == rec["id"] and third["status"] == later, third["status"]
+    assert [v["changed_fields"] for v in third["versions"]] == [["status"]], third["versions"]
+    assert third["versions"][0]["before"]["status"] == status, third["versions"][0]
+    assert ev.get(owner, None, "source", rec["id"])["versions"][0]["before"]["status"] == status
     with pytest.raises(ev.Refused):
         ev.add_source(owner, None, {"title": "x", "status": {"state": "retracted", "notice_id": "n"}},
                       "entered_by_person")
@@ -521,3 +531,25 @@ def test_g64b_p1746_a_delegation_past_24_hours_is_refused_by_the_24_hour_rule(mo
         D.issue_root(principal="platform", holder="agent:planner", scope={}, ceilings={},
                      payload_digest="a" * 64, expires_at=stamp(23), approval_id="cca-made-up")
     assert "24 hours" not in str(r.value), str(r.value)
+
+
+_WELL_KNOWN = re.compile(r"well[-_]known|agent[-_]card\.json", re.I)
+
+
+def test_g64b_p1743_no_well_known_card_path_on_the_product_or_the_listener(client, monkeypatch):
+    """P17.43 ACCEPT (1), (2): the card is not published (an outward communication on the Owner's go). G64 part 2's
+    review: test_w3306_ asked a well-known path of an app holding the card's router alone, so a well-known route on the
+    product's app or the protocol listener would pass it. Here the product's own route list, and the listener's built
+    with each of its switches on (A2A_LISTEN, AGUI_LISTEN, COMMERCE_WEBHOOKS), hold no well-known or agent-card path; a
+    planted one is found by the same reading."""
+    from agentic_core.interop import listener_app
+    routes = [getattr(r, "path", "") for r in client.app.routes]
+    assert len(routes) > 200 and any(p == "/api/v1/interop/a2a/card" for p in routes), "the internal card route"
+    assert [p for p in routes if _WELL_KNOWN.search(p)] == []
+    assert client.get("/.well-known/agent-card.json").status_code in (404, 405)
+    for sw in ("A2A_LISTEN", "AGUI_LISTEN", "COMMERCE_WEBHOOKS"):
+        monkeypatch.setenv(sw, "true")
+    heard = [getattr(r, "path", "") for r in listener_app.build_app().routes]
+    assert len(heard) > 1 and [p for p in heard if _WELL_KNOWN.search(p)] == [], heard
+    planted = routes + ["/.well-known/agent-card.json"]
+    assert [p for p in planted if _WELL_KNOWN.search(p)] == ["/.well-known/agent-card.json"]

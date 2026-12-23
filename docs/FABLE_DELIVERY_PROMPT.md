@@ -13273,7 +13273,8 @@ PHASE P12 — A LABORATORY THAT MEASURES, ON CPU, WITH NOTHING IT CANNOT RUN (Ti
       (5) the pool panel held; the rider's person's capability.promote: test_w2508_ (G20's blinds); the panel drawn for
       a review account and the administrator only, promoting nothing: PoolPanel.test.tsx. The census: the promotion's
       code sets no switch and reaches no outside model or person's store: test_g64b_p128_; the lab's: test_g64_p12_; an
-      outside call from a lab run refused, no dependency added to the image, CI or requirements: test_w2509_. The runs
+      outside call from a lab run refused, no accelerator library in the image, CI or requirements: test_w2509_; no
+      library declared in the product's manifests without a person's promotion record: test_g64b_p1523_. The runs
       and E2 were the Owner's commands on a worker, kept 2026-12-19 (W3408); none was promoted. Marked done W2508.
  P12.9 ✅ DONE W3407 THE LAB'S ATTACKS ARE A CENSUS, AND THE INPUT'S THIRTY ACCEPTANCE SCENARIOS EACH HAVE AN OWNER.
       [chartered W2600 · W2509, O05 · the lab's census]
@@ -16178,9 +16179,11 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       ROUNDS: none of its own: the Owner's act.
       COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
       done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
-      it cites: (1) and (2): the A2A card is served internally to an administrator only, published false; no well-known
-      path exists; another account is refused with sign-in on: test_w3306_the_card_route_. The Owner's word comes later,
-      case by case. Marked done W3306.
+      it cites: (1) and (2): the A2A card is served internally to an administrator only, published false; another
+      account is refused with sign-in on: test_w3306_the_card_route_; no well-known or agent-card path on the product's
+      app or on the listener with each of its switches on, a planted one found: test_g64b_p1743_ (added by G64 part 2's
+      review: test_w3306_ asked it of an app holding the card's router alone). The Owner's word comes later, case by
+      case. Marked done W3306.
  P17.44 ✅ DONE W3328 AP2 CREDENTIAL PROVIDERS AND REAL TRUST ROOTS ONLY AS AN OUTSIDE ENGAGEMENT.
       [chartered W3301 · the Owner's act · the agent-protocol design of 11 Dec 2026]
       STATEMENT: AP2 credential providers and real trust roots.
