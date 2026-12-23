@@ -667,6 +667,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3012 and FU-3015 (G76, the reads of 22 Dec 2026): prayer-time differences for a scholar, never changed by AI:
     Canada 13 and 13 (the Fiqh Council of North America; the platform has 15 and 15), and Umm al-Qura's Isha in
     Ramadan 120 minutes (secondary sites; the platform has 90). Default if you say nothing: no parameter changes.
+  - FU-3039 (W3418, 23 Dec 2026): send the King Fahd Complex the reply you drafted to its conditional yes, and hold
+    its answers to the open questions (recitations, its usage policy, paid services elsewhere, a font on our server).
+    Default if you say nothing: its source row permits nothing, and nothing from the Complex is used.
   - FU-2855 (G50, W1913; G65): the duas come from a kept selection of Hisn al-Muslim (the sunnah.com source row is
     current); it closes when a scholar on the roster approves the entries' exact texts. Default if you say nothing: no
     dua is shown, and the page says why.

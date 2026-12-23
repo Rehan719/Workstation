@@ -50142,6 +50142,25 @@
       "closed_by": null,
       "note": "",
       "tier": 3
+    },
+    {
+      "id": "FU-3039",
+      "title": "OWNER: send the reply to the King Fahd Complex and receive its answers to the open questions",
+      "why": "The Complex answered the Owner's Arabic letter of 2026-11-29 by email on 2026-12-23 (recorded in W3418 as a summary only: the email is confidential and the repository public). In summary, a conditional yes: electronic releases published on its official website may be used if its usage policy is followed, the copy is not modified, its rights are preserved and the font is credited to it; no commercial use and no income of any kind. Not settled: the recitations are not mentioned; no usage policy could be found on its site; it does not say whether paid services elsewhere on Workstation matter, or whether a font may be installed on our server. The Owner's decision of 2026-12-23: a reply, drafted, promises that the Quran tools stay free and that no paid service will use the Complex's releases, and asks those questions. Sending is the Owner's, in the Owner's name; no round sends it. ACCEPT: the reply is sent, the answers are held in writing, and a round records them (a summary only, if confidential) in docs/SOURCES.json row kfgqpc-recitations-fonts. Until then the row permits nothing and the source check keeps refusing the Complex's address.",
+      "source": "W3418 (the Owner's report of 2026-12-23: the Complex's answer and the Owner's decision)",
+      "found": "2026-12-23",
+      "files": [
+        "docs/SOURCES.json",
+        "docs/letters/KFGQPC_PERMISSION_REQUEST.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the reply goes out in the Owner's name and only the Owner sends it; the answers are the Complex's to give",
+      "tier": 3
     }
   ],
   "routes": [

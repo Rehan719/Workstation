@@ -838,16 +838,37 @@
     "any"
    ],
    "status": "current",
-   "says": "No page states terms or permissions for the Complex's recitations or fonts. Its terms, privacy, licence, copyright, fonts and developers paths answer 404. The footer reserves all rights to the Complex (2026) and marks the privacy policy as coming soon. Every font listed on the home page, the audio recitations, and the developer platform and content embedding are each marked coming soon. The old fonts site redirects to the main site, and its old pages answer 404. The Mushaf printing page describes its digital Mushaf as available for institutions and companies to print, with no licence terms, and says nothing of apps, credit, redistribution or commercial use. So no permission can be read from the site.",
-   "not_read": "a third-party record of an older font licence requiring written approval, which search results point to and which could not be opened, so it is not relied on. NOT TO BE USED until written permission is held (a letter was sent by the Owner on 2026-11-27, with no answer yet held, docs/letters/KFGQPC_PERMISSION_REQUEST.md)",
+   "says": "READ AGAIN BY THE OWNER ON 2026-12-23 (W3418; nothing downloaded): the Complex's fonts page (/fonts), which answered 404 on 2026-11-22, is now live and offers Hafs 3.0 and seven other Mushaf fonts; no terms were found on the Mushaf font pages. The Mushaf printing page (/mushaf-printing) has a usage-rights section: free use of that digital Mushaf (vector files, Hafs), including in websites and software, inside and outside Saudi Arabia; it is for that digital Mushaf only, says nothing of the fonts or the recitations, and is not admitted for use here. The recitations and the developer platform are still marked coming soon. THE COMPLEX'S ANSWER, 2026-12-23: see answer below (a conditional yes for its electronic releases, with questions open). READ BY THE OWNER ON 2026-11-22: No page states terms or permissions for the Complex's recitations or fonts. Its terms, privacy, licence, copyright, fonts and developers paths answer 404. The footer reserves all rights to the Complex (2026) and marks the privacy policy as coming soon. Every font listed on the home page, the audio recitations, and the developer platform and content embedding are each marked coming soon. The old fonts site redirects to the main site, and its old pages answer 404. The Mushaf printing page describes its digital Mushaf as available for institutions and companies to print (CORRECTED 2026-12-23, W3418: the record of 2026-11-22 said this page had no licence terms; it has the usage-rights section read on 2026-12-23, above). So no permission can be read from the site. (As corrected on 2026-12-23: none for the recitations or the fonts; the Mushaf printing page's section covers that digital Mushaf only.)",
+   "not_read": "a third-party record of an older font licence requiring written approval, which search results point to and which could not be opened, so it is not relied on. NOT TO BE USED until written permission is held (a letter was sent by the Owner on 2026-11-27, with no answer yet held, docs/letters/KFGQPC_PERMISSION_REQUEST.md; the Owner sent a second letter, in Arabic, on 2026-11-29, and the Complex answered that one on 2026-12-23 with a conditional yes whose questions are open, see answer). It stays NOT TO BE USED until the open questions are answered in writing and a round records the answer (FU-3039); the Complex's usage policy, which the answer names as a condition, could not be found on its site and is not read",
    "hosts": [
     "qurancomplex.gov.sa"
    ],
    "permits": [],
-   "permits_basis": "nothing: the site, read on 2026-11-22, states no terms for these uses and reserves all rights, so it is not to be used until written permission is held",
+   "permits_basis": "nothing: the site, read on 2026-11-22 and again on 2026-12-23, states no terms for the recitations or the fonts; the Complex's answer of 2026-12-23 is conditional on a usage policy not found and leaves the recitations, paid services elsewhere on the platform and installing a font on our server unanswered, so nothing is to be used until those questions are answered in writing (FU-3039)",
    "page": "https://qurancomplex.gov.sa/",
-   "read_on": "2026-11-22",
-   "read_by": "the Owner, on 2026-11-22: the home page and its four Mushaf product pages (the sitemap lists five pages in all), recorded in round W1234 from the Owner's report"
+   "read_on": "2026-12-23",
+   "read_by": "the Owner, on 2026-12-23: the fonts page and its Mushaf font pages, and the Mushaf printing page's usage-rights section, nothing downloaded (recorded in round W3418 from the Owner's report); first read by the Owner on 2026-11-22: the home page and its four Mushaf product pages (the sitemap lists five pages in all), recorded in round W1234 from the Owner's report",
+   "answer": {
+    "on": "2026-12-23",
+    "how": "by email, in reply to the Owner's letter of 29 Nov 2026; confidential: summary only",
+    "recorded_by": "W3418, from the Owner's report of 2026-12-23. The email carries a confidentiality notice and this repository is public: only this summary is recorded, never the email's text, its sender or any person's address",
+    "summary": "a conditional yes: electronic releases published on the Complex's official website may be used if its usage policy is followed, the copy is not modified, its rights are preserved and the font is credited to it; no commercial use and no income of any kind",
+    "conditions": [
+     "its usage policy is followed",
+     "the copy is not modified",
+     "its rights are preserved",
+     "the font is credited to the Complex",
+     "no commercial use and no income of any kind"
+    ],
+    "open_questions": [
+     "the recitations are not mentioned",
+     "no usage policy could be found on the site",
+     "it does not say whether paid services elsewhere on Workstation matter",
+     "it does not say whether a font may be installed on our server"
+    ],
+    "owner_reply": "drafted, for the Owner to send (not sent by any round): it promises that the Quran tools stay free and that no paid service will use the Complex's releases, and asks the open questions",
+    "standing": "NOT TO BE USED: permits stays empty until the open questions are answered in writing and a round records the answer (FU-3039)"
+   }
   },
   {
    "id": "everyayah-audio",

@@ -110239,7 +110239,11 @@ def test_w1234_the_owners_reports_of_2026_11_22_close_five_rows_record_the_crede
     for rid, s in (("kfgqpc-recitations-fonts", "So no permission can be read from the site."),
                    ("tarteel-qul-data", "the MIT licence is not read as covering it")):
         r = srcrows[rid]
-        assert r["read_on"] == "2026-11-22" and r["permits"] == [] and s in r["says"], (rid, r.get("read_on"))
+        #  CHANGED ON PURPOSE (W3418, 2026-12-23): the Owner read the Complex's site again on 2026-12-23, so its row's
+        #  read_on is that day; the reading of 2026-11-22 stays in its says and read_by, and it still permits nothing
+        want = "2026-12-23" if rid == "kfgqpc-recitations-fonts" else "2026-11-22"
+        assert r["read_on"] == want and r["permits"] == [] and s in r["says"], (rid, r.get("read_on"))
+        assert rid != "kfgqpc-recitations-fonts" or "on 2026-11-22" in r["read_by"], (rid, "the first reading")
     assert srcrows["kfgqpc-recitations-fonts"]["status"] == "current" and "NOT READ" not in srcrows[
         "kfgqpc-recitations-fonts"]["says"]
     assert "POST /api/v1/method/amendment" in owner["record"]["why"]
