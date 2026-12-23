@@ -4102,6 +4102,36 @@ async def set_entity_tending(vsb_id: str, req: TendingRequest, user: dict | None
                 " Nothing")[0]}
 
 
+def roster_had(vsb_id: str) -> bool:
+    """G62b - whether the id was on the living roster before a door registered it (True when the roster cannot be
+    read, so a roster that could not be read is never answered by taking a row off it)."""
+    try:
+        from agentic_core.economy import living_vsbs as _lv62b
+        return bool(_lv62b.is_registered(vsb_id))
+    except Exception:                        # noqa: BLE001 - could not tell: keep whatever is there
+        return True
+
+
+def roster_undone_unsaved(vsb_id: str, was_registered: bool, saved: bool) -> None:
+    """G62b (FU-2089's pattern on the other doors, P5.1) - A GENERATION THAT DOES NOT SAVE ITS ENTITY LEAVES NOTHING ON
+    THE LIVING ROSTER. enrich_vsb_entity registers the newborn on the roster before the door saves the entity (the
+    stream of /vsb/spawn yields, derives the status and only then saves; the Studio's /vsb/spawn derives the status
+    first; the Studio's cascade saves after it). A raise, a lost client or a closed stream between the two left a
+    roster entry naming an id with no entity, which the heartbeat then tended: FU-2089's defect, fixed for Genesis by
+    G62. Each door calls this when it ends, however it ends: an id that was not on the roster before the door
+    registered it, and whose entity was not saved, is taken off (living_vsbs.deregister removes the roster row only;
+    there is no entity to delete). An id saved, or on the roster before, is left exactly as it is. Never raises: a
+    roster that cannot be written keeps the row, as before, and the heartbeat's own screen reads it."""
+    if saved or was_registered or not vsb_id:
+        return
+    try:
+        from agentic_core.economy import living_vsbs as _lv62b
+        if _lv62b.is_registered(vsb_id):
+            _lv62b.deregister(vsb_id)
+    except Exception:                        # noqa: BLE001 - see the docstring
+        pass
+
+
 def enrich_vsb_entity(entity: dict, *, owner_id: str = "default", problem: str = "",
                       domain: str = "enterprise", entity_type: str = "waqf_ltd_hybrid",
                       parent_vsb: str = "", first_screen: bool = True) -> dict:
@@ -4582,29 +4612,36 @@ async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_u
         # §3.3 invariant — every generated VSB carries its own Board + Chief (the Owner's standing
         # charter, not a trained twin — W492/FU-188),
         # a living economy in its selected legal form, living-entity registration, and a seeded plan.
-        enrich_vsb_entity(vsb_entity, owner_id=req.owner_id, problem=req.challenge,
-                          domain=req.domain, entity_type=req.entity_type,
-                          parent_vsb=getattr(req, 'parent_vsb', '') or '')
-        yield _event("governance", "Board + Living Economy Attached",
-                     #  W593 (FU-429, M1 R5/d) - this said "the owner's Chief twin". No twin model is
-                     #  trained; the comment six lines above already says so, and this event contradicted
-                     #  it. §17.4 Mode 2 is P3.4's subject, not a shipped capability.
-                     f"Board chaired by the Chief (the owner's standing charter and instructions - no twin "
-                     f"model is trained); {req.entity_type} economy initialised; "
-                     "registered as a living entity; business plan seeded.",
-                     {"has_board": "board" in vsb_entity, "entity_type": req.entity_type,
-                      "living": "living" in vsb_entity})
-        # §3.3 (W496, FU-100) - the status is decided here, after the gates, the body-pending map and
-        # the living registration exist, and it carries the facts it was decided on.
-        _st, _st_basis = _derived_status(vsb_entity)
-        vsb_entity["status"] = _st
-        # §4 (W573, M1 R2.1) - the stage is derived wherever the status is
-        _sg, _sg_basis = _derived_stage(vsb_entity)
-        vsb_entity["stage"] = _sg
-        vsb_entity["stage_basis"] = _sg_basis
-        vsb_entity["status_basis"] = _st_basis
-        vsb_entity["status_derived_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        _save_vsb(vsb_entity)
+        #  G62b (FU-2089's pattern) - the roster entry enrich makes is undone if the entity is not saved, however
+        #  the stream ends between the two (a raise, or the client gone at the yield below)
+        _had62b, _saved62b = roster_had(vsb_id), False
+        try:
+            enrich_vsb_entity(vsb_entity, owner_id=req.owner_id, problem=req.challenge,
+                              domain=req.domain, entity_type=req.entity_type,
+                              parent_vsb=getattr(req, 'parent_vsb', '') or '')
+            yield _event("governance", "Board + Living Economy Attached",
+                         #  W593 (FU-429, M1 R5/d) - this said "the owner's Chief twin". No twin model is
+                         #  trained; the comment six lines above already says so, and this event contradicted
+                         #  it. §17.4 Mode 2 is P3.4's subject, not a shipped capability.
+                         f"Board chaired by the Chief (the owner's standing charter and instructions - no twin "
+                         f"model is trained); {req.entity_type} economy initialised; "
+                         "registered as a living entity; business plan seeded.",
+                         {"has_board": "board" in vsb_entity, "entity_type": req.entity_type,
+                          "living": "living" in vsb_entity})
+            # §3.3 (W496, FU-100) - the status is decided here, after the gates, the body-pending map and
+            # the living registration exist, and it carries the facts it was decided on.
+            _st, _st_basis = _derived_status(vsb_entity)
+            vsb_entity["status"] = _st
+            # §4 (W573, M1 R2.1) - the stage is derived wherever the status is
+            _sg, _sg_basis = _derived_stage(vsb_entity)
+            vsb_entity["stage"] = _sg
+            vsb_entity["stage_basis"] = _sg_basis
+            vsb_entity["status_basis"] = _st_basis
+            vsb_entity["status_derived_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            _save_vsb(vsb_entity)
+            _saved62b = True
+        finally:
+            roster_undone_unsaved(vsb_id, _had62b, _saved62b)
         biobus.record_operation("vsb_spawn", "vsb.spawn", success=True, payload=f"{vsb_id} [{req.domain}]")
         biobus.fire_signal("motor", "vsb.launch", f"VSB launched: {vsb_id} — {req.challenge[:60]}", 0.9)
 

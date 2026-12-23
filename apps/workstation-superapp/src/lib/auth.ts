@@ -339,6 +339,7 @@ export async function whoami(): Promise<WhoAmI> {
   let held: string | null = null;
   try { held = getToken(); } catch { held = null; }
   if (_whoOut && _whoOut.token === held) return _whoOut.answer;
+  const seen: { ok: boolean; body: any } = { ok: false, body: null };   // G62b - for sessionBody's readers
   const answer = (async (): Promise<WhoAmI> => {
     let r: Response;
     try {
@@ -349,6 +350,7 @@ export async function whoami(): Promise<WhoAmI> {
     if (r.status === 401) return { mode: 'anonymous' };
     let d: any = null;
     d = await bodyOrNull(r);              // W960 (FU-1181) - no body is said just below
+    seen.ok = r.ok; seen.body = d;
     if (!r.ok) {
       return { mode: 'unknown', basis: `Failed (HTTP ${r.status}): ${bodyDetail(d, 'no reason given')}` };   // W1013 - a field check by its field
     }
@@ -357,12 +359,28 @@ export async function whoami(): Promise<WhoAmI> {
     if (d?.auth_enabled === false) return { mode: 'auth-off' };
     return { mode: 'unknown', basis: 'the session answer named no user and did not say sign-in is off' };
   })();
-  const out = { token: held, answer };
+  const out = { token: held, answer, seen };
   _whoOut = out;
   try { return await answer; } finally { if (_whoOut === out) _whoOut = null; }
 }
 
-let _whoOut: { token: string | null; answer: Promise<WhoAmI> } | null = null;
+let _whoOut: { token: string | null; answer: Promise<WhoAmI>; seen: { ok: boolean; body: any } } | null = null;
+
+/** G62b (FU-2256, P2.40) - THE SESSION ANSWER'S BODY, FROM WHOAMI'S ONE READ. The child-mode gate and the review band
+ *  read /auth/me's review_account, which whoami does not keep; each asked GET /auth/me itself, two reads beside
+ *  whoami's. They now read it here: the read still out for the token held now is shared (whoami's own), or one is
+ *  asked through whoami. The body when the server answered 2xx with a JSON object; null otherwise (a 401, a refusal,
+ *  an unreachable server or an answer that is not JSON), as each reader's own `r.ok ? r.json() : null` had it.
+ *  Nothing is kept once the answer is in. */
+export async function sessionBody(): Promise<any> {
+  let held: string | null = null;
+  try { held = getToken(); } catch { held = null; }
+  const shared = _whoOut && _whoOut.token === held ? _whoOut : null;
+  const asked = shared ? shared.answer : whoami();
+  const mine = shared ?? _whoOut;           // whoami() sets its read before its first wait
+  await asked;
+  return mine && mine.seen.ok ? mine.seen.body : null;
+}
 
 /** W1233 - the boot probe: a signed-out visitor is sent to the sign-in page before the shell's reads fail one by
  *  one. Only 'anonymous' (the server answered 401) redirects, and never from /login itself: 'auth-off' needs no

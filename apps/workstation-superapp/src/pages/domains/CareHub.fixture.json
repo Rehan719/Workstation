@@ -162,20 +162,20 @@
     "name": "Safeguarding process guidance (adults, England)",
     "type": "process_guidance",
     "does": "frame",
-    "standard": "Care Act 2014 (named only: not read at its publisher's page)",
+    "standard": "Care Act 2014 (read at its publisher's page: its row of the register of sources says when; no section of it is quoted here)",
     "sources": [
      {
       "id": "care-act-2014",
       "names": [
        "Care Act 2014"
       ],
-      "status": "named_not_read",
-      "page": null,
-      "read_on": null,
-      "read": false,
-      "recently_checked": null,
+      "status": "current",
+      "page": "https://www.legislation.gov.uk/ukpga/2014/23/contents",
+      "read_on": "2026-12-22",
+      "read": true,
+      "recently_checked": true,
       "replaced_by": null,
-      "status_said": "named only: not read at its publisher's page"
+      "status_said": "current; its publisher's page was read on 2026-12-22, within the 90-day review period"
      }
     ],
     "door": "/api/v1/care/safeguarding",

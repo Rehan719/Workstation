@@ -197,7 +197,8 @@ def test_w2408_page_wave_one_draws_semantic_tokens_and_the_type_scale_and_each_c
                          capture_output=True, text=True, cwd=ROOT, timeout=600)
     assert ran.returncode == 0 and "would change: 0 literals" in ran.stdout, ran.stdout[-500:]
     fable = _read("docs/FABLE_DELIVERY_PROMPT.md")
-    later = fable[fable.index(" P11.17 PAGE WAVES 2-3"):fable.index(" P11.19 A GENERATED ENTITY")]
+    #  CHANGED ON PURPOSE (merged round G64): P11.19 marked done, so its line carries the mark
+    later = fable[fable.index(" P11.17 PAGE WAVES 2-3"):fable.index(" P11.19 ✅ DONE W2411 A GENERATED ENTITY")]
     owned = set(re.findall(r"([A-Za-z0-9_]+\.tsx)", later)) | {"Header.tsx", "Shell.tsx", "FourthColumn.tsx",
                                                                "Dock.tsx", "Sidebar.tsx", "CommandPalette.tsx",
                                                                "TechnicalDetails.tsx", "PreviewBanner.tsx", "index.tsx",

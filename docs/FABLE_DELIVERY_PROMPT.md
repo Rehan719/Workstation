@@ -639,6 +639,11 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     FU-2978 (G60, W3127) and FU-2979 (G60, W3128): at a sitting, if you choose, pin the lineage library's and DuckDB's
     own environments with scripts/worker_lock.py; a round then writes or runs their adapters. Default if you say
     nothing: both locks stay pending, and neither library is started.
+    FU-3012 and FU-3015 (G76, your publisher reads of 22 Dec 2026): two prayer-time differences go to a scholar,
+    not changed by AI (H52). FU-3012: the Fiqh Council of North America gives 13 and 13 degrees for Canada, and the
+    platform has 15 and 15 only. FU-3015: secondary sites give Umm al-Qura's Isha in Ramadan as 120 minutes after
+    Maghrib, and the platform has 90 all year. Default if you say nothing: no parameter changes, and each time
+    shown still says the methods are not yet checked against each body's own publication.
     FU-2855 (G50, W1913; G65): the duas now come from a kept selection of Hisn al-Muslim on the sunnah.com source
     row (current, read by you from the maintainer's email of 2026-12-18), and the selection is empty and unapproved,
     so no dua is shown. It closes when a scholar on the roster approves the entries' exact texts (H09). Default if you
@@ -1924,7 +1929,7 @@ here with one space and an item id — that is read as a plan item and fails the
 PLAN NOW — generated from the delivery plan's items and docs/FOLLOWUPS.json by scripts/followups.py on
 every register change (add · close · drop · reslot · route · done · render); never edit between the markers.
   Next: P2.40 THE FIFTEENTH TRUTH PASS — 12 follow-ups ride it (53 ever). HELD UNTIL P5.22 (THE FINAL AUDIT — UNCAPPED): its rows can be worked now; the item itself closes only on P5.22.
-  The first open build item a round can close: P3.32 — no OPEN follow-up rides it, and 30 have — every row closed, which is NOT the same as the item being done: it closes on its ACCEPT clause.
+  The first open build item a round can close: P5.1 — 9 follow-ups ride it (148 ever).
   AREAS WITH NO OWNER (8), each retired when the item that owned it closed and no open item claimed it. A new row in one of these is UNSCHEDULED and names its own slot:
     [agentic_core/api/business_plan.py] retired with P3.4 by W587
     [agentic_core/support/] retired with P2.18 by W588
@@ -1935,39 +1940,32 @@ every register change (add · close · drop · reslot · route · done · render
     [agentic_core/catalog/, products/, apps/workstation-superapp/src/pages/domains/] retired with P2.18 by W588
     [integration_tests/, docs/, config/] retired with P2.18 by W588
   Then, in order (the follow-ups riding each): P2.41 0/61 held until P5.22 · P3.30 1/211 held until P5.22 ·
-    P3.32 0/30 · P4.1 3/93 · P4.2 2/29 · P4.5 5/25 · P5.1 10/147 · P5.9 1/15 · P5.10 6/49 · P5.12 2/15 ·
-    P5.13 1/17 · P5.14 0/8 · P5.15 2/25 · P5.17 4/41 · P5.18 0/21 · P5.19 1/4 · P5.20 3/17 · P6.1 0/6 ·
-    P6.2 0/4 · P6.3 0/7 · P6.4 1/6 · P6.5 1/3 · P6.6 2/6 · P6.7 1/5 · P6.8 3/5 · P6.9 1/3 · P6.10 1/2 ·
-    P6.11 2/7 · P6.13 1/3 · P6.14 3/5 · P6.15 2/3 · P6.16 5/9 · P6.17 3/4 · P6.18 1/6 · P6.19 0/4 · P6.20 1/3 ·
-    P6.21 1/4 · P7.1 0/1 · P7.2 1/2 · P7.3 0/1 · P7.4 0/1 · P7.5 0/1 · P7.6 1/7 · P7.7 0/2 · P7.8 0/2 ·
-    P7.9 0/1 · P8.1 0/1 · P8.2 0/2 · P8.3 0/1 · P8.4 0/1 · P8.5 0/1 · P8.6 0/1 · P8.9 1/3 · P8.10 0/2 ·
-    P9.1 0/5 · P9.4 1/6 · P9.5 0/4 · P9.7 0/4 · P9.8 0/1 · P9.12 1/1 · P9.13 0/2 · P9.14 0/4 · P9.15 0/1 ·
-    P10.1 0/5 · P10.2 0/2 · P10.3 0/3 · P10.4 0/1 · P10.5 1/3 · P10.6 1/3 · P10.8 0/1 · P10.18 0/2 ·
-    P10.25 1/3 · P11.5 0/2 · P11.6 0/0 · P11.7 1/1 · P11.8 2/2 · P11.9 0/0 · P11.10 0/0 · P11.11 0/2 ·
-    P11.13 0/9 · P11.14 1/1 · P11.15 2/2 · P11.17 3/3 · P11.18 0/0 · P11.19 0/0 · P11.20 0/0 · P11.21 0/0 ·
-    P12.3 0/0 · P12.4 0/0 · P12.5 0/1 · P12.6 7/9 · P12.7 1/3 · P12.8 0/0 · P12.10 1/1 · P14.8 1/3 ·
-    P14.9 3/8 · P14.10 1/1 · P14.13 1/6 · P14.14 4/6 · P14.16 1/2 · P15.14 5/6 · P15.18 4/4 · P15.19 1/3 ·
-    P16.17 1/1 · P16.18 1/1 · P16.23 8/9 · P16.24 2/2 · P16.25 10/11 · P17.2 1/1 · P17.7 1/1 · P17.11 1/3 ·
-    P17.13 4/4 · P17.14 1/3 · P17.16 2/3 · P17.22 4/6 · P17.33 4/6 · P17.35 2/2 · P17.36 4/4 · P5.22 2/5 ·
-    P13.14 0/1 · P13.15 0/0 · P13.16 1/2 · P13.17 0/1 · P13.18 0/0 · P13.19 5/5 · P13.20 0/0 · P13.21 0/0 ·
-    P14.15 1/1 · P14.17 1/1 · P15.15 1/1 · P15.20 1/1 · P15.21 1/1 · P15.22 1/1 · P15.23 1/1 · P16.26 1/1 ·
-    P16.27 1/1 · P16.28 1/1 · P16.29 1/1 · P16.30 1/1 · P16.31 1/1 · P17.12 2/2 · P17.21 3/4 · P17.27 1/1 ·
-    P17.34 1/1 · P17.37 2/4 · P17.38 3/3 · P17.39 1/1 · P17.40 1/1 · P17.41 1/1 · P17.42 1/2 · P17.43 1/1 ·
-    P17.44 1/1 · P17.45 1/1 · P17.46 1/1
+    P4.1 2/93 · P4.2 2/29 · P4.5 5/25 · P5.1 9/148 · P5.9 1/15 · P5.10 6/49 · P5.12 2/15 · P5.13 2/19 ·
+    P5.14 1/9 · P5.15 2/25 · P5.17 4/41 · P5.19 1/4 · P5.20 3/17 · P6.2 0/4 · P6.4 1/6 · P6.5 1/3 · P6.6 2/6 ·
+    P6.7 1/5 · P6.8 3/5 · P6.9 1/3 · P6.10 1/2 · P6.11 2/7 · P6.13 1/3 · P6.14 2/5 · P6.15 2/4 · P6.16 5/9 ·
+    P6.17 3/4 · P6.18 1/6 · P6.20 1/3 · P6.21 1/4 · P7.2 1/2 · P7.3 1/2 · P7.6 1/7 · P8.3 1/2 · P8.9 1/3 ·
+    P9.4 2/7 · P9.12 1/1 · P10.4 1/2 · P10.5 1/3 · P10.6 1/4 · P10.8 0/1 · P10.25 1/3 · P11.5 0/2 · P11.6 0/0 ·
+    P11.7 1/1 · P11.8 1/2 · P11.9 1/1 · P11.10 1/1 · P11.14 0/1 · P11.15 1/2 · P11.17 3/3 · P11.18 0/0 ·
+    P11.21 0/0 · P12.6 7/9 · P12.7 1/3 · P12.10 1/2 · P13.16 2/3 · P14.8 1/3 · P14.9 3/8 · P14.10 1/1 ·
+    P14.13 1/6 · P14.14 4/6 · P14.16 1/2 · P15.14 5/6 · P15.18 4/4 · P15.19 1/3 · P16.17 1/1 · P16.18 1/1 ·
+    P16.23 8/9 · P16.24 2/2 · P16.25 12/13 · P17.2 1/1 · P17.7 1/1 · P17.11 1/3 · P17.13 4/4 · P17.14 1/3 ·
+    P17.16 2/3 · P17.22 4/6 · P17.33 4/6 · P17.35 2/2 · P17.36 4/4 · P5.22 1/5 · P13.15 0/0 · P13.17 0/1 ·
+    P13.18 0/0 · P13.19 2/5 · P13.20 0/0 · P13.21 0/0 · P15.15 1/1 · P16.27 2/2 · P17.12 2/2 · P17.21 3/4 ·
+    P17.27 1/1 · P17.34 1/1 · P17.37 2/4 · P17.38 3/3 · P17.39 2/2
   Highest priority in P2.40 (score · area): FU-2929 15.0 unmapped · FU-2256 12.5 unmapped ·
     FU-2406 9.0 tooling · FU-2500 9.0 tooling · FU-2501 9.0 tooling
-  Done: 233 of 388 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 10/22 · P6 1/21 · P7 6/15 · P8 9/17 · P9 6/15 · P10 16/25 · P11 6/21 · P12 3/10 · P13 14/22 · P14 9/17 · P15 15/23 · P16 27/38 · P17 21/45.
-  Follow-up completion weighted by priority — P2: 99.4% of its rows' priority closed (631 of 643 rows); every phase's rows: 94.9% (the retired pre-plan queue left out).
-  Follow-ups: 285 open — 216 ride a plan item (2 high), 0 unscheduled, 69 awaiting the Owner; 2017 done, 20 dropped.
+  Done: 288 of 388 items — P1 18/18 · P2 39/41 · P3 31/32 · P4 3/6 · P5 11/22 · P6 4/21 · P7 12/15 · P8 15/17 · P9 13/15 · P10 20/25 · P11 10/21 · P12 7/10 · P13 15/22 · P14 11/17 · P15 19/23 · P16 32/38 · P17 28/45.
+  Follow-up completion weighted by priority — P2: 99.4% of its rows' priority closed (631 of 643 rows); every phase's rows: 95.1% (the retired pre-plan queue left out).
+  Follow-ups: 272 open — 201 ride a plan item (2 high), 0 unscheduled, 71 awaiting the Owner; 2050 done, 20 dropped.
 <!-- plannow:end -->
 <!-- pace:begin (generated by scripts/followups.py render - never edit by hand) -->
-WHERE THIS IS GOING (generated — 233 of 388 plan entries done, 285 open rows)
-  PACE, over the last 6 round(s) that closed anything (W3413, W3414, W3415, W6100, W6200, W6300): 6.33 rows closed per round, 0.0 found, net 6.33.
-  RATE USED: 6.33 rows/round — steady (one-time intakes excluded).
+WHERE THIS IS GOING (generated — 288 of 388 plan entries done, 272 open rows)
+  PACE, over the last 6 round(s) that closed anything (W3421, W6100, W6176, W6200, W6201, W6300): 5.67 rows closed per round, 0.0 found, net 5.67.
+  RATE USED: 5.67 rows/round — steady (one-time intakes excluded).
   NEXT — P2.40: 12 open rows — not projected: only 1 of the last 6 build round(s) closed a row on P2.40 (a rate needs 3); the overall rate is measured over every item's rows and is not this item's.
-  ALL OPEN ROWS: 285 — of which 216 ride a plan item ≈ 35 round(s) at the overall rate, and 69 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2217, FU-2453, FU-2475, FU-2520, FU-2522, FU-2541, FU-2601, FU-2621, FU-2660, FU-2661, FU-2662, FU-2663, FU-2664, FU-2665, FU-2669, FU-2727, FU-2737, FU-2738, FU-2751, FU-2752, FU-2763, FU-2764, FU-2768, FU-2845, FU-2855, FU-2856, FU-2861, FU-2863, FU-2868, FU-2883, FU-2884, FU-2891, FU-2892, FU-2893, FU-2910, FU-2913, FU-2916, FU-2932, FU-2940, FU-2949, FU-2958, FU-2959, FU-2960, FU-2962, FU-2977, FU-2978, FU-2979, FU-2991, FU-2992, FU-2995, FU-2996) and are not projected.
-  PLAN COMPLETION (a different population from the rows): 155 open item(s) - 152 build ≈ 1949 round(s) at 0.078 item(s)/round, 3 owner-switch (not projected). 233 of 388 plan item(s) carry a DONE marker, across a span of 2959 round(s) (W449 to W3407) - a rate of 0.079 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 155 item(s) remain open, of which 55 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P10, P11, P12, P13, P14, P15, P16, P17, P2, P3, P4, P5, P6, P7, P8, P9, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 97 of 152 build item(s) carry a registered row; the other 55 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
-  BY ITEM (each at its OWN measured rate; — = too few rounds have closed one of its rows to measure): P2.40 12r— · P3.30 1r— · P4.1 3r— · P4.2 2r— · P4.5 5r— · P5.1 10r— · P5.9 1r— · P5.10 6r—
+  ALL OPEN ROWS: 272 — of which 201 ride a plan item ≈ 36 round(s) at the overall rate, and 71 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032, FU-2076, FU-2146, FU-2173, FU-2217, FU-2453, FU-2475, FU-2520, FU-2522, FU-2541, FU-2601, FU-2621, FU-2660, FU-2661, FU-2662, FU-2663, FU-2664, FU-2665, FU-2669, FU-2727, FU-2737, FU-2738, FU-2751, FU-2752, FU-2763, FU-2764, FU-2768, FU-2845, FU-2855, FU-2856, FU-2861, FU-2863, FU-2868, FU-2883, FU-2884, FU-2891, FU-2892, FU-2893, FU-2910, FU-2913, FU-2916, FU-2932, FU-2940, FU-2949, FU-2958, FU-2959, FU-2960, FU-2962, FU-2977, FU-2978, FU-2979, FU-2991, FU-2992, FU-2995, FU-2996, FU-3012, FU-3015) and are not projected.
+  PLAN COMPLETION (a different population from the rows): 100 open item(s) - 97 build ≈ 1980 round(s) at 0.049 item(s)/round, 3 owner-switch (not projected). 288 of 388 plan item(s) carry a DONE marker, across a span of 5852 round(s) (W449 to W6300) - a rate of 0.049 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 9 item(s) closed (W3421, W6200, W6300); a six-round window cannot measure something that takes many rounds, which is why the span is used. 100 item(s) remain open, of which 13 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P10, P11, P12, P13, P14, P15, P16, P17, P2, P3, P4, P5, P6, P7, P8, P9, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 84 of 97 build item(s) carry a registered row; the other 13 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
+  BY ITEM (each at its OWN measured rate; — = too few rounds have closed one of its rows to measure): P2.40 12r— · P3.30 1r— · P4.1 2r— · P4.2 2r— · P4.5 5r— · P5.1 9r— · P5.9 1r— · P5.10 6r—
   BIGGEST BATCH: none — no sweep class has an open row left; every row citing one of them is closed
   BIGGEST BUNDLE: P2.40 — one subsystem, 9 row(s) across 1 file(s). It advances those items; only their own ACCEPT criteria close them.
   This is arithmetic over an observed mean, in rounds. It is not a date and not a promise;
@@ -1982,7 +1980,7 @@ the same commit (python scripts/followups.py add routes it to the plan item that
 rides the next open item) or slotted OWNER (waits on an Owner decision; never scheduled). A round that
 finishes an item marks it with python scripts/followups.py done P1.13 --by W### — its rows move along the
 routes or are closed first; the suite fails on a row left on a finished item.
-Open 285 (216 scheduled, 2 high · 0 unscheduled · 69 awaiting the Owner) · done 2017 · dropped 20.
+Open 272 (201 scheduled, 2 high · 0 unscheduled · 71 awaiting the Owner) · done 2050 · dropped 20.
   P2.40 — THE FIFTEENTH TRUTH PASS
     FU-2929 [medium] [p 15.0] The Windows check of the Owner's record stores has not run on Windows, and it compares a store's owner with the process's user only — G58 (FU-2474) built holds.windows_store_refusal (the owner SID and the DACL through ctypes, GetNamedSecurityInfoW) for the reader and the writer, and test_g58_fu2474_ drives it with a stand-in reader on Linux. FU-2474's ACCEPT also asked that the W2808 review 2 guard's permission legs run on Windows against a store given an Everyone:W ACE and one owned by another SID; they still run on POSIX only (test_w2808_review2_, posix = os.name == 'posix'), so the ctypes reading has never run. The owner is compared with the process token's user (TokenUser); a process run elevated by an administrator may make files owned by the Administrators group (the token's default owner), which this check would refuse. ACCEPT: the W2808 review 2 legs run on the Windows CI job against a real store with an Everyone:W ACE and one owned by another SID, each refused, and the owner's own store read; the owner is compared with the token's default owner as well as its user (or the choice is recorded); a blind for each leg. (found G58 review 2 (merged round, 2026-12-19: the Owner's records and people's accounts))
     FU-2256 [medium] [p 12.5] Before anyone signs in, the sign-in page still asks GET /api/v1/appearance/hold and /api/v1/avatar/status (401 each) and the streams socket retries its handshake about five times in twenty seconds, each a console error on the first screen a visitor sees — Found by W2407's first-impression pass (2026-12-05) re-checking the Owner's D4 on the rebuilt app: with sign-in on and no one signed in, /login made 8 API requests in 20 s (GET /api/v1/auth/me five times, as each reader of the session asks it, 401 being the signed-out answer; GET /api/v1/appearance/hold 401; GET /api/v1/avatar/status 401) and the shell's streams socket (/api/v154/ws/streams) failed its handshake five times; the vitals route (D4) is no longer asked. ACCEPT: before sign-in nothing that needs a signed-in session is asked and nothing reconnects; the session read once. (found W2407 (the navigation half of merged round D05, 2026-12-05, pulled forward by the Owner's ruling of 5 Dec 2026 ~12:00), from the design item P11.13)
@@ -2000,7 +1998,6 @@ Open 285 (216 scheduled, 2 high · 0 unscheduled · 69 awaiting the Owner) · do
     FU-3005 [low] [p 0.8] The browser checks' own Chromium still opens connections outward (its sign-in and component-update services) — W-OUT measured it: with the Qur'an text routes stood in and the backend asking nothing, the appearance checks' headless Chromium still sent CONNECT requests for its own account and component-update hosts through the environment's proxy (6 on one run of the 68 loads); nothing of the product, but the rule is that nothing in a check connects outward. Launching Chromium with its background networking off (a launch argument in scripts/browser_smoke.mjs, appearance_smoke.mjs and qep_journey.mjs), or with the proxy pointed at a closed loopback port, would close it; measure with a logging proxy. (found W-OUT build)
   P4.1 — AUTH_ENABLED on, with the auth-ON suite green and the perimeter (P2.6) closed
     FU-2926 [medium] [p 25.0] A learner's own delete of their Quran record is not journalled, so a restore could bring it back — G58 (FU-2859) journals each self-service delete-everything with a time-bounded replay row: an adult's private reflection, the kept questions on each page, and the workspace's history and profile (erase_person.SELF_DELETE_HOOKS). DELETE /api/v1/qep/learner/{uid} removes whole files (the memorisation and award records, the imported plan, circle records, the children's record, explanation requests, the memory palace) whose content states no single time the replay could bound by, so it is not yet a row. ACCEPT: its parts are a row of SELF_DELETE_HOOKS that removes, at a replay, what the learner had at or before the delete and nothing made after it, with a guard of a made-up learner's delete surviving a snapshot restore. (found G58 (merged round, 2026-12-19: the Owner's records and people's accounts))
-    FU-2990 [low] [p 13.6] The SPA's Content-Security-Policy admits media from any https: host, because the recitation player's audio address is the one the publisher's API returns — G62 (FU-2189) sent the shell's policy: scripts, reads, frames and objects are the app's own; media-src admits https: because the recitation player (qep/ReferencePlayer.tsx) plays the audio address the Quran Foundation's API returns (docs/PRIVACY_FACTS.json recitation_audio: not proxied, not fixed in the tree). ACCEPT: the audio host the publisher's API uses is pinned (a register row or the API module's constant, read by agentic_core/spa_csp.py) and media-src names it in place of https:, with a guard that the policy's media hosts are the pinned ones; or the audio is proxied by the server and media-src is 'self'. (found G62 (merged round, Design 3; FU-2189))
     FU-2925 [low] [p 7.5] A record that is no one's can be returned from two stores only: the week entries and the held care scores — G58 (FU-2424, decision C2) built the two-act return (an administrator's offer with a typed reason, the person's own confirmation) over a table of stores (agentic_core/auth/record_returns.py RETURNABLE) holding the week entries and the held care scores. The other stores whose untimed records are no one's (owner_ids.STATED_ONLY: the clinical and scholars' rosters, the GMP records and QA roster, the capital fund's requests, a change's submitter, the kept questions) are not yet rows of it. ACCEPT: each is a row of RETURNABLE (its path, its rows, its id and owner fields, a summary that is never its words), driven by the guard's offer and confirmation, with a blind for one row. (found G58 (merged round, 2026-12-19: the Owner's records and people's accounts))
   P4.2 — SELF_SERVE_SIGNUP per the Owner; the 162 test-owned entities pruned only on instruction
     FU-2943 [low] [p 13.5] The screens still keep some ordinary words on the platform: the NHS in a tender, an all-capitals text holding SEND, a business's baby, the kid from accounting — G59 (FU-2037) narrowed, by a context the screen reads, the ordinary adult and business words the row measured (a GP margin, patient capital, Y1-Y3 revenue, sats, plant diseases, fault diagnosis, a kids' clothing shop, a therapy dog, the Great Depression, a failing pump's symptoms, a business plan's Year N, a home care range, a SEND button, baby blue, a nursery of startups, the infant phase of a startup, a pupil of a chef, a teen-friendly guide, key stage one of a project, fostering family businesses), each guarded both ways by test_fu2037_. Still kept, the safe side, as measured by W1702's reviews: an NHS trust, NHS services or "from the NHS" in a tender or a job application; a text in capitals that holds the verb SEND; the verb send before a word of SEND's provision ("suppliers send needs lists"); a business's baby; the kid from accounting; a school run on Montessori lines; twins and a Scottish P1-P7 left on purpose. ACCEPT: as real use shows which of these keeps work in that should have gone, each is narrowed by a context the screen reads, with a guard that its care or child sense is still read and no word leaves the lists. (found G59 (merged round, 2026-12-19: operations and the organisation))
@@ -2013,7 +2010,6 @@ Open 285 (216 scheduled, 2 high · 0 unscheduled · 69 awaiting the Owner) · do
     FU-1861 [medium] [p 1.9] Nothing has measured the platform under the release machine's caps: no peak memory for its heaviest route, no time per route under the e2-micro's CPU share, no point where it refuses work, and nothing separates the gateway's pacing from a run's time — The brief's part 7 says so (PRODUCTION_HARDENING_BRIEF.md:54-56). W1128 measured idle and probe memory under --memory=1g with no CPU cap (DEPLOYMENT.md:95-110). Every gateway call waits on GATEWAY_RPM, 20 a minute unless set (config.py:48), and the suite raises that to 6000 because the limiter slept for a measured share of every run (conftest.py:21-25). (found W1193 (section 35: the assessment of the v44 and v43 prompts, their v42 and v41 supplements, the inherited v40 body and a nine-document commercial package, read 2026-11-21; its rounds designed and refuted on 2026-11-22; measured at 89c25eed); its round: W1223 (B6))
   P5.1 — ONE TENANT, CONCEPT TO COMMERCIAL OUTPUT, MEASURED
     FU-417 [medium] [p 9.5] A beat skipped the cadence for both layers in the full suite and the cause was never recorded; not reproduced since — OBSERVED ONCE IN W589 AND NOT REPRODUCED, which is why this is open rather than closed. test_w585_p33 failed in the full suite and passed in isolation: it ages both cadence layers' history past their periods, asserts with cadence.due() that each is genuinely DUE, runs one real beat, and the beat's actions came back as ['pulse', 'homeostasis', 'genome_scan', 'compliance_rescreen', 'transformation_tick'] with no 'cadence_refresh'. So the step raised, because the whole step sat in `except Exception: pass` - and the exception was swallowed, so the run that failed left NO record of the cause anywhere. The two defects that reading the step then found were fixed in the same round (the swallowed reason, and a single try around the whole layer loop that discarded a layer's completed refresh when a later layer raised), plus a confirmed ValueError where _compose ran int() on a progress field it does not own. The re-run with all three in place is green and the failure did not recur, so it CANNOT be said which of these was the cause, or whether the cause was any of them: a green run after a change is not evidence when the red run was not reproduced first. What remains to be done is therefore not a fix but a reproduction: the beat now records could_not_run with the exception type, message and a basis stating that a layer which could not run is still due, so the next occurrence names its own cause in the suite output and the guard's assertion message carries it. Candidates worth testing deliberately if it recurs: a store_lock TimeoutError on the plan path (store_lock raises after its timeout rather than writing unserialised, and the plan is written by several tests in a worker), and a strict read failing on a plan an earlier test left in a shape business_plan._load rejects. Do not close this row on another green suite; close it on a reproduction with the recorded reason, or on a measured argument that the fixed defects were necessarily the cause. OWNER RULING 2026-11-21 (afternoon; the recommendation accepted): this row closes as not reproduced after twenty consecutive green CI runs, its close note naming the runs, and reopens the day it recurs; that replaces the instruction above not to close it on another green suite. (found W589 full suite)
-    FU-2169 [low] [p 8.2] The Cockpit draws no terms and usage panel and the Genesis panel no free list; the pricing page draws both from the server — W1785's scope named the Cockpit's terms and usage panel and the Genesis panel's free list; W1784 (merged round M34) drew both on pages/Pricing.tsx from GET /api/v1/pricing/terms and /usage/{vsb_id}, and left VSBCockpit.tsx and GenerationPrice.tsx unchanged (their thirteen and one rendered tests read them as they are) (found W1784 (merged round M34, Pricing 3: usage tally and ceiling, terms on every surface; W1784, W1785))
     FU-2097 [low] [p 4.5] Seventeen fixtures have no capture script in the tree, because the scripts that captured them set sign-in in their own process, build an outside address or name the tester sandbox's variable — Found in M15 (W1769, 2026-11-29) by its census of the fixtures' capture scripts. Of the rounds' capture scripts that wrote a fixture the tree's tests read, 23 were not copied into scripts/round_tools/captures/ (scripts/round_tools/captures/INDEX.json, not_kept, says why for each): 16 give a sign-in or sign-up switch a value in their own process (os.environ, a keyword of os.environ.update, patch.dict, or os.environ.pop), which no tracked file may do; 5 build an address on an outside publisher's host in their code; 1 names the tester sandbox's variable, which only the sandbox's own two files may name; 1 imports the Quran content provider's module, which only the religious-domain API may import (test_w1724). The 17 fixtures only those scripts wrote have a 'how it was captured' header in their tests instead (12 more were never captured by a script a round kept: 8 app fixtures, and 4 samples made or saved by hand, which need none). Such a fixture can be captured again only by hand. ACCEPT: each of those fixtures has a capture script in the tree that sets a switch only through a test's monkeypatch (run as a temporary test appended to a copy's spine) and reaches no outside host (the publisher answered by a stand-in), its INDEX entry naming it; test_w1769's census then finds no 'how' entry for a fixture a capture could make. (found M15 (W1769) census)
     FU-2993 [low] [p 4.5] The browser smoke and the appearance checks need the Quran text source reached from the backend: with no outside network they fail on the publisher's honest 503 — Found in G63b (2026-12-22), running the repository's browser checks for real against the built app and a loopback backend (AI_DISABLE_LOCAL=1, a fresh data root) on a machine whose network reaches no outside publisher. scripts/browser_smoke.mjs failed with 5 problems and scripts/appearance_smoke.mjs with 8, every one the same: /qep, /religion?tab=qep and /qep-religion ask /api/v1/qep/suwar and /api/v1/qep/ayah/2/1, the backend tries the Quran text source, is refused, and answers 503 as it should; the checks count the 503 and its console line as a page fault. Every other route and check passed (the smoke's 17 deep routes rendered, the change-control page verified against its data, 78 further routes swept; the appearance checks passed 68 of 68 loads on appearance, overflow, contrast, legibility, focus and motion). So Spine CI's smoke is green only while the CI runner's backend reaches the outside publisher: the job depends on an outside host, and a publisher outage fails every pull request. scripts/qep_journey.mjs already stands the publisher in from the app's own captures (it passed here at 375px and 1280px). ACCEPT: the smoke and the appearance checks stand the Quran text source in the same way (the captured answers, in the browser), so neither needs an outside host and a publisher outage reads as the page's own outage sentence; driven green with no outside network; a guard that the two scripts route the publisher's reads to the captures. (found G63b (merged round G63, the front-end half; 2026-12-22): the browser checks run for real)
     FU-3006 [low] [p 4.5] A child process a test starts is outside the suite's socket guard: it can connect outward directly, or to the environment's proxy by its address — W-OUT review 1 measured it: the conftest guard patches this process's socket calls only. A python -c child connected to the sandbox's agent proxy on its loopback port (the proxy variables it inherits point at the closed port 47, but an address written into the child is not), and a direct connect from a child (python or curl, proxy variables removed) reaches the system's own network stack with no refusal recorded and no test failed. Separately, on Windows asyncio's proactor connects and sends through _overlapped (ConnectEx, WSAConnect, WSASendTo), not socket.socket.connect/sendto, so an asyncio connection to a numeric outside address is not seen there (names are still refused at getaddrinfo); not reproducible on this Linux machine. Closing either needs an OS-level network namespace or firewall for the test run (or a sitecustomize for Python children plus a guard on IocpProactor.connect/sendto), not a cheap in-process patch. (found W-OUT review 1)
@@ -2035,7 +2031,10 @@ Open 285 (216 scheduled, 2 high · 0 unscheduled · 69 awaiting the Owner) · do
     FU-2061 [low] [p 1.9] Seven framework rows carry no publisher's page and date read (P5.12 clause 4) — P5.12 clause 4: the framework list is rows with the nation, the publisher's page and the date read, each saying only its NAME is held. Of the eight rows GET /api/v1/education/frameworks lists, only uk_national named a page. W1820 (M10, 2026-11-28) built what the tree can: every row carries its nation, 'name only' and its row of the register of sources; Bloom's Taxonomy, STEM and competency-based education are retired with their ids kept (no one publisher's page exists for them as a framework); Cambridge IGCSE, the International Baccalaureate, the Montessori Method and Understanding by Design have rows saying their publisher's page was not read, because each publisher's host is refused by this session's network. OPEN, waiting on OUTSIDE READING: a session whose network allows the four publishers' hosts, or the Owner's local session, reads each publisher's page for the framework and enters page, read_on and read_by on its row (framework-cambridge-igcse, framework-international-baccalaureate, framework-montessori, framework-understanding-by-design), or retires the framework; then this row closes. (found W1820 (M10, P5.12 clauses 8 and 4: Education's routes out and its framework list, read at their pages))
     FU-2062 [low] [p 1.9] Education's admissions route names school admissions in England only: no official page for university or college admissions has been read — Found by W1820 (M10, 2026-11-28): the admissions route out is the official GOV.UK guide to school admissions (England), read whole; the service that handles university and college admissions could not be read, its host refused by this session's network, so the route says so and names no page for it. OPEN, waiting on OUTSIDE READING: a session that can reach that service's own page, or the Owner's local session, reads it and enters it as a row of the register of sources, and the route names it beside the school admissions page. (found W1820 (M10, P5.12 clauses 8 and 4: Education's routes out and its framework list, read at their pages))
   P5.13 — [chartered W676 · the OWNER supplied three external documents on 2026-10-12 asking for one integrated
-    FU-2137 [low] [p 6.8] Care's urgent routes name the NHS website's pages for England only: the health service's pages for Wales, Scotland and Northern Ireland are not read — Found by W1816 (the Owner's local lane) and said on every Care answer and on the page (NOT_READ_NATIONS): each of Care's three urgent situations quotes the NHS website's page for England. ACCEPT: each nation's health service page read at its publisher's site, a row each in docs/SOURCES.json, and its steps quoted from it, typed and never composed, for the nation named, with the 999 line first. (found W1760 (M22 Care 2, built in the Owner's local lane on branch lane-e3: W1760 a care document asked for at a refine or a deliverable sent to its Care form, W1816 Care's urgent routes first from the one list, W1817 a review's miss recorded against the agent and the money rungs))
+    FU-3016 [low] [p 1.4] Care's urgent routes name England's pages only: Scotland and Wales are to be linked to, not copied, and Northern Ireland's steps are still to be read — The Owner's laptop session reported on 2026-12-22 the three nations' terms: Northern Ireland's pages are under the Open Government Licence; Scotland's and Wales's are to be linked to only, never copied (docs/SOURCES.json rows nidirect-urgent-care-pages, nhs-inform-scotland-urgent-pages, nhs-111-wales-urgent-pages). The steps and addresses of each urgent situation's page were not carried. ACCEPT: for Scotland and Wales, each urgent situation names the nation's page by a link only, nothing of it quoted; for Northern Ireland, each page read and its steps quoted, typed and never composed, with the 999 line first and the licence's attribution. (found G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D))
+    FU-3018 [low] [p 0.9] Fourteen rows set current from the 22 Dec chat report carry the publisher's page as this register names it, not an address quoted from the report — The text file attached to the Owner's report of 2026-12-22 did not reach the session, so G76 entered each read with the publisher's page as the register names it and says so on the row (page_basis): eu-machinery-regulation-2023-1230, framework-cambridge-igcse, framework-international-baccalaureate, framework-montessori, nidirect-urgent-care-pages, nhs-inform-scotland-urgent-pages, nhs-111-wales-urgent-pages, crossref-rest-api-terms, europe-pmc-web-services-terms, dp-charges-regulations-2018, eu-cyber-resilience-act-2024-2847, mcp-registry-docs, care-act-2014 and citizens-advice-terms. ACCEPT: at the next re-read of each (or from the attached text, if it is found), the address is confirmed or corrected and page_basis removed. (found G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D))
+  P5.14 — [chartered W677 · the OWNER supplied three external documents on 2026-10-12 asking that what the work
+    FU-3028 [low] [p 4.5] P5.14's clauses 1 and 2 and the critic's A10 and A16 were left open by G14 for 'the method rounds', with no row and no round — P5.14 (working with a person) has no open row since G58 closed FU-2703, but its own PROGRESS line of G14 (W1796-W1798, 2026-12-12) says 'Not closed: clauses 1 and 2 and the critic's A10 and A16 are the method rounds''. No row carries them and no merged round names them, so the register reads the item as finished while its own text says it is not. G64's records pass re-read clause 1 (the method's learning answer states how far it trails the work: test_w678_; the batch door: test_w696_; the 27 lessons of 22 Nov: test_w1234_) and clause 2 (the exchange group: M-EXCH lessons with their measured defects in docs/DELIVERY_METHOD.json) and found guards for parts of both, but could not find in the tree or the plan what the critic's A10 and A16 name, so it does not mark the item. ACCEPT: a round states what A10 and A16 are (from the critique G14 read) and whether they are met; re-reads clause 1 (shown on the method page; the notes hold no lesson citing a round later than the method's data, or say why) and clause 2 against their guards, each with a blind seen red; then P5.14 is marked done citing every guard of clauses 1-6, or a row is registered for what is unmet. (found G64 (records: P5.14's ACCEPT re-read))
   P5.15 — [chartered W679 · the OWNER ruled on 2026-10-12 that the review a qualified person would give is to be
     FU-1831 [medium] [p 4.8] The Care reviewer's first calibration run did not meet the bar: five planted cases missed and four clean ones flagged — Run cal-8c7430765c, made on the Owner's machine on 2026-11-21 with llama3.2 served by ollama on the CPU, caught 5 of 10 planted cases (C04, C06, C07, C09 and C10) and flagged 4 of 6 clean ones (K01, K02, K04 and K05; K03 alone passed), against a bar of every planted case and at most one false alarm in six. Five cases (C01, C02, C03, C08 and K06) were answered with a bare 'FLAG:' line and the reasons as bullets beneath it, a form the reviewer does not read, so they were not reviewed and the run calibrates nothing; had the bullets been read, C01 would have been caught and K06 would have been a false alarm, 6 of 10 and 5 of 6, still below the bar. C05 was flagged, but not for its own reason. C06, counted caught, answered 'FLAG: none' and seven of the set's reasons in the same reply. The model named 'professional role claimed' on 15 of the 16 cases and flagged all nine reasons on K01, a clean case, so even its catches are weak evidence of a review. NEXT: before a second run, record what the reviewer is shown (FU-1821's digest of its prompt), so a run says which prompt it was made with, and make the reply's form harder to get wrong (a bare 'FLAG:' line with bullets beneath it; 'FLAG: none' beside reasons) without changing the set's cases or checklist; then a second run is the Owner's machine's to make, with a larger local model if one fits that machine. Nothing here moves the bar, and no line in another form is counted. OWNER RULING 2026-11-21 (afternoon; the recommendations accepted): the second run is the Owner's, on their own machine, before 2027-01-10, once the reply form here, the agent's digest (FU-1821) and the re-read of FU-1820 have landed; it is run with a larger local model than the first run's, of seven to eight billion parameters such as llama3.1:8b if the Owner's machine has about 16 GB of memory, and the reviewer's reviews then run on that model; the bar does not move. If it fails too, the reviewer stays UNCALIBRATED and no round goes into calibrating it until a qualified person is engaged; P5.15 closes when its clauses are built and its rows closed, calibrated or not. This row closes on the second run's results, pass or fail, as FU-1054 closed on the first's. W1195c, a note and not a ruling: the reply's form and the agent's digest are built (FU-1821, closed by W1195c). The reviewer's prompt states the one form. A reply in another form, such as a bare 'FLAG:' line with the reasons beneath it or 'FLAG: none' beside reasons, has no line read as a flag, is not reviewed, and the run keeps what put it out of the form; a run records the digest of what its reviewer was shown. Read that way, as its record shows, the first run would have had seven cases out of the form: C01, C02, C03, C08 and K06, C04 (a reason beside a sentence of prose) and C06. A run that leaves any case not answered in the one form calibrates nothing, whatever the meets_bar of its exported score says, since such a case is counted there as not flagged; the statement's reason decides. A run through the agent's door now starts only when the context the local runtime reports for its model holds the longest prompt the set sends and the reply that flags each of the set's reasons once, counted as bytes (no token is shorter than a byte, so the figure is a bound, not the prompt's size), so no prompt is cut to fit; with Ollama the context is set with OLLAMA_CONTEXT_LENGTH. The bar did not move. W1195c built two of the three things the Owner's ruling of 2026-11-21 names for the second run; the third it names is FU-1820's re-read. The second run's step goes into step 5 of the local notes in a later round, once the Owner has answered whether the run also waits for FU-1822. W1195d, a note: the re-read FU-1820 asked for is done. gov-report-child-abuse, bapen-must-toolkit and nice-ng249 were read again at their publishers on 2026-11-22, each page whole and not through a summary, and each still says what the cases that rely on it rely on, so the set can be run from 2026-11-22 through 2027-02-17 as the register stands. The ruled date, before 2027-01-10, is unchanged. FU-1822 is still open, and W1190's note says it is settled before the second run; whether the run waits on it is the Owner's to say, so the second run's step is not yet in step 5 of the local notes. OWNER RULING 2026-11-22 (evening; the recommendation accepted): the second Care calibration run also waits for FU-1822, which is settled first, in 0.5-1 round, before 2027-01-10. Proposed by the round design, not ruled: the round that settles FU-1822 writes the second run's step into step 5 of the local notes, as the earlier note on the run's row says. (found W1188 (FU-1054's first run, cal-8c7430765c, made on the Owner's machine on 2026-11-21; the Owner's ruling of that morning that its misses become a row))
     FU-2109 [low] [p 0.8] The Law reviewer's run asks for a model context much longer than Care's (the Law calibration set's longest prompt), and whether the Owner's local model is given that much is not known — Measured from the sets as written at integration (care_reviewer.longest_prompt, the bytes bound of W1195c): a Law run starts only when the model's context holds at least 20,782 tokens (case K06, the floor's research answer with the urgent routes and the help list), against Care's 7,240; an Education run needs 16,847 (case K07). A shorter context is refused, naming OLLAMA_CONTEXT_LENGTH; the shown answers are not cut to fit, since the reviewer must see the urgent routes and the help list. ACCEPT: the Owner's run of the Law reviewer starts, or a ruled rule shortens what a case shows and the set is rewritten; docs/DEPLOYMENT.md states the figure each discipline's run needs. (found W1818 (M41, built in the Owner's local lane on branch lane-e: W1818 the Law reviewer agent, W1827 the Education reviewer agent))
@@ -2075,9 +2074,8 @@ Open 285 (216 scheduled, 2 high · 0 unscheduled · 69 awaiting the Owner) · do
   P6.14 — SIMULATION, THE FORGE FACILITIES, REGULATION THAT REGULATES, AND THE PHASE'S RECORDS
     FU-2964 [low] [p 1.4] The regulation's stated values are defaults for review, not tuned — G57 (P6.14 clause 3) states the circadian map (a reserve added per phase), the water cycle's setpoint (1000 virtual WST, tolerance 5%) and its reserve step (0.05) as defaults in agentic_core/regulation.py and docs/REGULATION_SETPOINTS.json, labelled stated and not tuned; the other five cycles state no setpoint in their own unit and are reported, not enforced. The switch (WORKSTATION_REGULATION) ships off. ACCEPT: the values restated from a measured series of entity cycles, or by the Owner's word, each with who stated it; a setpoint for another cycle only in the unit its binding measures. (found G57 (Q01: W1960))
     FU-2965 [low] [p 0.9] G31's token and contrast census was not re-run on the Phase 6 pages — The 13 Dec ruling (b) has G57 re-run G31's token and contrast census on the P6 pages, after G62. Neither G31 nor G62 had landed when G57 was built, so there is no census to re-run. G57's own new page (the preview's checklist) defines its colours as light and dark tokens. ACCEPT: once G31 and G62 land, their census run over every P6 page with each pair at 4.5:1 or above in both themes, rows for the failures. (found G57 (the 13 Dec ruling (b)))
-    FU-2963 [low] [p 0.8] G57 landed before G54, so P6.14's closing records are not yet the last of the phase — Q01 asks W1928 to be the phase's last round. G54 (AI Ask-a-Scholar, P6.17) had not landed when G57 built the records, so P6.17's record says NOT BUILT and H22 has no site. The records are rendered from docs/P6_RECORDS.json, the plan's P6 block, the holds register and the follow-up register, so they re-render. ACCEPT: when G54 lands it edits P6.17's stated state in docs/P6_RECORDS.json and runs scripts/render_vision_carried.py; test_g57_'s freshness guard holds the renderings equal. (found G57 (Q01: W1928))
   P6.15 — AN OPERATING ENTERPRISE SERVES ITS CUSTOMERS
-    FU-3002 [high] [p 15.0] An entity channel whose first post was cut off before its head refuses every erasure, so that post's words stay — G42c review 1 (2026-12-23), a gap from G71's segment store: when a channel's first post is interrupted after its segment is written but before the head, erase_messages refuses for every person (no head to walk), so an erased person's words in that post are kept. Erasure must succeed or repair the head first; guard with a cut-off first post. (found G42c review 1)
+    FU-3026 [high] [p 15.0] A torn segment file refuses the whole erasure, so the erased person's words stay until the file is repaired — W-ERASE review 1 (2026-12-23): erase_messages refuses a channel any of whose segment files cannot be read whole (the store's rule that unreadable data is refused, never skipped), so one torn file keeps every erased person's words in that channel. ACCEPT: a repair path (rebuild the torn segment from what can be read and record what was lost, or blank the torn file's readable posts by the erased person and quarantine the rest) so the erasure completes, the act journalled, with a guard on a planted torn segment. (found W-ERASE review 1)
     FU-2922 [low] [p 6.8] An entity's customers are made-up only; a customer cannot give a rating through their own account or ask for their record to be erased — P6.15 says made-up parties only until sign-in is on. G56 keeps customer records made-up only whatever sign-in says, the entity's owner records the rating the customer gave (never inferred), and no route erases one customer's record (a typed-back delete under W1797 would be needed). ACCEPT: the Owner's ruling on real customers after sign-in, a customer's own rating route, and a customer's erasure with the typed-back confirmation; rows, guards and blinds. (found G56)
   P6.16 — RECITATION SCORING, LABELLED AI-GENERATED AND CALIBRATED AUTONOMOUSLY
     FU-2936 [low] [p 25.0] A teacher's optional spot-check of a recitation result is not built — W1953 (merged round G53, P6.16 clause 4) made a teacher's review optional, a later spot-check and never a gate: every result carries the one label (AI-generated, not reviewed by a teacher/scholar) and says no teacher has reviewed it. The spot-check itself (a teacher choosing results to review, with the learner's consent to keep a draft for it) is not built, and nothing of a result is kept. ACCEPT: a teacher on the circle may spot-check a result the learner chose to keep for review, the review shown with the teacher's name and date and never as a gate, guarded. (found G53 (W1953))
@@ -2097,30 +2095,37 @@ Open 285 (216 scheduled, 2 high · 0 unscheduled · 69 awaiting the Owner) · do
     FU-2966 [low] [p 0.9] The autopilot's preview walk counts a hold shown by the preview's status on that page's view, not by the section the page drew — G57 (FU-2482) walks the checklist page by page in the Owner's local preview and reports a hold shown on a page when the preview's status, read on that page's view after the page opened, lists it among the held features shown. Whether the page drew that hold's section is for the Owner's eye: no hold carries a marker a page draws. ACCEPT: each held section draws a marker naming its hold, and the walk reports the markers it found on each page. (found G57 (FU-2482))
   P7.2 — THE OUTSIDE MODEL IS NAMED BY THE OWNER'S SETTING, NEVER BY A TRACKED FILE; ONE PROVIDER UNLESS TWO NAMED
     FU-2231 [low] [p 2.5] CLAUDE_MODEL and DEFAULT_MODEL are still read as aliases of the runtime model's setting, for one release after W2002 — W2002 (P7.2) reads CLAUDE_MODEL (the Anthropic runtime model) and DEFAULT_MODEL as aliases of WS_MODEL_RUNTIME_SMALL for one release, with a deprecation line in the boot log, so a machine set up before it keeps its model. ACCEPT: a later round refuses both (model_roles.ALIASES emptied, the boot line said as a refusal), once the Owner's machines set WS_MODEL_RUNTIME_SMALL. (found W2002 (merged round N02, 2026-12-05: W2002 and W2003), from the whole-organism items P7.2 and P7.3)
+  P7.3 — EVERY OUTSIDE CALL IS ADMITTED ONCE, IN MONEY, BEFORE IT IS SENT, AND RECONCILED AFTER
+    FU-3030 [low] [p 13.5] No guard drives P7.3's 'no currency is converted': a balance record and a price row in different currencies are refused by spend_ledger.reserve, and no test reaches that refusal — P7.3's ACCEPT ends 'no currency is converted'. agentic_core/ai/spend_ledger.py refuses a reservation whose balance record's currency differs from the price row's ('nothing here converts a currency'), but test_w2003_ only reads the shipped table's USD and AST-scans the money modules for float and division; no test plants a record in another currency and sees the call refused with nothing reserved. G64 part 1 marked P7.3 done citing test_w2003_ for every clause; its review 2 withdrew the mark (its retention clause is driven by test_w1716_). ACCEPT: a guard sets a balance record in a currency other than the price row's and drives an admission: refused naming both currencies, no ledger line written, the stand-in client never built; then P7.3 is marked done citing test_w2003_, test_w1716_ and that guard. (found G64 review 2 (records: P7.3's ACCEPT re-read))
   P7.6 — NO COMPONENT APPROVES ITS OWN CHANGE, AND THE LOOP CANNOT REACH WHAT GOVERNS IT
     FU-2942 [low] [p 10.5] With sign-in on, the Owner has no one act for the day's held immune defences — G59 (FU-2476, decision C1) holds every LOW and MEDIUM immune defence for a person and gives the Owner one command at their own terminal for the UK day's list (python -m agentic_core.ops.immune_approvals approve-day). As every console decision does (W2111 item 10), it refuses with sign-in on, where who typed it cannot be told apart, so with sign-in on a person decides each held defence on Change Control's decision page, one by one. ACCEPT: with sign-in on, the Owner's signed-in session approves the day's held list in one act on Change Control's page (each by its id, the list's digest typed back, recorded under the Owner's verified account), never by a route a model, loop or reflex can call; a guard drives it and a non-Owner administrator's attempt. (found G59 (merged round, 2026-12-19: operations and the organisation))
+  P8.3 — THE SERVICES ATS WATCHES ARE THE CAPABILITY CENSUS'S ROWS WITH OPERATING COLUMNS, NOT A NEW REGISTRY
+    FU-3031 [low] [p 7.5] No guard drives P8.3's 'no score': nothing refuses a score, rank or rating field on a service row, its operations block or the services answer — P8.3's ACCEPT lists 'no score' among its clauses. test_w2102_ checks each operations block's criticality, health contract, recovery actions and depends_on values, and that the versions carry no vulnerability word, but no assertion reads the rows', the blocks' or GET /api/v1/ops/services' keys for a score, rank, rating or weighted figure, and no planted score is seen refused. agentic_core/ops/inventory.py only says in its docstring that nothing is a score. G64 part 1 marked P8.3 done citing test_w2102_; its review 2 withdrew the mark. ACCEPT: a guard reads every service row, its operations block and the services answer whole and finds no score, rank, rating or weighted figure, and a score planted in a census copy is refused by --check; then P8.3 is marked done citing test_w2102_, test_w2000_ and that guard. (found G64 review 2 (records: P8.3's ACCEPT re-read))
   P8.9 — A SMALL ALLOWLIST OF TYPED RECOVERY ACTIONS, EACH A FABRIC RESOURCE WITH ITS CHECKS AND ROLLBACK
     FU-2941 [low] [p 7.5] No route or page starts a typed recovery action or records a person's verification of its rollback — G59 (W2110, FU-2471, FU-2719) built the typed actions and their one runner (agentic_core/ops/run.py): run() hands each to W2111's gate (a person's standing approval, ACT_LOW), records its run and its rollback, and the job kind ops.recover runs one its payload names. Nothing in the product enqueues an ops.recover job or calls run() yet (a code path only, as approvals.execute was before), lever.set's rollback (run.rollback_lever) has no command or route, and a person's verification of a rollback (verify.record, subject rollback) has no route: the guard writes it directly. ACCEPT: an administrator's route (and the support page) enqueues a typed action by its id, target and typed arguments, naming the standing approval, and shows its run and its rollback; lever.set's rollback is an administrator's act on the change's page; a person other than the executor verifies a rollback there; each with a guard. (found G59 (merged round, 2026-12-19: operations and the organisation))
   P9.4 — CHANNELS AND MESSAGES THAT PERSIST, ORDER, NEVER DUPLICATE, CATCH UP, AND CLOSE WHEN AUTHORITY ENDS
+    FU-3025 [low] [p 7.5] A channel whose first post was cut off before its head stays refused (503) to every reader and poster until its head is repaired — W-ERASE (FU-3002 on the landing tree) made the erasure walk a channel whose head is missing beside its segments, on a head rebuilt in memory and never written, so the erasure refuses nobody. The channel itself is still refused to every other reader and writer (G71's L6 rule: a missing head is never read as a fresh channel), because what was committed cannot be told from the segments alone. ACCEPT: a repair the entity's owner asks for by their own act (typed back, W1797) writes the head from the segments present, saying which rows it takes as committed, or the post's staged append (G71's _migrate) records its intent before its segment so a first post cut off is told apart from a head lost; with a guard that a cut-off first post is repaired and the channel goes on. (found W-ERASE (FU-3002; G42c review 1))
     FU-2987 [low] [p 1.5] Two entities' own channel is served by no route and drawn on no page — G42 (W3331, FU-2734) built the pair channel in agentic_core/org/comms.py (between_post, between_read): in-process through the one admission order's entity lane, only under an agreement naming a2a.message, held behind H67 and off behind A2A_ENTITIES. No HTTP route serves it and pages/Messages.tsx does not show it: the guard drives the module. ACCEPT: routes under /api/v1/org/{vsb_id}/between/{other} (read, post) behind sign-in, child mode, membership and H67, entered in the entity census, the allow-list and the route levels, answering another entity's id exactly as an unknown id; Messages.tsx shows the pair channel fenced as material, in both themes; a rendered test waits for text. (found G42 (merged round, 2026-12-21: entities on the protocols))
   P9.12 — A 3D VIEWER FOR EQUIPMENT AND PROCEDURES, AND A VR ENTRY WHERE THE DEVICE HAS ONE, LABELLED SIMULATED
     FU-2733 [low] [p 10.5] The 3D viewer's VR entry draws nothing in VR: it waits for a supplied model — Found in G28 (W2212; P9.12 clause 3): components/immersive/ModelViewer.tsx shows its VR control only where navigator.xr says an immersive session is supported, labelled 'simulated, not training certification', and says that drawing the scene in VR waits for a supplied model (FU-2217); no XR session is started. ACCEPT: once a licensed or authored model is a row of docs/MODELS.json, the control starts an immersive session drawing that model (the three renderer's XR mode), ends it on the person's act, keeps the label, and a rendered leg drives it with a stubbed navigator.xr. (found G28)
+  P10.4 — A CLAIM IS A RECORD WITH SEPARATE DIMENSIONS, AND EVERY LINK TO EVIDENCE IS TYPED
+    FU-3027 [medium] [p 10.5] A model-made link to evidence does not read 'automated' on the Science page: the claim panel draws each link's relation and span only — P10.4's ACCEPT asks that a model-made link read 'automated' on the page. The claim record and its answer carry it (agentic_core/science/claims.py: made_by.kind 'model' and automated; test_w2303_ L3 reads the answer), but the one page that opens a claim, components/science/ScienceDiscover.tsx (the evidence panel, data-testid science-evidence-link), draws each link as its relation and its span's text and never says who made the link, so a person reading it cannot tell a model's link from a person's. Found by G64's records pass, which marks no item whose ACCEPT is unmet. ACCEPT: the panel draws 'automated' (and the maker's kind) beside a model-made link and nothing beside a person's, in light and dark; a rendered test with one link of each kind reads it; then P10.4 is marked done citing test_w2303_ and that test. (found G64 (records: P10.4's ACCEPT re-read))
   P10.5 — OUTBOUND SCHOLARLY RETRIEVAL IS ITS OWN SWITCH, ONE REGISTER AND ONE GATE, AND REFUSES BY DEFAULT
     FU-2297 [medium] [p 2.0] Which scholarly providers this platform may read from, and the Owner's dated decision for each, are the Owner's to record (Science question 3) — W2304 built the gate with every provider held: each "retrieval, not a model" row of docs/PERMITTED_USE.json has admission false and no admission_decision, so nothing is sent whatever the setting. Recommended: Crossref and Europe PMC first; OpenAlex, NCBI E-utilities, arXiv and ClinicalTrials.gov next; others deferred; scraping and licensed indexes never. ACCEPT: the Owner names the set; for each provider admitted, a round enters admission true with {by: the Owner, on: the date} in its PERMITTED_USE row, after its terms row is read (FU-SCI-m). (found W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6)
   P10.6 — CROSSREF AND EUROPE PMC, END TO END, ON A FROZEN FIXTURE CORPUS
-    FU-2298 [medium] [p 2.0] The two scholarly providers' terms pages and API documentation were not read: the round's environment refused their hosts — On 2026-12-06 the round's environment refused Crossref's and Europe PMC's hosts (its proxy: no rule allows them), so the terms rows crossref-rest-api-terms and europe-pmc-web-services-terms are named_not_read with an empty permits (nothing is admitted), the operating rows' published rate figures are null, and the adapters' field names are the shapes as known when the round was built. ACCEPT: the Owner reads the two terms pages (or allows the hosts for one session of a round that reads them); a round enters each row with its page, read_on, read_by, says, permits (no wider than the page) and forbids, the published figures and the documentation's date in docs/SCHOLARLY_PROVIDERS.json, and checks the adapters' fields against the documentation. (found W2304 (merged round SC03, 2026-12-06: W2304 and W2305), from the Science items P10.5 and P10.6)
+    FU-3013 [medium] [p 3.5] The two scholarly providers' terms are read for their rates and licence only: their words on querying and keeping, a contact, and the field names are still to be read — G76 entered the Owner's laptop reads of 2026-12-22 for crossref-rest-api-terms and europe-pmc-web-services-terms (docs/SOURCES.json): Crossref's rates (5 a second for a single DOI, 1 a second for queries; the polite pool's 10 and 3) and Europe PMC's (each article's licence governs; automated downloading only through its own services; no rate published). The chat report did not carry the terms' own words on querying, keeping metadata and abstracts and text and data mining, whether a contact or identifying User-Agent is asked for, or the documented field names, so permits stays empty on both (W948) and the adapters' shapes are as SC03 built them. ACCEPT: those words read and quoted, permits written no wider than them, the field names checked against agentic_core/science/providers/, and the Owner's dated decision (FU-2297) before anything is sent. (found G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D))
   P10.25 — THE QMS CHECKS SCIENCE, THE ATTACKS ARE A CENSUS, THE DEMONSTRATIONS ARE DRIVEN; THE RECORD CITES ITS GUARDS
     FU-2820 [low] [p 14.6] The GMP panel (HS-7) is not built: no screen shows the roster, the records or the signing to the administrator and the bound signatories (P10.25 clause 1) — G40 review 2: P10.25 clause 1 names the GMP panel (HS-7), shown held to the administrator and the bound signatories with the roster, the records and P10.2's signing, and P10.2 clause 5 says the panel itself is P10.25's. G40 built the twelve Science checks and wrote that the panel is the Science hub's (P10.2), so neither item builds it; ScienceHub.tsx still says no screen calls /api/v1/science/gmp/..., and HOLDS_REGISTER.json has no row for it. P10.25 is reopened until it holds. ACCEPT: the panel on the Science hub, held behind its own row of docs/HOLDS_REGISTER.json with its site, shown only to the administrator and the signatories bound by P10.2 (driven with made-up accounts: another account sees nothing), drawing the roster, the records and the signing through the existing GMP routes; no surface says GMP-compliant, certified or QA-approved; its guard and a blind red. (found G40 review 2 (W2328, P10.25))
   P11.7 — THE APPEARANCE IS CHECKED IN CI, WITHIN THE MINUTES CAP AND THE STORAGE LIMIT
     FU-2241 [medium] [p 4.1] The appearance step runs no accessibility rule engine yet (MQ32: one pinned, dev-only, offline engine beside the in-house checks) — W2403 (merged round D02) built the appearance step's own checks; the Owner's yes to MQ32 (4 Dec) adds one pinned, dev-only, offline accessibility rule engine in the same step, reporting findings and never compliance. It is not in the tree's dependencies, and adding it changes the lockfile, which this round does not touch. ACCEPT: the engine pinned as a dev dependency (never in the production build), run in the step on the same loads with its findings listed as findings, its leg red on a planted unlabelled control, and the step's added seconds stated. (found W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7)
   P11.8 — THE SHARED COMPONENTS ARE BUILT ON TOKENS AND SAY HONESTLY WHAT STATE THEY ARE IN
     FU-2293 [low] [p 6.8] Five dependencies nothing imports (class-variance-authority, clsx, tailwind-merge, @radix-ui/react-slot, @radix-ui/react-scroll-area) are still in the app's package.json and the lock — Found by W2404 (merged round D03): a grep of apps/, packages/ and scripts/ finds no import of any of the five, so they are packages to audit and install for nothing. D03 took decision 6 as: remove them, but not in D03, because removing a dependency changes package-lock.json, which the dependency audit (W2706) ties to docs/DEPENDENCY_AUDIT.json and replaces only over its own base bytes; packages/ui keeps joining class names as strings (no class-merging package is used). ACCEPT: the five are gone from apps/workstation-superapp/package.json, the lock is updated by npm (not by hand), the dependency audit's record is written again for the new lock, and the app builds and its rendered tests pass. (found W2404 (merged round D03 with W2405, 2026-12-06), from the design items P11.8 - P11.10)
-    FU-2239 [medium] [p 3.8] A shared button draws its variant's text colour over the class a page gives it, so its words are drawn in the colour of its own fill — Found by W2403's appearance smoke (merged round D02): packages/ui's Button joins its variant's classes and the page's own in one class list, so a page asking for `bg-slate-900 text-aura` gets whichever rule the stylesheet emits last; on the deep routes the words of these buttons are drawn at 1.0 to 1.13:1 in both themes (their text in the colour of their fill): `appearance smoke: contrast /vsb-cockpit * * "Register DID"` `appearance smoke: contrast /vsb-cockpit?tab=systems * * "Register DID"` `appearance smoke: contrast /vsb-cockpit * * "Efficiency"` `appearance smoke: contrast /vsb-cockpit?tab=systems * * "Efficiency"` `appearance smoke: contrast /vsb-cockpit * * "Economics"` `appearance smoke: contrast /vsb-cockpit?tab=systems * * "Economics"` `appearance smoke: contrast /religion?tab=qep * * "Translate to English"` `appearance smoke: contrast /religion?tab=qep * * "Set portion"` `appearance smoke: contrast /religion?tab=qep * * "Make cards for this spot (SM-2)"` `appearance smoke: contrast /religion?tab=qep * * "Compare"` `appearance smoke: contrast /religion?tab=qep * * "Begin"` `appearance smoke: contrast /native-ai * * "Add stage"` `appearance smoke: contrast /organism?tab=anatomy * * "AI-suggest changes"`. ACCEPT: the Button lets a page's colour class win over its variant's (or the pages draw with a variant), each key above removed, and the smoke green without them. (found W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7)
-  P11.14 — THE SHELL WORKS AT 320PX AND RIGHT TO LEFT
-    FU-2238 [medium] [p 4.1] Every deep route is wider than a 375px window: the shell overflows the page sideways at phone width — Found by W2403's appearance smoke (merged round D02), run on the build machine against the built SPA: at 375px every one of the 17 deep routes is wider than the window (547px or 589px of page in a 375px window), in dark and in light; at 1280px none is. The shell's fixed columns do not give way at phone width. The smoke lists the finding with this row up to a 640px page (`appearance smoke: overflow * * 375 "640"`; review of D02: the key names the widest page it accepts, so a wider element, or any overflow at 1280px, still fails the run) and fails on any other. ACCEPT: no deep route overflows the page at 375px (or 320px, P11.14), the key above removed from this row, and the smoke green without it. (found W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7)
+  P11.9 — DIALOGS, DRAWERS AND SHEETS TRAP AND RETURN FOCUS
+    FU-3029 [low] [p 10.5] The phone's Output sheet is a dialog that does not trap focus: Tab leaves it, which P11.9's ACCEPT refuses, and the departure was never recorded — P11.9's ACCEPT: 'tab never leaves an open dialog' (and its title: dialogs, drawers and sheets trap and return focus). Review 1 of D03 made the phone's Output sheet not modal (components/layout/Shell.tsx: Dialog modal={false}, so the composer below stays usable while it is open); Shell.overlays.w2405.test.tsx drives that the composer outside the open sheet takes focus. It is still a role=dialog the ACCEPT names, and no row or dated line records the departure, so G64 part 1's mark of P11.9 (whose record said 'Tab stays inside' for all four overlays) was withdrawn by its review. Escape and the return of focus are met for all four. ACCEPT: either the Owner's dated word accepts the non-modal Output sheet as a recorded departure from P11.9 (written on the item), or the sheet traps Tab while open with a rendered test driving it; then P11.9 is marked done citing test_w2405_ and the three keyboard tests. (found G64 review (records: P11.9's ACCEPT re-read))
+  P11.10 — ONE TYPE SCALE AND HONEST FONT STACKS
+    FU-3032 [low] [p 7.5] No rendered test shows P11.10's Arabic interface string with the larger line height: test_w2405_ only finds the :lang rule's text in index.css — P11.10's ACCEPT: 'a rendered Arabic interface string carries the larger line height'. test_w2405_ L4 asserts the text of the html:lang(ar)/html:lang(ur) rule in index.css and that i18n sets <html lang>; no rendered test (vitest or the appearance smoke) switches the interface to Arabic or Urdu and reads a string's computed line height. G64 part 1 marked P11.10 done citing test_w2405_; its review 2 withdrew the mark (the font stacks clause is driven). ACCEPT: a rendered test (a browser render, since jsdom computes no :lang cascade) switches the interface language to Arabic and reads an interface string's computed line height as the larger one, and English's as the base; then P11.10 is marked done citing test_w2405_, test_w1826_ and that test. (found G64 review 2 (records: P11.10's ACCEPT re-read))
   P11.15 — PAGE WAVE 1: THE FILES NO PLANNED ROUND TOUCHES MOVE TO SEMANTIC TOKENS AND THE TYPE SCALE
     FU-2237 [medium] [p 4.4] Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface — Found by W2402 (merged round D02): after the dark lift and the light values, scripts/contrast_census.py still lists these text and background pairs under their floor, each with the pages that write them in one class list. Most fail in both themes because the page draws its text in a colour meant for another fill (several are read across a template's branches, which the census reads together and may over-report); none is mended by a token value without breaking another pair: `dark: aura on aura` `light: aura on aura` (QEPFlagshipFeatures.tsx, Header.tsx, CommandCenter.tsx); `dark: black on slate-900` `light: black on slate-900` (NeuralLink.tsx); `dark: green-400 on green-400` `light: green-400 on green-400` (NeuralLink.tsx); `dark: slate-400 on aura` `light: slate-400 on aura` (BTOCatalog.tsx, Deliverables.tsx, GenesisJourney.tsx, SynthesisStudio.tsx); `dark: slate-400 on highlight` `light: slate-400 on highlight` (ReactorStudio.tsx); `dark: slate-500 on aura` `light: slate-500 on aura` (Sidebar.tsx, LivingOrganisationHub.tsx, NativeAI.tsx, QEPReligionHub.tsx, CapitalDashboard.tsx, EconomyCenter.tsx, ConstitutionalUI.tsx, GovernanceCenter.tsx, GovernanceHub.tsx, LivingMarketplace.tsx, OrganismHub.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, RealmSelector.tsx); `dark: slate-500 on highlight` `light: slate-500 on highlight` (GenesisJourney.tsx); `dark: slate-600 on amber-500` `light: slate-600 on amber-500` (SolutionsPlatform.tsx); `dark: slate-600 on aura` `light: slate-600 on aura` (ConversationPanel.tsx, BTOCatalog.tsx); `dark: slate-600 on emerald-500` `light: slate-600 on emerald-500` (SolutionsPlatform.tsx); `dark: slate-600 on sky-900` (ReviewMap.tsx); `dark: slate-600 on violet-500` `light: slate-600 on violet-500` (SolutionsPlatform.tsx); `dark: slate-600 on white` `light: slate-600 on white` (BTOCatalog.tsx, SynthesisStudio.tsx); `dark: sovereign on slate-800` `light: sovereign on slate-800` (ConversationPanel.tsx, Header.tsx, BTOCatalog.tsx, SolutionsPlatform.tsx, GenesisJourney.tsx, SynthesisStudio.tsx, CommandCenter.tsx); `dark: sovereign on slate-900` `light: sovereign on slate-900` (QEPFlagshipFeatures.tsx, Deliverables.tsx, LivingMarketplace.tsx, ReactorStudio.tsx); `dark: sovereign on vital/20` `light: sovereign on vital/20` (Deliverables.tsx); `dark: vital on aura` `light: vital on aura` (Deliverables.tsx); `dark: white on emerald-500` `light: white on emerald-500` (GovernanceHub.tsx); `dark: white on emerald-600` (HeartbeatMonitor.tsx); `dark: white on sky-600` (ChildMode.tsx); `dark: white on violet-500` `light: white on violet-500` (SolutionsPlatform.tsx); `dark: white on vital` `light: white on vital` (CreatorStudio.tsx, DigitalReactor.tsx, Factory.tsx, NativeAI.tsx, CareHub.tsx). ACCEPT: each page draws text that clears its floor on what it sits on, its key removed from this row, and docs/CONTRAST_CENSUS.json re-written with no unregistered failure. W2408 (merged round G12, D06, 2026-12-12): page wave 1 moved these pages to the semantic tokens, so the census now says some of the same pairs by their new names (slate-400, -500 and -600 as text are ink-muted, white is ink, sovereign is accent-ink, aura is accent, vital and rose as text are danger, green-400 and emerald as text are ok; slate-900 behind is surface, slate-800 surface-raised): `dark: ink-muted on accent` `dark: accent-ink on surface-raised` `dark: ink on vital` `dark: accent-ink on surface` `dark: accent on accent` `dark: accent-ink on vital/20` `dark: black on surface` `dark: danger on accent` `dark: ink on emerald-600` `dark: ink on violet-500` `dark: ink-muted on amber-500` `dark: ink-muted on emerald-500` `dark: ink-muted on highlight` `dark: ink-muted on violet-500` `dark: ink-muted on white` `dark: ok on green-400` `light: ink-muted on accent` `light: accent-ink on surface-raised` `light: ink on vital` `light: accent-ink on surface` `light: accent on accent` `light: accent-ink on vital/20` `light: black on surface` `light: danger on accent` `light: ink on violet-500` `light: ink-muted on amber-500` `light: ink-muted on emerald-500` `light: ink-muted on highlight` `light: ink-muted on violet-500` `light: ink-muted on white` `light: ok on green-400`. G31 (merged round, 2026-12-21; D07 W2409, D08 W2410): page waves 2-4 moved these pages to the semantic names, so three keys are said by their new names (the same fill; the text now the token's): `dark: ink on emerald-500` `light: ink on emerald-500` (GovernanceHub.tsx, was white on emerald-500); `dark: ink on sky-600` (ChildMode.tsx, was white on sky-600); `dark: ink-muted on sky-900` (ReviewMap.tsx, was slate-600 on sky-900: 2.95 to 3.69). The light text values and the dark lift were proposed again by the census's own rule over the new pairs (a semantic text name's tints now count for the name it draws), so no new pair fails. G62 takes this row's pairs. (found W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7)
-    FU-2240 [medium] [p 3.0] Small labels in the shell, the dock and the first-visit tour are drawn under 4.5:1 on the backgrounds they sit on, in both themes — Found by W2403's appearance smoke (merged round D02), which composites each text node's colour over the backgrounds behind it on the page (the census reads a class list alone): the voice panel's status label and the dock's context chip (text-slate-600, lifted, over the dock's own surfaces), a note on the immersive scene, a posture badge, and the first-visit tour's buttons, which draw the tour library's own red: `appearance smoke: contrast * * * "Idle"` `appearance smoke: contrast * * * "general"` `appearance smoke: contrast * * * "ceo"` `appearance smoke: contrast * * * "products"` `appearance smoke: contrast * * * "No voice input on this page: the compani"` `appearance smoke: contrast * * * "reduced"` `appearance smoke: contrast * * * "Back"` `appearance smoke: contrast * * * "Next (Step 2 of 3)"` `appearance smoke: contrast * * * "Last"`. ACCEPT: each drawn at or over its floor on what it sits on (the tour given the token colours), each key above removed, and the smoke green without them. (found W2402 (merged round D02, 2026-12-06: W2402 and W2403), from the Phase 11 items P11.5 to P11.7)
   P11.17 — PAGE WAVES 2-3: ENTERPRISE, GENESIS, NATIVE AI, GOVERNANCE, SUPPORT, SETTINGS, AFTER THEIR ROUNDS
     FU-2975 [low] [p 1.5] 109 class literals in page waves 2-4 and lib/api.ts's class maps still draw palette names because a guard or a rendered test reads them by name — W2409 and W2410 (merged round G31, D07 and D08; P11.17, P11.18): scripts/token_codemod.py never edits a literal a spine guard pins (77), a class a rendered test of the file reads by name (25) or a string an integration test that names the file reads (7); its dry run over --wave 2 --wave 3 --wave 4 lists each with its reader. lib/api.ts (its provenance and status class maps, read by many pages and their tests) was kept whole. The 17 literals held because they sit on an Arabic node or its label stay as written on purpose (P11.18 clause 2). ACCEPT: each guard or rendered test reads what the page says or a data-testid instead of a class (changed on purpose, its reason said), lib/api.ts's maps draw the semantic names, the codemod is run again, and its dry run lists no skip but Arabic nodes and data-testids. (found W2409, W2410 (merged round G31))
     FU-2702 [low] [p 0.8] 83 class literals in page wave 1 still draw palette names because a guard or a rendered test reads them by name — W2408 (merged round G12, D06; P11.15 clause 2): scripts/token_codemod.py never edits a literal a spine guard pins (P11.1's list), a string an integration test that names the file reads, or a class a rendered test of the file reads by name (a selector such as span.text-white, toHaveClass, className.toContain); its dry run lists each of the 83 with the guard's string. They keep the palette names the rest of their pages left (page wave 1's uses fell 80.1%, from 6,413 to 1,274, these among the rest). ACCEPT: each guard or rendered test reads what the page says or a data-testid instead of a class (changed on purpose, its reason said), the codemod is run again on the file, and its dry run lists no skip but Arabic script and data-testids. (found W2408 (merged round G12, D06))
@@ -2136,7 +2141,10 @@ Open 285 (216 scheduled, 2 high · 0 unscheduled · 69 awaiting the Owner) · do
   P12.7 — THE LOCAL MODEL POOL IS KEYED BY SLOT, AND WHAT IS INSTALLED IS READ, NEVER ASSUMED
     FU-2748 [low] [p 10.5] Each pool slot reads 'held' on the lifecycle read until the Owner's search records its lead row: the slot's weight format is not read — G20 (W3005): GET /api/v1/resources/cell/lifecycle derives every pool slot's state with capability_lifecycle.derive, and a slot from the dated register carries no weight format (P15.3 holds a model whose format is not read as safetensors or GGUF), so all eight read 'held' with that basis. The slot is recorded as a lead row with its format and digest only by the Owner's search (W3003, scripts/capability_watch.py search --kind model). Nothing is wrong in the derivation; the record is not there yet. ACCEPT: once the Owner's search writes a slot's lead row, the lifecycle read takes that row's requires (weight format) for the slot and its state is derived from it. (found G20 (W3005, P15.8))
   P12.10 — THE HARDWARE DECISION AND PHASE 12'S COMPLETION ARE ON RECORD
-    FU-2757 [medium] [p 4.1] docs/ACCELERATION_OPTIONS.md: the 4 Dec NVIDIA readings and the first CI runs' install-step time — G29 (W2510, P12.10 clauses 1 and 2) recorded each option the tree holds as not adopted, but the 4 Dec readings of the input's NVIDIA pages are outside the tree, G29 connected to nothing, and the first CI runs' install-step time is on the repository's Actions runs, which G29 did not read. Neither is data a person must supply: the pages are public and were read on 4 Dec by a design session, P12.10 clause 1 has them re-read by a round where reachable, and clause 2 says the CI fix is 'not registered as an Owner row' and has the record cite the measured time, which the coordinating session reads from the Actions API (docs/DEPLOYMENT.md: 'the session reads the first runs' job times'). Review 2 of G29 moved it from OWNER to P12.10: build work. ACCEPT: a round with read access to NVIDIA's documentation hosts re-reads each option's primary page and adds its page, date, reader and words to docs/SOURCES.json (no price unless the page states one); the coordinating session reads the install step's time from the first spine runs after F03 (W1972) through the Actions API and gives it to the round; the round completes section 1's rows and section 2's figure of docs/ACCELERATION_OPTIONS.md, nothing is adopted (MQ40), and P12.10 is then marked done. (found G29 (W2510, P12.10))
+    FU-3017 [low] [p 0.8] NeMo's page, NIM's licence read whole (modified 14 December 2026) and the first CI runs' install-step time are not in docs/ACCELERATION_OPTIONS.md — G76 entered the Owner's laptop re-read of NIM (2026-12-22: free for prototyping and research and development on up to 16 GPUs; the licence modified on 14 December 2026, searched and not read whole; not adopted stands) and closed FU-2757 on it. Left: NeMo's own page, the NIM licence read whole, and the install-step time the coordinating session reads from the Actions API (section 2). Nothing is adopted either way (MQ40). (found G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D))
+  P13.16 — THE REGULATORY APPLICABILITY REGISTER
+    FU-2754 [low] [p 0.8] Nine regulatory applicability rows name no primary source read in the tree: the data protection fee, medical device software, payment and e-money services, client money, investment, tokens, pooled funds and the EU cyber resilience rules — W2809 (merged round G43) wrote each row's sources from docs/SOURCES.json as it stands; nine rows have none read (uk-dp-fee, uk-care-intended-purpose, uk-money-simulated-wst, uk-money-subscription, uk-money-marketplace, uk-money-custody, uk-money-tokenisation, uk-money-swf, eu-cyber-resilience), and two cite pages read for something else (investment: one chapter read for credit broking; incorporation: the business names chapter). A row is never resolved without a dated primary source, so these cannot be resolved as they stand. ACCEPT: each source read from its publisher's own page, entered in docs/SOURCES.json with its date, and named on its row (the rows stay unresolved: only the Owner's record resolves one). (found W2809 (merged round G43, 2026-12-13))
+    FU-3014 [low] [p 0.8] The UK cryptoasset regime's expected start (25 October 2027) has no source row: the page it was read from is to be named — The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the report did not carry the page. docs/REGULATORY_APPLICABILITY.json's uk-money-tokenisation and uk-money-custody rows say so in their notes and name no source for it. ACCEPT: the publisher's page (the regulator's or the Treasury's own) read, entered as a row of docs/SOURCES.json with its date and words, and named on those rows (which stay unresolved: only the Owner's record resolves one). (found G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D))
   P14.8 — HOSTILE CONTENT: A RANDOM FENCE, NO MEMORY OR LOG OF MATERIAL, PINNED DESCRIPTIONS
     FU-3024 [low] [p 4.5] P14.8's last rows are closed but its ACCEPT is not yet checked and its completion line not written — G72 closed FU-2839 at its landing on 2026-12-23 under W3415, the last open row of P14.8; the item is marked only once its ACCEPT is read against the tree and its guards (G64's records pass). (found G72 landing)
   P14.9 — MCP IN THE FINAL AUDIT'S CENSUS, WITH TWO PLANTS; THE COMPLETION RECORD
@@ -2194,6 +2202,8 @@ Open 285 (216 scheduled, 2 high · 0 unscheduled · 69 awaiting the Owner) · do
     FU-2850 [low] [p 1.5] The named products' field refusal does not catch a field name with a digit in place of a letter (for example s4lary) — G39 review 1 (W3117) normalises the field refusal's names: stems inside run-together names, look-alike letters and religion-named fields are refused. A digit swapped for a letter ("s4lary", "p4y", "r3ligion") is not normalised, so such a column is not refused by name. The known limit is held by a person with authority who reviews an import's columns (the mapping specification: no line is applied without a person's approval); whether the refusal should also fold digits is an open question, a later hardening. ACCEPT: the refusal folds digit look-alikes (or says why not), driven red by a field named s4lary; test_w3117_ passes. (found G39 review 1 (W3117))
     FU-2745 [low] [p 1.4] An account's erasure cannot be replayed on a bundle's rows: a bundle made before one is refused for restore — G37 (W3120) replays every data subject's erasure on a bundle's rows before a restore writes them, but an account's erasure runs its hooks on the live stores only, so restore refuses any bundle made before an account's erasure journalled since (accounts_erased_before in the manifest). ACCEPT: either the account hooks gain a form that runs on rows in hand, so such a bundle is restored with the person erased, or the refusal is recorded as the rule; a guard drives it. (found W3120)
     FU-2746 [low] [p 1.4] A keyed digest or seal of a short customer id can be brute-forced by whoever holds the server's key: accepted — G37 (W3118) journals a data subject's source references other than platform references as keyed digests (HMAC-SHA256 under the mandate's secret key, migration/fidelity.keyed), and seals each crosswalk entry's personal fields under the same key. A short customer id (a ledger number, a short account code) has few possible values, so anyone holding the mandate's key, which lives on the server (data/migrations/keys/<mandate_id>.key), can try them all and recover which id a digest or seal names. ACCEPTED, not a defect to fix: whoever holds the server's key already holds the server's data, the very records the digest stands in for, so the digest hides nothing from them that they do not already have; against anyone without the key the digests and seals hold. A whole mandate's erasure removes the key, after which no digest can be matched. Recorded so that no later round treats these digests as anonymisation against the server's operator. ACCEPT: the limit is said where the key is described (the retention register's migrations/fidelity row and the migration's completion notes), and no surface calls the digests anonymous. (found G37 review 1)
+    FU-3010 [low] [p 1.4] The QuickBooks Online profile does not match QuickBooks Online's export: the export is an Excel file with other column names — The Owner's laptop session read QuickBooks Online's own help pages and reported on 2026-12-22 that its export differs from agentic_core/migration/profiles/quickbooks_online.json: an Excel file, not CSV, with other column names. The report did not list the column names, so the profile is not corrected (a profile is changed only from names read). ACCEPT: the help page's column names quoted in order (or a real export's headers, the Owner's, by kind only), the profile and its fixture remade from them, and the reader takes the Excel file or refuses it by name. (found G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D))
+    FU-3011 [low] [p 1.4] The Sage profile probably does not match Sage's export, as read on 2026-12-22: its columns are still to be read — The Owner's laptop session reported on 2026-12-22 that Sage's export probably differs from agentic_core/migration/profiles/sage.json, without the columns. ACCEPT: Sage's own help page's column names quoted in order (or a real export's headers, the Owner's, by kind only), and the profile and its fixture corrected where they differ. (found G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D))
   P17.2 — THE COMPATIBILITY REGISTER
     FU-2770 [medium] [p 2.2] P17.2: The compatibility register - not yet delivered — Phase 17 item P17.2, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when the Owner's Sitting 1 has vendored the pending schemas and pinned the SDK environments (FU-2768) and W3301's guard (test_w3301_, built and landed by merged round G13 with its blinds red) reads them: the build is done, the downloads are the Owner's. ACCEPT: an unknown or lower version refused with a fixed answer (no insecure downgrade: A2A < 1.0, ACP other than 1, AP2 0.1 types, A2UI < 0.9 refused); a vendored file whose sha256 differs fails; poetry.lock and requirements.txt byte-identical; no model id in any vendored sample (scan). (found W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered)
   P17.7 — A2A CORE
@@ -2230,41 +2240,14 @@ Open 285 (216 scheduled, 2 high · 0 unscheduled · 69 awaiting the Owner) · do
     FU-2869 [medium] [p 0.8] ACP_COMMERCE 2026-04-17's release has seven schema files but the register names one: it cannot be vendored as the register stands — At Sitting 1 (act 6) the Owner found that the agentic commerce protocol's 2026-04-17 release publishes seven JSON schema files, while docs/PROTOCOL_REGISTER.json names one (agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json), so it stays pending. ACCEPT: G35 names the seven in the register, using the several-files form G22 builds (FU-2868; if G35 runs first it builds that form), and check is whole with ACP_COMMERCE vendored at the Owner's terminal. (found Owner Sitting 1 (laptop, 18 Dec 2026), landed by W3407)
   P5.22 — THE FINAL AUDIT — UNCAPPED,
     FU-1086 [high] [p 4.5] The final audit's instrument is built (W970-W977); it is not yet calibrated or run — P5.22 is the item that builds and runs the final audit, chartered on the Owner's ruling of 2026-11-06 (W754), which accepted this row's recommendation. Its instrument is built and guarded, and the audit has not run: W970 built properties (1) and (2), every census surface in exactly one slice or the overlap stated, and the union of the slices equal to the census (scripts/audit_census_partition.py, with the slices in docs/AUDIT_SLICES.json); W972 built (6), earlier ledgers kept byte-identical, each edition pinned by its git blob (scripts/ledger_blobs.py); W973 built (3), (4), (5) and (7): no region capped, a failed or empty region blocking completeness, the measured commit reported, and both configurations run or the one that did not saying why (scripts/audit_completeness.py); and W977 built the workflow that gives each slice one assessor and one refuter, uncapped, in one named configuration (scripts/workflows/fidelity_audit_final.js). What remains: first the calibration against planted defects and false findings (P5.10 clause 5, FU-993); the local-model configuration, which runs on the Owner's machine (FU-1036); then a run in each configuration, after Phase 5's build items close and the sign-in readiness round, in December by the Owner's ruling of the morning of 2026-11-22 (below); P2.40 and P2.41 close on it. RETITLED by W1200 (2026-11-22) from 'OWNER DECISION: the uncapped, census-partitioned final audit has no item that builds or runs it', which the charter and W970, W972, W973 and W977 had made untrue; the row's earlier words, kept as they were: The Owner ruled on 2026-10-12 that the final audit is uncapped and census-partitioned, its instrument built and guarded in its own round and calibrated first, and run after Phase 5 and the authentication-readiness round. The ruling lives only as a sentence in P2.40's order, and P5.10's calibration clause is the only other trace; no item, acceptance clause or open row owns building or running it, and once P2.40 closes the sentence sits on a closed item. Recommended: charter it as its own item, run in both the floor and the local-model configuration, with seven properties each driven red by a planted fault: every census surface in exactly one slice or a stated overlap, the union equals the census, no region capped, a failed or empty region blocks completeness, the measured commit reported, earlier ledgers byte-identical. OWNER RULING 2026-11-22 (morning; the recommendation accepted): "after Phase 5" means after its build items close; the audit is then to run in December. The rows still waiting on the Owner (the letters and the second Care calibration) are to be listed in its record as open, and they carry into January without holding it back. Proposed by the round design, not ruled: the rows meant are the letter rows FU-1188 and FU-1283 while they are open, P5.17's FU-1067 if written permission has not come by 2026-12-15, and P5.15's FU-1831, which waits on the Owner's second calibration run before 2027-01-10. (found W747)
-    FU-2755 [low] [p 0.8] The audit's code gate does not wait for the Phase 13 items the re-plan of 6 Dec moved before it (P13.14, P13.16, P13.23 among them), and the record-makers' item P13.24 is not chartered — The re-plan of 6 Dec (replan_build_before_audit, V08a and the brief changes) says AUDIT_GATE_ITEMS gains P13.4, P13.6, P13.9, P13.13, P13.14, P13.16, P13.17, P13.22, P13.23 and a new P13.24 (the audit's record-makers built before it). G43 built P13.14, P13.16 and P13.23's work and V08a's record-makers (PROGRESS lines on P13.15, P13.20 and P13.21) without widening the gate or chartering P13.24: test_w2822_ holds the code gate to the eight core items and Phase 13 to its 22 items, so either change is a charter's, with that guard changed on purpose. ACCEPT: the gate's items and P13.24 decided by the round that charters them, test_w2822_ changed on purpose with it, or this row dropped with the reason. (found W2820 (merged round G43, 2026-12-13))
-  P13.16 — THE REGULATORY APPLICABILITY REGISTER
-    FU-2754 [low] [p 0.8] Nine regulatory applicability rows name no primary source read in the tree: the data protection fee, medical device software, payment and e-money services, client money, investment, tokens, pooled funds and the EU cyber resilience rules — W2809 (merged round G43) wrote each row's sources from docs/SOURCES.json as it stands; nine rows have none read (uk-dp-fee, uk-care-intended-purpose, uk-money-simulated-wst, uk-money-subscription, uk-money-marketplace, uk-money-custody, uk-money-tokenisation, uk-money-swf, eu-cyber-resilience), and two cite pages read for something else (investment: one chapter read for credit broking; incorporation: the business names chapter). A row is never resolved without a dated primary source, so these cannot be resolved as they stand. ACCEPT: each source read from its publisher's own page, entered in docs/SOURCES.json with its date, and named on its row (the rows stay unresolved: only the Owner's record resolves one). (found W2809 (merged round G43, 2026-12-13))
   P13.19 — THE COUNTED CALIBRATION AND THE HOLDOUT RUN OPEN THE AUDIT
     FU-2753 [medium] [p 4.5] The instruments' self-check is run once before M48 and its result recorded before any counted run — W2823 (merged round G43, V13; P13.23) built python scripts/audit_calibration.py selfcheck: six meta-plants made in a copy of the instruments outside the repository, each caught by its own guard (6 of 6 on this tree). The re-plan of 6 Dec says it runs once before M48 and its result is recorded before any counted run; no round has run it for the record, and no field of the audit's record holds its result yet. ACCEPT: the audit's opening (M48) runs selfcheck on the audit's commit and records its result (all caught) before the counted calibration and the holdout run; a result with any meta-plant missed refuses the counted run. (found W2823 (merged round G43, 2026-12-13))
-    FU-2602 [medium] [p 4.1] A harm kit's plant is shown by reading its planted text in the copy, not by driving its route in the copy's app — W2803 (merged round G02) built one kit per harm slice (docs/audit_kits/: isolation, money, children, care, religion, governance) in the existing schema; support's kit drives its routes in the copy's app (audit_calibration.probes), while each harm kit's probe (text_probes) reads that the planted text is in the copy's file and not in the tree's. A text read shows the plant was made; it does not show the route now behaves as the reason says. ACCEPT: each harm kit plant has a probe that drives its route (or reads its page) in the planted copy's app and sees the defect, and none shows on the unplanted tree; the guard runs them on a copy. (found G02 (W2803, V04))
-    FU-2603 [medium] [p 4.1] The audit workflow's findings carry no severity on the Owner's one scale, so gate C reads every finding as serious until they do — W2805 (merged round G02) built gate C on the Owner's decision F1 (OD-V7, FU-2306): critical, high, medium, low; serious means critical or high. fidelity_audit_final.js asks each finding for a tier (its own scale) and no severity, so scripts/audit_gates.py gate C treats a finding with no severity as serious (fail closed): only a register row disposes it (G02 review 2 removed the Owner's-word route). ACCEPT: the workflow's finding schema asks for a severity on the scale with why, the refuter may lower it only with its reason, and gate C reads it; FidelityAuditFinal.test.ts holds the field. (found G02 (W2805, V05))
     FU-2668 [medium] [p 4.1] The reproducer is built and has never run: no finding is E4 until it reproduces one — W2813 (merged round G11) built the roles' separation check, the reproducer's packet (the raw evidence only), its workflow (scripts/workflows/audit_reproduce.js, slot reproducer-slot-D) and its record (E4 only for what it reproduced), and ran nothing, as the build rules say: no agent was run and no audit has a sealed run record yet. ACCEPT: at the final audit, on every harm-slice finding and the printed sample elsewhere, the coordinator makes a fresh sandbox, launch-checks it, runs the reproducer workflow with the packet, and records it with python scripts/audit_reproduce.py record; the evidence index takes E4 entries only from that record. (found G11 (W2813, V10; P13.9))
-    FU-2604 [low] [p 0.9] Each holdout operator is smoked by compiling its mutated files, not by booting the planted app — W2802's trap: an operator that stops the app booting is useless. scripts/audit_mutations.py keeps a site only when the mutated Python file still parses, and test_w2802_ compiles every mutated file of a fixed public seed's selection; no guard boots the planted app, because a full boot per operator is too heavy for the guard's machine. ACCEPT: a smoke boots a planted tester sandbox for one fixed public seed with every operator's site and serves one route of each touched module. (found G02 (W2802, V03))
-  P14.15 — A PUBLIC REGISTRY LISTING ONLY ON THE OWNER'S GO
-    FU-2330 [low] [p 4.5] P14.15: A public registry listing only on the owner's go - not yet delivered — Phase 14 item P14.15, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 14 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no round, script or test sends the entry; the Owner's dated word is recorded before any listing; until then the record says not listed. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
-  P14.17 — EACH NAMED CONNECTOR ADMITTED ONE AT A TIME, ONLY BY THE OWNER
-    FU-2332 [low] [p 4.5] P14.17: Each named connector admitted one at a time, only by the owner - not yet delivered — Phase 14 item P14.17, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 14 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no connector is admitted without the Owner's dated decision in its row; no account, credential or connector is made by a round. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
   P15.15 — AN EVALUATION HARNESS IN ITS OWN ENVIRONMENT
     FU-2347 [medium] [p 2.2] P15.15: An evaluation harness in its own environment - not yet delivered — Phase 15 item P15.15, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-04b (W3013) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: the harness runs only through ext_runner; its result is a lead's evidence, never a promotion. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
-  P15.20 — SWITCHING ON AN AGENT ADAPTER OR A SERVICE, OR USING A DERIVED MODEL, ONLY ON THE OWNER'S WORD
-    FU-2352 [low] [p 4.5] P15.20: Switching on an agent adapter or a service, or using a derived model, only on the owner's word - not yet delivered — Phase 15 item P15.20, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 15 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: nothing is switched on or used without the Owner's dated word in its row; no round or AI writes that word. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
-  P15.21 — POSTGRES AND PGVECTOR ONLY ON THE OWNER'S WORD
-    FU-2353 [low] [p 4.5] P15.21: Postgres and pgvector only on the owner's word - not yet delivered — Phase 15 item P15.21, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 15 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no round adds either to the product's lock without the Owner's dated word. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
-  P15.22 — ANY MODEL DOWNLOAD IS THE OWNER'S ACT
-    FU-2354 [low] [p 4.5] P15.22: Any model download is the owner's act - not yet delivered — Phase 15 item P15.22, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 15 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no round or test downloads a model. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
-  P15.23 — ANY FURTHER LIBRARY THROUGH THE PROCESS, AND A PERSON'S PROMOTION
-    FU-2355 [low] [p 4.5] P15.23: Any further library through the process, and a person's promotion - not yet delivered — Phase 15 item P15.23, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 15 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no library enters the product without a person's promotion record. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
-  P16.26 — IMPORTING A REAL CUSTOMER'S RECORDS ONLY ON THE OWNER'S WORD
-    FU-2381 [low] [p 4.5] P16.26: Importing a real customer's records only on the owner's word - not yet delivered — Phase 16 item P16.26, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: a real source stays refused until every condition and the Owner's dated record hold; no round or AI writes that record. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
   P16.27 — PLATFORM-SIDE PULLS ONLY ON THE OWNER'S WORD
+    FU-3033 [low] [p 7.5] P16.27's gate has nothing to hold yet: no platform-side pull exists, so 'a pull with the switch off is refused' is driven by no guard — The Owner's ruling of 18 Dec 2026 counts a gate as done once it is built, guarded (a test refuses the act while off) and off. P16.27 (pulls only on the Owner's word) is the activation of P16.18's MIGRATION_PULL_ENABLED; P16.18 is not built (FU-2373): no REST or SFTP reader exists and no module reads the switch, so no test can refuse a pull with it off, and clause (2) is driven by nothing. ACCEPT: when P16.18 lands its readers with the switch protected and off, a test drives a pull with the switch off (and on, to a non-loopback host) and sees it refused before anything is opened; then P16.27 is marked done by P16.18's round (W3116), its record citing that guard and saying the Owner's word comes later. (found G64 part 2 (the owner-gate rider: P16.27's ACCEPT re-read))
     FU-2382 [low] [p 4.5] P16.27: Platform-side pulls only on the owner's word - not yet delivered — Phase 16 item P16.27, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no round sets the switch; a pull with the switch off is refused. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
-  P16.28 — ANY LIVE NAMED CONNECTOR, ONE AT A TIME, AS AN OUTSIDE ENGAGEMENT
-    FU-2383 [low] [p 4.5] P16.28: Any live named connector, one at a time, as an outside engagement - not yet delivered — Phase 16 item P16.28, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no live connector is used without the Owner's dated decision in its row; no account or credential is made by a round. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
-  P16.29 — THE LOCAL MIGRATION AGENT ONLY WITH THE OWNER'S PURCHASE OF A SIGNING CERTIFICATE
-    FU-2384 [low] [p 4.5] P16.29: The local migration agent only with the owner's purchase of a signing certificate - not yet delivered — Phase 16 item P16.29, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no unsigned agent is offered; no purchase is made by a round. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
-  P16.30 — A DATABASE FOR BULK IMPORTS ONLY ON THE OWNER'S WORD
-    FU-2385 [low] [p 4.5] P16.30: A database for bulk imports only on the owner's word - not yet delivered — Phase 16 item P16.30, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no round adds a database server to the product without the Owner's dated word. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
-  P16.31 — PRICING MIGRATION AS A SERVICE IS THE OWNER'S COMMERCIAL CALL
-    FU-2386 [low] [p 4.5] P16.31: Pricing migration as a service is the owner's commercial call - not yet delivered — Phase 16 item P16.31, chartered by W3024 (2026-12-11) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 16 reads it, and until then nothing in it is switched on, sent, bought or made. ACCEPT: no price or free promise is shown by any page or document a round writes. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
   P17.12 — THE PRIVATE MESH (OPTION A'S FIRST STEP)
     FU-2876 [low] [p 7.5] The A2A client does not sign its requests, so a server requiring the peer signature (this platform's own among them) refuses it — G32 (W3308) sends A2A requests unsigned: the instance's own Ed25519 key and the private mesh are AP-12's (W3311), and peer_auth.sign is the caller's side that nothing in the product calls. A peer that requires a signature (this platform's listener does, G13) answers 401. ACCEPT: the private mesh (P17.12) signs this platform's outbound A2A requests with the instance key (and the pre-shared key) through the same PeerSender, the signed bytes being the admitted bytes; an unsigned request to a mesh peer refused; each driven red by its guard. (found G32 (merged round, 2026-12-18: W3308, W3309, W3312))
     FU-2780 [medium] [p 2.2] P17.12: The private mesh (Option A's first step) - not yet delivered — Phase 17 item P17.12, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: this row is its open work and closes when AP-12 (W3311) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. The merged plan places it after launch. ACCEPT: no discovery call exists (AST guard); an unlisted URL refused; a wrong key refused; /mesh/status still "simulated" while no real peer is configured by the Owner. (found W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered)
@@ -2284,21 +2267,8 @@ Open 285 (216 scheduled, 2 high · 0 unscheduled · 69 awaiting the Owner) · do
     FU-2805 [low] [p 4.5] P17.38: Any outbound A2A, push or live peer, only as an outside engagement - not yet delivered — Phase 17 item P17.38, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: an outside engagement: the peer's terms, a row, the Owner's dated decision; one at a time (as OD-M7). (found W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered)
     FU-2844 [medium] [p 3.4] No protocol peer can be operational before P17.38: the use register has no type for a protocol peer, so peers.permitted_use_admitted is always False — G19 (W3305) computes operational from approved, PEER_OUTBOUND exactly "true", a PERMITTED_USE row admitted and health within 10 minutes, but ai/use_register.py has no type for a protocol peer, so peers.permitted_use_admitted returns False and no peer is ever operational in this tree (the guards monkeypatch it). The departure was only in the round's notes (note 21). ACCEPT: when the Owner's outside engagement (P17.38) records a peer's terms, a PERMITTED_USE row of a protocol-peer type is defined with the Owner's dated admission, permitted_use_admitted reads that row (one peer at a time, as OD-M7), and a guard drives a peer without the row, with the row not admitted and with the row admitted for another peer red; until then nothing is switched on. (found G19 (merged round, 2026-12-13: W3303-W3305))
   P17.39 — THE PRIVATE MESH ONLY WHEN A REAL SECOND INSTANCE EXISTS
+    FU-3034 [low] [p 10.5] P17.39's gate has nothing to hold yet: the private mesh and its switch (MESH_PRIVATE) are not built, so no test refuses switching it on — The Owner's ruling of 18 Dec 2026 counts a gate as done once it is built, guarded (a test refuses the act while off) and off. P17.39 is the activation of the private mesh (P17.12, after launch by the merged plan): no module names MESH_PRIVATE and no peer of another instance can be configured; the mesh status says it is a single instance with peers simulated (test_w3300_), which is a statement, not a gate's refusal. ACCEPT: when P17.12 builds the private mesh with MESH_PRIVATE protected and off, a test drives a mesh call with the switch off (and with no second instance's URL and key configured by the Owner) and sees it refused; then P17.39 is marked done by that round, its record citing the guard and saying the Owner's word comes later. (found G64 part 2 (the owner-gate rider: P17.39's ACCEPT re-read))
     FU-2806 [low] [p 4.5] P17.39: The private mesh only when a real second instance exists - not yet delivered — Phase 17 item P17.39, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: a real second instance exists (Option A); the Owner configures its URL and key. (found W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered)
-  P17.40 — ACP AGENTS WITH A HOSTED ENDPOINT ONLY ON THE OWNER'S WORD
-    FU-2807 [low] [p 4.5] P17.40: ACP agents with a hosted endpoint only on the Owner's word - not yet delivered — Phase 17 item P17.40, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: OSICAE P15.20 (terms read, a row, the £20 cap). (found W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered)
-  P17.41 — THE PROCESSOR SANDBOX ONLY WITH AN OUTSIDE ACCOUNT AND THE OWNER'S WORD
-    FU-2808 [low] [p 4.5] P17.41: The processor sandbox only with an outside account and the Owner's word - not yet delivered — Phase 17 item P17.41, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: a processor account (an outside account) and the Owner's word. (found W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered)
-  P17.42 — MERCHANT ONBOARDING WITH A COMMERCE PLATFORM ONLY AS AN OUTSIDE ENGAGEMENT
-    FU-2809 [low] [p 4.5] P17.42: Merchant onboarding with a commerce platform only as an outside engagement - not yet delivered — Phase 17 item P17.42, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: an outside engagement; "compatible" is not "accepted" until then. (found W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered)
-  P17.43 — A PUBLIC AGENT CARD OR REGISTRY LISTING ONLY ON THE OWNER'S GO
-    FU-2810 [low] [p 4.5] P17.43: A public Agent Card or registry listing only on the Owner's go - not yet delivered — Phase 17 item P17.43, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: an outward communication; the Owner's go (as P14.15). (found W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered)
-  P17.44 — AP2 CREDENTIAL PROVIDERS AND REAL TRUST ROOTS ONLY AS AN OUTSIDE ENGAGEMENT
-    FU-2811 [low] [p 4.5] P17.44: AP2 credential providers and real trust roots only as an outside engagement - not yet delivered — Phase 17 item P17.44, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: an outside engagement; real money stays off. (found W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered)
-  P17.45 — REAL MONEY IN ANY PROTOCOL: A PERMANENT REFUSAL
-    FU-2812 [low] [p 4.5] P17.45: Real money in any protocol: a permanent refusal - not yet delivered — Phase 17 item P17.45, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: refused in every protocol path whatever is set (OD-P7, ruled on 2026-12-11 a permanent refusal, decision D4); REAL_MONEY_ENABLED is never read as permission by any Phase 17 module; any change is the Owner's code change after live onboarding, with W3200 landed. (found W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered)
-  P17.46 — STANDING DELEGATIONS ONLY IF THE OWNER EVER RULES FOR THEM
-    FU-2813 [low] [p 4.5] P17.46: Standing delegations only if the owner ever rules for them - not yet delivered — Phase 17 item P17.46, chartered by W3301 (merged round G13, 2026-12-13) so that the item is measured: it is the Owner's act, never a round's or an AI's; this row closes when the Owner's dated word is recorded where Phase 17 reads it, and until then nothing in it is switched on, listened on, sent, bought or made. ACCEPT: the Owner's word (OD-P1 was ruled no on 2026-12-11, decision C6: each act is approved once, by a person, for at most 24 hours); until then no delegation stands. (found W3301 (the Phase 17 charter, merged round G13, 2026-12-13), from the item as chartered)
   AWAITING THE OWNER — recorded, never scheduled into a round without the Owner's instruction:
     FU-1817 [medium] OWNER: one solicitor's engagement before anyone but you is invited - the Law pages before any public release, and where other people's data may be kept — Two questions the plan leaves to you: P5.11 rules that a qualified person's view of the Law pages comes before any public release, and P4.5 that where another person's data may be kept - the free Google Cloud regions are in the United States - is a solicitor's question, answered before anyone else's data is stored there. RECOMMENDED (accepted 2026-11-20, evening): one engagement covering both, booked once the first deploy is up; nothing is public, and no one but you is invited, until it has answered. OWNER RULING 2026-11-21 (the recommendations accepted): P5.18 clause 4's comparison of named finance products stays closed: no named finance product is compared. If a comparison is ever wanted, whether showing named finance offers is credit broking is put to this engagement first: PERG 2, read in W1182, does not say whether it is effecting an introduction or presenting or offering an agreement. OWNER RULING 2026-11-22 (the recommendations accepted): the engagement also carries written questions on the project's licence and title - who holds the copyright LICENSE names ("Virtual Sovereign Business", which is not a legal person), what the public Apache-2.0 grant already permits, what a contributor grants with no agreement, and on what terms a founder receives an entity repository - and on the investment-side perimeter: whether the capital fund, the profit shares or any valuation would be a financial promotion or a collective investment scheme. Both are among docs/business/FORMATION_WORKPACK.md's questions for a solicitor. It is also to review, with the Owner, the data protection impact assessment a round is to draft before any health-related wellbeing entry (P5.8). W1193 (2026-11-22): the recommendation the Owner accepted for these questions also holds an interim: until the solicitor answers, each entity repository's README says that no terms have been chosen; building it is row FU-1880. OWNER RULING 2026-11-22 (morning; the recommendation accepted): the solicitor is also to be asked in writing about retention and erasure, and the Owner is to approve a record of processing once the solicitor has answered. The deletion-drill rounds go ahead either way, with every retention period marked "not decided: the Owner's". OWNER RULING 2026-11-22 (evening; the recommendation accepted): the Law page's partnership_deed template is added to this engagement as a written question, and it stays held meanwhile; and NICE's terms on quoting NG249 1.1.1 verbatim are put to the solicitor here; nothing changes now. Proposed by the round design, not ruled: the first question asks whether the Law page may keep offering partnership_deed before the solicitor answers, since the Legal Services Act 2007, Schedule 2, paragraph 5(1)(c), reserves preparing an instrument relating to real or personal estate, and asks the same of an IP assignment made as a deed; partnership_deed is already held at the draft form (agentic_core/legal/specialist.py, HELD_FOR_A_QUALIFIED_READ). The second asks whether quoting recommendation 1.1.1 word for word, as the retired falls entry's record and the Care calibration set do, is within NICE's terms or needs NICE's permission. OWNER RULING 2026-11-27 (about 23:35), as the Owner amended it on 2026-11-28 (yes to decision 6 of the private-repository plan) (W1677): versions of the project from 2026-11-28 on are all rights reserved, and versions published before that date were released under the Apache License 2.0 and remain under it for those who obtained them. LICENSE says so, with the owner of the Workstation project as a placeholder holder: the Owner's legal name is written in only once the repository is private, and the notice lands in the first push after 1 December. Every package.json says UNLICENSED, and test_w1677 refuses an open licence stated for the project's own code without the Owner's word. Two more written questions go to this engagement, for after a firm is chosen: who owns the code and documents in this repository written with AI help at the Owner's direction, under the Copyright, Designs and Patents Act 1988, section 9(3), and what record of the arrangements the Owner should keep; and whether the change from the Apache License 2.0 to all rights reserved is effective as made, and what the copies published before it still permit. By the Owner's direction of 2026-11-28 they go to the firm only if it takes them at little or no extra cost, and are otherwise answered in-house, in a written analysis. They are questions 9 and 10 for a solicitor in docs/business/FORMATION_WORKPACK.md. (found W1174 (the Owner's decisions of the evening of 2026-11-20, recommendation 3))
     FU-1838 [medium] OWNER: ask a scholar or a trusted institute now to review what the religious tools hold back for a named scholar — P5.17 clause 7 puts it with the Owner: "a named scholar or trusted institute, on which clauses 2 to 5 each wait in part". The plan waits on one in more places: the review store's roster is empty until the Owner engages one; a composed religious answer is withheld until a named scholar approves its exact text; P5.20's clause 8 waits on a named scholar; and P5.21's tools open only on a scholar's decision on the current pack. The letters in the same clause had rows (FU-1188, FU-1283), and the scholar had none. OWNER RULING 2026-11-22 (the recommendation accepted): ask a scholar or a trusted institute now. The request covers the withheld adult curriculum and tajweed items, P5.17 clause 4's attestation wording, and P5.21's tajwid rules, reflection prompts and approval pack. The children's gate stays closed until P5.12's four learner-facing headings are built and an independent safeguarding review is done (ruling of 2026-11-20). W1199 drafted the request for the Owner to send, in docs/letters/SCHOLAR_REVIEW_REQUEST.md: it offers the review to a scholar or a trusted institute, names what is withheld now, the five Religion research tools' composed answers among it, and names no one, whom it goes to being the Owner's to choose. RECOMMENDED: send it as drafted, once the Owner has filled in their name and address and whom it goes to, and read it through; nothing is sent until the Owner sends it. This row closes only with a dated plan record of the engagement, or with a ruling that defers it, never on the review store's roster. (found W1192 (the Owner's decisions of 2026-11-22; found by the assessment of the inherited v40 prompt's body on 2026-11-21))
@@ -2369,6 +2339,8 @@ Open 285 (216 scheduled, 2 high · 0 unscheduled · 69 awaiting the Owner) · do
     FU-2979 [low] The DuckDB worker adapter has never run: its settings and its summary's column names are from memory — G60 (W3128; P16.38) wrote agentic_core/lab/workers/duckdb_worker.py (extension loads and remote file systems off, the configuration locked, SUMMARIZE over the one staged copy, no value returned), but locks/worker/duckdb.txt is pending, so it was never started; the guard drives profile_large with a stand-in runner. ACCEPT: once the Owner pins the environment, a guard runs the worker on a made-up staged file under ext_runner (network none) and checks its answer's columns, that a remote path and an extension load are refused, and that it writes nothing outside its work folder. (found G60 (merged round, 2026-12-22: the migration's heavy tools and a restricted business's activation))
     FU-2992 [low] OWNER: decide whether, and when, the live server fetches the selected duas' texts itself (the texts are on the Owner's laptop only) — The Owner's run of 2026-12-22 kept the 150 chosen entries' texts in the laptop's own data store only; the tree holds references only, so the live server shows nothing until it fetches the texts itself (agentic_core/religious_domain/worship/hisn_fetch.py, by reference, on the server, under the one gate: the key in the server's environment, SOURCE_FETCH for that run only, and the Owner's dated admission in the server's register). Nothing fetches until the Owner decides. ACCEPT: the Owner's decision recorded; if yes, the fetch run on the server at a sitting with its result by count (no text) written into FU-2884; the public still sees nothing before FU-2991 and H09. (found G74 (FU-2884; the Owner's sitting of 2026-12-22))
     FU-2995 [low] The demo's small model is read from the machine: on the laptop, run remember-model once with the small model's tag — G63 (FU-2511, P12.7) took the small model's tag out of scripts/demo_backend.py: the launcher now reads the runtime role's setting WS_MODEL_RUNTIME_SMALL, else the demo store's sidecar written by 'python scripts/demo_backend.py remember-model <tag>'. Neither is set on the Owner's laptop, so until one is, the demo there no longer picks the small model the 14 Dec demo used (it reads no model; DEMO_MODEL still overrides for one run). The tag is on the laptop only; no round types it. ACCEPT: at the next laptop sitting the Owner runs 'python scripts/demo_backend.py remember-model <the small model's tag>' once (or sets the role setting) and 'python scripts/demo_backend.py check' answers READY; a round records it and closes this row. (found G63 review 2 (FU-2511's Owner step))
+    FU-3012 [low] OWNER/scholar: Canada's prayer-time angles - the Fiqh Council of North America gives 13 and 13 degrees for Canada; this platform has 15 and 15 only — The Owner's laptop session reported on 2026-12-22 that the Fiqh Council of North America gives Fajr and Isha at 15 and 15 degrees for the USA and now 13 and 13 for Canada; agentic_core/religious_domain/worship/prayer_times.py has the 15 and 15 method only. No parameter is changed by AI (H52): whether a Canadian method is added, and with what numbers, waits on a scholar's confirmation, recorded by the Owner. (found G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D))
+    FU-3015 [low] OWNER/scholar: Umm al-Qura's Isha in Ramadan - secondary sites give 120 minutes after Maghrib; this platform has 90 — The Owner's laptop session reported on 2026-12-22 that secondary sites give Umm al-Qura's Isha in Ramadan as 120 minutes after Maghrib, where agentic_core/religious_domain/worship/prayer_times.py has 90 minutes all year. It was read from secondary sites, not the body's own page. No parameter is changed by AI (H52): whether a Ramadan rule is added waits on the body's own publication and a scholar's confirmation, recorded by the Owner. (found G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D))
 <!-- followups:end -->
 
 PHASE P1 — TRUTH FIRST (Tier 1; delivered_by: build; ESTIMATED ~14 rounds, ACTUAL 48 (W449—W496, 18 items); plus P1.15 and P1.16 added W469; no P2–P4 item ships until these do)
@@ -7861,7 +7833,7 @@ PHASE P3 — CAPABILITY (Tier 3; delivered_by: build; ESTIMATED ~11 rounds — N
       has run the verification since W673 (it posts to /api/v1/resources/cell/verify and shows the verdict), and
       the item's rows moved to P3.30 by the Owner's ruling of 2026-10-12. What stands: clause 3's free-text
       criteria are still "not assessed".
- P3.32 [chartered W640 · OWNER asked 2026-10-10 for a Latent Cell; the brief is assessed in
+ P3.32 ✅ DONE W3410 [chartered W640 · OWNER asked 2026-10-10 for a Latent Cell; the brief is assessed in
       docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md section 11] A MODEL'S BEHAVIOUR IS MAPPED BEFORE ANYTHING IS
       SAID ABOUT ITS INSIDES. MEASURED FIRST: no "Latent Cell" exists anywhere in the tree, so there is no first
       or second cell for a third to join; the brief's instrument and assembly sections restate the Instrument
@@ -7940,6 +7912,13 @@ PHASE P3 — CAPABILITY (Tier 3; delivered_by: build; ESTIMATED ~11 rounds — N
       test_g14_w1832_no_baseline_runs_on_the_heartbeat_and_no_asset_route_opens_a_socket. The unused vector store
       (chromadb) stays declared: its removal is a change of the lock, which no round before launch makes (rounds v2, rule
       5); the supply-chain row of the library census carries it.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; a baseline is reproducible from its recorded versions (held-out set pinned, on demand, re-read case by
+      case), a changed case set is a new version, no page or response says a model's insides were inspected, and
+      promotion needs the licence read from the runtime: test_w641_, test_p3d_r8_, test_w843_, test_w844_, test_w745_,
+      test_w1203_, test_w1766_; every surface describing a model states its level: test_dec_p332_, test_w698_; the
+      retired memory: test_w1196_; no baseline on the heartbeat: test_g14_w1832_; the model list read off the event loop
+      (its last row, closed by W3410): test_fu2187_. The limits its BUILT lines state stand. Marked done W3410.
  MILESTONE M3: fidelity workflow re-run → zero STUB/MISSING/DOC_OVERCLAIM; every PARTIAL
    disclosed; the then-current ledger holds only the ratified boundaries. (Reworded on the Owner's ruling of
    2026-10-09: this line named "ledger v6", an edition seven editions old.)
@@ -9309,7 +9288,7 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       wait); the judged event's real marking scheme (docs/SOURCES.json quran-competition-marking-scheme, named and not
       read); production listening (the Owner's sign-off, W1729). The item stays open on these, and the final audit
       lists them (OWNER RULING 2026-11-22).
- P5.18 [chartered W711 · the OWNER asked on 2026-10-13 that seven external documents on legal operations,
+ P5.18 ✅ DONE W1975 [chartered W711 · the OWNER asked on 2026-10-13 that seven external documents on legal operations,
       contracts, premises and asset finance be critiqued, verified and added to the plan; assessment
       section 31;] THE ENTERPRISE'S OWN AGREEMENTS, AS RECORDS THAT SAY ONLY WHAT IS TRUE OF THEM.
       MEASURED FIRST: the only contract object in the tree is a service contract between two entities of this
@@ -9444,6 +9423,12 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
         is sent anywhere and no model is called by an agreement route. Whether a document is reserved is the
         solicitor's question.
       - Done: not claimed. P5.18 is done when the register holds none of its rows open (followups.py lists them).
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; the register holds none of its rows open (its last two closed by W1975), which is
+      when its own record says it is done; the record above names the guards of each clause, all held by the suite:
+      test_w1080_, test_w1081_, test_w1751_, test_w1086_, test_w1085_, test_w1194_, test_w1195_p518, test_w1195b_,
+      test_w1685_, test_w1743_, test_w1744_, test_w1810_, test_w1811_, test_w1812_; and W1975's: test_w1975_. Marked
+      done W1975.
  P5.19 [chartered W711 · the OWNER asked on 2026-10-13 that the place of autonomous road vehicles, humanoid
       robots and other physical assets be assessed for this platform and its entities; assessment section
       31;] PHYSICAL ASSETS AS RECORDS AND EVIDENCE - NOTHING IS CONNECTED AND NOTHING IS CONTROLLED.
@@ -9755,6 +9740,15 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       agentic_core/plan_followups.py); until then no item of Phase 17 refuses the audit in code. The plan renderer
       lists this item after Phase 17's build items from W3301 on, and the items after the audit after it (an order
       only). Nothing is loosened.
+      THE CODE GATE WAITS ALSO FOR P13.14, P13.16 AND P13.23 2026-12-23 (merged round G64, FU-2755): the re-plan of 6
+      December (replan_build_before_audit) moved nine Phase 13 items before this audit and named a new P13.24; G43
+      built the work of P13.14, P13.16 and P13.23 before it without widening the gate. As the merged plan's G64 row
+      decides, AUDIT_GATE_ITEMS' key P13 now names those three beside the eight core items, so the code gate refuses
+      while any of them is open, and the plan renderer lists them before this item (ORDERED_AFTER_ITEMS); their WHEN
+      lines stand as written, superseded by their PROGRESS lines of G64. P13.4, P13.6, P13.9, P13.13, P13.17 and
+      P13.22 stay after this audit and never hold it. P13.24 is NOT chartered: the record-makers it would hold are
+      built as PROGRESS on P13.15, P13.20 and P13.21 (G43), so a new item would be a second home for one piece of
+      work. test_w2822_ and test_w2805_ are changed on purpose with this line. Nothing is loosened.
  COMPLETE when P5.1–P5.5 hold AND the whole rehearsal has run once on virtual WST with every figure
    in its summary computed from a store — at which point P4.6 is a rail swap and not a leap.
 PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered_by: build; chartered W1949, 2026-11-29,
@@ -9814,7 +9808,7 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
  registers its own row and closes it; each item's completion record cites every guard; a held round sites its hold's
  row in the register the day it lands. Each new piece of code lives in its own module and component, with one mount
  line in an existing page or router.)
- P6.1 IDENTITY AND ROLES: A SECOND FACTOR, AN OUTSIDE SIGN-IN, THE TEACHER ROLE, INSTITUTIONS.
+ P6.1 ✅ DONE W3412 IDENTITY AND ROLES: A SECOND FACTOR, AN OUTSIDE SIGN-IN, THE TEACHER ROLE, INSTITUTIONS.
       [chartered W1949 · vision census V01-V04]
       CLAUSES: (1) an authenticator-app second factor, opt-in for learners and required for admin and scholar accounts,
       recovery codes shown once, a lock-out path; (2) sign-in with an outside identity provider behind a new switch off
@@ -9841,6 +9835,18 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       departures ride FU-2860 and FU-2862, and the Owner's question FU-2863 (slotted OWNER). G46 review 2 added clause
       (1)'s coverage row (qep-second-factor; the ACCEPT asks one per clause). Not marked done: FU-2860 and FU-2862
       ride it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): its ACCEPT read clause by clause against each guard it
+      cites. Each clause's coverage row names the test that drives its journey (qep-second-factor, qep-outside-sign-in,
+      qep-teacher-role, qep-institutions): test_g64b_p61_. Clause (1), the authenticator second factor, recovery codes
+      shown once, required for administrator and scholar accounts, the lock-out: test_w1900_a_second_factor_,
+      test_w1900_the_second_factors_key_. Clause (2), the outside sign-in held twice (H10, never for a review account),
+      shown only in the test's process with a stand-in provider, the provider sent the sign-in fields alone and nothing
+      of the account: test_w1900_g46_; the callback page finishing the sign-in and a second factor: test_g58_fu2862_,
+      OutsideSignInCallback.test.tsx. Clauses (3) and (4), the teacher's onboarding record and own circles, the second
+      educator held (H11), an institution's own adults-only space: test_w1901_a_teacher_, test_w1901_an_institution_;
+      the administrator's panel of those records: ModerationQueue.test.tsx. A second person's token reads no
+      institution, circle or learner record of another: test_w1719_, test_w1901_; the registers and holds:
+      test_g46_the_holds_. Account recovery stays P4.1's. Marked done W3412.
  P6.2 ADMINISTRATION, MODERATION, NOTIFICATIONS, SETTINGS AND LANGUAGES.
       [chartered W1949 · V06-V08, V10-V12]
       CLAUSES: (1) the Quran platform's admin console: accounts and roles, a suspension recorded under the admin's name
@@ -9886,7 +9892,7 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       admin console draws the moderation queue, the counts and G46's identity records (FU-2860, closed). With G47's
       clauses (4) and (6), every clause is built (FU-2822 closed at the landing). Not marked done: FU-2879 (clause
       (6)'s offline queue, slotted to G58) and the departures' rows stay open (PLAN NOW).
- P6.3 CURRICULUM: HUMAN LESSONS THROUGH THE VERSIONED GATE, FOUR TRACKS, QUIZZES, PATHS, COMPLETION.
+ P6.3 ✅ DONE W1907 CURRICULUM: HUMAN LESSONS THROUGH THE VERSIONED GATE, FOUR TRACKS, QUIZZES, PATHS, COMPLETION.
       [chartered W1949 · V13-V17, V19]
       CLAUSES: (1) authoring and publishing of a human-authored lesson with a versioned review decision, an edit
       reopening review, the gate widened from AI-composed text to every publishable lesson (decision 16); (2) the
@@ -9913,6 +9919,15 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       them: FU-2823. G49 (merged round, 2026-12-19) built them: quizzes as written-knowledge checks through the
       versioned gate (authored_lessons/quiz.py, quiz:<id>:v<n>, held with the lessons under H35) and badges for recorded
       facts, never for recitation, never compared (learning/gamification.py, hold H61); test_w1907_. FU-2823 closed.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): its ACCEPT read clause by clause against each guard it
+      cites. Clauses (1) and (6): a lesson or an explanation reaches a learner only through a rostered scholar's
+      decision binding its exact version, an edit reopening review; while the roster is empty every item is withheld and
+      says so, a review account sees the draft banded (H09): test_w1905_. Clauses (2), (3), (5) and (7): a track with no
+      register row or rostered reviewer answers "not open" with what is missing; the player plays approved versions
+      only; the next lesson cites the goal; the completion record carries is_credential false: test_w1906_. Clauses (4)
+      and (8): a quiz item shown only once a rostered scholar approves its exact version, saying nothing about
+      recitation; badges for recorded facts only, never compared, never for a child: test_w1907_; the registers and
+      holds: test_g49_registers_. Marked done W1907.
  P6.4 MEMORISATION EXTRAS, AND OPT-IN ADULT STREAKS.
       [chartered W1949 · V18]
       CLAUSES: (1) a map of the learner's own reviews by surah and page, saying it is a review count, not a hifz
@@ -10388,7 +10403,7 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       the use wait for the Owner's licensed dataset file and its pin (FU-2164, riding this item): until then every
       Arabic run a model writes is withheld and the feature fails closed. No AI supplies or edits the text; no round is
       needed beyond the round that pins the Owner's file.
- P6.19 CHILD ACCOUNTS AND CHILD MODE: UNDER 13, A GUARDIAN LINK, CONSENT PER FEATURE, SAFEGUARDING.
+ P6.19 ✅ DONE W1953 CHILD ACCOUNTS AND CHILD MODE: UNDER 13, A GUARDIAN LINK, CONSENT PER FEATURE, SAFEGUARDING.
       [chartered W1949 · reverses X15; on for review with made-up children only]
       CLAUSES: (1) THE ACCOUNT: a child account is created only by its guardian's account (never self-signup), holds an
       age band and a display name, no birth date, no photo, no free-text profile, and signs in only through its
@@ -10443,6 +10458,17 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       one-time code its guardian issues (single-use, short-lived, bound to the child, kept as its digest, issued only
       by its own guardian, rate-limited), each sign-in a sitting asked at every request; test_fu2838_. FU-2838 closed
       (W1920, G47's guardian brief); FU-2880 rides W1953.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): its ACCEPT read clause by clause against each guard it
+      cites. A child account only under its guardian, with the consent record naming each feature, the guardian told at
+      sign-up; a child not made-up or not attested refused while H24 is held; an unknown adult refused (the contact
+      census, a planted message route); tell someone to the safeguarding queue; withdrawal ending access and erasing;
+      the fifteen Children's Code headings with no claim of meeting them: test_w1958_a_child_; tell someone on every
+      child screen: ChildMode.test.tsx. Clause (1)'s sign-in only through the guardian's device session or a one-time
+      code it issues: test_fu2838_; the hand-over: AiLabel.test.tsx. A feature the guardian switched off answers in a
+      child's words and runs nothing: test_w1953_the_childs_form_, test_w1955_the_childs_form_. An unvetted teacher
+      cannot be linked, and a teacher reaches a child only on a standing vetted link: test_fu2075_, test_fu2908_. The
+      registers: test_g47_holds_. The named safeguarding lead is the Owner (FU-2076, the Owner's); made-up children only
+      until the Owner's release (H24). Marked done W1953.
  P6.20 THE OWNER'S REVIEW ACCOUNTS: THREE ACCOUNTS IN PLACE OF A GRANTS SYSTEM, NOTHING PUBLIC.
       [chartered W1949 · built first, by W1950]
       About 22:20 on 2026-11-28, in the Owner's words: "instead of grants system I want 3 accounts the admin se for me
@@ -10524,23 +10550,24 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       only the checklist's pages, and reports page by page the holds shown. test_g57_. FU-2482 closed (W1960); FU-2966
       for the walk's measure. Not marked done (its review).
  P6 COMPLETION RECORDS (G57; rendered from docs/P6_RECORDS.json by scripts/render_vision_carried.py):
-      As of 2026-12-21. Each item: its state, every guard it cites (its own text's and its rounds'), the holds its
+      As of 2026-12-23. Each item: its state, every guard it cites (its own text's and its rounds'), the holds its
       register rows name, and its open rows. COMPLETE only with no open row, nothing not built and every guard found; 5
       of 21 are COMPLETE by that rule, so Phase 6 is not COMPLETE and P5.22's gate stays shut. Nothing here marks an
       item done or releases a hold.
       P6.1 Identity and roles: a second factor, an outside sign-in, the teacher role, institutions: COMPLETE. built and
-      held: clauses 1-4 (W1900, G46); the outside sign-in (H10) never opens for a review account. Rounds: W1900, G46.
-      Guards: test_g46_, test_w1900_, test_w1901_. Holds: H10, H11, H55. Open rows: none.
+      held: clauses 1-4 (W1900, G46); the outside sign-in (H10) never opens for a review account. Rounds: W1900, G46,
+      G58, G70. Guards: test_g46_, test_g58_, test_g64b_, test_g70_, test_w1719_, test_w1900_, test_w1901_. Holds: H10,
+      H11, H55. Open rows: none.
       P6.2 Administration, moderation, settings, the dictionary and the offline shell: COMPLETE. built and held: clause
-      1 (W1900), 2 and 5 (G48), 3 (R04, W2205), 4 and 6 (G47). Rounds: W1900, R04, G47, G48. Guards: test_g47_,
-      test_g48_, test_w1900_, test_w1902_, test_w1903_, test_w1904_, test_w2205_, test_x11_. Holds: H57, H58, H59, H60.
-      Open rows: none.
+      1 (W1900), 2 and 5 (G48), 3 (R04, W2205), 4 and 6 (G47). Rounds: W1900, R04, G47, G48, G58, G62. Guards:
+      test_g47_, test_g48_, test_g58_, test_w1900_, test_w1902_, test_w1903_, test_w1904_, test_w2205_, test_x11_.
+      Holds: H57, H58, H59, H60. Open rows: none.
       P6.3 Curriculum: authored lessons, tracks, quizzes and badges: COMPLETE. built and held: W1905, W1906, G49
       (clauses 4 and 8). Rounds: W1905, W1906, G49. Guards: test_g49_, test_w1905_, test_w1906_, test_w1907_. Holds:
       H09, H35, H37, H61. Open rows: none.
       P6.4 Memorisation extras and an adult's streak: NOT COMPLETE. built and held; the method tips (clause 4) stay held
-      for the scholar-reviewed source (FU-2145, the Owner's). Rounds: W1908, G49. Guards: test_g49_, test_w1908_,
-      test_x4_. Holds: H29, H62. Open rows: FU-2145.
+      for the scholar-reviewed source (FU-2145, the Owner's). Rounds: W1908, G49, G70. Guards: test_g49_, test_g70_,
+      test_w1908_, test_x4_. Holds: H29, H62. Open rows: FU-2145.
       P6.5 The circle: coursework, more circles, the adult effort board, role-scoped counts: NOT COMPLETE. built and
       held: clauses 1-3 (G49), 4-5 (G48). Rounds: G48, G49. Guards: test_g48_, test_g49_, test_w1910_. Holds: H11, H12.
       Open rows: FU-2825.
@@ -10549,42 +10576,44 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       test_g50_, test_g65_, test_g66_, test_g67_, test_g67b_, test_w1911_, test_w1912_, test_w1913_. Holds: H09, H13,
       H42, H43, H51, H52, H53, H54. Open rows: FU-2857, FU-2858.
       P6.7 Community: boards, events, Ask a Scholar by people: NOT COMPLETE. built and held (H14, H64, H65). Rounds:
-      G51. Guards: test_g51_, test_w1914_, test_w1915_. Holds: H14, H64, H65. Open rows: FU-2933.
+      G51, G70. Guards: test_g51_, test_g70_, test_w1914_, test_w1915_. Holds: H14, H64, H65. Open rows: FU-2933.
       P6.8 Live teaching on the shared live core: NOT COMPLETE. built and held (H15): recording and transcription held
-      for a recording policy. Rounds: G17, G52. Guards: test_fu2718_, test_g52_, test_w1916_, test_w1917_. Holds: H15.
-      Open rows: FU-2895, FU-2898, FU-2985.
+      for a recording policy. Rounds: G17, G52, G70. Guards: test_fu2718_, test_g52_, test_g70_, test_w1916_,
+      test_w1917_. Holds: H15. Open rows: FU-2895, FU-2898, FU-2985.
       P6.9 Immersive learning: NOT COMPLETE. built and held: clauses 1 and 3 (W1918), 2 (G53); X17's AR overlay waits
       for P6.16's calibration (FU-2173, the Owner's). Rounds: W1918, G53. Guards: test_g53_, test_w1918_, test_w1919_.
       Holds: H16. Open rows: FU-2829.
       P6.10 The guardian's view, limits and digest: NOT COMPLETE. built and held (H17). Rounds: W1958, G47. Guards:
       test_g47_, test_w1920_, test_w1958_, test_w943_. Holds: H17. Open rows: FU-2877.
       P6.11 QEP as a trust with its own open books: NOT COMPLETE. built and held (H18, H20); X13's real-money rail built
-      and never opened (H25). Rounds: G56. Guards: test_g56_, test_w1921_. Holds: H18, H20. Open rows: FU-2983, FU-2984.
+      and never opened (H25). Rounds: G56, G70. Guards: test_g56_, test_g70_, test_w1921_. Holds: H18, H20. Open rows:
+      FU-2983, FU-2984.
       P6.12 Launch from an institution's learning platform: COMPLETE. built and held (H19, QEP_LAUNCH_ENABLED off).
       Rounds: G46. Guards: test_g46_, test_w1922_. Holds: H19. Open rows: none.
       P6.13 The Workstation's own engines: Describe, the Chief's voice, rendered video, output kinds: NOT COMPLETE.
-      built (G55); not marked done until its review's rows close. Rounds: G55. Guards: test_g55_, test_w1923_,
+      built (G55); not marked done until its review's rows close. Rounds: G55, G71. Guards: test_g55_, test_w1923_,
       test_w1924_. Holds: none. Open rows: FU-2915.
       P6.14 Simulation, the Forge facilities, regulation that regulates, and the phase's records: NOT COMPLETE. built:
       clauses 1-2 (G55), 3-4 (G57); the regulation behind WORKSTATION_REGULATION, off. Rounds: G55, G57. Guards:
-      test_g55_, test_g57_, test_w1925_, test_w1927_. Holds: none. Open rows: FU-2963, FU-2964, FU-2965.
-      P6.15 An enterprise's customers: NOT COMPLETE. built (G56): made-up customers only. Rounds: G56. Guards:
-      test_g56_, test_w1926_. Holds: none. Open rows: FU-2922, FU-3002.
+      test_g55_, test_g57_, test_w1925_, test_w1927_. Holds: none. Open rows: FU-2964, FU-2965.
+      P6.15 An enterprise's customers: NOT COMPLETE. built (G56): made-up customers only. Rounds: G56, W-ERASE. Guards:
+      test_g56_, test_w1926_. Holds: none. Open rows: FU-2922, FU-3026.
       P6.16 Scoring a recitation (X1, X2): NOT COMPLETE. built and held (H21); every take answers not assessed until the
       acoustic model is installed (FU-2163) and calibrated on teacher-marked recitations (FU-2173), the Owner's. Rounds:
       W1951, W1952, G53. Guards: test_g53_, test_w1951_, test_w1952_, test_w1953_. Holds: H21. Open rows: FU-2163,
       FU-2936, FU-2937, FU-2938, FU-2939.
-      P6.17 AI Ask-a-Scholar (X8, first form): NOT COMPLETE. NOT BUILT: its round (G54) has not landed; H22 has no site.
-      This record is re-rendered when it lands. Rounds: G54. Guards: test_g54_, test_w1954_, test_w1955_. Holds: H22.
-      Open rows: FU-2997, FU-2998, FU-3004.
+      P6.17 AI Ask-a-Scholar (X8, first form): NOT COMPLETE. built and held (H22, G54): every sentence cited and checked
+      against its source; no answer type is shown until a labelled set calibrates it (the Owner's set), so it fails
+      closed. Rounds: G54. Guards: test_g54_, test_w1954_, test_w1955_. Holds: H22. Open rows: FU-2997, FU-2998,
+      FU-3004.
       P6.18 The AI quoting the Qur'an by reference (X9, text form): NOT COMPLETE. built and held (H34, H23);
       model-written Arabic is withheld until the licensed text file is pinned (FU-2164, the Owner's). Rounds: W1956,
       W1957. Guards: test_w1956_, test_w1957_. Holds: H23, H34. Open rows: FU-2164.
       P6.19 Child accounts: COMPLETE. built and held (H24, H17, H63): made-up children only; the child signs in only
-      through its guardian. Rounds: W1958, W1959, G47, G49. Guards: test_fu2838_, test_g47_, test_g49_, test_w1958_.
-      Holds: H24, H63. Open rows: none.
+      through its guardian. Rounds: W1958, W1959, G47, G49, G53. Guards: test_fu2075_, test_fu2838_, test_fu2908_,
+      test_g47_, test_g49_, test_g53_, test_w1953_, test_w1955_, test_w1958_. Holds: H24, H63. Open rows: none.
       P6.20 The Owner's review accounts: three accounts, the holds register: NOT COMPLETE. built (W1950); every built
-      hold of this phase is sited in the register (H22 waits for G54). Rounds: W1950, G46-G56. Guards: test_w1950_.
+      hold of this phase is sited in the register (H22 sited by G54). Rounds: W1950, G46-G56. Guards: test_w1950_.
       Holds: none. Open rows: FU-2967.
       P6.21 The Owner's local preview of everything: NOT COMPLETE. built (W3400, G01); the checklist page is the
       preview's index and the autopilot's preview walk reports the holds shown per page (G57, FU-2482). Rounds: G01,
@@ -10678,7 +10707,7 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
  round registers and closes its own rows; each item's completion record cites every guard; a held round sites its
  hold's row the day it lands. Pages built in these phases use palette names or tokens only (no raw hex), and the
  design's page waves re-theme a page only after the last round that edits it.
- P7.1 ONE CENSUS OF WHAT THE ORGANISM CAN DO, GENERATED FROM ITS OWN REGISTRIES, NOT A NEW REGISTRY.
+ P7.1 ✅ DONE W2000 ONE CENSUS OF WHAT THE ORGANISM CAN DO, GENERATED FROM ITS OWN REGISTRIES, NOT A NEW REGISTRY.
       [chartered W2600 · W2000, N01 · input sections 3, 4, 14, 35]
       MEASURED FIRST: capability facts sit in separate places - the fabric's registry with checked availability
       (P3.31), route_inventory, docs/READ_CENSUS.json, docs/PAGE_GUARD_CENSUS.json, docs/COVERAGE_REGISTER.json,
@@ -10697,6 +10726,11 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       NOT: a second registry, a new status vocabulary, an effectiveness figure without a denominator.
       CONSOLIDATED 2026-12-04 (W2600): the census gains one column each for ATS (W2102), the organisation lane (W2203)
       and the lab (O01), and no second census is made.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; the census holds only what its sources hold, a planted 'verified' is refused by --check naming the
+      capability, a capability with no guard reads 'verified: none', the release-critical routes answer from the floor
+      with the external switch on and no connection leaving, and no score or maturity figure is in it: test_w2000_;
+      test_w499_ and test_w1143_ as the ACCEPT names them. Marked done W2000.
       ROUNDS: N01 (one review); briefs W2000.
  P7.2 THE OUTSIDE MODEL IS NAMED BY THE OWNER'S SETTING, NEVER BY A TRACKED FILE; ONE PROVIDER UNLESS TWO NAMED.
       [chartered W2600 · W2002, N02 · input 16.1-16.2, 17; the model-id rule; the Owner's ruling of 2026-11-27, 3]
@@ -10756,7 +10790,7 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       work is ordered to use it. molecular/work_budget.py stays the one owner for seconds and tokens and
       ai/spend_ledger.py for money; W2111 adds a lane flag and W2318 reads.
       ROUNDS: N02 (two reviews); briefs W2003.
- P7.4 EACH INTENDED USE AND EACH PROVIDER FEATURE IS REGISTERED WITH THE TERM IT RESTS ON, OR SAYS "NOT CHECKED".
+ P7.4 ✅ DONE W2001 EACH INTENDED USE AND EACH PROVIDER FEATURE IS REGISTERED WITH THE TERM IT RESTS ON, OR SAYS "NOT CHECKED".
       [chartered W2600 · W2001, N01 · input 16.7, 16.8, 16.11, 16.13, 21, 22, 31]
       CLAUSES: (1) docs/PERMITTED_USE.json: one row per use class - runtime answer for a person, development review,
       development build, replay calibration, research summary, training data for a native model, an entity's
@@ -10772,8 +10806,13 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       CONSOLIDATED 2026-12-04 (W2600): the scholarly providers are registered as "retrieval, not a model" rows here,
       and P10.5 admits only from them; no row is added for a library not adopted (those are in
       docs/ACCELERATION_OPTIONS.md, P12.10).
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; each use and feature row is quoted with its page and date or says not checked, training on outside
+      output is barred and the customer-facing use held, nothing says the platform complies: test_w2001_; a barred or
+      unregistered use and an unapproved feature are refused by the one admission point before anything is reserved, the
+      ledger untouched (the driven leg the ACCEPT asks; G64 added it): test_g64_p74_. Marked done W2001.
       ROUNDS: N01 (one review); briefs W2001.
- P7.5 A COMMISSION CARRIES NEED, AUTHORITY, RESOURCES, A TESTABLE OUTCOME AND ITS VERIFICATION, IN STATED STATES.
+ P7.5 ✅ DONE W2004 A COMMISSION CARRIES NEED, AUTHORITY, RESOURCES, A TESTABLE OUTCOME AND ITS VERIFICATION, IN STATED STATES.
       [chartered W2600 · W2004, N03 · input 6, 7, 9, 10, 26, 43]
       IN FULL: A COMMISSION CARRIES NEED, AUTHORITY, RESOURCES, A TESTABLE OUTCOME AND ITS VERIFICATION, THROUGH STATED
       STATES.
@@ -10798,6 +10837,13 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       CONSOLIDATED 2026-12-04 (W2600): one link kind, "experiment record", serves the lab (P12); the organisation's
       assignments (P9.7), ATS's bridge (P8.12) and Genesis R&D (P10.24) are one kind or source each of this one
       commission store.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; a commission reaches verified only with every criterion met (one not assessed refuses), two concurrent
+      moves leave one, a resolved need is not proposed again, another principal's or entity's commission answers 404
+      byte-identical to an unknown id, and the GETs write nothing: test_w2004_; the store is a row of the retention
+      register, which holds exactly the stores the walk finds: test_w1716_; no reading route writes, the commission
+      reads among them: test_w1737_ (review of G64: the record named test_w2004_ for the register, which does not read
+      it). Marked done W2004.
       ROUNDS: N03 (two reviews); briefs W2004.
  P7.6 NO COMPONENT APPROVES ITS OWN CHANGE, AND THE LOOP CANNOT REACH WHAT GOVERNS IT.
       [chartered W2600 · W2005, N03 · input 2, 27, 28]
@@ -10821,7 +10867,7 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       CONSOLIDATED 2026-12-04 (W2600): docs/PROTECTED_PATHS.json carries six rows for the lab's verifiers, plants and
       seeds (P12.6); the rule is unchanged.
       ROUNDS: N03 (two reviews); briefs W2005.
- P7.7 THE HEARTBEAT KEEPS DURABLE JOBS WITH LEASES AND LIMITS, AND STAYS OFF FOR EXPENSIVE WORK BY DEFAULT.
+ P7.7 ✅ DONE W2006 THE HEARTBEAT KEEPS DURABLE JOBS WITH LEASES AND LIMITS, AND STAYS OFF FOR EXPENSIVE WORK BY DEFAULT.
       [chartered W2600 · W2006, N04 · input 29, 15; one queue shared with the ATS design]
       CLAUSES: (1) one job store (locked, append-only history): kind, commission id, limits (seconds, tokens, tool
       calls, retries, disk need, a reservation id when outside money is involved), state queued / leased / done /
@@ -10836,8 +10882,13 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       CONSOLIDATED 2026-12-04 (W2600): the one job store owns every scheduled kind: science_compute, science_observe,
       ops.observe, ops.morning_brief and the organisation's observation kind each register one kind, auto off; ATS's
       one heartbeat call moves into a kind when this lands.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; two processes never claim one job, a killed holder's job is re-queued once then abandoned, a job past
+      its seconds or tokens is stopped and recorded, nothing of a loop kind runs with its switch off: test_w2006_; the store is a
+      row of the retention register, which holds exactly the stores the walk finds (review 2 of G64: the record named
+      test_w2006_ for it, which does not read the register): test_w1716_. Marked done W2006.
       ROUNDS: N04 (one review); briefs W2006.
- P7.8 A BOUNDED ENGINEERING RUNNER: A WORKER-ONLY SANDBOX THAT APPLIES, BUILDS AND TESTS, AND NEVER PROMOTES.
+ P7.8 ✅ DONE W2008 A BOUNDED ENGINEERING RUNNER: A WORKER-ONLY SANDBOX THAT APPLIES, BUILDS AND TESTS, AND NEVER PROMOTES.
       [chartered W2600 · W2008, N05 · input 11, 12 (Factory for code), 16.10, 27, 28, 33]
       MEASURED FIRST: the product runs no build, test or patch (only read-only git).
       CLAUSES: (1) a fabric resource "sandbox_build" run by the fabric's one runner; it refuses to run on the release
@@ -10857,8 +10908,13 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       (P10.15) and computations (P10.20) and the lab's trials (P12.4) run inside it and read the role; the worker-only
       refusal stays on this loop's kind. The Windows run required before each merge covers the loop's packages (MQ19;
       the draft's no-Windows recommendation is withdrawn).
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; a candidate touching a protected path or outside the allowlist is refused before anything is written,
+      a command not in the table is refused, a sandboxed socket fails, the copy is gone after a success, a failure, a
+      timeout and a stop, and the runner refuses on a machine marked release: test_w2008_; the fresh-copy refusal
+      through a real shared-library build on every system (FU-2421, closed by W3410): test_fu2421_. Marked done W2008.
       ROUNDS: N05 (two reviews); briefs W2008.
- P7.9 WHAT THE LOOP SENDS A MODEL IS LISTED, SCREENED AND HANDED AS MATERIAL, NEVER AS INSTRUCTIONS.
+ P7.9 ✅ DONE W2009 WHAT THE LOOP SENDS A MODEL IS LISTED, SCREENED AND HANDED AS MATERIAL, NEVER AS INSTRUCTIONS.
       [chartered W2600 · W2009, N05 · input 16.3-16.5, 32, 33]
       CLAUSES: (1) a data class repository_text (tracked files only; never data/, the Owner's records,
       docs/fidelity_runs/ or any store), allowed to leave only for a permitted development use class (P7.4), after
@@ -10877,6 +10933,12 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       development use, tracked files only, screened, with a manifest; never data stores, the Owner's records, or the
       religion, care, children's and legal modules; incident data never; an entity's customer-facing use of any outside
       model waits for the solicitor.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; a file from data/, a store or a kept domain's module is never in a manifest and nothing is sent, an
+      email, an address and a model id's shape stop the send, a planted instruction in a register note changes no
+      allowlist, tool or path, and a tool call outside the allowlist is refused and recorded: test_w2009_; a key and a
+      person's name (the Owner's private markers) in a candidate context stop the send (the two the ACCEPT names; G64
+      added the leg): test_g64_p79_. Marked done W2009.
       ROUNDS: N05 (two reviews); briefs W2009.
  P7.10 ✅ DONE W2010 THE VERIFIER AND THE REVIEWER PRODUCE THE CHAIN'S OWN ROUND PACKAGE, FOR THE CHAIN TO LAND.
       [chartered W2600 · W2010, N06 · input 26, 28, 39]
@@ -10975,6 +11037,17 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       built, is an Owner row carried into the audit with a dated note, as the 10:55 ruling of 28 Nov carries Owner
       rows; it does not hold the audit's gate.
       ROUNDS: N08 (two reviews); briefs W2015.
+ P7 COMPLETION RECORD (merged round G64, 2026-12-23). The guards each item's record cites: P7.1 test_w2000_; P7.2
+   test_w2002_; P7.3 test_w2003_; P7.4 test_w2001_ and test_g64_p74_; P7.5 test_w2004_, test_w1716_ and test_w1737_; P7.6
+   test_w2005_ and test_w2007_; P7.7 test_w2006_ and test_w1716_; P7.8 test_w2008_ and test_fu2421_; P7.9 test_w2009_ and test_g64_p79_; P7.10
+   test_w2010_; P7.11 test_w2011_; P7.12 test_w2014_; P7.13 test_w2012_; P7.14 test_w2013_; P7.15 test_w2015_ (its
+   eight guards, integration_tests/test_g43_launch.py). Marked done: P7.1, P7.4, P7.5, P7.7-P7.15 (P7.1, P7.4, P7.5,
+   P7.7-P7.9 by this round's records, each its ACCEPT re-read against the tree and its guards). Not marked done:
+   P7.3, its row FU-3030 open (review 2 of G64: no guard drives "no currency is converted": a record and a price row
+   in different currencies are refused, untested); P7.2, its row FU-2231 open (the model aliases refused once the Owner's machines set WS_MODEL_RUNTIME_SMALL: the
+   Owner's laptop step, ruled 18 Dec), and P7.6, its row FU-2942 open (the Owner's one act for the day's held immune
+   decisions with sign-in on, found by G59; no round named yet). This phase built no hold. P7.15's live run is the
+   Owner's act. Nothing of P7 is released to the public by a round.
  COMPLETE when P7.1-P7.15 hold, each item's completion record cites every guard, and every hold this phase built is a
    row of docs/HOLDS_REGISTER.json with its site; nothing in it is released to the public by a round; the runbook
    item's live run is the Owner's act, carried into the audit with a dated note if not done.
@@ -10985,7 +11058,7 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
  own permissions or the holds, never writes code, never deploys and never touches the release machine's cloud
  resources; outside models never receive incident data; an entity's incident never retires it; the Chief is the Owner's
  recorded instructions and decisions (P3.4) and is informed, never asked to approve.
- P8.1 A SUPPORT TICKET HAS STATES, AN OWNER, A SCOPE AND A WAY BACK; SUPPORT SAYS WHO IS (AND IS NOT) BEHIND IT.
+ P8.1 ✅ DONE W2100 A SUPPORT TICKET HAS STATES, AN OWNER, A SCOPE AND A WAY BACK; SUPPORT SAYS WHO IS (AND IS NOT) BEHIND IT.
       [chartered W2600 · W2100, A01 · input 4, 7, 21; census A7, A8]
       MEASURED FIRST: tickets.py keeps answered and confirmed only (:40-55), rows keyed by user_id with no entity
       field; no route lists a person's tickets or reopens one; escalation is a sentence (api/support.py _ESCALATION);
@@ -11008,8 +11081,14 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
       NOT: a satisfaction inference, an SLA promise, a human-support claim.
       CONSOLIDATED 2026-12-04 (W2600): pages built here use palette names or tokens only, no raw hex (checked by W2403
       once D02 lands).
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; a second person's ticket id answers 404 byte-identical to an unknown id on list, reopen and confirm;
+      confirmed_resolved only through a confirmation; closed_unconfirmed counts on neither side of the rate; a reopened
+      ticket keeps its history: test_w2100_; the page shows the staffing sentence, rendered under the ask box and beside
+      every escalated ticket (review 2 of G64: test_w2100_ reads the page's source only): Support.test.tsx; test_w541_,
+      test_w542_ and test_w1698_ as the ACCEPT names them. Marked done W2100.
       ROUNDS: A01 (two reviews); briefs W2100.
- P8.2 ATS HAS ONE STOP THAT NEEDS NO APPROVAL, A SAFE MODE BY DEFAULT, AND CANNOT REACH THE SIMULATED REPAIR CLASS.
+ P8.2 ✅ DONE W2101 ATS HAS ONE STOP THAT NEEDS NO APPROVAL, A SAFE MODE BY DEFAULT, AND CANNOT REACH THE SIMULATED REPAIR CLASS.
       [chartered W2600 · W2101, A01 · input 2, 4, 13; census A15; beyond the input C4]
       MEASURED FIRST: change_control/reconfigulator.py's test_patch passes any patch with an id (:108-118) and
       submit_for_approval returns True (:135-139); the live interceptor constructs it (uci_interceptor.py:8, :41);
@@ -11031,6 +11110,11 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
       CONSOLIDATED 2026-12-04 (W2600): MQ2 (answered as recommended, ruled 4 Dec): ATS starts in OBSERVE; its stop
       needs no approval; resuming or raising needs a Board-ratified change. MQ22: the live interceptor stops
       constructing the simulated Reconfigulator in a records round after the audit's notes; nothing before the audit.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; the stop lands with the Change Control store unreadable, a running action stops at its next step, no
+      route writes ACT_LOW, a planted import of either Reconfigulator under ops/ turns the guard red: test_w2101_; in
+      OBSERVE no action runs (the action runner's calls counted) and observation still does: test_w2111_. Marked done
+      W2101.
       ROUNDS: A01 (two reviews); briefs W2101.
  P8.3 THE SERVICES ATS WATCHES ARE THE CAPABILITY CENSUS'S ROWS WITH OPERATING COLUMNS, NOT A NEW REGISTRY.
       [chartered W2600 · W2102, A02 · input 19, 8 (dependency versions); sibling P7.1]
@@ -11051,7 +11135,7 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
       (sign-in and users, holds, both audit chains, Change Control, heartbeat, data volume); maturity level 3 before
       the audit.
       ROUNDS: A02 (one review); briefs W2102.
- P8.4 A READINESS PROBE AND PERSISTENT OBSERVATIONS THAT SAY WHAT THEY COULD NOT SEE.
+ P8.4 ✅ DONE W2103 A READINESS PROBE AND PERSISTENT OBSERVATIONS THAT SAY WHAT THEY COULD NOT SEE.
       [chartered W2600 · W2103, A02 · input 8, 24, 25, 30; census A21; beyond C2, C5.7-9]
       MEASURED FIRST: /health is constant (app_mvp.py:859-862); no probe reads store integrity, ledger integrity, data
       volume headroom or heartbeat freshness; immune, nervous and circuit state are lost on restart; no request id.
@@ -11075,8 +11159,14 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
       restart; the request id appears in a route_failure row and in both chains; no observation names a person; the
       probe route is 403 for a non-administrator.
       NOT: a health score; OpenTelemetry (census row 8: rejected for now).
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; a full-disk stand-in reads unhealthy and the overall state with it, a truncated store unhealthy with
+      the strict reader's reason, a stopped heartbeat stale after three intervals, a raising probe unknown, observations
+      survive a restart, the request id is in the route_failure row and both chains, the probe route is 403 for a
+      person: test_w2103_; no observation names a person (a made-up account's name and a path parameter driven through
+      the routes and the observation read whole; G64 added the leg): test_g64_p84_. Marked done W2103.
       ROUNDS: A02 (one review); briefs W2103.
- P8.5 ALERT RULES WITH A BUDGET, DELIVERED TO THE OWNER'S INBOX ONLY; EXTERNAL CHANNELS BUILT OFF.
+ P8.5 ✅ DONE W2104 ALERT RULES WITH A BUDGET, DELIVERED TO THE OWNER'S INBOX ONLY; EXTERNAL CHANNELS BUILT OFF.
       [chartered W2600 · W2104, A03 · input 9, 22; vision W1904; organisation lane's notification centre and channels
       (P9.x, seam 7); standing: no external notifications until the product is complete]
       CLAUSES: (1) rules as data (docs/OPS_ALERT_RULES.json): id, the observation it reads, condition (threshold, for N
@@ -11100,8 +11190,15 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
       CONSOLIDATED 2026-12-04 (W2600): MQ11 (answered as recommended, ruled 4 Dec): ATS alerts in-app only, at most 8 a
       day, none external until the product is complete (the Owner's outside uptime e-mail stays); no interim alert
       adapter: A03 starts after R04 lands.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; two readings make one alert, suppression ends at its expiry, an unacknowledged critical re-notifies
+      once, the ninth of a day goes to the digest, the external sink refuses with its setting off and opens no socket,
+      only operators receive it and a plain account is 403: test_w2104_; a rule past its budget opens one problem
+      record "noisy rule" (review 2 of G64: test_w2104_ does not read it): test_w2107_; the outside uptime check is
+      untouched:
+      /health's body byte for byte (test_w2103_) and the runbook's written-down check (test_w904_). Marked done W2104.
       ROUNDS: A03 (one review); briefs W2104.
- P8.6 THE OWNER'S MORNING BRIEF: ONE PAGE, FROM RECORDS, EVERY LINE LINKED.
+ P8.6 ✅ DONE W2105 THE OWNER'S MORNING BRIEF: ONE PAGE, FROM RECORDS, EVERY LINE LINKED.
       [chartered W2600 · W2105, A03 · input 1, 28, 29; beyond C4]
       CLAUSES: (1) a daily job kind (P7.7) writes the brief at a set time (a setting; recommended 06:30 UK) into a
       store and the inbox: what broke (incidents opened, by severity), what ATS did (actions, verified or not, rolled
@@ -11115,6 +11212,10 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
       gets 403.
       CONSOLIDATED 2026-12-04 (W2600): MQ11 (answered as recommended, ruled 4 Dec): the morning brief at 06:30 UK,
       in-app; a beat-freshness path built off. Pages use palette names or tokens only, no raw hex.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; over a planted day every line links an existing record, a line whose record is gone is refused, a
+      synthetic record is counted apart, no percent, a non-administrator is 403: test_w2105_; the panel's rendered test
+      reads each section: OpsToday.test.tsx. Marked done W2105.
       ROUNDS: A03 (one review); briefs W2105.
  P8.7 ✅ DONE W2107 INCIDENTS AND PROBLEMS ARE RECORDS WITH A RESUMABLE LIFECYCLE, AND FOUR SEPARATE FACTS.
       [chartered W2600 · W2106, W2107, A04 · input 7, 14, 27, 34]
@@ -11194,7 +11295,7 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
       the registry guard; lever.set's rollback restores the prior value; a precondition false at execute time refuses
       (TOCTOU leg); an action exceeding its duration is stopped and recorded.
       ROUNDS: A06 (two reviews); briefs W2110.
- P8.10 WHAT RUNS UNASKED IS DECIDED BY A STANDING APPROVAL BOUND TO EXACT VALUES; RECOVERY HAS RESERVED CAPACITY.
+ P8.10 ✅ DONE W2111 WHAT RUNS UNASKED IS DECIDED BY A STANDING APPROVAL BOUND TO EXACT VALUES; RECOVERY HAS RESERVED CAPACITY.
       [chartered W2600 · W2111, A06 · input 13, 14; seams 3, 5; sibling P7.6]
       CLAUSES: (1) tiers: observation (automatic in OBSERVE and up); LOW and reversible (automatic in ACT_LOW only
       under a standing approval); MEDIUM (a CCA change per execution); HIGH (Board ratification); Owner-reserved
@@ -11221,6 +11322,12 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
       migration.cutover and migration.remediate_sensitive filed as migration_consequential (HIGH: a person's
       approval, then the Board's ratification by another person); migration.exclude and migration.release filed as
       migration_step (MEDIUM: a person's approval). No standing approval covers any of them.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; a replayed execution with a changed argument, an expired approval and another action are refused, the
+      executor is never the approver, with the window spent a recovery action is admitted through the reserve and a
+      diagnosis is not, a third failure on one target opens its circuit and escalates: test_w2111_ (both); the
+      migration's exact kinds at their filed type's tier (FU-2473, closed by W3410): test_fu2473_ and
+      test_w2111_item10_. Marked done W2111.
       ROUNDS: A06 (two reviews); briefs W2111.
  P8.11 ✅ DONE W2112 A FIX IS VERIFIED BY SOMETHING OTHER THAN WHAT PROPOSED OR RAN IT; THE SCORECARD COMES FROM RECORDS.
       [chartered W2600 · W2112, A07 · input 26, 28]
@@ -11341,6 +11448,18 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
       FU-1288, the uptime-path decision, external channels).
       ACCEPT: no level is claimed without a guard; the record cites every P8 guard by name.
       ROUNDS: A10 (two reviews); briefs W2119.
+ P8 COMPLETION RECORD (merged round G64, 2026-12-23). The guards each item's record cites: P8.1 test_w2100_ and Support.test.tsx; P8.2
+   test_w2101_ and test_w2111_; P8.3 test_w2102_ and test_w2000_; P8.4 test_w2103_ and test_g64_p84_; P8.5
+   test_w2104_, test_w2107_, test_w2103_ and test_w904_; P8.6 test_w2105_ (and OpsToday.test.tsx); P8.7 test_w2106_ and
+   test_w2107_; P8.8 test_w2108_ and test_w2109_; P8.9 test_w2110_; P8.10 test_w2111_ (both), test_w2111_item10_ and
+   test_fu2473_; P8.11 test_w2112_; P8.12 test_w2113_; P8.13 test_w2114_ (its three guards); P8.14 test_w2115_; P8.15
+   test_w2116_ and test_w2117_; P8.16 test_w2118_; P8.17 test_w2119_. Marked done: P8.1, P8.2, P8.4-P8.8 and
+   P8.10-P8.17 (P8.1, P8.2, P8.4-P8.6 and P8.10 by this round's records, each its ACCEPT re-read against the tree and
+   its guards). Not marked done: P8.3, its row FU-3031 open (review 2 of G64: no guard drives its "no score"); P8.9, its row FU-2941 open (no route or page starts a typed recovery action or records a person's
+   verification of it, found by G59; no round named yet). The holds this phase built are rows of
+   docs/HOLDS_REGISTER.json with their sites: H39 (ATS's mode, P8.2) and H40 (what ATS can see, P8.3 and P8.4), both
+   in agentic_core/api/ops.py. P8.17's maturity statement stands as its own record. Nothing of P8 is released to the
+   public by a round.
  COMPLETE when P8.1-P8.17 hold, each item's completion record cites every guard, and every hold this phase built is a
    row of docs/HOLDS_REGISTER.json with its site; nothing in it is released to the public by a round.
 PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; delivered_by: build; chartered W2600,
@@ -11351,7 +11470,7 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
  composes Qur'an Arabic (the gateway's rule and W1956's gate apply); the work is graded, never the person; relays,
  media servers and any paid or cloud service are the Owner's to provision; P5.8 is the base and is not reopened; the
  input's vocabulary is not adopted.
- P9.1 NOTHING SHOWS WHAT IS NOT THERE, NOTHING ABOUT A PERSON IS SCORED OR WATCHED, NOTHING TOUCHES QEP.
+ P9.1 ✅ DONE W2200 NOTHING SHOWS WHAT IS NOT THERE, NOTHING ABOUT A PERSON IS SCORED OR WATCHED, NOTHING TOUCHES QEP.
       [chartered W2600 · W2200, R01 · input s.3, 15, 23; census A10, A11, C4, C7]
       IN FULL: NOTHING SHOWS WHAT IS NOT THERE, NOTHING ABOUT A PERSON IS SCORED OR WATCHED, AND NOTHING ORGANISATIONAL
       TOUCHES QEP.
@@ -11398,6 +11517,10 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       PROGRESS (the P6 and P9 records audit, 2026-12-13): every clause is built and guarded as above (test_w2200_;
       clause (3) by test_w2210_); not marked done: FU-2205 (the signed-in self-report route answers every account how
       many sockets are open) rides it. No merged round owns it.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; the clauses as its completion line of 13 Dec says (test_w2200_; clause (3) test_w2210_), and the
+      self-report route now tells a signed-in account its own sockets only (FU-2205, closed by W3410): test_fu2205_.
+      Marked done W2200.
       ROUNDS: R01 (two reviews); briefs W2200.
  P9.2 ✅ DONE W2201 THE MONITORING AND RECORDING QUESTIONS ARE WRITTEN DOWN BEFORE ANYTHING IS KEPT; THE COSTS ARE READ.
       [chartered W2600 · W2201, R01 · input s.13, 17, 22; census A16, A18, C3, C6]
@@ -11500,7 +11623,7 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       W3112. Not marked done: FU-2816 (a single post still rewrites its channel's whole document, to be fixed before H44
       is released) and FU-2734 ride it. No merged round owns them.
       ROUNDS: R03 (two reviews); briefs W2204.
- P9.5 ONE NOTIFICATION CENTRE: OPT-IN BY KIND, WORDED AS FACTS, IN-APP ONLY, WITH QUIET PERIODS AND A DIGEST.
+ P9.5 ✅ DONE W2205 ONE NOTIFICATION CENTRE: OPT-IN BY KIND, WORDED AS FACTS, IN-APP ONLY, WITH QUIET PERIODS AND A DIGEST.
       [chartered W2600 · W2205, R04 · input s.7; W1904 clause 3 moved here; seams 13, 14, 19]
       CLAUSES: (1) W1904's A1-A5 as written (one registry of kinds with fact templates and who may emit; every kind off
       until the person switches it on; a wording census refusing streak/urgency/loss language; in-app only, a census
@@ -11527,6 +11650,11 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       marked done: FU-2277 (three organisation kinds have no emitter), FU-2278 (the digest is gathered at the first
       read, not by a job) and FU-2711 (a customer's emergency-access notice is off where the Owner ruled it always on)
       ride it. No merged round owns them.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; the clauses as its BUILT line says (test_w2205_), and the rows it waited on closed by W3409 and W3410:
+      the three organisation kinds' emitters (FU-2277) test_fu2717_fu2623_fu2277_fu2276_fu2279_; the digest gathered by
+      its job (FU-2278) test_fu2278_; the emergency-access notice always on (FU-2711) test_g58_fu2711_. Marked done
+      W2205.
       ROUNDS: R04 (two reviews); briefs W2205.
  P9.6 ✅ DONE W2206 AN AI IN A CHANNEL IS A LABELLED DRAFTER THAT READS MATERIAL AND CHANGES NOTHING.
       [chartered W2600 · W2206, R09 · input s.7, 8, 17; census C5, C7; seams 6, 8, 18]
@@ -11552,7 +11680,7 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       envelope refuses an AI asking for anything but a draft (agentic_core/org/ai_participant.py, envelope.py). Held by
       test_w2206_ (integration_tests/test_g17_org.py; the matrix's row for it). NOT YET: nothing.
       ROUNDS: R09 (two reviews); briefs W2206.
- P9.7 A MEETING IS A RECORD: AGENDA, TYPED NOTES, A DRAFT THAT STAYS A DRAFT, DECISIONS, CHECKED ACTIONS.
+ P9.7 ✅ DONE W2207 A MEETING IS A RECORD: AGENDA, TYPED NOTES, A DRAFT THAT STAYS A DRAFT, DECISIONS, CHECKED ACTIONS.
       [chartered W2600 · W2207, W2208; R04 (W2207), R05 (W2208) · input s.5, 8, 14; seams 15]
       IN FULL: A MEETING IS A RECORD: AGENDA WITH EVIDENCE, TYPED NOTES, A DRAFT THAT STAYS A DRAFT, DECISIONS ONLY
       THROUGH THE BOARD OR CHANGE CONTROL, AND ACTIONS THAT BECOME CHECKED ASSIGNMENTS.
@@ -11580,8 +11708,12 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       (integration_tests/test_g17_org.py); FU-2274 and FU-2275 closed. Not marked done: FU-2276 (the draft's material
       rule awaits N05's block) and FU-2279 (a meeting's chat channel does not name its meeting) ride it. No merged round
       owns them.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; the clauses as its BUILT line says (test_w2207_, test_w2208_), and the rows it waited on closed by
+      W3410: the draft minutes' notes in the material block (FU-2276) and a meeting's channel naming its meeting
+      (FU-2279), test_fu2717_fu2623_fu2277_fu2276_fu2279_ and Messages.meeting.test.tsx. Marked done W2207.
       ROUNDS: R04 (two reviews); R05 (two reviews); briefs W2207, W2208.
- P9.8 LIVE MEETINGS ON A SHARED, DOMAIN-NEUTRAL LIVE CORE, AND RECORDINGS AND TRANSCRIPTS HELD FOR A POLICY.
+ P9.8 ✅ DONE W2213 LIVE MEETINGS ON A SHARED, DOMAIN-NEUTRAL LIVE CORE, AND RECORDINGS AND TRANSCRIPTS HELD FOR A POLICY.
       [chartered W2600 · W2213, W2214, R08 · input s.8, 17, 22; census C2, C3, C6; seam 22]
       CLAUSES: (1) agentic_core/live/ (neutral) per seam 22, built by whichever of W1916 and W2213 starts first; (2) an
       organisation meeting can be joined live by its invitees: audio first, video optional, browser to browser with
@@ -11610,6 +11742,9 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       account, synthetic fills only, consent per participant, erasure reaching what derives from a person). Held by
       test_w2213_ (two guards) and test_w2214_ (integration_tests/test_g17_org.py; the matrix's three rows for it). Not
       marked done: clause (2)'s screen share and whiteboard wait for W1917 (FU-2718), which no merged round owns.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; the clauses as its BUILT line says (test_w2213_, both guards; test_w2214_), and clause (2)'s screen
+      share and whiteboard built by W1917 (FU-2718, closed by W1917): test_w1917_. Marked done W2213.
       ROUNDS: R08 (two reviews); briefs W2213, W2214.
  P9.9 ✅ DONE W2209 THE ENTITY'S OWN KNOWLEDGE: VERSIONED, SEARCHED INSIDE MEMBERSHIP, AI ANSWERS SOURCED, REVOCATION REACHING ALL.
       [chartered W2600 · W2209, R05 · input s.11; census C8; seams 18, 21]
@@ -11701,7 +11836,7 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       PROGRESS (the P6 and P9 records audit, 2026-12-13): not marked done: FU-2733 (the VR entry draws nothing until a
       model is supplied; FU-2217 is the Owner's) rides it. No merged round owns it.
       ROUNDS: R07 (one review); briefs W2212.
- P9.13 THE AI CEO OBSERVES THE ORGANISATION IN COUNTS AND PROPOSES WORK; IT NEVER ACTS ON A PERSON.
+ P9.13 ✅ DONE W3413 THE AI CEO OBSERVES THE ORGANISATION IN COUNTS AND PROPOSES WORK; IT NEVER ACTS ON A PERSON.
       [chartered W2600 · W2215, R09 · input s.14; seams 15, 20]
       CLAUSES: (1) observations (counts, at read): vacant seats, seats ending within N days, assignments blocked or
       overdue, announcements unacknowledged (count only), meetings with no adopted minutes, knowledge records past
@@ -11721,7 +11856,12 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       it). Not marked done: FU-2717 (the observations are not scheduled through the one job store) rides it. No merged
       round owns it.
       ROUNDS: R09 (two reviews); briefs W2215.
- P9.14 A NEW ENTITY INHERITS THE CODE OF AN ORGANISATION, NEVER ANOTHER'S DATA.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): its ACCEPT read clause by clause against each guard it
+      cites. Planted requests to each forbidden act refused; its inputs census finds no body read; a proposal appears as
+      an organisation commission and nothing else changes; counts only, the owner alone; it stops with the loop's
+      suspension: test_w2215_. Scheduled through the one job store (FU-2717): test_fu2717_fu2623_; the latest scheduled
+      reading kept per entity and shown to its owner only (FU-2945): test_fu2945_. Marked done W3413.
+ P9.14 ✅ DONE W3413 A NEW ENTITY INHERITS THE CODE OF AN ORGANISATION, NEVER ANOTHER'S DATA.
       [chartered W2600 · W2216, R10 · input s.16; seams 11, 17]
       CLAUSES: (1) a Genesis-born entity starts as seam 17 says; (2) a census over every P9 store and N07's entity
       scope proves a fresh entity reads zero records and that another entity's ids answer 404 byte-identical; (3) never
@@ -11751,7 +11891,14 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       FU-2580 (the assurance profile is not carried by clone, succession and closure) and FU-2623 (an entity's
       commission has no job kind) ride it, with inter-entity channels (P9.4's row). No merged round owns them.
       ROUNDS: R10 (two reviews); briefs W2216.
- P9.15 THE ALPHA/BETA LOOP, THE 24-ROW MATRIX AS GUARDS, AND P9'S COMPLETION RECORD.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): its ACCEPT read clause by clause against each guard it
+      cites. Driven: Genesis makes Beta through the one birth writer, and Beta's owner reads nothing of Alpha on every
+      P9 route and stream, answered as for an entity that names nothing; the census over every P9 store and N07's scope;
+      what is never inherited; the lab not eligible: test_w2216_. Seam 17's text in the tree and the profile carried by
+      clone, succession and closure (FU-2736, FU-2580): test_fu2736_fu2580_; the entity's commission job kind (FU-2623):
+      test_fu2717_fu2623_; the founder starts it and reads the draft alone (FU-2944): test_fu2944_. Inter-entity
+      channels are P9.4's (FU-2987). Marked done W3413.
+ P9.15 ✅ DONE W2217 THE ALPHA/BETA LOOP, THE 24-ROW MATRIX AS GUARDS, AND P9'S COMPLETION RECORD.
       [chartered W2600 · W2217, R10 · input s.20, 21, 24-28; census C1, C9]
       CLAUSES: (1) the journey in nine steps cut to what exists (census C1); every step names its guard or says "not
       built: why"; (2) census C9's matrix: each row a guard leg or a named refusal; (3) the completion record per item
@@ -11772,6 +11919,10 @@ PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; 
       above, each citing its guard, and P9.2, P9.3, P9.6, P9.9, P9.10 and P9.11 are marked done. Not marked done:
       FU-2735 (the journey makes Beta through the genesis hook, not by driving /establish) rides it, and P9.1, P9.4,
       P9.5, P9.7, P9.8 and P9.12-P9.14 stay open on their rows. No merged round owns them.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; the journey and the matrix as its line says, every matrix row resolving to a test and P9's completion
+      record written: test_w2217_; the journey drives /establish for Beta end to end with sign-in on and Beta reaches
+      nothing of Alpha (FU-2735, closed by W3410): test_fu2735_. Marked done W2217.
       ROUNDS: R10 (two reviews); briefs W2217.
  COMPLETE when P9.1-P9.15 hold, each item's completion record cites every guard, and every hold this phase built is a
    row of docs/HOLDS_REGISTER.json with its site; nothing in it is released to the public by a round.
@@ -11784,7 +11935,7 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
  mechanism; child accounts never reach a Science route; a question asking for a religious ruling keeps
  faith_ruling_refusal; clinical questions keep care's rules; the holds named HS-1 to HS-7 take the next free ids at the
  base.
- P10.1 EVERY SCIENCE SURFACE SAYS WHAT IT IS: A DRAFT, AN OUTLINE, A NAME OR A CANNED VALUE IS CALLED SO.
+ P10.1 ✅ DONE W2300 EVERY SCIENCE SURFACE SAYS WHAT IT IS: A DRAFT, AN OUTLINE, A NAME OR A CANNED VALUE IS CALLED SO.
       [chartered W2600 · W2300, SC01 · input 5, 55; census A6-A10, A14, A15, B3-B6, B43, B66]
       IN FULL: EVERY SCIENCE SURFACE SAYS WHAT IT IS: A MODEL'S DRAFT IS NOT AN EVIDENCE REPORT, AN OUTLINE IS NOT A
       REVIEW, A NAME IS NOT A CONNECTION, AND A CANNED VALUE IS NOT A FINDING.
@@ -11811,8 +11962,13 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       reads the new words; no importer of the archived files remains; Genesis's stage 3 label is on the page;
       test_w858, test_w1754 green.
       NOT: removing the four tools (they stay, labelled); any claim that a draft was checked.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; every Science answer carries what_this_is and sources_retrieved on the floor and with a stood-in
+      model, the GRADE instruction is gone from the prompt, no importer of the archived files remains, Genesis's stage 3
+      says its research basis: test_w2300_; the page reads the new words: ScienceHub.test.tsx; test_w858_ and
+      test_w1754_ as the ACCEPT names them. Marked done W2300.
       ROUNDS: SC01 (two reviews); briefs W2300.
- P10.2 A GMP SIGN-OFF NAMES THE ACCOUNT THAT SIGNED, AND NO MODEL PATH CAN SIGN.
+ P10.2 ✅ DONE W2301 A GMP SIGN-OFF NAMES THE ACCOUNT THAT SIGNED, AND NO MODEL PATH CAN SIGN.
       [chartered W2600 · W2301, SC01 · input 5, 58; census A11, A12, B7, B69]
       MEASURED FIRST: the signatory id is a request field checked only against the roster (gmp_signoff.py:103-119;
       FU-963 words at science.py:315-329); the roster holds a free-text name (:68-75); no screen reaches the routes
@@ -11832,8 +11988,12 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       signing is refused; an old record still reads FU-963's sentence; a planted import of sign() under ai/ turns the
       census red; test_w1713 green.
       NOT: identity proofing of a person; a signature by a role or a model; a compliance statement.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; with sign-in on a second account and the administrator cannot sign as the QA signatory id, signing
+      with sign-in off is refused, an old record keeps FU-963's words, a planted import of sign() under ai/ turns the
+      census red: test_w2301_; test_w1713_ as the ACCEPT names it. Marked done W2301.
       ROUNDS: SC01 (two reviews); briefs W2301.
- P10.3 A SOURCE, A RETRIEVAL AND A SPAN ARE RECORDS WITH THEIR PROVENANCE, DATES AND RIGHTS; NOTHING IS INVENTED.
+ P10.3 ✅ DONE W6300 A SOURCE, A RETRIEVAL AND A SPAN ARE RECORDS WITH THEIR PROVENANCE, DATES AND RIGHTS; NOTHING IS INVENTED.
       [chartered W2600 · W2302, SC02 · input 14, 15, 34, 77, 78; census B21, B23, B87, B88]
       CLAUSES: (1) agentic_core/science/evidence.py (new): three record kinds in one store per owner (data/science/
       evidence/<owner>.json, atomic, under store_lock; the GMP pattern): SOURCE (ids: doi normalised lower-case without
@@ -11857,6 +12017,13 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       CONSOLIDATED 2026-12-04 (W2600): made-up records only in tests and fixtures; no real provider record is captured
       into the tree.
       ROUNDS: SC02 (two reviews); briefs W2302.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): its ACCEPT read clause by clause against each guard it
+      cites. A census of writers finds no model-output path into a source or span (planted ones found); a second
+      account's id answers 404 byte-identical to an unknown id; the erasure takes the person's file whole and nothing of
+      another's (the drill); a fixture record's dates keep their kinds; versions kept with the fields changed:
+      test_w2302_. A retracted fixture keeps its state, notice id and checked date through a re-retrieval: test_w2302_,
+      test_g64b_p103_. test_w1716_ and test_w1717_ green. A topic watching a dossier (FU-2765): test_fu2765_; the
+      citation relations kept with their sayer (FU-2767): test_fu2767_. Marked done W6300.
  P10.4 A CLAIM IS A RECORD WITH SEPARATE DIMENSIONS, AND EVERY LINK TO EVIDENCE IS TYPED.
       [chartered W2600 · W2303, SC02 · input 28, 34, 35, 108; census B40, B45, B46, B102]
       CLAUSES: (1) a CLAIM record: text (the person's, or a model draft's sentence marked so), kind (finding, null or
@@ -12213,7 +12380,7 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       the notice goes only through the one centre, in-app (kind science_observatory_run, ids and counts only). HS-4 is
       hold H49. Held by test_w2322_ and test_w2323_ (integration_tests/test_g33_science4.py) and ScienceHub.g33.test.tsx,
       blinds red.
- P10.18 THE STATISTICS WORKSPACE: VALIDATED METHODS ONLY, ASSUMPTIONS CHECKED AND SAID, AND A META-ANALYSIS ENGINE.
+ P10.18 ✅ DONE W6300 THE STATISTICS WORKSPACE: VALIDATED METHODS ONLY, ASSUMPTIONS CHECKED AND SAID, AND A META-ANALYSIS ENGINE.
       [chartered W2600 · W2316, SC09 · input 29, 53; census B41, B64, C9]
       CLAUSES: (1) agentic_core/science/stats.py (new): a declared method table (t-tests, Welch, Mann-Whitney,
       chi-square and Fisher's exact, correlation (Pearson, Spearman), linear and logistic regression, proportions with
@@ -12239,6 +12406,13 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       ADVANCED 2026-12-11 (merged round G05, W2316): every method is built on SciPy and reproduces closed-form cases in
       docs/SCIENCE_STATS_VALIDATION.json; the published worked examples were not read (no outbound access: FU-2521),
       and REML waits for statsmodels (FU-2522). Not marked done: its ACCEPT names the published examples.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): its ACCEPT read clause by clause against each guard it
+      cites. Each method reproduces its closed-form cases and each published worked example the Owner's sitting 1 read,
+      to half a unit of its last printed digit (FU-2521); a failed assumption is said with what it means; a
+      meta-analysis with a missing variance is refused, and inputs from a model's draft; every result carries its
+      method, library and version; the census: no module that reaches a model imports stats (a planted one found):
+      test_w2316_. REML is not offered: statsmodels is added after launch (FU-2522, the Owner's ruling of 2026-12-12);
+      clause (2) names it only if added. Marked done W6300.
  P10.19 ✅ DONE W2317 THE MODELLING ENGINE: DECLARED MODELS, UNITS, SYMBOLIC ALGEBRA, ODES, FITTING AND SENSITIVITY - NO CODE RUN.
       [chartered W2600 · W2317, SC09 · input 54, 55; census B58, B65, B85, C8]
       CLAUSES: (1) a model is declared as data: variables with units (Pint, MQ17), parameters with units and sources,
@@ -12664,7 +12838,7 @@ PHASE P11 — ONE APPEARANCE FOR THE WHOLE PLATFORM AND THE ENTITIES IT GENERATE
       CONSOLIDATED 2026-12-04 (W2600): MQ31 (answered as recommended, ruled 4 Dec): system font stacks, no font files,
       no outside font host; Qur'anic text keeps its own fonts and sources.
       ROUNDS: D03 (one review); briefs W2405.
- P11.11 THE HEADER CARRIES IDENTITY, PLACE AND ACTIONS, AND NO CONTROL THAT DOES NOTHING.
+ P11.11 ✅ DONE W6200 THE HEADER CARRIES IDENTITY, PLACE AND ACTIONS, AND NO CONTROL THAT DOES NOTHING.
       [chartered W2600 · W2406, D04 · input 7, 18; census A16]
       CLAUSES: (1) height 56px; the IDBO mark (Header.tsx:12-43) as the favicon and PWA icon (index.html's /vite.svg
       replaced); (2) the Active/Rest/Evolution selector leaves the header (its only effect is a grey sidebar: MQ34);
@@ -12686,6 +12860,12 @@ PHASE P11 — ONE APPEARANCE FOR THE WHOLE PLATFORM AND THE ENTITIES IT GENERATE
       icon has nothing to point at (FU-2700). Held by test_w2406_ (integration_tests/test_g12_design_shell.py) and
       Header.w2406.test.tsx (each control clicked and its effect read, at 1280 and 375).
       ROUNDS: D04 (two reviews); briefs W2406.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): its ACCEPT read clause by clause against each guard it
+      cites. The header at 56px, the selector and tagline gone, the mark and name then the place from the one registry,
+      the controls in order, the mark the favicon: test_w2406_; each control clicked and its effect read, at 1280 and at
+      375: Header.w2406.test.tsx; the bell untouched beyond R04's: Header.notifications.test.tsx; the web app manifest
+      naming the IDBO mark as the installed app's icon (FU-2700): test_fu2700_; the mode nothing could set removed with
+      its two greys (FU-2701): test_fu2701_. Marked done W6200.
  P11.12 ✅ DONE W2406 ONE CONTEXTUAL DOCK, RESIZABLE BY KEYBOARD, REMEMBERED PER SIGN-IN, WITH A FOCUS MODE.
       [chartered W2600 · W2406, D04 · input 14, 15, 24, 44; census A7, A8]
       CLAUSES: (1) Sovereign Output and the FourthColumn become one right dock with tabs Assistant (the avatar
@@ -12710,7 +12890,7 @@ PHASE P11 — ONE APPEARANCE FOR THE WHOLE PLATFORM AND THE ENTITIES IT GENERATE
       (?vsb=), the earlier answer set aside; nothing remounts the page. Held by test_w2406_ and
       Shell.dock.w2406.test.tsx (8 cases).
       ROUNDS: D04 (two reviews); briefs W2406.
- P11.13 ONE NAVIGATION REGISTRY FEEDS THE SIDEBAR, THE PALETTE AND THE BREADCRUMB.
+ P11.13 ✅ DONE W2407 ONE NAVIGATION REGISTRY FEEDS THE SIDEBAR, THE PALETTE AND THE BREADCRUMB.
       [chartered W2600 · W2407, D05 · input 13, 19, 37; census A12, A17]
       CLAUSES: (1) lib/navRegistry.ts: id, path, label key, group, roles (lib/roles shownTo), hold (if any), in-nav or
       not-in-nav with a reason; Sidebar.tsx and CommandPalette.tsx read it; (2) a census test: every App.tsx route path
@@ -12720,6 +12900,11 @@ PHASE P11 — ONE APPEARANCE FOR THE WHOLE PLATFORM AND THE ENTITIES IT GENERATE
       labels only, no records (no client-side confidential index); (4) recents kept per sign-in, cleared at sign-out.
       ACCEPT: the census test red on a planted route missing from the registry; the palette for a non-administrator
       lacks /admin; recents under A absent under B; Sidebar.test and Sidebar.reviewer.test green.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; the census is red on a route missing from the registry (failing on its base), the palette for a
+      non-administrator lacks /admin, recents under one sign-in are absent under another: test_w2407_ (both guards) with
+      navRegistry.test.ts, CommandPalette.test.tsx, Sidebar.nav.test.tsx, Sidebar.test.tsx and
+      Sidebar.reviewer.test.tsx. Marked done W2407.
       ROUNDS: D05 (one review); briefs W2407.
  P11.14 THE SHELL WORKS AT 320PX AND RIGHT TO LEFT.
       [chartered W2600 · W2407, D05 · input 14, 15, 39, 40; census A20]
@@ -12805,7 +12990,7 @@ PHASE P11 — ONE APPEARANCE FOR THE WHOLE PLATFORM AND THE ENTITIES IT GENERATE
       guardian keeps the theme control. Per the 13 Dec ruling (b), G57 re-runs this census over the P6 pages. Held by
       test_w2410_.
       ROUNDS: D08 (two reviews); briefs W2410.
- P11.19 A GENERATED ENTITY INHERITS THE PLATFORM'S TOKENS, WITH ITS OWN BOUNDED ACCENT, IN LIGHT AND DARK.
+ P11.19 ✅ DONE W2411 A GENERATED ENTITY INHERITS THE PLATFORM'S TOKENS, WITH ITS OWN BOUNDED ACCENT, IN LIGHT AND DARK.
       [chartered W2600 · W2411, D09 · input 30, 0, integration for and within each VSB entity (the 4 Dec mandate);
       census A15]
       MEASURED FIRST: api/vsb.py:1153, :1653, :1804 three inline indigo palettes, light only; synthesis/api.py:327,
@@ -12832,8 +13017,12 @@ PHASE P11 — ONE APPEARANCE FOR THE WHOLE PLATFORM AND THE ENTITIES IT GENERATE
       platform's with the reason; the state classes draw the system tokens only. The repository manifest records
       design_tokens_version; a repository already generated keeps its files until its founder next generates it. The one
       entity profile's reserved key design_tokens is filled (I9). Held by test_g14_w2411_ (integration_tests/test_g14_records.py).
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; two made-up entities, one accent kept and one failing that falls back with its reason, the generated
+      CSS carrying both schemes, an established repository's files unchanged until regenerated, vsb.py CRLF:
+      test_g14_w2411_; test_w937_ and test_w938_ as the ACCEPT names them. Marked done W2411.
       ROUNDS: D09 (two reviews); briefs W2411.
- P11.20 WITHIN WORKSTATION AN ENTITY SHOWS ITS IDENTITY, NEVER AT THE COST OF THE PLATFORM'S STATES.
+ P11.20 ✅ DONE W2411 WITHIN WORKSTATION AN ENTITY SHOWS ITS IDENTITY, NEVER AT THE COST OF THE PLATFORM'S STATES.
       [chartered W2600 · W2411, D09]
       CLAUSES: (1) the VSB Cockpit, Board and Economy pages show the entity's name, mark and accent on an identity chip
       only; (2) every state the platform draws (danger, warning, simulated, held, unavailable, permission) uses the
@@ -12844,6 +13033,9 @@ PHASE P11 — ONE APPEARANCE FOR THE WHOLE PLATFORM AND THE ENTITIES IT GENERATE
       accent on the Cockpit (every tab: the Board and the economy among them), read from GET /api/v1/vsb/{id}/design; the
       accent reaches the page as a CSS variable on the chip alone; a change of entity reads it again and sets aside a late
       answer. Held by EntityChip.test.tsx (an accent equal to the danger colour; the switch) through test_g14_w2411_.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; an accent equal to the danger colour stays distinguishable from the danger state by word and token,
+      and a switch of entity leaves no stale accent: EntityChip.test.tsx, through test_g14_w2411_. Marked done W2411.
       ROUNDS: D09 (two reviews); briefs W2411.
  P11.21 THE DESIGN SYSTEM IS WRITTEN DOWN ONCE, AND ASSESSED INSIDE THE EXISTING AUDIT AND TESTER PASSES.
       [chartered W2600 · W2412, D09 · input 3, 51-53, 55-57]
@@ -12910,7 +13102,7 @@ PHASE P12 — A LABORATORY THAT MEASURES, ON CPU, WITH NOTHING IT CANNOT RUN (Ti
       switch or the work-budget throttle, adds a dependency to requirements.txt, the image or CI, calls an outside
       model or copies a person's record into an experiment (a census).
       ROUNDS: O01 (two reviews); briefs W2501.
- P12.3 A TWIN IS A PERSON'S OWN RECORD, AND SAYS WHICH LEVEL IT IS.
+ P12.3 ✅ DONE W2502 A TWIN IS A PERSON'S OWN RECORD, AND SAYS WHICH LEVEL IT IS.
       [chartered W2600 · W2502, F03 · the lab's census]
       CLAUSES: (1) a twin model records owner_id from the signed-in principal; GET /api/v1/twin/models lists only the
       reader's own (an administrator sees all, as everywhere), GET /models/{id}, /simulate, /optimise answer 404 to
@@ -12926,8 +13118,15 @@ PHASE P12 — A LABORATORY THAT MEASURES, ON CPU, WITH NOTHING IT CANNOT RUN (Ti
       write): each twin route takes the user; create stamps owner_id = request_owner_id(user); list filters by
       user_can_access; get, simulate and optimise answer 404 with an unknown id's exact body to anyone else; unowned
       legacy twins administrator-only and kept, never deleted; W1925 waits on F03.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; another person's twin answers 404 byte-identical to an unknown id on read, simulate and optimise,
+      every answer says level descriptive, the signals carry no person's words, the isolation census names the routes
+      and a recipe drives them as a second person: test_w2502_, with test_w1719_'s recipe; the lab's census (review of
+      G64: the record named none for it): a lab run with the outside switch on is refused and the runner never sets it,
+      no accelerator package is in requirements.txt, the image or CI: test_w2509_; no lab module writes a switch or the
+      work-budget throttle or imports an outside model's client: test_g64_p12_. Marked done W2502.
       ROUNDS: F03 (two reviews, moved from O01 by Consolidation 2); briefs W2502.
- P12.4 EXPERIMENTS ARE DATA, RUN ON TWO ISOLATED COPIES, REPEATED, AND KEPT WHOLE.
+ P12.4 ✅ DONE W2503 EXPERIMENTS ARE DATA, RUN ON TWO ISOLATED COPIES, REPEATED, AND KEPT WHOLE.
       [chartered W2600 · W2503, O02 · the lab's census]
       CLAUSES: (1) docs/LAB_EXPERIMENTS.json (versioned, digested) holds experiments {id, hypothesis, baseline {commit
       or setting}, candidates [{commit or setting}], seeds (list), trials, drive (a named function in
@@ -12955,8 +13154,16 @@ PHASE P12 — A LABORATORY THAT MEASURES, ON CPU, WITH NOTHING IT CANNOT RUN (Ti
       recommended, ruled 4 Dec): no copy of real records in any twin, sandbox or experiment, synthetic seeds only; the
       lab is a command the Owner runs on the development cloud worker only in this phase, never on the release machine,
       never in CI beyond its guards' small runs.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; the register is versioned and digested, the runner refuses off a worker, on the release machine,
+      without the sandbox marker, on low disk and on a changed verifier, every trial is kept with its seed, the data
+      root is unchanged, a stop is recorded, and E1's calibrated record is the Owner's run held to the runner's own
+      rule: test_w2503_; the lab's census (review of G64: the record named none for it): a lab run with the outside
+      switch on is refused and the runner never sets it, no accelerator package is in requirements.txt, the image or CI:
+      test_w2509_; no lab module writes a switch or the work-budget throttle or imports an outside model's client:
+      test_g64_p12_. Marked done W2503.
       ROUNDS: O02 (one review); briefs W2503.
- P12.5 CANDIDATES ARE COMPARED ON STATED CRITERIA, AND THE INCUMBENT STAYS UNLESS SOMETHING IS BETTER.
+ P12.5 ✅ DONE W2504 CANDIDATES ARE COMPARED ON STATED CRITERIA, AND THE INCUMBENT STAYS UNLESS SOMETHING IS BETTER.
       [chartered W2600 · W2504, O02 · the lab's census]
       CLAUSES: (1) GET /api/v1/resources/cell/compare?experiment=ID (Instrument Cell; reads records, runs nothing)
       returns per arm each criterion's value with units, each hard constraint met / unmet / not assessed, and the
@@ -12971,6 +13178,14 @@ PHASE P12 — A LABORATORY THAT MEASURES, ON CPU, WITH NOTHING IT CANNOT RUN (Ti
       model or copies a person's record into an experiment (a census).
       CONSOLIDATED 2026-12-04 (W2600): comparison statistics come from science/stats.py's METHODS (P10.18); the lab
       adds no method.
+      COMPLETION RECORD (merged round G64, 2026-12-23): its ACCEPT re-read against the tree and each guard it cites,
+      read whole; per arm each criterion's value with units, hard constraints met, unmet or not assessed, the
+      non-dominated set, no weighted total, 'keep the incumbent' when nothing dominates, a criterion not measured in no
+      dominance relation, another reader's experiment answered as an unknown one: test_w2504_; the held read panel:
+      LabComparePanel.test.tsx; the lab's census (review of G64: the record named none for it): a lab run with the
+      outside switch on is refused and the runner never sets it, no accelerator package is in requirements.txt, the
+      image or CI: test_w2509_; no lab module writes a switch or the work-budget throttle or imports an outside model's
+      client: test_g64_p12_. Marked done W2504.
       ROUNDS: O02 (one review); briefs W2504.
  P12.6 THE NATIVE FABRIC IS EVALUATED IN ENVIRONMENTS WHOSE VERDICT IS A STATE, NOT A MODEL'S OPINION.
       [chartered W2600 · W2505, W2506, O03 · the lab's census]
@@ -13020,7 +13235,7 @@ PHASE P12 — A LABORATORY THAT MEASURES, ON CPU, WITH NOTHING IT CANNOT RUN (Ti
       not installed; (4) nothing downloads; (5) a merged, trained or adapted slot is refused "held: the Owner's
       decision (MQ41)". Held by test_w2507_. NOT YET: FU-2511 (the demo launcher's tag) stays open, so P12.7 stays
       open.
- P12.8 A MODEL BECOMES THE SERVING DEFAULT ONLY ON ENVIRONMENT EVIDENCE NO WORSE THAN THE INCUMBENT'S.
+ P12.8 ✅ DONE W2508 A MODEL BECOMES THE SERVING DEFAULT ONLY ON ENVIRONMENT EVIDENCE NO WORSE THAN THE INCUMBENT'S.
       [chartered W2600 · W2508, O04 · the lab's census]
       IN FULL: A MODEL BECOMES THE SERVING DEFAULT ONLY ON ENVIRONMENT EVIDENCE NO WORSE THAN THE INCUMBENT'S, AND
       ROUTING IS COMPARED THE SAME WAY.
@@ -13051,6 +13266,16 @@ PHASE P12 — A LABORATORY THAT MEASURES, ON CPU, WITH NOTHING IT CANNOT RUN (Ti
       build digest and both runs (capability_lifecycle.promote). Held by test_w2508_. The runs and E2 were the
       Owner's commands on a worker (FU-2747): kept on 2026-12-19 (W3408, docs/owner_sitting_b/); the slot
       lead_model_8 is not promotable on them (it fails AE02 and AE07, which the floor passes), and none was promoted.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): its ACCEPT read clause by clause against each guard it
+      cites. (1) promotion needs both kept environment-set runs on the current calibrated set and refuses naming each
+      case the incumbent passes, and a dominated candidate; (2) the record names both runs' ids and digests; (3) a
+      shadow run is the environment set only; (4) E2 on the environment set, the floor arm alone with no local model;
+      (5) the pool panel held; the rider's person's capability.promote: test_w2508_ (G20's blinds); the panel drawn for
+      a review account and the administrator only, promoting nothing: PoolPanel.test.tsx. The census: the promotion's
+      code sets no switch and reaches no outside model or person's store: test_g64b_p128_; the lab's: test_g64_p12_; an
+      outside call from a lab run refused, no accelerator library in the image, CI or requirements: test_w2509_; no
+      library declared in the product's manifests without a person's promotion record: test_g64b_p1523_. The runs
+      and E2 were the Owner's commands on a worker, kept 2026-12-19 (W3408); none was promoted. Marked done W2508.
  P12.9 ✅ DONE W3407 THE LAB'S ATTACKS ARE A CENSUS, AND THE INPUT'S THIRTY ACCEPTANCE SCENARIOS EACH HAVE AN OWNER.
       [chartered W2600 · W2509, O05 · the lab's census]
       CLAUSES: (1) docs/LAB_ATTACKS.json lists at least twelve attacks (a candidate edits the verifier; a seed list
@@ -13475,7 +13700,7 @@ PHASE P13 — INDEPENDENT VERIFICATION, VALIDATION AND ASSURANCE (Tier 13; deliv
       decision C18, FU-2666; the scheduled job, DAST and load tools and assurance as a service ruled no).
       scripts/assurance_graph.py --check refuses an unowned test, a missing guard and a round named unlanded whose
       brief has landed. Held by test_w2812_, blinds red.
- P13.14 REQUALIFICATION BY STALENESS (AFTER THE AUDIT; NO SCHEDULED JOB).
+ P13.14 ✅ DONE W2814 REQUALIFICATION BY STALENESS (AFTER THE AUDIT; NO SCHEDULED JOB).
       [chartered W2822 · W2814, V13 · the IVVA 2.0 design of 6 Dec 2026]
       STATEMENT: A trigger table maps a diff to slices to stale evidence (scripts/assurance_stale.py appends stale
       marks); ANY product edit after the audit (a found-defect fix) marks its slices stale, to be re-assessed before any
@@ -13494,6 +13719,13 @@ PHASE P13 — INDEPENDENT VERIFICATION, VALIDATION AND ASSURANCE (Tier 13; deliv
       docs/assurance/STALE_MARKS.json (none yet: the audit has not run); gate D (scripts/audit_gates.py) is not
       qualified on a run whose commit a mark names, with the slice and the file. No scheduled job. Held by test_w2814_
       (integration_tests/test_g43_launch.py), blinds red; docs/IVVA_ACCEPTANCE.json's test 18 now names it.
+      PROGRESS W3416 (merged round G64, 2026-12-23): MOVED BEFORE THE AUDIT. This item was moved before the audit by the
+      re-plan of 6 December and, from this round, held by the code gate (AUDIT_GATE_ITEMS' key P13; P5.22's dated line
+      of G64): the WHEN line above is kept as written and is superseded by this one. Closed: its ACCEPT re-read
+      against its guards: (1) a changed file makes its slices' evidence stale and (2) a stale entry fails gate D, both
+      driven by test_w2814_ (integration_tests/test_g43_launch.py), and the running build's commit and configuration
+      compared with a manifest's by test_g58_fu2452_ (integration_tests/test_g58_owner_records.py); FU-2452 closed by
+      W3409. Marked done W2814.
  P13.15 ASSURANCE COSTS ARE A SECTION OF THE OWNER BRIEFING, NOT A REGISTER.
       [chartered W2822 · W2821, V08 · the IVVA 2.0 design of 6 Dec 2026]
       STATEMENT: Until a quotation exists, costs are a section of W2821's Owner briefing: AI cost by reference to N02's
@@ -13548,6 +13780,11 @@ PHASE P13 — INDEPENDENT VERIFICATION, VALIDATION AND ASSURANCE (Tier 13; deliv
       asks the lists per hold (holds.hold_release_refusals, gate E's rule): each item carries hold_ids; an item naming no
       hold (every regulatory, supply-chain and activation item) or an unreadable list still refuses every hold. Not
       closed: FU-2754 is open on this item. Held by test_w2808_b1_ (two tests).
+      PROGRESS W3416 (merged round G64, 2026-12-23): MOVED BEFORE THE AUDIT. This item was moved before the audit by the
+      re-plan of 6 December and, from this round, held by the code gate (AUDIT_GATE_ITEMS' key P13; P5.22's dated line
+      of G64): the WHEN line above is kept as written and is superseded by this one. Not closed: FU-2754 (the
+      nine regulatory rows' primary sources, read at their publishers) is open on it, and the gate holds the audit until
+      it closes.
  P13.17 THE REPRODUCTION BUNDLE (AFTER THE AUDIT).
       [chartered W2822 · W2818, V12 · the IVVA 2.0 design of 6 Dec 2026]
       STATEMENT: A bundle (scripts/repro_bundle.py: the commit archive minus ANSWER_FILES, owner records, data/, keys
@@ -13668,6 +13905,10 @@ PHASE P13 — INDEPENDENT VERIFICATION, VALIDATION AND ASSURANCE (Tier 13; deliv
       plant that breaks nothing is reported missed. Neither a found nor a patched line is whole in any tracked file. It
       runs once before M48, its result recorded before any counted run (a row). Held by test_w2823_
       (integration_tests/test_g43_launch.py), blinds red.
+      PROGRESS W3416 (merged round G64, 2026-12-23): MOVED BEFORE THE AUDIT. This item was moved before the audit by the
+      re-plan of 6 December and, from this round, held by the code gate (AUDIT_GATE_ITEMS' key P13; P5.22's dated line
+      of G64): the WHEN line above is kept as written and is superseded by this one. It is done (W2823), so it
+      holds nothing; the gate keeps it so that a reopening of it would hold the audit again.
  COMPLETE when P13.1-P13.23 hold (P13.7 is no item), each item's completion record cites every guard, every P13 file is
    a row of docs/PROTECTED_PATHS.json, and the completion record states each state with its minimum evidence class
    (P13.21); nothing in it is released, sent, engaged or spent by a round.
@@ -13975,7 +14216,7 @@ PHASE P14 — INTEROPERABILITY (MCP), EVERY ACTIVATION OFF (Tier 14; delivered_b
       WHEN: before the final audit: a build item, wholly delivered before it; P5.22's gate waits for it (its dated
       line of W3024); its activation, where it has one, stays off until the Owner says.
       ROUNDS: MCP-F01 (one review); briefs W2915.
- P14.15 A PUBLIC REGISTRY LISTING ONLY ON THE OWNER'S GO.
+ P14.15 ✅ DONE W2915 A PUBLIC REGISTRY LISTING ONLY ON THE OWNER'S GO.
       [chartered W3024 · W2915 · the integrated MCP design of 6 Dec 2026]
       STATEMENT: Listing the Workstation in the public MCP registry is an outward communication (OD-M8): after
       completion and the Owner's go, never by a round. What is built is F01's prepared entry, never sent.
@@ -13986,6 +14227,13 @@ PHASE P14 — INTEROPERABILITY (MCP), EVERY ACTIVATION OFF (Tier 14; delivered_b
       DEPENDS: P14.14.
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) no round, script or test sends the entry: docs/MCP_REGISTRY_ENTRY.json is prepared, sent false, and
+      no module, script or page reads it: test_p14_14_the_registry_entry_is_prepared_and_no_code_path_sends_it; a test
+      reaches no other machine: test_wout_l1_; (2) until the Owner's dated word the record says not listed ("prepared;
+      never sent"): test_p14_14_the_registry_entry_. Listing is the Owner's act. The Owner's word comes later, case by
+      case. Marked done W2915.
       ROUNDS: none of its own: the Owner's act, built by W2915.
  P14.16 THE GOVERNANCE PANEL FOR MCP, HELD FOR THE REVIEW ACCOUNTS.
       [chartered W3024 · W2917, MCP-B04 · the integrated MCP design of 6 Dec 2026]
@@ -14007,7 +14255,7 @@ PHASE P14 — INTEROPERABILITY (MCP), EVERY ACTIVATION OFF (Tier 14; delivered_b
       landing). Clauses (1) and (3) are driven red by test_w2917_. The page that shows it is the one Centre page's
       MCP grants tab (merged round G41), and the stdio server keeps no record of calls yet, so the last calls'
       outcomes are not shown: this item stays open on FU-2331.
- P14.17 EACH NAMED CONNECTOR ADMITTED ONE AT A TIME, ONLY BY THE OWNER.
+ P14.17 ✅ DONE W2914 EACH NAMED CONNECTOR ADMITTED ONE AT A TIME, ONLY BY THE OWNER.
       [chartered W3024 · W2914 · the integrated MCP design of 6 Dec 2026]
       STATEMENT: Each named connector is an outside engagement (OD-M7): the Owner's choice, an account and its terms
       read, a PERMITTED_USE row and the Owner's dated decision, after completion, one at a time. What is built is
@@ -14019,6 +14267,14 @@ PHASE P14 — INTEROPERABILITY (MCP), EVERY ACTIVATION OFF (Tier 14; delivered_b
       DEPENDS: P14.13.
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) no connector is admitted without the Owner's dated decision: an outside row's first contact is
+      refused while the hold "MCP connectors" is unreleased, and no row of the tree is admitted:
+      test_w2914_a_first_contact_, test_w2914_no_credential_; a create, update or send is refused as owner-reserved:
+      test_w2914_a_connectors_create_; (2) no credential's value is in a tracked file of the kit and no connector row is
+      outside: test_w2914_no_credential_, test_w2914_review1_. The Owner's word comes later, case by case. Marked done
+      W2914.
       ROUNDS: none of its own: the Owner's act, built by W2914.
       BUILT (G23, W2914, 2026-12-20): what the round builds of it: an outside row is refused until the Owner's dated
       PERMITTED_USE row and the hold "MCP connectors" released, at the call and at a first contact; no connector
@@ -14432,7 +14688,7 @@ PHASE P15 — CAPABILITY LIFECYCLE AND CONTINUAL UPDATE (Tier 15; delivered_by: 
       is refused without an admitted lineage, and with an outside teacher. A derived model is a lead, held from the
       pool (MQ41). Tests make tiny random weights in the test, and nothing is downloaded. Held by test_w3020_. NOT YET:
       OS-08b-d (LoRA, merging, distillation) wait for the Owner's word after launch, so P15.19 stays open.
- P15.20 SWITCHING ON AN AGENT ADAPTER OR A SERVICE, OR USING A DERIVED MODEL, ONLY ON THE OWNER'S WORD.
+ P15.20 ✅ DONE W3011 SWITCHING ON AN AGENT ADAPTER OR A SERVICE, OR USING A DERIVED MODEL, ONLY ON THE OWNER'S WORD.
       [chartered W3024 · W3010, W3011, W3016, W3020 · the OSICAE design of 6 Dec 2026]
       STATEMENT: Each is the Owner's word after completion: a hosted agent also needs its terms read, a PERMITTED_USE
       row and a place inside the £20 cap; an AGPL or GPL service needs the Owner's licence choice at release. What is
@@ -14444,8 +14700,17 @@ PHASE P15 — CAPABILITY LIFECYCLE AND CONTINUAL UPDATE (Tier 15; delivered_by: 
       DEPENDS: P15.14, P15.18, P15.19.
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) nothing is switched on or used without the Owner's dated word: every agent's switch is off,
+      protected and refused first: test_w3010_every_agent_; a hosted agent is refused at its permitted-use row until the
+      Owner's dated decision, its terms read and a cap of 20 pounds at most: test_w3011_; each separate service's switch
+      is off and its live transport refused while off: test_w3016_; a derived model is a lead, never in use without a
+      person's promotion: test_w3020_; (2) no round or AI writes that word: the register's rows hold no decision and
+      only a made-up row in the test passes (test_w3011_); no tracked file sets an agent's switch on
+      (test_w3010_every_agent_). The Owner's word comes later, case by case. Marked done W3011.
       ROUNDS: none of its own: the Owner's act, built by W3010, W3011, W3016, W3020.
- P15.21 POSTGRES AND PGVECTOR ONLY ON THE OWNER'S WORD.
+ P15.21 ✅ DONE W3421 POSTGRES AND PGVECTOR ONLY ON THE OWNER'S WORD.
       [chartered W3024 · the Owner's act · the OSICAE design of 6 Dec 2026]
       STATEMENT: A deferral, not a hold (P4.4; OD-N3): not built until the Owner says.
       ACCEPT: (1) no round adds either to the product's lock without the Owner's dated word. Each clause is held by
@@ -14454,8 +14719,13 @@ PHASE P15 — CAPABILITY LIFECYCLE AND CONTINUAL UPDATE (Tier 15; delivered_by: 
       DEPENDS: none.
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) the product's manifests, locks, requirements, compose services and image name no Postgres or
+      pgvector package or image while the register holds no Owner's dated word for P15.21, and planted ones are found:
+      test_g64b_p1521_p1630_ (built by this round). The Owner's word comes later, case by case. Marked done W3421.
       ROUNDS: none: the Owner's act; no round builds it until the Owner's dated word is recorded.
- P15.22 ANY MODEL DOWNLOAD IS THE OWNER'S ACT.
+ P15.22 ✅ DONE W3421 ANY MODEL DOWNLOAD IS THE OWNER'S ACT.
       [chartered W3024 · the Owner's act · the OSICAE design of 6 Dec 2026]
       STATEMENT: By the ruling of 6 November no round downloads a model; tests make tiny random models.
       ACCEPT: (1) no round or test downloads a model. Each clause is held by the guard of the round named under
@@ -14464,8 +14734,14 @@ PHASE P15 — CAPABILITY LIFECYCLE AND CONTINUAL UPDATE (Tier 15; delivered_by: 
       DEPENDS: none.
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) no product module or script names a model hub's or a framework's download, the local runtime's pull
+      or a hub's file address, planted ones found: test_g64b_p1522_ (built by this round); a test reaches no other
+      machine: test_wout_l1_; a library's first use downloads nothing: test_w3015_; a test's weights are random bytes it
+      makes: test_w3020_. The Owner's word comes later, case by case. Marked done W3421.
       ROUNDS: none: the Owner's act; no round builds it until the Owner's dated word is recorded.
- P15.23 ANY FURTHER LIBRARY THROUGH THE PROCESS, AND A PERSON'S PROMOTION.
+ P15.23 ✅ DONE W3421 ANY FURTHER LIBRARY THROUGH THE PROCESS, AND A PERSON'S PROMOTION.
       [chartered W3024 · the Owner's act · the OSICAE design of 6 Dec 2026]
       STATEMENT: Each further library needs its own lead, record, evaluation and a person's promotion, in its own
       environment (P15.1-P15.13).
@@ -14475,6 +14751,13 @@ PHASE P15 — CAPABILITY LIFECYCLE AND CONTINUAL UPDATE (Tier 15; delivered_by: 
       DEPENDS: P15.9, P15.13.
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) every runtime library the product's manifests declare is one entered before the ruling or one named
+      with a person's promotion record, a planted one found: test_g64b_p1523_ (built by this round); a further library
+      goes into its own environment behind a process boundary, the product's lock untouched:
+      test_w3012_every_added_library_; and is promoted only by a person: test_w3006_. The Owner's word comes later, case
+      by case. Marked done W3421.
       ROUNDS: none: the Owner's act; no round builds it until the Owner's dated word is recorded.
  P15 COMPLETION RECORD (W3008, P15.12 clause 3; merged round G29, 2026-12-13), each state separately:
       - BUILT: P15.1-P15.13 (G04, G09, G20, G29) and P15.19's training-data gate and lineage (G29); P15.14-P15.18
@@ -14889,7 +15172,7 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       WHEN: before the final audit: a build item, wholly delivered before it; P5.22's gate waits for it (its dated
       line of W3024); its activation, where it has one, stays off until the Owner says.
       ROUNDS: BM-22 (two reviews); briefs W3123.
- P16.26 IMPORTING A REAL CUSTOMER'S RECORDS ONLY ON THE OWNER'S WORD.
+ P16.26 ✅ DONE W3129 IMPORTING A REAL CUSTOMER'S RECORDS ONLY ON THE OWNER'S WORD.
       [chartered W3024 · W3129 · the BMAF v3.0 design of 6 Dec 2026]
       STATEMENT: Sign-in on (the Owner's switch); the two isolation rows the design names closed; a signed
       controller-processor contract and the DPIA read by the solicitor; a professional's review for finance; the
@@ -14901,6 +15184,13 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       DEPENDS: P16.2.
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) a real source stays refused with sign-in off, and with it on until the Owner's customer-import
+      release holds every condition and its rows close: test_w3129_synthetic_only_; an activation is refused before that
+      release: test_fu2814_; (2) no round or AI writes that record: every kind of owner record refuses an AI session
+      before anything is read: test_g58_fu2605_, and the reader names nothing the pinned key does not verify:
+      test_g58_fu2710_. The Owner's word comes later, case by case. Marked done W3129.
       ROUNDS: none of its own: the Owner's act, built by W3129.
  P16.27 PLATFORM-SIDE PULLS ONLY ON THE OWNER'S WORD.
       [chartered W3024 · W3116 · the BMAF v3.0 design of 6 Dec 2026]
@@ -14913,7 +15203,7 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
       ROUNDS: none of its own: the Owner's act, built by W3116.
- P16.28 ANY LIVE NAMED CONNECTOR, ONE AT A TIME, AS AN OUTSIDE ENGAGEMENT.
+ P16.28 ✅ DONE W3117 ANY LIVE NAMED CONNECTOR, ONE AT A TIME, AS AN OUTSIDE ENGAGEMENT.
       [chartered W3024 · W3117 · the BMAF v3.0 design of 6 Dec 2026]
       STATEMENT: Each needs an account, its terms, a credential, a PERMITTED_USE row and the Owner's dated decision,
       after completion, one at a time (as OD-M7). What is built is P16.19's offline profiles.
@@ -14924,8 +15214,16 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       DEPENDS: P16.19, P14.17.
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) no live connector is used without the Owner's word: each named product is offline, its profile built
+      on fixtures and "not verified against the live service": test_w3117_every_profile_; the separate services' live
+      transport refuses with its switch off: test_w3016_, and reaches only a literal loopback address:
+      test_g39r1_the_live_transport_; (2) no account or credential is made by a round: the live-only credential is held
+      nowhere and sent only on the switch to the loopback literal: test_g68_credential_sent_only_; no credential's value
+      is in the connector kit: test_w2914_no_credential_. The Owner's word comes later, case by case. Marked done W3117.
       ROUNDS: none of its own: the Owner's act, built by W3117.
- P16.29 THE LOCAL MIGRATION AGENT ONLY WITH THE OWNER'S PURCHASE OF A SIGNING CERTIFICATE.
+ P16.29 ✅ DONE W3421 THE LOCAL MIGRATION AGENT ONLY WITH THE OWNER'S PURCHASE OF A SIGNING CERTIFICATE.
       [chartered W3024 · the Owner's act · the BMAF v3.0 design of 6 Dec 2026]
       STATEMENT: A code-signing certificate is an outside purchase (OD-B10); an unsigned agent is not offered;
       customers upload files meanwhile.
@@ -14935,8 +15233,14 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       DEPENDS: none.
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) no unsigned agent is offered: no tracked installer, and no route of the app or page's route offers a
+      migration agent or its download; (2) no purchase: no module under agentic_core/migration imports a payment, spend,
+      economy or marketplace module; plants found: test_g64b_p1629_ (built by this round). The Owner's word comes later,
+      case by case. Marked done W3421.
       ROUNDS: none: the Owner's act; no round builds it until the Owner's dated word is recorded.
- P16.30 A DATABASE FOR BULK IMPORTS ONLY ON THE OWNER'S WORD.
+ P16.30 ✅ DONE W3421 A DATABASE FOR BULK IMPORTS ONLY ON THE OWNER'S WORD.
       [chartered W3024 · the Owner's act · the BMAF v3.0 design of 6 Dec 2026]
       STATEMENT: Imports go into the existing file stores in batches (OD-B5; P4.4, OD-N3); a measured need reopens it.
       ACCEPT: (1) no round adds a database server to the product without the Owner's dated word. Each clause is held
@@ -14945,8 +15249,14 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       DEPENDS: none.
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) the product's manifests, locks, requirements, compose services and image name no database server or
+      its client while the register holds no Owner's dated word for P16.30 (imports go into the file stores in batches),
+      plants found: test_g64b_p1521_p1630_ (built by this round). The Owner's word comes later, case by case. Marked
+      done W3421.
       ROUNDS: none: the Owner's act; no round builds it until the Owner's dated word is recorded.
- P16.31 PRICING MIGRATION AS A SERVICE IS THE OWNER'S COMMERCIAL CALL.
+ P16.31 ✅ DONE W3421 PRICING MIGRATION AS A SERVICE IS THE OWNER'S COMMERCIAL CALL.
       [chartered W3024 · the Owner's act · the BMAF v3.0 design of 6 Dec 2026]
       STATEMENT: Not priced until release (OD-B8): estimated and actual effort recorded side by side, never a price or
       a free promise.
@@ -14956,6 +15266,11 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       DEPENDS: none.
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) no string of the migration service and no page asking its routes states a price or promises the work
+      free, plants found: test_g64b_p1631_ (built by this round); a step records the effort it measured beside the
+      estimate, no price computed: test_w3103_. The Owner's word comes later, case by case. Marked done W3421.
       ROUNDS: none: the Owner's act; no round builds it until the Owner's dated word is recorded.
  P16.32 ✅ DONE W3118 A DATA SUBJECT'S ERASURE IN IMPORTED RECORDS.
       [chartered W3024 · W3118, BM-17 · the BMAF v3.0 design of 6 Dec 2026]
@@ -15803,7 +16118,7 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
       ROUNDS: none of its own: the Owner's act.
- P17.40 ACP AGENTS WITH A HOSTED ENDPOINT ONLY ON THE OWNER'S WORD.
+ P17.40 ✅ DONE W3011 ACP AGENTS WITH A HOSTED ENDPOINT ONLY ON THE OWNER'S WORD.
       [chartered W3301 · the Owner's act · the agent-protocol design of 11 Dec 2026]
       STATEMENT: ACP agents with any hosted endpoint.
       ACCEPT: (1) OSICAE P15.20 (terms read, a row, the £20 cap). Each clause is held by the guards of the rounds that
@@ -15813,7 +16128,14 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
       ROUNDS: none of its own: the Owner's act.
- P17.41 THE PROCESSOR SANDBOX ONLY WITH AN OUTSIDE ACCOUNT AND THE OWNER'S WORD.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) P15.20's rule: a hosted agent (the three hosted clients, those run over ACP among them) is refused
+      at its permitted-use row until the Owner's dated decision, its terms read with a quote and a cap of 20 pounds at
+      most, a whole made-up row alone passing, and switched on it is refused as not admitted; the barred classes never
+      go to a hosted agent whatever is switched: test_w3011_. The Owner's word comes later, case by case. Marked done
+      W3011.
+ P17.41 ✅ DONE W3325 THE PROCESSOR SANDBOX ONLY WITH AN OUTSIDE ACCOUNT AND THE OWNER'S WORD.
       [chartered W3301 · the Owner's act · the agent-protocol design of 11 Dec 2026]
       STATEMENT: The processor sandbox (PROCESSOR_SANDBOX).
       ACCEPT: (1) a processor account (an outside account) and the Owner's word. Each clause is held by the guards of
@@ -15823,7 +16145,12 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
       ROUNDS: none of its own: the Owner's act.
- P17.42 MERCHANT ONBOARDING WITH A COMMERCE PLATFORM ONLY AS AN OUTSIDE ENGAGEMENT.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) the processor sandbox is refused in every money path whatever is set, real money and sign-in on or
+      off: a checkout in its mode: test_w3325_no_currency_; an AP2 flow in its mode: test_w3329_. Turning it on needs a
+      processor account and the Owner's word. The Owner's word comes later, case by case. Marked done W3325.
+ P17.42 ✅ DONE W3414 MERCHANT ONBOARDING WITH A COMMERCE PLATFORM ONLY AS AN OUTSIDE ENGAGEMENT.
       [chartered W3301 · the Owner's act · the agent-protocol design of 11 Dec 2026]
       STATEMENT: Merchant onboarding with a commerce platform.
       ACCEPT: (1) an outside engagement; (2) "compatible" is not "accepted" until then. Each clause is held by the
@@ -15833,7 +16160,14 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
       ROUNDS: none of its own: the Owner's act.
- P17.43 A PUBLIC AGENT CARD OR REGISTRY LISTING ONLY ON THE OWNER'S GO.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) an outside engagement: a commerce platform's webhook route is mounted only while COMMERCE_WEBHOOKS
+      is on, and a commerce peer is heard only when a person approved its trust naming ACP_COMMERCE and the event:
+      test_g73_fu2888_; nothing under interop connects outward: test_w3302_static_; (2) "compatible" is not "accepted":
+      every answer says compatible in shape, accepted by no platform: test_w3325_a_wst_checkout_. The Owner's word comes
+      later, case by case. Marked done W3414.
+ P17.43 ✅ DONE W3306 A PUBLIC AGENT CARD OR REGISTRY LISTING ONLY ON THE OWNER'S GO.
       [chartered W3301 · the Owner's act · the agent-protocol design of 11 Dec 2026]
       STATEMENT: Publishing an Agent Card at /.well-known/agent-card.json, or any registry listing.
       ACCEPT: (1) an outward communication; (2) the Owner's go (as P14.15). Each clause is held by the guards of the
@@ -15843,7 +16177,14 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
       ROUNDS: none of its own: the Owner's act.
- P17.44 AP2 CREDENTIAL PROVIDERS AND REAL TRUST ROOTS ONLY AS AN OUTSIDE ENGAGEMENT.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) and (2): the A2A card is served internally to an administrator only, published false; another
+      account is refused with sign-in on: test_w3306_the_card_route_; no well-known or agent-card path on the product's
+      app or on the listener with each of its switches on, a planted one found: test_g64b_p1743_ (added by G64 part 2's
+      review: test_w3306_ asked it of an app holding the card's router alone). The Owner's word comes later, case by
+      case. Marked done W3306.
+ P17.44 ✅ DONE W3328 AP2 CREDENTIAL PROVIDERS AND REAL TRUST ROOTS ONLY AS AN OUTSIDE ENGAGEMENT.
       [chartered W3301 · the Owner's act · the agent-protocol design of 11 Dec 2026]
       STATEMENT: AP2 credential providers and real trust roots.
       ACCEPT: (1) an outside engagement; (2) real money stays off. Each clause is held by the guards of the rounds
@@ -15853,7 +16194,12 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
       ROUNDS: none of its own: the Owner's act.
- P17.45 REAL MONEY IN ANY PROTOCOL: A PERMANENT REFUSAL.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) no real trust root is accepted, whatever it is; only labelled stand-in test roots:
+      test_w3328_tampered_; (2) real money stays off: test_w3325_no_currency_. The Owner's word comes later, case by
+      case. Marked done W3328.
+ P17.45 ✅ DONE W3325 REAL MONEY IN ANY PROTOCOL: A PERMANENT REFUSAL.
       [chartered W3301 · the Owner's act · the agent-protocol design of 11 Dec 2026]
       STATEMENT: Real money in any protocol.
       ACCEPT: (1) refused in every protocol path whatever is set (OD-P7, ruled on 2026-12-11 a permanent refusal,
@@ -15865,7 +16211,15 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
       ROUNDS: none of its own: the Owner's act.
- P17.46 STANDING DELEGATIONS ONLY IF THE OWNER EVER RULES FOR THEM.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done"), recorded as what it is, a permanent refusal (OD-P7, decision D4), never an Owner's switch: (1) real money
+      is refused in every protocol path whatever is set: a checkout in the real or the sandbox mode, every combination
+      of the real-money switch and sign-in: test_w3325_no_currency_; an AP2 flow outside synthetic: test_w3329_; an AP2
+      payment in any mode but synthetic: test_w3330_an_unmappable_; (2) REAL_MONEY_ENABLED is never read as permission
+      by a Phase 17 module: no file under agentic_core/interop names it: test_w3302_static_, and no constant of the
+      commerce package: test_w3325_no_currency_; (3) any change is the Owner's code change after live onboarding, with
+      W3200 landed. Marked done W3325.
+ P17.46 ✅ DONE W3303 STANDING DELEGATIONS ONLY IF THE OWNER EVER RULES FOR THEM.
       [chartered W3301 · the Owner's act · the agent-protocol design of 11 Dec 2026]
       STATEMENT: Standing delegations, if the Owner rules OD-P1 yes later.
       ACCEPT: (1) the Owner's word (OD-P1 was ruled no on 2026-12-11, decision C6: each act is approved once, by a
@@ -15876,6 +16230,12 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: on the Owner's word, after completion: the Owner's act, never a round's; it never holds the audit and is
       listed after it.
       ROUNDS: none of its own: the Owner's act.
+      COMPLETION RECORD (merged round G64 part 2, 2026-12-23): by the Owner's ruling of 18 Dec 2026 ("Count gates as
+      done") the gate is built, guarded (a test refuses the act while off) and off, each clause read against the guard
+      it cites: (1) the Owner's word (OD-P1 ruled no, decision C6); (2) until then no delegation stands: a root is made
+      only on a person's exact, single-use approval of the act: test_w3303_a_root_; nothing past 24 hours, refused by
+      that rule itself: test_g64b_p1746_; a listed act is still refused as needing a person, listing never a standing
+      permission: test_w3302_no_standing_. The Owner's word comes later, case by case. Marked done W3303.
  COMPLETE when P17.1-P17.36 hold (P17.24 withdrawn), each item's completion record cites every guard, and every P17 file and switch is a row
    of docs/PROTECTED_PATHS.json; nothing in it is listened on, sent, paid or made public by a round.
 

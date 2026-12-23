@@ -7,5 +7,12 @@
   "our_modules": [
     "agentic_core/mcp/"
   ],
-  "schema_read": null
+  "schema_read": null,
+  "registry_read": {
+    "on": "2026-12-22",
+    "by": "the Owner's laptop session, reported 2026-12-22",
+    "said": "the registry is in preview, with no guarantees",
+    "not_read": "the published schema's version, date and required fields (FU-2982)",
+    "sources_row": "mcp-registry-docs"
+  }
 }

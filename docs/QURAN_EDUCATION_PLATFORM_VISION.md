@@ -236,7 +236,7 @@ Local source review completed 22 November 2026. Workstation implementation descr
 
 <!-- G57: rendered by scripts/render_vision_carried.py from docs/P6_RECORDS.json; not edited by hand -->
 
-#### Where each part is carried, re-stated (G57, 2026-12-21)
+#### Where each part is carried, re-stated (G57, 2026-12-23)
 
 Each row of the table above, with the Phase 6 items that build it and their state and holds from the P6 completion records (docs/FABLE_DELIVERY_PROMPT.md, P6). Nothing is released to the public.
 

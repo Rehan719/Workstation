@@ -13,14 +13,31 @@ in the shell ran as the pre-paint script does. The shell is now answered with th
     elements; a style runs no code);
   * reads: the API and the streams socket on the same origin ('self'); images and media from the app, data: and blob:
     (an uploaded image, a recorded clip, a model's embedded textures, the synthesis preview's tab);
-  * the recitation player's audio: the address the Quran Foundation's API returns, which the tree does not fix
-    (docs/PRIVACY_FACTS.json, recitation_audio), so media is admitted from https: hosts. Narrowing it to the
-    publisher's audio host waits on that host being pinned (the notes of G62 name the row).
+  * the recitation player's audio: the address the Quran Foundation's API returns (docs/PRIVACY_FACTS.json,
+    recitation_audio). G62b (FU-2990): media is admitted from the publisher's audio hosts only, pinned once as
+    religious_domain/quran_foundation.AUDIO_HOSTS and read here (G62 had admitted any https: host); nothing wider.
 
 The synthesis studio's website preview is a srcdoc frame: it inherits this policy and also carries its own, which
 runs no script (lib/inertPage.ts). Nothing here connects outward; it is a response header.
 """
 from __future__ import annotations
+
+import ast as _ast
+import pathlib as _pathlib
+
+
+def _pinned_audio_hosts() -> tuple:
+    """G62b (FU-2990) - AUDIO_HOSTS, read from religious_domain/quran_foundation.py as a literal, never imported: W1724
+    holds that only the religious domain's routes import the publisher's reading module (its terms keep the content to
+    the routes that answer with it), and a response header needs only the host names."""
+    src = (_pathlib.Path(__file__).resolve().parent / "religious_domain" / "quran_foundation.py").read_text(encoding="utf-8")
+    for node in _ast.parse(src).body:
+        if isinstance(node, _ast.Assign) and any(getattr(t, "id", None) == "AUDIO_HOSTS" for t in node.targets):
+            return tuple(_ast.literal_eval(node.value))
+    raise RuntimeError("the publisher's audio hosts are not pinned (AUDIO_HOSTS) in religious_domain/quran_foundation.py")
+
+
+AUDIO_HOSTS = _pinned_audio_hosts()
 
 HEADER = "Content-Security-Policy"
 #  W2401's pre-paint script in apps/workstation-superapp/index.html, its text between <script> and </script> exactly
@@ -32,7 +49,7 @@ DIRECTIVES = (
     ("script-src", "'self' " + " ".join(f"'sha256-{h}'" for h in SCRIPT_HASHES)),
     ("style-src", "'self' 'unsafe-inline'"),
     ("img-src", "'self' data: blob:"),
-    ("media-src", "'self' data: blob: https:"),
+    ("media-src", "'self' data: blob: " + " ".join(f"https://{h}" for h in AUDIO_HOSTS)),   # G62b (FU-2990)
     ("font-src", "'self' data:"),
     ("connect-src", "'self'"),
     ("worker-src", "'self'"),

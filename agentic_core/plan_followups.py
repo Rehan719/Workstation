@@ -356,6 +356,10 @@ ORDERED_AFTER = {"P5.22": "P12"}
 #  until W2805 (V05) adds them to it.
 ORDERED_AFTER_ITEMS = {"P5.22": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11",
                                  "P13.12")
+                        #  FU-2755 (merged round G64, 2026-12-23) - the three Phase 13 items the re-plan of 6 Dec moved
+                        #  before the audit, whose work is built (P13.14, P13.23) or rides a row (P13.16): listed
+                        #  before P5.22 and held by the code gate's P13 key, as the core is
+                        + ("P13.14", "P13.16", "P13.23")
                         #  W3024 (2026-12-11) - Phases 14, 15 and 16 follow Phase 13, and by the Owner's rulings of
                         #  2026-12-06 (about 17:45, 18:05 and 23:00) every build item of theirs is built before the
                         #  audit (P5.22's dated line of W3024). So the renderer lists P5.22 after those too. An order
@@ -373,8 +377,8 @@ ORDERED_AFTER_ITEMS = {"P5.22": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P
 #  Phases 14 to 16's activation items, each the Owner's word or act. Moving P5.22 after Phase 16's build items would
 #  otherwise list these before the audit. An order only: no item here holds or releases anything. G29's landing (FU-2758):
 #  P15.15 joins them, after launch by the merged plan (rounds v2, section 4).
-ORDERED_AFTER_AUDIT = {"P5.22": ("P13.4", "P13.6", "P13.9", "P13.13", "P13.14", "P13.15", "P13.16", "P13.17",
-                                 "P13.18", "P13.19", "P13.20", "P13.21", "P13.22", "P13.23", "P14.15", "P14.17",
+ORDERED_AFTER_AUDIT = {"P5.22": ("P13.4", "P13.6", "P13.9", "P13.13", "P13.15", "P13.17",
+                                 "P13.18", "P13.19", "P13.20", "P13.21", "P13.22", "P14.15", "P14.17",
                                  "P15.15", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
                                  "P16.29", "P16.30", "P16.31")
                        #  W3301 (merged round G13): Phase 17's items after launch (P17.12, P17.21, P17.27, P17.34, by the
@@ -439,7 +443,14 @@ AUDIT_GATE_OWNER_ITEM = "P10.22"
 #  the audit. P14.10 holds it by its brief before the audit only (W2917, MCP-B04): the merged plan (rounds v2, section
 #  4) moved MCP-B01, B02 and B03 (W2910, W2911, W2916) after launch. MCP-A06 (W2906, merged round G23) widens this key,
 #  never a second table.
-AUDIT_GATE_ITEMS = {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12"),
+#  FU-2755 (merged round G64, 2026-12-23) - THE P13 KEY ALSO WAITS FOR THE THREE ITEMS THE RE-PLAN OF 6 DEC MOVED BEFORE
+#  THE AUDIT whose work G43 built before it: P13.14 (requalification by staleness: gate D reads its marks), P13.16 (the
+#  regulatory applicability register) and P13.23 (the instruments calibrate themselves), as the merged plan's G64 row
+#  decides. The re-plan's other six (P13.4, P13.6, P13.9, P13.13, P13.17, P13.22) stay listed after the audit, as before.
+#  P13.24 (the record-makers) is NOT chartered: G43 built that work as PROGRESS on P13.15, P13.20 and P13.21, so a new
+#  item would be a second home for it (P5.22's dated line of G64).
+AUDIT_GATE_ITEMS = {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12",
+                            "P13.14", "P13.16", "P13.23"),
                     "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
                     "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15)}
 #  the briefs of a gated item that the merged plan keeps before the audit, where part of the item is after launch

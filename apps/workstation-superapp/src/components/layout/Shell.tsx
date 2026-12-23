@@ -342,10 +342,10 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
             </div>
 
             <div className="w-44 h-full shrink-0 flex items-center justify-center gap-3 px-3 border-s border-slate-800/40 min-w-0 overflow-hidden">
-              <div className="h-[78%] aspect-square shrink-0 min-h-0 opacity-70">
+              <div className="h-[78%] aspect-square shrink-0 min-h-0">
                 <AvatarWidget avatar={avatar} />
               </div>
-              <div className="h-full w-[28%] max-w-[80px] min-w-[44px] shrink-0 py-1.5 opacity-60">
+              <div className="h-full w-[28%] max-w-[80px] min-w-[44px] shrink-0 py-1.5">
                 <VoiceVisualizer avatar={avatar} />
               </div>
             </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { GenerationPrice } from '../../components/GenerationPrice';
+import { GenesisFreeList } from '../../components/GenesisFreeList';   // G62b (FU-2169) - what is always free
 import { qmsChip, provenanceMapBadge, complianceChip, layerTitle, immuneReading, apiJson, errorMessage, bodyOrNull, bodyDetail } from '../../lib/api';
 import { asClause } from '../../lib/api';   // W1062 - the establishment's reason, whole and as a clause
 import { aguiPost, refusalOf } from '../../lib/agui';   // W1025 - a refusal by its reason, not its status alone; W3315 - the one AG-UI client
@@ -874,6 +875,7 @@ export const GenesisJourney: React.FC = () => {
 
       {/* the price of generating an entity, and that nothing is charged yet - in the server's words */}
       <GenerationPrice />
+      <GenesisFreeList />
 
       {/* Whole-journey progress map (§4 / §9) — the full Concept→Commercialisation arc + where you are now.
           Each milestone lights from REAL state (no fabrication): described → explored → established →

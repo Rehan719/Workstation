@@ -61,7 +61,7 @@ export const VoiceVisualizer: React.FC<VoiceVisualizerProps> = ({ avatar }) => {
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
-        <span className={`text-xs font-semibold truncate ${isLive ? barColor : 'text-ink-muted'}`}>
+        <span className={`text-xs font-semibold truncate ${isLive ? barColor : 'text-ink-secondary'}`}>
           {statusLabel}
         </span>
       </div>

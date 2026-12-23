@@ -30,7 +30,7 @@ export const AvatarWidget: React.FC<AvatarWidgetProps> = ({ avatar }) => {
         </div>
         {/* W2704 review 2 (an adviser demo) - the sentence stays whole in the page and on hover; in the footer's small
             figure box it is shown in two lines, never spilling out of the box */}
-        <p data-testid="avatar-voice-off" title={VOICE_OFF_HERE} className="w-full min-w-0 shrink-0 line-clamp-2 break-words text-[8px] text-slate-500 text-center leading-snug">{VOICE_OFF_HERE}</p>
+        <p data-testid="avatar-voice-off" title={VOICE_OFF_HERE} className="w-full min-w-0 shrink-0 line-clamp-2 break-words text-[8px] text-ink-secondary text-center leading-snug">{VOICE_OFF_HERE}</p>
       </div>
     );
   }
@@ -61,7 +61,7 @@ export const AvatarWidget: React.FC<AvatarWidgetProps> = ({ avatar }) => {
 
       <div className="flex items-center gap-1.5 shrink-0">
         {recording ? <Square size={10} className="text-danger" /> : <Mic size={10} className="text-ink-muted" />}
-        <span className="text-xs font-semibold text-ink-muted truncate">{context}</span>
+        <span className="text-xs font-semibold text-ink-secondary truncate">{context}</span>
       </div>
     </div>
   );

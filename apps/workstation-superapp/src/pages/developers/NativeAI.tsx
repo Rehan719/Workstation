@@ -877,7 +877,7 @@ export const NativeAI: React.FC = () => {
                 </h3>
                 <span className={`text-xs font-black uppercase px-2 py-1 rounded ${
                   homeo.posture === 'full' ? 'bg-emerald-500/20 text-ok'
-                  : homeo.posture === 'reduced' ? 'bg-amber-500/20 text-warn'
+                  : homeo.posture === 'reduced' ? 'bg-amber-500/10 text-warn'
                   : 'bg-vital/20 text-danger'}`}>{homeo.posture}</span>
               </div>
               <p className="text-[11px] text-slate-400 leading-relaxed">

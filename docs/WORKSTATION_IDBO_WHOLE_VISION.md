@@ -1817,7 +1817,7 @@ the Owner's to charter as a new item. Nothing is built by this section.*
 
 <!-- G57: rendered by scripts/render_vision_carried.py from docs/P6_RECORDS.json; not edited by hand -->
 
-## A.6b The fifteen features carried at, re-stated (G57, 2026-12-21) · **[MEASURED]**
+## A.6b The fifteen features carried at, re-stated (G57, 2026-12-23) · **[MEASURED]**
 
 Where each of A.6's fifteen features is built, by Phase 6 item, with each item's state and holds from the P6 completion records (docs/FABLE_DELIVERY_PROMPT.md, P6). Built and held means built, held from the public and on for the Owner's review accounts only; nothing is released.
 

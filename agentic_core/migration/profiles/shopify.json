@@ -121,5 +121,6 @@
     "digest": "sha256:90ad78b9604fd2f3cdc859f47d5860cf27d373982dccb04772d2e017847de44c"
    }
   }
- ]
+ ],
+ "note": "G76 (2026-12-22): the Owner's laptop session read Shopify's own help page on exporting customers and reported that its columns match this profile; the page's address was not carried in the report, so the basis stays as it was until a round enters it (FU-2846)"
 }
