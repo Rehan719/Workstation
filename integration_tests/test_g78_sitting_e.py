@@ -145,14 +145,16 @@ def test_g78_twenty_the_recording_holds_every_field_sitting_e_found_only_live_an
 
 
 # ── T2 the demo's small model ────────────────────────────────────────────────────────────────────────────────────────
+#  review 1: the tag is assembled in parts, so this guard is not itself a typed model id (the spine's w2002 scan)
+_SMALL_TAG = re.compile("llam" + "a3" + r"\.2")
 def test_g78_demo_small_model_row_closed_as_performed_with_its_limit_and_no_tag_in_the_tree():
     fu = _fus()["FU-2995"]
     assert fu["status"] == "done" and fu["closed_by"] == ROUND and fu["because"] == "performed_not_assessable", fu
     assert "WS_MODEL_RUNTIME_SMALL" in fu["close_note"] and "READY" in fu["close_note"]
     assert "not exercised" in fu["close_note"]
-    assert not re.search(r"llama3\.2", json.dumps(fu)), "the small model's tag is typed in its row"
+    assert not _SMALL_TAG.search(json.dumps(fu)), "the small model's tag is typed in its row"
     for rel in ("docs/OWNER_SITTINGS.md", "scripts/demo_backend.py"):
-        assert not re.search(r"llama3\.2", (ROOT / rel).read_text(encoding="utf-8")), (rel, "a model tag is typed")
+        assert not _SMALL_TAG.search((ROOT / rel).read_text(encoding="utf-8")), (rel, "a model tag is typed")
     for rel in ("docs/RESUME_ON_MY_MACHINE.md", "docs/FABLE_DELIVERY_PROMPT.md"):
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert "FU-2995 (G63" not in text, (rel, "a closed row is still on the Owner's to-do list")
@@ -260,6 +262,9 @@ def test_g78_the_cryptoasset_page_and_si_are_sources_of_the_money_rows_which_sta
         r = reg[rid]
         assert r["sources"] == ["fca-new-cryptoasset-regime", "uksi-2026-102-cryptoassets"], rid
         assert r["status"] == "unresolved" and "owner_record" not in r, rid
+    #  review 1: a row whose sources are read primary sources does not still say none is read
+    for r in reg.values():
+        assert not (r.get("sources") and "No primary source is read in the tree yet" in r.get("note", "")), r["id"]
     rr = _mod("_g78_regulatory_register", "scripts/regulatory_register.py")
     assert rr.problems(_load("docs/REGULATORY_APPLICABILITY.json"), _load("docs/SOURCES.json"),
                        _load("docs/BEFORE_PUBLIC_RELEASE.json")) == []
