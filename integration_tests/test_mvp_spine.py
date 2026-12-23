@@ -120744,6 +120744,11 @@ def test_w1682_the_saved_profile_and_the_fabric_console_and_ceo_calls_are_read_b
         #    and one no call of which left, with no profile flagged, gives the class it declared (nothing was kept)
         assert _gen._profile_class1682(_decl, {"any_external": False, "served_by": {"native": 14}}) == _decl
 
+        #  board directives other tests in this worker left behind carry their own domains (a care one keeps the call
+        #  in for that reason first); the chat here hands in none, so the profile's rule is the one read
+        from agentic_core.api import board as _board1682
+        monkeypatch.setattr(_board1682, "_load", lambda: [])
+
         def ceo(message):
             sent.clear()
             r = client.post("/api/v138/ceo/chat", json={"message": message})
