@@ -679,9 +679,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     you say nothing: the selection stays empty and no dua is shown.
     G74 (your sitting of 22 Dec 2026, retry 4 done): your selection landed, 150 references, references only; the
     texts are on your laptop only. Your admission commit was not taken: whether it lands is yours to decide.
-  - FU-3280 (G74): before the duas' public release, a scholar on the roster confirms your selection and approves each
+  - FU-2991 (G74): before the duas' public release, a scholar on the roster confirms your selection and approves each
     entry's exact text (H09). Default if you say nothing: the public is shown no dua.
-  - FU-3281 (G74): whether, and when, the live server fetches the selected texts itself. Default if you say nothing:
+  - FU-2992 (G74): whether, and when, the live server fetches the selected texts itself. Default if you say nothing:
     nothing is fetched there and the server shows no dua.
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
@@ -715,7 +715,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (GNU GPL) needs a solicitor's advice before use; EveryAyah needs written permission from each reciter or
     publisher; Archnet (non-commercial) needs written permission if wanted. Default if you say nothing: none is
     used; nothing is released.
-  - FU-6300 (G63, FU-2511): the demo's launcher no longer names its small model; at your next laptop sitting run
+  - FU-2995 (G63, FU-2511): the demo's launcher no longer names its small model; at your next laptop sitting run
     `python scripts/demo_backend.py remember-model <the small model's tag>` once (or set WS_MODEL_RUNTIME_SMALL),
     then `python scripts/demo_backend.py check`. Default if you do nothing: the demo there reads no small model.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
