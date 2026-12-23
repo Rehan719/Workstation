@@ -49803,11 +49803,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P6.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 1,
-      "slot_source": "P6.15: the erasure over G71's segment store (FU-2922, FU-3002)"
+      "slot_source": "P6.15: the erasure over G71's segment store (FU-2922, FU-3002)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G77 (W3420, landed 2026-12-23): a torn segment is rebuilt from what can be read, the unreadable rest dropped and logged in repairs.json (a sha256 of the torn file only, no words or ids), so the erasure completes; guard red without the fix. FU-3009 keeps a torn id/key bucket or a torn head. Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3027",
