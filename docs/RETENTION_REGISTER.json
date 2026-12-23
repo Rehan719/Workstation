@@ -2977,13 +2977,14 @@
     "agentic_core/auth/child_accounts.py:facts_path"
    ],
    "lives": [
-    "child_facts.json"
+    "child_facts.json",
+    "child_recordings/*"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: the drive's people are adults; a made-up child's facts are driven by test_w1920_ and test_fu2838_ (G47)",
-   "holds": "for each made-up child's account id: its sittings (the sign-in chain's id, when it started and its last request, and whether the guardian's device session or code began it), the portions its guardian noted (surah and verses, the day), the guardian's limits and the theme of child mode",
+   "holds": "for each made-up child's account id: its sittings (the sign-in chain's id, when it started and its last request, and whether the guardian's device session or code began it), the portions its guardian noted (surah and verses, the day), the guardian's limits and the theme of child mode; and (G77, FU-2937) only while its guardian's keeping switch is on, each recording the child's form scored: the audio in the child's own folder child_recordings/ (named by a digest of the account id), and here its verse, day and file name, never its tips (at most 10)",
    "erasure": {
-    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the child's facts taken out whole; and the guardian's withdrawal of consent erases them (child_accounts.withdraw) (G47, held: H17)",
+    "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the child's facts taken out whole, and its kept recordings' folder whole (G77); the guardian's withdrawal of consent erases them (child_accounts.withdraw), and switching keeping off erases the recordings (child_accounts.set_keep) (G47, held: H17)",
     "key": "the account's id"
    },
    "period": {
@@ -4018,7 +4019,8 @@
     "org/{vsb_id}/messages/{channel_id}/head.json",
     "org/{vsb_id}/messages/{channel_id}/seg/*.json",
     "org/{vsb_id}/messages/{channel_id}/ids/*.json",
-    "org/{vsb_id}/messages/{channel_id}/keys/*.json"
+    "org/{vsb_id}/messages/{channel_id}/keys/*.json",
+    "org/{vsb_id}/messages/{channel_id}/repairs.json"
    ],
    "reached": false,
    "why_not_reached": "held (hold H44, W2204): every route answers 423 with sign-in off and to every account that is not one of the Owner's review accounts, so the retention drive's made-up person writes nothing here; W2204's guard opens it in its own process and drives the eraser below",
@@ -4032,7 +4034,7 @@
     "method": "agentic_core.retention.erase: in every segment of every channel, each body and every version the person wrote blanked, their account id and label taken out and \"removed: erased\" left where each message stood (the thread keeps its sequence and its replies); their acknowledgements taken out; their idempotency entries taken out of the key buckets; their own markers taken out of the head (W2204, held: hold H44; the segments FU-2816, merged round G71); a channel whose head is missing beside its segments (a first post cut off before its head) is walked too, by a head rebuilt in memory from the segments present and never written, so the erasure refuses nobody (W-ERASE, FU-3002)",
     "key": "the account's id (author; acks; marks)"
    },
-   "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it; since FU-2816 (merged round G71) in fixed-size segments per channel (seg/), with a head (the sequence and each reader's own markers, kept apart from the messages), message-id buckets (ids/: id to number) and idempotency buckets (keys/: the sha256 of the author's account id and the key, to the message's number and time, kept a day); a channel in the earlier one-document shape (org/{vsb_id}/messages/{channel_id}.json) is moved into its segments at its first read or write and the old document removed"
+   "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it; since FU-2816 (merged round G71) in fixed-size segments per channel (seg/), with a head (the sequence and each reader's own markers, kept apart from the messages), message-id buckets (ids/: id to number) and idempotency buckets (keys/: the sha256 of the author's account id and the key, to the message's number and time, kept a day); a channel in the earlier one-document shape (org/{vsb_id}/messages/{channel_id}.json) is moved into its segments at its first read or write and the old document removed; and (G77, FU-3026) repairs.json: each torn segment an erasure rebuilt (when, which segment, how many messages were kept, how many bytes were lost and their sha256; never a word, an id or a key)"
   },
   {
    "store": "org_between",

@@ -415,14 +415,28 @@ def _static_no_outward(C):
     return src
 
 
+def _in_box(monkeypatch):
+    """G77 (FU-3023), ON PURPOSE: the drivers' children run only inside the namespace box (network denied), so these
+    guards run where the box can be made (a worker with bubblewrap); elsewhere test_fu3023_ holds the refusal."""
+    from agentic_core.sandbox import namespace as NS
+    if not NS._linux() or NS.bwrap_path() is None:
+        pytest.skip("not evaluable here: bubblewrap is absent (the Owner's decision C20)")
+    monkeypatch.setenv("WS_LOOP_WORKER", "on")
+    monkeypatch.setenv("WS_MACHINE_ROLE", "worker")
+    if not NS.availability()["available"]:
+        pytest.skip("not evaluable here: " + NS.availability()["why"])
+
+
 @pytest.mark.skipif(not POSIX, reason="the drivers' children are contained on POSIX")
-def test_fu2440_record_drives_the_sdk_client_against_serve_reference_over_stdio_and_captures_every_frame(tmp_path):
+def test_fu2440_record_drives_the_sdk_client_against_serve_reference_over_stdio_and_captures_every_frame(
+        tmp_path, monkeypatch):
     """ACCEPT: record drives the SDK's client (2025-11-25 handshake) over stdio against the served surface, every frame
     of the session captured and handed to write_transcripts; a guard drives the driver against a stand-in client with no
     SDK; nothing listens on a port or connects outward. Held: the frames in order, both sides, the served answers
     validated against the official types; write_transcripts takes the session and writes the scrubbed record (to a copy)."""
     C = _conf()
     _static_no_outward(C)
+    _in_box(monkeypatch)
     (tmp_path / "standin_client.py").write_text(_STANDIN_SDK_CLIENT, encoding="utf-8")
     s = C.drive_sdk_client([sys.executable, "-I", str(tmp_path / "standin_client.py")], seconds=60)
     assert s["direction"] == "sdk_client_to_reference_server" and s["exit"] == 0 and not s["timed_out"], s
@@ -448,7 +462,8 @@ def test_fu2440_record_drives_the_sdk_client_against_serve_reference_over_stdio_
 
 
 @pytest.mark.skipif(not POSIX, reason="the drivers' children are contained on POSIX")
-def test_fu2441_record_drives_the_platform_client_against_the_sdks_example_server_and_captures_every_frame(tmp_path):
+def test_fu2441_record_drives_the_platform_client_against_the_sdks_example_server_and_captures_every_frame(
+        tmp_path, monkeypatch):
     """ACCEPT: record starts the SDK's example stdio server and drives the platform's client against it, every frame
     captured and handed to write_transcripts; a guard drives the driver against a stand-in server with no SDK; nothing
     listens or connects outward. Held: the platform client's own frames (tools/list with the 2026-07-28 envelope, then
@@ -456,6 +471,7 @@ def test_fu2441_record_drives_the_platform_client_against_the_sdks_example_serve
     record refuses to write a direction that captured no frame."""
     C = _conf()
     _static_no_outward(C)
+    _in_box(monkeypatch)
     from agentic_core.mcp import client as K
     (tmp_path / "standin_server.py").write_text(_STANDIN_SDK_SERVER, encoding="utf-8")
     s = C.drive_platform_client([sys.executable, "-I", str(tmp_path / "standin_server.py")], seconds=60)

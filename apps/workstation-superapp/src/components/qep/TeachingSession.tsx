@@ -9,6 +9,9 @@
 // one group a line) and ends the split; a learner asks for the breakout they were put in, moves into it (the same live
 // core, ?room=breakout) and back. The server decides everything (a group never mixes circles or institutions, and the
 // children's safeguard holds in each); the page says its answers and refusals in its own words.
+// G77 (FU-2985): while the learner is in their breakout, the session's main room is muted both ways (useLiveRoom's
+// quiet: their microphone no longer reaches the main room and its audio no longer plays), and back in the session it is
+// heard again; the learner stays joined to the main room, as the server needs.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { ScreenShare } from '../live/ScreenShare';
@@ -29,9 +32,16 @@ const field = 'bg-transparent border border-strong rounded px-1 text-xs';
 interface Split { breakouts: { breakout_id: string; peers: string[] }[]; said: string }
 interface Mine { breakout_id: string | null; groups: number; said: string }
 
-const BreakoutRoom: React.FC<{ base: string; onBack: () => void }> = ({ base, onBack }) => {
+export const MAIN_MUTED = "The session's room is muted while you are in your breakout: it does not hear you and you do not hear it.";
+
+const BreakoutRoom: React.FC<{ base: string; onBack: () => void; onInside?: (inside: boolean) => void }> = ({ base, onBack, onInside }) => {
   const [said, setSaid] = useState('');
   const { joined, join, leave } = useLiveRoom<Joined>(`${base}/live`, setSaid, '?room=breakout');
+  const inside = !!joined;
+  useEffect(() => {
+    onInside?.(inside);
+    return () => { if (inside) onInside?.(false); };
+  }, [inside, onInside]);
   return (
     <div className="space-y-1" aria-label="Your breakout room">
       {!joined
@@ -39,6 +49,7 @@ const BreakoutRoom: React.FC<{ base: string; onBack: () => void }> = ({ base, on
         : (
           <>
             <p className={small} data-testid="breakout-joined">In your breakout room{joined.peers.length ? ` with ${joined.peers.length} other(s)` : ''}.</p>
+            {onInside && <p className={small} data-testid="main-room-muted">{MAIN_MUTED}</p>}
             <button type="button" className={act} onClick={() => leave(onBack)}>Back to the session</button>
           </>
         )}
@@ -47,7 +58,7 @@ const BreakoutRoom: React.FC<{ base: string; onBack: () => void }> = ({ base, on
   );
 };
 
-export const Breakouts: React.FC<{ base: string; teacher: boolean; group: boolean; peers: string[] }> = ({ base, teacher, group, peers }) => {
+export const Breakouts: React.FC<{ base: string; teacher: boolean; group: boolean; peers: string[]; onInside?: (inside: boolean) => void }> = ({ base, teacher, group, peers, onInside }) => {
   const [groups, setGroups] = useState('');
   const [split, setSplit] = useState<Split | null>(null);
   const [mine, setMine] = useState<Mine | null>(null);
@@ -85,7 +96,7 @@ export const Breakouts: React.FC<{ base: string; teacher: boolean; group: boolea
         <>
           <button type="button" className={act} onClick={() => { void find(); }}>Find my breakout</button>
           {mine && !mine.breakout_id && <p className={small} data-testid="breakout-none">You were not put in a breakout.</p>}
-          {mine?.breakout_id && <BreakoutRoom base={base} onBack={() => setMine(null)} />}
+          {mine?.breakout_id && <BreakoutRoom base={base} onBack={() => setMine(null)} onInside={onInside} />}
         </>
       )}
       <p role="status" aria-live="polite" className={small} data-testid="breakouts-said">{said}</p>
@@ -102,7 +113,7 @@ const Room: React.FC<{ s: Session; onLeft: () => void }> = ({ s, onLeft }) => {
   const [ref, setRef] = useState('');
   const [said, setSaid] = useState('');
   const seen = useRef(0);
-  const { joined, join, leave: leaveRoom, shareScreen } = useLiveRoom<Joined>(`${base}/live`, setSaid);
+  const { joined, join, leave: leaveRoom, shareScreen, quiet } = useLiveRoom<Joined>(`${base}/live`, setSaid);
 
   useEffect(() => {
     if (!joined) return undefined;
@@ -141,7 +152,7 @@ const Room: React.FC<{ s: Session; onLeft: () => void }> = ({ s, onLeft }) => {
             <input aria-label="Your line" value={text} maxLength={500} onChange={e => setText(e.target.value)} className={field} />
             <button type="submit" className={act}>Send</button>
           </form>
-          <Breakouts base={base} teacher={joined.you === 'teacher'} group={s.kind === 'group'} peers={[joined.peer_id, ...joined.peers]} />
+          <Breakouts base={base} teacher={joined.you === 'teacher'} group={s.kind === 'group'} peers={[joined.peer_id, ...joined.peers]} onInside={quiet} />
           <p className={head}>Shared materials</p>
           <ul>{materials.map(m => <li key={m.seq} className="text-xs text-ink-secondary">{m.kind} {m.ref} · {m.label}</li>)}</ul>
           {joined.you === 'teacher' && (

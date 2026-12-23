@@ -125,8 +125,8 @@ def run(passage: Passage, samples, model, instances_out: list | None = None) -> 
 #  The same pipeline as an adult's, calibrated and verified as an adult's: a child is shown only what learner_view
 #  shows (a rule the generated calibration report calibrates), in a child's words, under the label in a child's words.
 #  It answers honestly when it cannot: the acoustic model not installed, or no rule calibrated, and then nothing is
-#  read further. Nothing of a child's recording or of its tips is kept (keeping is the guardian's choice, and this
-#  version keeps nothing even when the guardian switched it on).
+#  read further. Nothing of a child's recording or of its tips is kept here; keeping is the guardian's choice, and with
+#  the guardian's switch on child_accounts keeps the scored recording itself, never its tips (merged round G77).
 CHILD_NOT_READY = ("The computer helper that listens to your reading is not set up on this computer yet, so it gave "
                    "no tips. Your recording was not kept.")
 CHILD_NOT_CALIBRATED = ("The computer helper has not been checked against real teachers yet, so it gives no tips. "

@@ -552,6 +552,71 @@ SDK_EXAMPLE_SERVER = (
     "    return a + b\n"
     "mcp.run()\n")
 DRIVE_SECONDS = 60
+#  G77 (FU-3023, P14.9) - EACH DRIVER CHILD IN THE NAMESPACE BOX, NETWORK DENIED. contain.py scrubs a child's
+#  environment and bounds it, but nothing stopped a child reaching the network. Every child the drivers start now runs
+#  inside agentic_core/sandbox/namespace.py's bubblewrap box, the one vitest_file runs in (its own network namespace:
+#  only its own loopback, no host port, no outside address; a fresh /proc and /tmp, an empty home; the live tree, the
+#  data root and the real home never bound). The box reads a COPY of the parts of the tree the children need (BOX_COPY,
+#  bound read-only) and writes only its work folder (the frames file); a script a caller names in an argv is copied in
+#  beside it. Where the box cannot be made (not Linux, no bubblewrap, one that cannot disable user namespaces, not a
+#  worker, the release machine: namespace.availability) a driver starts NOTHING and says why: no child ever runs
+#  outside the box, and record then writes nothing.
+BOX_COPY = ("agentic_core", "config", "docs", "scripts/mcp_conformance.py")
+BOX_REFUSED = "refused: the drivers' children run only inside the namespace box (network denied), and here "
+
+
+def _box() -> Dict[str, Any]:
+    """{available, why, bwrap}: namespace.availability, read now."""
+    from agentic_core.sandbox import namespace as NS
+    return NS.availability()
+
+
+def _box_folders() -> Tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
+    """(base, copy, work): a throwaway folder holding the tree's copy (read-only in the box) and the work folder
+    (writable), side by side so neither holds the other."""
+    import shutil
+    import tempfile
+    base = pathlib.Path(tempfile.mkdtemp(prefix="mcp-box-"))
+    copy, work = base / "tree", base / "work"
+    work.mkdir()
+    skip = shutil.ignore_patterns("__pycache__", "*.pyc", "node_modules")
+    for rel in BOX_COPY:
+        src = ROOT / rel
+        if src.is_dir():
+            shutil.copytree(str(src), str(copy / rel), ignore=skip)
+        elif src.is_file():
+            (copy / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(str(src), str(copy / rel))
+    return base, copy, work
+
+
+def _staged(argv: List[str], copy: pathlib.Path) -> List[str]:
+    """The argv as the box sees it: a path into the live tree read from the copy; a script file named from anywhere
+    else that the box does not bind (a caller's stand-in) copied in beside the copy, read-only."""
+    import shutil
+    out = []
+    reads = [os.path.realpath(p) for p in {sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix} if p]
+    reads += ["/usr", "/bin", "/sbin", "/lib", "/lib64"]
+    root = str(ROOT)
+    for i, a in enumerate(argv):
+        if a == root or a.startswith(root + os.sep):
+            out.append(str(copy) + a[len(root):])
+            continue
+        real = os.path.realpath(a) if os.path.isabs(a) else ""
+        if real and os.path.isfile(real) and not any(real == r or real.startswith(r.rstrip(os.sep) + os.sep)
+                                                     for r in reads):
+            dst = copy / "argv" / f"{i}-{os.path.basename(real)}"
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(real, str(dst))
+            out.append(str(dst))
+            continue
+        out.append(a)
+    return out
+
+
+def _boxed(argv: List[str], copy: pathlib.Path, work: pathlib.Path, env: Dict[str, str], bwrap: str) -> List[str]:
+    from agentic_core.sandbox import namespace as NS
+    return NS.wrap(_staged(argv, copy), copy=copy, work=work, env=env, cwd=work, bwrap=bwrap)
 
 
 def _frame(side: str, line: bytes) -> Dict[str, Any]:
@@ -612,11 +677,16 @@ def _frames(path: pathlib.Path) -> List[Dict[str, Any]]:
 def drive_sdk_client(client: Optional[List[str]] = None, *, seconds: float = DRIVE_SECONDS,
                      python: Optional[str] = None) -> Dict[str, Any]:
     """FU-2440 - the SDK's client against serve --reference, through the tap: {direction, frames, exit}. `client` is
-    the client's argv before the server command it starts (default: this python running SDK_CLIENT)."""
-    import tempfile
+    the client's argv before the server command it starts (default: this python running SDK_CLIENT). G77 (FU-3023):
+    the client, the tap and the server all run inside the namespace box (network denied); where it cannot be made,
+    nothing is started and {refused} says why."""
     from agentic_core.sandbox import contain
+    box = _box()
+    if not box["available"]:
+        return {"direction": DIRECTIONS[0]["id"], "frames": [], "exit": None, "timed_out": False,
+                "refused": BOX_REFUSED + str(box["why"])}
     py = python or sys.executable
-    work = pathlib.Path(tempfile.mkdtemp(prefix="mcp-drive-sdk-"))
+    base, copy, work = _box_folders()
     try:
         if client is None:
             (work / "sdk_client.py").write_text(SDK_CLIENT, encoding="utf-8", newline="\n")
@@ -624,13 +694,14 @@ def drive_sdk_client(client: Optional[List[str]] = None, *, seconds: float = DRI
         frames = work / "frames.jsonl"
         server = [py, "-I", str(ROOT / "scripts" / "mcp_conformance.py"), "tap", str(frames), "--",
                   py, "-m", "agentic_core.mcp.dispatch", "serve", "--reference"]
-        r = contain.run_argv(list(client) + server, str(work), contain.scrubbed_env(str(work)), seconds,
+        env = contain.scrubbed_env(str(work))
+        r = contain.run_argv(_boxed(list(client) + server, copy, work, env, box["bwrap"]), str(work), env, seconds,
                              cpu_seconds=int(seconds) + 5, address_mb=4096)
         return {"direction": DIRECTIONS[0]["id"], "frames": _frames(frames), "exit": r["exit"],
-                "timed_out": r["timed_out"]}
+                "timed_out": r["timed_out"], "boxed": True}
     finally:
         import shutil
-        shutil.rmtree(str(work), ignore_errors=True)
+        shutil.rmtree(str(base), ignore_errors=True)
 
 
 class _Taped:
@@ -654,13 +725,17 @@ def drive_platform_client(server: Optional[List[str]] = None, *, seconds: float 
                           arguments: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """FU-2441 - the platform's client (client._ask: its request writer and strict reader) against the SDK's example
     server (default: SDK_EXAMPLE_SERVER run with this python): tools/list, then tools/call of the first tool listed.
-    {direction, frames, outcome, why}."""
+    {direction, frames, outcome, why}. G77 (FU-3023): the server runs inside the namespace box (network denied); where
+    it cannot be made, nothing is started and the outcome is refused, with why."""
     import shutil
-    import tempfile
     import time
     from agentic_core.mcp import client as K
     from agentic_core.sandbox import contain
-    work = pathlib.Path(tempfile.mkdtemp(prefix="mcp-drive-platform-"))
+    box = _box()
+    if not box["available"]:
+        return {"direction": DIRECTIONS[1]["id"], "frames": [], "outcome": "refused",
+                "why": BOX_REFUSED + str(box["why"])}
+    base, copy, work = _box_folders()
     if server is None:
         (work / "sdk_server.py").write_text(SDK_EXAMPLE_SERVER, encoding="utf-8", newline="\n")
         server = [sys.executable, "-I", str(work / "sdk_server.py")]
@@ -668,8 +743,9 @@ def drive_platform_client(server: Optional[List[str]] = None, *, seconds: float 
     out: Dict[str, Any] = {"direction": DIRECTIONS[1]["id"], "frames": frames, "outcome": "failed", "why": None}
     pipes = None
     try:
-        pipes = contain.spawn_pipes(server, str(work), contain.scrubbed_env(str(work)), cpu_seconds=int(seconds) + 5,
-                                    cap=wire.MAX_MESSAGE + K.FRAME_SLACK)
+        env = contain.scrubbed_env(str(work))
+        pipes = contain.spawn_pipes(_boxed(list(server), copy, work, env, box["bwrap"]), str(work), env,
+                                    cpu_seconds=int(seconds) + 5, cap=wire.MAX_MESSAGE + K.FRAME_SLACK)
         taped = _Taped(pipes, frames)
         deadline = time.monotonic() + float(seconds)
         listed = K._ask(taped, 1, "tools/list", {}, deadline)
@@ -684,7 +760,8 @@ def drive_platform_client(server: Optional[List[str]] = None, *, seconds: float 
     finally:
         if pipes is not None:
             pipes.close()
-        shutil.rmtree(str(work), ignore_errors=True)
+        shutil.rmtree(str(base), ignore_errors=True)
+    out["boxed"] = True
     return out
 
 
@@ -721,6 +798,9 @@ def record(argv: List[str], target: pathlib.Path = RECORD) -> int:
         return 2
     #  merged round G72 (FU-2440, FU-2441) - both drivers run; a direction that captured no frame writes nothing
     sessions = [drive_sdk_client(), drive_platform_client()]
+    for s_ in sessions:                     # G77 (FU-3023): a driver that could not make the box started nothing
+        if s_.get("refused") or s_.get("outcome") == "refused":
+            print(s_.get("refused") or s_.get("why"))
     empty = [s["direction"] for s in sessions if not any("frame" in f for f in s["frames"])]
     if empty:
         print("refused: no frame was captured for " + ", ".join(empty) + "; nothing was written;", NOT_RECORDED)

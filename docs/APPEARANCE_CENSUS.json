@@ -1,6 +1,6 @@
 {
  "about": "W2400 (P11.1) - written by scripts/appearance_census.py --write, never by hand. Counts are the parse rules' own (the script's docstring states each); nothing here is a visual judgement.",
- "head": "f89e81fb",
+ "head": "d48ff75d",
  "denominator": {
   "pages": 75,
   "page_files": 72,
@@ -28,12 +28,12 @@
   },
   "animate": 271,
   "arbitrary_colour": 30,
-  "font_black": 1274,
+  "font_black": 1273,
   "logical_sides": 23,
   "physical_sides": 232,
   "raw_hex": 77,
-  "small_sizes": 204,
-  "uppercase": 1097,
+  "small_sizes": 198,
+  "uppercase": 1096,
   "names_outside_tokens": 0,
   "unresolved_templates": 0,
   "pinned_lines": 76
@@ -458,7 +458,7 @@
   {"path": "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx", "kind": "component", "names": {"amber-300": {"text": 1}, "border-subtle": {"border": 4}, "ink-muted": {"text": 6}, "ink-secondary": {"text": 9}, "warn": {"text": 2}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 1, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 1, "logical_sides": 0, "unresolved": [], "text_colours": {"amber-300": 1, "ink-muted": 6, "ink-secondary": 9, "warn": 2}, "pairs": [], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/qep/TeachingSession.tsx", "kind": "component", "names": {"accent": {"text": 1}, "border-strong": {"border": 1}, "danger": {"text": 1}, "highlight": {"text": 1}, "ink-muted": {"text": 2}, "ink-secondary": {"text": 5}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 1, "unresolved": [], "text_colours": {"accent": 1, "danger": 1, "highlight": 1, "ink-muted": 2, "ink-secondary": 5}, "pairs": [], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/qep/TrackPage.tsx", "kind": "component", "names": {"amber-300": {"text": 1}, "border-subtle": {"border": 2}, "ink-muted": {"text": 2}, "ink-secondary": {"text": 3}, "warn": {"text": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 1, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {"amber-300": 1, "ink-muted": 2, "ink-secondary": 3, "warn": 1}, "pairs": [], "pinned": []},
-  {"path": "apps/workstation-superapp/src/components/qep/TranslatorWork.tsx", "kind": "component", "names": {"accent": {"text": 1}, "border-subtle": {"border": 1}, "highlight": {"text": 1}, "ink": {"text": 5}, "ink-muted": {"text": 2}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 6, "uppercase": 1, "font_black": 1, "animate": 0, "physical_sides": 0, "logical_sides": 1, "unresolved": [], "text_colours": {"accent": 1, "highlight": 1, "ink": 5, "ink-muted": 2}, "pairs": [], "pinned": []},
+  {"path": "apps/workstation-superapp/src/components/qep/TranslatorWork.tsx", "kind": "component", "names": {"accent": {"text": 1}, "border-subtle": {"border": 1}, "highlight": {"text": 1}, "ink": {"text": 5}, "ink-muted": {"text": 2}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 1, "unresolved": [], "text_colours": {"accent": 1, "highlight": 1, "ink": 5, "ink-muted": 2}, "pairs": [], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/qep/Worship.tsx", "kind": "component", "names": {"accent": {"text": 2}, "border-strong": {"border": 1}, "border-subtle": {"border": 1}, "highlight": {"text": 1}, "ink": {"text": 15}, "ink-muted": {"text": 4}, "surface": {"bg": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {"accent": 2, "highlight": 1, "ink": 15, "ink-muted": 4}, "pairs": [["ink", "surface", false, 1]], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx", "kind": "component", "names": {"border-subtle": {"border": 2}, "ink": {"text": 6}, "ink-muted": {"text": 2}, "surface": {"bg": 1}, "warn": {"text": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 2, "uppercase": 0, "font_black": 1, "animate": 0, "physical_sides": 1, "logical_sides": 0, "unresolved": [], "text_colours": {"ink": 6, "ink-muted": 2, "warn": 1}, "pairs": [["ink", "surface", false, 1]], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx", "kind": "component", "names": {"border-subtle": {"border": 3}, "highlight": {"text": 4}, "ink": {"text": 3}, "ink-muted": {"text": 9}, "ink-secondary": {"text": 4}, "surface": {"bg": 3}, "surface-raised": {"bg": 2}, "warn": {"text": 3}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 1, "animate": 0, "physical_sides": 4, "logical_sides": 0, "unresolved": [], "text_colours": {"highlight": 4, "ink": 3, "ink-muted": 9, "ink-secondary": 4, "warn": 3}, "pairs": [["highlight", "surface-raised", false, 2], ["ink", "surface", false, 3]], "pinned": []},

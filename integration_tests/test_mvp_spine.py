@@ -142279,8 +142279,8 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
         assert n["calibrated"] and "switch this off" in n["switch"] and n["now"] == (
             _rsp.GUARDIAN_NOT_READY if f["id"] == "recitation_scoring" else _asd.GUARDIAN_NOT_READY), n
     #  review 2 (2026-11-29): keeping is said as coming while scoring is, and nothing says a recording is scored today
-    #  G53 (W1953), ON PURPOSE: scoring is built; this version keeps nothing of a child's recording, either way
-    assert notice["keep_recordings"]["now"] == ca.KEEP_NOTHING_YET and "scored" not in notice["keep_recordings"]["does"]
+    #  G53 (W1953), ON PURPOSE: scoring is built; G77 (FU-2937), ON PURPOSE: keeping is built, off by default
+    assert notice["keep_recordings"]["now"] == ca.KEEP_BUILT and "scored" not in notice["keep_recordings"]["does"]
     assert client.get(f"{H}/guardian", headers=heads["other"]).json()["children"] == []
     assert client.get(f"{H}/guardian", headers=heads["child"]).status_code == 403
     me_a = client.get("/api/v1/auth/me", headers=heads["adult"]).json()["review_account"]

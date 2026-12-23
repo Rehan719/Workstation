@@ -46796,8 +46796,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 3,
       "slot_source": "G47 places it on P6.10, whose clause 2 the guardian's view serves",
@@ -46806,7 +46806,12 @@
         "file": "agentic_core/auth/child_accounts.py",
         "by": "W1955",
         "on": "2026-12-23"
-      }
+      },
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: the guardian's view (child_accounts.view and its digest) reads the child's kept recordings (FU-2937, built with it) beside the portions the guardian noted: per day, which verse was recorded, and a sentence of facts; never a tip, mark or figure; nothing with keeping off; test_fu2877_ Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2879",
@@ -48009,8 +48014,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "slot_source": "P6.16 clause 5 names keeping only with the guardian's consent",
       "tier": 3,
@@ -48019,7 +48024,12 @@
         "file": "agentic_core/auth/child_accounts.py",
         "by": "W1955",
         "on": "2026-12-23"
-      }
+      },
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: with the guardian's keeping switch on, a recording the child's form scored is kept on this machine only in the child's own record (child_recordings/<digest of the account id>/, its verse, day and file name in child_facts.json; never its tips; at most 10); off (the default) nothing is kept, re-checked under the store's lock; switching it off, withdrawal and the account's erasure erase them (set_keep, withdraw, erase_hook); the retention register's child_facts.json row says so; test_fu2937_ Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2938",
@@ -49001,8 +49011,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 3,
       "slot_source": "P6.11 clause 1's dashboard of impact (FU-2923, built by G70)",
@@ -49011,7 +49021,12 @@
         "file": "agentic_core/economy/qep_trust.py",
         "by": "W3412",
         "on": "2026-12-23"
-      }
+      },
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: qep_trust.impact reads each record's key back to its account through the one rule both stores write by (learner_key_for over the name, or over the name with acct_key's digest), from the users store, so a learner kept under two keys counts once (a name's key is read as its holder's now: two may count as one, never one as two); where the users store cannot be read whole each key counts alone and the figure says it is an upper bound (upper_bound, counted_by); test_fu2984_ Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2985",
@@ -49025,8 +49040,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 3,
       "slot_source": "P6.8's teaching page (FU-2896, drawn by G70) and the pages G70 drew",
@@ -49035,7 +49050,12 @@
         "file": "apps/workstation-superapp/src/components/qep/TeachingSession.tsx",
         "by": "W3412",
         "on": "2026-12-23"
-      }
+      },
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: the token codemod re-read G70's seven pages (TranslatorWork's six small sizes and shouted labels moved to the scale; the rest already drew the tokens) and the appearance and contrast censuses were regenerated over them, no unregistered failing pair in light or dark; the breakout mutes the session's main room both ways while the learner is in it (useLiveRoom's quiet: the microphone track and each incoming track switched off, kept, and on again back in the session), with a rendered test (TeachingSession.mute.test.tsx); test_fu2985_ Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2986",
@@ -49263,11 +49283,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.22",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 2,
-      "slot_source": "P17.22 (AP-23): beside FU-2840 and FU-2999, the delegation's limits"
+      "slot_source": "P17.22 (AP-23): beside FU-2840 and FU-2999, the delegation's limits",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: delegation.tree_work_units and _units_left: a job's tool calls are capped, for each link of the chain, by the link's work units less those already given to jobs commissioned anywhere in its tree, so sibling children together never pass their parent's (as tree_budgets does for money); admit reads the limits BEFORE the single-use delegation is taken; test_fu3000_. A job store rolled away stops counting its rows: FU-3008 Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-3001",
@@ -49281,11 +49306,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.37",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 2,
-      "slot_source": "P17.37: the ACP agent face's schema check (FU-2872, FU-2873)"
+      "slot_source": "P17.37: the ACP agent face's schema check (FU-2872, FU-2873)",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: handlers.schema_refusal(strict=True) for every request the face reads: a copy of the vendored ACP 1 schema in which every object that names its fields and says nothing of the rest is closed (draft 2020-12 unevaluatedProperties: false, which counts fields named through allOf/anyOf/oneOf; _meta stays named), composition branches under a parent with fields of its own left open; the vendored file untouched (sha256 checked as before); results and notifications keep the vendored reading; test_fu3001_ Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-3002",
@@ -49544,11 +49574,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 2,
-      "slot_source": "P14.9: the conformance record's two drivers (FU-2440, FU-2441)"
+      "slot_source": "P14.9: the conformance record's two drivers (FU-2440, FU-2441)",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: scripts/mcp_conformance.py runs every driver child (the SDK client, the tap, serve --reference; the SDK's example server) inside namespace.wrap's bubblewrap box, the one vitest_file uses (its own network namespace, a copy of the tree read-only, one writable work folder, a caller's script copied in); where namespace.availability refuses, a driver starts nothing and record writes nothing; the G72 guards run in the box; test_fu3023_ drives a planted outbound connect from a child, refused in the box; no blind ran a child outside a sandbox. The Owner's record step on Windows is now refused: FU-3007 Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-3024",
@@ -49940,6 +49975,62 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P16.27's own ACCEPT (2), a pull with the switch off is refused, found with no guard by G64 part 2",
+      "tier": 2
+    },
+    {
+      "id": "FU-3007",
+      "title": "The MCP conformance record now runs only inside the namespace box, so the Owner's record step on Windows is refused",
+      "why": "G77 (FU-3023) runs every driver child inside the bubblewrap box (network denied), which namespace.availability makes only on a Linux worker (WS_LOOP_WORKER on, bubblewrap 0.8 or later); docs/OWNER_SITTINGS.md act 3 still gives the Windows command for scripts/mcp_conformance.py record, which now starts nothing there and writes nothing. ACCEPT: the Owner's step says where record runs (a Linux worker with bubblewrap, or the Windows machine's Linux layer), or the drivers gain a network-denied sandbox for Windows; a guard holds the step's words to the drivers' refusal.",
+      "source": "G77 (FU-3023)",
+      "found": "2026-12-23",
+      "files": [
+        "scripts/mcp_conformance.py",
+        "docs/OWNER_SITTINGS.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.9: the conformance record's two drivers (FU-2440, FU-2441, FU-3023)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3008",
+      "title": "A delegation's work units given to jobs stop counting once the job store rolls them away",
+      "why": "G77 (FU-3000) caps a job's tool calls by the work units already given under each link's tree, read from the job store's rows (jobs.read_rows); jobs.roll moves old rows out of the store at 2 MB, after which the units given to those jobs are no longer counted, so a delegation still live after a roll could give its units again. Delegations last hours and a roll needs 2 MB of rows, so it is unreached today. ACCEPT: the units given are kept with the delegation (or the roll carries a per-commission total), and a guard rolls the store under a live tree and finds no units given twice.",
+      "source": "G77 (FU-3000)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/interop/delegation.py",
+        "agentic_core/organism/jobs.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.22 (AP-23): the delegation's limits, beside FU-3000",
+      "tier": 3
+    },
+    {
+      "id": "FU-3009",
+      "title": "A torn id or key bucket, or a torn head, of an entity's channel still refuses the erasure",
+      "why": "G77 (FU-3026 on the landing tree) rebuilds a torn SEGMENT for the erasures (comms._Log.repair_torn: the readable messages kept, the rest dropped and recorded in repairs.json); a torn ids/ or keys/ bucket or a torn head.json is still refused (503), so the erasure still refuses for every person while one is torn, and a key bucket can hold the erased person's key token. ACCEPT: the erasures rebuild a torn bucket from the segments (ids from the rows; keys dropped, being only a day's idempotency) and a torn head as W-ERASE's head rebuilt in memory (never written), each repair recorded; a guard plants each tear and finds nothing of the erased person under the channel.",
+      "source": "G77 (FU-3026)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.4: the entity's channels and their erasure (FU-2816, FU-3002, FU-3026)",
       "tier": 2
     }
   ],

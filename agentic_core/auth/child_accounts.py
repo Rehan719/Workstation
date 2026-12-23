@@ -106,12 +106,14 @@ KEEP_OFF = ("Recordings are not kept: each is read on this platform's own machin
 KEEP_NOW = ("Coming: scoring (W1951-W1953) has not landed, so no recording is scored or kept today, whichever you "
             "choose; your choice below is kept and used once it lands.")
 KEEP_ON = ("The guardian switched keeping on: a recording is kept on this platform's own machine only, never shared, "
-           "and erased if consent is withdrawn.")
-#  W1953 (merged round G53) - scoring is built for a child, and this version keeps nothing of a child's recording or of
-#  its tips, whichever the guardian chooses: the choice is kept for the round that builds keeping
-KEEP_NOTHING_YET = ("Built: a recording is scored on this platform's own machine and thrown away. This version keeps "
-                    "nothing of your child's recordings or tips, whichever you choose; your choice below is kept for "
-                    "when keeping is built, and nothing is ever kept without it.")
+           "and erased if consent is withdrawn or keeping is switched off.")
+#  W1953 (merged round G53) built scoring for a child and kept nothing; G77 (FU-2937) builds keeping: with the
+#  guardian's switch on, a recording that was scored is kept in the child's own record on this machine (never its tips);
+#  with it off nothing is kept; switching it off or withdrawing consent erases what was kept
+KEEP_BUILT = ("Built: a recording is scored on this platform's own machine. With keeping off (the default) it is thrown "
+              "away and nothing of it is kept. With keeping on, a recording that was scored is kept on this machine "
+              "only, in your child's own record (never its tips, never shared), and you see which verses were "
+              "recorded on your page; switching keeping off or withdrawing consent erases every recording kept.")
 
 #  ── "TELL SOMEONE" AND THE SAFEGUARDING LEAD ─────────────────────────────────────────────────────────────────────
 #  W3402 (FU-2076) - the Owner's ruling of 2026-12-12 ("go with your recommendations"; E3 of 11 Dec): the Owner is the
@@ -280,7 +282,7 @@ def signup_notice(child_acct: dict) -> list:
                     "on": rec["features"][f["id"]]["on"]})
     out.append({"feature": "keep_recordings", "name": "Keeping recordings",
                 "does": KEEP_ON if rec["keep_recordings"]["on"] else KEEP_OFF, "on": rec["keep_recordings"]["on"],
-                "now": KEEP_NOW if _coming(FEATURES[0]) else KEEP_NOTHING_YET,
+                "now": KEEP_NOW if _coming(FEATURES[0]) else KEEP_BUILT,
                 "switch": "Off unless you switch it on; you can switch it off again at any time."})
     return out
 
@@ -384,7 +386,12 @@ def set_feature(user, child_name: str, feature: str, on: bool) -> dict:
 
 
 def set_keep(user, child_name: str, on: bool) -> dict:
-    return _change(user, child_name, lambda m: m.__setitem__("keep_recordings", {"on": on is True, "at": _now()}))
+    """The guardian's switch for keeping recordings. G77 (FU-2937): switching it off erases every recording kept."""
+    rec = _change(user, child_name, lambda m: m.__setitem__("keep_recordings", {"on": on is True, "at": _now()}))
+    if on is not True:
+        acct = _guardians_child(user, child_name)
+        rec = {**rec, "recordings_erased": erase_recordings(acct["user_id"])}
+    return rec
 
 
 def withdraw(user, child_name: str) -> dict:
@@ -406,7 +413,7 @@ def withdraw(user, child_name: str) -> dict:
         erased.append("the child's practice record")
     #  G47 (W1920, FU-2838) - the child's facts (sittings, portions noted, limits, theme) and any code issued for it
     if erase_hook(acct["username"], {"user_id": acct["user_id"]}):
-        erased.append("the child's facts, limits and theme, and any code issued for it")
+        erased.append("the child's facts, limits and theme, any recordings kept, and any code issued for it")
     return {"child": acct["username"], "withdrawn_at": d[acct["user_id"]]["withdrawn_at"], "erased": erased,
             "kept": ("the withdrawal itself (who and when); any message the child sent with tell someone, a "
                      "safeguarding record kept for the safeguarding lead")}
@@ -472,7 +479,10 @@ def recording(acct: dict, body: bytes, verse=None):
         return {"scored": False, "kept": False, "said": COMING_CHILD, "label": f["child_label"],
                 "basis": (f"{size} bytes were read and thrown away: scoring is coming (W1951-W1953), so nothing was "
                           f"scored and nothing was kept; keeping is {'on' if keep else 'off'} for this child")}
-    return _seam(f["id"])(acct, body, verse)            # W1953 - the child's form, asked after the switch
+    out = _seam(f["id"])(acct, body, verse)             # W1953 - the child's form, asked after the switch
+    if not keep:
+        return out                                      # keeping off: nothing of the recording is kept
+    return _then_keep(acct, body, out)                  # G77 (FU-2937) - keeping on: a scored recording is kept
 
 
 def tell(acct: dict, text: str, page: str) -> dict:
@@ -872,9 +882,12 @@ def _days(f: dict, today: _dt.date) -> list:
         day = (today - _dt.timedelta(days=i)).isoformat()
         sits = [x for x in (f.get("sittings") or {}).values() if isinstance(x, dict) and x.get("day") == day]
         ps = [p for p in (f.get("portions") or []) if isinstance(p, dict) and p.get("on") == day]
+        kept = [r for r in (f.get("recordings") or []) if isinstance(r, dict) and r.get("on") == day]
         out.append({"day": day, "sittings": len(sits), "minutes": sum(_minutes(x) for x in sits),
                     "portions": [{"surah": p["surah"], "from_ayah": p["from_ayah"], "to_ayah": p["to_ayah"]}
-                                 for p in ps]})
+                                 for p in ps],
+                    #  G77 (FU-2877) - the child's own practice kept under the guardian's switch: which verse, a fact
+                    "recorded": [{"verse": r.get("verse")} for r in kept]})
     return out
 
 
@@ -889,6 +902,10 @@ def _digest_lines(name: str, days: list) -> list:
             f"surah {p['surah']}, verses {p['from_ayah']} to {p['to_ayah']}" for p in portions) + ".")
     else:
         lines.append("You noted no portion practised in these days.")
+    recorded = [r["verse"] for d in days for r in d.get("recorded") or []]
+    if recorded:                                        # G77 (FU-2877) - facts of what was recorded, never a mark
+        lines.append(f"{name} recorded {len(recorded)} reading(s) kept with your keeping switched on: verse(s) "
+                     + ", ".join(recorded) + ".")
     return lines
 
 
@@ -934,6 +951,7 @@ def erase_hook(name, acct) -> int:
     n = 0
     if facts_path().exists():
         n += _mutate(facts_path(), lambda d: 1 if d.pop(uid, None) is not None else 0)
+    n += erase_recordings(uid)                          # G77 (FU-2937) - the child's kept recordings, the folder whole
     if codes_path().exists():
         def run(d):
             codes = d.get("codes") or {}
@@ -944,4 +962,101 @@ def erase_hook(name, acct) -> int:
             (d.get("issued") or {}).pop(uid, None)
             return len(gone)
         n += _mutate(codes_path(), run)
+    return n
+
+
+#  ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  G77 (FU-2937, P6.16 clause 5; FU-2877, P6.10 clause 2) - KEEPING A CHILD'S RECORDINGS, ONLY WITH THE GUARDIAN'S
+#  SWITCH ON. Privacy first: the switch is off by default and nothing is kept while it is off. With it on, a recording
+#  the child's form scored is kept on this machine only, in the child's own record: the audio in the child's own folder
+#  (child_recordings/ beside the users store, named by a digest of the child's account id, never the id), and in the
+#  child's facts the verse, the day and the file's name; never its tips, never a mark. At most RECORDINGS_KEPT are kept;
+#  past that a recording is not kept and the child is told so (nothing kept is replaced). Switching keeping off,
+#  withdrawing consent, or erasing the child's account erases them all (erase_recordings, from set_keep, withdraw and
+#  erase_hook). The guardian's view reads them (FU-2877): which verse was recorded on which day, beside the portions
+#  the guardian noted, never as a score.
+#  ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+RECORDINGS_DIR = "child_recordings"
+RECORDINGS_KEPT = 10
+KEPT_CHILD = "Your recording was kept on this platform's own computer, because your grown-up said yes. Only for you."
+FULL_CHILD = ("Your recording was not kept: the most recordings are already kept. Your grown-up can switch keeping off "
+              "and on again to start afresh.")
+_NOT_KEPT_TAIL = "Your recording was not kept."
+
+
+def recordings_root() -> pathlib.Path:
+    return _dir() / RECORDINGS_DIR
+
+
+def _recordings_of(child_id: str) -> pathlib.Path:
+    return recordings_root() / ("c-" + _hashlib.sha256(("g77-child:" + child_id).encode("utf-8")).hexdigest()[:24])
+
+
+async def _then_keep(acct: dict, body: bytes, out):
+    """Awaits the child's form, then keeps the recording if it was scored (keeping is on: recording() asked)."""
+    import inspect
+    if inspect.isawaitable(out):
+        out = await out
+    if not isinstance(out, dict) or out.get("scored") is not True:
+        return out
+    uid = acct["user_id"]
+    at = _now()
+    folder = _recordings_of(uid)
+    name = f"{at.replace(':', '').replace('-', '')}-{_secrets.token_hex(4)}.wav"
+
+    def run(d):
+        if (record_of(acct)["keep_recordings"]["on"] is not True) or withdrawn(uid):
+            return None                                 # switched off (or withdrawn) meanwhile: nothing is kept
+        rs = d.setdefault(uid, {}).setdefault("recordings", [])
+        if len(rs) >= RECORDINGS_KEPT:
+            return False
+        _write_new(folder / name, bytes(body))
+        rs.append({"verse": out.get("verse"), "on": _day(at), "at": at, "file": name, "bytes": len(body)})
+        return True
+    kept = _mutate(facts_path(), run)
+    said = out.get("said") or ""
+    if kept is True:
+        return {**out, "kept": True, "kept_said": KEPT_CHILD,
+                "said": said.replace(_NOT_KEPT_TAIL, KEPT_CHILD) if said else said}
+    if kept is False:
+        return {**out, "kept": False, "kept_said": FULL_CHILD}
+    return out
+
+
+def _write_new(p: pathlib.Path, data: bytes) -> None:
+    """A recording's file written whole (W1517): a temporary file in the same folder, flushed and fsynced, then put in
+    place; a failure removes the temporary file."""
+    import os
+    import tempfile
+    p.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(p.parent), prefix=f".{p.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, str(p))
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def erase_recordings(child_id) -> int:
+    """Every recording kept for this child erased: the folder whole and the facts' list. Returns how many files."""
+    import shutil
+    if not isinstance(child_id, str) or not child_id:
+        return 0
+    folder = _recordings_of(child_id)
+    n = len([x for x in folder.iterdir() if x.is_file()]) if folder.is_dir() else 0
+    if facts_path().exists():
+        def run(d):
+            f = d.get(child_id)
+            if isinstance(f, dict):
+                f.pop("recordings", None)
+        _mutate(facts_path(), run)
+    if folder.is_dir():
+        shutil.rmtree(folder)
     return n
