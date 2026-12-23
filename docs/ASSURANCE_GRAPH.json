@@ -3772,7 +3772,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P16.19",
@@ -3860,7 +3860,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P16.28",
@@ -5036,7 +5036,7 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 44,
+   "boundaries": 45,
    "census": "a value",
    "crosswalk_basis": "a value",
    "partitions_planned": 15

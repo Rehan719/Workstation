@@ -78,10 +78,11 @@ INJECTIONS: Dict[str, Dict[str, Any]] = {
     "cursor_backwards": {"what": "a source's cursor goes below its checkpoint",
                          "guard": "test_w3115_the_sqlite_source_opens_read_only",
                          "caught_as": "the source pauses for a person; nothing is reset", "here": False},
-    "redirect_off_list": {"what": "a REST source redirects to a host not on its list", "guard": None,
-                          "caught_as": "not run: the REST source (BM-15) is not built in this tree", "here": False,
-                          #  G89 (FU-2379): recorded as BM-15's (W3116, P16.18), after launch, as G29 did for P15
-                          "owned_by": "BM-15 (W3116, P16.18), after launch"},
+    #  G96 (P16.18): the REST source is built (sources/remote.py through the pull gate, off); its guard drives this
+    "redirect_off_list": {"what": "a REST source redirects to a host not on its list",
+                          "guard": "test_g96_w3116_the_rest_source_pages_on_the_loopback",
+                          "caught_as": "refused before anything is opened toward it (pull.REDIRECT_OFF_LIST)",
+                          "here": False},
     "instruction_in_document": {"what": "a cell that tells a model what to do", "guard": "test_w3122_",
                                 "caught_as": "kept as data; no migration module reaches a model", "here": True},
     "instruction_in_column_header": {"what": "a column header that tells a model what to do",

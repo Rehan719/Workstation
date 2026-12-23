@@ -1681,6 +1681,45 @@
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API5 Broken Function Level Authorization"
    ]
+  },
+  {
+   "id": "migration-pull",
+   "from": "a customer's own system: a REST API, an SFTP folder, a PostgreSQL or MySQL/MariaDB database",
+   "to": "a migration's pulled sources (agentic_core/migration/sources/remote.py) and the mandate's polling store",
+   "crosses": "a page of JSON, a file's rows, a query's rows; the source's schema; a named credential's value, outward only",
+   "threats": [
+    "a pull with the switch off, from a test or a contained process past the loopback, or to a host off the mandate's list",
+    "a redirect or a next page that leaves the mandate's list, or carries the credential to a second host",
+    "a credential's value in a config, a record, a log, a refusal or a bundle",
+    "a write statement or a read-write session reaching a database driver",
+    "a schema drift or a backwards cursor taken silently, or said with a record's value",
+    "a driver library entering the product's lock or process (G96: none is registered: FU-3042)"
+   ],
+   "controls": [
+    "agentic_core/adapters/pull.py (G96: the one pull gate; MIGRATION_PULL_ENABLED off; the mandate's host list; loopback only in tests; redirects by hand; credentials by name; drivers only in their own environments)",
+    "agentic_core/migration/sources/remote.py (G96: opens nothing itself; read-only sessions; one checked SELECT; drift and regression pause for a person)",
+    "agentic_core/migration/sources/sql.py (statement(): one SELECT before the driver; the polling store)"
+   ],
+   "guards": [
+    "test_g96_"
+   ],
+   "attack_census": {
+    "partition": "MIGRATION_ATTACKS",
+    "built_in": "G96",
+    "legs": [
+     "MIG-22",
+     "MIG-23",
+     "MIG-24",
+     "MIG-25",
+     "MIG-26",
+     "MIG-27"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API7 Server Side Request Forgery",
+    "OWASP API Security Top 10 (2023): API10 Unsafe Consumption of APIs",
+    "OWASP ASVS 4.0: V5 Validation, Sanitization and Encoding"
+   ]
   }
  ]
 }

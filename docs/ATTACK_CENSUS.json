@@ -1496,7 +1496,7 @@
    ]
   },
   "MIGRATION_ATTACKS": {
-   "built_in": "G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019, BM-16 W3117; P15.18, P16.19, P16.20); G60 (BM-23..BM-27, W3124-W3128; P16.34-P16.38; FU-2814): MIG-14..MIG-21; BM-22 (W3123, merged round G44) adds the rest of Phase 16's rows",
+   "built_in": "G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019, BM-16 W3117; P15.18, P16.19, P16.20); G60 (BM-23..BM-27, W3124-W3128; P16.34-P16.38; FU-2814): MIG-14..MIG-21; BM-22 (W3123, merged round G44) adds the rest of Phase 16's rows; G96 (P16.17's server part, P16.18, P16.27's gate): MIG-22..MIG-27",
    "about": "the migration's and the separate services' attacks: the outside services reached by their adapters and the named products' imports and round trips first; the design's MIGRATION_ATTACKS is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -1645,6 +1645,48 @@
      "attack": "a restricted customer business's restriction lifted by a machine, by an approval not ratified by the Board, by a stale approval of an old blueprint, under a revoked mandate, or before the Owner's customer-import release",
      "held": "activation is the one act that lifts it: a person, the mandate's representative, under a current mandate, the blueprint's current digest approved, the Owner's release recorded, and migration.activate (HIGH) approved by a person and ratified by the Board, single use; nothing is written on a refusal (G60)",
      "driven_by": "test_fu2814_"
+    },
+    {
+     "id": "MIG-22",
+     "boundary": "migration-pull",
+     "attack": "a pull from a customer's own system (REST, SFTP, PostgreSQL, MySQL/MariaDB) with MIGRATION_PULL_ENABLED off, or set to any word but exactly \"true\", to the loopback or to an outside host",
+     "held": "refused by the one pull gate (agentic_core/adapters/pull.py) with its fixed sentence before any connection is made or any driver is reached; the switch is protected, among contain.SWITCHES, read only by the gate and set on by no tracked file (G96)",
+     "driven_by": "test_g96_fu3033_a_pull_with_the_switch_off_is_refused_before_anything_is_opened"
+    },
+    {
+     "id": "MIG-23",
+     "boundary": "migration-pull",
+     "attack": "a pull, with the switch on, to a host that is not a loopback literal from a test or a contained process, or to a host off the mandate's own list",
+     "held": "refused before anything is opened: in a test and a contained process only 127.0.0.1 or ::1 is opened, and only a host the mandate's sources name (G96)",
+     "driven_by": "test_g96_fu3033_a_pull_with_the_switch_off_is_refused_before_anything_is_opened"
+    },
+    {
+     "id": "MIG-24",
+     "boundary": "migration-pull",
+     "attack": "a REST source that redirects, or names a next page, to a host off the mandate's list, to another scheme or with a user part; a credential carried to a second host",
+     "held": "the redirect is followed by hand and admitted again: off the list or another scheme is refused and nothing is opened toward it; the credential goes only to the host the pull began at (G96)",
+     "driven_by": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift"
+    },
+    {
+     "id": "MIG-25",
+     "boundary": "migration-pull",
+     "attack": "a credential's value configured on a source, logged, kept in a record or the polling store, printed in a refusal, or in a file of the data root",
+     "held": "a credential is named only (MIGRATION_SECRET_<NAME>), read at the call and sent in one header; a config carrying a value or a secret-looking field is refused; a missing value says the name only (G96)",
+     "driven_by": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift"
+    },
+    {
+     "id": "MIG-26",
+     "boundary": "migration-pull",
+     "attack": "a write statement, a second statement or a session left read-write reaching a PostgreSQL or MySQL/MariaDB driver",
+     "held": "the session is made read only by the dialect's fixed statements before its first SELECT; every other statement is one SELECT checked before it reaches the driver (G96)",
+     "driven_by": "test_g96_w3115_a_server_source_is_read_only_refuses_a_write_before_the_driver_and_pauses_on_a_regression"
+    },
+    {
+     "id": "MIG-27",
+     "boundary": "migration-pull",
+     "attack": "a pulled source's schema drifting, its cursor going backwards or its records falling, taken silently; a drift reported with a field's name or a value",
+     "held": "the source pauses for a person (counts only said), stays paused until the mandate's representative resumes it, and keeps its checkpoint (G96)",
+     "driven_by": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift"
     }
    ]
   },

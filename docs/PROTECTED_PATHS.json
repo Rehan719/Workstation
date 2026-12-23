@@ -1042,6 +1042,10 @@
   {
    "name": "WORKER_DUCKDB",
    "why": "whether the fast-profiling library's own pinned environment may be started on a staged file (off; merged round G60, BM-27 W3128, P16.38: reads staged files only, never writes a zone; a lead until a person promotes it)"
+  },
+  {
+   "name": "MIGRATION_PULL_ENABLED",
+   "why": "whether the platform pulls a customer's records from the customer's own system (REST, SFTP, PostgreSQL, MySQL/MariaDB) through the one pull gate, agentic_core/adapters/pull.py (off; the Owner's word, P16.27; G96)"
   }
  ]
 }

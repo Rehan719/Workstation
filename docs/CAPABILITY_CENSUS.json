@@ -76335,6 +76335,14 @@
     "stores": []
    },
    {
+    "file": "agentic_core/adapters/pull.py",
+    "is": null,
+    "imports": [
+     "agentic_core/migration/mandate.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/adapters/recorded.py",
     "is": null,
     "imports": [],
@@ -83091,6 +83099,18 @@
      "agentic_core/migration/screens.py",
      "agentic_core/migration/staging.py",
      "agentic_core/migration/tickets.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/sources/remote.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/pull.py",
+     "agentic_core/migration/contract.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/sources/sql.py",
+     "agentic_core/migration/spec.py"
     ],
     "stores": []
    },

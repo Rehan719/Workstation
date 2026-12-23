@@ -1326,6 +1326,25 @@ Each switch is a protected setting, among `contain.SWITCHES` (never handed to a 
 - `WORKER_DUCKDB` (P16.38): the fast-profiling library's own environment (`locks/worker/duckdb.txt`, pending),
   started only on a copy of a staged file, and only once a person has promoted its lead; it never writes a zone.
 
+## Migration pulls (G96): one switch, off until the Owner's word
+
+A pull reads a customer's records where they live: a paged REST API, an SFTP folder, or a PostgreSQL or MySQL/MariaDB
+database (`agentic_core/migration/sources/remote.py`). Every pull leaves through one gate,
+`agentic_core/adapters/pull.py`, and nothing else under `agentic_core/migration/` opens a connection (P16.17, P16.18,
+P16.27).
+
+- `MIGRATION_PULL_ENABLED`: left unset by the image and by `startup.sh`, so it is off, and every pull is refused before
+  anything is opened, the loopback included. It is a protected setting, among `contain.SWITCHES`, read as exactly
+  `true` and nothing else. Switching it on is the Owner's word (P16.27), never a round's.
+- The hosts a pull may open are the mandate's own: the `hosts` each source of the mandate names, written by its
+  representative. A redirect or a next page to a host off that list is refused. In a test, and in a contained process,
+  only `127.0.0.1` or `::1` is opened.
+- A source names its credential only (`credential_ref`, of the form `MIGRATION_SECRET_<NAME>`); the value lives in the
+  machine's secret store, is read at the call, is sent to the first host only, and is never kept or logged.
+- The SFTP client and the PostgreSQL and MySQL/MariaDB drivers are not in the product's image, venv or lock: each
+  would run in its own environment behind the worker runner, installed at a Sitting (FU-3042). Until then those pulls
+  are refused after admission, saying so.
+
 ## Payments & money safety (READ BEFORE LAUNCH)
 
 The payments rails (`agentic_core/api/v310/payments.py`) operate in modes

@@ -5019,7 +5019,7 @@
     {
      "zone": "SQLite cursors",
      "lives": "migrations/<mandate_id>/sql_cursors.json",
-     "holds": "per (source, table) the SQLite source's checkpoint (the cursor column's newest value read), the row count and any pause with its reason (W3115 in part)",
+     "holds": "per (source, table) the SQLite source's checkpoint (the cursor column's newest value read), the row count and any pause with its reason (W3115 in part); G96: the same for each pulled source's object (a REST list, an SFTP folder or file, a SQL server's table), keyed \"<kind>:<source>|<object>\", with the object's schema (field names and coarse kinds, never a value) and its resumes; never a credential",
      "erased": "each checkpoint given the erased marker with the whole mandate's erasure (SUBJECT_HOOKS migrations/sql_cursors)",
      "period": {
       "decided": false,

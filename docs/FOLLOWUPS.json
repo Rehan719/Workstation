@@ -39889,7 +39889,7 @@
       "slot": "P16.17",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G96 (merged round, 2026-12-23; the Owner's word of 23 Dec 2026, \"yes but include in wave-3 after end\") BUILT it, to close at G96's landing under its round id: the PostgreSQL and MySQL/MariaDB sources (agentic_core/migration/sources/remote.py ServerSqlSource) through the one pull gate (agentic_core/adapters/pull.py), MIGRATION_PULL_ENABLED off; the session is made read only by the dialect's fixed statements before its first SELECT, and every other statement is one SELECT built from the server's own catalogue and checked by sources/sql.py's statement() before it reaches the driver (clause 1); incremental polling by the declared cursor column, where a regression, a fallen count or a drifted schema pauses the source for a person (clause 2); no driver is in the product's lock, which is byte-identical (clause 3). Held by test_g96_w3115_a_server_source_is_read_only_refuses_a_write_before_the_driver_and_pauses_on_a_regression on a SQL stand-in (made-up records), with blinds driven red (S/plan/G96.blinds.md). The drivers' own environments behind ext_runner are not registered: FU-3042 (the Owner's sitting (1)).",
       "slot_source": "W3024 charters P16.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -39906,7 +39906,7 @@
       "slot": "P16.18",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G96 (merged round, 2026-12-23; the Owner's word of 23 Dec 2026, \"yes but include in wave-3 after end\") BUILT it, to close at G96's landing under its round id: the paged REST reader (stdlib http.client) and the SFTP reader (its driver registered with the gate, none in this tree: FU-3042) in agentic_core/migration/sources/remote.py, through the one pull gate agentic_core/adapters/pull.py; MIGRATION_PULL_ENABLED is protected (docs/PROTECTED_PATHS.json, contain.SWITCHES) and off; the host allow-list is the mandate's own (each source's \"hosts\", a person's); a non-loopback host is refused in a test and in a contained process, and everything is refused with the switch off (clause 1); a redirect, and a next page, off the list is refused before anything is opened toward it (clause 2); a credential is a name only (MIGRATION_SECRET_<NAME>), read at the call, sent to the first host only, and never in a record, the polling store, a log, a refusal or the data root (clause 3); schema drift pauses the source for a person, said in counts only. Held by test_g96_w3116_ (REST against a loopback server; SFTP against a stand-in) with blinds driven red. A host that is a DNS name is not resolved and pinned before it is opened: FU-3043 (only once the switch is on).",
       "slot_source": "W3024 charters P16.18 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -50253,7 +50253,7 @@
       "slot": "P16.27",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G96 (merged round, 2026-12-23; the Owner's word of 23 Dec 2026, \"yes but include in wave-3 after end\") BUILT it, to close at G96's landing under its round id: test_g96_fu3033_a_pull_with_the_switch_off_is_refused_before_anything_is_opened drives a pull of every kind (REST, SFTP, PostgreSQL, MySQL) with the switch off (unset, or any word but exactly \"true\") and with it on to a non-loopback host, and sees each refused before any connection is made or any driver is reached; it holds that the switch is protected, among contain.SWITCHES, read only by the gate and set on by no tracked file. P16.27 is then marked done by P16.18's round (W3116) at G96's landing, its record citing that guard and saying the Owner's word comes later.",
       "slot_source": "P16.27's own ACCEPT (2), a pull with the switch off is refused, found with no guard by G64 part 2",
       "tier": 2
     },
@@ -50443,6 +50443,63 @@
       "closed_by": null,
       "note": "G89 landing (W3430, 2026-12-24): the Centre rows it was slotted to ride (FU-2973) closed at G87's landing first, so it names the routes file a person's confirmation would be posted through (agentic_core/api/migrations.py) and rides FU-3040's representative routes.",
       "slot_source": "the representative's acts on the Command Centre's migration page (BM-20, P16.23) are where a person confirms a held upload's charset; it rides the Centre's open rows (centre.py)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3042",
+      "title": "The SFTP, PostgreSQL and MySQL/MariaDB drivers have no environment of their own yet: the pulled sources reach them only through a stand-in",
+      "why": "G96 built the SFTP and SQL server sources (agentic_core/migration/sources/remote.py) and the pull gate's driver slot (agentic_core/adapters/pull.py install_driver), but no worker environment holds an SFTP client or a PostgreSQL or MySQL/MariaDB driver: P16.17's statement puts them in their own environments behind agentic_core/lab/ext_runner.py, and installing them is the Owner's act at sitting (1). Until then sftp_session and sql_session refuse after admission (NO_DRIVER). ACCEPT: each driver's worker lock (locks/worker/, pinned at a sitting) and its adapter on ext_runner's ADAPTERS list, registered with pull.install_driver only while its lock is pinned; the driver's session runs under the sandbox block with only the admitted host reachable; a guard drives a read through the real adapter against a loopback reference server of made-up records, and the product's lock stays byte-identical.",
+      "source": "G96 (merged round, 2026-12-23)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/adapters/pull.py",
+        "agentic_core/lab/ext_runner.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's act at sitting (1): installing the drivers' own environments (P16.17's statement); left by G96",
+      "tier": 2
+    },
+    {
+      "id": "FU-3043",
+      "title": "The pull gate opens a DNS-named host without resolving it once and pinning the connection, so a name could be re-pointed between admission and connection",
+      "why": "G96's gate (agentic_core/adapters/pull.py) admits a host by exact match to the mandate's list and hands the name to http.client and the drivers, which resolve it themselves. With the switch off (and in every test, loopback literals only) nothing is opened, so nothing is reachable today; once the Owner turns the switch on, a listed name that resolves to another address than the representative meant, or changes between two lookups, would be followed. The scholarly gate (agentic_core/science/egress.py) resolves once and pins. ACCEPT: before the switch can be turned on, a DNS-named host is resolved once, every address checked (a private or link-local address only where the mandate's source says the system is on the customer's own network), and the connection pinned to that address (TLS still checked against the name); a guard drives a name that resolves to two addresses and sees the second never connected.",
+      "source": "G96 (merged round, 2026-12-23)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/adapters/pull.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.27",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.27's activation (the switch on) needs it first; found by G96",
+      "tier": 2
+    },
+    {
+      "id": "FU-3044",
+      "title": "A paused pulled source is resumed only by a function: no person's page shows the pause or offers the resume",
+      "why": "G96's pulled sources pause for a person on a schema drift, a backwards cursor or a fallen count (agentic_core/migration/sources/remote.py), and resume() takes only the mandate's representative; the same is true of the SQLite source (sources/sql.py resume), which also has no route. No route or Command Centre panel shows a pulled source's pause or lets the person resume it, so while the switch is off nothing is affected, but once it is on a pause would wait unseen. ACCEPT: the migration Command Centre lists each paused source of a mandate (kind, object, why in counts only, since when) to its representative only, and a person's resume (typed reason) calls resume(); a machine and another person meet the unknown id; a guard drives a pause to the page and the resume back.",
+      "source": "G96 (merged round, 2026-12-23)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/migration/sources/remote.py",
+        "agentic_core/migration/centre.py",
+        "agentic_core/api/migrations.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "G96 landing (W3431, 2026-12-24): it shared centre.py only with another found low row (FU-3041), so it names the routes file the resume would be offered through (agentic_core/api/migrations.py) and rides FU-3040's representative routes.",
+      "slot_source": "P16.18's 'schema drift pauses and waits for a person', the person's side; found by G96",
       "tier": 3
     }
   ],
