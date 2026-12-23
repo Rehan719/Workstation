@@ -219,7 +219,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   W1250 is deployed, and the outage alert still checking one name; the external model was prepared ahead of the
   deploy, the provider's monthly limit at $26 (£20 at that day's mid-market rate), its key in a Secret Manager
   secret of one version and a service account of the machine's own holding step 13's four roles, the machine not yet
-  moved (FU-1943), and the provider's key expires on 2026-12-27 (FU-1946); and your wish for search, the UK domain
+  moved (FU-1943), and the provider's key expires on 2026-12-27 (FU-1946); replaced on 2026-12-23, the new key
+  expiring on 1 January 2028 (FU-3035); and your wish for search, the UK domain
   first in the UK and the .com elsewhere, is built by a later round (W1263). W1262 recorded each where the work
   reads it.
 - **Ruled on the afternoon of 2026-11-27:** the three decisions of that afternoon and the twenty-one of the Retry 9
@@ -481,8 +482,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     safety fixes (FU-1941, FU-1947) are deployed; then the key with the £20 cap.
   - The TEST records on the live store, kept until the retest of your live walk-through, as you ruled on 2026-11-27;
     after it you remove them or keep them as a demo. The cloud session never deletes an entity.
-  - Before 2026-12-27, when the external model's key expires: a new key at the provider, added to its Secret Manager
-    secret as a new version, never in chat or a file (FU-1946). Tell the cloud session the date, never the value.
+  - FU-3035 (W3419): before 1 January 2028, when the external model's key made on 2026-12-23 expires (your reminder:
+    15 December 2027): a new key at the provider, added to its Secret Manager secret as a new version, never in chat
+    or a file; disable the previous version and delete the old key. Tell the cloud session the date, never the value.
+    Default if you do nothing: the key expires and the external model (off today) could not be turned on.
+    The key of 27 December was replaced on 2026-12-23 (closed): version 2 enabled, version 1 disabled; the
+    new key has not yet been used for a real call.
     As you ruled on 2026-11-28 (decision 7, W1696): rotated before 27 December.
   - Re-checking the UK (.co.uk) domain's DNS once 24 to 48 hours have passed since 2026-11-27, and opening a support
     ticket with the registrar if its own nameservers still give mixed answers after 48 hours.
@@ -643,7 +648,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2845 (G39, W3016, W3018, W3019): at Sitting 1 (act 8), if you choose, run the CRM (Twenty) and the ERP
     (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
     switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.
-    Default if you say nothing: both stay off and their adapters run on recordings only.
+    Default if you say nothing: both stay off and their adapters run on recordings only. At sitting E (23 Dec 2026)
+    Twenty loaded and its live test read "differs" only by fields the recording lacked; G78 added them, so the next
+    retry (act 8 from step 1: everything was removed) can read whole.
   - FU-2962 (G69, the sitting of 21 Dec 2026): act 8's ERP half (ERPNext) needs about 25 GB free disk and more than
     8 GB of memory; choose another machine, or a cloud worker with Docker, for steps 14 to 25. Default if you say
     nothing: the ERP stays off and its adapter runs on its recording only.
@@ -718,9 +725,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (GNU GPL) needs a solicitor's advice before use; EveryAyah needs written permission from each reciter or
     publisher; Archnet (non-commercial) needs written permission if wanted. Default if you say nothing: none is
     used; nothing is released.
-  - FU-2995 (G63, FU-2511): the demo's launcher no longer names its small model; at your next laptop sitting run
-    `python scripts/demo_backend.py remember-model <the small model's tag>` once (or set WS_MODEL_RUNTIME_SMALL),
-    then `python scripts/demo_backend.py check`. Default if you do nothing: the demo there reads no small model.
   - FU-2996 (G54, W1955): supply the labelled calibration set for AI Ask-a-Scholar in the data folder and generate
     its report (`python -m agentic_core.religious_domain.ask_scholar.calibration generate`); confirm its thresholds.
     Default if you say nothing: no answer type is shown.

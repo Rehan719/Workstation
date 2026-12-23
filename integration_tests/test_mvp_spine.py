@@ -114582,7 +114582,10 @@ def test_w1262_the_owners_afternoon_reports_of_2026_11_27_are_recorded_with_thei
                                                      "need nothing more", "whose provider is still unknown."),
             (key["id"], f"{key['id']} (W1260):", "Reported on 2026-11-27 (W1262), ahead of the deploy: the provider's "
                                                  "monthly spend limit is set at $26",
-             f"The key expires on 2026-12-27 ({new['id']}).")):
+             #  G78 CHANGED ON PURPOSE: the renewal row closed on 2026-12-23 (W3419), so the Owner list no longer
+             #  names it (W594) and the line ends at the expiry's date
+             f"The key expires on 2026-12-27 ({new['id']})." if new["status"] == "open" else
+             "The key expires on 2026-12-27;")):
         if rows[rid]["status"] != "open":
             continue
         said = span(still, line, end, (rid, "the list"))
@@ -121170,7 +121173,9 @@ def test_w1683_the_owners_words_of_27_and_28_november_are_recorded_where_the_wor
     assert "your saved reply now carries a fifth [CONFIRM] line" in l70 and "the live site only" in l70, l70
     l43 = span(still, "Measured on 2026-11-27 (about 22:50) (W1683), a safety gate for your switch",
                "(docs/REMAINING_WORK_MEASURED.md).", "the gate's line")
-    assert still.index("FU-1943 (W1260):") < still.index(l43) < still.index("FU-1946 (W1262):"), "the gate's line"
+    #  G78 CHANGED ON PURPOSE: FU-1946 closed on 2026-12-23 (W3419); its successor FU-3035 follows FU-1943's entry
+    _next43 = "FU-1946 (W1262):" if "FU-1946 (W1262):" in still else "FU-3035 (W3419):"
+    assert still.index("FU-1943 (W1260):") < still.index(l43) < still.index(_next43), "the gate's line"
     paras = {
         "testers": span(still, "(Asked in chat on 2026-11-27, about 21:20, and ruled that evening, about 22:00",
                         "under your key's entry above.)", "the testers' paragraph"),
@@ -128441,8 +128446,11 @@ def test_w1696_the_owners_two_rulings_of_2026_11_28_and_the_local_reports_are_re
                              "merged into main (1 December, decision 2) and local-owner takes main, and is then filed."),
         "FU-1943 (W1260):": (f"{_W1696_LISTED}, decision 7: the external switch stays off until {ids['GENESIS']} is "
                              "fixed and the queued safety fixes (W1682: FU-1941, FU-1947) are deployed; then the key, "
-                             "with the £20 cap; rotated before 27 December (FU-1946).",),
-        "FU-1946 (W1262):": (f"{_W1696_LISTED}, decision 7: the key is rotated before 27 December",),
+                             "with the £20 cap; rotated before 27 December (FU-1946)." if rows["FU-1946"]["status"] == "open" else
+                             "with the £20 cap; rotated before 27 December (done on 2026-12-23).",),
+        #  G78 CHANGED ON PURPOSE: FU-1946 closed on 2026-12-23 (W3419) leaves the Owner list (W594)
+        **({"FU-1946 (W1262):": (f"{_W1696_LISTED}, decision 7: the key is rotated before 27 December",)}
+           if rows["FU-1946"]["status"] == "open" else {}),
         f"{ids['REV']} (W1670):": (f"{_W1696_LISTED}, decision 12: this invitation waits for the dry AI tester passes "
                                    "AND the fix of the shared records every signed-in account reads and writes "
                                    f"({ids['SHARED']}): the reviewer about mid-January. Decision 8: the ICO data "

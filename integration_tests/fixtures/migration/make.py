@@ -269,23 +269,53 @@ def erpnext_load() -> dict:
                  journal_entries=4)
 
 
+#  G78 (the Owner's sitting E of 2026-12-23, Twenty v2.74.0): the live test read "differs" only by fields the release
+#  answers and the recording lacked (listed by name in the Owner's report, by kind in none), pageInfo.hasPreviousPage,
+#  and the two cursors (recorded null, live text). The recording now carries each of those fields, every value made up
+#  here; the kinds of the fields the report named without a kind (null, text, list, number) are from memory, so the next
+#  live run may still name one of them under "kinds differ".
+TWENTY_KEY_ID = "k0000000-0000-4000-8000-000000000001"
+
+
+def _twenty_actor() -> dict:
+    return {"source": "API", "workspaceMemberId": None, "name": "Made-up API key",
+            "context": {"apiKeyId": TWENTY_KEY_ID}}
+
+
+def _twenty_link(url: str) -> dict:
+    return {"primaryLinkUrl": url, "primaryLinkLabel": "", "secondaryLinks": None}
+
+
 def twenty() -> dict:
     P = [person(i) for i in range(16)]
     cos = [{"id": f"c0000000-0000-4000-8000-00000000000{i + 1}", "name": R.COMPANIES[i],
-            "domainName": {"primaryLinkUrl": R.COMPANIES[i].split()[0].lower() + ".example"},
-            "address": {"addressCity": TOWNS[i]},
-            "createdAt": f"2026-09-0{i + 1}T08:00:00.000Z"} for i in range(3)]
+            "domainName": _twenty_link(R.COMPANIES[i].split()[0].lower() + ".example"),
+            "address": {"addressCity": TOWNS[i], "addressCountry": "", "addressLat": None, "addressLng": None,
+                        "addressPostcode": "", "addressState": "", "addressStreet1": "", "addressStreet2": ""},
+            "accountOwnerId": None, "annualRevenue": {"amountMicros": None, "currencyCode": ""},
+            "linkedinLink": _twenty_link(""), "position": i + 1,
+            "searchVector": f"'{R.COMPANIES[i].split()[0].lower()}':1",
+            "createdAt": f"2026-09-0{i + 1}T08:00:00.000Z", "updatedAt": f"2026-09-0{i + 1}T08:00:00.000Z",
+            "deletedAt": None, "createdBy": _twenty_actor(), "updatedBy": _twenty_actor()} for i in range(3)]
     people = []
     for i, p in enumerate(P[:6]):
         people.append({"id": f"p0000000-0000-4000-8000-00000000000{i + 1}",
                        "name": {"firstName": p["first"], "lastName": p["last"]},
-                       "emails": {"primaryEmail": p["email"], "additionalEmails": []},
+                       "emails": {"primaryEmail": p["email"], "additionalEmails": [], "categories": None},
                        "phones": {"primaryPhoneNumber": p["phone"].replace(" ", "")[1:],
-                                  "primaryPhoneCountryCode": "GB", "primaryPhoneCallingCode": "+44"},
+                                  "primaryPhoneCountryCode": "GB", "primaryPhoneCallingCode": "+44",
+                                  "primaryPhoneCategory": None, "additionalPhones": None},
                        "jobTitle": ("Buyer", "=SUM(1,2) planner", "Director")[i % 3],
-                       "companyId": cos[i % 3]["id"], "createdAt": f"2026-09-1{i}T09:00:00.000Z"})
-    page = lambda key, rows: {"data": {key: rows}, "pageInfo": {"hasNextPage": False, "startCursor": None,
-                                                                 "endCursor": None}, "totalCount": len(rows)}
+                       "avatarUrl": "", "avatarFile": None, "linkedinLink": _twenty_link(""), "position": i + 1,
+                       "searchVector": f"'{p['last'].lower()}':2",
+                       "companyId": cos[i % 3]["id"], "createdAt": f"2026-09-1{i}T09:00:00.000Z",
+                       "updatedAt": f"2026-09-1{i}T09:00:00.000Z", "deletedAt": None,
+                       "createdBy": _twenty_actor(), "updatedBy": _twenty_actor()})
+    page = lambda key, rows: {"data": {key: rows},
+                              "pageInfo": {"hasNextPage": False, "hasPreviousPage": False,
+                                           "startCursor": f"made-up-cursor-{key}-first",
+                                           "endCursor": f"made-up-cursor-{key}-last"},
+                              "totalCount": len(rows)}
     return _recording("twenty", [
         {"method": "GET", "path": "/rest/people", "query": [["limit", "60"]], "status": 200,
          "body": page("people", people)},

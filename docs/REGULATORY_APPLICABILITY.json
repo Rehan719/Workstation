@@ -56,7 +56,7 @@
     "data-protection"
    ],
    "touches": "every hold: any outside account",
-   "note": "The Regulations were read by the Owner's laptop session (reported 2026-12-22): the fee is 52, 78 or 3,763 pounds by tier (docs/SOURCES.json, dp-charges-regulations-2018). Whether it is due, and at which tier, stays the Owner's to read.",
+   "note": "The Regulations were read by the Owner's laptop session (reported 2026-12-22): the fee is 52, 78 or 3,763 pounds by tier (docs/SOURCES.json, dp-charges-regulations-2018). Read again on 2026-12-23: tier 1 £52, tier 2 £78, tier 3 £3,763; regulation 2(2) and (3)'s wording changed on 30.9.2026. Whether it is due, and at which tier, stays the Owner's to read.",
    "release_item": "the applicability row uk-dp-fee resolved by a professional's answer"
   },
   {
@@ -178,14 +178,17 @@
    "activity": "holding money for another person or entity",
    "jurisdiction": "UK",
    "obligation_class": "payment services and client money: safeguarding another's funds",
-   "sources": [],
+   "sources": [
+    "fca-new-cryptoasset-regime",
+    "uksi-2026-102-cryptoassets"
+   ],
    "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
    "status": "unresolved",
    "covers": [
     "money:custody"
    ],
    "touches": "H25: never at launch",
-   "note": "No primary source is read in the tree yet; nothing holds real money for anyone. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in the report, so no source row is named for it yet (FU-3014).",
+   "note": "No primary source is read in the tree yet; nothing holds real money for anyone. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved.",
    "release_item": "the applicability row uk-money-custody resolved by a professional's answer"
   },
   {
@@ -210,14 +213,17 @@
    "activity": "units or shares of an entity recorded as tokens",
    "jurisdiction": "UK",
    "obligation_class": "financial services: whether a token is a security, e-money or a cryptoasset",
-   "sources": [],
+   "sources": [
+    "fca-new-cryptoasset-regime",
+    "uksi-2026-102-cryptoassets"
+   ],
    "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
    "status": "unresolved",
    "covers": [
     "money:tokenisation"
    ],
    "touches": "H25: never at launch",
-   "note": "No primary source is read in the tree yet. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in the report, so no source row is named for it yet (FU-3014).",
+   "note": "No primary source is read in the tree yet. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved.",
    "release_item": "the applicability row uk-money-tokenisation resolved by a professional's answer"
   },
   {
@@ -284,7 +290,7 @@
     "eu:cyber-resilience"
    ],
    "touches": "every hold, for an EU audience only",
-   "note": "The Regulation was read by the Owner's laptop session (reported 2026-12-22): its rules apply from 11 December 2027 (docs/SOURCES.json, eu-cyber-resilience-act-2024-2847). The row stays unresolved.",
+   "note": "The Regulation was read by the Owner's laptop session (reported 2026-12-22): its rules apply from 11 December 2027 (docs/SOURCES.json, eu-cyber-resilience-act-2024-2847). The row stays unresolved. Read again on 2026-12-23 (the Owner's laptop session): Article 71 applies it from 11 December 2027, Article 14 from 11 September 2026 and Chapter IV from 11 June 2026 (paraphrased). Which of them reaches this platform is the professional's answer.",
    "trigger": "review before any EU audience",
    "release_item": "the applicability row eu-cyber-resilience resolved by a professional's answer"
   }

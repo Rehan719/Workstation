@@ -44,7 +44,13 @@ the cloud session afterwards (the steps are from memory, like the adapters).
 
 The CRM (Twenty, repository twentyhq/twenty):
 
-THE RETRY AFTER SITTING D (22 Dec 2026): the Owner kept Twenty stopped, with its workspace empty (demo records
+THE RETRY AFTER SITTING E (23 Dec 2026): the load worked (9 records) and the live test read "differs" only by fields
+Twenty v2.74.0 answers and the recording lacked, `pageInfo.hasPreviousPage`, and the two cursors (recorded null, live
+text). Merged round G78 made the recording carry them (made-up values; the kinds of the new fields are from memory, so
+step 10 may still name one under "kinds differ": tell the cloud session those lines). Sitting E's step 12 removed the
+containers, volumes, images and folder, so the next retry starts at step 1 (pull the clone first).
+
+THE RETRY AFTER SITTING D (22 Dec 2026; done at sitting E, above): the Owner kept Twenty stopped, with its workspace empty (demo records
 removed), so the retry needs only a new key (sitting D's key is not kept anywhere). In `DIR\twenty` run
 `docker compose up -d` (step 5; up to three runs while the server starts), make a new key (step 7), then do steps 8
 to 12. Steps 1 to 4 and 6 are done already; step 9's check must still print `twenty: empty`. Sitting D's load was
@@ -157,6 +163,11 @@ on the Owner's laptop it waits for another machine or a cloud worker with Docker
 25. Keeping a run that read whole is as step 13, with `live-erpnext`.
 
 Last, if the Owner wishes the disk back: Docker Desktop, Troubleshoot, Clean / Purge data.
+
+A tip from sitting E (23 Dec 2026): removing the images did not shrink Docker's own disk file (still 5.39 GB; C: had
+14.05 GB free before and 13.90 GB after). The file is compacted only by Docker Desktop's own clean-up (Troubleshoot,
+Clean / Purge data, above), which removes every image, container and volume Docker holds; do it only when nothing
+in Docker is wanted.
 
 Not on the ruling's list for Sitting 1, and unchanged by it: the dependency check and capability search of the local
 notes' step 5 (G04), `docs/RESUME_ON_MY_MACHINE.md`.

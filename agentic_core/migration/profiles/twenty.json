@@ -138,5 +138,5 @@
    }
   }
  ],
- "note": "exported through agentic_core/adapters/twenty.py (OS-07c) from the service's recording; no service code imported"
+ "note": "exported through agentic_core/adapters/twenty.py (OS-07c) from the service's recording; no service code imported; G78 (2026-12-23): at the Owner's sitting E (Twenty v2.74.0) the load worked and the live test read \"differs\" only by fields the release answers and the recording lacked, and the cursors' kinds; the recording (integration_tests/fixtures/services/twenty.json) now carries them, with made-up values; this profile maps the adapter's flat export, which is unchanged, so its lines and digests are unchanged (FU-2845)"
 }
