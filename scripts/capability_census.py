@@ -902,7 +902,7 @@ PY_WALK = ("agentic_core",)
 JS_WALK = ("apps/workstation-superapp/src", "packages", "scripts")
 #  a declared distribution whose import name is not its own name (the distribution's top-level module)
 IMPORT_NAMES = {"pyyaml": "yaml", "python-jose": "jose", "python-docx": "docx", "python-pptx": "pptx",
-                "python-multipart": "multipart", "fpdf2": "fpdf", "camel-tools": "camel_tools"}
+                "python-multipart": "multipart", "fpdf2": "fpdf", "camel-tools": "camel_tools", "python-dotenv": "dotenv"}
 #  a declared distribution loaded rather than imported: its loader's site, checked to name it (never taken on trust)
 LOADED_BY = {"uvicorn": ("Dockerfile", "uvicorn agentic_core.app_mvp:app"),
              "python-multipart": ("agentic_core/ingestion/api.py", "UploadFile"),

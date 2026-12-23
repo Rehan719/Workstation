@@ -39865,14 +39865,16 @@ def test_w579_p218b_the_split_is_gone_and_a_page_is_actually_rendered(client):
     assert _pkg579.get("scripts", {}).get("test"), (
         "there is no `npm test`, so the runner exists and the round has no command to run it with")
     #  vitest is pinned to the line this app's vite supports, and the reason is recorded in the config
-    #  (the Owner's ruling of 13 Dec 2026: vite 6.4 and vitest 3.2 for their advisories; vitest 4 and 5 fail tsc on
-    #  the test files unchanged, FU-2289)
-    assert _pkg579["devDependencies"]["vitest"].startswith("^3") and \
+    #  (the Owner's ruling of 13 Dec 2026: vite 6.4 and vitest 3.2 for their advisories)
+    #  CHANGED ON PURPOSE (W3423, merged round G91, FU-2289; the Owner's word of 23 Dec 2026 to change the lockfile for
+    #  that one round): vitest 4.1, the highest line CI's Node 20 runs (vitest 5 needs Node 22.12), clears tinypool's and
+    #  @vitest/mocker's advisories; vite stays on 6.x. tsc reads node's types by name (tsconfig "types") and one stand-in
+    #  is typed as a plain function, so the test files pass tsc; @types/node is declared, no longer an optional peer
+    assert _pkg579["devDependencies"]["vitest"].startswith("^4.1") and \
         _pkg579["devDependencies"]["vite"].startswith("^6"), (
-        "vitest is no longer on the 3.x line, or vite on 6.x. vitest 4 and 5 type vi.fn() and the test "
-        "files' node imports differently, so tsc fails on them unchanged; an upgrade here silently drags "
-        "the BUILD along with it - if that is intended, it is the change under review, not a side effect "
-        "of a test runner", _pkg579["devDependencies"]["vitest"], _pkg579["devDependencies"]["vite"])
+        "vitest is no longer on the 4.1 line, or vite on 6.x. vitest 5 needs Node 22.12 and CI runs Node 20; an "
+        "upgrade here silently drags the BUILD along with it - if that is intended, it is the change under review, "
+        "not a side effect of a test runner", _pkg579["devDependencies"]["vitest"], _pkg579["devDependencies"]["vite"])
     _vcfg579 = (_app / "vite.config.js").read_text(encoding="utf-8", errors="replace")
     _vcode579 = _re579.sub(r"//[^\n]*", " ", _slash_star_restored(_re579.sub(r"/\*.*?\*/", " ", _slash_star_masked(_vcfg579), flags=_re579.S)))
     assert "environment: 'jsdom'" in _vcode579, (
@@ -95382,7 +95384,9 @@ def test_w1141_fu1277_streamlit_plotly_and_pandas_are_not_declared_and_nothing_o
     pinned = {l.split("==", 1)[0].strip().lower() for l in read("requirements.txt").splitlines() if "==" in l}
     assert not gone & locked and not gone & pinned, ("pinned again", sorted(gone & (locked | pinned)))
     needs = sorted(p["name"] for p in lock["package"] if "pandas" in {d.lower() for d in (p.get("dependencies") or {})})
-    assert "pandas" in locked and "pandas" in pinned and {"camel-tools", "mesa"} <= set(needs), (
+    #  CHANGED ON PURPOSE (W3423, merged round G91, FU-2501): camel-tools left the lock on the Owner's word of 23 Dec
+    #  2026 to change it for that one round (nothing imported it); mesa still requires pandas
+    assert "pandas" in locked and "pandas" in pinned and {"mesa"} <= set(needs) and "camel-tools" not in locked, (
         "pandas is pinned with nothing kept here that requires it, or it is gone and they need it", needs)
 
     dv = read("docs/DEPENDENCY_VERDICTS.md")
@@ -123351,7 +123355,7 @@ def test_w1686_real_charges_are_said_off_in_code_pence_are_counted_in_integers_a
                     "(the backend CI job installs no node modules), so RatifiedPlanEntry.test.tsx is run by the "
                     "frontend job's vitest run")
     report = tmp_path / "w1686_vitest.json"
-    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                           f"--outputFile={report}", "src/components/RatifiedPlanEntry.test.tsx"],
                          cwd=app, capture_output=True, text=True, timeout=600)
     assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
@@ -123560,7 +123564,7 @@ def test_w1687_a_sign_in_is_told_once_its_token_is_stored_and_the_workspace_is_r
                     "(the backend CI job installs no node modules), so WorkspaceSync.test.tsx is run by the frontend "
                     "job's vitest run")
     report = tmp_path / "w1687_vitest.json"
-    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                           f"--outputFile={report}", "src/components/layout/WorkspaceSync.test.tsx"],
                          cwd=app_dir, capture_output=True, text=True, timeout=600)
     assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
@@ -123823,7 +123827,7 @@ def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_
                     "(the backend CI job installs no node modules), so WorkspaceSync.race.test.tsx is run by the "
                     "frontend job's vitest run")
     report = tmp_path / "w1688_vitest.json"
-    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                           f"--outputFile={report}", "src/components/layout/WorkspaceSync.race.test.tsx"],
                          cwd=app_dir, capture_output=True, text=True, timeout=600)
     assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
@@ -124202,7 +124206,7 @@ def test_w1690_an_ai_answer_that_comes_after_a_change_of_who_is_signed_in_is_set
                     "(the backend CI job installs no node modules), so DomainTool.signin.test.tsx is run by the "
                     "frontend job's vitest run")
     report = tmp_path / "w1690_vitest.json"
-    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                           f"--outputFile={report}", "src/components/DomainTool.signin.test.tsx"],
                          cwd=app_dir, capture_output=True, text=True, timeout=900)
     assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
@@ -124552,7 +124556,7 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
                     "backend CI job installs no node modules), so lib/session.race.test.ts is run by the frontend job's "
                     "vitest run")
     report = tmp_path / "w1691_vitest.json"
-    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                           f"--outputFile={report}", "src/lib/session.race.test.ts"],
                          cwd=app_dir, capture_output=True, text=True, timeout=600)
     assert ran.returncode == 0 and report.is_file(), ("the unit test did not pass", ran.returncode,
@@ -128147,7 +128151,7 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     for rel, names in (("src/pages/MyWork.staletab.test.tsx", names_mw), ("src/pages/Settings.staletab.test.tsx", names_st),
                        ("src/lib/session.othertab.test.ts", names_se), ("src/hooks/useAvatarSession.signin.test.tsx", names_av)):
         report = tmp_path / (pathlib.Path(rel).name + ".json")
-        ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+        ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                               f"--outputFile={report}", rel], cwd=app_dir, capture_output=True, text=True, timeout=600)
         assert ran.returncode == 0 and report.is_file(), (rel, "did not pass", ran.returncode, ran.stdout[-1500:],
                                                           ran.stderr[-1500:])
@@ -130222,7 +130226,7 @@ def test_w1706_pages_say_what_is_withheld_as_withheld_anonymous_is_no_accounts_n
                     "backend CI job installs no node modules), so the five files are run by the frontend job's vitest run")
     for rel, names_ in TESTS.items():
         report = tmp_path / (pathlib.Path(rel).name + ".json")
-        ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+        ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                               f"--outputFile={report}", "src/" + rel], cwd=app_dir, capture_output=True, text=True,
                              timeout=600)
         assert ran.returncode == 0 and report.is_file(), (rel, "did not pass", ran.returncode, ran.stdout[-1500:],
@@ -135719,8 +135723,10 @@ def _m02_vitest(root, rel, prefix, tmp_path):
     if runner is None or node is None:
         return None
     report = tmp_path / (pathlib.Path(rel).name + ".json")
+    #  CHANGED ON PURPOSE (W3423, G91, FU-2289): vitest 4 has no --minWorkers (it refuses an unknown option); one
+    #  worker is still --maxWorkers=1
     ran = subprocess.run([node, str(runner), "run", "--no-cache", "--no-file-parallelism", "--maxWorkers=1",
-                          "--minWorkers=1", "--reporter=json", f"--outputFile={report}", "src/" + rel], cwd=app_dir,
+                          "--reporter=json", f"--outputFile={report}", "src/" + rel], cwd=app_dir,
                          capture_output=True, text=True, timeout=600)
     assert report.is_file(), (rel, "wrote no report", ran.returncode, ran.stdout[-1500:], ran.stderr[-1500:])
     res = json.loads(report.read_text(encoding="utf-8"))
@@ -179906,7 +179912,9 @@ def test_w2008_the_sandbox_applies_only_allowed_paths_runs_only_its_table_and_le
     assert "A FULL SPINE RUN DOES NOT FIT" in tb["limits_basis"], tb.get("limits_basis")
     assert all(c["cpu_seconds"] == c["timeout"] and c["address_mb"] >= 8192 for c in tb["commands"].values()), tb
     vt = R.build_argv("vitest_file", ["src/a.test.ts"])
-    assert vt["address_mb"] >= 32768 and "--minWorkers=1" in vt["argv"] and "--maxWorkers=1" in vt["argv"], vt
+    #  CHANGED ON PURPOSE (W3423, G91, FU-2289): vitest 4 refuses --minWorkers, so the command names one worker only by
+    #  --maxWorkers=1
+    assert vt["address_mb"] >= 32768 and "--minWorkers=1" not in vt["argv"] and "--maxWorkers=1" in vt["argv"], vt
     if os.name != "nt":
         assert "address space 16384 MB" in c0["limits"] and "CPU 900 s" in c0["limits"], c0["limits"]
     #  L5 - success, timeout and stop: the copy gone each time
@@ -181946,7 +181954,9 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     assert record["first_audit"]["counts"]["total"] == 35 and record["first_audit"]["counts"]["critical"] == 4
     assert record["owner_report"]["counts"] == {"critical": 3, "high": 13, "moderate": 8, "total": 24}
     entries = {e["package"]: e for e in record["entries"]}
-    assert len(entries) == len(record["entries"]) == 35, sorted(entries)
+    #  CHANGED ON PURPOSE (W3423, G91): the audit of 23 Dec 2026 found parse5's advisory, newer than the record of 18 Dec
+    #  (jsdom's parser, development only, open with its reason): 35 entries became 36
+    assert len(entries) == len(record["entries"]) == 36, sorted(entries)
     opened = [e for e in record["entries"] if e["status"] == "open"]
     assert opened and all(e["reason"].strip() and e["reachable"].strip() for e in opened), opened
     assert all(e["done"].strip() for e in record["entries"] if e["status"] == "fixed")
@@ -181968,8 +181978,9 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     found = dep.problems(bad, pkgs, None)
     assert any(f.startswith("axios: a critical or high RUNTIME advisory") for f in found), found
     bad = copy.deepcopy(record)
-    next(e for e in bad["entries"] if e["package"] == "vitest")["reason"] = " "
-    assert dep.problems(bad, pkgs, None) == ["vitest: an open advisory is neither fixed nor recorded with its reason "
+    #  CHANGED ON PURPOSE (W3423, G91): vitest's advisories are fixed by vitest 4.1.12; parse5 is the open development one
+    next(e for e in bad["entries"] if e["package"] == "parse5")["reason"] = " "
+    assert dep.problems(bad, pkgs, None) == ["parse5: an open advisory is neither fixed nor recorded with its reason "
                                              "and its reachability"]
     back = copy.deepcopy(pkgs)
     back["node_modules/axios"] = dict(back["node_modules/axios"], version="1.16.1")
@@ -181980,13 +181991,13 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     #  (review 1) a development package moved into dependencies keeps its path and version (the fingerprint holds),
     #  but the lock now calls it runtime; an open entry taken out of the record by hand
     moved = copy.deepcopy(pkgs)
-    moved["node_modules/vitest"] = {k: v for k, v in moved["node_modules/vitest"].items() if k != "dev"}
+    moved["node_modules/parse5"] = {k: v for k, v in moved["node_modules/parse5"].items() if k != "dev"}
     assert dep.fingerprint(moved) == record["lock_fingerprint"]
-    assert [f for f in dep.problems(record, moved, None) if f.startswith("vitest: the record says runtime=False")], \
+    assert [f for f in dep.problems(record, moved, None) if f.startswith("parse5: the record says runtime=False")], \
         dep.problems(record, moved, None)
     cut = copy.deepcopy(record)
-    cut["entries"] = [e for e in cut["entries"] if e["package"] != "vite"]
-    cut["counts"] = dict(cut["counts"], high=0, total=cut["counts"]["total"] - 1)
+    cut["entries"] = [e for e in cut["entries"] if e["package"] not in ("vite", "vite-node")]
+    cut["counts"] = dict(cut["counts"], high=0, total=cut["counts"]["total"] - 2)
     assert [f for f in dep.problems(cut, pkgs, None) if "fewer than the 35 its first audit counted" in f], \
         dep.problems(cut, pkgs, None)
     assert any("table is not the record's" in f for f in dep.problems(record, pkgs, md.replace("| open |", "| fixed |", 1)))
@@ -185665,8 +185676,11 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
         out.append("the forecast does not count every item")
     #  L6 - the Owner's decisions: each open one a row awaiting the Owner, named in both lists; the ruled ones never
     #  W3401 (2026-12-11), ON PURPOSE: a decided row moved to the item that builds it is still one of the 27
+    #  W3423 (G91, 2026-12-23), ON PURPOSE: OD-O7's row (FU-2406), moved by W3401 to the item that builds it, was built
+    #  and closed by W3423 on the Owner's word of 23 Dec 2026 to change the lockfile; it is still one of the 27
     mine = [r for r in rows if "W3024" in str(r.get("source", "")) and (r.get("slot") == "OWNER" or (
-        r.get("status") == "open" and _W3401_WORDS in str(r.get("note") or "")))]
+        r.get("status") in ("open", "done") and r.get("closed_by") in (None, "W3423")
+        and _W3401_WORDS in str(r.get("note") or "")))]
     still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
     for code in _W3024_OPEN_ODS:
         rs = [r for r in mine if f"{code}, unanswered" in r["title"]]
@@ -185674,6 +185688,12 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
             out.append(f"{code}: {len(rs)} rows awaiting the Owner, not one")
             continue
         r = rs[0]
+        if r.get("closed_by") == "W3423":
+            if code != "OD-O7" or r["status"] != "done" or _W3401_WORDS not in str(r.get("note") or ""):
+                out.append(f"{code} ({r['id']}): closed by W3423, which built OD-O7 only, without the Owner's words")
+            if r["id"] in still or f"Deciding {code} (" in notes:
+                out.append(f"{code} ({r['id']}): built on 2026-12-23 and still asked of the Owner")
+            continue
         #  W3401 (2026-12-11), ON PURPOSE: the Owner decided these on 2026-12-11 (about 21:40): a decided row is closed by
         #  W3401, or moved to the item that builds it (OD-O7), with the Owner's words, and is off both of the Owner's
         #  lists; a row whose decision leaves an act of the Owner's (OD-M3, OD-R6: the sittings) stays as it was
@@ -194454,8 +194474,14 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     unused = {f["id"] for f in held["supply_chain"]["findings"]}
     #  CHANGED ON PURPOSE (W3404, FU-2502): chromadb was removed by the Owner's ruling of 2026-12-12, so it is no row at
     #  all; websockets and jsonschema, declared in its place, are each read as loaded at the site that names them
-    assert "library:pypi:autogen" in unused and "library:pypi:chromadb" not in unused
-    assert not any(e["id"] == "library:pypi:chromadb" for e in caps)
+    #  CHANGED ON PURPOSE (W3423, merged round G91, FU-2500, FU-2501, FU-2503 to FU-2510): autogen, camel-tools and the
+    #  seven npm packages nothing imported were removed on the Owner's word of 23 Dec 2026 to change the lockfile for
+    #  that one round, so none is a row or a finding any longer
+    for _gone in ("chromadb", "autogen", "camel-tools", "ag2"):
+        assert "library:pypi:" + _gone not in unused and not any(e["id"] == "library:pypi:" + _gone for e in caps)
+    assert not any(e["id"].startswith("library:npm:") and e["id"].rsplit(":", 1)[-1] in (
+        "@noble/post-quantum", "@radix-ui/react-scroll-area", "class-variance-authority", "tailwind-merge", "yjs")
+        for e in caps), "a removed npm package is still a row (clsx and @radix-ui/react-slot stay as others' own)"
     lib = {e["id"]: e for e in caps if e["kind"] == "library"}
     assert lib["library:pypi:fastapi"]["imported_by"] and lib["library:pypi:fastapi"]["declared"] is True
     assert any(e["declared"] is False for e in lib.values()), "a transitive package is not a row"
@@ -194473,8 +194499,8 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
                                                              "agentic_core/interop/acp_agent/handlers.py",
                                                              "scripts/mcp_conformance.py (loads it)"]
     assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True
-    #  imported_by is read, not written down: a file that imports autogen makes it imported, and its finding goes
-    #  (chromadb until W3404 removed it)
+    #  imported_by is read, not written down: a file that imports a declared package makes it imported, and no finding
+    #  is raised for it (chromadb until W3404 removed it; autogen until W3423 removed it: networkx stands in)
     fake = tmp_path / "w3002_root"
     for rel in ("poetry.lock", "package-lock.json", "pyproject.toml", "package.json",
                 "apps/workstation-superapp/package.json", "docs/DEPENDENCY_AUDIT.json", "docs/SOURCES.json",
@@ -194482,11 +194508,11 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
         (fake / rel).parent.mkdir(parents=True, exist_ok=True)
         (fake / rel).write_bytes((root / rel).read_bytes())
     (fake / "agentic_core").mkdir()
-    (fake / "agentic_core" / "w3002_user.py").write_text("import autogen\n", encoding="utf-8")
+    (fake / "agentic_core" / "w3002_user.py").write_text("import networkx\n", encoding="utf-8")
     rows, sections = cc.library_rows(fake)
     by = {r["id"]: r for r in rows}
-    assert by["library:pypi:autogen"]["imported_by"] == ["agentic_core/w3002_user.py"]
-    assert "library:pypi:autogen" not in {f["id"] for f in sections["findings"]}
+    assert by["library:pypi:networkx"]["imported_by"] == ["agentic_core/w3002_user.py"]
+    assert "library:pypi:networkx" not in {f["id"] for f in sections["findings"]}
     assert by["library:pypi:fastapi"]["imported_by"] == [], "imported_by was not read from the tree walked"
 
 

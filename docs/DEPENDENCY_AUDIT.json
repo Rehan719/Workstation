@@ -1,8 +1,8 @@
 {
  "about": "The workspace lock's npm audit (the root package-lock.json: the workspace root, apps/workstation-superapp and packages/*). Written by scripts/dependency_audit.py --write (online); --check reads it and the lock offline. runtime: a package the lock does not mark dev; imported: the pages' sources import it, or a package they import depends on it.",
- "audited_on": "2026-12-18",
- "source": "a saved npm audit --json of this lock",
- "lock_fingerprint": "1a45920fe33b6bdbcc5aa5b7af877d6abacf0baf5e1a07c78894f4cdd8c0cd94",
+ "audited_on": "2026-12-23",
+ "source": "npm audit --json on the workspace root's lock",
+ "lock_fingerprint": "99b294aa425257a808ca5b56ba56db6c0a5ecc09066a6b94ca709dedf93cae6f",
  "first_audit": {
   "on": "2026-12-06",
   "counts": {
@@ -17,108 +17,37 @@
  "counts": {
   "info": 0,
   "low": 1,
-  "moderate": 1,
-  "high": 0,
-  "critical": 2,
-  "total": 4
+  "moderate": 0,
+  "high": 1,
+  "critical": 0,
+  "total": 2
  },
  "entries": [
   {
-   "package": "tinypool",
-   "severity": "critical",
+   "package": "parse5",
+   "severity": "high",
    "status": "open",
    "runtime": false,
    "imported": false,
    "kind": "development only (build, test)",
-   "path": "apps/workstation-superapp > vitest > tinypool",
+   "path": "apps/workstation-superapp > jsdom > parse5",
    "installed": {
-    "node_modules/tinypool": "1.1.1"
+    "node_modules/parse5": "8.0.1"
    },
    "advisories": [
     {
-     "id": "GHSA-5gmw-xhrv-c9v3",
-     "severity": "critical",
-     "range": "<=2.1.0",
-     "title": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution",
-     "url": "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3"
-    },
-    {
-     "id": "GHSA-85c8-ppgw-ccpr",
-     "severity": "critical",
-     "range": "<2.1.2",
-     "title": "Tinypool: Prototype Pollution Gadget to RCE in run() options",
-     "url": "https://github.com/advisories/GHSA-85c8-ppgw-ccpr"
+     "id": "GHSA-wp8c-jm64-5g84",
+     "severity": "high",
+     "range": ">=7.0.0 <8.1.1",
+     "title": "parse5: denial of service through incorrect low-surrogate pairing",
+     "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84"
     }
    ],
    "through": [],
-   "fix": "only through vitest@5.1.2 (a major version: breaking)",
+   "fix": "yes, within the declared ranges (npm audit fix, without --force)",
    "done": "",
-   "reachable": "development only: vitest's worker pool, run by `vitest run` on the developer's machine and in CI; the advisories need a prototype pollution already inside the test process, and the pool's options come from vitest's own config",
-   "reason": "the Owner's ruling of 13 Dec 2026 (development tools only) took vite to 6.4.6 and vitest to 3.2.7, the highest vitest whose build, rendered tests and tsc pass unchanged: vitest 4 and 5 type vi.fn() differently (HearYourself.test.tsx) and no longer bring node's types to the test files (node:fs, __dirname in three of them), so tsc fails on the test files unchanged; and npm 10 cannot resolve vitest 4.1.x in this workspace (its resolver stops with \"Cannot read properties of null (reading 'edgesOut')\" while loading vite 8's optional peers). The fix needs vitest 4.1.12 or later with those test files changed: FU-2289 (vitest 4 no longer uses tinypool)",
-   "fix_said": ""
-  },
-  {
-   "package": "vitest",
-   "severity": "critical",
-   "status": "open",
-   "runtime": false,
-   "imported": false,
-   "kind": "development only (build, test)",
-   "path": "apps/workstation-superapp > vitest",
-   "installed": {
-    "node_modules/vitest": "3.2.7"
-   },
-   "advisories": [
-    {
-     "id": "GHSA-82fw-gwwq-j7x9",
-     "severity": "moderate",
-     "range": ">=2.1.0 <4.1.11",
-     "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
-     "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9"
-    }
-   ],
-   "through": [
-    "@vitest/mocker",
-    "tinypool"
-   ],
-   "fix": "only through vitest@5.1.2 (a major version: breaking)",
-   "done": "",
-   "reachable": "development only: the critical one needs the Vitest UI server (`vitest --ui`), which nothing here starts (the scripts run `vitest run`); the mocker ones need a test file written to attack the runner",
-   "reason": "the Owner's ruling of 13 Dec 2026 (development tools only) took vite to 6.4.6 and vitest to 3.2.7, the highest vitest whose build, rendered tests and tsc pass unchanged: vitest 4 and 5 type vi.fn() differently (HearYourself.test.tsx) and no longer bring node's types to the test files (node:fs, __dirname in three of them), so tsc fails on the test files unchanged; and npm 10 cannot resolve vitest 4.1.x in this workspace (its resolver stops with \"Cannot read properties of null (reading 'edgesOut')\" while loading vite 8's optional peers). The fix needs vitest 4.1.12 or later with those test files changed: FU-2289",
-   "fix_said": ""
-  },
-  {
-   "package": "@vitest/mocker",
-   "severity": "moderate",
-   "status": "open",
-   "runtime": false,
-   "imported": false,
-   "kind": "development only (build, test)",
-   "path": "apps/workstation-superapp > vitest > @vitest/mocker",
-   "installed": {
-    "node_modules/@vitest/mocker": "3.2.7"
-   },
-   "advisories": [
-    {
-     "id": "GHSA-82fw-gwwq-j7x9",
-     "severity": "moderate",
-     "range": ">=2.1.0 <4.1.11",
-     "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
-     "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9"
-    },
-    {
-     "id": "GHSA-qxg6-89mg-rqv8",
-     "severity": "moderate",
-     "range": ">=2.1.0-beta.7 <4.1.12",
-     "title": "Vitest: Code injection via unauthenticated manual mock registration",
-     "url": "https://github.com/advisories/GHSA-qxg6-89mg-rqv8"
-    }
-   ],
-   "through": [],
-   "fix": "only through vitest@5.1.2 (a major version: breaking)",
-   "done": "",
-   "reachable": "development only: as vitest's (a test file written to attack the runner)",
-   "reason": "the Owner's ruling of 13 Dec 2026 (development tools only) took vite to 6.4.6 and vitest to 3.2.7, the highest vitest whose build, rendered tests and tsc pass unchanged: vitest 4 and 5 type vi.fn() differently (HearYourself.test.tsx) and no longer bring node's types to the test files (node:fs, __dirname in three of them), so tsc fails on the test files unchanged; and npm 10 cannot resolve vitest 4.1.x in this workspace (its resolver stops with \"Cannot read properties of null (reading 'edgesOut')\" while loading vite 8's optional peers). The fix needs vitest 4.1.12 or later with those test files changed: FU-2289",
+   "reachable": "development only: jsdom's HTML parser, run by `vitest run` on the developer's machine and in CI; the denial of service needs a page the tests parse to carry a crafted surrogate pair, and the tests parse only the pages' own renders and their captured fixtures",
+   "reason": "found by W3423's audit of 23 Dec 2026 (the advisory is newer than the record of 18 Dec; the lock held parse5 8.0.1 before this round too). The fix is parse5 8.1.1 or later, within jsdom's declared range, but the Owner's word of 23 Dec 2026 opened the lockfile for the thirteen rows of round G91 only, so it is not made here: it waits on the Owner's word for the next lock change (W3423's notes)",
    "fix_said": ""
   },
   {
@@ -327,6 +256,70 @@
    "reason": "",
    "fix_said": "",
    "fixed_on": "2026-12-06"
+  },
+  {
+   "package": "tinypool",
+   "severity": "critical",
+   "status": "fixed",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > vitest > tinypool",
+   "installed": {},
+   "advisories": [
+    {
+     "id": "GHSA-5gmw-xhrv-c9v3",
+     "severity": "critical",
+     "range": "<=2.1.0",
+     "title": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution",
+     "url": "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3"
+    },
+    {
+     "id": "GHSA-85c8-ppgw-ccpr",
+     "severity": "critical",
+     "range": "<2.1.2",
+     "title": "Tinypool: Prototype Pollution Gadget to RCE in run() options",
+     "url": "https://github.com/advisories/GHSA-85c8-ppgw-ccpr"
+    }
+   ],
+   "through": [],
+   "fix": "only through vitest@5.1.2 (a major version: breaking)",
+   "done": "W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest 3.2.7 to 4.1.12 (with @vitest/* at 4.1.12; vitest 4 drops tinypool and vite-node), vite kept at 6.4.6; the lock written by npm (npm 11.21 made the vitest change, since npm 10.9 stops on vite 8's optional peers; npm 10.9's own install then left it unchanged); tsc reads node's types by name and one stand-in in HearYourself.test.tsx is typed as a plain function; tsc, the build and the full vitest suite pass",
+   "reachable": "development only: vitest's worker pool, run by `vitest run` on the developer's machine and in CI; the advisories need a prototype pollution already inside the test process, and the pool's options come from vitest's own config",
+   "reason": "the Owner's ruling of 13 Dec 2026 (development tools only) took vite to 6.4.6 and vitest to 3.2.7, the highest vitest whose build, rendered tests and tsc pass unchanged: vitest 4 and 5 type vi.fn() differently (HearYourself.test.tsx) and no longer bring node's types to the test files (node:fs, __dirname in three of them), so tsc fails on the test files unchanged; and npm 10 cannot resolve vitest 4.1.x in this workspace (its resolver stops with \"Cannot read properties of null (reading 'edgesOut')\" while loading vite 8's optional peers). The fix needs vitest 4.1.12 or later with those test files changed: FU-2289 (vitest 4 no longer uses tinypool)",
+   "fix_said": "",
+   "fixed_on": "2026-12-23"
+  },
+  {
+   "package": "vitest",
+   "severity": "critical",
+   "status": "fixed",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > vitest",
+   "installed": {
+    "node_modules/vitest": "4.1.12"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-82fw-gwwq-j7x9",
+     "severity": "moderate",
+     "range": ">=2.1.0 <4.1.11",
+     "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+     "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9"
+    }
+   ],
+   "through": [
+    "@vitest/mocker",
+    "tinypool"
+   ],
+   "fix": "only through vitest@5.1.2 (a major version: breaking)",
+   "done": "W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest 3.2.7 to 4.1.12 (with @vitest/* at 4.1.12; vitest 4 drops tinypool and vite-node), vite kept at 6.4.6; the lock written by npm (npm 11.21 made the vitest change, since npm 10.9 stops on vite 8's optional peers; npm 10.9's own install then left it unchanged); tsc reads node's types by name and one stand-in in HearYourself.test.tsx is typed as a plain function; tsc, the build and the full vitest suite pass",
+   "reachable": "development only: the critical one needs the Vitest UI server (`vitest --ui`), which nothing here starts (the scripts run `vitest run`); the mocker ones need a test file written to attack the runner",
+   "reason": "the Owner's ruling of 13 Dec 2026 (development tools only) took vite to 6.4.6 and vitest to 3.2.7, the highest vitest whose build, rendered tests and tsc pass unchanged: vitest 4 and 5 type vi.fn() differently (HearYourself.test.tsx) and no longer bring node's types to the test files (node:fs, __dirname in three of them), so tsc fails on the test files unchanged; and npm 10 cannot resolve vitest 4.1.x in this workspace (its resolver stops with \"Cannot read properties of null (reading 'edgesOut')\" while loading vite 8's optional peers). The fix needs vitest 4.1.12 or later with those test files changed: FU-2289",
+   "fix_said": "",
+   "fixed_on": "2026-12-23"
   },
   {
    "package": "websocket-driver",
@@ -1519,6 +1512,41 @@
    "fixed_on": "2026-12-06"
   },
   {
+   "package": "@vitest/mocker",
+   "severity": "moderate",
+   "status": "fixed",
+   "runtime": false,
+   "imported": false,
+   "kind": "development only (build, test)",
+   "path": "apps/workstation-superapp > vitest > @vitest/mocker",
+   "installed": {
+    "node_modules/@vitest/mocker": "4.1.12"
+   },
+   "advisories": [
+    {
+     "id": "GHSA-82fw-gwwq-j7x9",
+     "severity": "moderate",
+     "range": ">=2.1.0 <4.1.11",
+     "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+     "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9"
+    },
+    {
+     "id": "GHSA-qxg6-89mg-rqv8",
+     "severity": "moderate",
+     "range": ">=2.1.0-beta.7 <4.1.12",
+     "title": "Vitest: Code injection via unauthenticated manual mock registration",
+     "url": "https://github.com/advisories/GHSA-qxg6-89mg-rqv8"
+    }
+   ],
+   "through": [],
+   "fix": "only through vitest@5.1.2 (a major version: breaking)",
+   "done": "W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest 3.2.7 to 4.1.12 (with @vitest/* at 4.1.12; vitest 4 drops tinypool and vite-node), vite kept at 6.4.6; the lock written by npm (npm 11.21 made the vitest change, since npm 10.9 stops on vite 8's optional peers; npm 10.9's own install then left it unchanged); tsc reads node's types by name and one stand-in in HearYourself.test.tsx is typed as a plain function; tsc, the build and the full vitest suite pass",
+   "reachable": "development only: as vitest's (a test file written to attack the runner)",
+   "reason": "the Owner's ruling of 13 Dec 2026 (development tools only) took vite to 6.4.6 and vitest to 3.2.7, the highest vitest whose build, rendered tests and tsc pass unchanged: vitest 4 and 5 type vi.fn() differently (HearYourself.test.tsx) and no longer bring node's types to the test files (node:fs, __dirname in three of them), so tsc fails on the test files unchanged; and npm 10 cannot resolve vitest 4.1.x in this workspace (its resolver stops with \"Cannot read properties of null (reading 'edgesOut')\" while loading vite 8's optional peers). The fix needs vitest 4.1.12 or later with those test files changed: FU-2289",
+   "fix_said": "",
+   "fixed_on": "2026-12-23"
+  },
+  {
    "package": "baseline-browser-mapping",
    "severity": "moderate",
    "status": "fixed",
@@ -1664,9 +1692,7 @@
    "imported": false,
    "kind": "development only (build, test)",
    "path": "apps/workstation-superapp > vitest > vite-node",
-   "installed": {
-    "node_modules/vite-node": "3.2.4"
-   },
+   "installed": {},
    "advisories": [],
    "through": [
     "vite"

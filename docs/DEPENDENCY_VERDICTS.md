@@ -182,3 +182,23 @@ pytest-xdist, before the round's own suite. `test_w1147` fails if any of the fou
 if live code imports one, or if live code reads a database URL while P4.4 stays deferred. No row of this
 table is held for a plan item any longer.
 
+
+## W3423 (FU-2500, FU-2501, FU-2406) — autogen and camel-tools are removed (2026-12-23)
+
+OD-O7 (the Owner's ruling of 2026-12-11, decision G3) removes the declared packages nothing uses; chromadb left in
+W3404. The lockfile has been frozen since 12 Dec, and the Owner's word of 23 Dec 2026 ("yes, unfreeze the lockfile")
+opened it for merged round G91 only. Measured on 2026-12-23: no live module imports or probes autogen, ag2 or
+camel-tools (git grep over agentic_core, scripts, products, the tests, the Dockerfile and CI; only `_archive/` and a
+listed name in `tools/discovery_engine.py`). `pyproject.toml` no longer declares them. `poetry lock` (Poetry 2.4.3)
+dropped 28 packages that only they brought: ag2, autogen, cachetools, camel-kenlm, camel-tools, dill, diskcache,
+docker, docopt, editdistance, emoji, future, hf-xet, huggingface-hub, joblib, muddler, pyrsistent, pywin32,
+requests, safetensors, scikit-learn, tabulate, termcolor, threadpoolctl, tiktoken, tokenizers, transformers and
+urllib3. Three more that only they brought are used, so they are declared at the versions the lock already held:
+python-dotenv 1.2.2 (`agentic_core/app_mvp.py` loads the .env; the preview and `scripts/demo_backend.py` read it),
+regex 2026.2.28 (`agentic_core/science/hazard.py`'s timed matcher) and charset-normalizer 3.4.6
+(`agentic_core/migration/sources/files.py`). No kept package moved and none was added: 147 locked packages became
+119, and `requirements.txt`, exported with `poetry export -f requirements.txt --without-hashes` (CRLF kept), went
+from 134 pins to 106. pandas stays pinned (mesa requires it); sympy stays (torch requires it). The suite ran in a
+fresh venv built only from the new `requirements.txt`'s floor (the Dockerfile's filter, `--no-deps`), plus pytest
+and pytest-xdist, as CI installs it. `test_g91_lock_round` fails if any of the 28 is locked or pinned again, if live
+code imports one, or if any lock file changes again without the Owner's new word: the freeze is in force again.
