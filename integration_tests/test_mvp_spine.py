@@ -71101,6 +71101,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/service_load.py": "loads the fixture maker's made-up records into an empty separate service at "
                                    "the loopback address, and checks a resolved compose file's ports (exits 2, "
                                    "writing nothing, on any refusal; ports exits 1 on a port off the loopback)",
+        #  CHANGED ON PURPOSE (merged round G100, FU-2845, 2026-12-23): act 8's driver on a CI runner (the made-up
+        #  credential, then the loader and the live test), not a census; it exits 2 on a refused step and 1 when the
+        #  live test did not read whole, saying only the loader's and the live test's lines
+        "scripts/act8_ci.py": "drives act 8 on a CI runner: makes the made-up workspace or company and its credential "
+                              "at the loopback address, then runs the loader and the live test (exits 2 on a refused "
+                              "step, 1 when the live test did not read whole)",
         #  CHANGED ON PURPOSE (G66 review 1, 2026-12-20): the Owner's terminal command recording the dated fetch-admission
         #  decision, not a census; it refuses (exit 2, nothing written) an AI session, a stdin not a terminal, a name not
         #  typed back, a row outside the source-fetch lane, and a register that is a link or another user's
@@ -121736,13 +121742,17 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  CHANGED ON PURPOSE by W1823 at integration (M21, 2026-11-29): a third workflow, release_image.yml, holds the
     #  release image job, run only on a pull request to main that touches the image or what deploys it and when
     #  started by hand (Actions minutes, about 90% used); a path filter is a workflow's trigger, never a job's condition
-    assert sorted(p.name for p in wf_dir.glob("*.y*ml")) == ["documentation_sync.yml", "release_image.yml",
-                                                            "spine.yml"], (
-        "the workflows are not the three this guard holds", sorted(p.name for p in wf_dir.glob("*.y*ml")))
+    #  CHANGED ON PURPOSE by G100 (2026-12-23, the Owner's word "act 8 in CI ok"; FU-2845): a fourth workflow,
+    #  act8_live.yml, runs act 8 on a runner, started by hand only; its rules are test_g100_'s, and it is held here to
+    #  W1678's concurrency rule, no job condition and a time limit like the others
+    assert sorted(p.name for p in wf_dir.glob("*.y*ml")) == ["act8_live.yml", "documentation_sync.yml",
+                                                            "release_image.yml", "spine.yml"], (
+        "the workflows are not the four this guard holds", sorted(p.name for p in wf_dir.glob("*.y*ml")))
     raw = {n: (wf_dir / n).read_text(encoding="utf-8") for n in ("spine.yml", "documentation_sync.yml",
-                                                                  "release_image.yml")}
+                                                                  "release_image.yml", "act8_live.yml")}
     spine, docs = yaml.safe_load(raw["spine.yml"]), yaml.safe_load(raw["documentation_sync.yml"])
     rel = yaml.safe_load(raw["release_image.yml"])
+    act8 = yaml.safe_load(raw["act8_live.yml"])
 
     def trig(doc):
         #  YAML 1.1 reads the bare key on as true, as test_w589 notes
@@ -121841,6 +121851,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  W1823 (M21): the release image runs on no push, only on a pull request to main touching these, and by hand
     ron = trig(rel)
     assert set(ron) == {"pull_request", "workflow_dispatch"} and not ron["workflow_dispatch"], sorted(ron)
+    #  G100: act 8 in CI runs on nothing but a run started by hand (no input)
+    assert set(trig(act8)) == {"workflow_dispatch"} and not trig(act8)["workflow_dispatch"], sorted(trig(act8))
     #  review 2 (M21): Dockerfile* and .dockerignore (what goes into the image's build context) are the image's too
     assert ron["pull_request"] == {"branches": ["main"], "paths": [
         "Dockerfile*", ".dockerignore", "**/startup.sh", "requirements*", "deploy/**", ".github/workflows/spine.yml",
@@ -121849,7 +121861,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                                                               rel.get("permissions"))
 
     #  2. THE CONCURRENCY RULE
-    for name, doc in (("spine.yml", spine), ("documentation_sync.yml", docs), ("release_image.yml", rel)):
+    for name, doc in (("spine.yml", spine), ("documentation_sync.yml", docs), ("release_image.yml", rel),
+                      ("act8_live.yml", act8)):
         conc = doc.get("concurrency")
         assert isinstance(conc, dict) and set(conc) == {"group", "cancel-in-progress"}, (name, conc)
         assert flat(conc["group"]) == "${{ github.workflow }}-${{ github.ref }}", (name, conc["group"])
@@ -121864,8 +121877,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
             assert "concurrency" not in job, (name, jn, "a job sets a concurrency of its own")
 
     #  3. THE WINDOWS CONDITION
-    jobs, alljobs = spine["jobs"], {**spine["jobs"], **docs["jobs"], **rel["jobs"]}
-    assert len(alljobs) == len(spine["jobs"]) + len(docs["jobs"]) + len(rel["jobs"]), "two workflows share a job id"
+    jobs, alljobs = spine["jobs"], {**spine["jobs"], **docs["jobs"], **rel["jobs"], **act8["jobs"]}
+    assert len(alljobs) == len(spine["jobs"]) + len(docs["jobs"]) + len(rel["jobs"]) + len(act8["jobs"]), (
+        "two workflows share a job id")
+    assert set(act8["jobs"]) == {"act8-live"}, sorted(act8["jobs"])
     assert set(rel["jobs"]) == {"release-image"} and "release-image" not in spine["jobs"], sorted(rel["jobs"])
     win = jobs["backend-windows"]
     assert flat(win.get("if", "")) == "${{ github.event_name == 'workflow_dispatch' && inputs.windows == true }}", (
@@ -121885,7 +121900,11 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  appearance step (W2403): its 68 loads took about 90 s on the build machine, 3 minutes on a 2-CPU runner
     #  CHANGED ON PURPOSE (2026-12-13): the Windows suite job rose with the suite (75 -> 100; its step 65 -> 90)
     limits = {"backend": 60, "backend-windows": 100, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
-              "lint-and-sync": 40, "release-image": 10}
+              "lint-and-sync": 40, "release-image": 10,
+              #  G100 (2026-12-23) - act 8 in CI, not yet measured on a runner: the install (about 10 minutes, as the
+              #  backend job's), Twenty's start, ERPNext's 1.59 GB image, its site's creation and setup wizard; 90
+              #  until its runs are read and this rule is applied to them (FU-3045)
+              "act8-live": 90}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
     p90 = {"import-integrity": 1, "browser-smoke": 7, "frontend": 5, "lint-and-sync": 6.5}
@@ -121896,7 +121915,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  vitest), the documentation job's run 1524 of 2026-11-14 (17.8 minutes, 17.7 of them in pip install -e .)
     on_2cpu = {"import-integrity": 2 * 20 / 60, "browser-smoke": 2 * 6.6 + 2 * 1.5, "frontend": (2 * (13 + 86 + 28) + 3 * 117) / 60,
                "lint-and-sync": 2 * 17.8}
-    assert set(alljobs) == set(limits), ("the jobs are not the base's six and W1823's release image", sorted(alljobs))
+    assert set(alljobs) == set(limits), ("the jobs are not the base's six, W1823's release image and G100's act 8",
+                                         sorted(alljobs))
     for n, job in alljobs.items():
         t = job.get("timeout-minutes")
         assert type(t) is int and t == limits[n], (n, "its time limit", t)
@@ -121925,7 +121945,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
              "frontend": ("Frontend — typecheck + production build", "ubuntu-latest"),
              "lint-and-sync": (None, "ubuntu-latest"),
              #  W1823 - its steps are held by the W1823 guard (its flags against the dry run's and startup.sh's)
-             "release-image": ("Release image — built and booted under the 1 GiB cap", "ubuntu-latest")}
+             "release-image": ("Release image — built and booted under the 1 GiB cap", "ubuntu-latest"),
+             #  G100 - its steps are held by test_g100_ (loopback only, no secret, no artifact, pinned, torn down)
+             "act8-live": ("Act 8 live — Twenty then ERPNext, loopback only, made-up records", "ubuntu-latest")}
     for n, (title, runner) in heads.items():
         job = alljobs[n]
         assert job.get("name") == title and job["runs-on"] == runner, (n, job.get("name"), job["runs-on"])

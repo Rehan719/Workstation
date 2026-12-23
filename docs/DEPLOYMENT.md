@@ -1452,7 +1452,10 @@ from the job times measured on the public runners in November; once the reposito
 the first runs' job times against them. `documentation_sync.yml` runs weekly, on Sundays, and when started by hand,
 and on no push. `release_image.yml` (W1823, integrated in M21) runs on no push: only on a pull request to `main`
 that touches the image or what deploys it, and when started by hand, since a build and boot of the image costs
-Actions minutes.
+Actions minutes. `act8_live.yml` (G100, on the Owner's word of 2026-12-23, "act 8 in CI ok") runs only when started
+by hand, never on a push or a pull request: it runs act 8 of `docs/OWNER_SITTINGS.md` (the two separate services,
+Twenty and ERPNext, from their releases' pinned images at 127.0.0.1 only, with made-up records) and says only the
+loader's and the live test's lines in its summary; once it is on `main`, `gh workflow run act8_live.yml --ref main`.
 
 Read on 2026-11-28 by the Owner's local session, on GitHub's own documentation pages, and cited here (W1696): a run
 started by hand is offered only once the workflow's `workflow_dispatch` trigger is on the default branch (`gh` can

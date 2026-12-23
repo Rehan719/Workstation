@@ -162,6 +162,24 @@ on the Owner's laptop it waits for another machine or a cloud worker with Docker
     `DIR\erpnext`.
 25. Keeping a run that read whole is as step 13, with `live-erpnext`.
 
+ACT 8 IN CI (merged round G100, on the Owner's word of 23 Dec 2026, "act 8 in CI ok"; FU-2845, FU-2962). The same
+act runs on a throwaway GitHub runner instead of the Owner's machine: `.github/workflows/act8_live.yml`, started by
+hand only (never on a push or a pull request). It starts Twenty (twenty/v2.74.0) and then ERPNext (v16.63.0, from
+frappe_docker v5.0.0+f16) from each release's own images, pinned by digest in `.github/act8/`, with the one published
+port of each on 127.0.0.1 and no container able to reach beyond the runner; makes every password and the API
+credential inside the job (random, masked, never printed, removed at the end); does steps 6 and 7 (Twenty's made-up
+workspace, one API key, the demo records removed) and 18 and 19 (ERPNext's setup wizard with step 18's made-up
+details, Generate Keys) through each service's own API with `scripts/act8_ci.py`; then runs steps 9 and 10 (21 and 22)
+with the repository's own loader and live test, and says only their lines (endpoints, status codes, field names,
+kinds and counts) in the job's summary. Everything is removed at the end. No repository secret and no outside account
+is used; no artifact is kept. GitHub offers a run started by hand only once the workflow is on `main`; then
+`gh workflow run act8_live.yml --ref main` (or Actions, "Act 8 live", Run workflow). The rows stay open until a green
+run's summary is read: FU-2845 closes on "twenty: read whole" and "erpnext: read whole"; FU-2962 on the ERPNext half
+reaching its live test; FU-2955 on both loads completing ("loaded; 9 record(s) written", "loaded; 8 record(s)
+written") and both reading whole; FU-2957 on a run's report as its ACCEPT says. The ERPNext half is the one this
+laptop could not hold (about 14 GB of disk on the runner after its toolchains are removed; the summary says the
+runner's disk and memory and warns when short). Steps 13 and 25 (keeping a run record) stay the Owner's, at a laptop.
+
 Last, if the Owner wishes the disk back: Docker Desktop, Troubleshoot, Clean / Purge data.
 
 A tip from sitting E (23 Dec 2026): removing the images did not shrink Docker's own disk file (still 5.39 GB; C: had

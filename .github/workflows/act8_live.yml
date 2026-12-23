@@ -1,0 +1,138 @@
+name: Act 8 live (Twenty and ERPNext on the runner, made-up records)
+
+#  G100 (2026-12-23) - ACT 8 IN CI, on the Owner's word of 23 Dec 2026 ("act 8 in CI ok"; FU-2845, FU-2962, FU-2955,
+#  FU-2956, FU-2957). docs/OWNER_SITTINGS.md "Act 8, step by step", run on a throwaway runner instead of the Owner's
+#  laptop: each separate service is started from its own release's official images (Twenty twenty/v2.74.0; ERPNext
+#  v16.63.0 from frappe_docker v5.0.0+f16), pinned by digest in .github/act8/, with its one published port on
+#  127.0.0.1 only; the job makes every password and credential itself (random, masked, never printed, never kept);
+#  scripts/act8_ci.py makes the made-up workspace or company and its API credential, then runs the repository's own
+#  loader (scripts/service_load.py check and load) and live test (test_g39_products.py -k live_owner), and says only
+#  their lines (endpoints, status codes, field names, kinds and counts; never a value). Everything is removed at the
+#  end. No repository secret, no outside account, no artifact: the job's summary is all that leaves the runner.
+#  STARTED BY HAND ONLY (workflow_dispatch; never on a push or a pull request): Actions minutes are paid (W1678).
+#  test_g100_ holds every one of these rules on this file and the two compose files.
+on:
+  workflow_dispatch:
+
+#  the job's token reads the code and nothing else
+permissions:
+  contents: read
+
+#  W1678's rule, as the other workflows have it
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  act8-live:
+    name: Act 8 live — Twenty then ERPNext, loopback only, made-up records
+    runs-on: ubuntu-latest
+    #  not yet measured on a runner: the install (about 10 minutes, as the backend job's), Twenty (a 0.26 GB image,
+    #  a first start of some minutes), ERPNext (a 1.59 GB image, then the site's creation and the setup wizard, about
+    #  15 minutes on the Owner's estimate of 45 for each service by hand); bounded at 90 until its runs are read
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      #  ERPNext's needs (act 8; FU-2962): about 25 GB free and more than 8 GB of memory on the Owner's Windows laptop.
+      #  The runner has about 14 GB free at the start; the preinstalled toolchains this job never uses are removed
+      #  first (no other workflow here frees space), and the disk and memory are said in the summary, with a
+      #  warning when short. Twenty runs and is removed, images and all, before ERPNext starts.
+      - name: Free disk space and say the runner's disk and memory
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force > /dev/null
+          free_gb=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          mem_gb=$(awk '/MemTotal/ {printf "%d", $2 / 1048576}' /proc/meminfo)
+          swap_gb=$(awk '/SwapTotal/ {printf "%d", $2 / 1048576}' /proc/meminfo)
+          {
+            echo "### Act 8 in CI: the runner"
+            echo ""
+            echo "Disk free: ${free_gb} GB. Memory: ${mem_gb} GB (swap ${swap_gb} GB)."
+            if [ "${free_gb}" -lt 25 ]; then echo "SHORT: under the 25 GB act 8 names for ERPNext (on the Owner's laptop, where its image unpacks larger)."; fi
+            if [ "${mem_gb}" -lt 8 ]; then echo "SHORT: under the 8 GB of memory act 8 names for ERPNext."; fi
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "disk free ${free_gb} GB; memory ${mem_gb} GB; swap ${swap_gb} GB"
+      #  the floor the backend job installs, word for word (test_w1972_'s filter), and pytest: the loader and the
+      #  live test are the repository's own and need the product's imports
+      - name: Install dependencies (the floor, as the backend job installs it)
+        run: |
+          python -m pip install --upgrade pip
+          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
+          pip install --no-deps -r requirements-floor.txt
+          pip install pytest
+      #  NOTHING LEAVES THE RUNNER: once the images are pulled (by the runner's Docker daemon), no container may open a
+      #  connection beyond the runner's own container networks; replies to the job's own loopback requests pass
+      - name: Containers may not reach beyond the runner
+        run: |
+          sudo iptables -I DOCKER-USER 1 -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+          sudo iptables -I DOCKER-USER 2 -s 172.16.0.0/12 ! -d 172.16.0.0/12 -j REJECT
+          sudo iptables -I DOCKER-USER 3 -s 192.168.0.0/16 ! -d 192.168.0.0/16 -j REJECT
+          sudo iptables -I DOCKER-USER 4 -s 10.0.0.0/8 ! -d 10.0.0.0/8 -j REJECT
+          echo "containers: no route beyond the runner's container networks"
+      #  every password the services need, made here: random, masked before anything else runs, kept only in a file
+      #  this account alone may read, under the runner's temporary folder, removed at the end; never printed
+      - name: Make this run's passwords (random, masked, never printed)
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/act8"
+          : > "$RUNNER_TEMP/act8/run.env"
+          for k in ACT8_TWENTY_PG_PASSWORD ACT8_TWENTY_ENCRYPTION_KEY ACT8_TWENTY_APP_SECRET ACT8_ERP_ADMIN_PASSWORD ACT8_ERP_DB_ROOT_PASSWORD; do
+            v=$(openssl rand -hex 32)
+            echo "::add-mask::$v"
+            echo "$k=$v" >> "$RUNNER_TEMP/act8/run.env"
+          done
+          echo "passwords made: $(wc -l < "$RUNNER_TEMP/act8/run.env") (masked; never printed)"
+      #  act 8 steps 4 and 5: the ports check on the resolved file (it holds the passwords, so it is written to the
+      #  private folder and removed at once), then the start; Twenty first, removed before ERPNext
+      - name: Twenty - ports check and start
+        run: |
+          umask 077
+          docker compose -f .github/act8/twenty.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" config --format json > "$RUNNER_TEMP/act8/twenty.resolved.json"
+          rc=0; python scripts/service_load.py ports "$RUNNER_TEMP/act8/twenty.resolved.json" || rc=$?; rm -f "$RUNNER_TEMP/act8/twenty.resolved.json"
+          [ "$rc" -eq 0 ] || exit 1
+          docker compose -f .github/act8/twenty.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" pull --quiet
+          docker compose -f .github/act8/twenty.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" up -d --wait --wait-timeout 1200
+          docker compose -f .github/act8/twenty.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" ps --format '{{.Service}}: {{.State}} {{.Health}}'
+      - name: Twenty - workspace, API key, load and live test (act 8 steps 6 to 10)
+        run: python scripts/act8_ci.py twenty
+      - name: Twenty - removal (act 8 step 12)
+        if: ${{ always() }}
+        run: |
+          docker compose -f .github/act8/twenty.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" down --volumes --rmi all --timeout 30 > /dev/null 2>&1 && echo "twenty: removed (containers, volumes and images)" || echo "twenty: removal ended non-zero; the runner is discarded when the job ends"
+      - name: ERPNext - ports check and start
+        if: ${{ !cancelled() }}
+        run: |
+          umask 077
+          docker compose -f .github/act8/erpnext.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" config --format json > "$RUNNER_TEMP/act8/erpnext.resolved.json"
+          rc=0; python scripts/service_load.py ports "$RUNNER_TEMP/act8/erpnext.resolved.json" || rc=$?; rm -f "$RUNNER_TEMP/act8/erpnext.resolved.json"
+          [ "$rc" -eq 0 ] || exit 1
+          docker compose -f .github/act8/erpnext.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" pull --quiet
+          docker compose -f .github/act8/erpnext.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" up -d
+          for i in $(seq 1 120); do
+            st=$(docker compose -f .github/act8/erpnext.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}' | awk '$1 == "create-site" {print $2, $3}')
+            if [ "$st" = "exited 0" ]; then echo "erpnext: the site was created"; break; fi
+            case "$st" in exited*) echo "erpnext: the site's creation ended with exit ${st#exited }"; exit 1;; esac
+            sleep 10
+          done
+          [ "$st" = "exited 0" ] || { echo "erpnext: the site was not created within 20 minutes"; exit 1; }
+          docker compose -f .github/act8/erpnext.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" ps -a --format '{{.Service}}: {{.State}}'
+          df --output=avail -BG / | tail -1 | tr -dc '0-9' | xargs -I{} echo "disk free after the start: {} GB"
+      - name: ERPNext - setup wizard, API key, load and live test (act 8 steps 18 to 22)
+        if: ${{ !cancelled() }}
+        run: |
+          set -a; . "$RUNNER_TEMP/act8/run.env"; set +a
+          python scripts/act8_ci.py erpnext
+      - name: ERPNext - removal (act 8 step 24)
+        if: ${{ always() }}
+        run: |
+          docker compose -f .github/act8/erpnext.compose.yml --env-file "$RUNNER_TEMP/act8/run.env" down --volumes --rmi all --timeout 30 > /dev/null 2>&1 && echo "erpnext: removed (containers, volumes and images)" || echo "erpnext: removal ended non-zero; the runner is discarded when the job ends"
+      - name: Remove this run's passwords
+        if: ${{ always() }}
+        run: |
+          shred -u "$RUNNER_TEMP/act8/run.env" 2>/dev/null || rm -f "$RUNNER_TEMP/act8/run.env"
+          rm -rf "$RUNNER_TEMP/act8"
+          echo "passwords removed"
