@@ -1055,8 +1055,8 @@
    "base": "origin/int-base 69d89d39 (12 Dec 2026), the same at 16871eca after G07 and G10",
    "files": 140,
    "base_uses": 6413,
-   "after_uses": 1240,
-   "after_note": "1274 at G12; 1238 since merged round G31 (2026-12-21) added red-300, red-400 and red-500 (danger), amber-200 (warn) and sky-200 (info) to the text table and the codemod was run again over WAVE_1; 1240 since merged round G62 (landed 2026-12-23) added the transfer gate's refusal box on EconomyOperations.tsx, a vital fill and border (2 uses: no semantic name has the bg or border role for danger)"
+   "after_uses": 1239,
+   "after_note": "1274 at G12; 1238 since merged round G31 (2026-12-21) added red-300, red-400 and red-500 (danger), amber-200 (warn) and sky-200 (info) to the text table and the codemod was run again over WAVE_1; 1240 since merged round G62 (landed 2026-12-23) added the transfer gate's refusal box on EconomyOperations.tsx, a vital fill and border (2 uses: no semantic name has the bg or border role for danger); 1239 since merged round G62b, re-landed 2026-12-23, moved one more page-wave-one literal to its token"
   },
   "measured_g31": {
    "about": "merged round G31 (D07 W2409, P11.17; D08 W2410, P11.18): the same count over each new wave's files, by scripts/appearance_census.py, before (the census at the base, origin/int-base 9ca37a13) and after the codemod. D07's ACCEPT is read over its pages, WAVE_2 and WAVE_3 together (80.1%); WAVE_2 alone fell 79.6%",
