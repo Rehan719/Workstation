@@ -511,8 +511,11 @@ def test_fu2622_the_table_marks_vitest_for_the_box_and_the_runner_binds_only_its
     argv = NS.wrap(["npx", "vitest", "run", "src/a.test.ts"], copy=copy, work=work, env=env, tree=tree,
                    bwrap="/usr/bin/bwrap", extra_ro=reads)
     pairs = [(argv[i], argv[i + 1], argv[i + 2]) for i in range(len(argv) - 2) if argv[i] in ("--bind", "--ro-bind")]
+    #  PR 495: a read already inside a system folder the box binds read-only (Node under /usr/local on the CI runners)
+    #  is shown by that bind, which the wrap does not repeat
+    ro = [p[1] for p in pairs if p[0] == "--ro-bind" and p[1] == p[2]]
     for r in reads:
-        assert ("--ro-bind", r, r) in pairs, r
+        assert any(r == d or r.startswith(d.rstrip("/") + "/") for d in ro), r
     assert [p for p in pairs if p[0] == "--bind"] == [("--bind", os.path.realpath(work), os.path.realpath(work))]
     assert os.path.realpath(tree) not in [p[1] for p in pairs], "the live tree is bound"
     #  vite's one write inside node_modules: a folder of the WORK folder shown there; the box's own hosts file
