@@ -573,6 +573,9 @@ def plan(rel: str, roles: dict, rx: re.Pattern, guards: dict, pins: dict, read: 
 
 
 def main(argv=None) -> int:
+    # the dry run names literals and arrows; a Windows console's code page cannot print them (PR 493's Windows job)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("files", nargs="*")
     ap.add_argument("--write", action="store_true")

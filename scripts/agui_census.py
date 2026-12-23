@@ -155,7 +155,7 @@ def column(text: str) -> str:
 def files(root: pathlib.Path = ROOT) -> list[str]:
     out = []
     for base in (APP, UI):
-        for p in sorted((root / base).rglob("*")):
+        for p in sorted((root / base).rglob("*"), key=lambda q: q.as_posix()):   # Windows paths sort without case
             if p.suffix not in (".ts", ".tsx") or ".test." in p.name or p.name.endswith(".d.ts"):
                 continue
             rel = p.relative_to(root).as_posix()
