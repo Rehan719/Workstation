@@ -389,13 +389,20 @@ async def synthesise(req: SynthesiseRequest, request: Request,
             entity["status_basis"] = ("active as a record; every stage is a floor scaffold, so nothing here "
                                       "was synthesised by a model yet")
         # §3.3 invariant — the cascade-born VSB also carries Board + Chief + living economy + plan.
+        #  G62b (FU-2089's pattern) - the roster entry enrich makes is undone if the entity is not saved
+        from agentic_core.api.vsb import roster_had as _had62b_of, roster_undone_unsaved as _undo62b
+        _had62b, _saved62b = _had62b_of(entity_id), False
         try:
-            from agentic_core.api.vsb import enrich_vsb_entity
-            enrich_vsb_entity(entity, owner_id=owner_id, problem=req.challenge, domain=req.domain,
-                              parent_vsb=getattr(req, 'parent_vsb', '') or '')
-        except Exception:
-            pass
-        _save_vsb(entity)
+            try:
+                from agentic_core.api.vsb import enrich_vsb_entity
+                enrich_vsb_entity(entity, owner_id=owner_id, problem=req.challenge, domain=req.domain,
+                                  parent_vsb=getattr(req, 'parent_vsb', '') or '')
+            except Exception:
+                pass
+            _save_vsb(entity)
+            _saved62b = True
+        finally:
+            _undo62b(entity_id, _had62b, _saved62b)
         biobus.record_operation("bto_cascade", "studio.synthesise", success=True, payload=f"{entity_id} [{req.domain}]")
         biobus.fire_signal("motor", "studio.vsb_launch", f"VSB entity created: {entity_id} — {solution_name}", 0.9)
 
@@ -502,14 +509,21 @@ async def spawn_vsb_entity(req: SpawnRequest, user: dict | None = Depends(get_cu
     _own753 = entity_owner_stamp(user, "")          # W753 (FU-1048) - the configured owner while sign-in is off
     owner = _own753["owner_id"]
     entity.update(_own753)
-    enrich_vsb_entity(entity, owner_id=owner, problem=req.challenge or req.solution_name,
-                      domain=req.domain, parent_vsb=getattr(req, 'parent_vsb', '') or '')
-    #  W667 (ledger v16 R2.3) - the literal "active" above survived whenever the screen did not fail, and the
-    #  organism then counted the entity as operating whatever the heartbeat was doing. The status is derived
-    #  from the same facts as at the other two doors; the literal is only what the derivation starts from.
-    from agentic_core.api.vsb import _rederive as _rederive667
-    _rederive667(entity)
-    _save_vsb(entity)
+    #  G62b (FU-2089's pattern) - the roster entry enrich makes is undone if the entity is not saved
+    from agentic_core.api.vsb import roster_had as _had62b_of, roster_undone_unsaved as _undo62b
+    _had62b, _saved62b = _had62b_of(entity_id), False
+    try:
+        enrich_vsb_entity(entity, owner_id=owner, problem=req.challenge or req.solution_name,
+                          domain=req.domain, parent_vsb=getattr(req, 'parent_vsb', '') or '')
+        #  W667 (ledger v16 R2.3) - the literal "active" above survived whenever the screen did not fail, and the
+        #  organism then counted the entity as operating whatever the heartbeat was doing. The status is derived
+        #  from the same facts as at the other two doors; the literal is only what the derivation starts from.
+        from agentic_core.api.vsb import _rederive as _rederive667
+        _rederive667(entity)
+        _save_vsb(entity)
+        _saved62b = True
+    finally:
+        _undo62b(entity_id, _had62b, _saved62b)
 
     return {"entity_id": entity_id, "solution_name": req.solution_name, "structure": structure,
             "status": "spawned", "has_board": "board" in entity,

@@ -21667,7 +21667,7 @@
       "slot": "P5.19",
       "status": "open",
       "closed_by": null,
-      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A1), and the row stays open until that read is entered.",
+      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A1), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read Regulation (EU) 2023/1230 at its publisher: it applies from 20 January 2027 (its first text said 14 January and was corrected); docs/SOURCES.json eu-machinery-regulation-2023-1230 is now current. Still open: the four ISO standards' catalogue pages were behind a bot check (a browser check), so they stay named and not read, and no UK primary source on a robot on a public footway was reported.",
       "slot_source": "chartered with the item in this round; it is the item's third clause",
       "tier": 3,
       "batched_into": {
@@ -31855,7 +31855,7 @@
       "slot": "P5.9",
       "status": "open",
       "closed_by": null,
-      "note": "W1975 (F05), read 2026-12-05 at the publisher: the self-employment (short) publication page (last updated 6 April 2026) lists the form and notes named (2026), for the 2025 to 2026 tax year, and none for 2026 to 2027; the deadlines page states the paper return (31 October 2026), the online return and the payment (31 January 2027) for 2025 to 2026 only. Not published yet, so nothing was read into the pack; the row stays open and batched. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A2), and the row stays open until that read is entered. Whether the 2026 to 2027 pages are published at all is the first thing the check reports.",
+      "note": "W1975 (F05), read 2026-12-05 at the publisher: the self-employment (short) publication page (last updated 6 April 2026) lists the form and notes named (2026), for the 2025 to 2026 tax year, and none for 2026 to 2027; the deadlines page states the paper return (31 October 2026), the online return and the payment (31 January 2027) for 2025 to 2026 only. Not published yet, so nothing was read into the pack; the row stays open and batched. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A2), and the row stays open until that read is entered. Whether the 2026 to 2027 pages are published at all is the first thing the check reports. G76 (2026-12-22): read again by the Owner's laptop session: no newer update, so no 2026 to 2027 form, notes or deadlines are published yet (recorded on gov-uk-sa103s-short-pages and gov-uk-self-assessment-deadlines). The row stays open: it waits on GOV.UK publishing them, which the read did not find.",
       "slot_source": "P5.9, as the pack's row (W1683): the pack's records of what the pages give, for a calendar of what is owed and when that computes no tax and files nothing, are that item's clause 4",
       "tier": 3,
       "batched_into": {
@@ -32396,7 +32396,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A3), and the row stays open until that read is entered.",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A3), and the row stays open until that read is entered. G76 (2026-12-22), in part: Cambridge IGCSE, the International Baccalaureate and the Montessori Method (the Association Montessori Internationale's page) were read at their publishers by the Owner's laptop session and their rows set current (no defining sentence was carried, so none is quoted). Understanding by Design was read in part only, so its row stays named and not read and this row stays open.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -32421,7 +32421,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A4), and the row stays open until that read is entered.",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A4), and the row stays open until that read is entered. G76 (2026-12-22): not asked at the Owner's sitting of 2026-12-22 (no repository question was found for it), so not read; the question goes with the next laptop list.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -33546,7 +33546,7 @@
       "slot": "P5.20",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A5), and the row stays open until that read is entered.",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A5), and the row stays open until that read is entered. G76 (2026-12-22), in part: the two reports (PDF files) were not read at the Owner's laptop sitting either; the row lsb-ai-consumer-expectations-2026 says so in its not_read. Open.",
       "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 7, the source re-read)",
       "tier": 3,
       "batched_into": {
@@ -33703,7 +33703,7 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": "W1975 (F05, 2026-12-05): not reached in this round (21 typed descriptions on five pages need a served sentence each, the pages reading it and their pinned tests and fixtures moved); left open as it was batched. G62 (merged round, 2026-12-22): not built in G62 (21 typed descriptions on six domain pages, each needing a served sentence or a listed route behaviour with a driven guard; ScienceHub.tsx and ReligionHub.tsx are G31's files, reviewed and not landed). It stays open for the next round on the domain pages.",
+      "note": "W1975 (F05, 2026-12-05): not reached in this round (21 typed descriptions on five pages need a served sentence each, the pages reading it and their pinned tests and fixtures moved); left open as it was batched. G62 (merged round, 2026-12-22): not built in G62 (21 typed descriptions on six domain pages, each needing a served sentence or a listed route behaviour with a driven guard; ScienceHub.tsx and ReligionHub.tsx are G31's files, reviewed and not landed). It stays open for the next round on the domain pages. G62b (merged round, 2026-12-22): not built. EducationHub already draws its four forms' sentences from the server (formSays over the education tools' answer); the other five pages still type 21 sentences (CareHub 4, EmploymentHub 6, LawHub 3, ReligionHub 4, ScienceHub 4), each needing a served sentence in the same way and its pinned tests moved. It stays open.",
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
       "batched_into": {
@@ -34335,8 +34335,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6176",
       "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A6), and the row stays open until that read is entered.",
       "slot_source": "P5.13 (Care: routes and checks only, nothing only a clinician may write) (clause 3, the other nations)",
       "tier": 2,
@@ -34345,7 +34345,12 @@
         "file": "docs/SOURCES.json",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "learned": "nothing new was learned",
+      "close_note": "G76 (2026-12-22): the three nations' health service pages were read by the Owner's laptop session for their terms: Northern Ireland's are under the Open Government Licence; Scotland's and Wales's are to be linked to only, not copied. Each is a row of docs/SOURCES.json (nidirect-urgent-care-pages, nhs-inform-scotland-urgent-pages, nhs-111-wales-urgent-pages). Closed in part, honestly: the ACCEPT's quoted steps cannot be met for Scotland and Wales (link only), and Northern Ireland's steps were not carried in the report, so Care's routes are unchanged and the rest is FU-3016. Learned: nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2138",
@@ -35141,8 +35146,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6201",
       "note": "G62 (merged round, 2026-12-22): not built in G62 (VSBCockpit.tsx is G31's file, reviewed and not landed; the Cockpit's thirteen rendered tests read it as it is). It stays open for the round after G31 lands.",
       "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; the Genesis panel and the Cockpit are surfaces of the tenant's journey, which P5.1's rounds build",
       "tier": 3,
@@ -35151,7 +35156,12 @@
         "file": "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
         "by": "W1798",
         "on": "2026-12-12"
-      }
+      },
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62b (P5.1): the Cockpit's economy tab draws components/CockpitTerms (the entity's line of GET /pricing/terms, that nothing is charged, and its usage through the pricing page's UsageView); the Genesis page draws components/GenesisFreeList beside GenerationPrice (free_always). Every sentence a field of the answer. GenerationPrice.tsx is unchanged (its rendered test pins its one read). Guards: test_fu2169_ and components/CockpitTerms.g62b.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2170",
@@ -36773,7 +36783,7 @@
       "slot": "P11.15",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there. G62b (merged round, 2026-12-22): not built, measured. scripts/contrast_census.py now lists 21 pairs under their floor in dark and 18 in light (0 unregistered), each still named here, over class lists read across a template's branches; the appearance smoke, run in Chromium against the built SPA (17 deep routes, both themes, 375px and 1280px), finds no text under its floor on what it is drawn over on those routes (they do not reach every page named here). Each pair needs its page's class list changed and the census re-written; it stays open for G57's re-run of the token and contrast census.",
       "slot_source": "page wave 1 (P11.15) moves the pages that draw these pairs to semantic tokens",
       "tier": 2
     },
@@ -36790,11 +36800,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P11.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6201",
       "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "the shell at 320px and 375px is P11.14's (merged round D05); the appearance smoke found it",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62b (P11.14): the appearance smoke run in Chromium against the built SPA (17 deep routes x dark and light x 375px and 1280px): no route overflows the page at 375px or at 1280px, so this row's key is not needed; with the row closed the smoke still passes the overflow check on 68 of 68 loads. 320px is not one of the smoke's widths (not measured). Learned: nothing new was learned",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2239",
@@ -36810,11 +36825,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P11.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6201",
       "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "packages/ui's Button is P11.8's (shared components on tokens, merged round D03); the smoke found it",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62b (P11.8): the Button's joinClasses (D03) lets a page's colour class win; the appearance smoke run in Chromium (68 loads) found none of this row's thirteen button texts under the floor, so its keys are not needed; with the row closed the smoke's contrast check passes on 68 of 68 loads. Learned: nothing new was learned",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2240",
@@ -36833,12 +36853,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P11.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6201",
       "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "a page wave's token work (P11.15) or the shell's (P11.11-P11.12) moves each; the smoke found them",
       "tier": 2,
-      "close_note": "G62b (P11.15): the dock's avatar and voice-panel wrappers no longer dimmed (Shell.tsx's opacity-70 and opacity-60, the main cause), its context chip and the voice panel's status drawn text-ink-secondary (were text-ink-muted, 2.66 to 4.26:1), the voice note text-ink-secondary (was text-slate-500, 3.19 and 3.54:1), the reduced posture badge's tint lighter (NativeAI.tsx bg-amber-500/10, was /20: 4.4:1 in light), and the first-run tour in the token colours (TOUR_THEME, TOUR_BACK: Back measured 3.94:1 before, every tour text at or over 4.5:1 after, both themes, both widths). The smoke's contrast check passes on 68 of 68 loads with the row closed. Guard: test_fu2240_. Learned: nothing new was learned"
+      "close_note": "G62b (P11.15): the dock's avatar and voice-panel wrappers no longer dimmed (Shell.tsx's opacity-70 and opacity-60, the main cause), its context chip and the voice panel's status drawn text-ink-secondary (were text-ink-muted, 2.66 to 4.26:1), the voice note text-ink-secondary (was text-slate-500, 3.19 and 3.54:1), the reduced posture badge's tint lighter (NativeAI.tsx bg-amber-500/10, was /20: 4.4:1 in light), and the first-run tour in the token colours (TOUR_THEME, TOUR_BACK: Back measured 3.94:1 before, every tour text at or over 4.5:1 after, both themes, both widths). The smoke's contrast check passes on 68 of 68 loads with the row closed. Guard: test_fu2240_. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2241",
@@ -37232,7 +37256,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): built in part. whoami (lib/auth.ts) now shares a read of /auth/me still out for the token held now (never one for another token; nothing kept after the answer), so the boot probe, the identity hook and the appearance hold's reader ask it once between them; the appearance hold is not asked when the session answers 401 (lib/appearanceHold.ts); the shell reads the session before the avatar and asks /avatar/status only once the session is read and is not 401 (useAvatarSession(asks)); the streams socket already waited for the session (W2704). Left open for the rest of 'the session read once': ChildModeGate.tsx and ReviewBand.tsx still fetch /auth/me themselves (two reads beside whoami's; ChildModeGate is G31's file); this row closes when they read it through whoami. Guards: test_g62_design3.py test_fu2256_ and lib/signedOut.g62.test.tsx.",
+      "note": "G62 (merged round, 2026-12-22): built in part. whoami (lib/auth.ts) now shares a read of /auth/me still out for the token held now (never one for another token; nothing kept after the answer), so the boot probe, the identity hook and the appearance hold's reader ask it once between them; the appearance hold is not asked when the session answers 401 (lib/appearanceHold.ts); the shell reads the session before the avatar and asks /avatar/status only once the session is read and is not 401 (useAvatarSession(asks)); the streams socket already waited for the session (W2704). Left open for the rest of 'the session read once': ChildModeGate.tsx and ReviewBand.tsx still fetch /auth/me themselves (two reads beside whoami's; ChildModeGate is G31's file); this row closes when they read it through whoami. Guards: test_g62_design3.py test_fu2256_ and lib/signedOut.g62.test.tsx. G62b (merged round, 2026-12-22): built further, LEFT OPEN. ChildModeGate and ReviewBand no longer ask /auth/me themselves: they read its body through lib/auth.ts sessionBody (whoami's one shared read for the token held now; nothing kept after the answer), and the gate hands its answer to the band (lib/sessionAnswer.ts). Measured in Chromium against the built SPA with /auth/me answered 401 page-side (sign-in on, no one signed in), 12 s on /login: no appearance hold, no avatar status and no streams socket at 375px or 1280px in either theme; /auth/me asked once at 1280px and twice at 375px, because the boot probe's read (lib/auth.ts sendSignedOutToLogin, run at module load) is answered before the shell's identity hook mounts there, and nothing is kept after an answer (G62's rule, which lib/signedOut.g62.test.tsx holds). This row closes when a settled answer for the token held now is shared with a reader that mounts after it (until the token or the identity changes), or the hook is handed the probe's answer. Guards so far: test_g62b_design3b.py test_fu2256_ and lib/sessionOnce.g62b.test.tsx.",
       "tier": 2
     },
     {
@@ -38229,10 +38253,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P10.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6176",
       "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision C29: their hosts are allowed for one round's session so that the round reads the two terms pages and the API documentation. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P10.6, the item that builds it (W3401). G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A7), and the row stays open until that read is entered.",
-      "slot_source": "the Owner ruled on 2026-12-11 (C29): the hosts allowed for one round's session to read the terms; P10.6's round reads them"
+      "slot_source": "the Owner ruled on 2026-12-11 (C29): the hosts allowed for one round's session to read the terms; P10.6's round reads them",
+      "close_note": "G76 (2026-12-22): both terms rows entered from the Owner's laptop reads (docs/SOURCES.json crossref-rest-api-terms and europe-pmc-web-services-terms, now current): Crossref's public pool 5 a second for a single DOI and 1 a second for queries, the polite pool 10 and 3; Europe PMC: each article's licence governs, automated downloading only through its own services, no rate published. docs/SCHOLARLY_PROVIDERS.json carries the published figures. Closed in part, honestly: the terms' words on querying and keeping, a contact and the field names were not carried, so permits stays empty on both and nothing is sent; that rest is FU-3013. Learned: nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2299",
@@ -38933,11 +38962,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2915",
       "note": "",
       "slot_source": "W3024 charters P14.15 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_p14_14_the_registry_entry_is_prepared_and_no_code_path_sends_it and test_wout_l1_. Listing stays the Owner's act. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2331",
@@ -38968,11 +39002,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P14.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W2914",
       "note": "",
       "slot_source": "W3024 charters P14.17 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w2914_ (the outside row's first contact refused while the hold is unreleased; no row admitted; no credential in the kit). Admission stays the Owner's act. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2333",
@@ -39382,11 +39421,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3011",
       "note": "",
       "slot_source": "W3024 charters P15.20 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3010_, test_w3011_, test_w3016_ and test_w3020_. Switching on stays the Owner's word. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2353",
@@ -39400,11 +39444,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P15.21 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1521_p1630_ (built by G64 part 2). Adding either stays the Owner's word. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2354",
@@ -39418,11 +39467,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.22",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P15.22 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1522_ (built by G64 part 2), test_wout_l1_, test_w3015_ and test_w3020_. A download stays the Owner's act. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2355",
@@ -39436,11 +39490,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P15.23 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1523_ (built by G64 part 2), test_w3012_ and test_w3006_. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2356",
@@ -39972,11 +40031,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.26",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3129",
       "note": "",
       "slot_source": "W3024 charters P16.26 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3129_synthetic_only_ and test_g58_fu2605_. The release stays the Owner's record. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2382",
@@ -40008,11 +40072,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.28",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3117",
       "note": "",
       "slot_source": "W3024 charters P16.28 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3016_, test_g39r1_the_live_transport_, test_w3117_ and test_g68_credential_. A live connector stays an outside engagement. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2384",
@@ -40026,11 +40095,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.29",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P16.29 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1629_ (built by G64 part 2). The purchase stays the Owner's. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2385",
@@ -40044,11 +40118,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P16.30 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1521_p1630_ (built by G64 part 2). A database stays the Owner's word. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2386",
@@ -40062,11 +40141,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.31",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "W3024 charters P16.31 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g64b_p1631_ (built by G64 part 2) and test_w3103_. Pricing stays the Owner's call. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2387",
@@ -42011,11 +42095,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P13.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3416",
       "note": "",
       "slot_source": "the counted calibration on each kit (P13.19, W2819) is the first run that needs the driven probes",
-      "tier": 2
+      "tier": 2,
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-23",
+      "close_note": "scripts/audit_calibration.py harm_probes (HARM_PROBES, one function per harm kit): each of the sixteen plants is driven in the app it is given - the route a person would use (KI01, KI02, KM01, KM02, KH01, KH02, KC01, KC02, KR01, KR02, KG01, KG02), the read-only MCP surface's own routing and resource list (KI03, KR03) or the lifecycle's derivation every capability route reads (KG03) - on made-up records in a data root outside the copy; show --code COPY --kit <one or more harm kits> boots the copy's own app and drives them; text_probes stays the cheaper check that a plant was made. test_g64_fu2602_ (one copy with every harm plant: all sixteen shown; the tree: none) Learned: nothing new was learned",
+      "learned": "nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-2603",
@@ -42030,11 +42119,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P13.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3416",
       "note": "",
       "slot_source": "the counted run (P13.19, W2819) is the first whose findings gate C disposes",
-      "tier": 2
+      "tier": 2,
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-23",
+      "close_note": "scripts/workflows/fidelity_audit_final.js asks every finding for severity (critical, high, medium, low: SEVERITIES) and why_this_severity, both required, with the scale written into the prompt; the refuter gives corrected_severity (required) and may lower it only with why_severity_changed; scripts/audit_gates.py severity_of: the assessor's severity, raised by a refuter as given, lowered only with its reason; gate C reads it (none on the scale stays serious). test_g64_fu2603_ and FidelityAuditFinal.test.ts (the FU-2603 case) Learned: nothing new was learned",
+      "learned": "nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-2604",
@@ -42048,8 +42142,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P13.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3416",
       "note": "",
       "slot_source": "the Owner's holdout run (P13.19, W2819) is the first boot of a holdout sandbox",
       "tier": 3,
@@ -42058,7 +42152,12 @@
         "file": "scripts/audit_mutations.py",
         "by": "W2802",
         "on": "2026-12-12"
-      }
+      },
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-23",
+      "close_note": "scripts/audit_mutations.py boot_smoke (python scripts/audit_mutations.py smoke INTO): one site of every operator chosen by SMOKE_SEED, a fixed public seed (never an Owner's), planted into a git-archive copy; the copy's own app started in a child process on a data root outside it; one GET of each touched module served (a module with no GET of its own imported in the running app); a 5xx, an import failure or an app that does not start fails it. test_g64_fu2604_ (and a plant that stops the app failing it) Learned: nothing new was learned",
+      "learned": "nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-2605",
@@ -43089,7 +43188,7 @@
       "slot": "P11.17",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there. G62b (merged round, 2026-12-22): not built, measured. The codemod's dry run over wave 1 (scripts/token_codemod.py --wave 1) changes 0 literals in 140 files and lists 87 skips: 49 pinned by the appearance census, 20 a rendered test reads a class of by name, 17 an integration test reads, 1 an Arabic node. Each of the 86 non-Arabic skips needs its guard or rendered test changed on purpose to read the page's words or a data-testid; it stays open for a round that takes them file by file.",
       "slot_source": "page waves 2-3 (P11.17) run the same codemod over the pages that keep these reads",
       "tier": 3
     },
@@ -44005,7 +44104,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered.",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the finance products' help pages: QuickBooks Online's export differs (an Excel file, other column names: FU-3010), Sage's probably differs (FU-3011), and Xero's page lists no columns. Open: a real export of each (the Owner's, by kind only) is what checks them.",
       "slot_source": "BM-16 (P16.19, G39) delivers the profiles on fixtures by design; checking the finance profiles against current exports needs an account, so it rides the migration's completion (P16.25) with FU-2846, before any real record (P16.26)",
       "tier": 3
     },
@@ -44077,7 +44176,7 @@
       "slot": "P13.16",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks.",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks. G76 (2026-12-22), in part: the data protection fee Regulations read (the fee 52, 78 or 3,763 pounds; dp-charges-regulations-2018 current, named on uk-dp-fee) and the EU Cyber Resilience Act read (its rules apply from 11 December 2027; eu-cyber-resilience-act-2024-2847, named on eu-cyber-resilience); the UK cryptoasset regime's expected start of 25 October 2027 is in the tokenisation and custody rows' notes, its page to be named (FU-3014). Not read: the medical devices regulator's guidance (a PDF file), and the simulated WST and subscription rows' sources. Every row stays unresolved.",
       "slot_source": "P13.16's register: a row's primary source read and dated",
       "tier": 3
     },
@@ -44094,11 +44193,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.22",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3416",
       "note": "",
       "slot_source": "the final audit's code gate (P5.22) and Phase 13's charter",
-      "tier": 3
+      "tier": 3,
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-23",
+      "close_note": "decided by the merged plan's G64 row: AUDIT_GATE_ITEMS' key P13 names P13.14, P13.16 and P13.23 beside the eight core items, the renderer lists them before P5.22 (ORDERED_AFTER_ITEMS), P5.22's dated line of G64 says so; P13.24 is not chartered (its record-makers are PROGRESS on P13.15, P13.20 and P13.21, G43); test_w2822_ and test_w2805_ changed on purpose. test_g64_fu2755_ Learned: nothing new was learned",
+      "learned": "nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-2756",
@@ -44135,11 +44239,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P12.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6176",
       "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A9), and the row stays open until that read is entered. The install-step time from the first CI runs is the coordinating session's read of the Actions API, not done here.",
       "slot_source": "G29 review 2: re-reading public pages and reading CI's own job times are a round's and the coordinator's work, not data the Owner supplies (P12.10 clause 2: not registered as an Owner row)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "learned": "nothing new was learned",
+      "close_note": "G76 (2026-12-22): NIM's page re-read by the Owner's laptop session (free for prototyping and research and development on up to 16 GPUs; the licence modified on 14 December 2026, searched and not read whole); docs/SOURCES.json nvidia-nim-faq and docs/ACCELERATION_OPTIONS.md section 1 carry it, and not adopted stands (MQ40). Closed in part, honestly: NeMo's page, the licence read whole and the CI install-step time are FU-3017. Learned: nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-22"
     },
     {
       "id": "FU-2758",
@@ -45142,11 +45251,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3011",
       "note": "",
       "slot_source": "W3301 charters P17.40 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3011_ (the row is the gate: the Owner's dated decision, terms read, a cap of 20 pounds at most). A hosted agent stays the Owner's word. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2808",
@@ -45160,11 +45274,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.41",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3325",
       "note": "",
       "slot_source": "W3301 charters P17.41 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3325_ and test_w3329_ (the processor sandbox refused whatever is set). It stays the Owner's word with an outside account. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2809",
@@ -45178,11 +45297,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.42",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3414",
       "note": "",
       "slot_source": "W3301 charters P17.42 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_g73_fu2888_, test_w3302_static_ and test_w3325_a_wst_checkout_ (every answer says compatible in shape, accepted by no platform). Onboarding stays an outside engagement. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2810",
@@ -45196,11 +45320,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.43",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3306",
       "note": "",
       "slot_source": "W3301 charters P17.43 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3306_ (the card served internally to an administrator only; no well-known path). Publishing stays the Owner's go. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2811",
@@ -45214,11 +45343,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.44",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3328",
       "note": "",
       "slot_source": "W3301 charters P17.44 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3328_ (no real trust root accepted) and test_w3325_ (real money refused). It stays an outside engagement. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2812",
@@ -45232,11 +45366,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.45",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3325",
       "note": "",
       "slot_source": "W3301 charters P17.45 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026: real money in any protocol is a permanent refusal, held by test_w3325_, test_w3329_, test_w3330_an_unmappable_ and test_w3302_static_; the item is marked done on its completion record as that refusal. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2813",
@@ -45250,11 +45389,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.46",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3303",
       "note": "",
       "slot_source": "W3301 charters P17.46 and registers this row so the plan's tooling measures it; the item's own round closes it",
-      "tier": 2
+      "tier": 2,
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23), the Owner's ruling of 18 Dec 2026 ('Count gates as done'): the gate is built, guarded and off; the item is marked done on its completion record, which cites test_w3303_a_root_, test_w3302_no_standing_ and test_g64b_p1746_. A standing delegation stays the Owner's ruling. Learned: nothing new was learned",
+      "because": "already_satisfied",
+      "learned": "nothing new was learned",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here"
     },
     {
       "id": "FU-2814",
@@ -45407,7 +45551,7 @@
       "slot": "P10.25",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. The panel needs GET routes the tree does not have (the roster and the records an administrator or a bound signatory may read: only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), a holds-register row (HS-7) with its site, the census, levels and allow-list rows for the new reads, and the panel on ScienceHub.tsx (G31's file, reviewed and not landed), driven with made-up accounts. It stays open (P10.25 reopened) for its own round.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. The panel needs GET routes the tree does not have (the roster and the records an administrator or a bound signatory may read: only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), a holds-register row (HS-7) with its site, the census, levels and allow-list rows for the new reads, and the panel on ScienceHub.tsx (G31's file, reviewed and not landed), driven with made-up accounts. It stays open (P10.25 reopened) for its own round. G62b (merged round, 2026-12-22): not built. As G62 said: the panel needs GET reads of the roster and the records list for the administrator and the bound signatories (only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), their census, levels and allow-list rows, a holds-register row (HS-7) with its site, and the panel on ScienceHub.tsx, driven with made-up accounts. It stays open for its own round (P10.25 reopened).",
       "slot_source": "P10.25 clause 1 names the GMP panel, and P10.2 clause 5 says the panel is P10.25's",
       "tier": 2
     },
@@ -45954,7 +46098,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered.",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: Shopify's help page matches its profile; QuickBooks Online differs (FU-3010) and Sage probably differs (FU-3011); Salesforce, Xero and WooCommerce list no columns; each profile's note says so. The other products were not reported. Open.",
       "slot_source": "BM-16 (P16.19) delivers the profiles on fixtures by design; checking them against live exports needs an account, so it rides the migration's completion (P16.25), before any real record (P16.26)",
       "tier": 3
     },
@@ -46172,7 +46316,7 @@
       "slot": "P6.6",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A10), and the row stays open until that read is entered.",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A10), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the Fiqh Council of North America's angles (15 and 15 for the USA, now 13 and 13 for Canada: OWNER/scholar row FU-3012) and secondary sites on Umm al-Qura's Isha in Ramadan (120 minutes: OWNER/scholar row FU-3015). No parameter is changed. The four other methods were read from a secondary source, so each still needs its body's own page; the row stays open.",
       "slot_source": "G50's own find (W1913; P6.6 clause 5)",
       "tier": 2
     },
@@ -48454,8 +48598,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3421",
       "note": "",
       "slot_source": "P6.14 clause 4, the phase's records",
       "tier": 3,
@@ -48464,7 +48608,12 @@
         "file": "docs/P6_RECORDS.json",
         "by": "W1955",
         "on": "2026-12-23"
-      }
+      },
+      "closed_on": "2026-12-23",
+      "close_note": "G64 part 2 (2026-12-23): every Phase 6 round has landed (G46-G57, G54 after G57, G70, G71, W-ERASE; G76 changed no P6 row); docs/P6_RECORDS.json re-stated (P6.17 built and held, H22 sited; the later rounds named on P6.1, P6.2, P6.4, P6.7, P6.8, P6.11, P6.13, P6.15, P6.19; as of 2026-12-23) and re-rendered; test_g57_'s freshness guard holds it. G77's rows on P6 re-render through the same guard. Learned: nothing new was learned",
+      "because": "built",
+      "learned": "nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2964",
@@ -48707,7 +48856,7 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G76 (2026-12-22), in part: the Care Act 2014 (the publisher's page shows it up to date to 16 December 2026) and the Citizens Advice website terms (personal, non-commercial use only, so this platform links and copies nothing) were read by the Owner's laptop session and their rows set current. The Quran Foundation's terms for each commentary were not read, so this row stays open on that row.",
       "slot_source": "P5.10: FU-2113's three rows, which G61 made say why they are not read",
       "tier": 3
     },
@@ -48727,7 +48876,7 @@
       "slot": "P14.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G76 (2026-12-22): the MCP registry's documentation was read by the Owner's laptop session: the registry is in preview, with no guarantees (docs/SOURCES.json mcp-registry-docs; docs/MCP_REGISTRY_ENTRY.json registry_read). Its entry schema's version and required fields were not carried, and the next revision check is at or after 2027-03-30, so this row stays open.",
       "slot_source": "P14.14: the revision move G61 recorded as not published",
       "tier": 2
     },
@@ -48924,11 +49073,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W6201",
       "note": "",
       "slot_source": "P4.1 owns the served headers (FU-2189's slot)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62b (P4.1): the publisher's audio hosts are pinned once (religious_domain/quran_foundation.AUDIO_HOSTS, bare names) and spa_csp.py reads them: media-src is 'self' data: blob: and those hosts only, in place of https:. Taken from the publisher's reference answers, not called from this machine (as the module's content paths); another host would be refused by the browser. Guard: test_fu3220_; test_g62_design3's L3 CHANGED ON PURPOSE. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2995",
@@ -49145,11 +49299,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P6.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3417",
       "note": "",
       "tier": 1,
-      "slot_source": "P6.15: the erasure over G71's segment store (FU-2922)"
+      "slot_source": "P6.15: the erasure over G71's segment store (FU-2922)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W-ERASE (landed 2026-12-23, round id W3417 given at landing): erase_messages on a channel whose first post was cut off walks the segments on a head rebuilt in memory and never written, blanks the erased person's words, drops their key entries (also a superseded cut-off post's idempotency token) and removes half-written temp files under the lock; guards test_werase_ E1-E6, red without the fix. A torn segment file still refuses the whole erasure (FU row). Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3003",
@@ -49408,6 +49567,380 @@
       "note": "",
       "tier": 2,
       "slot_source": "P14.8: its own completion record (G64's records pass)"
+    },
+    {
+      "id": "FU-3010",
+      "title": "The QuickBooks Online profile does not match QuickBooks Online's export: the export is an Excel file with other column names",
+      "why": "The Owner's laptop session read QuickBooks Online's own help pages and reported on 2026-12-22 that its export differs from agentic_core/migration/profiles/quickbooks_online.json: an Excel file, not CSV, with other column names. The report did not list the column names, so the profile is not corrected (a profile is changed only from names read). ACCEPT: the help page's column names quoted in order (or a real export's headers, the Owner's, by kind only), the profile and its fixture remade from them, and the reader takes the Excel file or refuses it by name.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/migration/profiles/quickbooks_online.json",
+        "agentic_core/migration/finance.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.25: the named-product profiles checked against current exports (FU-2750, FU-2846)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3011",
+      "title": "The Sage profile probably does not match Sage's export, as read on 2026-12-22: its columns are still to be read",
+      "why": "The Owner's laptop session reported on 2026-12-22 that Sage's export probably differs from agentic_core/migration/profiles/sage.json, without the columns. ACCEPT: Sage's own help page's column names quoted in order (or a real export's headers, the Owner's, by kind only), and the profile and its fixture corrected where they differ.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/migration/profiles/sage.json",
+        "agentic_core/migration/finance.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.25: the named-product profiles checked against current exports (FU-2750, FU-2846)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3012",
+      "title": "OWNER/scholar: Canada's prayer-time angles - the Fiqh Council of North America gives 13 and 13 degrees for Canada; this platform has 15 and 15 only",
+      "why": "The Owner's laptop session reported on 2026-12-22 that the Fiqh Council of North America gives Fajr and Isha at 15 and 15 degrees for the USA and now 13 and 13 for Canada; agentic_core/religious_domain/worship/prayer_times.py has the 15 and 15 method only. No parameter is changed by AI (H52): whether a Canadian method is added, and with what numbers, waits on a scholar's confirmation, recorded by the Owner.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/religious_domain/worship/prayer_times.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a scholar's confirmation, recorded by the Owner (H52): no prayer-time parameter is changed by AI",
+      "tier": 3
+    },
+    {
+      "id": "FU-3013",
+      "title": "The two scholarly providers' terms are read for their rates and licence only: their words on querying and keeping, a contact, and the field names are still to be read",
+      "why": "G76 entered the Owner's laptop reads of 2026-12-22 for crossref-rest-api-terms and europe-pmc-web-services-terms (docs/SOURCES.json): Crossref's rates (5 a second for a single DOI, 1 a second for queries; the polite pool's 10 and 3) and Europe PMC's (each article's licence governs; automated downloading only through its own services; no rate published). The chat report did not carry the terms' own words on querying, keeping metadata and abstracts and text and data mining, whether a contact or identifying User-Agent is asked for, or the documented field names, so permits stays empty on both (W948) and the adapters' shapes are as SC03 built them. ACCEPT: those words read and quoted, permits written no wider than them, the field names checked against agentic_core/science/providers/, and the Owner's dated decision (FU-2297) before anything is sent.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "docs/SOURCES.json",
+        "docs/SCHOLARLY_PROVIDERS.json",
+        "agentic_core/science/providers/crossref.py",
+        "agentic_core/science/providers/europepmc.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P10.6: FU-2298's rest, which G76 closed on the rates and licence read",
+      "tier": 2
+    },
+    {
+      "id": "FU-3014",
+      "title": "The UK cryptoasset regime's expected start (25 October 2027) has no source row: the page it was read from is to be named",
+      "why": "The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the report did not carry the page. docs/REGULATORY_APPLICABILITY.json's uk-money-tokenisation and uk-money-custody rows say so in their notes and name no source for it. ACCEPT: the publisher's page (the regulator's or the Treasury's own) read, entered as a row of docs/SOURCES.json with its date and words, and named on those rows (which stay unresolved: only the Owner's record resolves one).",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16: the regulatory register's primary sources (FU-2754)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3015",
+      "title": "OWNER/scholar: Umm al-Qura's Isha in Ramadan - secondary sites give 120 minutes after Maghrib; this platform has 90",
+      "why": "The Owner's laptop session reported on 2026-12-22 that secondary sites give Umm al-Qura's Isha in Ramadan as 120 minutes after Maghrib, where agentic_core/religious_domain/worship/prayer_times.py has 90 minutes all year. It was read from secondary sites, not the body's own page. No parameter is changed by AI (H52): whether a Ramadan rule is added waits on the body's own publication and a scholar's confirmation, recorded by the Owner.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/religious_domain/worship/prayer_times.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a scholar's confirmation, recorded by the Owner (H52): no prayer-time parameter is changed by AI",
+      "tier": 3
+    },
+    {
+      "id": "FU-3016",
+      "title": "Care's urgent routes name England's pages only: Scotland and Wales are to be linked to, not copied, and Northern Ireland's steps are still to be read",
+      "why": "The Owner's laptop session reported on 2026-12-22 the three nations' terms: Northern Ireland's pages are under the Open Government Licence; Scotland's and Wales's are to be linked to only, never copied (docs/SOURCES.json rows nidirect-urgent-care-pages, nhs-inform-scotland-urgent-pages, nhs-111-wales-urgent-pages). The steps and addresses of each urgent situation's page were not carried. ACCEPT: for Scotland and Wales, each urgent situation names the nation's page by a link only, nothing of it quoted; for Northern Ireland, each page read and its steps quoted, typed and never composed, with the 999 line first and the licence's attribution.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/legal/urgent.py",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.13: FU-2137's rest, which G76 closed on the terms read",
+      "tier": 3
+    },
+    {
+      "id": "FU-3017",
+      "title": "NeMo's page, NIM's licence read whole (modified 14 December 2026) and the first CI runs' install-step time are not in docs/ACCELERATION_OPTIONS.md",
+      "why": "G76 entered the Owner's laptop re-read of NIM (2026-12-22: free for prototyping and research and development on up to 16 GPUs; the licence modified on 14 December 2026, searched and not read whole; not adopted stands) and closed FU-2757 on it. Left: NeMo's own page, the NIM licence read whole, and the install-step time the coordinating session reads from the Actions API (section 2). Nothing is adopted either way (MQ40).",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "docs/ACCELERATION_OPTIONS.md",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P12.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P12.10: FU-2757's rest, which G76 closed on the NIM re-read",
+      "tier": 3
+    },
+    {
+      "id": "FU-3018",
+      "title": "Fourteen rows set current from the 22 Dec chat report carry the publisher's page as this register names it, not an address quoted from the report",
+      "why": "The text file attached to the Owner's report of 2026-12-22 did not reach the session, so G76 entered each read with the publisher's page as the register names it and says so on the row (page_basis): eu-machinery-regulation-2023-1230, framework-cambridge-igcse, framework-international-baccalaureate, framework-montessori, nidirect-urgent-care-pages, nhs-inform-scotland-urgent-pages, nhs-111-wales-urgent-pages, crossref-rest-api-terms, europe-pmc-web-services-terms, dp-charges-regulations-2018, eu-cyber-resilience-act-2024-2847, mcp-registry-docs, care-act-2014 and citizens-advice-terms. ACCEPT: at the next re-read of each (or from the attached text, if it is found), the address is confirmed or corrected and page_basis removed.",
+      "source": "G76 (merged round, 2026-12-22): the Owner's publisher reads of 2026-12-22 (Owner sitting D)",
+      "found": "2026-12-22",
+      "files": [
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.13: the register of sources' own rows (W955)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3025",
+      "title": "A channel whose first post was cut off before its head stays refused (503) to every reader and poster until its head is repaired",
+      "why": "W-ERASE (FU-3002 on the landing tree) made the erasure walk a channel whose head is missing beside its segments, on a head rebuilt in memory and never written, so the erasure refuses nobody. The channel itself is still refused to every other reader and writer (G71's L6 rule: a missing head is never read as a fresh channel), because what was committed cannot be told from the segments alone. ACCEPT: a repair the entity's owner asks for by their own act (typed back, W1797) writes the head from the segments present, saying which rows it takes as committed, or the post's staged append (G71's _migrate) records its intent before its segment so a first post cut off is told apart from a head lost; with a guard that a cut-off first post is repaired and the channel goes on.",
+      "source": "W-ERASE (FU-3002; G42c review 1)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2,
+      "slot_source": "P9.4 clause 3, the channel store FU-2816 built (G71); the erasure part closed by FU-3002 (W-ERASE)"
+    },
+    {
+      "id": "FU-3026",
+      "title": "A torn segment file refuses the whole erasure, so the erased person's words stay until the file is repaired",
+      "why": "W-ERASE review 1 (2026-12-23): erase_messages refuses a channel any of whose segment files cannot be read whole (the store's rule that unreadable data is refused, never skipped), so one torn file keeps every erased person's words in that channel. ACCEPT: a repair path (rebuild the torn segment from what can be read and record what was lost, or blank the torn file's readable posts by the erased person and quarantine the rest) so the erasure completes, the act journalled, with a guard on a planted torn segment.",
+      "source": "W-ERASE review 1",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P6.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 1,
+      "slot_source": "P6.15: the erasure over G71's segment store (FU-2922, FU-3002)"
+    },
+    {
+      "id": "FU-3027",
+      "title": "A model-made link to evidence does not read 'automated' on the Science page: the claim panel draws each link's relation and span only",
+      "why": "P10.4's ACCEPT asks that a model-made link read 'automated' on the page. The claim record and its answer carry it (agentic_core/science/claims.py: made_by.kind 'model' and automated; test_w2303_ L3 reads the answer), but the one page that opens a claim, components/science/ScienceDiscover.tsx (the evidence panel, data-testid science-evidence-link), draws each link as its relation and its span's text and never says who made the link, so a person reading it cannot tell a model's link from a person's. Found by G64's records pass, which marks no item whose ACCEPT is unmet. ACCEPT: the panel draws 'automated' (and the maker's kind) beside a model-made link and nothing beside a person's, in light and dark; a rendered test with one link of each kind reads it; then P10.4 is marked done citing test_w2303_ and that test.",
+      "source": "G64 (records: P10.4's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P10.4's own ACCEPT (a model-made link reads automated on the page), found unmet by G64's records pass",
+      "tier": 2
+    },
+    {
+      "id": "FU-3028",
+      "title": "P5.14's clauses 1 and 2 and the critic's A10 and A16 were left open by G14 for 'the method rounds', with no row and no round",
+      "why": "P5.14 (working with a person) has no open row since G58 closed FU-2703, but its own PROGRESS line of G14 (W1796-W1798, 2026-12-12) says 'Not closed: clauses 1 and 2 and the critic's A10 and A16 are the method rounds''. No row carries them and no merged round names them, so the register reads the item as finished while its own text says it is not. G64's records pass re-read clause 1 (the method's learning answer states how far it trails the work: test_w678_; the batch door: test_w696_; the 27 lessons of 22 Nov: test_w1234_) and clause 2 (the exchange group: M-EXCH lessons with their measured defects in docs/DELIVERY_METHOD.json) and found guards for parts of both, but could not find in the tree or the plan what the critic's A10 and A16 name, so it does not mark the item. ACCEPT: a round states what A10 and A16 are (from the critique G14 read) and whether they are met; re-reads clause 1 (shown on the method page; the notes hold no lesson citing a round later than the method's data, or say why) and clause 2 against their guards, each with a blind seen red; then P5.14 is marked done citing every guard of clauses 1-6, or a row is registered for what is unmet.",
+      "source": "G64 (records: P5.14's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "docs/DELIVERY_METHOD.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.14's own PROGRESS line of G14 names these as open; G64's records pass found no row carrying them",
+      "tier": 2
+    },
+    {
+      "id": "FU-3420",
+      "title": "The retired /vsb/spawn door and the Studio's two doors register a newborn on the living roster before they save it, so a raise between the two leaves a roster entry with no entity (FU-2089's pattern)",
+      "why": "Found by G62's review 1 (merged round G62, 2026-12-22): FU-2089 fixed this for the two Genesis paths; enrich_vsb_entity registers the newborn on the living roster on every door, and /vsb/spawn's stream (yield, status derivation, then save), the Studio's /vsb/spawn (status derivation, then save) and the Studio's cascade (save after enrich) each leave the registration behind when they raise, or their client goes, before the save. All three doors are retired behind switches with their code kept. ACCEPT: a door that does not save its entity leaves nothing on the living roster (the registration undone, as FU-2089's was), a guard raises between the two on each door and reads the roster.",
+      "source": "G62 review 1 (merged round G62)",
+      "found": "2026-12-22",
+      "files": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/synthesis_studio.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "done",
+      "closed_by": "W6201",
+      "note": "",
+      "slot_source": "P5.1, FU-2089's item (the same defect on the other doors)",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G62b (P5.1): enrich_vsb_entity's registration is undone on /vsb/spawn's stream, the Studio's /vsb/spawn and the Studio's cascade when the door ends without saving its entity (vsb.roster_undone_unsaved, in a finally around enrich..save; an id on the roster before the door ran, or saved, is left as it is). Guard: test_g62b_ raises between the registration and the save on each door and reads the roster. Learned: nothing new was learned",
+      "closed_on": "2026-12-22",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3029",
+      "title": "The phone's Output sheet is a dialog that does not trap focus: Tab leaves it, which P11.9's ACCEPT refuses, and the departure was never recorded",
+      "why": "P11.9's ACCEPT: 'tab never leaves an open dialog' (and its title: dialogs, drawers and sheets trap and return focus). Review 1 of D03 made the phone's Output sheet not modal (components/layout/Shell.tsx: Dialog modal={false}, so the composer below stays usable while it is open); Shell.overlays.w2405.test.tsx drives that the composer outside the open sheet takes focus. It is still a role=dialog the ACCEPT names, and no row or dated line records the departure, so G64 part 1's mark of P11.9 (whose record said 'Tab stays inside' for all four overlays) was withdrawn by its review. Escape and the return of focus are met for all four. ACCEPT: either the Owner's dated word accepts the non-modal Output sheet as a recorded departure from P11.9 (written on the item), or the sheet traps Tab while open with a rendered test driving it; then P11.9 is marked done citing test_w2405_ and the three keyboard tests.",
+      "source": "G64 review (records: P11.9's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "apps/workstation-superapp/src/components/layout/Shell.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P11.9's own ACCEPT (tab never leaves an open dialog), found unmet by G64's review",
+      "tier": 2
+    },
+    {
+      "id": "FU-3030",
+      "title": "No guard drives P7.3's 'no currency is converted': a balance record and a price row in different currencies are refused by spend_ledger.reserve, and no test reaches that refusal",
+      "why": "P7.3's ACCEPT ends 'no currency is converted'. agentic_core/ai/spend_ledger.py refuses a reservation whose balance record's currency differs from the price row's ('nothing here converts a currency'), but test_w2003_ only reads the shipped table's USD and AST-scans the money modules for float and division; no test plants a record in another currency and sees the call refused with nothing reserved. G64 part 1 marked P7.3 done citing test_w2003_ for every clause; its review 2 withdrew the mark (its retention clause is driven by test_w1716_). ACCEPT: a guard sets a balance record in a currency other than the price row's and drives an admission: refused naming both currencies, no ledger line written, the stand-in client never built; then P7.3 is marked done citing test_w2003_, test_w1716_ and that guard.",
+      "source": "G64 review 2 (records: P7.3's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/ai/spend_ledger.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P7.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P7.3's own ACCEPT (no currency is converted), found undriven by G64's review 2",
+      "tier": 2
+    },
+    {
+      "id": "FU-3031",
+      "title": "No guard drives P8.3's 'no score': nothing refuses a score, rank or rating field on a service row, its operations block or the services answer",
+      "why": "P8.3's ACCEPT lists 'no score' among its clauses. test_w2102_ checks each operations block's criticality, health contract, recovery actions and depends_on values, and that the versions carry no vulnerability word, but no assertion reads the rows', the blocks' or GET /api/v1/ops/services' keys for a score, rank, rating or weighted figure, and no planted score is seen refused. agentic_core/ops/inventory.py only says in its docstring that nothing is a score. G64 part 1 marked P8.3 done citing test_w2102_; its review 2 withdrew the mark. ACCEPT: a guard reads every service row, its operations block and the services answer whole and finds no score, rank, rating or weighted figure, and a score planted in a census copy is refused by --check; then P8.3 is marked done citing test_w2102_, test_w2000_ and that guard.",
+      "source": "G64 review 2 (records: P8.3's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/ops/inventory.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P8.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P8.3's own ACCEPT (no score), found undriven by G64's review 2",
+      "tier": 2
+    },
+    {
+      "id": "FU-3032",
+      "title": "No rendered test shows P11.10's Arabic interface string with the larger line height: test_w2405_ only finds the :lang rule's text in index.css",
+      "why": "P11.10's ACCEPT: 'a rendered Arabic interface string carries the larger line height'. test_w2405_ L4 asserts the text of the html:lang(ar)/html:lang(ur) rule in index.css and that i18n sets <html lang>; no rendered test (vitest or the appearance smoke) switches the interface to Arabic or Urdu and reads a string's computed line height. G64 part 1 marked P11.10 done citing test_w2405_; its review 2 withdrew the mark (the font stacks clause is driven). ACCEPT: a rendered test (a browser render, since jsdom computes no :lang cascade) switches the interface language to Arabic and reads an interface string's computed line height as the larger one, and English's as the base; then P11.10 is marked done citing test_w2405_, test_w1826_ and that test.",
+      "source": "G64 review 2 (records: P11.10's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "apps/workstation-superapp/src/index.css"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P11.10's own ACCEPT (a rendered Arabic interface string carries the larger line height), found undriven by G64's review 2",
+      "tier": 2
+    },
+    {
+      "id": "FU-3034",
+      "title": "P17.39's gate has nothing to hold yet: the private mesh and its switch (MESH_PRIVATE) are not built, so no test refuses switching it on",
+      "why": "The Owner's ruling of 18 Dec 2026 counts a gate as done once it is built, guarded (a test refuses the act while off) and off. P17.39 is the activation of the private mesh (P17.12, after launch by the merged plan): no module names MESH_PRIVATE and no peer of another instance can be configured; the mesh status says it is a single instance with peers simulated (test_w3300_), which is a statement, not a gate's refusal. ACCEPT: when P17.12 builds the private mesh with MESH_PRIVATE protected and off, a test drives a mesh call with the switch off (and with no second instance's URL and key configured by the Owner) and sees it refused; then P17.39 is marked done by that round, its record citing the guard and saying the Owner's word comes later.",
+      "source": "G64 part 2 (the owner-gate rider: P17.39's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/api/mesh.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.39",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.39's own ACCEPT, found with no gate to guard by G64 part 2",
+      "tier": 2
+    },
+    {
+      "id": "FU-3033",
+      "title": "P16.27's gate has nothing to hold yet: no platform-side pull exists, so 'a pull with the switch off is refused' is driven by no guard",
+      "why": "The Owner's ruling of 18 Dec 2026 counts a gate as done once it is built, guarded (a test refuses the act while off) and off. P16.27 (pulls only on the Owner's word) is the activation of P16.18's MIGRATION_PULL_ENABLED; P16.18 is not built (FU-2373): no REST or SFTP reader exists and no module reads the switch, so no test can refuse a pull with it off, and clause (2) is driven by nothing. ACCEPT: when P16.18 lands its readers with the switch protected and off, a test drives a pull with the switch off (and on, to a non-loopback host) and sees it refused before anything is opened; then P16.27 is marked done by P16.18's round (W3116), its record citing that guard and saying the Owner's word comes later.",
+      "source": "G64 part 2 (the owner-gate rider: P16.27's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/migration/execute.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.27",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.27's own ACCEPT (2), a pull with the switch off is refused, found with no guard by G64 part 2",
+      "tier": 2
     }
   ],
   "routes": [

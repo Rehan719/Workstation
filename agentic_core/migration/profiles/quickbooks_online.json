@@ -81,5 +81,5 @@
    }
   }
  ],
- "note": "the finance exports are migration/finance.py's (BM-12, G30)"
+ "note": "the finance exports are migration/finance.py's (BM-12, G30); G76 (2026-12-22): the Owner's laptop session read QuickBooks Online's own help pages and reported that its export differs from this profile: an Excel file, not CSV, with other column names, which the report did not list, so this profile is not yet corrected (FU-3010)"
 }

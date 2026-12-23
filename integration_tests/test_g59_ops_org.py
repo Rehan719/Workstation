@@ -277,7 +277,8 @@ def test_fu2473_the_migration_exact_kinds_are_in_the_brief_and_registered_at_the
     (a HIGH and a MEDIUM kind), single use, never under a standing approval; a tier set by the caller is refused."""
     from agentic_core.ops import approvals
     fable = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    block = fable[fable.index(" P8.10 WHAT RUNS UNASKED"):]
+    #  CHANGED ON PURPOSE (merged round G64): P8.10 marked done, so its line carries the mark
+    block = fable[fable.index(" P8.10 ✅ DONE W2111 WHAT RUNS UNASKED"):]
     block = block[:block.index("ROUNDS:")]
     assert "W2111 ITEM 9" in block
     for k in ("migration.activate", "migration.cutover", "migration.remediate_sensitive", "migration.exclude",
@@ -697,7 +698,8 @@ def test_fu2736_fu2580_seam_17_is_in_the_tree_and_a_lineage_writer_carries_the_p
     from agentic_core.assurance import entity as ae
     from agentic_core.org import genesis_hook as gh
     fable = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    block = fable[fable.index(" P9.14 A NEW ENTITY INHERITS"):]
+    #  CHANGED ON PURPOSE (merged round G64 part 2): P9.14 is marked done, so its header carries its mark
+    block = fable[fable.index(" P9.14 \u2705 DONE W3413 A NEW ENTITY INHERITS"):]
     seam = " ".join(block[block.index("SEAM 17, QUOTED HERE"):block.index("ACCEPT:")].split())
     for w in gh.NEVER_INHERITED:
         assert w in seam, w

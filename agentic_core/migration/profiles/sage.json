@@ -85,5 +85,5 @@
    }
   }
  ],
- "note": "with BM-13: the finance exports and the reconciliation are migration/finance.py's and reconcile.py's (G30)"
+ "note": "with BM-13: the finance exports and the reconciliation are migration/finance.py's and reconcile.py's (G30); G76 (2026-12-22): the Owner's laptop session reported that Sage's export probably differs from this profile, without the columns, so it is not yet corrected (FU-3011)"
 }

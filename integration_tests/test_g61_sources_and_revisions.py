@@ -76,9 +76,11 @@ def test_fu2111_the_tree_names_each_instrument_with_its_row():
     by_id = {r["id"]: r for r in d["rows"]}
     assert "S.I. 1994/1623" in by_id["et-extension-of-jurisdiction-england-wales-1994"]["names"]
     assert "S.I. 1994/1624" in by_id["et-extension-of-jurisdiction-scotland-1994"]["names"]
-    #  the regulations the regulator's fee page names are named and not read, never stated
+    #  the regulations the regulator's fee page names: G76 CHANGED ON PURPOSE - read by the Owner's laptop session
+    #  (reported 2026-12-22), with the fee figures as reported
     dp = by_id["dp-charges-regulations-2018"]
-    assert dp["status"] == "named_not_read" and not dp.get("page") and not dp.get("read_on") and dp["not_read"]
+    assert dp["status"] == "current" and dp["page"].startswith("https://") and dp["read_on"] == "2026-12-22"
+    assert "3,763" in dp["says"] and dp["not_read"]
     ecr = by_id["ecr-2002-reg6"]
     assert ecr["status"] == "current" and ecr["read_on"] == "2026-11-28" and "not read again" in ecr["read_by"]
     assert ecr["page"].startswith("https://")
@@ -91,8 +93,11 @@ def test_fu2113_a_row_named_and_not_read_says_why():
         if r["status"] == "named_not_read":
             assert str(r.get("not_read") or "").strip() or str(r.get("read_by") or "").strip(), r["id"]
     by_id = {r["id"]: r for r in d["rows"]}
-    for i in ("care-act-2014", "citizens-advice-terms", "quran-foundation-tafsir-terms"):
+    #  G76 CHANGED ON PURPOSE: the Care Act and the Citizens Advice terms were read (2026-12-22); one is still not
+    for i in ("quran-foundation-tafsir-terms",):
         assert by_id[i]["status"] == "named_not_read" and "FU-2981" in by_id[i]["not_read"], i
+    for i in ("care-act-2014", "citizens-advice-terms"):
+        assert by_id[i]["status"] == "current" and by_id[i]["read_on"] == "2026-12-22", i
     d2 = json.loads(json.dumps(d))
     d2["rows"].append({"id": "planted-silent", "names": ["Planted Silent Source"], "kind": "x", "nation": ["any"],
                        "status": "named_not_read"})

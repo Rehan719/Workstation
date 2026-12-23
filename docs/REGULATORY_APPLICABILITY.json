@@ -47,14 +47,16 @@
    "activity": "processing personal data of people other than the Owner",
    "jurisdiction": "UK",
    "obligation_class": "data protection: the fee to the data protection regulator before the first outside person",
-   "sources": [],
+   "sources": [
+    "dp-charges-regulations-2018"
+   ],
    "professional": "no professional: whether it is due, and at which tier, is the Owner's to read (FU-1999)",
    "status": "unresolved",
    "covers": [
     "data-protection"
    ],
    "touches": "every hold: any outside account",
-   "note": "No primary source for the fee is read in the tree yet (docs/SOURCES.json has no row for it).",
+   "note": "The Regulations were read by the Owner's laptop session (reported 2026-12-22): the fee is 52, 78 or 3,763 pounds by tier (docs/SOURCES.json, dp-charges-regulations-2018). Whether it is due, and at which tier, stays the Owner's to read.",
    "release_item": "the applicability row uk-dp-fee resolved by a professional's answer"
   },
   {
@@ -105,7 +107,7 @@
     "care:medical-purpose"
    ],
    "touches": "H07 and every clinical score: held at launch (decision E11)",
-   "note": "No primary source on medical device software is read in the tree yet. General care information stays on the in-house model.",
+   "note": "No primary source on medical device software is read in the tree yet. General care information stays on the in-house model. The regulator's guidance is a PDF file and was not read at the Owner's laptop sitting of 2026-12-22 (FU-2754).",
    "release_item": "the applicability row uk-care-intended-purpose resolved by a professional's answer"
   },
   {
@@ -138,7 +140,7 @@
     "money:simulated-wst"
    ],
    "touches": "H18, H26, H31, H36, H38 (virtual WST only at launch, decision D1)",
-   "note": "No primary source on payment or e-money services is read in the tree yet; WST is also a real currency's code (decision D5).",
+   "note": "No primary source on payment or e-money services is read in the tree yet; WST is also a real currency's code (decision D5). Not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754).",
    "release_item": "the applicability row uk-money-simulated-wst resolved by a professional's answer"
   },
   {
@@ -153,7 +155,7 @@
     "money:subscription"
    ],
    "touches": "H25: real-money operation, off at launch (decision D1)",
-   "note": "No primary source is read in the tree yet; the provider's identity checks and terms come before any real charge.",
+   "note": "No primary source is read in the tree yet; the provider's identity checks and terms come before any real charge. Not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754).",
    "release_item": "the applicability row uk-money-subscription resolved by a professional's answer"
   },
   {
@@ -183,7 +185,7 @@
     "money:custody"
    ],
    "touches": "H25: never at launch",
-   "note": "No primary source is read in the tree yet; nothing holds real money for anyone.",
+   "note": "No primary source is read in the tree yet; nothing holds real money for anyone. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in the report, so no source row is named for it yet (FU-3014).",
    "release_item": "the applicability row uk-money-custody resolved by a professional's answer"
   },
   {
@@ -215,7 +217,7 @@
     "money:tokenisation"
    ],
    "touches": "H25: never at launch",
-   "note": "No primary source is read in the tree yet.",
+   "note": "No primary source is read in the tree yet. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in the report, so no source row is named for it yet (FU-3014).",
    "release_item": "the applicability row uk-money-tokenisation resolved by a professional's answer"
   },
   {
@@ -273,14 +275,16 @@
    "activity": "any EU audience for the platform as a product with digital elements",
    "jurisdiction": "EU",
    "obligation_class": "product security: the EU Cyber Resilience Act's obligations",
-   "sources": [],
+   "sources": [
+    "eu-cyber-resilience-act-2024-2847"
+   ],
    "professional": "an EU regulatory professional, before any EU audience",
    "status": "unresolved",
    "covers": [
     "eu:cyber-resilience"
    ],
    "touches": "every hold, for an EU audience only",
-   "note": "No primary source is read in the tree yet.",
+   "note": "The Regulation was read by the Owner's laptop session (reported 2026-12-22): its rules apply from 11 December 2027 (docs/SOURCES.json, eu-cyber-resilience-act-2024-2847). The row stays unresolved.",
    "trigger": "review before any EU audience",
    "release_item": "the applicability row eu-cyber-resilience resolved by a professional's answer"
   }

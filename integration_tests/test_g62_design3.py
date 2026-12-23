@@ -230,7 +230,10 @@ def test_fu2189_the_spa_shell_is_served_with_a_policy_that_names_its_one_inline_
     assert "unsafe-eval" not in spa_csp.POLICY and "'unsafe-inline'" not in d["script-src"]
     assert d["frame-ancestors"] == "'self'" and d["base-uri"] == "'self'" and d["form-action"] == "'self'"
     facts = json.loads(_read("docs/PRIVACY_FACTS.json"))["facts"]
-    assert facts["recitation_audio"]["proxied_by_the_server"] is False and "https:" in d["media-src"].split()
+    #  CHANGED ON PURPOSE by G62b (FU-2990): media names the publisher's pinned audio hosts, never any https: host
+    AUDIO_HOSTS = spa_csp.AUDIO_HOSTS
+    assert facts["recitation_audio"]["proxied_by_the_server"] is False and "https:" not in d["media-src"].split()
+    assert [h for h in d["media-src"].split() if h.startswith("https://")] == [f"https://{h}" for h in AUDIO_HOSTS]
     #  a manifest is served as a file, not the shell, and carries no policy of the shell's
     m = c.get("/manifest.webmanifest")
     assert m.status_code == 200 and m.json()["name"] == "Workstation IDBO"

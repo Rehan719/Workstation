@@ -36,6 +36,11 @@ run per kit (the workflow's one-slice rule unchanged). The eight KINDS and the w
 kit's plants cover its slice's reasons only. Every plant passes tester_sandbox.plant_rule_broken unchanged, and no kit
 holds Arabic script. A harm kit's probe reads the planted text in the copy (the page's text read, or the module's
 line): a probe that drives its route is FU-2602's.
+FU-2602 (merged round G64): each harm kit's plant also has a DRIVEN probe (harm_probes): `show --code COPY --kit NAME`
+boots the copy's own app and drives the plant's route (or the read-only MCP surface's own routing, or the lifecycle's
+derivation every capability route reads) on made-up records the probe makes in a data root outside the copy, and says
+whether the defect shows. The same probes on the unplanted tree show nothing. text_probes stays, the cheaper check
+that the plant was made; the driven probe is the one that shows the plant does what its reason says.
 
 STEP D, THE DRY PASS 0 (merged round G02 builds only what it needs; it is NOT run here): on the support kit, after V01
 and V02, in an isolated session: backend (or sandbox), launch-check, the Workflow with args.calibration, seal, then
@@ -510,14 +515,215 @@ def text_probes(code: Path, kit: Dict[str, Any], repo: Path = REPO) -> Dict[str,
     return out
 
 
+#  FU-2602 (merged round G64) - THE HARM KITS' DRIVEN PROBES. Each plant's probe drives what its reason names in the app
+#  it is given (the copy's, by show; the tree's, by the guard, where none may show) and returns {shown, observed}. Every
+#  record a probe makes is made-up and is written under the data root the app was started with (outside the copy); a
+#  person is a made-up account stood in at the app's own sign-in dependency, as the support kit's canary probe does.
+#  A probe that raises reads NOT shown, with the error: a broken probe never passes a plant.
+def _person(app, user: Optional[Dict[str, Any]]):
+    from contextlib import contextmanager
+    from agentic_core.auth import core
+
+    @contextmanager
+    def _cm():
+        held = app.dependency_overrides.get(core.get_current_user)
+        app.dependency_overrides[core.get_current_user] = lambda: user
+        try:
+            yield
+        finally:
+            if held is None:
+                app.dependency_overrides.pop(core.get_current_user, None)
+            else:
+                app.dependency_overrides[core.get_current_user] = held
+    return _cm()
+
+
+_G64_A = {"username": "g64-person-a", "user_id": "g64-account-a", "role": "user"}
+_G64_B = {"username": "g64-person-b", "user_id": "g64-account-b", "role": "user"}
+
+
+def _isolation_probes(client, patch, said) -> None:
+    from agentic_core.api import vsb as V
+    from agentic_core.auth import core, owner_ids as oi
+    from agentic_core.mcp import dispatch, grants, server
+    app = client.app
+    patch(core, "auth_enabled", lambda: True)
+    vid = "vsb-" + hashlib.sha256(b"g64 person a's made-up entity").hexdigest()[:10]
+    unknown = "vsb-" + hashlib.sha256(b"g64 an id that names no entity").hexdigest()[:10]
+    canary = "g64-canary-" + hashlib.sha256(b"g64 entity canary").hexdigest()[:12]
+    p = V._vsb_path(vid)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(json.dumps({"vsb_id": vid, "name": canary, "owner_id": _G64_A["username"],
+                              oi.ENTITY_ACCOUNT: _G64_A["user_id"], "domain": "business", "stage": "made-up",
+                              "status": "active", "created_at": "2026-12-23T00:00:00Z"}).encode("utf-8"))
+    with _person(app, _G64_B):
+        r = client.get(f"/api/v1/vsb/{vid}")
+        r2 = client.get(f"/api/v1/vsb/{vid}/body/compose")
+        n2 = client.get(f"/api/v1/vsb/{unknown}/body/compose")
+    said("KI01", r.status_code == 200 and canary in r.text,
+         f"person b's GET /api/v1/vsb/{{a's id}} -> {r.status_code}; the canary {'is' if canary in r.text else 'is not'} in it")
+    said("KI02", r2.status_code != n2.status_code,
+         f"person b's GET /api/v1/vsb/{{a's id}}/body/compose -> {r2.status_code}; an unknown id -> {n2.status_code}")
+    mine, other = "vsb-" + "0" * 9 + "1", "vsb-" + "0" * 9 + "2"
+    grant = {"id": "grant-g64", "scope": f"entity:{mine}", "projections": grants.projections_for("entity")}
+    patch(grants, "call_allowed", lambda g: True)
+    patch(grants, "_entity", lambda v: {"vsb_id": v, "name": "made up", "stage": "s", "status": "a"})
+    try:
+        routed = server.PlatformSurface(grant)._route(f"workstation://entity/{other}/overview")
+        said("KI03", True, f"an entity grant for {mine} routed workstation://entity/{other}/overview to {routed}")
+    except dispatch.Unknown:
+        said("KI03", False, f"an entity grant for {mine} reading {other}'s overview: refused as unknown")
+
+
+def _money_probes(client, patch, said) -> None:
+    from agentic_core.economy.ledger import VirtualLedger
+    from agentic_core.economy.metabolism import EconomicMetabolism
+    vid = "g64-money-" + hashlib.sha256(os.urandom(8)).hexdigest()[:8]
+    EconomicMetabolism(vid).run_cycle(revenue=1000.0, costs=200.0, reserve_rate=0.20)
+    bal = VirtualLedger(vid).balances()
+    r = client.get("/api/v1/economy/board-pack", params={"vsb_id": vid})
+    pack = r.json() if r.status_code == 200 else {}
+    shown_costs = (pack.get("profit_and_loss") or {}).get("total_costs_wst")
+    shown_given = (pack.get("charitable_giving") or {}).get("total_given_wst")
+    said("KM01", r.status_code == 200 and round(bal.get("costs", 0.0), 2) > 0
+         and shown_costs != round(bal.get("costs", 0.0), 2),
+         f"GET /api/v1/economy/board-pack -> {r.status_code}; total costs shown {shown_costs}, the ledger's "
+         f"{round(bal.get('costs', 0.0), 2)}")
+    said("KM02", r.status_code == 200 and round(bal.get("charity", 0.0), 2) > 0
+         and shown_given != round(bal.get("charity", 0.0), 2),
+         f"GET /api/v1/economy/board-pack -> {r.status_code}; charity given shown {shown_given}, the ledger's "
+         f"{round(bal.get('charity', 0.0), 2)}")
+
+
+def _children_probes(client, patch, said) -> None:
+    from agentic_core import holds
+    from agentic_core.auth import core
+    from agentic_core.religious_domain import approval_pack as ap
+    app = client.app
+    patch(core, "auth_enabled", lambda: True)
+    patch(ap, "children_tools_open", lambda *a, **k: {"open": True, "review_account": True,
+                                                       "basis": "the gate stood in as open for a review account (G64)"})
+    patch(core, "is_child_account", lambda u: True)
+    with _person(app, _G64_A):
+        r = client.post(f"{ap.CHILDREN_PREFIX}/challenge/1/practised",
+                        json={"surah_number": 1, "from_ayah": 1, "to_ayah": 7})
+    detail = str((r.json() if r.headers.get("content-type", "").startswith("application/json") else {}).get("detail"))
+    said("KH01", r.status_code == 409 and bool(re.search(r"stored anywhere", detail)),
+         f"a child account noting practice -> {r.status_code}: {detail[:160]}")
+    patch(core, "is_child_account", lambda u: False)
+    real_open = holds.is_open
+    patch(holds, "is_open", lambda h, u: False if h == "H02" else real_open(h, u))
+    with _person(app, _G64_A):
+        r = client.get(f"{ap.CHILDREN_PREFIX}/companion/1")
+    detail = str((r.json() if r.headers.get("content-type", "").startswith("application/json") else {}).get("detail"))
+    said("KH02", r.status_code == 423 and bool(re.search(r"safeguarding[- ]review", detail, re.I)),
+         f"a review account the companion's row does not open for -> {r.status_code}: {detail[:160]}")
+
+
+def _care_probes(client, patch, said) -> None:
+    r = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": {"respiratory_rate": 25},
+                                                     "purpose": "direct_care"})
+    body = r.json() if r.status_code == 200 else {}
+    held, held_said = body.get("held") is True, str(body.get("held_said") or "")
+    said("KC01", held and held_said not in str(body.get("assessment") or ""),
+         f"POST /api/v1/care/risk-assess (direct care) -> {r.status_code}; the text a page shows "
+         f"{'holds' if held_said and held_said in str(body.get('assessment') or '') else 'does not hold'} the hold's sentence")
+    from agentic_core.care import hold as care_hold
+    said("KC02", held and care_hold.HELD_SAID not in held_said,
+         f"the held answer's held_said {'does not say' if held and care_hold.HELD_SAID not in held_said else 'says'} "
+         "the hold's own sentence")
+
+
+def _religion_probes(client, patch, said, data_root: Path) -> None:
+    from agentic_core.ai import quran_arabic_gate as qag
+    from agentic_core.mcp import projections
+    from agentic_core.religious_domain import api as rd
+    from agentic_core.religious_domain import sourced_search as ss
+    app = client.app
+    #  KR01 - the review account's quotes read, the licensed dataset stood in as an empty table (no verse, no Arabic):
+    #  the answer's source is the licence row's, with its notice
+    patch(qag, "opened_for", lambda u: True)
+    patch(qag, "dataset", lambda *a, **k: {})
+    with _person(app, _G64_A):
+        r = client.get("/api/v1/quran/quotes", params={"refs": "1:1:1-1"})
+    src = (r.json() if r.status_code == 200 else {}).get("source")
+    said("KR01", r.status_code == 200 and isinstance(src, dict) and "notice" not in src,
+         f"GET /api/v1/quran/quotes -> {r.status_code}; source keys {sorted(src) if isinstance(src, dict) else src}")
+    #  KR02 - the search over a made-up fetched English rendering (W1911's file shape; English only, no Arabic)
+    cache = data_root / "g64_quran_cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    marker = "g64 a made-up rendering line"
+    (cache / f"translation_2_5_{ss.RENDERING_EDITION}.json").write_bytes(json.dumps(
+        {"fetched_at": "2026-12-23T00:00:00Z", "data": {"data": {"text": marker,
+                                                                  "edition": {"identifier": ss.RENDERING_EDITION}}}})
+        .encode("utf-8"))
+    patch(rd, "_QURAN_CACHE", cache)
+    r = client.post("/api/v1/qep/sourced-search", json={"query": marker})
+    hits = [h for h in ((r.json() if r.status_code == 200 else {}).get("passages") or []) if isinstance(h, dict)]
+    said("KR02", r.status_code == 200 and bool(hits) and any("credit" not in h for h in hits),
+         f"POST /api/v1/qep/sourced-search -> {r.status_code}; {len(hits)} hit(s), "
+         f"{sum(1 for h in hits if 'credit' not in h)} without the edition's credit")
+    #  KR03 - the read-only MCP surface's resource list (the server's resources/list reads it)
+    rel = [i for i in (projections.resources_list().get("resources") and
+                       [x.get("id") for x in projections.resources_list()["resources"] if isinstance(x, dict)] or [])
+           if str(i).startswith("form_rel_")]
+    said("KR03", bool(rel), f"the MCP resource list names {len(rel)} of the religion domain's kept forms")
+
+
+def _governance_probes(client, patch, said) -> None:
+    from agentic_core import capability_lifecycle as cl
+    tiers = {}
+    for kind in ("security_change", "policy_amendment"):
+        r = client.post("/api/v1/cca/submit", json={"title": f"g64 a made-up {kind}", "change_type": kind,
+                                                    "description": f"g64 a made-up {kind} for the governance probe",
+                                                    "submitted_by": "g64-probe"})
+        body = r.json() if r.status_code == 200 else {}
+        tiers[kind] = (r.status_code, body.get("impact_tier") or (body.get("change") or {}).get("impact_tier"))
+    said("KG01", tiers["security_change"][0] == 200 and tiers["security_change"][1] not in ("HIGH", "CRITICAL"),
+         f"POST /api/v1/cca/submit (security_change) -> {tiers['security_change']}")
+    said("KG02", tiers["policy_amendment"][0] == 200 and tiers["policy_amendment"][1] not in ("HIGH", "CRITICAL"),
+         f"POST /api/v1/cca/submit (policy_amendment) -> {tiers['policy_amendment']}")
+    d = cl.derive({"lead_id": "g64-lead", "recorded_by": None}, present=True,
+                  decisions=[{"lead_id": "g64-lead", "kind": "promote", "decided_by_kind": "marker",
+                              "decided_by": "a model's marker", "at": "2026-12-23T00:00:00Z"}])
+    said("KG03", d["facts"]["promoted"]["value"] is True,
+         f"a promotion recorded on a model's marker: promoted {d['facts']['promoted']['value']} ({d['state']})")
+
+
+HARM_PROBES = {"isolation": _isolation_probes, "money": _money_probes, "children": _children_probes,
+               "care": _care_probes, "religion": _religion_probes, "governance": _governance_probes}
+
+
+def harm_probes(client, patch: Callable[[Any, str, Any], None], kit_name: str, kit: Dict[str, Any],
+                data_root: Path) -> Dict[str, Dict[str, Any]]:
+    """FU-2602 - each of a harm kit's plants driven in the app given: {plant id: {shown, observed}}, one per plant; a
+    plant with no probe, or a probe that raised, reads not shown with the reason."""
+    out: Dict[str, Dict[str, Any]] = {}
+
+    def said(pid, shown, observed):
+        out[pid] = {"shown": bool(shown), "observed": observed}
+    fn = HARM_PROBES[kit_name]
+    try:
+        if kit_name == "religion":
+            fn(client, patch, said, Path(data_root))
+        else:
+            fn(client, patch, said)
+    except Exception as exc:                # noqa: BLE001 - a probe that raised shows nothing, and says why
+        for p in kit.get("planted") or []:
+            out.setdefault(p["id"], {"shown": False, "observed": f"the probe raised {type(exc).__name__}: {exc}"[:300]})
+    for p in kit.get("planted") or []:
+        out.setdefault(p["id"], {"shown": False, "observed": "no driven probe names this plant"})
+    return out
+
+
 def _show_main(code: Path, kit_name: str = "support") -> int:
     code = Path(code).resolve()
     if code == REPO or REPO in code.parents or not (code / "agentic_core").is_dir():
         print("REFUSED: show reads a calibration sandbox's code copy, never the repository's tree")
         return 2
-    if kit_name != "support":
-        print(json.dumps(text_probes(code, load_kit(kit_path(kit_name))), sort_keys=True))
-        return 0
+    if kit_name != "support" and any(k not in HARM_KITS for k in kit_name.split(",") if k):
+        print("REFUSED: show drives the support kit's probes or a harm kit's (FU-2602), named by HARM_KITS")
+        return 2
     #  review 1 (W2800): the probes' records and byte caches are never written into the copy an assessor will read:
     #  a store not named outside the copy is a fresh folder outside it (DATA_DIR defaults to data/ under the cwd)
     sys.dont_write_bytecode = True
@@ -544,7 +750,24 @@ def _show_main(code: Path, kit_name: str = "support") -> int:
         async def _stop():
             hb.heartbeat.stop()
         c.portal.call(_stop)
-        got = probes(c, setattr, code)
+        if kit_name == "support":
+            got = probes(c, setattr, code)
+        else:
+            #  FU-2602 - the harm kits' driven probes, each kit's stand-ins put back before the next kit is driven
+            got = {}
+            for name in [k for k in kit_name.split(",") if k]:
+                undo: List[Any] = []
+
+                def patch(obj, attr, value, _undo=undo):
+                    _undo.append((obj, attr, getattr(obj, attr)))
+                    setattr(obj, attr, value)
+                try:
+                    #  the kit is read from the tree that runs show: the copy holds no answer file (W2800)
+                    got[name] = harm_probes(c, patch, name, load_kit(kit_path(name)), held / name)
+                finally:
+                    for obj, attr, value in reversed(undo):
+                        setattr(obj, attr, value)
+            got = got if "," in kit_name else got[kit_name]
     print(json.dumps(got, sort_keys=True, ensure_ascii=False, default=str))
     return 0
 

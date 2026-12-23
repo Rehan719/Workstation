@@ -53,7 +53,8 @@ def fable_items(text: str) -> dict:
     out, cur = {}, None
     inside = False
     for line in text.split("\n"):
-        if line.startswith(" P6.1 IDENTITY"):
+        #  G64 part 2: an item marked done carries its mark after its id (" P6.1 \u2705 DONE W3412 IDENTITY ...")
+        if re.match(r" P6\.1 (?:\u2705 DONE W\d+[a-z]? )?IDENTITY", line):
             inside = True
         if not inside:
             continue

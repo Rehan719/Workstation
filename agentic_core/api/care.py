@@ -103,7 +103,7 @@ _TOOLS = [
     {"id": "discharge", "name": "Discharge Planning Checklist", "type": "checklist", "does": "frame",
      "standard": "no single published standard is held for this entry"},
     {"id": "safeguarding", "name": "Safeguarding process guidance (adults, England)", "type": "process_guidance",
-     "does": "frame", "standard": "Care Act 2014 (named only: not read at its publisher's page)"},
+     "does": "frame", "standard": "Care Act 2014 (read at its publisher's page: its row of the register of sources says when; no section of it is quoted here)"},
 ]
 
 #  W955 (P5.13 clause 1) - EACH ENTRY POINTS AT ITS ROWS OF THE ONE REGISTER OF SOURCES, by id (docs/SOURCES.json).
