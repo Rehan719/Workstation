@@ -203,7 +203,8 @@ def test_wout_l5_the_browser_checks_answer_the_text_routes_from_captures(tmp_pat
         "out.post = m.answerFor('POST', '/api/v1/qep/suwar', a);\n"
         "console.log(JSON.stringify(out));\n", encoding="utf-8")
     url = (ROOT / "scripts" / "qep_text_stood_in.mjs").as_uri()
-    r = subprocess.run([node, str(probe), url], capture_output=True, text=True, timeout=60, cwd=str(tmp_path))
+    r = subprocess.run([node, str(probe), url], capture_output=True, text=True, encoding="utf-8", timeout=60,
+                       cwd=str(tmp_path))     # node writes UTF-8; Windows would read it with its code page
     assert r.returncode == 0, r.stderr[-600:]
     got = json.loads(r.stdout)
     studio = json.loads((src / "components" / "QEPStudio.fixture.json").read_text(encoding="utf-8"))

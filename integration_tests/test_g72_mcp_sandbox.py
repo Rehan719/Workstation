@@ -502,6 +502,8 @@ def test_fu2622_the_table_marks_vitest_for_the_box_and_the_runner_binds_only_its
         assert set(reads) == {os.path.realpath(tree / "node_modules"),
                               os.path.realpath(tree / "apps" / "workstation-superapp" / "node_modules"),
                               R.node_prefix()}, reads
+    if not sys.platform.startswith("linux"):
+        return      # the namespace box (bubblewrap) exists on Linux only; elsewhere the table and reads above are the guard
     folder = tmp_path / "fu2622_box"
     copy, work = folder / "tree", folder / "env"
     copy.mkdir(parents=True)
