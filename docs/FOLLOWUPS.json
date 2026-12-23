@@ -36837,7 +36837,8 @@
       "closed_by": null,
       "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there.",
       "slot_source": "a page wave's token work (P11.15) or the shell's (P11.11-P11.12) moves each; the smoke found them",
-      "tier": 2
+      "tier": 2,
+      "close_note": "G62b (P11.15): the dock's avatar and voice-panel wrappers no longer dimmed (Shell.tsx's opacity-70 and opacity-60, the main cause), its context chip and the voice panel's status drawn text-ink-secondary (were text-ink-muted, 2.66 to 4.26:1), the voice note text-ink-secondary (was text-slate-500, 3.19 and 3.54:1), the reduced posture badge's tint lighter (NativeAI.tsx bg-amber-500/10, was /20: 4.4:1 in light), and the first-run tour in the token colours (TOUR_THEME, TOUR_BACK: Back measured 3.94:1 before, every tour text at or over 4.5:1 after, both themes, both widths). The smoke's contrast check passes on 68 of 68 loads with the row closed. Guard: test_fu2240_. Learned: nothing new was learned"
     },
     {
       "id": "FU-2241",
