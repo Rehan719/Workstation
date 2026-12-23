@@ -1264,6 +1264,24 @@ memory.swap.max 0, cpu.max "25000 100000"), write the launching shell's process 
 uvicorn from that shell, and run the script with `--cgroup` and `--cpu-cgroup` naming the two groups. The release
 machine itself is still the Owner's run (the production brief's part 7 done line).
 
+## The Owner's acts at the first deploy of the finished build (G101)
+
+Each is the Owner's own dated act on the release machine at the first deploy of the finished build; no round, script or
+AI takes it, and nothing here sets a switch.
+
+1. THE CHOSEN DUAS' TEXTS, FETCHED BY THE SERVER ITSELF (FU-2992; the Owner's ruling of 23 Dec 2026: all as
+   recommended, decision sheet A18). The 150 references the Owner chose (`docs/HISN_SELECTION.json`, sitting D of
+   2026-12-22) are in the tree; their texts are on the Owner's laptop only. At the first deploy, on the server: the
+   Owner's key for the source in the server's secret store as SUNNAH_API_KEY (never the tree, a file or chat); the
+   Owner's dated admission typed at the server's own terminal,
+   `python scripts/source_admission.py admit retrieval_sunnah_hisn` (the laptop's admission commit, a43fb700 on the
+   branch owner-duas-dec, stays there until this deploy and is not merged before it); SOURCE_FETCH=true for that one
+   run only; then `python -m agentic_core.religious_domain.worship.hisn_fetch --as <the Owner's account>`, which
+   fetches only the chosen entries, by reference, into the server's data store (never the repository). Afterwards
+   SOURCE_FETCH is unset again. The result is recorded on FU-2992 by count only (no text), with the date. Review
+   accounts then see each entry labelled "awaiting scholar approval"; THE PUBLIC SEES NOTHING until a scholar on the
+   roster confirms the selection and approves each entry's exact text (FU-2991, H09, unchanged).
+
 ## The Owner's local preview (W3400, P6.21): a command on the laptop, never a setting
 
 `python -m agentic_core.preview on` shows the Owner, on their own laptop only, every built feature held from the public

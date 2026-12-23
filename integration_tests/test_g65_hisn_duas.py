@@ -909,7 +909,8 @@ def test_g65_census_no_dua_text_in_the_tree_no_model_or_network_on_the_learner_p
     pick = [r for r in rows.values() if r["slot"] == "OWNER" and "selection" in r["title"] and "Hisn" in r["why"]]
     assert len(q3) == 1 and "before the duas' public release" in q3[0]["title"] and q3[0]["status"] == "open"
     assert "no further questions to sunnah.com until then" in q3[0]["title"]
-    assert len(pick) == 1 and pick[0]["status"] == "open"
+    #  CHANGED ON PURPOSE (G101, W3426): FU-2884 closed on the Owner's ruling of 23 Dec 2026 (sheet A18): its run is done
+    assert len(pick) == 1 and (pick[0]["status"], pick[0].get("closed_by")) in (("open", None), ("done", "W3426"))
     assert pick[0]["title"] == ("OWNER: run scripts/hisn_select.py at the Owner's next laptop sitting; the selection is "
                                 "adopted by the Owner's ruling of 2026-12-18; a scholar on the roster confirms it "
                                 "before the public release")

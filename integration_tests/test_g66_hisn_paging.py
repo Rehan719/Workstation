@@ -317,7 +317,10 @@ def test_g66_admission_census_the_command_reads_no_key_sends_nothing_and_is_docu
     assert "scripts/source_admission.py" in (ROOT / "scripts/hisn_select.py").read_text(encoding="utf-8")
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     assert rows["FU-2914"]["status"] == "done" and "2026-12-20" in rows["FU-2914"]["close_note"]
-    assert rows["FU-2884"]["status"] == "open" and "G66" in rows["FU-2884"]["note"] and \
+    #  CHANGED ON PURPOSE (G101, W3426): FU-2884 closed on the Owner's ruling of 23 Dec 2026 (sheet A18): its run
+    #  is done; its note keeps the sitting's record
+    assert (rows["FU-2884"]["status"], rows["FU-2884"].get("closed_by")) in (("open", None), ("done", "W3426")) \
+        and "G66" in rows["FU-2884"]["note"] and \
         "2026-12-20" in rows["FU-2884"]["note"]
 
 def test_g66_admission_refuses_a_linked_or_foreign_owned_register(monkeypatch, tmp_path, capsys):

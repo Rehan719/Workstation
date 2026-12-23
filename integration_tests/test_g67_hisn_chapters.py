@@ -441,7 +441,10 @@ def test_g67_pin_the_owners_public_key_is_pinned_in_the_shape_owner_signing_read
 # ── the rows and documents ───────────────────────────────────────────────────────────────────────────────────────────
 def test_g67_census_rows_and_documents_carry_the_sitting_and_the_probe_is_the_first_step():
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
-    assert rows["FU-2884"]["status"] == "open" and "G67" in rows["FU-2884"]["note"] and "--probe" in \
+    #  CHANGED ON PURPOSE (G101, W3426): FU-2884 closed on the Owner's ruling of 23 Dec 2026 (sheet A18): its run
+    #  is done; its note keeps the sitting's record
+    assert (rows["FU-2884"]["status"], rows["FU-2884"].get("closed_by")) in (("open", None), ("done", "W3426")) \
+        and "G67" in rows["FU-2884"]["note"] and "--probe" in \
         rows["FU-2884"]["note"] and "75a" in rows["FU-2884"]["note"]
     assert rows["FU-2763"]["status"] == "open" and "G67" in rows["FU-2763"]["note"] and "stand-in" in \
         rows["FU-2763"]["note"] and "POSIX" in rows["FU-2763"]["note"]

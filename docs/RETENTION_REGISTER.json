@@ -5921,7 +5921,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: a learner gives permission inside the teaching circle's hold (H28) (G48, W1910)",
-   "holds": "each learner who gave permission to be counted: their account name and id and the day; each teacher who consented to their circle being in an institution's counts: the circle's id, their account name and id and the day. No count is kept: each is computed when asked",
+   "holds": "each learner who gave permission to be counted: their account name and id and the day; each teacher who consented to their circle being in an institution's counts: the circle's id, their account name and id and the day; and the week's snapshot of each group's counts (G101, FU-2893: rounded counts and listed references only, never a name or an id; an older week's dropped when a new one is kept, and all cleared by a withdrawal or an erasure)",
    "erasure": {
     "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person's permission and a teacher's circle consent taken out, so they are in no count (G48, W1910)",
     "key": "the account's name"
