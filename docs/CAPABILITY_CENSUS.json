@@ -3564,6 +3564,63 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/interop/ap2/surface",
+   "kind": "route",
+   "owner": "agentic_core.api.ap2_surface",
+   "sources": [
+    "agentic_core/api/ap2_surface.py#GET /api/v1/interop/ap2/surface",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/interop/ap2/surface",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/interop/centre",
+   "kind": "route",
+   "owner": "agentic_core.api.collaboration",
+   "sources": [
+    "agentic_core/api/collaboration.py#GET /api/v1/interop/centre",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/interop/centre",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/interop/centre/mcp",
+   "kind": "route",
+   "owner": "agentic_core.api.collaboration",
+   "sources": [
+    "agentic_core/api/collaboration.py#GET /api/v1/interop/centre/mcp",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/interop/centre/mcp",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/interop/commerce/checkout_sessions/{checkout_session_id}",
    "kind": "route",
    "owner": "agentic_core.api.agent_commerce",
@@ -4126,6 +4183,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/migrations/centre",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/centre",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/centre",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/migrations/{mandate_id}",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -4137,6 +4213,28 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/migrations/{mandate_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/centre",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/centre",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/centre",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -15734,6 +15832,23 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/interop/ap2/mandates/sign",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/interop/ap2/surface/requests",
+   "kind": "route",
+   "owner": "agentic_core.api.ap2_surface",
+   "sources": [
+    "agentic_core/api/ap2_surface.py#POST /api/v1/interop/ap2/surface/requests",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/ap2/surface/requests",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -27860,6 +27975,37 @@
    }
   },
   {
+   "id": "page:/centre",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/centre/Centre.tsx",
+   "what": "Centre",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/centre\" element={<Centre />}>",
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx#Centre"
+   ],
+   "exists": true,
+   "reached": "page route /centre",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "route_group:agentic_core/api/collaboration.py",
+     "route_group:agentic_core/api/instrument_cell.py",
+     "route_group:agentic_core/api/migrations.py"
+    ],
+    "guards": "none",
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
+  },
+  {
    "id": "page:/ceo",
    "kind": "page",
    "owner": "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx",
@@ -29888,6 +30034,36 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [],
+    "guards": "none",
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
+  },
+  {
+   "id": "page:/payments/trusted",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx",
+   "what": "TrustedPayment",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/payments/trusted\" element={<TrustedPayment />}>",
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx#TrustedPayment"
+   ],
+   "exists": true,
+   "reached": "page route /payments/trusted",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "route_group:agentic_core/api/ap2_surface.py",
+     "route_group:agentic_core/api/change_control.py"
+    ],
     "guards": "none",
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
    }
@@ -32347,6 +32523,23 @@
    ],
    "exists": true,
    "reached": "agentic_core/api/qep_community.py (every route under /api/v1/qep/community/events and a board's events, through events.caller)",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H66",
+   "kind": "hold",
+   "owner": "agentic_core/api/migrations.py",
+   "what": "the one Centre page: the Command Centre's migration states, the Collaboration Centre's protocol states and the coverage matrix, as ids, counts and three-valued words",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H66",
+    "agentic_core/api/migrations.py#holds.is_open(\"H66\", user)"
+   ],
+   "exists": true,
+   "reached": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), read by pages/centre/Centre.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -34984,6 +35177,23 @@
    "what": "entity.overview (entity)",
    "sources": [
     "agentic_core/mcp/projections.py#PROJECTIONS entity.overview"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "served only by python -m agentic_core.mcp serve --grant, which refuses to start without the Owner's dated decision (admission false)"
+  },
+  {
+   "id": "mcp_projection:migration.status",
+   "kind": "mcp_projection",
+   "owner": "agentic_core.mcp.projections",
+   "what": "migration.status (entity)",
+   "sources": [
+    "agentic_core/mcp/projections.py#PROJECTIONS migration.status"
    ],
    "exists": true,
    "reached": "not reached",
@@ -40150,7 +40360,7 @@
     "package-lock.json#@tanstack/react-query"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx, apps/workstation-superapp/src/pages/coe/KnowledgeHub.insights.test.tsx and 9 more",
+   "reached": "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx, apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx and 10 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -40174,6 +40384,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
+    "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.centres.test.tsx",
     "apps/workstation-superapp/src/pages/coe/KnowledgeHub.insights.test.tsx",
@@ -40274,7 +40485,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 388 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 391 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -40463,6 +40674,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.w2704.test.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
@@ -40516,6 +40728,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.pillars.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.plan.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -40647,6 +40860,7 @@
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismHub.test.tsx",
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.test.tsx",
     "apps/workstation-superapp/src/pages/profile/Wallet.requests.test.tsx",
     "apps/workstation-superapp/src/pages/profile/Wallet.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.realm.test.tsx",
@@ -43080,7 +43294,7 @@
     "package-lock.json#axios"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 124 more",
+   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 125 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43130,6 +43344,7 @@
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/auth.ts",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
     "apps/workstation-superapp/src/lib/session.othertab.test.ts",
@@ -49311,7 +49526,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 679 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 684 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -49679,6 +49894,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/circleRecordingShare.ts",
     "apps/workstation-superapp/src/lib/i18n.tsx",
@@ -49763,6 +49979,8 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.plan.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.tsx",
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
@@ -49955,6 +50173,8 @@
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismHub.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismHub.tsx",
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.test.tsx",
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.tsx",
     "apps/workstation-superapp/src/pages/profile/Wallet.requests.test.tsx",
     "apps/workstation-superapp/src/pages/profile/Wallet.test.tsx",
     "apps/workstation-superapp/src/pages/profile/Wallet.tsx",
@@ -50378,7 +50598,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 225 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 229 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50445,6 +50665,7 @@
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
     "apps/workstation-superapp/src/hooks/useAvatarSession.voice.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/useTab.ts",
     "apps/workstation-superapp/src/main.tsx",
@@ -50486,6 +50707,8 @@
     "apps/workstation-superapp/src/pages/SetPassword.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
@@ -50598,6 +50821,7 @@
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismHub.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismHub.tsx",
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.test.tsx",
     "apps/workstation-superapp/src/pages/profile/Wallet.requests.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.realm.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.scope.test.tsx",
@@ -53069,7 +53293,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 406 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 409 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53265,6 +53489,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.w2704.test.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/agui.test.ts",
     "apps/workstation-superapp/src/lib/api.test.ts",
@@ -53330,6 +53555,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.pillars.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.plan.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -53461,6 +53687,7 @@
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismHub.test.tsx",
+    "apps/workstation-superapp/src/pages/payments/TrustedPayment.test.tsx",
     "apps/workstation-superapp/src/pages/profile/Wallet.requests.test.tsx",
     "apps/workstation-superapp/src/pages/profile/Wallet.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.realm.test.tsx",
@@ -55131,7 +55358,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 168 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 169 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55180,6 +55407,7 @@
     "agentic_core/api/child_mode.py",
     "agentic_core/api/cognition.py",
     "agentic_core/api/cognitive.py",
+    "agentic_core/api/collaboration.py",
     "agentic_core/api/collective.py",
     "agentic_core/api/commissions.py",
     "agentic_core/api/comms.py",
@@ -68886,7 +69114,7 @@
    "id": "route_group:agentic_core/api/ap2_surface.py",
    "kind": "route_group",
    "owner": "agentic_core.api.ap2_surface",
-   "what": "1 route path(s) whose handlers are written in agentic_core/api/ap2_surface.py",
+   "what": "3 route path(s) whose handlers are written in agentic_core/api/ap2_surface.py",
    "sources": [
     "agentic_core/api/ap2_surface.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -68899,6 +69127,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/config.py",
+     "module:agentic_core/interop/ap2/flows.py",
      "module:agentic_core/interop/ap2/mandates.py",
      "module:agentic_core/interop/commerce/types.py",
      "route_group:agentic_core/api/agent_commerce.py",
@@ -69366,6 +69595,38 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/collaboration.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.collaboration",
+   "what": "2 route path(s) whose handlers are written in agentic_core/api/collaboration.py",
+   "sources": [
+    "agentic_core/api/collaboration.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/interop/centre.py",
+     "module:agentic_core/mcp/projections.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/collaboration.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/collective.py",
    "kind": "route_group",
    "owner": "agentic_core.api.collective",
@@ -69564,6 +69825,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/biomimicry/cycles/bindings.py",
+     "module:agentic_core/regulation.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py"
     ],
@@ -69969,6 +70231,7 @@
      "route_group:agentic_core/api/resource_fabric.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/interop/agui/adapter.py",
      "store:genesis_journeys",
      "store:marketplace/receipts"
     ],
@@ -70502,7 +70765,7 @@
    "id": "route_group:agentic_core/api/migrations.py",
    "kind": "route_group",
    "owner": "agentic_core.api.migrations",
-   "what": "15 route path(s) whose handlers are written in agentic_core/api/migrations.py",
+   "what": "17 route path(s) whose handlers are written in agentic_core/api/migrations.py",
    "sources": [
     "agentic_core/api/migrations.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -70514,11 +70777,13 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "check:holds",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/migration/__init__.py",
      "module:agentic_core/migration/assimilate.py",
      "module:agentic_core/migration/blueprint.py",
      "module:agentic_core/migration/bundle.py",
+     "module:agentic_core/migration/centre.py",
      "module:agentic_core/migration/crosswalk.py",
      "module:agentic_core/migration/mandate.py",
      "module:agentic_core/migration/staging.py",
@@ -72043,6 +72308,7 @@
      "module:agentic_core/organism/biobus.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/interop/agui/adapter.py",
      "route_group:agentic_core/projects/api.py",
      "store:vsb_entities"
     ],
@@ -72931,6 +73197,7 @@
      "route_group:agentic_core/api/child_mode.py",
      "route_group:agentic_core/api/cognition.py",
      "route_group:agentic_core/api/cognitive.py",
+     "route_group:agentic_core/api/collaboration.py",
      "route_group:agentic_core/api/collective.py",
      "route_group:agentic_core/api/commissions.py",
      "route_group:agentic_core/api/comms.py",
@@ -76968,6 +77235,7 @@
      "agentic_core/api/agent_commerce.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
+     "agentic_core/interop/ap2/flows.py",
      "agentic_core/interop/ap2/mandates.py",
      "agentic_core/interop/commerce/types.py"
     ],
@@ -77183,6 +77451,18 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/collaboration.py",
+    "is": "route_group:agentic_core/api/collaboration.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/holds.py",
+     "agentic_core/interop/centre.py",
+     "agentic_core/mcp/projections.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/collective.py",
     "is": "route_group:agentic_core/api/collective.py",
     "imports": [
@@ -77266,7 +77546,8 @@
     "imports": [
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
-     "agentic_core/biomimicry/cycles/bindings.py"
+     "agentic_core/biomimicry/cycles/bindings.py",
+     "agentic_core/regulation.py"
     ],
     "stores": []
    },
@@ -77485,6 +77766,7 @@
      "agentic_core/economy/revenue.py",
      "agentic_core/facts.py",
      "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/migration/__init__.py",
      "agentic_core/migration/blueprint.py",
@@ -77762,10 +78044,12 @@
     "imports": [
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/holds.py",
      "agentic_core/migration/__init__.py",
      "agentic_core/migration/assimilate.py",
      "agentic_core/migration/blueprint.py",
      "agentic_core/migration/bundle.py",
+     "agentic_core/migration/centre.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/staging.py",
@@ -78519,6 +78803,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/agui/adapter.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/projects/api.py"
     ],
@@ -78965,6 +79250,7 @@
      "agentic_core/api/child_mode.py",
      "agentic_core/api/cognition.py",
      "agentic_core/api/cognitive.py",
+     "agentic_core/api/collaboration.py",
      "agentic_core/api/collective.py",
      "agentic_core/api/commissions.py",
      "agentic_core/api/comms.py",
@@ -80494,7 +80780,8 @@
      "agentic_core/economy/ventures.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/molecular/work_budget.py",
-     "agentic_core/organism/biobus.py"
+     "agentic_core/organism/biobus.py",
+     "agentic_core/regulation.py"
     ],
     "stores": [
      "store:economy_waterfall_overrides.json"
@@ -81325,6 +81612,7 @@
      "agentic_core/ai/data_class.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/coverage.py",
      "agentic_core/interop/peers.py",
      "agentic_core/model_tag.py",
      "agentic_core/ops/approvals.py"
@@ -81662,6 +81950,23 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/ap2/flows.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/interop/ap2/closer.py",
+     "agentic_core/interop/ap2/mandates.py",
+     "agentic_core/interop/ap2/roles.py",
+     "agentic_core/interop/commerce/checkout.py",
+     "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/commerce/safety.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/ap2/mandates.py",
     "is": null,
     "imports": [
@@ -81675,6 +81980,21 @@
     "stores": [
      "store:computed:agentic_core/interop/ap2/mandates.py:seen"
     ]
+   },
+   {
+    "file": "agentic_core/interop/ap2/mapping.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/ap2/roles.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/commerce/checkout.py",
+     "agentic_core/interop/delegation.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/interop/ap2/sdjwt.py",
@@ -81695,6 +82015,18 @@
     ]
    },
    {
+    "file": "agentic_core/interop/centre.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/coverage.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/interop/stop.py",
+     "agentic_core/migration/centre.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/commerce/__init__.py",
     "is": null,
     "imports": [],
@@ -81707,13 +82039,15 @@
      "agentic_core/api/marketplace.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/governance.py",
+     "agentic_core/interop/ap2/trust.py",
      "agentic_core/interop/commerce/modes.py",
      "agentic_core/interop/commerce/orders.py",
+     "agentic_core/interop/commerce/safety.py",
      "agentic_core/interop/commerce/types.py",
      "agentic_core/interop/delegation.py",
-     "agentic_core/interop/stop.py",
      "agentic_core/ops/approvals.py"
     ],
     "stores": [
@@ -81773,12 +82107,22 @@
      "agentic_core/interop/commerce/checkout.py",
      "agentic_core/interop/commerce/modes.py",
      "agentic_core/interop/commerce/orders.py",
+     "agentic_core/interop/commerce/safety.py",
      "agentic_core/interop/commerce/types.py",
      "agentic_core/ops/approvals.py"
     ],
     "stores": [
      "store:token_ledger_snapshot.json"
     ]
+   },
+   {
+    "file": "agentic_core/interop/commerce/safety.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/stop.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/interop/commerce/types.py",
@@ -81796,6 +82140,7 @@
      "agentic_core/config.py",
      "agentic_core/interop/commerce/checkout.py",
      "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/commerce/safety.py",
      "agentic_core/interop/commerce/types.py",
      "agentic_core/interop/peers.py",
      "agentic_core/interop/stop.py",
@@ -81804,6 +82149,15 @@
     "stores": [
      "store:computed:agentic_core/interop/commerce/webhooks.py:_path"
     ]
+   },
+   {
+    "file": "agentic_core/interop/coverage.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/api/resource_fabric.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/interop/delegation.py",
@@ -81884,7 +82238,9 @@
    {
     "file": "agentic_core/interop/translation.py",
     "is": null,
-    "imports": [],
+    "imports": [
+     "agentic_core/interop/ap2/mapping.py"
+    ],
     "stores": []
    },
    {
@@ -81924,6 +82280,7 @@
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/tiers.py",
      "agentic_core/lab/fixtures.py",
+     "agentic_core/migration/lab_scenarios.py",
      "agentic_core/sandbox/contain.py",
      "agentic_core/sandbox/runner.py"
     ],
@@ -82455,6 +82812,10 @@
      "agentic_core/mcp/exclusions.py",
      "agentic_core/mcp/federation.py",
      "agentic_core/mcp/grants.py",
+     "agentic_core/migration/execute.py",
+     "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/staging.py",
      "agentic_core/plan_followups.py",
      "agentic_core/privacy_exposure.py"
     ],
@@ -82673,6 +83034,24 @@
     ]
    },
    {
+    "file": "agentic_core/migration/centre.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/migration/__init__.py",
+     "agentic_core/migration/assimilate.py",
+     "agentic_core/migration/authority.py",
+     "agentic_core/migration/blueprint.py",
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/equivalence.py",
+     "agentic_core/migration/execute.py",
+     "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/staging.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/contract.py",
     "is": null,
     "imports": [],
@@ -82752,6 +83131,18 @@
      "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py",
      "agentic_core/statement_text.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/lab_scenarios.py",
+    "is": null,
+    "imports": [
+     "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py",
+     "agentic_core/migration/synthetic.py"
     ],
     "stores": []
    },
@@ -84059,6 +84450,15 @@
     "stores": []
    },
    {
+    "file": "agentic_core/preview/checklist.py",
+    "is": null,
+    "imports": [
+     "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/preview/guard.py",
     "is": null,
     "imports": [
@@ -84083,6 +84483,7 @@
     "imports": [
      "agentic_core/holds.py",
      "agentic_core/preview/__init__.py",
+     "agentic_core/preview/checklist.py",
      "agentic_core/preview/guard.py"
     ],
     "stores": []
@@ -84241,6 +84642,19 @@
     "file": "agentic_core/reactor/science/__init__.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/regulation.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/native/homeostasis.py",
+     "agentic_core/api/cycles.py",
+     "agentic_core/biomimicry/cycles/bindings.py",
+     "agentic_core/economy/metabolism.py",
+     "agentic_core/molecular/work_budget.py",
+     "agentic_core/organism/biobus.py"
+    ],
     "stores": []
    },
    {

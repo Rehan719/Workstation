@@ -23,17 +23,17 @@ export async function readTab<T>(url: string): Promise<Read<T>> {
 // a tab that is held, or whose read was refused, says so in the server's words and draws nothing else
 export const TabState: React.FC<{ tab: string; read: Read<unknown> }> = ({ tab, read }) => {
   if (read.state === 'reading') {
-    return <p data-testid={`science-reading-${tab}`} className="text-xs text-slate-400">Reading…</p>;
+    return <p data-testid={`science-reading-${tab}`} className="text-xs text-ink-muted">Reading…</p>;
   }
   if (read.state === 'held') {
     return (
-      <p data-testid={`science-held-${tab}`} className="text-xs text-amber-400 border border-amber-500/30 rounded-lg p-3">
+      <p data-testid={`science-held-${tab}`} className="text-xs text-warn border border-amber-500/30 rounded-lg p-3">
         This tab is held: {read.said}.
       </p>
     );
   }
   if (read.state === 'refused') {
-    return <p data-testid={`science-refused-${tab}`} className="text-xs text-amber-400">{read.said}</p>;
+    return <p data-testid={`science-refused-${tab}`} className="text-xs text-warn">{read.said}</p>;
   }
   return null;
 };
@@ -41,8 +41,8 @@ export const TabState: React.FC<{ tab: string; read: Read<unknown> }> = ({ tab, 
 // one level of verification as the server said it, in words (never a grade)
 export const LevelWords: React.FC<{ words?: unknown }> = ({ words }) => (
   Array.isArray(words) && words.length > 0 ? (
-    <ul className="text-[11px] text-slate-400 list-disc pl-4">
+    <ul className="text-xs text-ink-muted list-disc pl-4">
       {words.map((w, i) => <li key={i}>{String(w)}</li>)}
     </ul>
-  ) : <p className="text-[11px] text-slate-500">no level was computed</p>
+  ) : <p className="text-xs text-ink-muted">no level was computed</p>
 );

@@ -51,7 +51,10 @@ PROTOCOL = "ACP_COMMERCE"
 SESSION_ID_PREFIX = "cs_"
 ORDER_ID_PREFIX = "ord_"
 KEEP_IDEMPOTENCY = datetime.timedelta(hours=24)
-SECTIONS = ("sessions", "orders", "refunds", "disputes", "webhook_nonces", "idempotency", "synthetic_balances")
+#  G36 (W3329): ap2_charges - the AP2 flows' processor fixture's charges (synthetic, one per closed leaf), kept here so
+#  one store holds every commerce and AP2 money record and the limits count both
+SECTIONS = ("sessions", "orders", "refunds", "disputes", "webhook_nonces", "idempotency", "synthetic_balances",
+            "ap2_charges")
 AGENT_PREFIX = "agent:"
 AGENT_MAY_NOT = ("refused: an internal agent may prepare a checkout; only the buyer, a person, completes one, with a "
                  "person's exact approval (commerce.checkout_wst)")
@@ -157,10 +160,12 @@ def buyer_name(label: str, acct: Optional[Dict[str, Any]]) -> str:
 
 
 def stopped(entity: Any) -> None:
-    from agentic_core.interop import stop
-    why = stop.refusal(protocol=PROTOCOL, entity=entity)
-    if why:
-        raise Refused(why, 423)
+    """G36 (W3330): the commerce stop, read through the one set of checks (safety.stopped) at every call."""
+    from agentic_core.interop.commerce import safety
+    try:
+        safety.stopped(protocol=PROTOCOL, entity=entity)
+    except safety.Refused as r:
+        raise Refused(str(r), r.status) from None
 
 
 # ── idempotency (AP-05) ────────────────────────────────────────────────────────────────────────────────────────────
@@ -440,6 +445,12 @@ async def complete(session_id: Any, raw: Any, *, principal: Any, user: Any = Non
         except approvals.Refused as r:
             raise Refused(f"refused: {r.code}: {r.reason}", 403) from None
         total = types.total_of(s)
+        #  G36 (W3330): the entity's daily limits, counted from this store's own orders and AP2 charges
+        from agentic_core.interop.commerce import safety
+        try:
+            safety.within_limits(d, merchant=s["merchant"], amount=total)
+        except safety.Refused as r:
+            raise Refused(str(r), r.status) from None
         consumed = None
         if s["mode"] == modes.WST:
             line = s["line_items"][0]
@@ -512,3 +523,72 @@ def _pay_synthetic(d: Dict[str, Any], s: Dict[str, Any], label: str, total: int)
                       402)
     buyers[label] = have - total
     return {"receipt_id": "syn_" + secrets.token_hex(8), "ledger": "synthetic fixture balance (no ledger)"}
+
+
+# ── erasure (G36, FU-2887) ─────────────────────────────────────────────────────────────────────────────────────────
+
+ERASED = "an erased account"
+ERASED_WORDS = "[erased]"
+
+
+def erase_hook(name: str, acct: Any) -> int:
+    """The erasure of a person (auth/erase_person.py's hook row "interop_commerce"): the person's account id label
+    ("account:<id>") becomes "an erased account" wherever this store names a buyer, a preparer or an AP2 charge's
+    person, and the words of a dispute they opened (its reason, every note) become "[erased]"; their synthetic fixture
+    balance (a fixture, never books) is taken out, and so is their AP2 signing key. Amounts, modes, currencies,
+    merchants and states are kept for the books; no record is removed. Returns how many records it changed."""
+    from agentic_core.auth import owner_ids
+    uid = owner_ids.account_id_of(acct) if isinstance(acct, dict) else None
+    if not uid:
+        return 0
+    label = "account:" + str(uid)
+    n = 0
+    words_of: set = set()
+    with lock():
+        d = read()
+        for sec, fields in (("sessions", ("buyer", "prepared_by")), ("orders", ("buyer",)),
+                            ("disputes", ("buyer",)), ("ap2_charges", ("person",))):
+            for r in d[sec].values():
+                if not isinstance(r, dict):
+                    continue
+                hit = [f for f in fields if r.get(f) == label]
+                for f in hit:
+                    r[f] = ERASED
+                if sec == "disputes" and hit:
+                    _blank_words(r)
+                    words_of.add(r.get("id"))
+                n += 1 if hit else 0
+        #  an idempotency record keeps the first answer for 24 hours: a dispute's answer carries its words too
+        for r in d["idempotency"].values():
+            res = r.get("result") if isinstance(r, dict) else None
+            if not isinstance(res, dict):
+                continue
+            hit = res.get("id") in words_of
+            if hit:
+                _blank_words(res)
+            #  review 1 of G36: an AP2 flow's kept first answer is the charge itself, which names its person (and a
+            #  duplicate's answer is that charge again): the label is erased there too
+            for f in ("buyer", "prepared_by", "person"):
+                if res.get(f) == label:
+                    res[f] = ERASED
+                    hit = True
+            n += 1 if hit else 0
+        buyers = d["synthetic_balances"].get("buyers")
+        if isinstance(buyers, dict) and label in buyers:
+            del buyers[label]
+            n += 1
+        if n:
+            write(d)
+    #  the person's AP2 signing key (interop/ap2/keys/person-<digest of the label>.pem): removed, so nothing is signed
+    #  in their name again; the mandates already signed stay verifiable by their certificate until they expire
+    from agentic_core.interop.ap2 import trust
+    if trust.forget_person_key(label):
+        n += 1
+    return n
+
+
+def _blank_words(r: Dict[str, Any]) -> None:
+    r["reason"] = ERASED_WORDS
+    for h in r.get("history") or []:
+        if isinstance(h, dict) and h.get("note"):
+            h["note"] = ERASED_WORDS

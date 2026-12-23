@@ -19,15 +19,15 @@ export const PrivateReflection: React.FC = () => {
         const prompt = p.prompts[at % Math.max(p.prompts.length, 1)];
         return (<>
           {prompt
-            ? <p data-testid="reflection-prompt" className="text-sm text-white">{prompt.text}</p>
-            : <p data-testid="reflection-none" className="text-xs text-slate-400">{p.not_shown_basis}</p>}
-          <p className="text-xs text-slate-300">{w[0]}</p>
+            ? <p data-testid="reflection-prompt" className="text-sm text-ink">{prompt.text}</p>
+            : <p data-testid="reflection-none" className="text-xs text-ink-muted">{p.not_shown_basis}</p>}
+          <p className="text-xs text-ink-secondary">{w[0]}</p>
           <textarea aria-label={w[0]} value={written} onChange={e => setWritten(e.target.value)} rows={4}
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white" />
-          <p className="text-[10px] text-slate-500">{w[1]}</p>
+            className="w-full bg-overlay border border-subtle rounded-lg px-3 py-2 text-xs text-ink" />
+          <p className="text-xs text-ink-muted">{w[1]}</p>
           {p.prompts.length > 1 && (
             <button type="button" aria-label={`${at % p.prompts.length + 2} / ${p.prompts.length}`}
-              onClick={() => { setAt(a => a + 1); setWritten(''); }} className="text-xs text-aura font-bold">→</button>
+              onClick={() => { setAt(a => a + 1); setWritten(''); }} className="text-xs text-accent font-bold">→</button>
           )}
         </>);
       }}

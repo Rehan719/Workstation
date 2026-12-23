@@ -301,7 +301,11 @@ def test_w3306_the_card_lists_only_registrations_the_matrix_allows_outward_names
     M = g26
     C, T = M["C"], M["T"]
     card = C.build()
-    assert card["skills"] == [] and C.OUTWARD == ()
+    #  merged round G41 (AP-34, P17.33): the matrix landed; the card's skills are its A2A column's outward list (the
+    #  platform's own metadata registrations), never one it does not allow
+    from agentic_core.interop import coverage
+    assert C.OUTWARD is None and [s["id"] for s in card["skills"]] == list(C.outward_ids()) \
+        == list(coverage.outward("A2A"))
     assert card["securitySchemes"][C.SCHEME]["httpAuthSecurityScheme"]["scheme"] == "Signature"
     assert card["securityRequirements"] == [{"schemes": {C.SCHEME: {"list": []}}}]
     assert card["capabilities"] == {"streaming": False, "pushNotifications": False, "extendedAgentCard": False}
@@ -335,7 +339,9 @@ def test_w3306_the_card_route_is_internal_and_an_administrators(g26, monkeypatch
     app.include_router(IA.router)
     c = TestClient(app)
     r = c.get("/api/v1/interop/a2a/card")
-    assert r.status_code == 200 and r.json()["published"] is False and r.json()["card"]["skills"] == []
+    from agentic_core.interop import coverage                # merged round G41: the matrix's A2A outward list
+    assert r.status_code == 200 and r.json()["published"] is False \
+        and [s["id"] for s in r.json()["card"]["skills"]] == list(coverage.outward("A2A"))
     assert c.post("/api/v1/interop/a2a/card").status_code == 405
     assert c.get("/.well-known/agent-card.json").status_code == 404
     monkeypatch.setenv("AUTH_ENABLED", "true")

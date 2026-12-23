@@ -1,0 +1,345 @@
+"""W3121 (BM-20, P16.23; merged round G41) - THE COMMAND CENTRE'S COMPUTED STATE: one mandate as the one Centre page's
+Migration tab reads it.
+
+status(mandate_id, user) answers, for the mandate's representative (or an administrator a current grant lets in, as
+crosswalk.reach decides; anyone else meets the unknown id's 404):
+  * the entry choice: a NEW business or an ESTABLISHED one (the mandate's own entity_target);
+  * the ten guided steps (identity, connect, discover, understand, plan, rehearse, migrate, verify, activate, evolve),
+    each a THREE-VALUED fact computed now from the mandate's own records with its basis: met, not met, or not run;
+  * the panels: the mandate and its versions, the approvals waiting, the sources with their inspection and limits, the
+    ledger by disposition, the crosswalk's exceptions, the authority register, the equivalence matrix (its fixed
+    function order) and the five levels, each verified true, verified false or not assessed, with its basis;
+  * the fixed sentence, the operator sentence and, for a restricted customer business, the restricted sentence.
+
+NO PERCENTAGE, PROGRESS BAR OR SINGLE SCORE: no figure here is a ratio, and nothing sums the steps or the levels into
+one (no_percentage() is the page test's check, and the route's). Every text is built from the fixed vocabulary below
+plus ids, counts and dates (vocabulary_problems() checks a whole answer); an IMPORTED IDENTIFIER (a file name as stated,
+a sheet or object name, a source's own label, a column header) is never a text: it is quoted and fenced as untrusted
+material ({"untrusted": "\\"...\\""}) and the page draws it inside its fence.
+
+mine(user) lists the mandates the caller represents (ids, entry choice, state): the page's entry.
+
+Reads only. Nothing here writes a record, decides, approves, sets a switch, sends anything or reaches a model."""
+from __future__ import annotations
+
+import json
+import re
+from typing import Any, Dict, List, Optional
+
+API = "centre/1"
+STEPS = ("identity", "connect", "discover", "understand", "plan", "rehearse", "migrate", "verify", "activate",
+         "evolve")
+LEVELS = ("digital transfer", "semantic assimilation", "organisational reconstruction",
+          "operational transplantation", "autonomous evolution")
+#  the three values of a step, and of a level
+STEP_WORDS = {True: "met", False: "not met", None: "not run"}
+LEVEL_WORDS = {True: "verified true", False: "verified false", None: "not assessed"}
+ENTRY = {"new": "new business", "existing": "established business"}
+RESTRICTED = ("restricted: a customer's business; the platform's administrators reach it only under a current grant, "
+              "logged to the customer")
+FENCE_MOST = 120
+
+#  THE FIXED VOCABULARY: every basis is one of these, with {n} a count and {id} an id or a fixed word
+BASIS = {
+    "identity_met": "the mandate's version {n} is current",
+    "identity_revoked": "the mandate is revoked",
+    "connect_met": "{n} upload(s) landed in the mandate's zones",
+    "connect_none": "no upload has landed",
+    "discover_met": "{n} object(s) inspected",
+    "discover_not": "{n} upload(s) landed and no object was inspected",
+    "discover_none": "nothing to inspect: no upload has landed",
+    "understand_met": "{n} crosswalk entry(ies) and no open exception",
+    "understand_not": "{n} crosswalk exception(s) open, each waiting for a person",
+    "understand_none": "no crosswalk entry and no exception",
+    "plan_met": "the blueprint's current version has a person's approval in force",
+    "plan_not": "the blueprint's current version has no approval in force",
+    "plan_none": "no blueprint has been proposed",
+    "rehearse_met": "the migration's state is {id}",
+    "rehearse_none": "the migration's state is {id}: nothing rehearsed",
+    "migrate_met": "{n} step(s) done and none failed",
+    "migrate_not": "{n} step(s) failed or blocked",
+    "migrate_none": "no step has run",
+    "verify_met": "{n} ledger(s), each reconciled to its source set, none with a failed or unresolved record",
+    "verify_not": "{n} record(s) failed or unresolved in the ledgers",
+    "verify_none": "no ledger has been made",
+    "activate_met": "{n} function(s) authorised or beyond in the authority register",
+    "activate_not": "{n} function(s) planned and none authorised",
+    "activate_none": "no function is planned in the authority register",
+    "evolve_none": "not run: evolution is the cascade's, and every consequential act waits for a person",
+    "transfer_true": "the ledgers reconcile: every record has exactly one disposition",
+    "transfer_false": "{n} record(s) failed or unresolved in the ledgers",
+    "transfer_none": "no ledger has been made",
+    "semantic_true": "{n} crosswalk entry(ies) and no open exception",
+    "semantic_false": "{n} crosswalk exception(s) open",
+    "semantic_none": "no crosswalk entry",
+    "organisation_true": "{n} record(s) assimilated with source-confirmed or human-confirmed evidence",
+    "organisation_false": "{n} record(s) assimilated and none verified",
+    "organisation_none": "nothing assimilated",
+    "operation_true": "{n} function(s) authorised or beyond",
+    "operation_false": "{n} function(s) planned and none authorised",
+    "operation_none": "no function planned",
+    "evolution_none": "not assessed: verified true only in the sense that the cascade runs and every consequential "
+                      "act is held for a person, which this page does not measure",
+    "approval_blueprint": "the blueprint's current version waits for a person's approval",
+    "approval_step": "step {id} is blocked, waiting for a person's approval",
+    "ledger_basis": "the sum over {n} ledger(s), by identity",
+    "matrix_basis": "the fixed table of business functions, in its own order; never ordered by a measure",
+    "sources_basis": "each upload's verdict and its objects' inspection; an object not inspected is never empty",
+    "exceptions_basis": "the crosswalk's open exceptions and the staging zones' exceptions, each for a person",
+    "authority_basis": "a person moves authority; no machine cuts over, and the source is never decommissioned",
+    "unreadable": "{id} could not be read whole, so it is not shown",
+}
+#  the words a value may be (beyond the vocabulary's sentences): states and dispositions of the modules this reads
+WORDS = frozenset(
+    list(STEPS) + list(LEVELS) + list(STEP_WORDS.values()) + list(LEVEL_WORDS.values()) + list(ENTRY.values())
+    + list(ENTRY) + ["current", "revoked", "open", "decided", "in force", "voided", "none in force", "undecided",
+                     "decided", "proposed", "planned", "queued", "running", "done", "failed", "blocked",
+                     "stopped_by_authority", "draft", "rehearsing", "verifying", "accepted", "superseded",
+                     "passed", "refused", "held", "quarantine", "raw", "normalised", "validated", "imported",
+                     "inspected", "not inspected", "source", "workstation", "federated", "forward", "revert",
+                     "blueprint", "step", "staging", "crosswalk"])
+_ID = re.compile(r"^(?:[0-9a-f-]{36}|vsb-[0-9a-f]{10}|(?:fl|xw|xe|up|bp|st)-[0-9a-f]{6,32}|[a-z][a-z0-9_.:-]{0,63}"
+                 r"|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z|[0-9a-f]{16,64}|[A-Z][A-Z_]{1,31})\Z")
+#  the percentage check: "%" anywhere, or a ratio/progress word as a key or a value
+PROGRESS_WORDS = re.compile(r"%|\bpercent|\bprogress\b|\bscore\b|\bcompleteness\b|\bratio\b|\bper ?cent\b", re.I)
+
+
+def _basis(key: str, n: Any = None, id_: Any = None) -> str:
+    return BASIS[key].format(n=n, id=id_)
+
+
+def fact(value: Optional[bool], basis: str, words: Dict[Any, str] = STEP_WORDS) -> Dict[str, Any]:
+    """One three-valued fact: its word, its value (True, False or None) and its basis."""
+    return {"state": words[value], "value": value, "basis": basis}
+
+
+def fenced(text: Any) -> Dict[str, str]:
+    """An imported identifier, quoted and fenced as untrusted material: never a text of the page's own."""
+    s = "" if text is None else str(text)
+    s = "".join(ch if ch.isprintable() else " " for ch in s)[:FENCE_MOST]
+    return {"untrusted": json.dumps(s, ensure_ascii=True)}
+
+
+def _safe(read, label: str, default: Any) -> Any:
+    """A store this answer cannot read whole is said, never shown as empty."""
+    try:
+        return read(), None
+    except Exception as e:                                   # noqa: BLE001 - a refusal of reach is raised again
+        if getattr(e, "status", None) == 404:
+            raise
+        return default, _basis("unreadable", id_=label)
+
+
+def _steps(rec: Dict[str, Any], staging: Dict[str, Any], xw_entries: int, xw_open: int, bp: Dict[str, Any],
+           ex: Dict[str, Any], ledgers: List[Dict[str, Any]], auth: Dict[str, Any]) -> List[Dict[str, Any]]:
+    out = []
+    revoked = rec.get("state") == "revoked"
+    out.append(fact(not revoked, _basis("identity_revoked") if revoked
+                    else _basis("identity_met", n=len(rec.get("versions") or []))))
+    uploads = len(staging.get("items") or [])
+    out.append(fact(True, _basis("connect_met", n=uploads)) if uploads else fact(None, _basis("connect_none")))
+    inspected = sum(1 for it in staging.get("items") or [] for o in it.get("objects") or [] if o.get("inspected"))
+    out.append(fact(True, _basis("discover_met", n=inspected)) if inspected
+               else fact(False, _basis("discover_not", n=uploads)) if uploads else fact(None, _basis("discover_none")))
+    out.append(fact(False, _basis("understand_not", n=xw_open)) if xw_open
+               else fact(True, _basis("understand_met", n=xw_entries)) if xw_entries
+               else fact(None, _basis("understand_none")))
+    if not bp.get("versions"):
+        out.append(fact(None, _basis("plan_none")))
+    else:
+        live = any(a.get("state") == "in force" for a in bp.get("approvals") or [])
+        out.append(fact(live, _basis("plan_met") if live else _basis("plan_not")))
+    st = str(ex.get("state") or "draft")
+    out.append(fact(True, _basis("rehearse_met", id_=st)) if st in ("rehearsing", "running", "verifying", "accepted")
+               else fact(None, _basis("rehearse_none", id_=st)))
+    steps = [s for s in (ex.get("steps") or {}).values() if isinstance(s, dict)]
+    bad = sum(1 for s in steps if s.get("state") in ("failed", "blocked", "stopped_by_authority"))
+    done = sum(1 for s in steps if s.get("state") == "done")
+    out.append(fact(False, _basis("migrate_not", n=bad)) if bad
+               else fact(True, _basis("migrate_met", n=done)) if done else fact(None, _basis("migrate_none")))
+    open_records = sum((lg.get("dispositions") or {}).get(d, {}).get("count", 0) for lg in ledgers
+                       for d in ("failed", "unresolved"))
+    out.append(fact(False, _basis("verify_not", n=open_records)) if open_records
+               else fact(True, _basis("verify_met", n=len(ledgers))) if ledgers else fact(None, _basis("verify_none")))
+    fns = auth.get("functions") or []
+    moved = sum(1 for f in fns if f.get("state") in ("authorised", "transferred", "stabilised", "accepted"))
+    out.append(fact(True, _basis("activate_met", n=moved)) if moved
+               else fact(False, _basis("activate_not", n=len(fns))) if fns else fact(None, _basis("activate_none")))
+    out.append(fact(None, _basis("evolve_none")))
+    return [{"step": name, **f} for name, f in zip(STEPS, out)]
+
+
+def _levels(ledgers: List[Dict[str, Any]], xw_entries: int, xw_open: int, verified: Optional[int],
+            assimilated: int, auth: Dict[str, Any]) -> List[Dict[str, Any]]:
+    L = LEVEL_WORDS
+    open_records = sum((lg.get("dispositions") or {}).get(d, {}).get("count", 0) for lg in ledgers
+                       for d in ("failed", "unresolved"))
+    fns = auth.get("functions") or []
+    moved = sum(1 for f in fns if f.get("state") in ("authorised", "transferred", "stabilised", "accepted"))
+    out = [
+        fact(False, _basis("transfer_false", n=open_records), L) if open_records
+        else fact(True, _basis("transfer_true"), L) if ledgers else fact(None, _basis("transfer_none"), L),
+        fact(False, _basis("semantic_false", n=xw_open), L) if xw_open
+        else fact(True, _basis("semantic_true", n=xw_entries), L) if xw_entries
+        else fact(None, _basis("semantic_none"), L),
+        fact(True, _basis("organisation_true", n=verified), L) if verified
+        else fact(False, _basis("organisation_false", n=assimilated), L) if assimilated
+        else fact(None, _basis("organisation_none"), L),
+        fact(True, _basis("operation_true", n=moved), L) if moved
+        else fact(False, _basis("operation_false", n=len(fns)), L) if fns else fact(None, _basis("operation_none"), L),
+        fact(None, _basis("evolution_none"), L),
+    ]
+    return [{"level": name, **f} for name, f in zip(LEVELS, out)]
+
+
+def status(mandate_id: str, user: Any) -> Dict[str, Any]:
+    """The Command Centre's computed state of one mandate (see the module's words). Refused (crosswalk.Refused, 404)
+    for anyone the mandate's reach does not admit, exactly as an unknown id."""
+    from agentic_core.auth import owner_ids
+    from agentic_core.migration import (OPERATOR_SENTENCE, SENTENCE, authority as AU, blueprint as BP,
+                                        crosswalk as XW, equivalence as EQ, execute as X, fidelity as FI,
+                                        mandate as M, staging as ST)
+    rec_raw = XW.reach(mandate_id, user, "read", kind="migration_mandate")
+    rec = M.answer(rec_raw)
+    unread: List[str] = []
+
+    def read(fn, label, default):
+        v, why = _safe(fn, label, default)
+        if why:
+            unread.append(why)
+        return v
+    staging = read(lambda: ST.summary(mandate_id), "staging", {"items": [], "zones": {}, "exceptions": 0})
+    entries = read(lambda: XW.entries(mandate_id, user), "crosswalk", [])
+    excs = read(lambda: XW.exceptions(mandate_id, user), "crosswalk", [])
+    xw_open = [x for x in excs if x.get("state") == "open"]
+    bp = read(lambda: BP.view(mandate_id), "blueprint", {"versions": 0, "approvals": []})
+    ex = read(lambda: X.state(mandate_id), "execution", {"state": "draft", "steps": {}})
+    ledgers = read(lambda: FI.ledgers(mandate_id, user), "fidelity", [])
+    auth = read(lambda: AU.view(mandate_id, user), "authority", {"objects": [], "functions": [], "cutovers": []})
+    matrix = read(lambda: EQ.matrix(mandate_id, user), "equivalence", [])
+    try:
+        from agentic_core.migration import assimilate as AS
+        idx = AS._read(mandate_id)["records"]
+        ev = {e.get("ws_id"): e.get("evidence_state") for e in entries if e.get("source") == X.CROSSWALK_SOURCE}
+        verified = sum(1 for w in idx if ev.get(w) in AS.VERIFIED_STATES)
+        assimilated = len(idx)
+    except Exception:                                        # noqa: BLE001 - said, never shown as none
+        verified, assimilated = None, 0
+        unread.append(_basis("unreadable", id_="assimilation"))
+    bp_doc = {"versions": [1] * int(bp.get("versions") or 0), "approvals": bp.get("approvals") or []}
+
+    target = ((rec_raw.get("versions") or [{}])[-1].get("doc") or {}).get("entity_target") or {}
+    kind = target.get("kind") if target.get("kind") in ENTRY else "new"
+    ent = M.entity_of(rec_raw)
+    restricted = bool(ent and owner_ids.customer_entity_of(ent)) or kind == "existing"
+    waiting = []
+    if bp.get("versions") and not any(a.get("state") == "in force" for a in bp.get("approvals") or []):
+        waiting.append({"kind": "blueprint", "basis": _basis("approval_blueprint")})
+    for sid, s in sorted((ex.get("steps") or {}).items()):
+        if isinstance(s, dict) and s.get("state") == "blocked":
+            waiting.append({"kind": "step", "id": sid, "basis": _basis("approval_step", id_=sid)})
+    by_disp: Dict[str, int] = {d: 0 for d in FI.DISPOSITIONS}
+    for lg in ledgers:
+        for d in FI.DISPOSITIONS:
+            by_disp[d] += int(((lg.get("dispositions") or {}).get(d) or {}).get("count") or 0)
+    sources = []
+    for it in staging.get("items") or []:
+        sources.append({"item_id": it.get("item_id"), "name": fenced(it.get("name_as_stated")),
+                        "zone": it.get("zone"), "verdict": it.get("verdict"), "size": it.get("size"),
+                        "objects": [{"object": fenced(o.get("object")),
+                                     "inspected": "inspected" if o.get("inspected") else "not inspected",
+                                     "records": o.get("records")} for o in it.get("objects") or []]})
+    exceptions = [{"exception_id": x.get("exception_id"), "object_type": x.get("object_type"),
+                   "source": fenced(x.get("source")), "source_id": fenced(x.get("source_id")),
+                   "candidates": len(x.get("candidates") or []), "state": x.get("state")} for x in xw_open]
+    out = {
+        "api": API, "mandate_id": mandate_id,
+        "entry": {"kind": kind, "word": ENTRY[kind]},
+        "mandate": {"state": rec["state"], "versions": [{"version": v["version"], "made_at": v["made_at"],
+                                                         "digest": v["digest"]} for v in rec["versions"]],
+                    "entity": ent},
+        "restricted": RESTRICTED if restricted else None,
+        "steps": _steps(rec, staging, len(entries), len(xw_open), bp_doc, ex, ledgers, auth),
+        "approvals_waiting": waiting,
+        "sources": {"items": sources, "zones": staging.get("zones") or {}, "basis": _basis("sources_basis")},
+        "ledger": {"by_disposition": by_disp, "ledgers": len(ledgers), "basis": _basis("ledger_basis", n=len(ledgers))},
+        "exceptions": {"crosswalk": exceptions, "staging": int(staging.get("exceptions") or 0),
+                       "basis": _basis("exceptions_basis")},
+        #  a function's and an object type's names are the representative's own words: fenced, never a text here
+        "authority": {"functions": [{"function": fenced(f.get("function")), "state": f.get("state"),
+                                     "object_types": [fenced(o) for o in f.get("object_types") or []]}
+                                    for f in auth.get("functions") or []],
+                      "cutovers": [{"function": fenced(c.get("function")), "direction": c.get("direction"),
+                                    "at": c.get("at")} for c in auth.get("cutovers") or []],
+                      "basis": _basis("authority_basis")},
+        "equivalence": {"rows": [{"function": r.get("function"), "status": r.get("status"),
+                                  "disposition": r.get("disposition"), "proposals": r.get("proposals")}
+                                 for r in matrix],
+                        "basis": _basis("matrix_basis")},
+        "levels": _levels(ledgers, len(entries), len(xw_open), verified, assimilated, auth),
+        "unread": unread,
+        "sentence": SENTENCE, "operator_sentence": OPERATOR_SENTENCE,
+    }
+    return out
+
+
+def mine(user: Any) -> Dict[str, Any]:
+    """The mandates the caller represents now: id, entry choice and state (the page's entry). Ids and words only."""
+    from agentic_core.migration import OPERATOR_SENTENCE, SENTENCE, mandate as M
+    folder = M.root() / "mandates"
+    rows = []
+    for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        if not M.valid_id(p.stem):
+            continue
+        try:
+            rec = M.current(p.stem)
+        except Exception:                                    # noqa: BLE001 - a rewritten record is not listed
+            continue
+        if rec is None or not M.is_representative(user, rec):
+            continue
+        target = ((rec.get("versions") or [{}])[-1].get("doc") or {}).get("entity_target") or {}
+        kind = target.get("kind") if target.get("kind") in ENTRY else "new"
+        rows.append({"mandate_id": p.stem, "entry": {"kind": kind, "word": ENTRY[kind]},
+                     "state": M.answer(rec)["state"], "versions": len(rec.get("versions") or [])})
+    return {"api": API, "mandates": rows, "entries": [{"kind": k, "word": w} for k, w in ENTRY.items()],
+            "sentence": SENTENCE, "operator_sentence": OPERATOR_SENTENCE}
+
+
+# ── the checks the page test and the route guard drive ────────────────────────────────────────────────────────────
+def _leaves(obj: Any, path: str = "", fenced_: bool = False):
+    if isinstance(obj, dict):
+        is_fence = set(obj) == {"untrusted"}
+        for k, v in obj.items():
+            yield path + "/" + str(k), str(k), "key", fenced_
+            yield from _leaves(v, path + "/" + str(k), fenced_ or is_fence)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from _leaves(v, f"{path}/{i}", fenced_)
+    elif isinstance(obj, str):
+        yield path, obj, "value", fenced_
+
+
+def no_percentage(answer: Any) -> List[str]:
+    """Where an answer carries a percentage, a progress word or a score (outside a fenced imported identifier)."""
+    return [p for p, s, _kind, f in _leaves(answer) if not f and PROGRESS_WORDS.search(s)]
+
+
+def vocabulary_problems(answer: Any) -> List[str]:
+    """Where an answer carries a text that is neither a fixed sentence of this module or its package, a fixed word,
+    an id, a date nor a fenced imported identifier."""
+    from agentic_core.migration import OPERATOR_SENTENCE, SENTENCE, equivalence as EQ
+    sentences = {SENTENCE, OPERATOR_SENTENCE, RESTRICTED, API}
+    #  the fixed table of business functions (the equivalence matrix's and the authority register's names)
+    sentences |= {f for f, _w in EQ.BUSINESS_FUNCTIONS} | set(EQ.DISPOSITIONS)
+    templates = [re.compile("^" + re.escape(t).replace(r"\{n\}", r"(?:\d+|None)")
+                            .replace(r"\{id\}", r"[A-Za-z0-9_.:-]+") + r"\Z") for t in BASIS.values()]
+    out = []
+    for p, s, kind, f in _leaves(answer):
+        if f or kind == "key":
+            continue
+        if p.endswith("/untrusted"):
+            continue
+        if s in sentences or s in WORDS or _ID.match(s) or any(t.match(s) for t in templates):
+            continue
+        out.append(p)
+    return out

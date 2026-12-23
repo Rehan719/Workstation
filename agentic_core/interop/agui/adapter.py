@@ -3,10 +3,11 @@ that resume, stop and re-check a run.
 
 respond(incoming, frames, route=..., user=..., entity=...) is the ONE CALL each streaming route makes in place of its
 own StreamingResponse (the census: every `text/event-stream` route in agentic_core/, read by an AST walk, calls it;
-genesis.py's and synthesis_studio.py's calls land with AP-16, after D07 touches those files). `frames` is the route's
+genesis.py's and synthesis_studio.py's calls landed with AP-16, merged round G31). `frames` is the route's
 own answer, the frames it always wrote. Two forms, chosen by the reader:
 
-  * THE PAGES' FORM (no `X-WS-Stream: ag-ui` header: every reader AP-15 has not yet moved, and any other client): the
+  * THE PAGES' FORM (no `X-WS-Stream: ag-ui` header: any client that does not ask for AG-UI; since AP-16 every page
+    of the app asks for it): the
     route's frames byte for byte, each now carrying `id: N`. Nothing is kept: the run is tied to its connection as it
     always was (a reader that leaves stops it), so no page reads anything new.
   * AG-UI (the header `X-WS-Stream: ag-ui`, sent by the app's lib/agui.ts): the run is opened in the caller's own run log

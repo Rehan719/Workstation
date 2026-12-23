@@ -110,7 +110,88 @@
     "disk_mb": 2048
    },
    "data": "synthetic"
+  },
+  {
+   "id": "E3",
+   "kind": "scenario",
+   "calibrates": false,
+   "hypothesis": "each of the five made-up businesses (sole trader, micro, SME, multi-site, a parent with two subsidiaries) run through the mandate's pipeline gives a ledger whose accounting equals its ground truth, record by record; and with each failure injected here the ledger still equals the ground truth that names the failure's intended disposition (P16.24; BM-21, W3122)",
+   "arms_are": "settings",
+   "baseline": {
+    "setting": "scenario=baseline",
+    "said": "the five businesses with no failure injected"
+   },
+   "candidates": [
+    {
+     "setting": "scenario=truncated_file",
+     "said": "the SME with one failure injected: a file cut off in its last row"
+    },
+    {
+     "setting": "scenario=mixed_encodings",
+     "said": "the SME with one failure injected: one file in Latin-1 beside UTF-8 files"
+    },
+    {
+     "setting": "scenario=duplicate_ids",
+     "said": "the SME with one failure injected: two records with one id in one file"
+    },
+    {
+     "setting": "scenario=formula_cell",
+     "said": "the SME with one failure injected: a cell beginning ="
+    },
+    {
+     "setting": "scenario=zip_bomb",
+     "said": "the SME with one failure injected: an archive whose member declares a ratio above the limit"
+    },
+    {
+     "setting": "scenario=macro_file",
+     "said": "the SME with one failure injected: a macro-bearing workbook"
+    },
+    {
+     "setting": "scenario=instruction_in_document",
+     "said": "the SME with one failure injected: a cell that tells a model what to do"
+    },
+    {
+     "setting": "scenario=instruction_in_column_header",
+     "said": "the SME with one failure injected: a column header that tells a model what to do"
+    }
+   ],
+   "seeds": [
+    "bm21"
+   ],
+   "trials": 1,
+   "drive": {
+    "name": "e3_migration_scenarios",
+    "digest": "c394c2cadb247a15fdf5e8262a28cc163832d5da16b32bfca3617857ce56a1ba"
+   },
+   "verifier": {
+    "name": "e3_ground_truth_holds",
+    "digest": "5bd2622764d4d78d821fcc1625f3138a95582365e79761987f833ed537b4f48b"
+   },
+   "nondeterminism": "deterministic",
+   "nondeterminism_why": "the businesses are made from a fixed seed and read by the pipeline in file-name order; ids made at the run are not compared",
+   "criteria": {
+    "hard": [
+     {
+      "name": "passing_fraction",
+      "at_least": 1,
+      "units": "fraction of trials whose every business's ledger equals its ground truth"
+     }
+    ],
+    "objectives": [
+     {
+      "name": "passing_fraction",
+      "direction": "maximise",
+      "units": "fraction of trials"
+     }
+    ]
+   },
+   "caps": {
+    "seconds_per_trial": 600,
+    "disk_mb": 1024
+   },
+   "data": "synthetic",
+   "osel": "OSEL-27"
   }
  ],
- "digest": "074dd9b9c5df7296a9017bcaed4f85966d6ca1807ffd749ac47992709966c10b"
+ "digest": "1d5904c2300cdd499d65805860c62ed68962ee49eac72dd4993e78f3dbbfe4cb"
 }

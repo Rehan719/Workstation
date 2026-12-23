@@ -54,30 +54,30 @@ export function ChildrenToolScreen<T extends Screened>({ read, children }: {
   if (read.state === 'empty') {
     return (
       <div data-testid="children-tool-empty" className="p-6">
-        <p data-testid="children-tool-empty-said" className="text-sm text-slate-300">{read.said}</p>
+        <p data-testid="children-tool-empty-said" className="text-sm text-ink-secondary">{read.said}</p>
       </div>
     );
   }
   if (read.state === 'held') {
     return (
       <div data-testid="children-tool-held" className="p-6">
-        <p data-testid="children-tool-held-said" className="text-sm text-amber-400 font-semibold">{read.said}</p>
+        <p data-testid="children-tool-held-said" className="text-sm text-warn font-semibold">{read.said}</p>
       </div>
     );
   }
   if (read.state === 'refused') {
-    return <div className="p-6"><p role="alert" data-testid="children-tool-refused" className="text-sm text-vital">{read.said}</p></div>;
+    return <div className="p-6"><p role="alert" data-testid="children-tool-refused" className="text-sm text-danger">{read.said}</p></div>;
   }
   const s = read.body.screen;
   return (
     <div data-testid="children-tool-open" className="p-6 space-y-3 max-w-2xl">
-      <h2 data-testid="children-tool-name" className="text-lg font-black text-white">{s.name}</h2>
-      <p data-testid="children-tool-run-by" className="text-xs text-slate-400">{s.run_by}</p>
-      <ol data-testid="children-tool-steps" className="list-decimal ml-5 text-xs text-slate-400">
+      <h2 data-testid="children-tool-name" className="text-lg font-black text-ink">{s.name}</h2>
+      <p data-testid="children-tool-run-by" className="text-xs text-ink-muted">{s.run_by}</p>
+      <ol data-testid="children-tool-steps" className="list-decimal ml-5 text-xs text-ink-muted">
         {s.steps.map((x, i) => <li key={i}>{x}</li>)}
       </ol>
-      <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">{children(read.body)}</div>
-      <p data-testid="children-tool-arabic-from" className="text-[10px] text-slate-500">{s.arabic_from}</p>
+      <div className="p-4 rounded-xl bg-overlay border border-subtle space-y-2">{children(read.body)}</div>
+      <p data-testid="children-tool-arabic-from" className="text-xs text-ink-muted">{s.arabic_from}</p>
     </div>
   );
 }

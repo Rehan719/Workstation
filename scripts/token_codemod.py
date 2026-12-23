@@ -28,13 +28,27 @@ WHAT IT NEVER CHANGES (each skip is listed, with its reason, by the dry run):
   - a class a rendered test of the file reads by name (a selector `span.text-white`, toHaveClass, className
     .toContain / .includes): that class keeps its name in that file;
   - a data-testid (no rule here writes one; the dry run fails if a change would alter one);
-  - a file outside WAVE_1 unless named on the command line; the files SKIPPED names are never edited by --write.
+  - a literal on a line holding Arabic script, or inside a JSX tag that is an Arabic node or its label (a tag holding
+    font-arabic, lang="ar", aria-hidden="true", ArabicLabel or arabic-label): no node holding Arabic script, its
+    aria-hidden state or its label is edited (P11.18 clause 2; W3315's census over the diff finds no changed line
+    holding Arabic script);
+  - a file outside WAVE_1, WAVE_2 and WAVE_4 unless named on the command line; the files SKIPPED names are never
+    edited by --write.
 
 WAVE_1 is the page wave's file list, re-checked at the round's base (origin/int-base 69d89d39, 12 Dec 2026; the same
 list at 16871eca, after G07 and G10, whose one page change, Pricing.tsx, was re-run): every .tsx
 the appearance census counts a colour name in, less each file an unlanded round's brief names (rounds_v2_merged.md's
 G07, G09, G10, G13-G45 and the old rounds they absorb, D07's and D08's own lists), the shell (D04's, this round's own),
 and the files kept whole for the reasons in SKIPPED.
+
+WAVE_2 (D07, W2409; P11.17, "page waves 2-3": enterprise, Genesis, Native AI, governance, support, settings) and WAVE_4
+(D08, W2410; P11.18: the religion, Qur'an and children's pages, their text untouched) were added by merged round G31
+(2026-12-21, base origin/int-base 9ca37a13), every round that edits them landed (G14, G15, G17, G18, G28 and the
+Phase 6 rounds G46-G56; the 13 Dec ruling (b): G57 re-runs the token and contrast census after G54 and G57, and G62
+after G31). The pages G21 and G31 moved to the AG-UI client are themed in the same pass (I18: one pass over each
+page). WAVE_3 names the pages later rounds wrote after G12 outside D07's and D08's lists (science, organisation,
+operations), each of whose rounds has landed. Still kept whole (SKIPPED): the shell (G62's), packages/ui (D03),
+App.tsx, the two pages a brief keeps whole, and lib/api.ts (no page: its class maps are read by many pages' tests).
 """
 from __future__ import annotations
 
@@ -195,92 +209,171 @@ WAVE_1 = (
 )
 
 SKIPPED = {
-    "pages/synthesis/ResourceFabric.tsx": "D07 (FABLE P11.17 names it: ResourceFabric.tsx 292 uses)",
     "App.tsx": "the route table and the first-visit tour (no page of its own)",
-    "components/AdultLearnersConfirm.tsx": "D08 (the Quran platform's learners)",
-    "components/AskPerson.tsx": "D07/M46",
-    "components/ChildModeGate.tsx": "D08 (the children's pages)",
-    "components/DictateButton.tsx": "G31/D08",
-    "components/GuardianPanel.tsx": "G31",
-    "components/HearYourself.tsx": "D08 (recitation: its held state stays as drawn)",
-    "components/HifzPractice.tsx": "D08 (the Quran memorisation pages)",
-    "components/LearnTeachModule.tsx": "G31",
-    "components/QEPFlagshipFeatures.tsx": "G31/D08",
-    "components/QEPStudio.tsx": "G14/M43",
-    "components/QepDonorStatement.tsx": "G31/D08",
-    "components/QuranCompanion.tsx": "D08 (religion, Quran and children)",
+    "components/PreviewBanner.tsx": "kept whole (named in the round brief)",
     "components/ReviewBand.tsx": "kept whole (named in the round brief)",
     "components/TechnicalDetails.tsx": "kept whole (named in the round brief)",
-    "components/enterprise/SeatsPanel.tsx": "D07/R02",
-    "components/governance/LoopPanel.tsx": "D07/N04",
-    "components/immersive/Articulation.tsx": "D08 (the Quran studio's immersive scenes)",
-    "components/immersive/MemoryPalace.tsx": "D08 (the Quran studio's immersive scenes)",
-    "components/immersive/Scene.tsx": "G28",
-    "components/immersive/SceneTextEquivalent.tsx": "D08 (the Quran studio's immersive scenes)",
     "components/layout/CommandPalette.tsx": "G12 D04 (the shell)",
+    "components/layout/Dock.tsx": "the shell (G62 opens it after G31)",
     "components/layout/FourthColumn.tsx": "G12 D04 (the shell)",
-    "components/layout/Header.tsx": "G14/D09",
+    "components/layout/Header.tsx": "the shell (G62 opens it after G31: the shell rows, FU-2238 to FU-2240)",
     "components/layout/Shell.tsx": "G12 D04 (the shell)",
     "components/layout/Sidebar.tsx": "G12 D04 (the shell)",
-    "components/org/OrganisationView.tsx": "D07/R02",
-    "components/organism/AgentHubPanel.tsx": "G31 (AP-16: a streaming page, one pass with its AG-UI client)",
-    "components/qep/ChildrenApprovalPack.tsx": "D08 (religion, Quran and children)",
-    "components/qep/CirclePanel.tsx": "D08 (religion, Quran and children)",
-    "components/qep/CircleTeaching.tsx": "D08 (religion, Quran and children)",
-    "components/qep/Competitions.tsx": "G31",
-    "components/qep/ExplainRequest.tsx": "D08 (religion, Quran and children)",
-    "components/qep/LearnerDeviceSettings.tsx": "D08 (religion, Quran and children)",
-    "components/qep/LearningGoalSetting.tsx": "D08 (religion, Quran and children)",
-    "components/qep/LessonAuthoring.tsx": "D08 (religion, Quran and children)",
-    "components/qep/LessonPlayer.tsx": "D08 (religion, Quran and children)",
-    "components/qep/MemorisationExtras.tsx": "D08 (religion, Quran and children)",
-    "components/qep/OfflinePackOffer.tsx": "D08 (religion, Quran and children)",
-    "components/qep/PlanFile.tsx": "D08 (religion, Quran and children)",
-    "components/qep/QEPIntelligence.tsx": "D08 (religion, Quran and children)",
-    "components/qep/QuotedText.tsx": "D08 (religion, Quran and children)",
-    "components/qep/RecitationScoring.tsx": "D08 (religion, Quran and children)",
-    "components/qep/ReferencePlayer.tsx": "D08 (religion, Quran and children)",
-    "components/qep/ReviewMap.tsx": "D08 (religion, Quran and children)",
-    "components/qep/ScholarReviewPanel.tsx": "D08 (religion, Quran and children)",
-    "components/qep/StudyCompanion.tsx": "D08 (religion, Quran and children)",
-    "components/qep/TrackPage.tsx": "D08 (religion, Quran and children)",
-    "pages/CEOChat.tsx": "G31 (AP-16: a streaming page, one pass with its AG-UI client)",
-    "pages/Messages.tsx": "G17/R09",
-    "pages/OperationalExcellence.tsx": "D07/A03",
-    "pages/Settings.tsx": "D07/W1900",
-    "pages/children/ChildMode.tsx": "G31",
-    "pages/children/ChildrenToolScreen.tsx": "D08 (religion, Quran and children)",
-    "pages/children/CircleTotal.tsx": "D08 (religion, Quran and children)",
-    "pages/children/MemorisationPractice.tsx": "D08 (religion, Quran and children)",
-    "pages/children/OwnPastChallenge.tsx": "D08 (religion, Quran and children)",
-    "pages/children/PrivateReflection.tsx": "D08 (religion, Quran and children)",
-    "pages/children/SelfCheckIn.tsx": "D08 (religion, Quran and children)",
-    "pages/children/TajwidCompanion.tsx": "D08 (religion, Quran and children)",
-    "pages/children/TeachingAids.tsx": "D08 (religion, Quran and children)",
-    "pages/developers/NativeAI.tsx": "G14",
-    "pages/domains/QEPReligionHub.tsx": "D08 (religion, Quran and children)",
-    "pages/domains/ReligionHub.tsx": "D08 (religion, Quran and children)",
-    "pages/domains/ScienceHub.tsx": "G15",
-    "pages/enterprise/VSBCockpit.tsx": "D07/A09",
-    "pages/evolution/SovereignEvolution.tsx": "D07/N07",
-    "pages/governance/GovernanceHub.tsx": "D07/N04",
-    "pages/marketplace/LivingMarketplace.tsx": "D07/M38",
-    "pages/ops/OpsToday.tsx": "D07/A03",
-    "pages/projects/ProjectsHub.tsx": "G31 (AP-16: a streaming page, one pass with its AG-UI client)",
-    "pages/qep/AdminConsole.tsx": "D08 (religion, Quran and children)",
-    "pages/support/Support.tsx": "D07/A01",
-    "pages/synthesis/GenesisJourney.tsx": "D07/M47",
-    "pages/synthesis/SynthesisStudio.tsx": "G31 (AP-16: a streaming page, one pass with its AG-UI client)",
+    "lib/api.ts": "no page: its provenance class maps are read by many pages and their tests (left for G62)",
     "packages/ui/src/index.tsx": "packages/ui, built on tokens in D03 (its variant names are adapters)",
     "packages/ui/src/states.tsx": "packages/ui, built on tokens in D03",
     "packages/ui/src/toaster.tsx": "packages/ui, built on tokens in D03",
 }
+
+#  D07 (W2409; P11.17 waves 2-3) - merged round G31
+WAVE_2 = (
+    "pages/synthesis/ResourceFabric.tsx",
+    "components/AskPerson.tsx",
+    "components/enterprise/SeatsPanel.tsx",
+    "components/governance/LoopPanel.tsx",
+    "components/org/OrganisationView.tsx",
+    "components/organism/AgentHubPanel.tsx",
+    "pages/CEOChat.tsx",
+    "pages/Messages.tsx",
+    "pages/OperationalExcellence.tsx",
+    "pages/Settings.tsx",
+    "pages/developers/NativeAI.tsx",
+    "pages/domains/ScienceHub.tsx",
+    "pages/enterprise/VSBCockpit.tsx",
+    "pages/evolution/SovereignEvolution.tsx",
+    "pages/governance/GovernanceHub.tsx",
+    "pages/marketplace/LivingMarketplace.tsx",
+    "pages/ops/OpsToday.tsx",
+    "pages/projects/ProjectsHub.tsx",
+    "pages/support/Support.tsx",
+    "pages/synthesis/GenesisJourney.tsx",
+    "pages/synthesis/SynthesisStudio.tsx",
+)
+
+#  D07's remainder (P11.17): pages later rounds wrote after G12, their rounds landed - merged round G31
+WAVE_3 = (
+    "components/science/ScienceDiscover.tsx",
+    "components/science/ScienceReview.tsx",
+    "components/science/ScienceVerify.tsx",
+    "components/science/ScienceRuns.tsx",
+    "components/science/ScienceExplore.tsx",
+    "components/science/scienceRead.tsx",
+    "components/enterprise/OpsEntitySupport.tsx",
+    "components/enterprise/ObligationsPanel.tsx",
+    "components/enterprise/FundingPanel.tsx",
+    "components/enterprise/BooksFiguresPanel.tsx",
+    "components/org/Assignments.tsx",
+    "components/org/Knowledge.tsx",
+    "components/org/AiDrafter.tsx",
+    "components/org/LiveMeeting.tsx",
+    "components/org/Observations.tsx",
+    "components/org/Mentoring.tsx",
+    "components/org/Community.tsx",
+    "components/org/Headquarters.tsx",
+    "components/live/Whiteboard.tsx",
+    "components/live/ScreenShare.tsx",
+    "components/governance/CommissionTrace.tsx",
+    "components/StatedSettings.tsx",
+    "components/ChartFrame.tsx",
+    "components/immersive/ModelViewer.tsx",
+    "pages/ops/OpsIncidents.tsx",
+    "pages/developers/PoolPanel.tsx",
+)
+
+#  D08 (W2410; P11.18) - the religion, Qur'an and children's pages, their text untouched - merged round G31
+WAVE_4 = (
+    "components/AdultLearnersConfirm.tsx",
+    "components/ChildModeGate.tsx",
+    "components/DictateButton.tsx",
+    "components/GuardianPanel.tsx",
+    "components/HearYourself.tsx",
+    "components/HifzPractice.tsx",
+    "components/LearnTeachModule.tsx",
+    "components/QEPFlagshipFeatures.tsx",
+    "components/QEPStudio.tsx",
+    "components/QepDonorStatement.tsx",
+    "components/QepGovernance.tsx",
+    "components/QuranCompanion.tsx",
+    "components/immersive/Articulation.tsx",
+    "components/immersive/MemoryPalace.tsx",
+    "components/immersive/Scene.tsx",
+    "components/immersive/SceneTextEquivalent.tsx",
+    "components/qep/ChildrenApprovalPack.tsx",
+    "components/qep/CirclePanel.tsx",
+    "components/qep/CircleTeaching.tsx",
+    "components/qep/Competitions.tsx",
+    "components/qep/ExplainRequest.tsx",
+    "components/qep/LearnerDeviceSettings.tsx",
+    "components/qep/LearningGoalSetting.tsx",
+    "components/qep/LessonAuthoring.tsx",
+    "components/qep/LessonPlayer.tsx",
+    "components/qep/MemorisationExtras.tsx",
+    "components/qep/OfflinePackOffer.tsx",
+    "components/qep/PlanFile.tsx",
+    "components/qep/QEPIntelligence.tsx",
+    "components/qep/QuotedText.tsx",
+    "components/qep/RecitationScoring.tsx",
+    "components/qep/ReferencePlayer.tsx",
+    "components/qep/Reflection.tsx",
+    "components/qep/ReviewMap.tsx",
+    "components/qep/ScholarReviewPanel.tsx",
+    "components/qep/StudyCompanion.tsx",
+    "components/qep/TeachingSession.tsx",
+    "components/qep/TrackPage.tsx",
+    "components/qep/Worship.tsx",
+    "pages/children/ChildMode.tsx",
+    "pages/children/ChildrenToolScreen.tsx",
+    "pages/children/CircleTotal.tsx",
+    "pages/children/MemorisationPractice.tsx",
+    "pages/children/OwnPastChallenge.tsx",
+    "pages/children/PrivateReflection.tsx",
+    "pages/children/SelfCheckIn.tsx",
+    "pages/children/TajwidCompanion.tsx",
+    "pages/children/TeachingAids.tsx",
+    "pages/domains/QEPReligionHub.tsx",
+    "pages/domains/ReligionHub.tsx",
+    "pages/qep/AdminConsole.tsx",
+)
+
+WAVES = {"1": WAVE_1, "2": WAVE_2, "3": WAVE_3, "4": WAVE_4}
 
 LITERAL = re.compile(r"'[^'\n]*'|\"[^\"\n]*\"|`[^`]*`")
 ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]")
 _START = r"(?<![^\s'\"`{(,])"
 SMALL = re.compile(_START + r"(?P<pre>(?:[^\s'\"`:]+:)*!?)text-\[(?:8|9|10|11)px\](?![\w-])")
 TESTID = re.compile(r"data-testid=")
+#  W2410 (P11.18 clause 2) - an Arabic node, its aria-hidden state or its label: the opening tag holding any of these
+_TAG = re.compile(r"<[A-Za-z][\w.]*\b(?:[^<>{}]|\{(?:[^{}]|\{[^{}]*\})*\})*>")
+_ARABIC_TAG = re.compile(r"font-arabic|lang=\"ar\"|aria-hidden=\"true\"|aria-hidden=\{true\}|ArabicLabel|arabic-label")
+
+
+#  merged round G31: a guard that builds its string with an f-string (test_w2702_review2_... reads each religious page's
+#  delivered line as f'data-testid="{testid}" className="text-[10px] text-amber-300">{{{field}}}</p>') is beyond
+#  guard_strings' reading, so the tag holding that data-testid is named here, by file, and kept as written
+BUILT_BY_A_GUARD = {
+    "components/qep/StudyCompanion.tsx": ("study-companion-delivered",),
+    "components/qep/TrackPage.tsx": ("track-page-delivered",),
+    "components/qep/LessonAuthoring.tsx": ("authored-lessons-delivered",),
+    "components/qep/Competitions.tsx": ("qep-compete-delivered",),
+}
+
+
+def guard_built_spans(rel: str, text: str) -> list[tuple[int, int]]:
+    ids = BUILT_BY_A_GUARD.get(rel, ())
+    return [(m.start(), m.end()) for m in _TAG.finditer(text)
+            if any(f'data-testid="{i}"' in m.group(0) for i in ids)]
+
+
+def arabic_spans(text: str) -> list[tuple[int, int]]:
+    """The spans no literal is edited in: each line holding Arabic script, and each opening tag of an Arabic node or
+    its label (W2410: no node holding Arabic script, its aria-hidden state or its label is edited)."""
+    spans = [(m.start(), m.end()) for m in _TAG.finditer(text) if _ARABIC_TAG.search(m.group(0))]
+    pos = 0
+    for ln in text.split("\n"):
+        if ARABIC.search(ln):
+            spans.append((pos, pos + len(ln)))
+        pos += len(ln) + 1
+    return spans
 
 
 def _path(rel: str) -> pathlib.Path:
@@ -359,8 +452,9 @@ def guard_strings() -> dict[str, dict[str, set]]:
     return index
 
 
-_SELECTOR = re.compile(r"""querySelector(?:All)?\(\s*(['"`])([^'"`]+)\1|toHaveClass\(([^)]*)\)|className(?:\.split\(' '\))?\)?"""
-                       r"""\.(?:not\.)?(?:toContain|includes)\(\s*(['"`])([^'"`]+)\4""")
+#  merged round G31: a class read through getAttribute('class') (Scene.test.tsx's selected item) is read by name too
+_SELECTOR = re.compile(r"""querySelector(?:All)?\(\s*(['"`])([^'"`]+)\1|toHaveClass\(([^)]*)\)|(?:className|getAttribute\(\s*['"]class['"]\s*\))"""
+                       r"""(?:\.split\(' '\))?\)?\.(?:not\.)?(?:toContain|includes)\(\s*(['"`])([^'"`]+)\4""")
 _IMPORT = re.compile(r"""from\s+['"](\.{1,2}/[^'"]+)['"]""")
 
 
@@ -428,6 +522,8 @@ def plan(rel: str, roles: dict, rx: re.Pattern, guards: dict, pins: dict, read: 
     changes, skips, parts, last = [], [], [], 0
     flat = " ".join(text.split())
     flat_code = " ".join(_code_only(text).split())
+    held = arabic_spans(text)
+    built = guard_built_spans(rel, text)
     for m in LITERAL.finditer(text):
         lit = m.group(0)
         new = rewrite(lit, roles, rx)
@@ -437,6 +533,10 @@ def plan(rel: str, roles: dict, rx: re.Pattern, guards: dict, pins: dict, read: 
         why = None
         if ARABIC.search(lit):
             why = "Arabic script"
+        elif any(a < m.end() and m.start() < b for a, b in held):
+            why = "an Arabic node, its aria-hidden state or its label (a line or tag holding it)"
+        elif any(a < m.end() and m.start() < b for a, b in built):
+            why = "a guard builds its string from this tag's data-testid (BUILT_BY_A_GUARD)"
         elif TESTID.search(lit) or TESTID.search(new):
             why = "a data-testid"
         elif any(s in lit or lit[1:-1] in s for s in pinned):
@@ -473,16 +573,20 @@ def plan(rel: str, roles: dict, rx: re.Pattern, guards: dict, pins: dict, read: 
 
 
 def main(argv=None) -> int:
+    # the dry run names literals and arrows; a Windows console's code page cannot print them (PR 493's Windows job)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("files", nargs="*")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--wave", action="append", default=[], choices=sorted(WAVES), help="only this wave's files")
     a = ap.parse_args(argv)
     roles = table()
     rx = _colour_rx(roles)
     guards, pins, read = guard_strings(), pinned_lines(), tested_classes()
-    files = a.files or list(WAVE_1)
+    files = a.files or [f for w in a.wave for f in WAVES[w]] or [f for w in WAVES.values() for f in w]
     total = 0
     for rel in files:
         if a.write and rel in SKIPPED:

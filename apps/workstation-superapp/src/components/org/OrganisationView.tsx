@@ -38,26 +38,26 @@ export const OrganisationView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       .catch(e => { if (issuedFor === urlRef.current) setReadError(errorMessage(e)); });
   }, [url]);
 
-  const head = 'text-[10px] font-black uppercase tracking-widest text-highlight';
-  const basis = 'text-[10px] text-slate-500 leading-relaxed';
-  const cell = 'p-2 text-[11px] text-slate-300 align-top';
+  const head = 'text-xs font-semibold text-highlight';
+  const basis = 'text-xs text-ink-muted leading-relaxed';
+  const cell = 'p-2 text-xs text-ink-secondary align-top';
   return (
     <div data-testid="organisation-view" className="space-y-4">
       <h4 className={head}>This entity's organisation</h4>
       {readError ? (
-        <p data-testid="org-view-unread" role="alert" className="text-[11px] font-bold text-amber-400 leading-relaxed">
+        <p data-testid="org-view-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read this entity's organisation — {readError}
         </p>
       ) : !view ? (
-        <p className="text-[10px] text-slate-600">Reading this entity's organisation…</p>
+        <p className="text-xs text-ink-muted">Reading this entity's organisation…</p>
       ) : (
         <>
           <section aria-labelledby="org-seats-h" className="space-y-2">
             <h5 id="org-seats-h" className={head}>Seats</h5>
-            <table data-testid="org-seats-table" className="w-full border border-slate-800 rounded-xl">
+            <table data-testid="org-seats-table" className="w-full border border-subtle rounded-xl">
               <caption className="sr-only">Every seat of this entity and what fills it</caption>
               <thead>
-                <tr className="text-left text-[10px] uppercase tracking-widest text-slate-500">
+                <tr className="text-left text-xs uppercase tracking-widest text-ink-muted">
                   <th scope="col" className="p-2">Seat</th>
                   <th scope="col" className="p-2">Filled by</th>
                   <th scope="col" className="p-2">Who or what</th>
@@ -68,14 +68,14 @@ export const OrganisationView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
                 {view.seats.map(s => {
                   const ai = view.ai_resources.find(a => a.seat_id === s.seat_id);
                   return (
-                    <tr key={s.seat_id} data-testid={`org-seat-${s.seat_id}`} className="border-t border-slate-800">
-                      <th scope="row" className="p-2 text-[11px] font-black text-white text-left align-top">{s.title}</th>
-                      <td className={s.filled_by === 'vacant' ? 'p-2 text-[11px] font-black uppercase text-amber-400 align-top' : cell}>{s.filled_by}</td>
+                    <tr key={s.seat_id} data-testid={`org-seat-${s.seat_id}`} className="border-t border-subtle">
+                      <th scope="row" className="p-2 text-xs font-black text-ink text-left align-top">{s.title}</th>
+                      <td className={s.filled_by === 'vacant' ? 'p-2 text-xs font-black uppercase text-warn align-top' : cell}>{s.filled_by}</td>
                       <td className={cell}>{s.filled_by === 'person' ? s.label : ai ? ai.said : ''}</td>
                       <td className={cell}>
                         {s.state ?? ''}
                         {s.terms && s.terms.history.length > 0 && (
-                          <ul className="text-[10px] text-slate-500 list-disc pl-4">
+                          <ul className="text-xs text-ink-muted list-disc pl-4">
                             {s.terms.history.map((f, i) => <li key={i}>{f.fact} on {f.on}, by the {f.by}</li>)}
                           </ul>
                         )}
@@ -87,7 +87,7 @@ export const OrganisationView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
             </table>
             <p data-testid="org-basis-seats" className={basis}>{view.basis.seats}</p>
             <p data-testid="org-basis-terms" className={basis}>{view.basis.terms}</p>
-            <p data-testid="org-vacancies" className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+            <p data-testid="org-vacancies" className="text-xs font-semibold text-ink-secondary">
               {view.vacancies} of {view.seats.length} seats vacant
             </p>
             <p className={basis}>{view.basis.vacancies}</p>
@@ -96,12 +96,12 @@ export const OrganisationView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
           <section aria-labelledby="org-ai-h" data-testid="org-ai-resources" className="space-y-2">
             <h5 id="org-ai-h" className={head}>AI seats and what each acts through, as the capability census reads it</h5>
             {view.ai_resources.map(a => (
-              <div key={a.seat_id} data-testid={`org-ai-${a.seat_id}`} className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-                <p className="text-[11px] text-white">{a.said} <span className="text-slate-500">(role key {a.role_key})</span></p>
+              <div key={a.seat_id} data-testid={`org-ai-${a.seat_id}`} className="p-3 rounded-xl bg-surface border border-subtle space-y-1">
+                <p className="text-xs text-ink">{a.said} <span className="text-ink-muted">(role key {a.role_key})</span></p>
                 <table className="w-full">
                   <caption className="sr-only">What {a.role_key} acts through, as the capability census reads it</caption>
                   <thead>
-                    <tr className="text-left text-[10px] uppercase tracking-widest text-slate-500">
+                    <tr className="text-left text-xs uppercase tracking-widest text-ink-muted">
                       <th scope="col" className="p-2">Capability</th>
                       <th scope="col" className="p-2">Registered</th>
                       <th scope="col" className="p-2">Executable</th>
@@ -109,8 +109,8 @@ export const OrganisationView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
                   </thead>
                   <tbody>
                     {a.what_it_can_run.map(c => (
-                      <tr key={c.capability} className="border-t border-slate-800">
-                        <th scope="row" className="p-2 text-[10px] text-slate-300 text-left font-normal align-top">{c.capability}</th>
+                      <tr key={c.capability} className="border-t border-subtle">
+                        <th scope="row" className="p-2 text-xs text-ink-secondary text-left font-normal align-top">{c.capability}</th>
                         <td className={cell}>{said(c.registered)}</td>
                         <td className={cell}>{said(c.executable)}</td>
                       </tr>
@@ -124,7 +124,7 @@ export const OrganisationView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
 
           <section aria-labelledby="org-assign-h" className="space-y-1">
             <h5 id="org-assign-h" className={head}>Open assignments by seat</h5>
-            <p data-testid="org-assignments" className="text-[11px] text-slate-300">
+            <p data-testid="org-assignments" className="text-xs text-ink-secondary">
               {typeof view.assignments_by_seat === 'string'
                 ? view.assignments_by_seat
                 : Object.entries(view.assignments_by_seat).map(([sid, n]) => `${sid}: ${n.open} open, ${n.overdue} overdue`).join('; ')}
@@ -135,7 +135,7 @@ export const OrganisationView: React.FC<{ vsbId: string }> = ({ vsbId }) => {
           <section aria-labelledby="org-service-h" data-testid="org-service-identities" className="space-y-1">
             <h5 id="org-service-h" className={head}>Service identities</h5>
             {view.service_identities.length > 0 && (
-              <ul className="text-[11px] text-slate-300 list-disc pl-4">
+              <ul className="text-xs text-ink-secondary list-disc pl-4">
                 {view.service_identities.map((p, i) => <li key={i}>service identity: {p.role}</li>)}
               </ul>
             )}

@@ -17,7 +17,10 @@ through the service's own write API, and nothing else:
   name), or the whole load is refused before the first write;
 - G69: WHEN THE SERVICE REFUSES A WRITE (any 4xx), the refusal names the error answer's FIELD NAMES, and its error codes
   and messages only when they hold no value of the record written, no address, no long run of digits and nothing of
-  the credential (each other one is counted as withheld): never a record's contents, never the credential;
+  the credential (each other one is counted as withheld): never a record's contents, never the credential. G75 (the
+  Owner's sitting D of 2026-12-22): a code is said only as one plain token; a MESSAGE is said only when it also names a
+  field of the service's own schema that the loader knows (a field name of the request it sent, or of the service's
+  migration profile), so a message naming no known field is withheld and counted however plain it looks;
 - IT CHECKS FIRST AND STOPS: before writing it reads what the service holds (through the adapter's own read endpoints)
   and writes only into a service that holds none of the kinds it loads ("empty"); one that holds exactly the maker's
   records already is left as it is ("already loaded", nothing written); anything else (a record the maker did not
@@ -62,7 +65,12 @@ REFUSE_URL = ("every web address the loader writes is https on example.com or ex
 #  G69 - an error answer's parts that may be said: key names that are plain identifiers, and the values of these keys
 ERROR_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,40}")
 ERROR_SAID_KEYS = ("statusCode", "status", "error", "errors", "code", "errorCode", "type", "message", "messages")
-ERROR_TEXT = re.compile(r"[A-Za-z0-9 _.,:;()'\[\]/-]{1,160}")
+ERROR_TEXT = re.compile(r"[A-Za-z0-9 _.,:;()'\"\[\]/-]{1,200}")
+#  G75 - the keys whose values are messages (said only when naming a known field), and the shape of a code said alone
+ERROR_MESSAGE_KEYS = ("message", "messages", "errors")
+ERROR_CODE = re.compile(r"[A-Za-z0-9_.-]{1,60}")
+FIELD_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]{3,40}")
+PROFILES_DIR = ROOT / "agentic_core" / "migration" / "profiles"
 
 
 class Refused(S.Refused):
@@ -168,7 +176,75 @@ def _sayable(text: str, body: Any, secret: str) -> bool:
     if _secret_in(text, secret):
         return False
     low = text.lower()
-    return not any(w in low for w in _record_words(body))
+    if any(w in low for w in _record_words(body)):
+        return False
+    #  review 1 of G75: a value or the credential split across words or punctuation ("77 00 90 01 20", "ard elo .mo",
+    #  "tk_Zq 9Xw2L m8Rt4") is found with every character but letters and digits taken out of both sides; and a whole
+    #  value of 3 or more characters is withheld in a code as in a message
+    flat = _squash(text)
+    if any(len(v) >= 4 and v in flat for v in (_squash(str(x)) for x in _leaves(body)
+                                                if isinstance(x, (str, int)) and not isinstance(x, bool))):
+        return False
+    sq = _squash(secret)
+    if sq and any(sq[i:i + 6] in flat for i in range(max(1, len(sq) - 5))):
+        return False
+    return not any(v in low for v in _record_values(body))
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def _body_keys(v: Any, out: set, depth: int = 0) -> None:
+    if depth > 6:
+        return
+    if isinstance(v, dict):
+        for k, x in v.items():
+            if isinstance(k, str) and FIELD_WORD.fullmatch(k) and not k.startswith("$"):
+                out.add(k)
+            _body_keys(x, out, depth + 1)
+    elif isinstance(v, list):
+        for x in v[:50]:
+            _body_keys(x, out, depth + 1)
+
+
+def known_fields(svc: S.Service, body: Any) -> set:
+    """G75: the field names of the service's schema the loader knows: every key of the request it sent, and every field
+    its migration profile reads from the service's export (a line's field or from, and the person and company fields;
+    never a name a line renames it to, nor a rule's: those are the platform's). Names of 4 to 41 identifier characters
+    only."""
+    out: set = set()
+    _body_keys(body, out)
+    try:
+        prof = json.loads((PROFILES_DIR / f"{svc.name}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        prof = {}
+    for e in (prof.get("exports") or []) if isinstance(prof, dict) else []:
+        if not isinstance(e, dict):
+            continue
+        spec = e.get("spec") if isinstance(e.get("spec"), dict) else {}
+        names = list(e.get("person_fields") or []) + list(e.get("company_fields") or [])
+        for ln in list(spec.get("lines") or []):
+            if isinstance(ln, dict):
+                names += [ln.get(k) for k in ("field", "from")]
+        out |= {n for n in names if isinstance(n, str) and FIELD_WORD.fullmatch(n)}
+    return out
+
+
+def _record_values(body: Any) -> List[str]:
+    return [str(v).strip().lower() for v in _leaves(body)
+            if isinstance(v, (str, int, float)) and not isinstance(v, bool) and len(str(v).strip()) >= 3]
+
+
+def _message_sayable(text: str, body: Any, secret: str, fields: set) -> bool:
+    """G75: a message is said only when it is sayable (see _sayable), names a known field of the service's schema and
+    holds no value of the record sent (a whole value of 3 or more characters, or a word of one)."""
+    if not _sayable(text, body, secret):
+        return False
+    low = text.lower()
+    if any(v in low for v in _record_values(body)):
+        return False
+    return any(w in fields for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text))
 
 
 def error_detail(svc: S.Service, answer: Any, body: Any) -> str:
@@ -187,6 +263,13 @@ def error_detail(svc: S.Service, answer: Any, body: Any) -> str:
     keys_withheld = len(found) - len(keys)
     said: List[str] = []
     withheld = 0
+    fields = known_fields(svc, body)
+
+    def ok(k: str, text: str) -> bool:
+        #  G75: a code is one plain token; a message (or a code that is not one token) must name a known field
+        if k not in ERROR_MESSAGE_KEYS and ERROR_CODE.fullmatch(text):
+            return _sayable(text, body, secret)
+        return _message_sayable(text, body, secret, fields)
 
     def visit(v: Any, depth: int = 0) -> None:
         nonlocal withheld
@@ -195,13 +278,13 @@ def error_detail(svc: S.Service, answer: Any, body: Any) -> str:
         if isinstance(v, dict):
             for k, x in v.items():
                 if k in ERROR_SAID_KEYS and isinstance(x, (str, int)) and not isinstance(x, bool):
-                    if _sayable(str(x), body, secret):
+                    if ok(k, str(x)):
                         said.append(f"{k} {str(x)}")
                     else:
                         withheld += 1
                 elif k in ERROR_SAID_KEYS and isinstance(x, list) and all(isinstance(i, str) for i in x):
                     for i in x[:10]:
-                        if _sayable(i, body, secret):
+                        if ok(k, i):
                             said.append(f"{k}: {i}")
                         else:
                             withheld += 1
@@ -218,7 +301,8 @@ def error_detail(svc: S.Service, answer: Any, body: Any) -> str:
     if keys_withheld:
         parts.append(f"{keys_withheld} field name(s) withheld (they may hold a record's values or the credential)")
     if withheld:
-        parts.append(f"{withheld} message(s) withheld (they may hold a record's values)")
+        parts.append(f"{withheld} message(s) withheld (they may hold a record's values, or name no field the loader "
+                     "knows)")
     return "; ".join(parts)
 
 

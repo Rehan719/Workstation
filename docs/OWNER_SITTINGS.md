@@ -44,6 +44,13 @@ the cloud session afterwards (the steps are from memory, like the adapters).
 
 The CRM (Twenty, repository twentyhq/twenty):
 
+THE RETRY AFTER SITTING D (22 Dec 2026): the Owner kept Twenty stopped, with its workspace empty (demo records
+removed), so the retry needs only a new key (sitting D's key is not kept anywhere). In `DIR\twenty` run
+`docker compose up -d` (step 5; up to three runs while the server starts), make a new key (step 7), then do steps 8
+to 12. Steps 1 to 4 and 6 are done already; step 9's check must still print `twenty: empty`. Sitting D's load was
+refused (400 to the first company: the release has no company "employees" or person "city" field, and a phone's
+country is "GB", not "+44"); merged round G75 fixed the made-up records, so pull the clone first.
+
 1. On the repository's releases page, choose the newest release whose tag is `twenty/v...` (for example
    `twenty/v2.74.0`); the page's "Latest" label can sit on an `sdk/v...` tag, which is not the server, so go by the tag.
    Call the version part (for example `v2.74.0`) RELEASE. From that release's source archive, copy only
@@ -65,17 +72,20 @@ The CRM (Twenty, repository twentyhq/twenty):
 5. `docker compose up -d --wait --wait-timeout 600`: it returns when every service is healthy (some minutes). If it
    ends "dependency failed to start: container ... is unhealthy" while the server is still starting (the sitting of
    21 Dec 2026 saw this), wait a minute and run `docker compose up -d` once more: it starts the worker once the server
-   is healthy. `docker compose ps` must show every service running.
+   is healthy. Sitting D (22 Dec 2026) needed up to three runs of `docker compose up -d` while the server started; a
+   longer `--wait-timeout` (for example 1200) does the same in one run. `docker compose ps` must show every service
+   running.
 6. In the browser open `http://127.0.0.1:3000` and sign up with made-up details only: email
    `ardelo.mockridge@example.invalid`, a password of your own, name Ardelo Mockridge, workspace "Samplewood Joinery Ltd
    (made up)".
    The demo records, before step 9's check: a new workspace comes with demo people, companies and opportunities (5, 5
-   and 6 in v2.74.0). In Opportunities, then Companies, then People, select them all and delete them (a delete in
+   and 6 in v2.74.0). In Opportunities (a board view only in v2.74.0: select its cards there), then Companies, then
+   People, select them all and delete them (a delete in
    Twenty is soft: the records go to the deleted view, which the loader does not read). The loader refuses a service
    holding a record the fixture maker did not make, and its refusal says to do this step.
-7. The API key: in Settings, open APIs & Webhooks (in some releases it is under Developers, shown once Advanced mode is
-   turned on at the foot of the Settings menu), create an API key named `g68-live` with the shortest expiry offered,
-   and copy the key it shows once. It is never written down, saved to a file or pasted into an AI session.
+7. The API key: in v2.74.0 the page is Settings > Developers > API (in other releases APIs & Webhooks, or under
+   Developers once Advanced mode is turned on at the foot of the Settings menu). Create an API key named `g68-live`
+   with the shortest expiry offered (15 days in v2.74.0: choose it), and copy the key it shows once. It is never written down, saved to a file or pasted into an AI session.
 8. Open a new PowerShell window: the one terminal for this service. `cd CLONE`, activate the clone's venv, then
    `$env:SERVICE_TWENTY = "true"` and
    `$env:SERVICE_TWENTY_KEY = [System.Net.NetworkCredential]::new("", (Read-Host -AsSecureString "Twenty API key")).Password`
@@ -86,15 +96,19 @@ The CRM (Twenty, repository twentyhq/twenty):
    maker's made-up companies and people, only to 127.0.0.1, and refuses (writing nothing) if the service holds anything
    else (then do step 6's demo records and check again). Each company's domain is an https address under example.com
    (reserved for examples); every person's address stays at example.invalid. If the service refuses a write (a 4xx),
-   the loader stops and prints the error answer's field names, and its codes and messages only when they hold no value
-   of the record (the others are counted as withheld): tell the cloud session those lines.
+   the loader stops and prints the error answer's field names, its codes when they hold no value of the record, and a
+   message only when it names a field the loader knows (from the request it sent or the service's profile) and holds
+   no value of the record (the others are counted as withheld): tell the cloud session those lines.
 10. `$env:G39_LIVE_SERVICE = "twenty"`, then
     `python -m pytest integration_tests\test_g39_products.py -k live_owner -s -p no:cacheprovider`. It reads each
     endpoint the adapter calls and prints `twenty: read whole`, or each difference from the recording (endpoint, status
     code, field name and kind; never a value).
 11. Tell the cloud session the date, RELEASE and the printed lines, by kind only.
 12. Removal, in the same window: `Remove-Item Env:SERVICE_TWENTY, Env:SERVICE_TWENTY_KEY, Env:G39_LIVE_SERVICE, Env:G39_LIVE_RECORD, Env:G39_LIVE_RELEASE -ErrorAction SilentlyContinue`,
-    then close the window. In `DIR\twenty`: `docker compose down --volumes --rmi all`, then delete `DIR\twenty`.
+    then close the window. The release's compose file says `restart: always`, so its four containers start again
+    with Docker Desktop: before stopping them (here, or to keep Twenty stopped for a retry with `docker compose stop`),
+    in `DIR\twenty` run `docker update --restart=no $(docker compose ps -aq)`. Then, in `DIR\twenty`:
+    `docker compose down --volumes --rmi all`, then delete `DIR\twenty`.
 13. Only if it read whole and the Owner wishes to keep it (before step 12): `$env:G39_LIVE_RECORD = "on"`,
     `$env:G39_LIVE_RELEASE = "RELEASE"`, run step 10 again, then `python integration_tests\fixtures\migration\make.py write`.
     The run record and the recording the maker rewrote from it (its basis becomes "read from live-twenty-RELEASE on

@@ -164,8 +164,52 @@ def e2_routing_tie_break(arm: Dict[str, Any], seed: str, trial: int) -> Dict[str
             "floor_only": not local}
 
 
+# ── E3 (BM-21 W3122, P16.24; merged round G41) ─────────────────────────────────────────────────────────────────────
+#  E3's child: in the arm's own copy against its own data root, the five made-up businesses (the baseline arm) or one
+#  business with one failure injected (each candidate arm) run through the mandate's pipeline
+#  (agentic_core/migration/lab_scenarios.py); the result is written to the arm's data root for the drive to read.
+_E3_CHILD = r'''
+import json, os, sys
+sys.path.insert(0, os.environ["G09_CODE"])
+from agentic_core.config import data_path
+from agentic_core.migration import lab_scenarios as L
+setting = os.environ["G41_SETTING"]
+rep = {"username": "lab representative", "user_id": "lab-rep", "role": "user"}
+out = []
+names = list(L.BUSINESSES) if setting == "baseline" else ["sme"]
+for b in names:
+    made = L.make(b, os.environ.get("G09_SEED") or L.SEED)
+    if setting != "baseline":
+        made = L.inject(made, setting)
+    r = L.run(made, rep)
+    got = {k: v["count"] for k, v in r["ledger"]["dispositions"].items()}
+    out.append({"business": b, "injected": made.get("injected", []), "differences": r["differences"],
+                "truth_counts": L.counts(made["truth"]), "ledger_counts": got})
+with open(data_path("lab_e3_result.json"), "w", encoding="utf-8", newline="\n") as f:
+    json.dump(out, f)
+'''
+
+
+def e3_migration_scenarios(arm: Dict[str, Any], seed: str, trial: int) -> Dict[str, Any]:
+    """E3: the arm's setting (scenario=baseline | scenario=<injection>) run in the arm's copy; the end state is each
+    business's ledger against its ground truth."""
+    from agentic_core.migration import lab_scenarios as L
+    setting = str(arm.get("setting") or "")
+    name = setting.split("=", 1)[1] if setting.startswith("scenario=") else ""
+    if name != "baseline" and not (L.INJECTIONS.get(name) or {}).get("here"):
+        raise ValueError(f"E3's arm setting is scenario=baseline or an injection driven here, not {setting!r}")
+    ran = _contained_child(arm, _E3_CHILD, {"G41_SETTING": name, "G09_SEED": str(seed)}, 600.0)
+    p = pathlib.Path(arm["data"]) / "lab_e3_result.json"
+    try:
+        result = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        result = None
+    return {"scenario": name, "results": result, "child": ran}
+
+
 DRIVES: Dict[str, Callable[..., Dict[str, Any]]] = {
     "e1_overlapping_screens": e1_overlapping_screens,
     "environment_request": environment_request,
     "e2_routing_tie_break": e2_routing_tie_break,
+    "e3_migration_scenarios": e3_migration_scenarios,
 }

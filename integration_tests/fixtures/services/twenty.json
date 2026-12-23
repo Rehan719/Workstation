@@ -31,10 +31,10 @@
        },
        "phones": {
         "primaryPhoneNumber": "7700900120",
-        "primaryPhoneCountryCode": "+44"
+        "primaryPhoneCountryCode": "GB",
+        "primaryPhoneCallingCode": "+44"
        },
        "jobTitle": "Buyer",
-       "city": "Exampletown",
        "companyId": "c0000000-0000-4000-8000-000000000001",
        "createdAt": "2026-09-10T09:00:00.000Z"
       },
@@ -50,10 +50,10 @@
        },
        "phones": {
         "primaryPhoneNumber": "7700900127",
-        "primaryPhoneCountryCode": "+44"
+        "primaryPhoneCountryCode": "GB",
+        "primaryPhoneCallingCode": "+44"
        },
        "jobTitle": "=SUM(1,2) planner",
-       "city": "Sampleford",
        "companyId": "c0000000-0000-4000-8000-000000000002",
        "createdAt": "2026-09-11T09:00:00.000Z"
       },
@@ -69,10 +69,10 @@
        },
        "phones": {
         "primaryPhoneNumber": "7700900134",
-        "primaryPhoneCountryCode": "+44"
+        "primaryPhoneCountryCode": "GB",
+        "primaryPhoneCallingCode": "+44"
        },
        "jobTitle": "Director",
-       "city": "Mockbury",
        "companyId": "c0000000-0000-4000-8000-000000000003",
        "createdAt": "2026-09-12T09:00:00.000Z"
       },
@@ -88,10 +88,10 @@
        },
        "phones": {
         "primaryPhoneNumber": "7700900141",
-        "primaryPhoneCountryCode": "+44"
+        "primaryPhoneCountryCode": "GB",
+        "primaryPhoneCallingCode": "+44"
        },
        "jobTitle": "Buyer",
-       "city": "Fixton",
        "companyId": "c0000000-0000-4000-8000-000000000001",
        "createdAt": "2026-09-13T09:00:00.000Z"
       },
@@ -107,10 +107,10 @@
        },
        "phones": {
         "primaryPhoneNumber": "7700900148",
-        "primaryPhoneCountryCode": "+44"
+        "primaryPhoneCountryCode": "GB",
+        "primaryPhoneCallingCode": "+44"
        },
        "jobTitle": "=SUM(1,2) planner",
-       "city": "Placeham",
        "companyId": "c0000000-0000-4000-8000-000000000002",
        "createdAt": "2026-09-14T09:00:00.000Z"
       },
@@ -126,10 +126,10 @@
        },
        "phones": {
         "primaryPhoneNumber": "7700900155",
-        "primaryPhoneCountryCode": "+44"
+        "primaryPhoneCountryCode": "GB",
+        "primaryPhoneCallingCode": "+44"
        },
        "jobTitle": "Director",
-       "city": "Exampletown",
        "companyId": "c0000000-0000-4000-8000-000000000003",
        "createdAt": "2026-09-15T09:00:00.000Z"
       }
@@ -162,7 +162,6 @@
        "domainName": {
         "primaryLinkUrl": "samplewood.example"
        },
-       "employees": 4,
        "address": {
         "addressCity": "Exampletown"
        },
@@ -174,7 +173,6 @@
        "domainName": {
         "primaryLinkUrl": "mockridge.example"
        },
-       "employees": 7,
        "address": {
         "addressCity": "Sampleford"
        },
@@ -186,7 +184,6 @@
        "domainName": {
         "primaryLinkUrl": "fixtureby.example"
        },
-       "employees": 10,
        "address": {
         "addressCity": "Mockbury"
        },

@@ -119,10 +119,24 @@ def _person_label(label: Any) -> str:
     return label
 
 
+def person_key_name(label: Any) -> str:
+    """The file name of a person's signing key: the sha-256 of their label (G36: the erasure removes it by this)."""
+    return "person-" + hashlib.sha256(_person_label(label).encode("utf-8")).hexdigest()[:32] + ".pem"
+
+
 def person_key(label: Any):
     """A person's signing key (made on first use, 0600), named by the sha-256 of the label."""
-    lab = _person_label(label)
-    return _key_file(KEYS_DIR, "person-" + hashlib.sha256(lab.encode("utf-8")).hexdigest()[:32] + ".pem")
+    return _key_file(KEYS_DIR, person_key_name(label))
+
+
+def forget_person_key(label: Any) -> bool:
+    """G36 (FU-2887) - the erasure of a person: their signing key removed, so nothing is signed in their name again
+    (mandates already signed stay verifiable by their certificate until they expire). True when one was removed."""
+    p = _dir(KEYS_DIR) / person_key_name(label)
+    if p.exists():
+        p.unlink()
+        return True
+    return False
 
 
 def closer_key():

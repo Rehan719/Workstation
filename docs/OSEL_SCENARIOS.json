@@ -269,10 +269,10 @@
   {
    "id": "OSEL-27",
    "scenario": "a synthetic business from a sole trader to a parent with two subsidiaries, run in the lab with failure injection",
-   "from": "P16.24 (BM-21, which shares this map's rows)",
+   "from": "P16.24 (BM-21, W3122, merged round G41: docs/LAB_EXPERIMENTS.json E3, agentic_core/migration/lab_scenarios.py)",
    "owner": {
-    "kind": "planned_round",
-    "guard": "G41 (BM-21, W3122): test_w3122_"
+    "kind": "existing_guard",
+    "guard": "test_w3122_"
    },
    "negative": "a scenario seeded from a person's or a customer's records"
   },

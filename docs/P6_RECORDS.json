@@ -1,0 +1,592 @@
+{
+ "about": "G57 (Q01: W1928; P6.14 clause 4): the Phase 6 records' stated parts. scripts/render_vision_carried.py reads this with the delivery plan's P6 block (each item's own cited guards), docs/HOLDS_REGISTER.json and docs/FOLLOWUPS.json (each item's open rows), and renders the completion records, X1-X20, Appendix A's and Part 0's carried-at tables and docs/HOLDS_REGISTER.md. A round that changes an item's state edits this file and re-renders; --check says when a rendering is stale.",
+ "as_of": "2026-12-21",
+ "items": {
+  "P6.1": {
+   "title": "Identity and roles: a second factor, an outside sign-in, the teacher role, institutions",
+   "rounds": [
+    "W1900",
+    "G46"
+   ],
+   "round_guards": [
+    "test_g46_"
+   ],
+   "state": "built and held: clauses 1-4 (W1900, G46); the outside sign-in (H10) never opens for a review account"
+  },
+  "P6.2": {
+   "title": "Administration, moderation, settings, the dictionary and the offline shell",
+   "rounds": [
+    "W1900",
+    "R04",
+    "G47",
+    "G48"
+   ],
+   "round_guards": [
+    "test_g47_",
+    "test_g48_"
+   ],
+   "state": "built and held: clause 1 (W1900), 2 and 5 (G48), 3 (R04, W2205), 4 and 6 (G47)"
+  },
+  "P6.3": {
+   "title": "Curriculum: authored lessons, tracks, quizzes and badges",
+   "rounds": [
+    "W1905",
+    "W1906",
+    "G49"
+   ],
+   "round_guards": [
+    "test_g49_"
+   ],
+   "state": "built and held: W1905, W1906, G49 (clauses 4 and 8)"
+  },
+  "P6.4": {
+   "title": "Memorisation extras and an adult's streak",
+   "rounds": [
+    "W1908",
+    "G49"
+   ],
+   "round_guards": [
+    "test_g49_"
+   ],
+   "state": "built and held; the method tips (clause 4) stay held for the scholar-reviewed source (FU-2145, the Owner's)"
+  },
+  "P6.5": {
+   "title": "The circle: coursework, more circles, the adult effort board, role-scoped counts",
+   "rounds": [
+    "G48",
+    "G49"
+   ],
+   "round_guards": [
+    "test_g48_",
+    "test_g49_"
+   ],
+   "state": "built and held: clauses 1-3 (G49), 4-5 (G48)"
+  },
+  "P6.6": {
+   "title": "Search, the companion, reflection and worship for adults",
+   "rounds": [
+    "W1911",
+    "G50",
+    "G65",
+    "G66",
+    "G67",
+    "G67b"
+   ],
+   "round_guards": [
+    "test_g50_",
+    "test_g66_",
+    "test_g67_",
+    "test_g67b_"
+   ],
+   "state": "built and held: every text a rostered scholar's words, every list empty until its source is named"
+  },
+  "P6.7": {
+   "title": "Community: boards, events, Ask a Scholar by people",
+   "rounds": [
+    "G51"
+   ],
+   "round_guards": [
+    "test_g51_"
+   ],
+   "state": "built and held (H14, H64, H65)"
+  },
+  "P6.8": {
+   "title": "Live teaching on the shared live core",
+   "rounds": [
+    "G17",
+    "G52"
+   ],
+   "round_guards": [
+    "test_g52_"
+   ],
+   "state": "built and held (H15): recording and transcription held for a recording policy"
+  },
+  "P6.9": {
+   "title": "Immersive learning",
+   "rounds": [
+    "W1918",
+    "G53"
+   ],
+   "round_guards": [
+    "test_g53_"
+   ],
+   "state": "built and held: clauses 1 and 3 (W1918), 2 (G53); X17's AR overlay waits for P6.16's calibration (FU-2173, the Owner's)"
+  },
+  "P6.10": {
+   "title": "The guardian's view, limits and digest",
+   "rounds": [
+    "W1958",
+    "G47"
+   ],
+   "round_guards": [
+    "test_g47_"
+   ],
+   "state": "built and held (H17)"
+  },
+  "P6.11": {
+   "title": "QEP as a trust with its own open books",
+   "rounds": [
+    "G56"
+   ],
+   "round_guards": [
+    "test_g56_"
+   ],
+   "state": "built and held (H18, H20); X13's real-money rail built and never opened (H25)"
+  },
+  "P6.12": {
+   "title": "Launch from an institution's learning platform",
+   "rounds": [
+    "G46"
+   ],
+   "round_guards": [
+    "test_g46_"
+   ],
+   "state": "built and held (H19, QEP_LAUNCH_ENABLED off)"
+  },
+  "P6.13": {
+   "title": "The Workstation's own engines: Describe, the Chief's voice, rendered video, output kinds",
+   "rounds": [
+    "G55"
+   ],
+   "round_guards": [
+    "test_g55_"
+   ],
+   "state": "built (G55); not marked done until its review's rows close"
+  },
+  "P6.14": {
+   "title": "Simulation, the Forge facilities, regulation that regulates, and the phase's records",
+   "rounds": [
+    "G55",
+    "G57"
+   ],
+   "round_guards": [
+    "test_g55_",
+    "test_g57_"
+   ],
+   "state": "built: clauses 1-2 (G55), 3-4 (G57); the regulation behind WORKSTATION_REGULATION, off"
+  },
+  "P6.15": {
+   "title": "An enterprise's customers",
+   "rounds": [
+    "G56"
+   ],
+   "round_guards": [
+    "test_g56_"
+   ],
+   "state": "built (G56): made-up customers only"
+  },
+  "P6.16": {
+   "title": "Scoring a recitation (X1, X2)",
+   "rounds": [
+    "W1951",
+    "W1952",
+    "G53"
+   ],
+   "round_guards": [
+    "test_g53_"
+   ],
+   "state": "built and held (H21); every take answers not assessed until the acoustic model is installed (FU-2163) and calibrated on teacher-marked recitations (FU-2173), the Owner's"
+  },
+  "P6.17": {
+   "title": "AI Ask-a-Scholar (X8, first form)",
+   "rounds": [
+    "G54"
+   ],
+   "round_guards": [],
+   "state": "NOT BUILT: its round (G54) has not landed; H22 has no site. This record is re-rendered when it lands"
+  },
+  "P6.18": {
+   "title": "The AI quoting the Qur'an by reference (X9, text form)",
+   "rounds": [
+    "W1956",
+    "W1957"
+   ],
+   "round_guards": [],
+   "state": "built and held (H34, H23); model-written Arabic is withheld until the licensed text file is pinned (FU-2164, the Owner's)"
+  },
+  "P6.19": {
+   "title": "Child accounts",
+   "rounds": [
+    "W1958",
+    "W1959",
+    "G47",
+    "G49"
+   ],
+   "round_guards": [
+    "test_g47_",
+    "test_g49_"
+   ],
+   "state": "built and held (H24, H17, H63): made-up children only; the child signs in only through its guardian"
+  },
+  "P6.20": {
+   "title": "The Owner's review accounts: three accounts, the holds register",
+   "rounds": [
+    "W1950",
+    "G46-G56"
+   ],
+   "round_guards": [],
+   "state": "built (W1950); every built hold of this phase is sited in the register (H22 waits for G54)"
+  },
+  "P6.21": {
+   "title": "The Owner's local preview of everything",
+   "rounds": [
+    "G01",
+    "G57"
+   ],
+   "round_guards": [
+    "test_g57_"
+   ],
+   "state": "built (W3400, G01); the checklist page is the preview's index and the autopilot's preview walk reports the holds shown per page (G57, FU-2482)"
+  }
+ },
+ "forbidden_forms": [
+  {
+   "id": "X1",
+   "form": "AI recitation scoring",
+   "decision": "BUILT, held",
+   "item": "P6.16",
+   "hold": "H21"
+  },
+  {
+   "id": "X2",
+   "form": "AI-scored adult practice competitions, labelled, prizes judged by people",
+   "decision": "BUILT, held",
+   "item": "P6.16",
+   "hold": "H21"
+  },
+  {
+   "id": "X3",
+   "form": "opt-in adult leaderboards in a private circle",
+   "decision": "BUILT, held",
+   "item": "P6.5",
+   "hold": "H12"
+  },
+  {
+   "id": "X4",
+   "form": "opt-in adult streaks",
+   "decision": "BUILT, held",
+   "item": "P6.4",
+   "hold": "H62"
+  },
+  {
+   "id": "X5",
+   "form": "placings for children, even private",
+   "decision": "KEPT OUT",
+   "item": "",
+   "hold": ""
+  },
+  {
+   "id": "X6",
+   "form": "emotion inference",
+   "decision": "KEPT OUT",
+   "item": "",
+   "hold": ""
+  },
+  {
+   "id": "X7",
+   "form": "the Fitrah aid as a score, a measurement, trait or comparison",
+   "decision": "KEPT OUT (the aid is built and never scores)",
+   "item": "P6.6",
+   "hold": "H13"
+  },
+  {
+   "id": "X8",
+   "form": "AI Ask-a-Scholar: the first form (the swarm form stays out)",
+   "decision": "TO BUILD (G54 not landed)",
+   "item": "P6.17",
+   "hold": "H22"
+  },
+  {
+   "id": "X9",
+   "form": "AI composing Qur'an Arabic: the text form in its safe form, by reference (the voice form stays out)",
+   "decision": "BUILT, held",
+   "item": "P6.18",
+   "hold": "H34"
+  },
+  {
+   "id": "X10",
+   "form": "machine translation of sacred text or a second rendering",
+   "decision": "KEPT OUT",
+   "item": "",
+   "hold": ""
+  },
+  {
+   "id": "X11",
+   "form": "flag-only AI moderation",
+   "decision": "BUILT, held",
+   "item": "P6.2",
+   "hold": "H59"
+  },
+  {
+   "id": "X12",
+   "form": "paid tiers or subscriptions for individuals",
+   "decision": "KEPT OUT",
+   "item": "",
+   "hold": ""
+  },
+  {
+   "id": "X13",
+   "form": "the real-money rail",
+   "decision": "BUILT, never opened (the money switch)",
+   "item": "P6.11",
+   "hold": "H25"
+  },
+  {
+   "id": "X14",
+   "form": "certificates in QEP's own name",
+   "decision": "KEPT OUT (until an accrediting partner is named)",
+   "item": "",
+   "hold": ""
+  },
+  {
+   "id": "X15",
+   "form": "child accounts",
+   "decision": "BUILT, held",
+   "item": "P6.19",
+   "hold": "H24"
+  },
+  {
+   "id": "X16",
+   "form": "live transcription",
+   "decision": "BUILT, held for a recording policy",
+   "item": "P6.8",
+   "hold": "H15"
+  },
+  {
+   "id": "X17",
+   "form": "the AR overlay, labelled AI",
+   "decision": "WAITS for P6.16's calibration (FU-2173)",
+   "item": "P6.9",
+   "hold": ""
+  },
+  {
+   "id": "X18",
+   "form": "the 2025 stack",
+   "decision": "KEPT OUT (dated technology, not a feature)",
+   "item": "",
+   "hold": ""
+  },
+  {
+   "id": "X19",
+   "form": "the reference-audio publisher's content or user data used for a model",
+   "decision": "KEPT OUT",
+   "item": "",
+   "hold": ""
+  },
+  {
+   "id": "X20",
+   "form": "a sponsored learner matched or named",
+   "decision": "KEPT OUT",
+   "item": "",
+   "hold": ""
+  }
+ ],
+ "part0": [
+  {
+   "text": "Opening (vision lines 3-5)",
+   "items": [
+    "P6.6",
+    "P6.3"
+   ]
+  },
+  {
+   "text": "Who QEP serves (lines 9-12)",
+   "items": [
+    "P6.1",
+    "P6.3",
+    "P6.19"
+   ]
+  },
+  {
+   "text": "Design principles (line 14)",
+   "items": [
+    "P6.2",
+    "P6.18"
+   ]
+  },
+  {
+   "text": "First release: memorization and written recall (lines 18-25)",
+   "items": [
+    "P6.4"
+   ]
+  },
+  {
+   "text": "First release: listen, follow, and replay (lines 27-31)",
+   "items": [
+    "P6.16"
+   ]
+  },
+  {
+   "text": "Evidence needed to release the slice (lines 33-38)",
+   "items": [
+    "P6.20",
+    "P6.21"
+   ]
+  },
+  {
+   "text": "Platform scope and delivery, the fifteen rows (lines 40-60)",
+   "items": [
+    "P6.1",
+    "P6.2",
+    "P6.3",
+    "P6.4",
+    "P6.5",
+    "P6.6",
+    "P6.7",
+    "P6.8",
+    "P6.9",
+    "P6.10",
+    "P6.11",
+    "P6.12"
+   ]
+  },
+  {
+   "text": "Curriculum and teaching (lines 62-68)",
+   "items": [
+    "P6.3",
+    "P6.5"
+   ]
+  },
+  {
+   "text": "Source integrity and scholarly review (lines 72-78)",
+   "items": [
+    "P6.17",
+    "P6.18"
+   ]
+  },
+  {
+   "text": "Privacy, motivation, and children's safety (lines 80-86)",
+   "items": [
+    "P6.10",
+    "P6.19",
+    "P6.20"
+   ]
+  },
+  {
+   "text": "Stewardship and partnerships (lines 88-92)",
+   "items": [
+    "P6.11"
+   ]
+  },
+  {
+   "text": "Build from Workstation (lines 94-106)",
+   "items": [
+    "P6.13",
+    "P6.14",
+    "P6.21"
+   ]
+  }
+ ],
+ "appendix_a_features": [
+  {
+   "n": 1,
+   "feature": "Identity and profiles",
+   "items": [
+    "P6.1",
+    "P6.19"
+   ]
+  },
+  {
+   "n": 2,
+   "feature": "Tajwid learning and reference listening",
+   "items": [
+    "P6.16"
+   ]
+  },
+  {
+   "n": 3,
+   "feature": "Memorization",
+   "items": [
+    "P6.4"
+   ]
+  },
+  {
+   "n": 4,
+   "feature": "Motivation and judged events",
+   "items": [
+    "P6.4",
+    "P6.5",
+    "P6.16"
+   ]
+  },
+  {
+   "n": 5,
+   "feature": "Learner curriculum",
+   "items": [
+    "P6.3"
+   ]
+  },
+  {
+   "n": 6,
+   "feature": "Educator tools",
+   "items": [
+    "P6.5"
+   ]
+  },
+  {
+   "n": 7,
+   "feature": "Community",
+   "items": [
+    "P6.7"
+   ]
+  },
+  {
+   "n": 8,
+   "feature": "Live teaching",
+   "items": [
+    "P6.8"
+   ]
+  },
+  {
+   "n": 9,
+   "feature": "Immersive learning",
+   "items": [
+    "P6.9"
+   ]
+  },
+  {
+   "n": 10,
+   "feature": "Guided reflection",
+   "items": [
+    "P6.6"
+   ]
+  },
+  {
+   "n": 11,
+   "feature": "Collaborative learning insights",
+   "items": [
+    "P6.5"
+   ]
+  },
+  {
+   "n": 12,
+   "feature": "Adaptive experience",
+   "items": [
+    "P6.2"
+   ]
+  },
+  {
+   "n": 13,
+   "feature": "Access, languages and completion",
+   "items": [
+    "P6.2",
+    "P6.3"
+   ]
+  },
+  {
+   "n": 14,
+   "feature": "Donations and stewardship",
+   "items": [
+    "P6.11"
+   ]
+  },
+  {
+   "n": 15,
+   "feature": "Administration and safeguards",
+   "items": [
+    "P6.2",
+    "P6.20"
+   ]
+  }
+ ]
+}

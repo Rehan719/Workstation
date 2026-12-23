@@ -81,14 +81,14 @@ export const LearnTeachModule: React.FC = () => {
   return (
     <div className="space-y-10">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-        <Card className="p-10 border-aura/20 bg-aura/5">
+        <Card className="p-10 border-aura/20 bg-accent/5">
           <div className="flex items-center gap-6 mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-aura flex items-center justify-center text-sovereign">
+            <div className="w-16 h-16 rounded-2xl bg-accent flex items-center justify-center text-accent-ink">
               <User size={32} />
             </div>
             <div>
-              <h3 className="text-2xl font-black text-white uppercase">Learner Dashboard</h3>
-              <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Personalized Learning Path</p>
+              <h3 className="text-2xl font-black text-ink uppercase">Learner Dashboard</h3>
+              <p className="text-xs font-black text-ink-muted uppercase tracking-widest">Personalized Learning Path</p>
             </div>
           </div>
           {/* W439 refuter catch: two hardcoded rows ("Surah Al-Baqarah (1-5)" with Resume,
@@ -96,37 +96,37 @@ export const LearnTeachModule: React.FC = () => {
               constants presented as state; "Resume" asserted progress nothing recorded. The real
               per-learner record lives in the QEP hifz store; this card points there instead of
               inventing a path. (The navs also targeted /qep-religion, which is not a route.) */}
-          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
-             <p className="text-xs text-slate-400 font-semibold leading-relaxed mb-4">
+          <div className="p-6 rounded-2xl bg-surface border border-subtle">
+             <p className="text-xs text-ink-muted font-semibold leading-relaxed mb-4">
                 Your real learning path is your hifz schedule — the ayaat you scheduled, what is
                 due today, and your recorded reviews live in the QEP studio.
              </p>
-             <Button onClick={() => navigate('/qep')} variant="outline" className="text-[10px]">Open QEP studio</Button>
+             <Button onClick={() => navigate('/qep')} variant="outline" className="text-xs">Open QEP studio</Button>
           </div>
         </Card>
 
         <Card className="p-10 border-highlight/20 bg-highlight/5">
           <div className="flex items-center gap-6 mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-highlight flex items-center justify-center text-sovereign">
+            <div className="w-16 h-16 rounded-2xl bg-highlight flex items-center justify-center text-accent-ink">
               <GraduationCap size={32} />
             </div>
             <div>
-              <h3 className="text-2xl font-black text-white uppercase">Educator Portal</h3>
-              <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Class Management & Analytics</p>
+              <h3 className="text-2xl font-black text-ink uppercase">Educator Portal</h3>
+              <p className="text-xs font-black text-ink-muted uppercase tracking-widest">Class Management & Analytics</p>
             </div>
           </div>
           {/* W439 — "Total Students: 42" and "Avg. Mastery: 88%" tiles sat here as literals.
               This file's own W403 comment already said "the 42 students were invented too, since
               nothing counts students anywhere" — the toast was fixed then, the tiles were not. */}
-          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
-             <p className="text-xs text-slate-500 font-semibold leading-relaxed">
+          <div className="p-6 rounded-2xl bg-surface border border-subtle">
+             <p className="text-xs text-ink-muted font-semibold leading-relaxed">
                 No class roster exists on this deployment — student counts and mastery analytics
                 appear when a real roster records them, never before.
              </p>
           </div>
-          <Button onClick={generateReport} disabled={reportLoading} className="w-full mt-6 bg-highlight text-sovereign uppercase font-black text-xs py-4">{reportLoading ? 'Generating…' : 'Generate a study-plan frame'}</Button>
+          <Button onClick={generateReport} disabled={reportLoading} className="w-full mt-6 bg-highlight text-accent-ink uppercase font-black text-xs py-4">{reportLoading ? 'Generating…' : 'Generate a study-plan frame'}</Button>
           {reportError && (
-            <p role="alert" className="mt-3 text-[10px] font-bold text-vital leading-relaxed">{reportError}</p>
+            <p role="alert" className="mt-3 text-xs font-bold text-danger leading-relaxed">{reportError}</p>
           )}
           {/* P3.10 — WHY THERE IS NOTHING, when there is nothing. A withheld plan with an empty panel
               beneath it reads as a broken feature; the gate returns a sentence saying whether no scholar
@@ -136,16 +136,16 @@ export const LearnTeachModule: React.FC = () => {
           {reviewState && !report && (
             <div data-testid="learnteach-review-state"
                  className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
-              <p data-testid="learnteach-review-heading" className="text-[8px] font-black uppercase tracking-widest text-amber-400/80 mb-2">
+              <p data-testid="learnteach-review-heading" className="text-xs font-semibold text-warn mb-2">
                 {reviewState === "withheld" ? "withheld" : `withheld — ${reviewState}`}
               </p>
-              <p data-testid="learnteach-review-note" className="text-[10px] text-slate-300 leading-relaxed font-medium">
+              <p data-testid="learnteach-review-note" className="text-xs text-ink-secondary leading-relaxed font-medium">
                 {reviewNote}
               </p>
             </div>
           )}
           {report && (
-            <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-950 p-4">
+            <div className="mt-4 rounded-2xl border border-subtle bg-overlay p-4">
               {/* W593 (FU-420, M1 R1.1) — WHAT SERVED IT, AND WHAT IT IS NOT. This rendered a bare <pre>
                   of floor-composed Qur'an curriculum with no badge, no AI-assisted label and no teacher
                   referral, while every sibling tool on this hub carries all three. §11 binds hardest on
@@ -155,7 +155,7 @@ export const LearnTeachModule: React.FC = () => {
                   const pb = provenanceBadge(reportServedBy);
                   return <span title={pb.title}
                                data-testid="qep-studyframe-provenance"
-                               className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${pb.cls}`}>
+                               className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${pb.cls}`}>
                     {pb.label}
                   </span>;
                 })()}
@@ -165,7 +165,7 @@ export const LearnTeachModule: React.FC = () => {
                   the moment a scholar approves something — and a page that understates its own review
                   is as wrong as one that overstates it. The referral to a teacher stays either way:
                   an approved study plan is still not a substitute for one. */}
-              <p data-testid="learnteach-plan-caption" className="mb-3 text-[10px] font-bold text-highlight leading-relaxed">
+              <p data-testid="learnteach-plan-caption" className="mb-3 text-xs font-bold text-highlight leading-relaxed">
                 {reviewState === "approved"
                   ? <>Reviewed study plan for Qur'an study. {reviewNote} It remains a study plan and not
                       scholarship: study with a qualified teacher.</>
@@ -174,7 +174,7 @@ export const LearnTeachModule: React.FC = () => {
                       select what a learner should study. Study with a qualified teacher.</>}
               </p>
               <div className="max-h-72 overflow-y-auto">
-                <pre className="whitespace-pre-wrap text-[10px] text-slate-300 leading-relaxed font-medium">{report}</pre>
+                <pre className="whitespace-pre-wrap text-xs text-ink-secondary leading-relaxed font-medium">{report}</pre>
               </div>
             </div>
           )}
@@ -182,8 +182,8 @@ export const LearnTeachModule: React.FC = () => {
       </div>
 
       <Card className="p-10">
-        <h4 className="text-xl font-black text-white uppercase tracking-tight mb-8 flex items-center gap-4">
-           <Shield size={24} className="text-aura" />
+        <h4 className="text-xl font-black text-ink uppercase tracking-tight mb-8 flex items-center gap-4">
+           <Shield size={24} className="text-accent" />
            Scholar Governance Board
         </h4>
         {/* W403 — this listed three invented names ("Sheikh Al-Ghauri", "Dr. Fatima Zahra",
@@ -201,7 +201,7 @@ export const LearnTeachModule: React.FC = () => {
         {/* W797 (FU-980, ledger v17 R1[3]) - THE SENTENCE FOLLOWS THE ROSTER. It said the roster was EMPTY
             whatever the roster held: true on a deployment with nobody on it, false the day the Owner adds a
             scholar. Each of the three states (not read, empty, some on it) has its own sentence. */}
-        <p data-testid="learnteach-scholar-board" className="text-xs text-slate-500 font-semibold leading-relaxed max-w-2xl">
+        <p data-testid="learnteach-scholar-board" className="text-xs text-ink-muted font-semibold leading-relaxed max-w-2xl">
           {gateScholars === undefined ? (
             <>Reading the scholar roster…</>
           ) : gateScholars === null ? (
@@ -226,7 +226,7 @@ export const LearnTeachModule: React.FC = () => {
           )}
         </p>
         {gateScholars === null && rosterErr && (
-          <p role="alert" data-testid="learnteach-roster-unread" className="mt-3 text-[10px] font-bold text-vital leading-relaxed max-w-2xl">
+          <p role="alert" data-testid="learnteach-roster-unread" className="mt-3 text-xs font-bold text-danger leading-relaxed max-w-2xl">
             The roster could not be read: {rosterErr}
           </p>
         )}

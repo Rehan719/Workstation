@@ -1,0 +1,271 @@
+{
+ "about": "THE COVERAGE MATRIX (W3333, AP-34, P17.33; merged round G41). Every realm and domain against every spoken protocol namespace of docs/PROTOCOL_REGISTER.json: allowed_outward, internal_only or refused, each cell with the rule that sets it. A cell says what MAY cross; it sets no switch and sends nothing: every activation stays off until its own item (PROTOCOL_REGISTER activation_item) and the Owner's word. The A2A Agent Card (agentic_core/interop/a2a/card.py, AP-07) reads its outward list from the A2A column; AG-UI and A2UI are rendered only inside the platform's own pages, so nothing in them is outward. A registration's row is found by its id's prefix first, then by its data class (agentic_core/interop/coverage.py row_for); a registration no row names is refused outward.",
+ "values": {
+  "allowed_outward": "may be offered across the namespace to a listed peer, once its activation is on",
+  "internal_only": "used inside this platform only; never offered to anyone outside it",
+  "refused": "never crosses the namespace, inward or outward"
+ },
+ "namespaces": [
+  "A2A",
+  "AG_UI",
+  "A2UI",
+  "MCP",
+  "ACP_CLIENT",
+  "ACP_COMMERCE",
+  "AP2"
+ ],
+ "rules": {
+  "R1": "platform metadata (the registry, contracts, availability, plan counts) holds no person's or customer's material",
+  "R2": "entity metadata crosses only to the entity owner's own machine under a grant (MCP-A03/B04); A2A between entities stays inside one instance under an MCP-C01 agreement (AP-11)",
+  "R3": "a person's own words and repository text stay inside the platform (docs/PERMITTED_USE.json)",
+  "R4": "religion, care and health, children's education and legal: refused outward (the Owner's ruling 4 of 2026-11-27, the 2026-10-03c ruling, P17 design S-4)",
+  "R5": "employment: internal only (the employment rules; no outward agent reads a person's employment record)",
+  "R6": "a customer's import, incident data and peer material never leave (data_class.BARRED)",
+  "R7": "commerce: synthetic mode only; real money is refused (P17.45, OD-P7); the commerce protocols' own rules apply"
+ },
+ "rows": [
+  {
+   "realm": "platform",
+   "domain": "platform metadata",
+   "data_classes": [
+    "platform_metadata"
+   ],
+   "id_prefixes": [],
+   "rule": "R1",
+   "cells": {
+    "A2A": "allowed_outward",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "allowed_outward",
+    "ACP_CLIENT": "internal_only",
+    "ACP_COMMERCE": "internal_only",
+    "AP2": "internal_only"
+   }
+  },
+  {
+   "realm": "entity",
+   "domain": "entity metadata",
+   "data_classes": [
+    "entity_metadata"
+   ],
+   "id_prefixes": [],
+   "rule": "R2",
+   "cells": {
+    "A2A": "internal_only",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "allowed_outward",
+    "ACP_CLIENT": "internal_only",
+    "ACP_COMMERCE": "internal_only",
+    "AP2": "internal_only"
+   }
+  },
+  {
+   "realm": "person",
+   "domain": "a person's own words",
+   "data_classes": [
+    "person_entered"
+   ],
+   "id_prefixes": [],
+   "rule": "R3",
+   "cells": {
+    "A2A": "internal_only",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "internal_only",
+    "ACP_CLIENT": "internal_only",
+    "ACP_COMMERCE": "internal_only",
+    "AP2": "internal_only"
+   }
+  },
+  {
+   "realm": "platform",
+   "domain": "repository text",
+   "data_classes": [
+    "repository_text"
+   ],
+   "id_prefixes": [],
+   "rule": "R3",
+   "cells": {
+    "A2A": "internal_only",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "internal_only",
+    "ACP_CLIENT": "internal_only",
+    "ACP_COMMERCE": "internal_only",
+    "AP2": "internal_only"
+   }
+  },
+  {
+   "realm": "entity",
+   "domain": "religion",
+   "data_classes": [
+    "religious_content"
+   ],
+   "id_prefixes": [
+    "form_rel_"
+   ],
+   "rule": "R4",
+   "cells": {
+    "A2A": "refused",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "refused",
+    "ACP_CLIENT": "refused",
+    "ACP_COMMERCE": "refused",
+    "AP2": "refused"
+   }
+  },
+  {
+   "realm": "person",
+   "domain": "care and health",
+   "data_classes": [
+    "care_health"
+   ],
+   "id_prefixes": [
+    "form_care_"
+   ],
+   "rule": "R4",
+   "cells": {
+    "A2A": "refused",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "refused",
+    "ACP_CLIENT": "refused",
+    "ACP_COMMERCE": "refused",
+    "AP2": "refused"
+   }
+  },
+  {
+   "realm": "person",
+   "domain": "children's education",
+   "data_classes": [
+    "children_education"
+   ],
+   "id_prefixes": [
+    "form_edu_"
+   ],
+   "rule": "R4",
+   "cells": {
+    "A2A": "refused",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "refused",
+    "ACP_CLIENT": "refused",
+    "ACP_COMMERCE": "refused",
+    "AP2": "refused"
+   }
+  },
+  {
+   "realm": "entity",
+   "domain": "legal",
+   "data_classes": [
+    "legal_matter"
+   ],
+   "id_prefixes": [
+    "form_law_"
+   ],
+   "rule": "R4",
+   "cells": {
+    "A2A": "refused",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "refused",
+    "ACP_CLIENT": "refused",
+    "ACP_COMMERCE": "refused",
+    "AP2": "refused"
+   }
+  },
+  {
+   "realm": "entity",
+   "domain": "employment",
+   "data_classes": [],
+   "id_prefixes": [
+    "form_emp_",
+    "form_hr_"
+   ],
+   "rule": "R5",
+   "cells": {
+    "A2A": "internal_only",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "internal_only",
+    "ACP_CLIENT": "internal_only",
+    "ACP_COMMERCE": "internal_only",
+    "AP2": "internal_only"
+   }
+  },
+  {
+   "realm": "entity",
+   "domain": "a customer's import",
+   "data_classes": [
+    "customer_import"
+   ],
+   "id_prefixes": [],
+   "rule": "R6",
+   "cells": {
+    "A2A": "refused",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "refused",
+    "ACP_CLIENT": "refused",
+    "ACP_COMMERCE": "refused",
+    "AP2": "refused"
+   }
+  },
+  {
+   "realm": "platform",
+   "domain": "incidents",
+   "data_classes": [
+    "incident_data"
+   ],
+   "id_prefixes": [],
+   "rule": "R6",
+   "cells": {
+    "A2A": "refused",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "refused",
+    "ACP_CLIENT": "refused",
+    "ACP_COMMERCE": "refused",
+    "AP2": "refused"
+   }
+  },
+  {
+   "realm": "platform",
+   "domain": "peer material",
+   "data_classes": [
+    "peer_material"
+   ],
+   "id_prefixes": [],
+   "rule": "R6",
+   "cells": {
+    "A2A": "refused",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "refused",
+    "ACP_CLIENT": "refused",
+    "ACP_COMMERCE": "refused",
+    "AP2": "refused"
+   }
+  },
+  {
+   "realm": "entity",
+   "domain": "commerce (synthetic mode)",
+   "data_classes": [],
+   "id_prefixes": [
+    "form_com_"
+   ],
+   "rule": "R7",
+   "cells": {
+    "A2A": "internal_only",
+    "AG_UI": "internal_only",
+    "A2UI": "internal_only",
+    "MCP": "internal_only",
+    "ACP_CLIENT": "internal_only",
+    "ACP_COMMERCE": "allowed_outward",
+    "AP2": "allowed_outward"
+   }
+  }
+ ]
+}

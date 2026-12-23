@@ -20,10 +20,10 @@ export interface AssignmentRow {
   you_review: boolean; you_are_responsible: boolean;
 }
 
-const head = 'text-[10px] font-black uppercase tracking-widest text-highlight';
-const small = 'text-[11px] text-slate-400 leading-relaxed';
-const field = 'bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white';
-const act = 'text-[10px] font-bold text-aura underline disabled:text-slate-600 disabled:no-underline';
+const head = 'text-xs font-semibold text-highlight';
+const small = 'text-xs text-ink-muted leading-relaxed';
+const field = 'bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink';
+const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 
 export const Assignments: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const base = `/api/v1/org/${encodeURIComponent(vsbId)}/assignments`;
@@ -46,7 +46,7 @@ export const Assignments: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       .catch(e => setSaid(errorMessage(e)));
   };
 
-  if (refused) return <p role="alert" className="text-xs text-vital">{refused}</p>;
+  if (refused) return <p role="alert" className="text-xs text-danger">{refused}</p>;
   if (!rows) return null;
   return (
     <section aria-labelledby="assignments-head" className="space-y-3 mt-6">
@@ -55,22 +55,22 @@ export const Assignments: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       {rows.length === 0 && <p className={small}>No assignments of yours in this entity.</p>}
       <ul className="space-y-2" aria-label="Your assignments">
         {rows.map(a => (
-          <li key={a.assignment_id} data-testid={`assignment-${a.assignment_id}`} className="rounded-lg border border-slate-800 p-2 space-y-1">
-            <p className="text-xs text-white font-bold">{a.objective} <span className="text-slate-500 font-normal">({a.state})</span></p>
+          <li key={a.assignment_id} data-testid={`assignment-${a.assignment_id}`} className="rounded-lg border border-subtle p-2 space-y-1">
+            <p className="text-xs text-ink font-bold">{a.objective} <span className="text-ink-muted font-normal">({a.state})</span></p>
             <p className={small}>Responsible: {a.responsible.label} · checked by {a.human_review.label} · criterion: {a.acceptance_criterion}</p>
             <p className={small}>Authority: {a.authority?.kind === 'cca' ? `change record ${a.authority.cca_id} (${a.authority.tier})` : `the owner's word: ${a.authority?.said || ''}`}</p>
             {a.dependencies.map((d, i) => <p key={i} className={small}>Depends on: {d.assignment_id ? `${d.assignment_id} (${d.state})` : d.title}</p>)}
             {a.output && (
-              <div className="border border-slate-800 rounded p-2">
-                <p className="text-[10px] font-bold text-highlight">{a.output.label}</p>
-                <p className="text-xs text-slate-300 whitespace-pre-wrap">{a.output.text}</p>
+              <div className="border border-subtle rounded p-2">
+                <p className="text-xs font-bold text-highlight">{a.output.label}</p>
+                <p className="text-xs text-ink-secondary whitespace-pre-wrap">{a.output.text}</p>
               </div>
             )}
             {a.checks.map((c, i) => <p key={i} className={small}>Check by {c.by_label}: {c.met ? 'met' : 'not met'}: {c.note}</p>)}
             {a.failure && <p className={small}>Failed: {a.failure.error} ({a.failure.by_label})</p>}
             {a.state === 'open' && a.responsible.holder === 'person' && a.you_are_responsible && (
               <div className="flex gap-2 items-end">
-                <label className="text-xs text-slate-300 flex-1">Output
+                <label className="text-xs text-ink-secondary flex-1">Output
                   <textarea className={`${field} w-full`} value={output[a.assignment_id] || ''} onChange={e => setOutput({ ...output, [a.assignment_id]: e.target.value })} />
                 </label>
                 <button type="button" className={act} disabled={!(output[a.assignment_id] || '').trim()} onClick={() => call(`${base}/${a.assignment_id}/output`, { text: output[a.assignment_id] })}>Hand in</button>
@@ -81,7 +81,7 @@ export const Assignments: React.FC<{ vsbId: string }> = ({ vsbId }) => {
             )}
             {a.state === 'delivered' && a.you_review && (
               <div className="flex gap-2 items-end">
-                <label className="text-xs text-slate-300 flex-1">Your check against the criterion
+                <label className="text-xs text-ink-secondary flex-1">Your check against the criterion
                   <input className={`${field} w-full`} value={note[a.assignment_id] || ''} onChange={e => setNote({ ...note, [a.assignment_id]: e.target.value })} />
                 </label>
                 <button type="button" className={act} disabled={!(note[a.assignment_id] || '').trim()} onClick={() => call(`${base}/${a.assignment_id}/check`, { met: true, note: note[a.assignment_id] })}>Met: accept</button>
@@ -95,12 +95,12 @@ export const Assignments: React.FC<{ vsbId: string }> = ({ vsbId }) => {
         e.preventDefault();
         call(base, { ...form, owner_word: form.owner_word.trim() || null });
       }}>
-        <label className="text-xs text-slate-300">Objective <input className={field} value={form.objective} onChange={e => setForm({ ...form, objective: e.target.value })} /></label>
-        <label className="text-xs text-slate-300">Responsible seat <input className={field} value={form.responsible_seat} onChange={e => setForm({ ...form, responsible_seat: e.target.value })} /></label>
-        <label className="text-xs text-slate-300">Expected output <input className={field} value={form.expected_output} onChange={e => setForm({ ...form, expected_output: e.target.value })} /></label>
-        <label className="text-xs text-slate-300">Acceptance criterion <input className={field} value={form.acceptance_criterion} onChange={e => setForm({ ...form, acceptance_criterion: e.target.value })} /></label>
-        <label className="text-xs text-slate-300">Checked by (seat) <input className={field} value={form.review_seat} onChange={e => setForm({ ...form, review_seat: e.target.value })} /></label>
-        <label className="text-xs text-slate-300">The owner&apos;s word <input className={field} value={form.owner_word} onChange={e => setForm({ ...form, owner_word: e.target.value })} /></label>
+        <label className="text-xs text-ink-secondary">Objective <input className={field} value={form.objective} onChange={e => setForm({ ...form, objective: e.target.value })} /></label>
+        <label className="text-xs text-ink-secondary">Responsible seat <input className={field} value={form.responsible_seat} onChange={e => setForm({ ...form, responsible_seat: e.target.value })} /></label>
+        <label className="text-xs text-ink-secondary">Expected output <input className={field} value={form.expected_output} onChange={e => setForm({ ...form, expected_output: e.target.value })} /></label>
+        <label className="text-xs text-ink-secondary">Acceptance criterion <input className={field} value={form.acceptance_criterion} onChange={e => setForm({ ...form, acceptance_criterion: e.target.value })} /></label>
+        <label className="text-xs text-ink-secondary">Checked by (seat) <input className={field} value={form.review_seat} onChange={e => setForm({ ...form, review_seat: e.target.value })} /></label>
+        <label className="text-xs text-ink-secondary">The owner&apos;s word <input className={field} value={form.owner_word} onChange={e => setForm({ ...form, owner_word: e.target.value })} /></label>
         <button type="submit" className={act} disabled={!form.objective || !form.acceptance_criterion || !form.review_seat}>Make the assignment</button>
       </form>
       <p role="status" aria-live="polite" className={small}>{said}</p>

@@ -152,23 +152,23 @@ export const KnowledgeSearch: React.FC = () => {
     }
   };
   return (
-    <section data-testid="support-knowledge" className="border border-slate-800 rounded-2xl p-6 bg-slate-900/40 space-y-3">
-      <h2 className="text-xl font-black uppercase tracking-wider text-slate-300">Known errors</h2>
+    <section data-testid="support-knowledge" className="border border-subtle rounded-2xl p-6 bg-surface/40 space-y-3">
+      <h2 className="text-xl font-black uppercase tracking-wider text-ink-secondary">Known errors</h2>
       <div className="flex gap-2">
         <input aria-label="Search the known errors" value={q} onChange={e => setQ(e.target.value)}
-          className="flex-1 bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-slate-200" />
+          className="flex-1 bg-overlay border border-subtle rounded-lg p-2 text-sm text-ink-secondary" />
         <button type="button" onClick={search} data-testid="support-knowledge-search"
-          className="px-4 py-2 rounded-lg bg-slate-800 text-slate-200 text-sm font-bold">Search</button>
+          className="px-4 py-2 rounded-lg bg-surface-raised text-ink-secondary text-sm font-bold">Search</button>
       </div>
-      {said && <p data-testid="support-knowledge-said" className="text-slate-500 text-xs">{said}</p>}
-      {rows && rows.length === 0 && <p data-testid="support-knowledge-none" className="text-slate-400 text-sm">No known error matches.</p>}
+      {said && <p data-testid="support-knowledge-said" className="text-ink-muted text-xs">{said}</p>}
+      {rows && rows.length === 0 && <p data-testid="support-knowledge-none" className="text-ink-muted text-sm">No known error matches.</p>}
       {rows && rows.map(r => (
-        <article key={r.id} data-testid="support-knowledge-record" className="border-t border-slate-800 pt-2 space-y-1">
-          <p className="text-slate-200 text-sm font-bold">{r.failure_class} on {r.service}</p>
-          <p data-testid="support-knowledge-untrusted" className="text-amber-400 text-xs">{r.untrusted_said}</p>
-          <p className="text-slate-300 text-sm whitespace-pre-wrap">{r.symptoms}</p>
-          <p className="text-slate-300 text-sm whitespace-pre-wrap">{r.procedure}</p>
-          <p className="text-slate-500 text-xs">review by {r.review_date}</p>
+        <article key={r.id} data-testid="support-knowledge-record" className="border-t border-subtle pt-2 space-y-1">
+          <p className="text-ink-secondary text-sm font-bold">{r.failure_class} on {r.service}</p>
+          <p data-testid="support-knowledge-untrusted" className="text-warn text-xs">{r.untrusted_said}</p>
+          <p className="text-ink-secondary text-sm whitespace-pre-wrap">{r.symptoms}</p>
+          <p className="text-ink-secondary text-sm whitespace-pre-wrap">{r.procedure}</p>
+          <p className="text-ink-muted text-xs">review by {r.review_date}</p>
         </article>
       ))}
     </section>
@@ -283,9 +283,9 @@ export const Support: React.FC = () => {
     <div className="space-y-10">
       <header>
         <h1 className="text-5xl font-black tracking-tighter uppercase flex items-center gap-3">
-          <LifeBuoy className="w-10 h-10 text-aura" /> Support
+          <LifeBuoy className="w-10 h-10 text-accent" /> Support
         </h1>
-        <p className="text-slate-500 font-bold max-w-2xl leading-relaxed mt-2">
+        <p className="text-ink-muted font-bold max-w-2xl leading-relaxed mt-2">
           Ask a technical question about this platform. Every answer says what served it and how long that
           took; whether it resolved anything is yours to say, not ours.
         </p>
@@ -297,27 +297,27 @@ export const Support: React.FC = () => {
           onChange={e => setQuery(e.target.value)}
           rows={3}
           placeholder="What is going wrong?"
-          className="w-full bg-slate-900/60 border border-slate-700 rounded-xl p-4 text-slate-200 font-medium"
+          className="w-full bg-surface/60 border border-subtle rounded-xl p-4 text-ink-secondary font-medium"
         />
         <button
           type="button" onClick={ask} disabled={asking || !query.trim()}
-          className="px-6 py-3 rounded-xl bg-aura/20 text-aura font-black uppercase tracking-widest disabled:opacity-40"
+          className="px-6 py-3 rounded-xl bg-accent/20 text-accent font-semibold disabled:opacity-40"
         >
           {asking ? 'Asking…' : 'Ask'}
         </button>
-        {err && <div role="alert" className="text-vital font-bold">{err}</div>}
+        {err && <div role="alert" className="text-danger font-bold">{err}</div>}
         {/* W2100 - who reads a ticket: nobody is notified, and the page says so before anyone asks */}
         <p data-testid="support-staffing" className="text-amber-400 text-sm font-bold">{staffing}</p>
       </section>
 
       {ans && (
-        <section className="space-y-4 border border-slate-800 rounded-2xl p-6 bg-slate-900/40">
+        <section className="space-y-4 border border-subtle rounded-2xl p-6 bg-surface/40">
           {/* A failed call is a failure on screen. Rendering `answer ?? ''` would make it an empty answer. */}
           {ans.answered && ans.answer ? (
             // W1255 - the answer, rendered by the shared renderer: printed as it came, it reached the asker as raw markdown
-            <div data-testid="support-answer" className="text-slate-200 leading-relaxed space-y-1"><RichText text={ans.answer} /></div>
+            <div data-testid="support-answer" className="text-ink-secondary leading-relaxed space-y-1"><RichText text={ans.answer} /></div>
           ) : (
-            <div role="alert" className="flex items-start gap-2 text-amber-400 font-bold">
+            <div role="alert" className="flex items-start gap-2 text-warn font-bold">
               <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
               <span>No answer was produced for this ticket. {ans.provenance.provenance_basis}</span>
             </div>
@@ -327,37 +327,37 @@ export const Support: React.FC = () => {
             <div className="flex items-center gap-3 flex-wrap">
               <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${badge.cls}`}
                     title={badge.title}>{badge.label}</span>
-              <span className="text-slate-500 text-xs font-bold">{ans.provenance.latency_ms} ms measured</span>
+              <span className="text-ink-muted text-xs font-bold">{ans.provenance.latency_ms} ms measured</span>
               {/* The backend's own sentence, not a second wording of it. Both branches of the append carry
                   a basis for exactly this reason: a page that paraphrases "appended" and "not appended"
                   itself is a second place the truth can drift, and the drift always favours the happy one.
                   It also matters here because the attestation is an UNSIGNED digest when no key is
                   configured, and only the backend knows which of those two it just produced. */}
-              <span className="text-slate-600 text-xs font-bold">{ans.ledger.basis}</span>
+              <span className="text-ink-muted text-xs font-bold">{ans.ledger.basis}</span>
             </div>
           )}
 
-          {ans.state_words && <p data-testid="support-answer-state" className="text-slate-500 text-xs font-bold uppercase tracking-wider">{ans.state_words}</p>}
+          {ans.state_words && <p data-testid="support-answer-state" className="text-ink-muted text-xs font-bold uppercase tracking-wider">{ans.state_words}</p>}
           {/* RESOLVED IS ITS OWN STATE. Nothing above writes it. */}
-          <div className="border-t border-slate-800 pt-4 space-y-3">
-            <p className="text-slate-400 text-sm font-bold">{ans.next_step}</p>
+          <div className="border-t border-subtle pt-4 space-y-3">
+            <p className="text-ink-muted text-sm font-bold">{ans.next_step}</p>
             {confirmed === null ? (
               <>
-                <p className="text-slate-500 text-xs font-bold italic">{ans.resolved_basis}</p>
+                <p className="text-ink-muted text-xs font-bold italic">{ans.resolved_basis}</p>
                 <div className="flex gap-3">
                   <button type="button" onClick={() => confirm(true)}
-                          className="px-4 py-2 rounded-lg bg-emerald-500/15 text-emerald-400 font-black text-sm uppercase flex items-center gap-2">
+                          className="px-4 py-2 rounded-lg bg-emerald-500/15 text-ok font-black text-sm uppercase flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4" /> This resolved it
                   </button>
                   <button type="button" onClick={() => confirm(false)}
-                          className="px-4 py-2 rounded-lg bg-rose-500/15 text-rose-400 font-black text-sm uppercase flex items-center gap-2">
+                          className="px-4 py-2 rounded-lg bg-rose-500/15 text-danger font-black text-sm uppercase flex items-center gap-2">
                     <XCircle className="w-4 h-4" /> It did not
                   </button>
                 </div>
-                {confirmErr && <p role="alert" className="text-vital text-xs font-bold" data-testid="support-confirm-error">{confirmErr}</p>}
+                {confirmErr && <p role="alert" className="text-danger text-xs font-bold" data-testid="support-confirm-error">{confirmErr}</p>}
               </>
             ) : (
-              <p className={`font-black text-sm uppercase ${confirmed ? 'text-emerald-400' : 'text-rose-400'}`}>
+              <p className={`font-black text-sm uppercase ${confirmed ? 'text-ok' : 'text-danger'}`}>
                 {confirmed ? 'Recorded as resolved — thank you.' : 'Recorded as unresolved. It stays open.'}
               </p>
             )}
@@ -369,31 +369,31 @@ export const Support: React.FC = () => {
       <KnowledgeSearch />
 
       {/* W2100 (P8.1) - the person's own tickets: each in its state's words, the moves it made, and a way back */}
-      <section data-testid="support-tickets" className="border border-slate-800 rounded-2xl p-6 bg-slate-900/40 space-y-4">
-        <h2 className="text-xl font-black uppercase tracking-wider flex items-center gap-2 text-slate-300">
+      <section data-testid="support-tickets" className="border border-subtle rounded-2xl p-6 bg-surface/40 space-y-4">
+        <h2 className="text-xl font-black uppercase tracking-wider flex items-center gap-2 text-ink-secondary">
           <LifeBuoy className="w-5 h-5" /> Your tickets
         </h2>
-        {tkErr && <div role="alert" data-testid="support-tickets-error" className="text-vital font-bold">{tkErr}</div>}
-        {!tkErr && !tk && <p className="text-slate-500 font-bold animate-pulse">Reading your tickets…</p>}
+        {tkErr && <div role="alert" data-testid="support-tickets-error" className="text-danger font-bold">{tkErr}</div>}
+        {!tkErr && !tk && <p className="text-ink-muted font-bold animate-pulse">Reading your tickets…</p>}
         {tk && (
           <>
-            <p data-testid="support-tickets-listed" className="text-slate-500 text-xs font-bold">{tk.listed_basis}</p>
-            <p className="text-slate-500 text-xs font-bold">{tk.unconfirmed_close_basis}</p>
-            {tk.tickets.length === 0 && <p data-testid="support-tickets-none" className="text-slate-400 font-bold">You have no tickets.</p>}
+            <p data-testid="support-tickets-listed" className="text-ink-muted text-xs font-bold">{tk.listed_basis}</p>
+            <p className="text-ink-muted text-xs font-bold">{tk.unconfirmed_close_basis}</p>
+            {tk.tickets.length === 0 && <p data-testid="support-tickets-none" className="text-ink-muted font-bold">You have no tickets.</p>}
             {tk.tickets.map(t => (
-              <article key={t.ticket_id} data-testid="support-ticket" className="border-t border-slate-800 pt-4 space-y-2">
+              <article key={t.ticket_id} data-testid="support-ticket" className="border-t border-subtle pt-4 space-y-2">
                 <div className="flex items-center gap-3 flex-wrap">
-                  <span data-testid="support-ticket-state" className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-slate-800 text-slate-300">{t.state_words ?? t.state}</span>
-                  <span className="text-slate-500 text-xs font-bold">asked {when(t.created_at)}</span>
+                  <span data-testid="support-ticket-state" className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-surface-raised text-ink-secondary">{t.state_words ?? t.state}</span>
+                  <span className="text-ink-muted text-xs font-bold">asked {when(t.created_at)}</span>
                 </div>
-                {t.query && <p className="text-slate-200 font-medium">{t.query}</p>}
-                {t.provenance_basis && <p className="text-slate-500 text-xs font-bold">{t.provenance_basis}</p>}
+                {t.query && <p className="text-ink-secondary font-medium">{t.query}</p>}
+                {t.provenance_basis && <p className="text-ink-muted text-xs font-bold">{t.provenance_basis}</p>}
                 {/* review 2 of A01 - a reopened ticket is not answered by anyone either: the sentence stands beside it too */}
                 {(t.escalated || t.state === 'reopened') && (
                   <p data-testid="support-ticket-staffing" className="text-amber-400 text-sm font-bold">{staffing}</p>
                 )}
                 {t.history.length > 0 && (
-                  <ol className="text-slate-500 text-xs font-bold space-y-0.5">
+                  <ol className="text-ink-muted text-xs font-bold space-y-0.5">
                     {t.history_not_shown > 0 && <li>{t.history_not_shown} earlier move(s) not shown</li>}
                     {t.history.map((h, i) => (
                       <li key={i}>{when(h.at)}: {h.state.replace(/_/g, ' ')}{h.by ? ` (${h.by})` : ''}</li>
@@ -401,7 +401,7 @@ export const Support: React.FC = () => {
                   </ol>
                 )}
                 {t.messages.map((m, i) => (
-                  <p key={i} className="text-slate-400 text-sm border-l-2 border-slate-700 pl-3">{m.words}</p>
+                  <p key={i} className="text-ink-muted text-sm border-l-2 border-subtle pl-3">{m.words}</p>
                 ))}
                 {t.may_reopen && (
                   <div className="flex gap-2 items-start flex-wrap">
@@ -410,86 +410,86 @@ export const Support: React.FC = () => {
                       value={reopenWords[t.ticket_id] ?? ''}
                       onChange={e => { const v = e.target.value; setReopenWords(w => ({ ...w, [t.ticket_id]: v })); }}
                       rows={2} placeholder="What still fails?"
-                      className="flex-1 min-w-[16rem] bg-slate-900/60 border border-slate-700 rounded-lg p-2 text-slate-200 text-sm"
+                      className="flex-1 min-w-[16rem] bg-surface/60 border border-subtle rounded-lg p-2 text-ink-secondary text-sm"
                     />
                     <button type="button" onClick={() => reopen(t)} disabled={!(reopenWords[t.ticket_id] ?? '').trim()}
-                            className="px-4 py-2 rounded-lg bg-slate-800 text-slate-200 font-black text-sm uppercase disabled:opacity-40">
+                            className="px-4 py-2 rounded-lg bg-surface-raised text-ink-secondary font-black text-sm uppercase disabled:opacity-40">
                       Reopen
                     </button>
                   </div>
                 )}
-                {reopenMsg[t.ticket_id] && <p data-testid="support-reopen-result" className="text-slate-400 text-xs font-bold">{reopenMsg[t.ticket_id]}</p>}
+                {reopenMsg[t.ticket_id] && <p data-testid="support-reopen-result" className="text-ink-muted text-xs font-bold">{reopenMsg[t.ticket_id]}</p>}
               </article>
             ))}
-            {tk.more_not_shown > 0 && <p className="text-slate-500 text-xs font-bold">{tk.more_not_shown} more not shown.</p>}
+            {tk.more_not_shown > 0 && <p className="text-ink-muted text-xs font-bold">{tk.more_not_shown} more not shown.</p>}
           </>
         )}
       </section>
 
       <section data-testid="support-satisfaction"
-               className="border border-slate-800 rounded-2xl p-6 bg-slate-900/40 space-y-3">
-        <h2 className="text-xl font-black uppercase tracking-wider flex items-center gap-2 text-slate-300">
+               className="border border-subtle rounded-2xl p-6 bg-surface/40 space-y-3">
+        <h2 className="text-xl font-black uppercase tracking-wider flex items-center gap-2 text-ink-secondary">
           <LifeBuoy className="w-5 h-5" /> Satisfaction — what people actually said
         </h2>
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">rate this platform</span>
+          <span className="text-ink-muted text-xs font-bold uppercase tracking-wider">rate this platform</span>
           {[1, 2, 3, 4, 5].map(n => (
             <button key={n} type="button" onClick={() => rate(n)} data-testid={`support-rate-${n}`}
-              className={`w-9 h-9 rounded-lg border font-black tabular-nums transition-colors ${rating === n ? 'border-aura/60 bg-aura/10 text-aura' : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-600'}`}>
+              className={`w-9 h-9 rounded-lg border font-black tabular-nums transition-colors ${rating === n ? 'border-aura/60 bg-accent/10 text-accent' : 'border-subtle bg-overlay text-ink-muted hover:border-strong'}`}>
               {n}
             </button>
           ))}
         </div>
-        {ratingMsg && <p data-testid="support-rating-result" className="text-slate-400 text-xs font-bold">{ratingMsg}</p>}
-        {satErr && <div role="alert" className="text-vital font-bold">{satErr} No figure is shown.</div>}
-        {!satErr && !sat && <p className="text-slate-500 font-bold animate-pulse">Reading the record…</p>}
+        {ratingMsg && <p data-testid="support-rating-result" className="text-ink-muted text-xs font-bold">{ratingMsg}</p>}
+        {satErr && <div role="alert" className="text-danger font-bold">{satErr} No figure is shown.</div>}
+        {!satErr && !sat && <p className="text-ink-muted font-bold animate-pulse">Reading the record…</p>}
         {sat && (
           <>
             {sat.state === 'not_measured' ? (
               /* NO NUMBER HERE, BY DESIGN — not a zero, not a one. Nobody has said anything, and that is
                  the absence of a signal rather than a low one. The backend's own sentence. */
               <p data-testid="support-satisfaction-not-measured"
-                 className="text-amber-400 font-bold leading-relaxed">{sat.basis}</p>
+                 className="text-warn font-bold leading-relaxed">{sat.basis}</p>
             ) : (
               <>
                 <p data-testid="support-satisfaction-mean"
-                   className="text-5xl font-black text-emerald-400 tabular-nums">
-                  {sat.mean} <span className="text-slate-600 text-2xl">from {sat.count} rating(s)</span>
+                   className="text-5xl font-black text-ok tabular-nums">
+                  {sat.mean} <span className="text-ink-muted text-2xl">from {sat.count} rating(s)</span>
                 </p>
-                <p className="text-slate-400 font-bold text-sm leading-relaxed">{sat.basis}</p>
+                <p className="text-ink-muted font-bold text-sm leading-relaxed">{sat.basis}</p>
               </>
             )}
             <p data-testid="support-satisfaction-explicit-only"
-               className="text-slate-600 text-xs font-bold leading-relaxed border-t border-slate-800 pt-3">
+               className="text-ink-muted text-xs font-bold leading-relaxed border-t border-subtle pt-3">
               {sat.method}
             </p>
           </>
         )}
       </section>
 
-      <section className="border border-slate-800 rounded-2xl p-6 bg-slate-900/40 space-y-3">
-        <h2 className="text-xl font-black uppercase tracking-wider flex items-center gap-2 text-slate-300">
+      <section className="border border-subtle rounded-2xl p-6 bg-surface/40 space-y-3">
+        <h2 className="text-xl font-black uppercase tracking-wider flex items-center gap-2 text-ink-secondary">
           <FileText className="w-5 h-5" /> Resolution record
         </h2>
-        {slaErr && <div role="alert" className="text-vital font-bold">{slaErr} No figure is shown.</div>}
-        {!slaErr && !sla && <p className="text-slate-500 font-bold animate-pulse">Reading the record…</p>}
+        {slaErr && <div role="alert" className="text-danger font-bold">{slaErr} No figure is shown.</div>}
+        {!slaErr && !sla && <p className="text-ink-muted font-bold animate-pulse">Reading the record…</p>}
         {sla && (
           <>
             {sla.unreadable ? (
-              <div role="alert" className="text-vital font-bold">{sla.basis}</div>
+              <div role="alert" className="text-danger font-bold">{sla.basis}</div>
             ) : sla.rate === null ? (
               /* NO NUMBER HERE, BY DESIGN — not a zero, not a one. The backend's own sentence. */
-              <p className="text-amber-400 font-bold leading-relaxed">{sla.basis}</p>
+              <p className="text-warn font-bold leading-relaxed">{sla.basis}</p>
             ) : (
               <>
-                <p className="text-5xl font-black text-emerald-400 tabular-nums">
-                  {sla.confirmed_resolved} <span className="text-slate-600 text-2xl">of</span>{' '}
+                <p className="text-5xl font-black text-ok tabular-nums">
+                  {sla.confirmed_resolved} <span className="text-ink-muted text-2xl">of</span>{' '}
                   {(sla.confirmed_resolved ?? 0) + (sla.confirmed_unresolved ?? 0)}
                 </p>
-                <p className="text-slate-400 font-bold text-sm leading-relaxed">{sla.basis}</p>
+                <p className="text-ink-muted font-bold text-sm leading-relaxed">{sla.basis}</p>
               </>
             )}
-            <p className="text-slate-600 text-xs font-bold leading-relaxed border-t border-slate-800 pt-3">
+            <p className="text-ink-muted text-xs font-bold leading-relaxed border-t border-subtle pt-3">
               {sla.method}
             </p>
           </>

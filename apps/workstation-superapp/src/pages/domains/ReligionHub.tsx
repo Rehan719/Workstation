@@ -25,10 +25,10 @@ interface Madhab { id: string; name: string; region: string; founder: string }
 const scholarReviewLines = (r: any) => (
   <>
     {typeof r?.review_note === 'string' && r.review_note !== '' && (
-      <p data-testid="scholar-review-note" className="text-[10px] text-amber-300 font-bold leading-snug">Scholar review — withheld: {r.review_note}</p>
+      <p data-testid="scholar-review-note" className="text-xs text-warn font-bold leading-snug">Scholar review — withheld: {r.review_note}</p>
     )}
     {r?.scholar_review?.state === 'approved' && typeof r?.scholar_review?.basis === 'string' && (
-      <p data-testid="scholar-review-approved" className="text-[10px] text-emerald-300 font-bold leading-snug">Scholar review: {r.scholar_review.basis}</p>
+      <p data-testid="scholar-review-approved" className="text-xs text-ok font-bold leading-snug">Scholar review: {r.scholar_review.basis}</p>
     )}
   </>
 );
@@ -69,22 +69,22 @@ export const ReligionHub: React.FC = () => {
     <div className="space-y-12 pb-24">
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
-          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter break-words">Spire of Inquiry</h1>
+          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-ink tracking-tighter break-words">Spire of Inquiry</h1>
           <div className="flex items-center gap-4">
              <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">Spiritual Inquiry • Ethical Guidance Channel • Religion Hub</p>
              {/* W493 (FU-154, sweep S10.5, C4) - these read "GUIDED MODE" / "ENCOURAGING TONE" as
                  though the hub adapted to them. Nothing does: only this badge reads the values.
                  No affordance is gated on the mode and no request carries the tone. They are
                  saved preferences, and the badges now say so. */}
-             <Badge color="highlight" className="text-[8px]"
+             <Badge color="highlight" className="text-xs"
                     title="a saved preference - no affordance on this hub is gated on it yet">{layout} MODE (saved pref.)</Badge>
-             <Badge color="aura" className="text-[8px]"
+             <Badge color="aura" className="text-xs"
                     title="a saved preference - no request from this hub carries it yet">{emotionalAdjustment} TONE (saved pref.)</Badge>
           </div>
         </div>
         <div className="flex gap-4 flex-wrap shrink-0">
            <Button onClick={() => navigate('/projects?realm=religion&domain=content')} variant="outline"><History size={18} /> Religion projects</Button>
-           <Button onClick={() => navigate('/ceo')} className="bg-aura text-sovereign shadow-xl shadow-aura/20">
+           <Button onClick={() => navigate('/ceo')} className="bg-accent text-accent-ink shadow-xl shadow-aura/20">
               <Sparkles size={18} /> Open the Living Organisation (AI CEO)
            </Button>
         </div>
@@ -92,13 +92,13 @@ export const ReligionHub: React.FC = () => {
 
       <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-10">
          <div className="@[440px]:col-span-8 space-y-10 min-w-0">
-            <Card className="h-[500px] flex flex-col justify-center items-center relative overflow-hidden bg-aura/5 border-aura/10 group">
+            <Card className="h-[500px] flex flex-col justify-center items-center relative overflow-hidden bg-accent/5 border-aura/10 group">
                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(100,255,218,0.03)_0%,transparent_70%)]"></div>
                <div className="absolute top-10 left-10 z-10 space-y-2">
-                  <h3 className="text-3xl font-black text-white flex items-center gap-4 uppercase tracking-tight">
+                  <h3 className="text-3xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
                      Religion Hub
                   </h3>
-                  <p data-testid="religion-banner-note" className="text-xs font-bold text-slate-500 uppercase tracking-widest">The tools are in the tabs below • this panel is decoration: nothing is connected behind it</p>
+                  <p data-testid="religion-banner-note" className="text-xs font-bold text-ink-muted uppercase tracking-widest">The tools are in the tabs below • this panel is decoration: nothing is connected behind it</p>
                </div>
 
                <div className="relative z-10 flex flex-col items-center gap-8">
@@ -118,7 +118,7 @@ export const ReligionHub: React.FC = () => {
                    next column (at 1280 px Tafsir and Halal Review, at 1600 px Halal Review and Hadith, lay under it and
                    took no click): the heading and the strip wrap, and the strip wraps its own tabs, inside the card */}
                <div className="flex flex-wrap justify-between items-center gap-4" data-testid="religion-scholarly-head">
-                  <h3 className="text-2xl font-black text-white flex items-center gap-4 uppercase tracking-tight">
+                  <h3 className="text-2xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
                      <BookOpen size={24} className="text-aura" />
                      Scholarly Operations
                   </h3>
@@ -137,7 +137,7 @@ export const ReligionHub: React.FC = () => {
                    returns each tradition's position under a disclaimer, with no named scholar's approval - and
                    religious teaching content is withheld until a named scholar approves it. So it is not offered
                    here, and the page says that rather than staying silent. */}
-               <p className="text-[10px] text-slate-500 leading-relaxed" data-testid="religion-interfaith-absent">
+               <p className="text-xs text-ink-muted leading-relaxed" data-testid="religion-interfaith-absent">
                   Not on this page: interfaith comparative analysis. A route for it exists and no screen calls it.
                   It is not offered here: served by a model, its statement of each tradition's position is withheld
                   until a named scholar approves that exact text, so a screen for it would show nothing yet.
@@ -150,7 +150,7 @@ export const ReligionHub: React.FC = () => {
                            text, real SM-2 hifz, honest written-recall, provenance-labelled AI).
                            The generic four-engine QEPDashboard filler left this tab. */}
                        <div>
-                          <h3 className="text-3xl font-black text-white flex items-center gap-4 uppercase tracking-tighter mb-6">
+                          <h3 className="text-3xl font-black text-ink flex items-center gap-4 uppercase tracking-tighter mb-6">
                              <BookOpen size={28} className="text-aura" />
                              Quran Education Platform
                           </h3>
@@ -158,7 +158,7 @@ export const ReligionHub: React.FC = () => {
                        </div>
 
                        <div className="pt-12 border-t border-white/5">
-                          <h3 className="text-3xl font-black text-white flex items-center gap-4 uppercase tracking-tighter mb-10">
+                          <h3 className="text-3xl font-black text-ink flex items-center gap-4 uppercase tracking-tighter mb-10">
                              <GraduationCap size={28} className="text-highlight" />
                              Learn-Teach Ecosystem
                           </h3>
@@ -166,7 +166,7 @@ export const ReligionHub: React.FC = () => {
                        </div>
 
                        <div className="pt-12 border-t border-white/5">
-                          <h3 className="text-3xl font-black text-white flex items-center gap-4 uppercase tracking-tighter mb-10">
+                          <h3 className="text-3xl font-black text-ink flex items-center gap-4 uppercase tracking-tighter mb-10">
                              <Sparkles size={28} className="text-aura shadow-2xl shadow-aura/20" />
                              Roadmap — modules not yet built (honestly labelled)
                           </h3>
@@ -193,10 +193,10 @@ export const ReligionHub: React.FC = () => {
                           {/* W498 (FU-185, class C6) — the route WITHHOLDS its scholarly sections when only
                               the deterministic floor served it. That has to reach the screen, or the page
                               shows a shorter answer with no word about why it is shorter. */}
-                          {r.floor_note && <p className="text-[10px] text-amber-300 font-bold leading-snug">{r.floor_note}</p>}
+                          {r.floor_note && <p className="text-xs text-warn font-bold leading-snug">{r.floor_note}</p>}
                           {scholarReviewLines(r)}
                           {Array.isArray(r.sections_withheld) && r.sections_withheld.length > 0 && (
-                            <p className="text-[9px] text-slate-500">{r.floor_note
+                            <p className="text-xs text-ink-muted">{r.floor_note
                               ? <>Withheld on the floor: {r.sections_withheld.join(' · ')}</>
                               : <>Withheld pending scholar review: {r.sections_withheld.join(' · ')}</>}</p>
                           )}
@@ -225,28 +225,28 @@ export const ReligionHub: React.FC = () => {
                       renderExtra={(r: any) => (
                         <div className="space-y-2" data-testid="tafsir-extra">
                           {/* W456 (P1.8, §11 rules 2/4/5) — the sourced Arabic, its source, the reference, the range cap and the floor note reach the screen */}
-                          <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">{r.reference}</p>
+                          <p className="text-xs font-semibold text-ink-muted">{r.reference}</p>
                           {r.arabic_text ? (
                             <>
                               <ArabicLabel passage={passageWords(String(r.reference ?? ''))} where={HUB_RECITATION_WHERE} />
                               <p aria-hidden="true" dir="rtl" lang="ar" className="text-xl leading-loose text-white bg-slate-950 border border-slate-900 rounded-xl p-4 whitespace-pre-wrap">{r.arabic_text}</p>
                             </>
                           ) : (
-                            <p className="text-[10px] text-amber-400 font-bold">The authoritative Arabic source is unreachable — the Arabic is never AI-generated, so none is shown.</p>
+                            <p className="text-xs text-warn font-bold">The authoritative Arabic source is unreachable — the Arabic is never AI-generated, so none is shown.</p>
                           )}
-                          {r.arabic_source && <p className="text-[9px] text-slate-500">Arabic: {r.arabic_source}</p>}
-                          {r.range_note && <p className="text-[10px] text-amber-400 font-bold">Range: {r.range_note}</p>}
-                          {r.floor_note && <p className="text-[10px] text-amber-300 font-bold leading-snug">{r.floor_note}</p>}
+                          {r.arabic_source && <p className="text-xs text-ink-muted">Arabic: {r.arabic_source}</p>}
+                          {r.range_note && <p className="text-xs text-warn font-bold">Range: {r.range_note}</p>}
+                          {r.floor_note && <p className="text-xs text-warn font-bold leading-snug">{r.floor_note}</p>}
                           {scholarReviewLines(r)}
                           {Array.isArray(r.sections_withheld) && r.sections_withheld.length > 0 && (
-                            <p className="text-[9px] text-slate-500" data-testid="tafsir-withheld">{r.floor_note
+                            <p className="text-xs text-ink-muted" data-testid="tafsir-withheld">{r.floor_note
                               ? <>Withheld on the floor: {r.sections_withheld.join(' · ')}</>
                               : <>Removed from this reply: {r.sections_withheld.join(' · ')}</>}</p>
                           )}
                           {/* W671 (ledger v16 R1.3) — where a translation of the meanings comes from. The floor note
                               already carries the same sentence, so it is shown here only when there is no floor note. */}
                           {!r.floor_note && typeof r.translation_source?.basis === 'string' && (
-                            <p className="text-[9px] text-slate-500" data-testid="tafsir-translation-source">No translation or transliteration is offered: {r.translation_source.basis}</p>
+                            <p className="text-xs text-ink-muted" data-testid="tafsir-translation-source">No translation or transliteration is offered: {r.translation_source.basis}</p>
                           )}
                         </div>
                       )}
@@ -279,32 +279,32 @@ export const ReligionHub: React.FC = () => {
                         return (
                           <div className="mt-6 space-y-4">
                             {scr && (
-                              <div data-testid="halal-ingredient-screen" className="p-4 rounded-2xl bg-slate-950 border border-slate-800">
+                              <div data-testid="halal-ingredient-screen" className="p-4 rounded-2xl bg-overlay border border-subtle">
                                 <p className="text-[10px] font-black uppercase tracking-widest text-aura mb-2">
                                   Ingredient screen — {scr.flagged?.length ?? 0} flagged of {scr.declared ?? 0} declared
                                 </p>
                                 {(scr.flagged ?? []).map((f: any, i: number) => (
-                                  <p key={i} className="text-xs text-amber-400 font-semibold leading-relaxed">
+                                  <p key={i} className="text-xs text-warn font-semibold leading-relaxed">
                                     <span className="font-black">{f.ingredient}</span> — {f.why}
                                   </p>
                                 ))}
                                 {!!(scr.unmatched ?? []).length && (
-                                  <p className="text-[11px] text-slate-500 font-semibold leading-relaxed mt-2">
+                                  <p className="text-xs text-ink-muted font-semibold leading-relaxed mt-2">
                                     Not matched by the screen: {(scr.unmatched ?? []).join(', ')} — the screen has
                                     no view on these. Not matched is not the same as acceptable.
                                   </p>
                                 )}
-                                <p className="text-[10px] text-slate-600 leading-relaxed mt-3">{scr.basis}</p>
+                                <p className="text-xs text-ink-muted leading-relaxed mt-3">{scr.basis}</p>
                               </div>
                             )}
                             {scholarReviewLines(r)}
                             {!!withheld.length && (
-                              <div data-testid="halal-withheld" className="p-4 rounded-2xl bg-slate-950 border border-slate-800">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">
+                              <div data-testid="halal-withheld" className="p-4 rounded-2xl bg-overlay border border-subtle">
+                                <p className="text-xs font-semibold text-ink-muted mb-2">
                                   {r?.floor_note ? 'Withheld on this deployment' : (typeof r?.review_note === 'string' && r.review_note !== '' ? 'Withheld until a named scholar approves' : 'Withheld')} — {withheld.length} section{withheld.length === 1 ? '' : 's'}
                                 </p>
-                                <p className="text-xs text-slate-500 font-semibold leading-relaxed">{withheld.join(' · ')}</p>
-                                {r?.floor_note && <p className="text-[10px] text-slate-600 leading-relaxed mt-2">{r.floor_note}</p>}
+                                <p className="text-xs text-ink-muted font-semibold leading-relaxed">{withheld.join(' · ')}</p>
+                                {r?.floor_note && <p className="text-xs text-ink-muted leading-relaxed mt-2">{r.floor_note}</p>}
                               </div>
                             )}
                           </div>
@@ -338,10 +338,10 @@ export const ReligionHub: React.FC = () => {
                           {/* W498 (FU-185, class C6) — the route WITHHOLDS its scholarly sections when only
                               the deterministic floor served it. That has to reach the screen, or the page
                               shows a shorter answer with no word about why it is shorter. */}
-                          {r.floor_note && <p className="text-[10px] text-amber-300 font-bold leading-snug">{r.floor_note}</p>}
+                          {r.floor_note && <p className="text-xs text-warn font-bold leading-snug">{r.floor_note}</p>}
                           {scholarReviewLines(r)}
                           {Array.isArray(r.sections_withheld) && r.sections_withheld.length > 0 && (
-                            <p className="text-[9px] text-slate-500">{r.floor_note
+                            <p className="text-xs text-ink-muted">{r.floor_note
                               ? <>Withheld on the floor: {r.sections_withheld.join(' · ')}</>
                               : <>Withheld pending scholar review: {r.sections_withheld.join(' · ')}</>}</p>
                           )}
@@ -359,17 +359,17 @@ export const ReligionHub: React.FC = () => {
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.05 }}
-                      className="p-8 rounded-[2.5rem] bg-slate-950 border border-slate-900 flex items-center justify-between group hover:border-aura/30 transition-all cursor-pointer"
+                      className="p-8 rounded-[2.5rem] bg-overlay border border-subtle flex items-center justify-between group hover:border-aura/30 transition-all cursor-pointer"
                     >
                        <div className="flex items-center gap-8">
                           <div className="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-aura group-hover:bg-aura group-hover:text-sovereign transition-all">
                              <Heart size={24} />
                           </div>
                           <div>
-                             <p className="text-lg font-black text-white mb-1 uppercase tracking-widest">{madhab.name}</p>
+                             <p className="text-lg font-black text-ink mb-1 uppercase tracking-widest">{madhab.name}</p>
                              <div className="flex items-center gap-4">
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{madhab.region}</span>
-                                <span className="text-[10px] font-mono text-aura/50">{madhab.founder}</span>
+                                <span className="text-xs font-black text-ink-muted uppercase tracking-widest">{madhab.region}</span>
+                                <span className="text-xs font-mono text-accent">{madhab.founder}</span>
                              </div>
                           </div>
                        </div>
@@ -382,21 +382,21 @@ export const ReligionHub: React.FC = () => {
                   )) : schoolsError ? (
                     <div role="alert" data-testid="religion-schools-failed" className="text-center py-8 text-amber-400 text-sm">The schools of jurisprudence could not be read: {schoolsError}</div>
                   ) : madhabs ? (
-                    <div data-testid="religion-schools-none" className="text-center py-8 text-slate-500 text-sm">No school of jurisprudence is listed.</div>
+                    <div data-testid="religion-schools-none" className="text-center py-8 text-ink-muted text-sm">No school of jurisprudence is listed.</div>
                   ) : (
-                    <div className="text-center py-8 text-slate-600 text-sm animate-pulse">Loading jurisprudential traditions…</div>
+                    <div className="text-center py-8 text-ink-muted text-sm animate-pulse">Loading jurisprudential traditions…</div>
                   )}
                </div>
             </Card>
          </div>
 
          <div className="@[440px]:col-span-4 space-y-10">
-            <Card className="p-10 space-y-10 bg-aura/5 border-aura/20">
-               <div className="w-16 h-16 rounded-2xl bg-aura flex items-center justify-center text-sovereign shadow-xl shadow-aura/20">
+            <Card className="p-10 space-y-10 bg-accent/5 border-aura/20">
+               <div className="w-16 h-16 rounded-2xl bg-accent flex items-center justify-center text-accent-ink shadow-xl shadow-aura/20">
                   <ShieldCheck size={32} />
                </div>
                <div>
-                  <h3 className="text-2xl font-black text-white mb-2 uppercase tracking-tight">Ethical Guidance</h3>
+                  <h3 className="text-2xl font-black text-ink mb-2 uppercase tracking-tight">Ethical Guidance</h3>
                   {/* W503 (FU-209, class C2) — "moral alignment checks" described judgement. The §11
                       Halal/Sharia and Ethical engines are KEYWORD and BARE-WORD SCREENS (R1.0, R3.4): a
                       list can flag a term and escalate it, and by the standing rule it can never clear
@@ -406,7 +406,7 @@ export const ReligionHub: React.FC = () => {
                       containing it, which is how blind G15 walked past this round's first guard.) W439 removed a
                       fabricated "Alignment Score OPTIMAL 98%" from under this sentence; the sentence was
                       the same claim in prose. */}
-                  <p className="text-sm text-slate-400 font-bold leading-relaxed">
+                  <p className="text-sm text-ink-muted font-bold leading-relaxed">
                      The §11 screens read your text against the Halal/Sharia and Ethical
                      <span className="text-amber-400"> word lists</span> — they FLAG terms for review and
                      escalate them. They do not judge moral alignment, and an unmatched list means
@@ -424,7 +424,7 @@ export const ReligionHub: React.FC = () => {
                    contradicted it by offering a council to consult. Relabelled rather than removed — the
                    navigation is real and /ceo is where an escalation is actually discussed, so deleting it
                    would take a working path away with the false name. */}
-               <Button onClick={() => navigate('/ceo')} className="w-full bg-aura text-sovereign py-6 rounded-2xl font-black uppercase tracking-widest text-xs">Open the Living Organisation (AI CEO)</Button>
+               <Button onClick={() => navigate('/ceo')} className="w-full bg-accent text-accent-ink py-6 rounded-2xl font-semibold text-xs">Open the Living Organisation (AI CEO)</Button>
             </Card>
 
             {/* W439 — two fabrication cards sat here: "Spiritual Markers (Methylation)" with

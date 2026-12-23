@@ -18,6 +18,7 @@ import hashlib
 import json
 import pathlib
 import re
+import secrets
 import socket
 import subprocess
 import sys
@@ -116,7 +117,8 @@ def _approval(A, action_id, targets, args, high=False):
 
 
 def _k():
-    return "idem-" + hashlib.sha256(str(time.time_ns()).encode()).hexdigest()[:20]
+    # a fresh key each call: Windows' clock is too coarse for time_ns() to tell racing threads apart (PR 493)
+    return "idem-" + secrets.token_hex(10)
 
 
 def _session(C, mode="wst", items=None, principal="platform", buyer=None, merchant=ENT):
@@ -210,7 +212,9 @@ def test_w3325_a_review_account_never_pays_and_the_census_fails_on_an_unlisted_r
     import reviewer_money_census as RMC
     floor = {(m, p): w for w, rs in core.REVIEWER_REFUSED for m, p in rs}
     mine = [op for op in floor if op[1].startswith(("/api/v1/interop/commerce", "/api/v1/interop/ap2"))]
-    assert len(mine) == 8 and ("POST", "/api/v1/interop/commerce/orders/{order_id}/refunds") in mine
+    #  CHANGED ON PURPOSE (merged round G36, W3329) 8 -> 9: the trusted surface's request to sign an open mandate
+    #  (POST /api/v1/interop/ap2/surface/requests) joins the floor
+    assert len(mine) == 9 and ("POST", "/api/v1/interop/commerce/orders/{order_id}/refunds") in mine
     assert ("POST", "/api/v1/interop/ap2/mandates/sign") in mine
 
     class Req:

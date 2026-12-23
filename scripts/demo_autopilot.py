@@ -14,6 +14,12 @@ then, through .claude/launch.json ("Demo autopilot") or from a shell in the repo
                                                      between two stages) and the walk-through waits until the server
                                                      says no model call is running (at most IDLE_LIMIT_S), then moves on
 
+    python scripts/demo_autopilot.py --preview       G57 (FU-2482; P6.21): THE PREVIEW WALK, on the Owner's own local
+                                                     preview (python -m agentic_core.preview on, :8050) instead of the
+                                                     demo: page by page from the preview's checklist, it looks as each
+                                                     page's view and reports the holds shown on each page (see
+                                                     preview_walk below); --headless for no window
+
 NO --live ON THE DAY unless the model was timed fast on this laptop (the check's item 2 passed well inside its limit):
 a slow live step only takes time from the stops after it.
 
@@ -813,6 +819,154 @@ def summary(out: dict) -> str:
             + (f" (stop {', '.join(str(n) for n in sk)})" if sk else "") + f"; {out['how']}")
 
 
+# ── G57 (FU-2482; P6.21): the preview walk, on the Owner's local preview ──────────────────────────────────────────
+#  It drives only a server that answers as the Owner's local preview (GET PREVIEW_STATUS says preview: true, on
+#  127.0.0.1, never the Owner's own app's port nor the demo's), opens only the pages the preview's checklist names, never
+#  signs in and never types anything, and reports page by page the holds the preview showed there.
+PREVIEW_PORT = 8050
+PREVIEW_STATUS = "/api/v1/preview/status"
+PREVIEW_CHECKLIST = "/api/v1/preview/checklist"
+PREVIEW_VIEW = "/api/v1/preview/view"
+
+
+def preview_refusal(host: str, port: int, get=None) -> str:
+    """Why this server is not the Owner's local preview ("" when it is)."""
+    get = get or (lambda path: _get(f"http://{HOST}:{port}", path, 5.0))
+    if not _is_loopback(host):
+        return f"{host} is not this machine; the preview walk drives only the Owner's local preview on 127.0.0.1"
+    if port in (OWNER_APP_PORT, PORT):
+        return f":{port} is not the preview's port; the Owner's local preview serves :{PREVIEW_PORT}"
+    try:
+        status, body = get(PREVIEW_STATUS)
+    except (OSError, ValueError) as exc:
+        return (f"nothing answers on :{port} ({exc.__class__.__name__}); start the preview first at your own terminal: "
+                f"python -m agentic_core.preview on")
+    try:
+        st = json.loads(body) if status == 200 else {}
+    except ValueError:
+        st = {}
+    if not isinstance(st, dict) or st.get("preview") is not True:
+        return f"the server on :{port} is not the Owner's local preview (HTTP {status}); nothing was opened"
+    return ""
+
+
+def preview_walk_plan(checklist: dict) -> list:
+    """The pages to walk, in the checklist's order: each page and view once, with the holds the checklist puts there
+    (only the rows shown in preview that name a page)."""
+    stops, at = [], {}
+    for r in (checklist or {}).get("rows") or []:
+        if not (r.get("shown_in_preview") and r.get("page")):
+            continue
+        page = str(r["page"])
+        if urllib.parse.urlsplit(page).netloc or not page.startswith("/"):
+            continue                                        # a page of this server only
+        key = (page, r.get("view") or "owner")
+        if key not in at:
+            at[key] = {"page": page, "view": key[1], "holds": []}
+            stops.append(at[key])
+        at[key]["holds"].append(r["id"])
+    return stops
+
+
+def preview_walk(plan: list, set_view, open_page, read_status) -> list:
+    """Walk the plan: for each stop, look as its view, open its page, then read the preview's status. A hold is
+    reported shown on a page when the status, read on that page's view, lists it among the held features shown; the
+    page's own drawing of each section is for the Owner's eye (FU-2966). A page that does not open is said."""
+    out = []
+    for stop in plan:
+        rec = {"page": stop["page"], "view": stop["view"], "opened": False, "shown": [], "not_shown": list(stop["holds"])}
+        try:
+            set_view(stop["view"])
+            rec["opened"] = bool(open_page(stop["page"]))
+            st = read_status() or {}
+            seen = {h.get("id") for h in st.get("held_shown") or [] if isinstance(h, dict)}
+            if st.get("view") != stop["view"]:
+                seen = set()                                # the view was not taken: nothing is counted as shown
+                rec["said"] = f"the preview answered as {st.get('view')!r}, not {stop['view']!r}"
+            rec["shown"] = [h for h in stop["holds"] if h in seen and rec["opened"]]
+            rec["not_shown"] = [h for h in stop["holds"] if h not in rec["shown"]]
+        except Exception as exc:                            # noqa: BLE001 - a stop that fails is said, the walk goes on
+            rec["said"] = f"skipped ({exc.__class__.__name__})"
+        out.append(rec)
+    return out
+
+
+def preview_walk_lines(reports: list) -> list:
+    lines = []
+    for r in reports:
+        lines.append(f"{r['page']} as {r['view']}: " + ("opened" if r["opened"] else "did not open")
+                     + f"; holds shown: {', '.join(r['shown']) or 'none'}"
+                     + (f"; not shown: {', '.join(r['not_shown'])}" if r["not_shown"] else "")
+                     + (f" ({r['said']})" if r.get("said") else ""))
+    shown = sorted({h for r in reports for h in r["shown"]})
+    lines.append(f"preview walk: {len(reports)} pages, {sum(1 for r in reports if r['opened'])} opened; "
+                 f"{len(shown)} holds shown on their pages; nothing was released, approved or signed in")
+    return lines
+
+
+def preview_main(a) -> int:
+    """--preview: the walk in a browser (Playwright), on the Owner's local preview only."""
+    port = a.port if a.port != PORT else PREVIEW_PORT
+    why = preview_refusal(HOST, port)
+    if why:
+        print(f"REFUSED: {why}", file=sys.stderr)
+        return 2
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print(INSTALL.format(py=sys.executable), file=sys.stderr)
+        return 2
+    base = f"http://{HOST}:{port}"
+    status, body = _get(base, PREVIEW_CHECKLIST, 10.0)
+    try:
+        plan = preview_walk_plan(json.loads(body) if status == 200 else {})
+    except ValueError:
+        plan = []
+    if not plan:
+        print(f"REFUSED: the preview's checklist did not answer (HTTP {status}); nothing was opened", file=sys.stderr)
+        return 2
+    allowed = {p["page"] for p in plan}
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=a.headless)
+        ctx = browser.new_context(service_workers="block")
+
+        def gate(route):                                    # nothing leaves the preview server; only its pages open
+            req = route.request
+            try:
+                if req.url.startswith(("data:", "blob:")):
+                    return route.continue_()
+                if not same_origin(req.url, base):
+                    return route.abort()
+                if req.is_navigation_request() and urllib.parse.urlsplit(req.url).path not in allowed:
+                    return route.abort()
+                route.continue_()
+            except Exception:                               # noqa: BLE001 - when unsure, nothing goes out
+                try:
+                    route.abort()
+                except Exception:                           # noqa: BLE001
+                    pass
+        ctx.route("**/*", gate)
+        page = ctx.new_page()
+
+        def set_view(v):
+            ctx.request.post(base + PREVIEW_VIEW, data={"as": v})
+
+        def open_page(path):
+            resp = page.goto(base + path, wait_until="load", timeout=30_000)
+            page.wait_for_timeout(0 if a.fast else 1500)
+            return resp is not None and resp.ok
+
+        def read_status():
+            return ctx.request.get(base + PREVIEW_STATUS).json()
+        try:
+            reports = preview_walk(plan, set_view, open_page, read_status)
+        finally:
+            browser.close()
+    for line in preview_walk_lines(reports):
+        print(line, flush=True)
+    return 0
+
+
 def main(argv=None) -> int:
     for stream in (sys.stdout, sys.stderr):                 # a Windows console never stops on a character
         try:
@@ -831,7 +985,10 @@ def main(argv=None) -> int:
     ap.add_argument("--fast", action="store_true", help="for checking: about a second per beat")
     ap.add_argument("--headless", action="store_true", help="for checking: no window")
     ap.add_argument("--shots", default=None, help="for checking: save a screenshot of each beat in this folder")
+    ap.add_argument("--preview", action="store_true", help="the preview walk on the Owner's local preview (:8050)")
     a = ap.parse_args(argv)
+    if a.preview:
+        return preview_main(a)
     if not 1 <= a.stop <= len(STOPS):
         print(f"--stop must be 1 to {len(STOPS)}", file=sys.stderr)
         return 2

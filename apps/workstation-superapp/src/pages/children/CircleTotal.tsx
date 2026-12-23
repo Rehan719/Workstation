@@ -18,9 +18,9 @@ export const CircleTotal: React.FC = () => {
     <ChildrenToolScreen read={read}>
       {(t) => (<>
         {(t.screen.sentences || []).map((s, i) => (
-          <p key={i} data-testid="circle-total-sentence" className="text-sm text-white">{s}</p>
+          <p key={i} data-testid="circle-total-sentence" className="text-sm text-ink">{s}</p>
         ))}
-        <ul data-testid="circle-total-earlier-weeks" className="text-[11px] text-slate-400">
+        <ul data-testid="circle-total-earlier-weeks" className="text-xs text-ink-muted">
           {t.earlier_weeks.map(w => <li key={w.week_starting}>{w.week_starting}: {w.portions}</li>)}
         </ul>
       </>)}

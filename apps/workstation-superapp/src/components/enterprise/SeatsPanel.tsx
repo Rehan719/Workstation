@@ -74,61 +74,61 @@ export const SeatsPanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
     }
   };
 
-  const field = 'bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white';
+  const field = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <div data-testid="entity-seats" className="space-y-3">
-      <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight">This entity's seats</h4>
+      <h4 className="text-xs font-semibold text-highlight">This entity's seats</h4>
       {readError ? (
-        <p data-testid="seats-unread" role="alert" className="text-[11px] font-bold text-amber-400 leading-relaxed">
+        <p data-testid="seats-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read this entity's seats — {readError}
         </p>
       ) : !seats ? (
-        <p className="text-[10px] text-slate-600">Reading this entity's seats…</p>
+        <p className="text-xs text-ink-muted">Reading this entity's seats…</p>
       ) : (
         <>
-          <p data-testid="seats-boundary" className="text-[11px] text-slate-300 leading-relaxed">{seats.boundary}</p>
-          <p data-testid="seats-basis" className="text-[10px] text-slate-500 leading-relaxed">{seats.basis}</p>
-          <p data-testid="seats-vacant-count" className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+          <p data-testid="seats-boundary" className="text-xs text-ink-secondary leading-relaxed">{seats.boundary}</p>
+          <p data-testid="seats-basis" className="text-xs text-ink-muted leading-relaxed">{seats.basis}</p>
+          <p data-testid="seats-vacant-count" className="text-xs font-semibold text-ink-secondary">
             {seats.vacant} of {seats.seats.length} seats vacant
           </p>
           {seats.seats.map(s => (
-            <div key={s.seat_id} data-testid={`seat-${s.seat_id}`} className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-              <p className="text-sm font-black text-white">{s.title}</p>
-              <p className="text-[10px] text-slate-500">From {SOURCE[s.source] || s.source}. {s.mandate}</p>
-              {s.fill.kind === 'none' && <p className="text-[11px] font-black uppercase text-amber-400">{s.fill.said}</p>}
-              {s.fill.kind === 'platform_resource' && <p className="text-[11px] text-slate-300">{s.fill.said}</p>}
+            <div key={s.seat_id} data-testid={`seat-${s.seat_id}`} className="p-3 rounded-xl bg-surface border border-subtle space-y-1">
+              <p className="text-sm font-black text-ink">{s.title}</p>
+              <p className="text-xs text-ink-muted">From {SOURCE[s.source] || s.source}. {s.mandate}</p>
+              {s.fill.kind === 'none' && <p className="text-xs font-black uppercase text-warn">{s.fill.said}</p>}
+              {s.fill.kind === 'platform_resource' && <p className="text-xs text-ink-secondary">{s.fill.said}</p>}
               {s.fill.kind === 'person' && (
                 <div className="flex gap-2 items-center flex-wrap">
-                  <p className="text-[11px] text-white">
+                  <p className="text-xs text-ink">
                     {s.fill.label}{s.fill.account_id ? ` (account ${s.fill.account_id})` : ''} — {s.fill.said}{s.fill.entered_by ? `; entered by ${s.fill.entered_by} on ${s.fill.entered_at}` : ''}
                   </p>
                   {s.fill.state && (
-                    <p data-testid={`seat-state-${s.seat_id}`} className={`text-[10px] font-black uppercase ${s.fill.state === 'appointed' ? 'text-slate-300' : 'text-amber-400'}`}>{s.fill.state}</p>
+                    <p data-testid={`seat-state-${s.seat_id}`} className={`text-xs font-black uppercase ${s.fill.state === 'appointed' ? 'text-ink-secondary' : 'text-warn'}`}>{s.fill.state}</p>
                   )}
                   {Array.isArray(s.past) && s.fill.state === 'appointed' && (
                     <button type="button" disabled={busy} onClick={() => send(s.seat_id, { to: 'suspended', reason_kind: 'by the owner' }, 'fill/state')}
-                      className="text-[10px] font-black uppercase text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg">Suspend</button>
+                      className="text-xs font-black uppercase text-ink-secondary border border-subtle px-3 py-1.5 rounded-lg">Suspend</button>
                   )}
                   {Array.isArray(s.past) && s.fill.state === 'suspended' && (
                     <button type="button" disabled={busy} onClick={() => send(s.seat_id, { to: 'appointed', reason_kind: 'by the owner' }, 'fill/state')}
-                      className="text-[10px] font-black uppercase text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg">Resume</button>
+                      className="text-xs font-black uppercase text-ink-secondary border border-subtle px-3 py-1.5 rounded-lg">Resume</button>
                   )}
                   {Array.isArray(s.past) ? (
                     <button type="button" disabled={busy} onClick={() => send(s.seat_id, { kind: 'none' })}
-                      className="text-[10px] font-black uppercase text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg">End</button>
+                      className="text-xs font-black uppercase text-ink-secondary border border-subtle px-3 py-1.5 rounded-lg">End</button>
                   ) : Array.isArray(s.fill.history) && (
                     <button type="button" disabled={busy} onClick={() => send(s.seat_id, undefined, 'leave', 'POST')}
-                      className="text-[10px] font-black uppercase text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg">Leave this seat</button>
+                      className="text-xs font-black uppercase text-ink-secondary border border-subtle px-3 py-1.5 rounded-lg">Leave this seat</button>
                   )}
                 </div>
               )}
               {s.fill.kind === 'person' && Array.isArray(s.fill.history) && s.fill.history.length > 0 && (
-                <ul data-testid={`seat-history-${s.seat_id}`} className="text-[10px] text-slate-500 list-disc pl-4">
+                <ul data-testid={`seat-history-${s.seat_id}`} className="text-xs text-ink-muted list-disc pl-4">
                   {s.fill.history.map((f, i) => <li key={i}>{factSaid(f)}</li>)}
                 </ul>
               )}
               {Array.isArray(s.past) && s.past.length > 0 && (
-                <div data-testid={`seat-past-${s.seat_id}`} className="text-[10px] text-slate-500 space-y-1">
+                <div data-testid={`seat-past-${s.seat_id}`} className="text-xs text-ink-muted space-y-1">
                   <p className="font-black uppercase tracking-widest">Earlier in this seat (kept as its history)</p>
                   {s.past.map((p, i) => (
                     <p key={i}>{p.label}{p.account_id ? ` (account ${p.account_id})` : ''} — {p.state}: {p.history.map(factSaid).join('; ') || 'kept before its facts were recorded'}</p>
@@ -147,8 +147,8 @@ export const SeatsPanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
           </div>
           <button type="button" disabled={busy || !seatId || !label.trim()}
             onClick={() => send(seatId, { kind: 'person', label, ...(accountId.trim() ? { account_id: accountId.trim() } : {}) })}
-            className="text-[10px] font-black uppercase text-sovereign bg-highlight px-3 py-1.5 rounded-lg">Put a person in this seat</button>
-          {refused && <p data-testid="seats-refused" role="alert" className="text-[11px] font-bold text-amber-400 leading-relaxed">{refused}</p>}
+            className="text-xs font-black uppercase text-accent-ink bg-highlight px-3 py-1.5 rounded-lg">Put a person in this seat</button>
+          {refused && <p data-testid="seats-refused" role="alert" className="text-xs font-bold text-warn leading-relaxed">{refused}</p>}
         </>
       )}
     </div>

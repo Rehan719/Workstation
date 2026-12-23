@@ -414,8 +414,12 @@ def propose(tokens: dict, census: dict, palette: dict | None = None) -> dict:
         base_surfaces = [rgb_of(names[sem[s]["light"]]["light"]) for s in ("canvas", "surface", "surface-raised")]
 
         def needs(name):
-            """the light surfaces, and every tint (a background at 30% or less) the census pairs the name with as text"""
-            tints = sorted({bg for (fg, bg, _l) in pairs if fg == name and "/" in bg and int(bg.split("/")[1]) <= 30})
+            """the light surfaces, and every tint (a background at 30% or less) the census pairs the name with as text,
+            itself or through a semantic text name that draws it in the light theme (merged round G31: page waves 2-4
+            moved slate-400 text to ink-muted, which draws slate-400's text value, so its tints are slate-400's too)"""
+            drawn_as = {name} | {s for s, v in sem.items() if "text" in (v.get("roles") or []) and v.get("light") == name}
+            tints = sorted({bg for (fg, bg, _l) in pairs
+                            if fg in drawn_as and "/" in bg and int(bg.split("/")[1]) <= 30})
             return base_surfaces + [composite(*pal.rgb(b), pal.canvas) for b in tints]
 
         for name, spec in sorted(names.items()):

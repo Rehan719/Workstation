@@ -99,7 +99,11 @@ const H44: NavHold = { id: 'H44', what: 'organisation channels and messages',
 const H45: NavHold = { id: 'H45', what: 'the notification centre',
   opensWhen: "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
   signInOff: 'held' };   // W2205 (merged round R04): its row found by its `what`
-export const NAV_HOLDS: NavHold[] = [H01, H02, H03, H07, H36, H44, H45];
+const H66: NavHold = { id: 'H66',
+  what: 'the one Centre page: the Command Centre\'s migration states, the Collaboration Centre\'s protocol states and the coverage matrix, as ids, counts and three-valued words',
+  opensWhen: "the page reviewed in both themes, the representative's acts on it built (their rows of docs/FOLLOWUPS.json), and the Owner's dated release",
+  signInOff: 'held' };   // merged round G41 (W3121, W3333): its row found by its `what`
+export const NAV_HOLDS: NavHold[] = [H01, H02, H03, H07, H36, H44, H45, H66];
 
 const page = (id: string, path: string, label: string, group: NavGroupId, icon: any,
   more: Partial<NavEntry> = {}): NavEntry => ({ id, path, label, labelKey: `nav.${id}`, group, icon, kind: 'page',
@@ -128,6 +132,8 @@ export const NAV: NavEntry[] = [
   page('projects',       '/projects',     'Projects',           'work', Folders),
   page('deliverables',   '/deliverables', 'Deliverables',       'work', FileText),
   page('genesis',        '/genesis',      'Genesis Journey',    'work', Rocket),
+  detail('centre',       '/centre',       'Centre',             'work', Compass,
+    FINDER + 'held (H66): the Command Centre, the Collaboration Centre, MCP grants and capability, read-only; it opens for review accounts', { hold: H66 }),   // G41 (W3121, W3333)
   detail('vsb-cockpit',  '/vsb-cockpit',  'VSB Cockpit',        'work', Crown,
     FINDER + 'empty until Genesis establishes an enterprise ("No established VSB enterprises yet")', { reachedFrom: ['/genesis', '/'] }),
   detail('vsb',          '/vsb',          'VSB Spawn Studio',   'work', Building2,
@@ -157,6 +163,9 @@ export const NAV: NavEntry[] = [
   detail('economy',      '/economy',      'Economy',            'money', Coins,
     FINDER + 'simulated WST only: no real money moves, and an account with no enterprise has nothing in it yet', { reachedFrom: ['/'] }),
   page('marketplace',    '/marketplace',  'Marketplace',        'money', ShoppingBag),
+  //  merged round G36 (W3329) - the trusted payment surface: a person's requests to sign an AP2 mandate (simulation only)
+  detail('trusted-payment', '/payments/trusted', 'Trusted payments', 'money', ShieldCheck,
+    FINDER + 'requests to sign a payment mandate, in simulation only; reached from a request, not a destination'),
   page('pricing',        '/pricing',      'Pricing',            'money', Tag, { hold: H36 }),   // W1785 (M34)
   page('sole-trader',    '/sole-trader',  'Sole trader',        'money', Coins, { roles: 'admin',   // W1692
     signInOffOnly: 'with sign-in on the pack answers only where SOLE_TRADER_PACK_ENABLED turns it on, and no route says that setting without refusing' }),

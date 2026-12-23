@@ -61,7 +61,7 @@
       "line_id": "l7",
       "op": "drop",
       "field": "phone_country",
-      "reason": "the country code is kept inside the phone number"
+      "reason": "the phone's country (an ISO code such as GB) is not kept; the number is kept as the service holds it"
      }
     ],
     "rules": [
@@ -79,7 +79,7 @@
       "pattern": "email"
      }
     ],
-    "digest": "sha256:b078f0669f553c13128e06766f66c4a8710d250eaf7628425cea8ff28476c8f2"
+    "digest": "sha256:5675bf6ef157c52fefe4c807a4188bbc741a2d572cee1b1872ed5456b187aa32"
    }
   },
   {
@@ -118,12 +118,6 @@
       "op": "drop",
       "field": "created_at",
       "reason": "the product's own timestamp; the platform records when it imported the record"
-     },
-     {
-      "line_id": "l5",
-      "op": "cast",
-      "field": "employees",
-      "type": "integer"
      }
     ],
     "rules": [
@@ -140,7 +134,7 @@
       "field": "external_id"
      }
     ],
-    "digest": "sha256:49bac2159bc6bc3a9deba517b1d5b8e515a2c6bef91ef76affaf96eac52be1fb"
+    "digest": "sha256:e397d88ad657062a215f0256aae8f98c2650165252b26dffb5c495cbf16d74c2"
    }
   }
  ],

@@ -53,21 +53,21 @@ export const OfflinePackOffer: React.FC<{
 
   if (!offlineSupported()) return null;
   return (
-    <div data-testid="qep-offline" className="p-3 rounded-xl border border-slate-800 bg-slate-950/40">
-      <p data-testid="qep-offline-said" className="text-[9px] text-slate-400 mb-2">{said}</p>
+    <div data-testid="qep-offline" className="p-3 rounded-xl border border-subtle bg-overlay/40">
+      <p data-testid="qep-offline-said" className="text-xs text-ink-muted mb-2">{said}</p>
       {!kept ? (
         <button type="button" data-testid="qep-offline-keep" onClick={() => void keep()}
-          className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-aura hover:bg-aura/10">Keep the text for offline use</button>
+          className="text-xs font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-accent hover:bg-accent/10">Keep the text for offline use</button>
       ) : (
         <button type="button" data-testid="qep-offline-remove" onClick={() => void remove()}
-          className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-slate-700 text-slate-300">Remove the offline copy</button>
+          className="text-xs font-black uppercase px-2 py-0.5 rounded border border-subtle text-ink-secondary">Remove the offline copy</button>
       )}
       {copyAt && (
-        <p data-testid="qep-offline-copy" className="mt-1 text-[9px] text-amber-300/90">
+        <p data-testid="qep-offline-copy" className="mt-1 text-xs text-warn">
           Shown from the copy of your record kept on this device at {copyAt}, read-only: a change made now is not sent, and is not kept to send later.
         </p>
       )}
-      {msg && <p data-testid="qep-offline-message" className="mt-1 text-[9px] text-slate-400">{msg}</p>}
+      {msg && <p data-testid="qep-offline-message" className="mt-1 text-xs text-ink-muted">{msg}</p>}
     </div>
   );
 };

@@ -38,17 +38,17 @@ const Passage: React.FC<{ p: Part; audio: boolean }> = ({ p, audio }) => {
   }, [p.source, p.rendering]);
   return (
     <div data-testid="player-passage">
-      <p className="text-[9px] text-slate-500">{passageWords(p.verse ?? '')}{p.words ? `, words ${p.words}` : ''}</p>
+      <p className="text-xs text-ink-muted">{passageWords(p.verse ?? '')}{p.words ? `, words ${p.words}` : ''}</p>
       {ayah && (
         <>
           <ArabicLabel passage={passageWords(p.verse ?? '')} />
           <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-loose font-arabic">{ayah.text_arabic}</p>
-          {ayah.credit && <p className="text-[8px] text-slate-500">{ayah.credit}</p>}
+          {ayah.credit && <p className="text-xs text-ink-muted">{ayah.credit}</p>}
         </>
       )}
-      {err && <p data-testid="player-passage-err" className="text-[9px] text-amber-300">{err}</p>}
-      {rendering && <p data-testid="player-rendering" className="text-[10px] text-slate-300">{rendering.translation_text}
-        <span className="text-[8px] text-slate-500"> ({rendering.label ?? 'a rendering of the meanings'})</span></p>}
+      {err && <p data-testid="player-passage-err" className="text-xs text-warn">{err}</p>}
+      {rendering && <p data-testid="player-rendering" className="text-xs text-ink-secondary">{rendering.translation_text}
+        <span className="text-xs text-ink-muted"> ({rendering.label ?? 'a rendering of the meanings'})</span></p>}
       {audio && p.verse && <ReferencePlayer verseRef={p.verse} shownWords={ayah ? ayah.text_arabic.trim().split(/\s+/) : null} />}
     </div>
   );
@@ -56,15 +56,15 @@ const Passage: React.FC<{ p: Part; audio: boolean }> = ({ p, audio }) => {
 
 const PartView: React.FC<{ p: Part; audio: string[] }> = ({ p, audio }) => (
   <li data-testid="player-part" data-part={p.part} className="space-y-1">
-    <h5 className="text-[9px] font-black uppercase tracking-widest text-slate-500">{p.part}</h5>
+    <h5 className="text-xs font-semibold text-ink-muted">{p.part}</h5>
     {p.part === 'passage' ? <Passage p={p} audio={!!p.verse && audio.includes(p.verse)} /> : (
       <>
-        {p.text && <p className="text-[11px] text-slate-200 whitespace-pre-line">{p.text}</p>}
-        {p.said && <p className="text-[10px] text-slate-400">{p.said}</p>}
-        {p.refused && <p data-testid="player-audio-refused" className="text-[10px] text-amber-300">{p.refused}</p>}
+        {p.text && <p className="text-xs text-ink-secondary whitespace-pre-line">{p.text}</p>}
+        {p.said && <p className="text-xs text-ink-muted">{p.said}</p>}
+        {p.refused && <p data-testid="player-audio-refused" className="text-xs text-warn">{p.refused}</p>}
       </>
     )}
-    <p data-testid="player-text-equivalent" className="text-[9px] text-slate-500">Text equivalent: {p.text_equivalent}</p>
+    <p data-testid="player-text-equivalent" className="text-xs text-ink-muted">Text equivalent: {p.text_equivalent}</p>
   </li>
 );
 
@@ -84,13 +84,13 @@ export const PlayedLesson: React.FC<{ l: Played; draft?: boolean; pacing?: 'unhu
   const parts = pacing === 'unhurried' ? l.parts.slice(0, upTo + 1) : l.parts;
   const body = (
     <>
-      {draft && <p data-testid="player-draft-band" className="text-[8px] font-bold text-amber-300">{l.band} · {l.marked}</p>}
-      <p className="text-[9px] text-slate-500">{l.track_name} · version {l.version} · {l.author}</p>
-      {l.approved && <p data-testid="player-approved" className="text-[8px] text-slate-500">{l.approved}</p>}
-      {l.newer && <p className="text-[8px] text-amber-300/90">{l.newer}</p>}
+      {draft && <p data-testid="player-draft-band" className="text-xs font-bold text-warn">{l.band} · {l.marked}</p>}
+      <p className="text-xs text-ink-muted">{l.track_name} · version {l.version} · {l.author}</p>
+      {l.approved && <p data-testid="player-approved" className="text-xs text-ink-muted">{l.approved}</p>}
+      {l.newer && <p className="text-xs text-warn">{l.newer}</p>}
       <ol className="space-y-2">{parts.map((p, i) => <PartView key={`${p.part}-${i}`} p={p} audio={audioVerses(l)} />)}</ol>
       {pacing === 'unhurried' && upTo < l.parts.length - 1 && (
-        <button type="button" data-testid="player-next-part" onClick={() => setUpTo(n => n + 1)} className="text-[10px] underline">
+        <button type="button" data-testid="player-next-part" onClick={() => setUpTo(n => n + 1)} className="text-xs underline">
           Next part ({upTo + 2} of {l.parts.length})
         </button>
       )}
@@ -98,7 +98,7 @@ export const PlayedLesson: React.FC<{ l: Played; draft?: boolean; pacing?: 'unhu
   );
   return draft
     ? <article data-testid="player-draft" aria-label="Draft, a reviewer view" className="p-2 rounded border border-amber-700/60 space-y-2">{body}</article>
-    : <article data-testid="player-lesson" aria-label="Lesson" className="p-2 rounded border border-slate-800 space-y-2">{body}</article>;
+    : <article data-testid="player-lesson" aria-label="Lesson" className="p-2 rounded border border-subtle space-y-2">{body}</article>;
 };
 
 //  G49 (W1907, P6.3 clause 4) - THE LESSON'S QUIZ: the server's answer (GET /api/v1/qep/lesson-quizzes/{id}), shown
@@ -134,42 +134,42 @@ const Quiz: React.FC<{ lessonId: string }> = ({ lessonId }) => {
   if (!q && !err) return null;
   return (
     <section data-testid="lesson-quiz" aria-label="The lesson's quiz" className="space-y-2">
-      <h5 className="text-[9px] font-black uppercase tracking-widest text-slate-500">quiz</h5>
-      <p data-testid="lesson-quiz-said" className="text-[10px] text-slate-400">{q?.said}</p>
-      {q?.withheld && !quiz && <p data-testid="lesson-quiz-withheld" className="text-[10px] text-slate-400">{q.withheld}</p>}
+      <h5 className="text-xs font-semibold text-ink-muted">quiz</h5>
+      <p data-testid="lesson-quiz-said" className="text-xs text-ink-muted">{q?.said}</p>
+      {q?.withheld && !quiz && <p data-testid="lesson-quiz-withheld" className="text-xs text-ink-muted">{q.withheld}</p>}
       {quiz && (
         <>
-          <p className="text-[8px] text-slate-500">{quiz.approved}</p>
+          <p className="text-xs text-ink-muted">{quiz.approved}</p>
           <ol className="space-y-2">
             {quiz.questions.map(x => (
               <li key={x.n} data-testid="lesson-quiz-question">
                 {x.passage && <Passage p={{ part: 'passage', verse: x.passage, source: x.source, rendering: x.rendering, text_equivalent: '' }} audio={false} />}
                 <fieldset>
-                  <legend className="text-[11px] text-slate-200">{x.n}. {x.prompt}</legend>
+                  <legend className="text-xs text-ink-secondary">{x.n}. {x.prompt}</legend>
                   {x.choices.map((c, i) => (
-                    <label key={i} className="block text-[10px] text-slate-200">
+                    <label key={i} className="block text-xs text-ink-secondary">
                       <input type="radio" name={`q-${lessonId}-${x.n}`} checked={chosen[x.n] === i}
                         onChange={() => setChosen({ ...chosen, [x.n]: i })} /> {c}
                     </label>
                   ))}
                 </fieldset>
-                {checked && <p data-testid="lesson-quiz-each" className="text-[10px] text-slate-300">
+                {checked && <p data-testid="lesson-quiz-each" className="text-xs text-ink-secondary">
                   {checked.each.find(e => e.n === x.n)?.matches_key ? 'Matches the key a scholar approved.' : 'Does not match the key a scholar approved.'}
                 </p>}
               </li>
             ))}
           </ol>
-          <button type="button" data-testid="lesson-quiz-send" onClick={() => void send()} className="text-[10px] underline">Check my answers</button>
+          <button type="button" data-testid="lesson-quiz-send" onClick={() => void send()} className="text-xs underline">Check my answers</button>
         </>
       )}
       {q?.draft && (
         <div data-testid="lesson-quiz-draft" aria-label="Draft, a reviewer view" className="p-2 rounded border border-amber-700/60">
-          <p className="text-[8px] font-bold text-amber-300">{q.draft.band} · {q.draft.marked}</p>
-          <ol>{q.draft.questions.map(x => <li key={x.n} className="text-[10px] text-slate-200">{x.n}. {x.prompt} ({x.choices.join(' / ')})</li>)}</ol>
+          <p className="text-xs font-bold text-warn">{q.draft.band} · {q.draft.marked}</p>
+          <ol>{q.draft.questions.map(x => <li key={x.n} className="text-xs text-ink-secondary">{x.n}. {x.prompt} ({x.choices.join(' / ')})</li>)}</ol>
         </div>
       )}
-      {checked && <p role="status" data-testid="lesson-quiz-result" className="text-[10px] text-amber-300">{checked.said} {checked.kept_said}</p>}
-      {err && <p data-testid="lesson-quiz-err" className="text-[10px] text-slate-400">{err}</p>}
+      {checked && <p role="status" data-testid="lesson-quiz-result" className="text-xs text-warn">{checked.said} {checked.kept_said}</p>}
+      {err && <p data-testid="lesson-quiz-err" className="text-xs text-ink-muted">{err}</p>}
     </section>
   );
 };
@@ -188,8 +188,8 @@ const Badges: React.FC<{ asked: number }> = ({ asked }) => {
   if (!b) return null;
   return (
     <section data-testid="lesson-badges" aria-label="Your badges" className="space-y-1">
-      <p className="text-[10px] text-slate-400">{b.said}</p>
-      <ul>{b.badges.map(x => <li key={`${x.badge}-${x.of}`} className="text-[10px] text-slate-200">{x.badge} · {x.of} · {x.on}</li>)}</ul>
+      <p className="text-xs text-ink-muted">{b.said}</p>
+      <ul>{b.badges.map(x => <li key={`${x.badge}-${x.of}`} className="text-xs text-ink-secondary">{x.badge} · {x.of} · {x.on}</li>)}</ul>
     </section>
   );
 };
@@ -217,25 +217,25 @@ export const LessonPlayer: React.FC<{ lessonId: string; onClose?: () => void }> 
   };
   return (
     <section data-testid="lesson-player" aria-label="Lesson player" className="space-y-2">
-      {err && <p data-testid="lesson-player-err" className="text-[10px] text-slate-400">{err}</p>}
+      {err && <p data-testid="lesson-player-err" className="text-xs text-ink-muted">{err}</p>}
       {answer?.lesson && (
         <>
           <PlayedLesson l={answer.lesson} pacing={pacing} />
           <button type="button" data-testid="lesson-player-finish" onClick={() => void finish()}
-            className="text-[10px] underline">I finished this lesson's activity</button>
+            className="text-xs underline">I finished this lesson's activity</button>
         </>
       )}
       {answer?.draft && (
         <>
-          <p className="text-[9px] text-slate-500">{answer.drafts_basis}</p>
+          <p className="text-xs text-ink-muted">{answer.drafts_basis}</p>
           <PlayedLesson l={answer.draft} draft />
         </>
       )}
       {(answer?.lesson || answer?.draft) && <Articulation compact />}{/* W1918 - offered beside a lesson, never a recording or a score */}
-      {msg && <p role="status" data-testid="lesson-player-msg" className="text-[10px] text-amber-300">{msg}</p>}
+      {msg && <p role="status" data-testid="lesson-player-msg" className="text-xs text-warn">{msg}</p>}
       {(answer?.lesson || answer?.draft) && <Quiz lessonId={lessonId} />}
       <Badges asked={asked} />
-      {onClose && <button type="button" data-testid="lesson-player-close" onClick={onClose} className="text-[10px] underline">Close the lesson</button>}
+      {onClose && <button type="button" data-testid="lesson-player-close" onClick={onClose} className="text-xs underline">Close the lesson</button>}
     </section>
   );
 };

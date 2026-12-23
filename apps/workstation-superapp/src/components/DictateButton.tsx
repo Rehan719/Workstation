@@ -68,7 +68,7 @@ export const DictateButton: React.FC<DictateButtonProps> = ({ onTranscript, lang
 
   if (!SR) return null; // honest: no Web Speech support → no button
   //  F02 (W1971) - Arabic is never taken by voice: no listening at all while the language is written in Arabic script
-  if (arabicDictation(lang)) return <span data-testid="dictate-not-for-arabic" className="text-[9px] text-slate-500">{NOT_FOR_ARABIC}</span>;
+  if (arabicDictation(lang)) return <span data-testid="dictate-not-for-arabic" className="text-xs text-ink-muted">{NOT_FOR_ARABIC}</span>;
 
   const toggle = () => {
     if (listening) { try { recRef.current?.stop?.(); } catch { silenceIsRight('the browser speech recognition may already have stopped when it is stopped again')(); } return; }
@@ -96,12 +96,12 @@ export const DictateButton: React.FC<DictateButtonProps> = ({ onTranscript, lang
       <button type="button" onClick={toggle}
         {...({ 'aria-pressed': listening ? 'true' : 'false' } as { 'aria-pressed': 'true' | 'false' })}
         aria-label={listening ? 'Stop dictation' : 'Dictate by voice'} title={listening ? 'Listening — click to stop' : 'Dictate by voice'}
-        className={`text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-all ${
-          listening ? 'bg-aura/15 border-aura/40 text-aura' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+        className={`text-xs font-semibold px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-all ${
+          listening ? 'bg-accent/15 border-aura/40 text-accent' : 'bg-surface border-subtle text-ink-muted hover:text-ink'
         }`}>
         {listening ? <Loader2 size={11} className="animate-spin" /> : <Mic size={11} />} {listening ? 'Listening…' : 'Dictate'}
       </button>
-      {err && <span data-testid="dictate-said" className="text-[9px] text-amber-400 font-bold">{err}</span>}
+      {err && <span data-testid="dictate-said" className="text-xs text-warn font-bold">{err}</span>}
     </div>
   );
 };

@@ -10,10 +10,10 @@ interface Role { role_id: string; kind: string; role_key: string; label: string;
 interface Draft { draft_id: string; label: string; text: string | null; withheld: string | null; read: { message_id: string; seq: number }[]; sent: boolean; discarded: boolean }
 interface AiAnswer { roles: Role[]; your_drafts: Draft[]; label: string }
 
-const head = 'text-[10px] font-black uppercase tracking-widest text-highlight';
-const small = 'text-[11px] text-slate-400 leading-relaxed';
-const field = 'bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white';
-const act = 'text-[10px] font-bold text-aura underline disabled:text-slate-600 disabled:no-underline';
+const head = 'text-xs font-semibold text-highlight';
+const small = 'text-xs text-ink-muted leading-relaxed';
+const field = 'bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink';
+const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 
 export const AiDrafter: React.FC<{ vsbId: string; channelId: string; messageIds: string[]; onSent?: () => void }> = ({ vsbId, channelId, messageIds, onSent }) => {
   const base = `/api/v1/org/${encodeURIComponent(vsbId)}/channels/${encodeURIComponent(channelId)}/ai`;
@@ -36,7 +36,7 @@ export const AiDrafter: React.FC<{ vsbId: string; channelId: string; messageIds:
   if (!answer) return <p className={small}>{said}</p>;
   const role = answer.roles[0];
   return (
-    <div className="mt-3 space-y-2 border-t border-slate-800 pt-2" aria-label="AI drafter">
+    <div className="mt-3 space-y-2 border-t border-subtle pt-2" aria-label="AI drafter">
       <p className={head}>AI drafter</p>
       {role ? (
         <p className={small}>{role.label}: {role.does}. <button type="button" className={act} onClick={() => post(`${base}/${role.role_id}/remove`)}>Remove the AI</button></p>
@@ -48,18 +48,18 @@ export const AiDrafter: React.FC<{ vsbId: string; channelId: string; messageIds:
           <p className={small}>Pick the messages it may read (only these, of this channel):</p>
           <div className="flex flex-wrap gap-2">
             {messageIds.map(id => (
-              <label key={id} className="text-[10px] text-slate-300"><input type="checkbox" checked={picked.includes(id)}
+              <label key={id} className="text-xs text-ink-secondary"><input type="checkbox" checked={picked.includes(id)}
                 onChange={e => setPicked(e.target.checked ? [...picked, id] : picked.filter(x => x !== id))} /> {id}</label>
             ))}
           </div>
-          <label className="text-xs text-slate-300">What the draft is for <input className={field} value={task} onChange={e => setTask(e.target.value)} /></label>
+          <label className="text-xs text-ink-secondary">What the draft is for <input className={field} value={task} onChange={e => setTask(e.target.value)} /></label>
           <button type="button" className={act} disabled={!picked.length || !task.trim()} onClick={() => post(`${base}/ask`, { message_ids: picked, task })}>Ask for a draft</button>
         </div>
       )}
       {answer.your_drafts.filter(d => !d.sent && !d.discarded).map(d => (
-        <div key={d.draft_id} className="rounded border border-slate-800 p-2">
-          <p className="text-[10px] font-bold text-highlight">{d.label}</p>
-          <p className="text-xs text-slate-300 whitespace-pre-wrap">{d.withheld || d.text}</p>
+        <div key={d.draft_id} className="rounded border border-subtle p-2">
+          <p className="text-xs font-bold text-highlight">{d.label}</p>
+          <p className="text-xs text-ink-secondary whitespace-pre-wrap">{d.withheld || d.text}</p>
           <p className={small}>Read: {d.read.map(r => `#${r.seq}`).join(', ')}</p>
           <button type="button" className={act} disabled={!!d.withheld} onClick={() => post(`${base}/drafts/${d.draft_id}/send`, undefined, onSent)}>Send it to the channel</button>
           <button type="button" className={`${act} ms-2`} onClick={() => post(`${base}/drafts/${d.draft_id}/discard`)}>Discard</button>

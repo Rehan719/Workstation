@@ -25,7 +25,7 @@ export const ReviewMap: React.FC<{ uid: string }> = ({ uid }) => {
       .then(m => { if (live) setMap(m); }).catch(e => { if (live) setErr(errorMessage(e)); });
     return () => { live = false; };
   }, [uid]);
-  if (err) return <p role="alert" data-testid="review-map-error" className="text-[10px] text-amber-300/90">{err}</p>;
+  if (err) return <p role="alert" data-testid="review-map-error" className="text-xs text-warn">{err}</p>;
   if (!map) return null;
   const count = new Map(map.by_surah.map(r => [r.surah, r.reviews]));
   const move = (to: number) => { const i = Math.max(0, Math.min(SURAHS.length - 1, to)); setAt(i); cells.current[i]?.focus(); };
@@ -38,12 +38,12 @@ export const ReviewMap: React.FC<{ uid: string }> = ({ uid }) => {
   const rows = Array.from({ length: Math.ceil(SURAHS.length / ROW) }, (_, r) => SURAHS.slice(r * ROW, r * ROW + ROW));
   return (
     <section data-testid="review-map" aria-label="Your reviews by surah and page" className="mt-2">
-      <p data-testid="review-map-said" className="text-[10px] text-amber-200/90 font-bold">{map.said}</p>
-      <p data-testid="review-map-total" className="text-[9px] text-slate-400 mt-1">
+      <p data-testid="review-map-said" className="text-xs text-warn font-bold">{map.said}</p>
+      <p data-testid="review-map-total" className="text-xs text-ink-muted mt-1">
         {map.reviews_counted} review(s) counted · {map.page_not_known} with no page known
       </p>
       <button type="button" data-testid="review-map-as-table" aria-pressed={asTable} onClick={() => setAsTable(v => !v)}
-        className="text-[9px] text-sky-400 underline mt-1">{asTable ? 'Show as a grid' : 'Show as a table'}</button>
+        className="text-xs text-info underline mt-1">{asTable ? 'Show as a grid' : 'Show as a table'}</button>
       {!asTable && (
         <div role="grid" aria-label="Reviews by surah" data-testid="review-map-grid" onKeyDown={onKey} className="mt-1 inline-block">
           {rows.map((r, ri) => (
@@ -54,7 +54,7 @@ export const ReviewMap: React.FC<{ uid: string }> = ({ uid }) => {
                 return (
                   <div role="gridcell" key={s} ref={el => { cells.current[i] = el; }} tabIndex={i === at ? 0 : -1}
                     aria-label={`Surah ${s}: ${n} review(s)`} data-testid="review-map-cell" onFocus={() => setAt(i)}
-                    className={`w-6 h-6 text-[8px] flex items-center justify-center rounded ${n ? 'bg-sky-900 text-sky-100' : 'bg-slate-900 text-slate-600'}`}>
+                    className={`w-6 h-6 text-xs flex items-center justify-center rounded ${n ? 'bg-sky-900 text-sky-100' : 'bg-surface text-ink-muted'}`}>
                     {n || ''}
                   </div>
                 );
@@ -65,19 +65,19 @@ export const ReviewMap: React.FC<{ uid: string }> = ({ uid }) => {
       )}
       {asTable && (
         <div data-testid="review-map-tables" className="mt-1 flex gap-4">
-          <table className="text-[9px] text-slate-300">
-            <caption className="text-left text-slate-500">Reviews by surah</caption>
+          <table className="text-xs text-ink-secondary">
+            <caption className="text-left text-ink-muted">Reviews by surah</caption>
             <thead><tr><th scope="col">Surah</th><th scope="col">Reviews</th></tr></thead>
             <tbody>{map.by_surah.map(r => <tr key={r.surah}><td>{r.surah}</td><td>{r.reviews}</td></tr>)}</tbody>
           </table>
-          <table className="text-[9px] text-slate-300">
-            <caption className="text-left text-slate-500">Reviews by page</caption>
+          <table className="text-xs text-ink-secondary">
+            <caption className="text-left text-ink-muted">Reviews by page</caption>
             <thead><tr><th scope="col">Page</th><th scope="col">Reviews</th></tr></thead>
             <tbody>{map.by_page.map(r => <tr key={r.page}><td>{r.page}</td><td>{r.reviews}</td></tr>)}</tbody>
           </table>
         </div>
       )}
-      <p data-testid="review-map-basis" className="text-[8px] text-slate-500 mt-1">{map.counts_basis} {map.page_basis}</p>
+      <p data-testid="review-map-basis" className="text-xs text-ink-muted mt-1">{map.counts_basis} {map.page_basis}</p>
     </section>
   );
 };

@@ -66,6 +66,12 @@ async def refund(order_id: Any, raw: Any, *, principal: Any) -> Dict[str, Any]:
         if first is not None:
             return first
         checkout.stopped(o["merchant"])
+        #  G36 (W3330): an order under a dispute that stands is held: no refund while it is opened or under review
+        from agentic_core.interop.commerce import safety
+        try:
+            safety.dispute_hold(d, o)
+        except safety.Refused as r:
+            raise checkout.Refused(str(r), r.status) from None
         if amount + modes.minor(o["refunded"]) > modes.minor(o["captured"]):
             raise checkout.Refused(ABOVE, 409)
         #  review 1 of G35: the buyer's wallet is found BEFORE the approval is spent; a buyer account that cannot be

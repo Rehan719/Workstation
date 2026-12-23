@@ -21666,7 +21666,9 @@ def test_w492_the_page_says_what_the_engine_said(client):
     # ── FU-216 (S12.9): the error frame is not swallowed by the parse catch ────────────────────────
     ph = (app / "pages/projects/ProjectsHub.tsx").read_text(encoding="utf-8")
     assert "throw new Error(payload.error)" not in ph
-    assert "} catch { continue; }" in ph             # only the PARSE is tolerated
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the hub reads its run through lib/agui.ts, which
+    #  says a frame that is not JSON as an error (never dropped), so the page parses nothing itself
+    assert "await aguiPost<any>(`/api/v1/projects/${project.id}/run`" in ph and "JSON.parse(" not in ph
     assert "if (payload.error) {" in ph and "status: 'error'" in ph
     assert "The stream closed before the run reported completion" in ph
 
@@ -70971,7 +70973,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/regulatory_register.py", "scripts/assurance_stale.py", "scripts/owner_briefing.py",
                     #  CHANGED ON PURPOSE (2026-12-18, merged round G35, W3325): the reviewer's money census refuses a
                     #  walk that found no commerce or AP2 route ("examined nothing", exit 2)
-                    "scripts/reviewer_money_census.py"]
+                    "scripts/reviewer_money_census.py",
+                    #  CHANGED ON PURPOSE (merged round G31, review 2, 2026-12-22): the AG-UI census refuses a walk that
+                    #  read no file or missed a named reader ("examined nothing", exit 2, nothing written)
+                    "scripts/agui_census.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -71024,6 +71029,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (2026-12-06, W2705): the adviser demo's autopilot: it drives a browser
         #  through the demo's pages against the demo backend, and refuses any server that is not the demo launcher
         "scripts/demo_autopilot.py": "drives the adviser demo by itself in a browser against the demo backend",
+        #  CHANGED ON PURPOSE (2026-12-21, merged round G57, W1928): renders the Phase 6 records from their sources (and
+        #  --check refuses, exit 1, a stale rendering); it examines no set
+        "scripts/render_vision_carried.py": "renders the Phase 6 completion records and carried-at tables from their "
+                                            "sources (--check exits 1 when one is stale)",
         "scripts/run_auth_backend.py": "boots a backend", "scripts/init_data.py": "seeds a data store",
         "scripts/install_privacy_hook.py": "installs a git hook",
         "scripts/move_to_private_store.py": "moves files on the Owner's instruction",
@@ -82946,7 +82955,9 @@ def test_w959_fu1181_no_call_ends_in_a_catch_that_returns_nothing_unclassified()
     #  res.ok is checked and said in the server's sentence)
     #  CHANGED ON PURPOSE (2026-12-19, merged round G55, W1923): + DescribeMedia and CEOChat (the Describe and the
     #  Chief's voice routes' refusals, each read after res.ok is checked and said in the server's sentence)
-    assert len(users) == 25, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): - Messages (its feed's refusal is now said by
+    #  lib/agui.ts's refusalOf, through aguiFeed)
+    assert len(users) == 24, sorted(f.name for f in users)   # W960: + lib/auth.ts, ForgePipeline, SwarmIntelligence; W982: + AgentHubPanel, QEPIntelligence, VSBCockpit; W989: + lib/download.ts; W1003: + MethodAppraisal; W1005: + Login; W1006: + Generator, ReactorStudio; W1008: + lib/stream.ts
     for f in users:
         code = _code_only(f.read_text(encoding="utf-8"))
         for m in re.finditer(r"bodyOrNull\((\w+)\)", code):
@@ -83055,13 +83066,17 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  CHANGED ON PURPOSE (2026-12-18, landing of G21): lib/agui.ts names one more, a .catch(silenceIsRight(...)): a
     #  stop pressed before RUN_STARTED named the run reads on only for that name, and that read cut by the stop itself
     #  has nothing for the page (50 -> 51)
-    assert len(in_catch) == 43, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 51 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the last three readers' silences on a frame that
+    #  is not JSON (CEOChat, GenesisJourney, SynthesisStudio) are gone with their readers: lib/agui.ts says such a frame
+    #  (51 -> 48; frames 3 -> 0); the Agent Hub's feed names its silence as aguiFeed's onProblem, no longer a catch
+    #  holding only it (43 -> 39)
+    assert len(in_catch) == 39, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 48 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
     seen = {k: sum(1 for _, w in in_catch if v in w) for k, v in kinds.items()}
-    assert seen == {"storage": 9, "event": 5, "clipboard": 3, "frame": 3}, seen
+    assert seen == {"storage": 9, "event": 5, "clipboard": 3, "frame": 0}, seen
     #  each file that names a silence imports the helper from the one place it is defined
     for rel in {f for f, _ in in_catch}:
         t = (src / rel).read_text(encoding="utf-8")
@@ -85910,8 +85925,8 @@ def test_w1008_fu399_one_stream_reader_says_a_refusal_s_reason_and_an_unreachabl
     #  client: resume, dedupe, stop, a frame it cannot read said); lib/stream.ts re-exports it for one round (AP-16)
     reader = _code_only((src / "lib/agui.ts").read_text(encoding="utf-8"))
     assert "export async function aguiPost<E>(" in reader
-    assert "return aguiPost<E>(url, body, onChunk, onDone, onError);" in (src / "lib/stream.ts").read_text(
-        encoding="utf-8")
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the shim is removed (no importer remained)
+    assert not (src / "lib/stream.ts").exists()
     #  W1009 - the refusal is one sentence, refusalOf, which the pages that keep their own reader say too
     assert "if (!res.ok) { onError(await refusalOf(res)); return; }" in reader
     assert "return `Failed (HTTP ${res.status}): ${axiosDetail({ response: { data: d } }, 'no reason given')}`;" in reader
@@ -86108,7 +86123,9 @@ def test_w1012_a_refusal_read_by_hand_is_never_said_as_object_object(client):
     sites = {
         "components/QEPStudio.tsx": [
             "Promise.reject(new Error(bodyDetail(b, '') || `${url} → HTTP ${r.status}`)))))"],   # W1062 - whole
-        "pages/projects/ProjectsHub.tsx": ["if (!response.ok) throw new Error(await refusalOf(response));"],
+        #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the hub's run is read by lib/agui.ts, whose
+        #  refusalOf sentence it says (setError(failed)): the reason is never read by hand here
+        "pages/projects/ProjectsHub.tsx": ["why => { failed = why; },", "setError(failed);"],
         "pages/enterprise/BusinessPlan.tsx": [
             "setPlanErr(bodyDetail(data, `the plan could not be read (HTTP ${r.status})`));"],
         "pages/enterprise/VSBCockpit.tsx": [
@@ -86132,7 +86149,9 @@ def test_w1012_a_refusal_read_by_hand_is_never_said_as_object_object(client):
     assert cockpit.count("${String((r.data as any)?.detail?.basis ?? bodyDetail(r.data, 'no reason given'))}`);") == 2
     hub = _code_only((src / "pages/projects/ProjectsHub.tsx").read_text(encoding="utf-8"))
     #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
-    assert "import { refusalOf } from '../../lib/agui';" in hub and "await response.json()" not in hub
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the hub's run is read by aguiPost, which says a
+    #  refusal in refusalOf's sentence itself
+    assert "import { aguiPost } from '../../lib/agui';" in hub and "await response.json()" not in hub
 
     #  tree-wide: a whole `.detail` value turned into text as it came
     whole = re.compile(r"\.detail\b(?!\s*\??\.\w)(?!\s*\[)")
@@ -86470,7 +86489,9 @@ def test_w1015_a_caught_failure_is_said_as_what_it_was(client):
     assert scanned > 100, ("this scanned almost nothing, so it would pass on an empty tree", scanned)
     assert offenders == [], ("a catch says the caught error's own message (the browser's or axios's words); say the "
                              "failure through errorMessage", offenders)
-    assert sorted(named) == ["pages/CEOChat.tsx", "pages/Deliverables.tsx"], named
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the CEO chat's caught timeout is gone with its
+    #  own reader (lib/agui.ts never throws to the page; a timeout is the page's own stop, said as before)
+    assert sorted(named) == ["pages/Deliverables.tsx"], named
     #  a few of the fifty-four, read where they are
     vsb = _code_only((src / "pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8"))
     #  W1028 - and an eighth, whose fallback said a refusal with no reason as an unreachable server
@@ -86624,7 +86645,8 @@ def test_w1019_fu399_the_business_model_dashboard_is_rendered_and_a_simulation_i
     assert decl and set(re.findall(r"'(\w+)'", decl.group(1))) == set(_sa._COMPOSED_WHOLE_TYPES), (
         "the studio and the stream route name different types as composed whole", decl and decl.group(0))
     loop = studio[studio.index("    for (const type of outputTypes) {\n"):]
-    loop = loop[:loop.index("await fetch('/api/v1/synthesis/stream'")]
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the stream is read by lib/agui.ts's aguiPost
+    loop = loop[:loop.index("await aguiPost<any>('/api/v1/synthesis/stream'")]
     assert ("if (COMPOSED_WHOLE.includes(type)) {" in loop and "axios.post('/api/v1/synthesis/generate'" in loop
             and "continue;" in loop), ("a type composed whole is still streamed first", loop)
     assert "<BusinessModelDashboard data={data} servedBy={result.served_by} isExternal={result.is_external} />" in studio
@@ -86994,13 +87016,15 @@ def test_w1024_fu399_the_ceo_chat_is_rendered_and_says_a_refusal_by_its_reason(c
         k: frames[-1].get(k) for k in ("done", "served_by", "is_external")}, last
 
     chat = _code_only((src / "CEOChat.tsx").read_text(encoding="utf-8").replace("\r\n", "\n"))
-    block = chat[chat.index("      if (!response.ok) {"):]
-    block = block[:block.index("      }\n") + 8]
-    assert "const why = await refusalOf(response);" in block and "return;" in block, block
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the chat reads its answer through lib/agui.ts's
+    #  aguiPost, whose refusal is refusalOf's sentence (the status and the reason); the chat says it as "Not answered."
+    #  and says nothing of the AI being offline over it
+    block = chat[chat.index("    if (failed.startsWith('Failed (HTTP ')) {"):]
+    block = block[:block.index("    } else if")]
+    assert "content: `Not answered. ${failed}`" in block, block
     assert "setAiStatus" not in block, "a refusal says the AI is offline"
     assert "throw new Error(`HTTP ${response.status}`)" not in chat
-    #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
-    assert "import { refusalOf } from '../lib/agui';" in chat
+    assert "import { aguiPost } from '../lib/agui';" in chat
     assert "setSentiment" not in chat and "getAvatarColor" not in chat, "a colour is chosen from the person's words"
     assert '<Bot size={28} className="text-aura relative z-10" />' in chat and 'data-testid="ceo-avatar"' in chat
     t = (src / "CEOChat.test.tsx").read_text(encoding="utf-8")
@@ -87063,7 +87087,9 @@ def test_w1025_a_refusal_is_said_by_its_reason_never_by_its_status_alone(client)
     #  CHANGED ON PURPOSE (2026-12-18, merged round G21 W3314, S-18): refusalOf moved to lib/agui.ts with the one reader
     assert hist.count("await refusalOf(res)") == 3 and "import { refusalOf } from './agui';" in hist
     gj = _code_only((src / "pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8"))
-    assert gj.count("await refusalOf(res)") == 4, gj.count("await refusalOf(res)")
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the establishment stream's refusal is said by
+    #  lib/agui.ts's aguiPost (refusalOf's sentence), so the page reads three refusals by hand, not four
+    assert gj.count("await refusalOf(res)") == 3, gj.count("await refusalOf(res)")
     spawn = _code_only((src / "pages/enterprise/VSBSpawnStudio.tsx").read_text(encoding="utf-8"))
     #  W1039 - said under the entity's own button
     assert "[vsbId]: `Orchestration failed: ${errorMessage(e)}` }));" in spawn and "backend unreachable or entity missing" not in spawn
@@ -88099,11 +88125,13 @@ def test_w1044_fu399_the_projects_hub_says_each_failure_as_what_it_was(client):
     assert "useEffect(() => { if (projectsData) setProjects(projectsData); }, [projectsData]);" in hub
     assert ("const fetchError = hasFetchError ? `The projects could not be read, so the list is not what is there: "
             "${errorMessage(listError)}` : '';") in hub and "Is the backend running" not in hub
-    assert ("            try {\n"
-            "              const updated = await axios.get<Project>(`/api/v1/projects/${project.id}`);\n"
-            "              onUpdate(updated.data);\n"
-            "            } catch (e) {\n"
-            "              onUpdate({ ...project, status: 'done' });\n") in hub
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the done frame's re-read moved out of the frame
+    #  loop (lib/agui.ts hands the frames on; the page re-reads once the run has ended), so it is indented less
+    assert ("        try {\n"
+            "          const updated = await axios.get<Project>(`/api/v1/projects/${project.id}`);\n"
+            "          onUpdate(updated.data);\n"
+            "        } catch (e) {\n"
+            "          onUpdate({ ...project, status: 'done' });\n") in hub
     t = (src / "pages/projects/ProjectsHub.test.tsx").read_text(encoding="utf-8")
     assert "import captured from './ProjectsHub.fixture.json';" in t and "<ProjectsHub />" in t
 
@@ -111846,7 +111874,8 @@ def test_w1242_with_the_switch_on_and_no_in_house_model_a_declared_call_tries_th
         and '@router.post("/establish")\n@_declares_journey_class ' in gsrc), "a route runs its calls undeclared"
     #  CHANGED ON PURPOSE by W1261 (the Owner's ruling 4 of 2026-11-27): the stream's class also reads the person's
     #  confirmation that the learners are adults, which only an education journey reads
-    assert ("StreamingResponse(_within_class(_stream(), journey_data_class(req.domain, req.problem, "
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the stream answers through the one AG-UI adapter
+    assert ("agui_respond(request, _within_class(_stream(), journey_data_class(req.domain, req.problem, "
             "req.adult_learners_confirmed)[\"data_class\"]),") in gsrc
     #    and the class is in force where the calls run: inside the decorated route, and inside the stream's body
 
@@ -119157,7 +119186,9 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  CHANGED ON PURPOSE (2026-12-18, merged round G35: W3325, W3326, W3328; B-5) 51 -> 59: every write under
     #  /api/v1/interop/commerce and /api/v1/interop/ap2 (a checkout made, changed, completed or cancelled, a refund, a
     #  dispute and its moves, an AP2 mandate signed) is refused to a reviewer, held by scripts/reviewer_money_census.py
-    assert len(floor) == 59 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE (2026-12-21, merged round G36: W3329) 59 -> 60: the trusted surface's request to sign an AP2
+    #  open mandate (POST /api/v1/interop/ap2/surface/requests) is refused to a reviewer, held by the money census
+    assert len(floor) == 60 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
             ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)
@@ -133230,6 +133261,7 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3308-W3312 (merged round G32, 2026-12-18), ON PURPOSE: G32's entry (Phase 17's A2A client) is above G26's, later
     #  too
     #  W3325, W3326, W3328 (merged round G35, 2026-12-18), ON PURPOSE: G35's entry (Phase 17's commerce) is above G32's
+    #  W3329, W3330 (merged round G36, 2026-12-21), ON PURPOSE: G36's entry (Phase 17's commerce 2) is above G35's
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
@@ -133237,6 +133269,7 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(W3306, W3307; merged round G26)" in h
                or "(W3308, W3309, W3312; merged round G32)" in h
                or "(W3325, W3326, W3328; merged round G35)" in h
+               or "(W3329, W3330; merged round G36)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -137920,6 +137953,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                                      "no account's tester field is read",
         "agentic_core/interop/ap2/mandates.py": "G35 (W3328) - AP2 runs in the synthetic mode only (simulation); no "
                                                 "account's tester field is read",
+        #  CHANGED ON PURPOSE (2026-12-21, merged round G36: W3330): the Agentic Commerce to AP2 mapping is made in
+        #  the synthetic money mode only
+        "agentic_core/interop/ap2/mapping.py": "G36 (W3330) - the ACP to AP2 mapping runs in the synthetic mode only; no "
+                                               "account's tester field is read",
         #  CHANGED ON PURPOSE (G48, W1910, 2026-12-18): counts read a tester's fields to leave the account out of every count
         "agentic_core/religious_domain/counts.py": "G48 (W1910, P6.5 cl 4) - an AI tester's or a tester-role account is "
                                                    "never counted; it reads to leave out",
@@ -138718,7 +138755,10 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (2026-12-20, merged round G51: W1914, W1915): H64 (community boards) and H65 (community events),
     #  placeholders H90 and H91 at the build, built and held as gates; H14 (Ask a Scholar by people) built and sited (found
     #  by their ids in test_g51_community.py's test_g51_)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 66)], list(rows)
+    #  CHANGED ON PURPOSE (merged round G41): a round's placeholder hold (H100 and up) is renumbered at its landing
+    #  CHANGED ON PURPOSE (2026-12-23, merged round G41: W3121, W3333): H66 (the one Centre page), held for the review
+    #  accounts like the rest
+    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 67)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -138762,6 +138802,11 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.as_posix().endswith("agentic_core/api/comms.py") and any(
                     f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
                     if r_.get("what") == "organisation channels and messages")) or (
+                #  CHANGED ON PURPOSE (merged round G41: W3121, W3333): the one Centre page's gate, in the migration
+                #  and collaboration routes, its hold found by `what` (ids shift at integration)
+                p.as_posix().endswith(("agentic_core/api/migrations.py", "agentic_core/api/collaboration.py")) and any(
+                    f'holds.is_open("{k_}", ' in t for k_, r_ in rows.items()
+                    if r_.get("what", "").startswith("the one Centre page:"))) or (
                 #  CHANGED ON PURPOSE (2026-12-06, W2205): the notification centre's gate (merged round
                 #  R04, P9.5), its hold found by `what` (ids shift at integration)
                 p.as_posix().endswith("agentic_core/api/notifications.py") and any(
@@ -146279,7 +146324,9 @@ def test_w1736_one_journey_establishes_one_entity_and_a_repeat_is_answered_with_
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[1]
     gj = (root / "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8")
-    assert "const detail = bodyDetail(await bodyOrNull(res), '');" in gj and gj.count("await refusalOf(res)") == 4
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the stream's refusal is aguiPost's (refusalOf's
+    #  sentence), so the page reads three by hand, not four
+    assert "const detail = bodyDetail(await bodyOrNull(res), '');" in gj and gj.count("await refusalOf(res)") == 3
     assert "alreadyEstablishedOf(await bodyOrNull(res.clone()))" in gj and 'data-testid="genesis-already-established"' in gj
     fx = json.loads((root / "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.fixture.json").read_text(
         encoding="utf-8"))
@@ -175044,11 +175091,13 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
     reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
     lit = r"('(?:[^'\\]|\\.)*'|\"[^\"]*\")"
     defined = {m.group(1): (m.group(2), _d05_str(m.group(3)), _d05_str(m.group(4)), m.group(5)) for m in re.finditer(
-        r"const (H\d\d): NavHold = \{ id: '(H\d\d)',\s*what: " + lit + r",\s*opensWhen: " + lit
+        r"const (H\d\d+): NavHold = \{ id: '(H\d\d+)',\s*what: " + lit + r",\s*opensWhen: " + lit
         + r",\s*signInOff: '(open|held)' \};", reg_ts)}
-    used = set(re.findall(r"hold: (H\d\d)\b", reg_ts))
+    used = set(re.findall(r"hold: (H\d\d+)\b", reg_ts))
     assert used and used <= set(defined), (sorted(used), sorted(defined))
-    assert "export const NAV_HOLDS: NavHold[] = [" + ", ".join(sorted(defined)) + "];" in reg_ts
+    #  merged round G41: a hold id past H99 (a placeholder H66 until the landing renumbers it), so ordered by number
+    assert "export const NAV_HOLDS: NavHold[] = [" + ", ".join(sorted(defined, key=lambda h: int(h[1:]))) + "];" \
+        in reg_ts
     for const, (hid, what, when, off) in defined.items():
         r = reg[hid]
         assert const == hid and (what, when) == (r["what"], r["opens_to_the_public_when"]), (hid, "not in its row's words")
@@ -178154,7 +178203,10 @@ def test_w2705_the_demo_autopilot_drives_only_the_demo_launcher_on_this_machine_
                 gone_to.append("".join(v.value if isinstance(v, ast.Constant) else "vsb-x1" for v in arg.values))
     assert len(gone_to) >= 9 and all(ap.page_allowed(p) for p in gone_to), gone_to
     assert {p.split("?")[0] for p in gone_to} >= set(ap.ALLOWED), gone_to
-    assert src.count(".goto(") == 2 and 'pilot.page.goto("about:blank")' in src
+    #  G57 (FU-2482) - CHANGED ON PURPOSE: the third is the preview walk's, which opens only the preview checklist's
+    #  pages on the Owner's local preview (preview_main; test_g57_ drives its gate)
+    assert src.count(".goto(") == 3 and 'pilot.page.goto("about:blank")' in src
+    assert "resp = page.goto(base + path, " in src and "urllib.parse.urlsplit(req.url).path not in allowed" in src
     assert 'ctx.route("**/*", gate)' in src and re.search(
         r"if not same_origin\(req\.url, base\):[^\n]*\n\s+return route\.abort\(\)\n", src)
     class Untouched:
@@ -192765,7 +192817,8 @@ def test_w2903_an_entity_grant_answers_its_own_entity_only_and_every_other_id_by
                              for r in kept]), encoding="utf-8")
     assert not grants.call_allowed(ga) and sa.resources() == [], "review 2: a grant widened in place was served"
     p.write_text(json.dumps(kept), encoding="utf-8")
-    assert grants.call_allowed(ga) and len(sa.resources()) == 3
+    #  CHANGED ON PURPOSE (merged round G41, W3121): an entity grant also lists its migration status
+    assert grants.call_allowed(ga) and len(sa.resources()) == 4
 
     #  L3. NO SOCKET
     made = []

@@ -17,7 +17,7 @@
     "light": null,
     "alpha_floor": {
      "dark": null,
-     "light": 0.85
+     "light": null
     }
    },
    "roles": [
@@ -32,7 +32,7 @@
     "light": null,
     "alpha_floor": {
      "dark": null,
-     "light": 0.85
+     "light": null
     }
    },
    "roles": [
@@ -168,7 +168,7 @@
   },
   "emerald-300": {
    "dark": "#6ee7b7",
-   "light": "#065f46",
+   "light": "#047857",
    "text": {
     "dark": null,
     "light": null,
@@ -201,7 +201,7 @@
   },
   "emerald-500": {
    "dark": "#10b981",
-   "light": "#065f46",
+   "light": "#047857",
    "roles": [
     "bg",
     "border",
@@ -396,20 +396,20 @@
   },
   "red-300": {
    "dark": "#fca5a5",
-   "light": "#991b1b",
+   "light": "#b91c1c",
    "roles": [
     "text"
    ]
   },
   "red-400": {
    "dark": "#f87171",
-   "light": "#991b1b",
+   "light": "#b91c1c",
    "text": {
     "dark": null,
     "light": null,
     "alpha_floor": {
-     "dark": 0.8,
-     "light": 0.75
+     "dark": null,
+     "light": null
     }
    },
    "roles": [
@@ -592,8 +592,8 @@
    "dark": "#64748b",
    "light": "#768893",
    "text": {
-    "dark": "#8c9cb1",
-    "light": "#4c5e6b"
+    "dark": "#8191a6",
+    "light": "#4d5f6c"
    },
    "roles": [
     "bg",
@@ -606,8 +606,8 @@
    "dark": "#475569",
    "light": "#a9b6bd",
    "text": {
-    "dark": "#8291a5",
-    "light": "#4c5e6b"
+    "dark": "#707e93",
+    "light": "#5e6f7b"
    },
    "roles": [
     "bg",
@@ -620,8 +620,8 @@
    "dark": "#334155",
    "light": "#dce4e7",
    "text": {
-    "dark": "#748398",
-    "light": "#596a76"
+    "dark": "#6b7a8e",
+    "light": "#62727e"
    },
    "roles": [
     "bg",
@@ -708,10 +708,10 @@
    "light": "#b3261e",
    "text": {
     "dark": null,
-    "light": "#ae261f",
+    "light": "#a9261f",
     "alpha_floor": {
      "dark": 0.85,
-     "light": 0.85
+     "light": 0.8
     }
    },
    "roles": [
@@ -1001,13 +1001,18 @@
    "emerald-500": "ok",
    "green-300": "ok",
    "green-400": "ok",
+   "amber-200": "warn",
    "amber-300": "warn",
    "amber-400": "warn",
    "amber-500": "warn",
    "yellow-400": "warn",
    "rose-300": "danger",
    "rose-400": "danger",
+   "red-300": "danger",
+   "red-400": "danger",
+   "red-500": "danger",
    "vital": "danger",
+   "sky-200": "info",
    "sky-300": "info",
    "sky-400": "info",
    "blue-300": "info",
@@ -1050,7 +1055,28 @@
    "base": "origin/int-base 69d89d39 (12 Dec 2026), the same at 16871eca after G07 and G10",
    "files": 140,
    "base_uses": 6413,
-   "after_uses": 1274
+   "after_uses": 1238,
+   "after_note": "1274 at G12; 1238 since merged round G31 (2026-12-21) added red-300, red-400 and red-500 (danger), amber-200 (warn) and sky-200 (info) to the text table and the codemod was run again over WAVE_1"
+  },
+  "measured_g31": {
+   "about": "merged round G31 (D07 W2409, P11.17; D08 W2410, P11.18): the same count over each new wave's files, by scripts/appearance_census.py, before (the census at the base, origin/int-base 9ca37a13) and after the codemod. D07's ACCEPT is read over its pages, WAVE_2 and WAVE_3 together (80.1%); WAVE_2 alone fell 79.6%",
+   "waves": {
+    "2": {
+     "files": 21,
+     "base_uses": 2953,
+     "after_uses": 602
+    },
+    "3": {
+     "files": 26,
+     "base_uses": 243,
+     "after_uses": 34
+    },
+    "4": {
+     "files": 51,
+     "base_uses": 1202,
+     "after_uses": 211
+    }
+   }
   }
  },
  "charts": {

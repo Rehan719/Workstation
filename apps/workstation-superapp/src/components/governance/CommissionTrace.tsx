@@ -73,33 +73,33 @@ export const CommissionTrace: React.FC<{ entity?: string }> = ({ entity }) => {
   if (!may) return null;
 
   return (
-    <section data-testid="commission-trace" className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
-      <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">
+    <section data-testid="commission-trace" className="p-4 rounded-2xl bg-surface border border-subtle space-y-2">
+      <h2 className="text-xs font-black uppercase tracking-[0.3em] text-ink-muted">
         {entity ? "This entity's commissions" : "The loop's commissions"}
       </h2>
-      {list === null && <p className="text-xs text-slate-500">reading…</p>}
-      {list && !list.ok && <p data-testid="commission-trace-unread" className="text-xs text-amber-400/90">
+      {list === null && <p className="text-xs text-ink-muted">reading…</p>}
+      {list && !list.ok && <p data-testid="commission-trace-unread" className="text-xs text-warn">
         not available ({list.why})</p>}
-      {list && list.ok && list.rows.length === 0 && <p data-testid="commission-trace-none" className="text-xs text-slate-400">
+      {list && list.ok && list.rows.length === 0 && <p data-testid="commission-trace-none" className="text-xs text-ink-muted">
         No commission is recorded.</p>}
       {list && list.ok && list.rows.map((c: any) => (
         <button key={c.id} type="button" data-testid={`commission-trace-open-${c.id}`} onClick={() => pick(c.id)}
-          className="block text-left text-xs text-white hover:text-aura">
+          className="block text-left text-xs text-ink hover:text-accent">
           {c.id} · {c.state} · {String(c.need?.what ?? '')}
         </button>
       ))}
-      {open && trace === null && <p className="text-xs text-slate-500">reading the chain…</p>}
-      {open && trace && !trace.ok && <p data-testid="commission-trace-refused" className="text-xs text-amber-400/90">
+      {open && trace === null && <p className="text-xs text-ink-muted">reading the chain…</p>}
+      {open && trace && !trace.ok && <p data-testid="commission-trace-refused" className="text-xs text-warn">
         The chain could not be read ({trace.why}).</p>}
       {open && trace && trace.ok && (
         <div data-testid="commission-trace-chain" className="space-y-1">
           {PARTS.map(([key, what]) => {
             const f = trace.body[key] as Fig | undefined;
             return (
-              <div key={key} data-testid={`commission-trace-${key}`} className="flex flex-col gap-0.5 py-1 border-b border-slate-800">
-                <span className="text-[9px] font-black uppercase tracking-widest text-slate-500">{what}</span>
-                <span className="text-xs text-white">{f ? show(f.value) : '-'}</span>
-                <span className="text-[9px] text-slate-500">{f ? `${f.label}${f.why ? `: ${f.why}` : ''}` : 'not available: the route gave no figure'}</span>
+              <div key={key} data-testid={`commission-trace-${key}`} className="flex flex-col gap-0.5 py-1 border-b border-subtle">
+                <span className="text-xs font-semibold text-ink-muted">{what}</span>
+                <span className="text-xs text-ink">{f ? show(f.value) : '-'}</span>
+                <span className="text-xs text-ink-muted">{f ? `${f.label}${f.why ? `: ${f.why}` : ''}` : 'not available: the route gave no figure'}</span>
               </div>
             );
           })}

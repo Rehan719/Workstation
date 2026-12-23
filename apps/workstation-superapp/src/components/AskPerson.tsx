@@ -45,33 +45,33 @@ export const AskPerson: React.FC<AskPersonProps> = ({ question, kind, options, t
   const waiting = (o: AskOption) => !!typeBack && typeBack.optionId === o.id && typed !== typeBack.text;
   return (
     <div role="dialog" aria-label={question} data-testid="ask-person"
-      className="p-4 rounded-xl border border-amber-500/40 bg-slate-950 space-y-3">
-      <p data-testid="ask-question" className="text-sm font-black text-white">{question}</p>
-      <p data-testid="ask-kind" className="text-[10px] text-slate-400">{KIND_SAID[kind]}</p>
+      className="p-4 rounded-xl border border-amber-500/40 bg-overlay space-y-3">
+      <p data-testid="ask-question" className="text-sm font-black text-ink">{question}</p>
+      <p data-testid="ask-kind" className="text-xs text-ink-muted">{KIND_SAID[kind]}</p>
       {noneRecommended && (
-        <p data-testid="ask-none-recommended" className="text-[10px] text-slate-300">{NONE_RECOMMENDED_SAID}: {noneRecommended}</p>
+        <p data-testid="ask-none-recommended" className="text-xs text-ink-secondary">{NONE_RECOMMENDED_SAID}: {noneRecommended}</p>
       )}
       <ul className="space-y-2">
         {options.map(o => (
-          <li key={o.id} data-testid={`ask-option-${o.id}`} className="text-[10px] text-slate-300 leading-relaxed">
-            <span className="font-black uppercase tracking-widest text-[9px] text-white">{o.label}</span>
-            {o.recommended && !noneRecommended && <span data-testid={`ask-recommended-${o.id}`} className="ml-2 text-emerald-400 font-black">Recommended</span>}
+          <li key={o.id} data-testid={`ask-option-${o.id}`} className="text-xs text-ink-secondary leading-relaxed">
+            <span className="font-black uppercase tracking-widest text-xs text-ink">{o.label}</span>
+            {o.recommended && !noneRecommended && <span data-testid={`ask-recommended-${o.id}`} className="ml-2 text-ok font-black">Recommended</span>}
             <span className="block">What it does: {o.differs}</span>
             <span className="block">To undo it: {o.undo}</span>
           </li>
         ))}
       </ul>
       {typeBack && (
-        <label className="block text-[10px] text-slate-400">
+        <label className="block text-xs text-ink-muted">
           {typeBack.label}
           <input aria-label={typeBack.label} data-testid="ask-type-back" value={typed} onChange={e => setTyped(e.target.value)}
-            className="block w-full mt-1 text-xs bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-200" />
+            className="block w-full mt-1 text-xs bg-surface border border-subtle rounded-lg p-2 text-ink-secondary" />
         </label>
       )}
       <div className="flex gap-2 flex-wrap">
         {options.map(o => (
           <button key={o.id} type="button" data-testid={`ask-choose-${o.id}`} disabled={waiting(o)} onClick={() => onChoose(o.id)}
-            className="text-[9px] font-black uppercase tracking-widest px-3 py-2 rounded-lg bg-slate-800 text-slate-200 disabled:opacity-40">
+            className="text-xs font-semibold px-3 py-2 rounded-lg bg-surface-raised text-ink-secondary disabled:opacity-40">
             {o.label}
           </button>
         ))}

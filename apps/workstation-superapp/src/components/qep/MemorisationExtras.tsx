@@ -22,29 +22,29 @@ export const MemorisationExtras: React.FC<{ uid: string }> = ({ uid }) => {
     return () => { live = false; };
   }, [uid]);
   return (
-    <div data-testid="memorisation-extras" className="mt-3 p-2 rounded border border-slate-800">
-      <p data-testid="memorisation-extras-said" className="text-[9px] text-slate-400">{hold.said}</p>
+    <div data-testid="memorisation-extras" className="mt-3 p-2 rounded border border-subtle">
+      <p data-testid="memorisation-extras-said" className="text-xs text-ink-muted">{hold.said}</p>
       {hold.open && (
         <>
           <ReviewMap uid={uid} />
           <PlanFile uid={uid} mostBytes={hold.plan_most_bytes ?? 16384} />
         </>
       )}
-      {tipsErr && <p data-testid="method-tips-unread" className="text-[9px] text-amber-300/90">Method tips could not be read: {tipsErr}</p>}
+      {tipsErr && <p data-testid="method-tips-unread" className="text-xs text-warn">Method tips could not be read: {tipsErr}</p>}
       {tips && (
         <section data-testid="method-tips" aria-label="Memorisation method tips" className="mt-2">
-          <p data-testid="method-tips-said" className="text-[9px] text-slate-400">{tips.said}</p>
+          <p data-testid="method-tips-said" className="text-xs text-ink-muted">{tips.said}</p>
           {tips.tips.map(t => (
-            <figure key={`${t.tip_id}-${t.version}`} data-testid="method-tip" className="text-[10px] text-slate-200 mt-1">
+            <figure key={`${t.tip_id}-${t.version}`} data-testid="method-tip" className="text-xs text-ink-secondary mt-1">
               <blockquote>{t.text}</blockquote>
-              <figcaption className="text-[8px] text-slate-500">{t.where} · {t.approved}</figcaption>
+              <figcaption className="text-xs text-ink-muted">{t.where} · {t.approved}</figcaption>
             </figure>
           ))}
           {tips.review_view && (tips.drafts ?? []).map(t => (
-            <figure key={`d-${t.tip_id}-${t.version}`} data-testid="method-tip-draft" className="text-[10px] text-amber-200/80 mt-1">
-              <span className="text-[8px] font-bold">{t.band}</span>
+            <figure key={`d-${t.tip_id}-${t.version}`} data-testid="method-tip-draft" className="text-xs text-warn mt-1">
+              <span className="text-xs font-bold">{t.band}</span>
               <blockquote>{t.text}</blockquote>
-              <figcaption className="text-[8px] text-slate-500">{t.withheld_because}</figcaption>
+              <figcaption className="text-xs text-ink-muted">{t.withheld_because}</figcaption>
             </figure>
           ))}
         </section>

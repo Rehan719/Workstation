@@ -58,42 +58,42 @@ export const ScienceReview: React.FC = () => {
 
   return (
     <div data-testid="science-review" className="space-y-6">
-      <ul data-testid="science-appraisal-forms" className="text-[11px] text-slate-400 list-disc pl-4">
+      <ul data-testid="science-appraisal-forms" className="text-xs text-ink-muted list-disc pl-4">
         {(d.appraisal_forms || []).map(f => (
           <li key={f.tool}>{f.name}: {f.opens ? 'its form opens' : String(f.said)}</li>
         ))}
       </ul>
       <div className="space-y-2">
-        <label className="text-xs text-slate-400 flex flex-col gap-1">The review's question
-          <textarea value={question} onChange={e => setQuestion(e.target.value)} rows={2} className="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white" />
+        <label className="text-xs text-ink-muted flex flex-col gap-1">The review's question
+          <textarea value={question} onChange={e => setQuestion(e.target.value)} rows={2} className="bg-surface border border-subtle rounded-lg p-2 text-sm text-ink" />
         </label>
-        <label className="text-xs text-slate-400 flex flex-col gap-1">Search terms (comma separated)
-          <input value={terms} onChange={e => setTerms(e.target.value)} className="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white" />
+        <label className="text-xs text-ink-muted flex flex-col gap-1">Search terms (comma separated)
+          <input value={terms} onChange={e => setTerms(e.target.value)} className="bg-surface border border-subtle rounded-lg p-2 text-sm text-ink" />
         </label>
-        <label className="text-xs text-slate-400 flex flex-col gap-1">Question frame
-          <select value={frame} onChange={e => setFrame(e.target.value)} className="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white">
+        <label className="text-xs text-ink-muted flex flex-col gap-1">Question frame
+          <select value={frame} onChange={e => setFrame(e.target.value)} className="bg-surface border border-subtle rounded-lg p-2 text-sm text-ink">
             {Object.keys(d.frames || {}).map(f => <option key={f} value={f}>{f}</option>)}
           </select>
         </label>
-        <label className="text-xs text-slate-400 flex flex-col gap-1">Methodology
-          <select value={methodology} onChange={e => setMethodology(e.target.value)} className="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white">
+        <label className="text-xs text-ink-muted flex flex-col gap-1">Methodology
+          <select value={methodology} onChange={e => setMethodology(e.target.value)} className="bg-surface border border-subtle rounded-lg p-2 text-sm text-ink">
             {(d.methodologies || []).map(m => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
-        <button type="button" onClick={make} disabled={!question.trim() || !terms.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-slate-800 text-highlight">Make the review run</button>
+        <button type="button" onClick={make} disabled={!question.trim() || !terms.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-surface-raised text-highlight">Make the review run</button>
       </div>
-      {said && <p data-testid="science-review-said" className="text-xs text-amber-400">{said}</p>}
+      {said && <p data-testid="science-review-said" className="text-xs text-warn">{said}</p>}
       <ul data-testid="science-review-list" className="space-y-2">
-        {d.reviews.length === 0 && <li className="text-xs text-slate-500">You have no review runs here yet.</li>}
+        {d.reviews.length === 0 && <li className="text-xs text-ink-muted">You have no review runs here yet.</li>}
         {d.reviews.map(r => (
-          <li key={r.id} className="text-xs text-slate-300">
+          <li key={r.id} className="text-xs text-ink-secondary">
             <button type="button" onClick={() => open(r.id)} className="underline">{r.title}</button>
             {' '}<span data-testid="science-review-label">{r.label}</span> · version {r.version} · {r.records} records
           </li>
         ))}
       </ul>
       {opened && (
-        <div data-testid="science-review-opened" className="text-xs text-slate-300 space-y-1">
+        <div data-testid="science-review-opened" className="text-xs text-ink-secondary space-y-1">
           <p data-testid="science-review-opened-label">{String(opened.label ?? '')}</p>
           {opened.flow ? (
             <dl data-testid="science-review-flow" className="grid grid-cols-2 gap-1">
@@ -102,9 +102,9 @@ export const ScienceReview: React.FC = () => {
               <dt>Records screened</dt><dd>{String(opened.flow.screening?.records_screened)}</dd>
               <dt>Records excluded</dt><dd>{String(opened.flow.screening?.records_excluded)}</dd>
               <dt>Records included</dt><dd>{String(opened.flow.included?.records_included)}</dd>
-              <dt className="col-span-2 text-[10px] text-slate-500">{String(opened.flow.said)}</dt>
+              <dt className="col-span-2 text-xs text-ink-muted">{String(opened.flow.said)}</dt>
             </dl>
-          ) : <p className="text-[11px] text-slate-500">The counts are shown once every screener has recorded each decision.</p>}
+          ) : <p className="text-xs text-ink-muted">The counts are shown once every screener has recorded each decision.</p>}
         </div>
       )}
     </div>

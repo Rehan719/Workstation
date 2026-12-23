@@ -52,14 +52,15 @@
   },
   {
    "id": "marketplace",
-   "holds": "listings and purchases; the Agentic Commerce facade over the purchase (checkout, orders, refunds, disputes, the feed) and the trusted surface's AP2 signing route (W3325, W3326, W3328, merged round G35)",
+   "holds": "listings and purchases; the Agentic Commerce facade over the purchase (checkout, orders, refunds, disputes, the feed) and the trusted surface's AP2 signing route (W3325, W3326, W3328, merged round G35); the trusted payment surface's page and its view and request routes, the AP2 flows in simulation, the commerce safety checks and the ACP to AP2 mapping (W3329, W3330, merged round G36)",
    "modules": [
     "agentic_core.api.marketplace",
     "agentic_core.api.agent_commerce",
     "agentic_core.api.ap2_surface"
    ],
    "pages": [
-    "./pages/marketplace"
+    "./pages/marketplace",
+    "./pages/payments"
    ]
   },
   {
@@ -306,16 +307,19 @@
   },
   {
    "id": "fabric-and-operations",
-   "holds": "the resource fabric, operations, management systems and digital twins, and the A2A Agent Card built from the fabric's registrations, read internally (W3306, merged round G26)",
+   "holds": "the resource fabric, operations, management systems and digital twins, and the A2A Agent Card built from the fabric's registrations, read internally (W3306, merged round G26); and the one Centre page's reads (W3121, W3333; merged round G41): the protocols' computed states, the coverage matrix and the MCP grants tab",
    "modules": [
     "agentic_core.api.resource_fabric",
     "agentic_core.api.operational_excellence",
     "agentic_core.api.management_systems",
     "agentic_core.api.digital_twin",
     "agentic_core.api.mesh",
-    "agentic_core.api.agent_card"
+    "agentic_core.api.agent_card",
+    "agentic_core.api.collaboration"
    ],
-   "pages": []
+   "pages": [
+    "./pages/centre"
+   ]
   },
   {
    "id": "agents-and-swarm",

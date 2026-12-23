@@ -657,7 +657,8 @@
   "/economy",
   "/ceo",
   "/vsb-cockpit",
-  "/genesis"
+  "/genesis",
+  "/payments"
  ],
  "approval_vocabulary": {
   "about": "the second layer only: words that make a surface read as a trusted control (approve, pay, sign, release, decide, delete ...). Text is read after NFKC, with format characters and combining marks taken out and lower-cased; a Latin word is matched whole, any other script's word anywhere in the text. The first layer is structural: no action of a trusted kind, no button label but the registry's, the frame.",

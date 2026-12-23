@@ -56,13 +56,6 @@
    "authority_effect": "none"
   },
   {
-   "from": "AP2 closed PaymentMandate",
-   "to": "Agentic Commerce delegated payment token",
-   "kind": "conditional",
-   "condition": "synthetic only; else refused",
-   "authority_effect": "none"
-  },
-  {
    "from": "A2A message",
    "to": "peer_material",
    "kind": "conditional",
@@ -74,6 +67,76 @@
    "to": "N04 cancel",
    "kind": "lossless",
    "condition": null,
+   "authority_effect": "none"
+  },
+  {
+   "from": "AP2 closed PaymentMandate",
+   "to": "Agentic Commerce delegated payment token",
+   "kind": "conditional",
+   "condition": "synthetic only; the chain verified first; a one-time allowance of the closed hop's amount, payee and expiry, naming the closed leaf's sha-256; else refused",
+   "authority_effect": "none"
+  },
+  {
+   "from": "Agentic Commerce delegated payment token",
+   "to": "AP2 closed PaymentMandate",
+   "kind": "conditional",
+   "condition": "synthetic only; the allowance read back to {currency, amount, payee}; only the deterministic closer mints the hop, inside the person's open mandate; else refused",
+   "authority_effect": "none"
+  },
+  {
+   "from": "Agentic Commerce checkout session",
+   "to": "AP2 closed CheckoutMandate",
+   "kind": "conditional",
+   "condition": "synthetic only; the session's lines become the cart's items (listing id, quantity, unit amount in minor units) and its total the cart's total; only the closer mints the hop, inside the open mandate",
+   "authority_effect": "none"
+  },
+  {
+   "from": "AP2 OpenPaymentMandate",
+   "to": "Agentic Commerce delegated payment token",
+   "kind": "unsupported",
+   "condition": "an open mandate is a person's limits, not a payment: a token is minted only from a closed hop",
+   "authority_effect": "none"
+  },
+  {
+   "from": "AP2 OpenCheckoutMandate",
+   "to": "Agentic Commerce checkout session",
+   "kind": "unsupported",
+   "condition": "an open mandate is a person's limits, not a cart: a session is made by its buyer or an agent preparing it",
+   "authority_effect": "none"
+  },
+  {
+   "from": "Agentic Commerce refund",
+   "to": "AP2 mandate",
+   "kind": "unsupported",
+   "condition": "AP2 v0.2 has no refund mandate: a refund is its own act (commerce.refund, a person's HIGH approval)",
+   "authority_effect": "none"
+  },
+  {
+   "from": "Agentic Commerce dispute",
+   "to": "AP2 mandate",
+   "kind": "unsupported",
+   "condition": "AP2 v0.2 has no dispute mandate: a dispute is a record that moves no money",
+   "authority_effect": "none"
+  },
+  {
+   "from": "AP2 IntentMandate",
+   "to": "Agentic Commerce checkout session",
+   "kind": "unsupported",
+   "condition": "AP2 v0.1's IntentMandate is refused (0.2 only, no downgrade)",
+   "authority_effect": "none"
+  },
+  {
+   "from": "AP2 CartMandate",
+   "to": "Agentic Commerce checkout session",
+   "kind": "unsupported",
+   "condition": "AP2 v0.1's CartMandate is refused (0.2 only, no downgrade)",
+   "authority_effect": "none"
+  },
+  {
+   "from": "Agentic Commerce WST session",
+   "to": "AP2 mandate",
+   "kind": "unsupported",
+   "condition": "a WST session stays inside this instance (OD-P8); AP2 runs in simulation only (synthetic, XTS)",
    "authority_effect": "none"
   }
  ]

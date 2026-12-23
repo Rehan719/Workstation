@@ -337,7 +337,8 @@ def test_w1923_the_chief_hears_a_voice_only_by_the_local_transcriber_and_keeps_n
     ctl = _re.search(r"^export const VOICE_CONTROL = '([^']*)';$", chat, _re.M)
     assert ctl and "AI CEO" in ctl.group(1) and "Chief" not in ctl.group(1), "the voice control names whom it reaches"
     assert "aria-label={recording ? 'Stop recording' : VOICE_CONTROL}" in chat and "Speak to the Chief" not in chat
-    assert "fetch('/api/v138/ceo/chat'" in chat and "fetch('/api/v1/board/chief/instruct'" not in chat
+    #  CHANGED ON PURPOSE (merged round G31, AP-16 W3315, 2026-12-21): the chat posts through lib/agui.ts's aguiPost
+    assert "aguiPost<any>('/api/v138/ceo/chat'" in chat and "/api/v1/board/chief/instruct'" not in chat
     from agentic_core.api import describe as _d1923
     assert "Chief" not in _d1923.NO_ARABIC_BY_VOICE
 

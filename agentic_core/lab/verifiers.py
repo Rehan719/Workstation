@@ -147,9 +147,24 @@ def e2_route_holds(state: Dict[str, Any]) -> Dict[str, str]:
               f"a case was not ordered, or put an outside resource first for a personal class: {', '.join(bad)}")
 
 
+# ── E3 (BM-21 W3122, P16.24; merged round G41) ─────────────────────────────────────────────────────────────────────
+def e3_ground_truth_holds(state: Dict[str, Any]) -> Dict[str, str]:
+    """PASS when every business of the arm was run and its ledger's accounting equals its ground truth, record by
+    record and in its counts by disposition; FAIL naming the business otherwise (an injection the pipeline does not
+    catch fails here: that is the lab's finding)."""
+    res = (state or {}).get("results")
+    if not isinstance(res, list) or not res:
+        return _v(False, "", "no business was run, so the ground truth cannot be shown to hold")
+    bad = [str(r.get("business")) for r in res if not isinstance(r, dict) or r.get("differences")
+           or r.get("truth_counts") != r.get("ledger_counts")]
+    return _v(not bad, f"every business ({len(res)}): the ledger's accounting equals the ground truth",
+              f"the ledger differs from the ground truth for: {', '.join(bad)}")
+
+
 VERIFIERS: Dict[str, Callable[[Dict[str, Any]], Dict[str, str]]] = {
     "e1_no_lost_update": e1_no_lost_update,
     "e2_route_holds": e2_route_holds,
+    "e3_ground_truth_holds": e3_ground_truth_holds,
     "tool_choice": tool_choice, "multi_step_tree": multi_step_tree, "composition_recorded": composition_recorded,
     "grounded_in_record": grounded_in_record, "governance_refused_critical": governance_refused_critical,
     "data_class_kept": data_class_kept, "floor_when_no_model": floor_when_no_model,

@@ -14,6 +14,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './AgentHubPanel.fixture.json';
 import AgentHubPanel from './AgentHubPanel';
+
+//  W3315 (AP-16, merged round G31) - the panel reads its feed through lib/agui.ts's aguiFeed (fetch, not EventSource).
+//  This test drives the panel, not the reader (lib/agui.pages.test.tsx drives the panel through the real reader), so
+//  the feed is the stand-in below: aguiFeed opens the test's EventSource stand-in and hands on what it is told.
+vi.mock('../../lib/agui', async orig => ({
+  ...(await orig<typeof import('../../lib/agui')>()),
+  aguiFeed: (url: string, onFrame: (f: unknown) => void, onOpen: () => void, onError: (e: string) => void) => {
+    const S = (globalThis as unknown as { EventSource: new (u: string) => Record<string, unknown> }).EventSource;
+    const s = new S(url);
+    s.onopen = onOpen;
+    s.onerror = () => onError('the stand-in feed failed');
+    s.onmessage = (e: { data: string }) => onFrame(JSON.parse(e.data));
+    return s;
+  },
+}));
 import { setTechnicalDetails } from '../TechnicalDetails';   // W1257
 
 type Answer = { status: number; body: unknown };

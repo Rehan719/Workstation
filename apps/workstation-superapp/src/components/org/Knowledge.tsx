@@ -10,10 +10,10 @@ interface RecordRow { record_id: string; kind: string; title: string; version: n
 interface Sentence { text: string; label: string; rests_on: { record_id: string; version: number }[] }
 interface AnswerRow { derived_id: string; question: string; label: string; revoked: string | null; sentences: Sentence[]; refused_note: string | null }
 
-const head = 'text-[10px] font-black uppercase tracking-widest text-highlight';
-const small = 'text-[11px] text-slate-400 leading-relaxed';
-const field = 'bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white';
-const act = 'text-[10px] font-bold text-aura underline disabled:text-slate-600 disabled:no-underline';
+const head = 'text-xs font-semibold text-highlight';
+const small = 'text-xs text-ink-muted leading-relaxed';
+const field = 'bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink';
+const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 const KINDS = ['policy', 'sop', 'manual', 'minutes', 'research_note', 'lesson', 'training', 'change_note', 'quality_record'];
 
 export const Knowledge: React.FC<{ vsbId: string }> = ({ vsbId }) => {
@@ -32,20 +32,20 @@ export const Knowledge: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   }, [base]);
   useEffect(() => load(), [load]);
 
-  if (refused) return <p role="alert" className="text-xs text-vital">{refused}</p>;
+  if (refused) return <p role="alert" className="text-xs text-danger">{refused}</p>;
   if (!rows) return null;
   return (
     <section aria-labelledby="knowledge-head" className="space-y-3 mt-6">
       <h3 id="knowledge-head" className={head}>Knowledge</h3>
       <form className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); load(q.trim()); }}>
-        <label className="text-xs text-slate-300">Search (whole words) <input className={field} value={q} onChange={e => setQ(e.target.value)} /></label>
+        <label className="text-xs text-ink-secondary">Search (whole words) <input className={field} value={q} onChange={e => setQ(e.target.value)} /></label>
         <button type="submit" className={act}>Search</button>
       </form>
       {rows.length === 0 && <p className={small}>No records you may read{q ? ' match' : ''}.</p>}
       <ul className="space-y-1" aria-label="Knowledge records">
         {rows.map(r => (
-          <li key={r.record_id} className="text-xs text-slate-300">
-            {r.title} <span className="text-slate-500">({r.kind}, version {r.version}, review by {r.review_by})</span>
+          <li key={r.record_id} className="text-xs text-ink-secondary">
+            {r.title} <span className="text-ink-muted">({r.kind}, version {r.version}, review by {r.review_by})</span>
             {r.yours && <button type="button" className={`${act} ms-2`} onClick={() => apiJson(`${base}/${r.record_id}/withdraw`, { method: 'POST' }).then(() => load(q.trim())).catch(e => setSaid(errorMessage(e)))}>Withdraw</button>}
           </li>
         ))}
@@ -55,16 +55,16 @@ export const Knowledge: React.FC<{ vsbId: string }> = ({ vsbId }) => {
         apiJson<AnswerRow>(`/api/v1/org/${encodeURIComponent(vsbId)}/knowledge-answers`, { method: 'POST', body: { question } })
           .then(setAnswer).catch(err => setSaid(errorMessage(err)));
       }}>
-        <label className="text-xs text-slate-300 flex-1">Ask the records <input className={`${field} w-full`} value={question} onChange={e => setQuestion(e.target.value)} /></label>
+        <label className="text-xs text-ink-secondary flex-1">Ask the records <input className={`${field} w-full`} value={question} onChange={e => setQuestion(e.target.value)} /></label>
         <button type="submit" className={act} disabled={!question.trim()}>Ask</button>
       </form>
       {answer && (
-        <div className="rounded-lg border border-slate-800 p-2 space-y-1" data-testid="knowledge-answer">
-          <p className="text-[10px] font-bold text-highlight">{answer.label}</p>
+        <div className="rounded-lg border border-subtle p-2 space-y-1" data-testid="knowledge-answer">
+          <p className="text-xs font-bold text-highlight">{answer.label}</p>
           {answer.revoked ? <p className={small}>{answer.revoked}</p> : (
             <ol className="space-y-1">
               {answer.sentences.map((s, i) => (
-                <li key={i} className="text-xs text-slate-200">{s.text} <span className="text-slate-500">[{s.label}{s.rests_on.length ? `: ${s.rests_on.map(x => `${x.record_id} v${x.version}`).join(', ')}` : ''}]</span></li>
+                <li key={i} className="text-xs text-ink-secondary">{s.text} <span className="text-ink-muted">[{s.label}{s.rests_on.length ? `: ${s.rests_on.map(x => `${x.record_id} v${x.version}`).join(', ')}` : ''}]</span></li>
               ))}
             </ol>
           )}
@@ -75,12 +75,12 @@ export const Knowledge: React.FC<{ vsbId: string }> = ({ vsbId }) => {
         e.preventDefault(); setSaid('');
         apiJson(base, { method: 'POST', body: form }).then(() => load()).catch(err => setSaid(errorMessage(err)));
       }}>
-        <label className="text-xs text-slate-300">Kind
+        <label className="text-xs text-ink-secondary">Kind
           <select className={field} value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })}>{KINDS.map(k => <option key={k} value={k}>{k}</option>)}</select>
         </label>
-        <label className="text-xs text-slate-300">Title <input className={field} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></label>
-        <label className="text-xs text-slate-300">Body <textarea className={field} value={form.body} onChange={e => setForm({ ...form, body: e.target.value })} /></label>
-        <label className="text-xs text-slate-300">Review by (2027-06-30) <input className={field} value={form.review_by} onChange={e => setForm({ ...form, review_by: e.target.value })} /></label>
+        <label className="text-xs text-ink-secondary">Title <input className={field} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></label>
+        <label className="text-xs text-ink-secondary">Body <textarea className={field} value={form.body} onChange={e => setForm({ ...form, body: e.target.value })} /></label>
+        <label className="text-xs text-ink-secondary">Review by (2027-06-30) <input className={field} value={form.review_by} onChange={e => setForm({ ...form, review_by: e.target.value })} /></label>
         <button type="submit" className={act} disabled={!form.title || !form.body || !form.review_by}>Keep the record</button>
       </form>
       <p role="status" aria-live="polite" className={small}>{said}</p>

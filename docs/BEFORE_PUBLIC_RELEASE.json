@@ -368,7 +368,7 @@
   },
   {
    "what": "the MCP governance panel: the rows, the grants and the agreements as ids, counts and words",
-   "where": "agentic_core/mcp/projections.py governance_panel (hold H56); shown by the one Centre page's MCP grants tab (merged round G41; no page yet)",
+   "where": "agentic_core/mcp/projections.py governance_panel (hold H56); shown by the one Centre page's MCP grants tab (pages/centre/Centre.tsx, merged round G41)",
    "condition": "the panel's page built and reviewed, the calls' outcome record (FU-2871) built, and the Owner's dated release",
    "built": true,
    "status": "open",
@@ -469,6 +469,16 @@
    "status": "open",
    "hold_ids": [
     "H65"
+   ]
+  },
+  {
+   "what": "the one Centre page: the Command Centre's migration states, the Collaboration Centre's protocol states and the coverage matrix, as ids, counts and three-valued words",
+   "where": "pages/centre/Centre.tsx (/centre), reading GET /api/v1/migrations/centre, /api/v1/migrations/{id}/centre and /api/v1/interop/centre (hold H66; merged round G41)",
+   "condition": "the page reviewed in both themes, the representative's acts on it built (their rows of docs/FOLLOWUPS.json), and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H66"
    ]
   },
   {

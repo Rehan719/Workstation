@@ -63,25 +63,25 @@ const queueEmptySaid = (basis: string, status: Status | null): string => {
 
 //  the automated screen, drawn beside an item or a lesson, never into it (W1809; F02 for the lessons)
 const ScreenBeside: React.FC<{ s: Screen }> = ({ s }) => (
-  <div className="mt-2 p-2 rounded-lg border border-slate-800" data-testid="scholar-item-screen">
-    <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Automated screen, not a review</p>
-    <p className="text-[9px] text-slate-500">{s.not_a_review}</p>
+  <div className="mt-2 p-2 rounded-lg border border-subtle" data-testid="scholar-item-screen">
+    <p className="text-xs font-semibold text-ink-muted">Automated screen, not a review</p>
+    <p className="text-xs text-ink-muted">{s.not_a_review}</p>
     {s.flags.length === 0
-      ? <p className="text-[9px] text-slate-500" data-testid="scholar-item-no-flag">No automated flag was raised; {s.automated}.</p>
+      ? <p className="text-xs text-ink-muted" data-testid="scholar-item-no-flag">No automated flag was raised; {s.automated}.</p>
       : s.flags.map(f => (
-        <p key={f.rule} className="text-[10px] text-amber-300/90 mt-1" data-testid="scholar-item-flag">
+        <p key={f.rule} className="text-xs text-warn mt-1" data-testid="scholar-item-flag">
           Automated flag: {f.rule_says} Found: {f.found}. {f.automated}. {f.could_not_check_said}
         </p>
       ))}
     {s.sources.map((src, i) => (
-      <p key={i} className="text-[9px] text-slate-500 mt-1" data-testid="scholar-item-source">
+      <p key={i} className="text-xs text-ink-muted mt-1" data-testid="scholar-item-source">
         Source attached: {src.passage_id ?? src.edition ?? src.ref} · {src.basis} · {src.register_rows.length ? src.register_rows.map(rowSaid).join('; ') : 'no register row'}
       </p>
     ))}
-    {s.sources.length === 0 && <p className="text-[9px] text-slate-600 mt-1">No source is named by this item.</p>}
-    {s.sources_not_listed ? <p className="text-[9px] text-slate-600">{s.sources_not_listed} more source(s) named, not listed here.</p> : null}
+    {s.sources.length === 0 && <p className="text-xs text-ink-muted mt-1">No source is named by this item.</p>}
+    {s.sources_not_listed ? <p className="text-xs text-ink-muted">{s.sources_not_listed} more source(s) named, not listed here.</p> : null}
     {Object.values(s.rules_not_read ?? {}).map((said, i) => (
-      <p key={i} className="text-[9px] text-slate-600 mt-1" data-testid="scholar-item-rule-not-read">{said}</p>
+      <p key={i} className="text-xs text-ink-muted mt-1" data-testid="scholar-item-rule-not-read">{said}</p>
     ))}
   </div>
 );
@@ -154,12 +154,12 @@ const ScholarReviewPanel: React.FC = () => {
   const roster = Object.entries(status?.roster || {});
   return (
     <div className="space-y-6" data-testid="scholar-review-panel">
-      <Card className="p-6 border-slate-800 bg-slate-900/40">
-        <h3 className="text-xs font-black uppercase tracking-widest text-aura mb-2">Scholar review</h3>
-        {statusErr && <p role="alert" data-testid="scholar-status-unread" className="text-xs text-vital font-semibold mb-2">{statusErr}</p>}
-        <p className="text-[11px] text-slate-400 leading-relaxed">{status?.basis}</p>
+      <Card className="p-6 border-subtle bg-surface/40">
+        <h3 className="text-xs font-semibold text-accent mb-2">Scholar review</h3>
+        {statusErr && <p role="alert" data-testid="scholar-status-unread" className="text-xs text-danger font-semibold mb-2">{statusErr}</p>}
+        <p className="text-xs text-ink-muted leading-relaxed">{status?.basis}</p>
         {status && (
-          <p className="text-[11px] text-amber-400 font-semibold leading-relaxed mt-2" data-testid="scholar-footing">
+          <p className="text-xs text-warn font-semibold leading-relaxed mt-2" data-testid="scholar-footing">
             Authentication is {status.footing.authentication}. Who adds a scholar: {status.footing.who_adds_a_scholar}. Who decides: {status.footing.who_decides}.
           </p>
         )}
@@ -168,61 +168,61 @@ const ScholarReviewPanel: React.FC = () => {
       {/* W739 (P5.21) - the children's tools as ONE pack, decided as a whole, above the item-by-item queue */}
       <ChildrenApprovalPack roster={status ? roster : null} chosen={chosen} />
 
-      <Card className="p-6 border-slate-800 bg-slate-900/40">
-        <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Roster{status ? ` (${roster.length})` : ''}</h4>
+      <Card className="p-6 border-subtle bg-surface/40">
+        <h4 className="text-xs font-semibold text-ink-muted mb-3">Roster{status ? ` (${roster.length})` : ''}</h4>
         {status === null
           ? (statusErr
-              ? <p className="text-[11px] text-slate-500" data-testid="scholar-roster-unread">Who is on the roster is not known: the status could not be read.</p>
-              : <p className="text-[11px] text-slate-500">Reading the roster…</p>)
+              ? <p className="text-xs text-ink-muted" data-testid="scholar-roster-unread">Who is on the roster is not known: the status could not be read.</p>
+              : <p className="text-xs text-ink-muted">Reading the roster…</p>)
           : roster.length === 0
-          ? <p className="text-[11px] text-slate-500" data-testid="scholar-roster-empty">No scholar is recorded, so nothing can be approved and every item stays withheld.</p>
+          ? <p className="text-xs text-ink-muted" data-testid="scholar-roster-empty">No scholar is recorded, so nothing can be approved and every item stays withheld.</p>
           : roster.map(([id, s]) => (
-            <p key={id} className="text-[11px] text-slate-300 mb-1">
-              <span className="font-bold text-white">{s.name}</span> <span className="text-slate-500">({id})</span> — {s.credential}
-              <span className="text-slate-600"> · credential as stated, not verified · added by {s.added_by} on {String(s.added_at).slice(0, 10)}</span>
+            <p key={id} className="text-xs text-ink-secondary mb-1">
+              <span className="font-bold text-ink">{s.name}</span> <span className="text-ink-muted">({id})</span> — {s.credential}
+              <span className="text-ink-muted"> · credential as stated, not verified · added by {s.added_by} on {String(s.added_at).slice(0, 10)}</span>
             </p>
           ))}
         <div className="grid grid-cols-1 @[560px]:grid-cols-3 gap-2 mt-4">
-          <input aria-label="Scholar id" placeholder="id (e.g. a short handle)" value={form.scholar_id} onChange={e => setForm({ ...form, scholar_id: e.target.value })} className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white" />
-          <input aria-label="Scholar name" placeholder="full name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white" />
-          <input aria-label="Stated credential" placeholder="stated credential" value={form.credential} onChange={e => setForm({ ...form, credential: e.target.value })} className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white" />
+          <input aria-label="Scholar id" placeholder="id (e.g. a short handle)" value={form.scholar_id} onChange={e => setForm({ ...form, scholar_id: e.target.value })} className="bg-overlay border border-subtle rounded-lg px-3 py-2 text-xs text-ink" />
+          <input aria-label="Scholar name" placeholder="full name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="bg-overlay border border-subtle rounded-lg px-3 py-2 text-xs text-ink" />
+          <input aria-label="Stated credential" placeholder="stated credential" value={form.credential} onChange={e => setForm({ ...form, credential: e.target.value })} className="bg-overlay border border-subtle rounded-lg px-3 py-2 text-xs text-ink" />
         </div>
         <Button type="button" onClick={addScholar} disabled={busy || !form.scholar_id.trim() || !form.name.trim() || !form.credential.trim()} className="mt-3 text-xs">Add scholar</Button>
       </Card>
 
-      <Card className="p-6 border-slate-800 bg-slate-900/40">
-        <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Awaiting or decided{items ? ` (${items.length})` : ''}</h4>
+      <Card className="p-6 border-subtle bg-surface/40">
+        <h4 className="text-xs font-semibold text-ink-muted mb-3">Awaiting or decided{items ? ` (${items.length})` : ''}</h4>
         {roster.length > 0 && (
-          <label className="block text-[10px] text-slate-500 mb-3">Decision entered for
-            <select aria-label="Scholar deciding" value={chosen} onChange={e => setChosen(e.target.value)} className="ml-2 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white">
+          <label className="block text-xs text-ink-muted mb-3">Decision entered for
+            <select aria-label="Scholar deciding" value={chosen} onChange={e => setChosen(e.target.value)} className="ml-2 bg-overlay border border-subtle rounded-lg px-2 py-1 text-xs text-ink">
               <option value="">— choose a scholar —</option>
               {roster.map(([id, s]) => <option key={id} value={id}>{s.name}</option>)}
             </select>
           </label>
         )}
-        {queueErr && <p role="alert" data-testid="scholar-queue-unread" className="text-[11px] text-vital font-semibold">{queueErr}</p>}
-        {!queueErr && items === null && <p className="text-[11px] text-slate-500">Reading the review queue…</p>}
+        {queueErr && <p role="alert" data-testid="scholar-queue-unread" className="text-xs text-danger font-semibold">{queueErr}</p>}
+        {!queueErr && items === null && <p className="text-xs text-ink-muted">Reading the review queue…</p>}
         {items && items.length === 0 && <p className="text-[11px] text-slate-500" data-testid="scholar-queue-empty">{queueEmptySaid(itemsBasis, status)}</p>}
         {/* W1706 - the items listed, and whose they are in the route's words (sign-in on) */}
         {items && items.length > 0 && itemsBasis && (
-          <p className="text-[11px] text-slate-400 mb-2" data-testid="scholar-queue-basis">Listed for you: {asClause(itemsBasis)}.</p>
+          <p className="text-xs text-ink-muted mb-2" data-testid="scholar-queue-basis">Listed for you: {asClause(itemsBasis)}.</p>
         )}
         {/* W1809 - the queue's stated order and what the screen is not, in the server's words */}
         {items && items.length > 0 && screening && (
-          <p className="text-[10px] text-slate-400 mb-2" data-testid="scholar-queue-order">Order: {screening.order_rule} {screening.not_a_review}</p>
+          <p className="text-xs text-ink-muted mb-2" data-testid="scholar-queue-order">Order: {screening.order_rule} {screening.not_a_review}</p>
         )}
         {(items ?? []).map(it => (
-          <div key={it.content_key} className="p-3 rounded-xl bg-slate-950 border border-slate-900 mb-2" data-testid="scholar-item">
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">{it.surface} · {it.reference || it.content_key} · <span className="text-white">{it.state}</span></p>
+          <div key={it.content_key} className="p-3 rounded-xl bg-overlay border border-subtle mb-2" data-testid="scholar-item">
+            <p className="text-xs font-semibold text-ink-muted">{it.surface} · {it.reference || it.content_key} · <span className="text-ink">{it.state}</span></p>
             {/* REL — the key names the surface, the tool and the text's hash; shown when the line above shows the reference instead */}
-            {it.reference && <p className="text-[9px] text-slate-600 break-all" data-testid="scholar-item-key">{it.content_key}</p>}
+            {it.reference && <p className="text-xs text-ink-muted break-all" data-testid="scholar-item-key">{it.content_key}</p>}
             {/* W796 (FU-980 R1[3]) - what composed the item, so a floor frame is never read as a draft to approve */}
             {it.served_by_basis && <p className="text-[10px] text-amber-400/80 mt-1" data-testid="scholar-item-served-by">{it.served_by_basis}</p>}
-            <pre className="text-[11px] text-slate-300 whitespace-pre-wrap mt-2 max-h-48 overflow-auto">{it.body}</pre>
+            <pre className="text-xs text-ink-secondary whitespace-pre-wrap mt-2 max-h-48 overflow-auto">{it.body}</pre>
             {/* W1809 (M40, P5.20 clause 8) - the automated screen, beside the item: labelled automated, never a review */}
             {screens[it.content_key] && <ScreenBeside s={screens[it.content_key]} />}
             {it.reviewer_id && (
-              <p className="text-[10px] text-amber-400 mt-2" data-testid="scholar-decision">
+              <p className="text-xs text-warn mt-2" data-testid="scholar-decision">
                 {it.state} for {status?.roster?.[it.reviewer_id]?.name || it.reviewer_id} on {String(it.reviewed_at).slice(0, 10)}
                 {it.attestation ? ` — ${it.attestation}` : ''}{it.decision_note ? ` · note: ${it.decision_note}` : ''}
               </p>
@@ -240,20 +240,20 @@ const ScholarReviewPanel: React.FC = () => {
             )}
           </div>
         ))}
-        {msg && <p role="status" className="text-[11px] text-slate-300 mt-3">{msg}</p>}
+        {msg && <p role="status" className="text-xs text-ink-secondary mt-3">{msg}</p>}
       </Card>
 
       {/* F02 (W1971) - the lessons awaiting a scholar, each as its store keeps it, the automated screen beside it */}
       {lessonsSaid && (
-        <div data-testid="scholar-lessons"><Card className="p-6 border-slate-800 bg-slate-900/40">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Lessons awaiting a scholar{lessons.length ? ` (${lessons.length})` : ''}</h4>
-          <p className="text-[10px] text-slate-400 mb-2" data-testid="scholar-lessons-said">{lessonsSaid}</p>
+        <div data-testid="scholar-lessons"><Card className="p-6 border-subtle bg-surface/40">
+          <h4 className="text-xs font-semibold text-ink-muted mb-3">Lessons awaiting a scholar{lessons.length ? ` (${lessons.length})` : ''}</h4>
+          <p className="text-xs text-ink-muted mb-2" data-testid="scholar-lessons-said">{lessonsSaid}</p>
           {lessons.map(l => (
-            <div key={l.content_key} className="p-3 rounded-xl bg-slate-950 border border-slate-900 mb-2" data-testid="scholar-lesson">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">lesson · {l.record.passage_id ?? 'no passage named'} · track {l.record.track ?? 'not named'} · version {String(l.record.version ?? '')} · <span className="text-white">{l.record.state}</span></p>
-              <p className="text-[9px] text-slate-600 break-all" data-testid="scholar-lesson-key">{l.content_key}</p>
-              <p className="text-[11px] text-slate-300 mt-1">Objective: {l.record.objective}</p>
-              <p className="text-[11px] text-slate-300">Activity: {l.record.activity} · Tradition: {l.record.tradition}</p>
+            <div key={l.content_key} className="p-3 rounded-xl bg-overlay border border-subtle mb-2" data-testid="scholar-lesson">
+              <p className="text-xs font-semibold text-ink-muted">lesson · {l.record.passage_id ?? 'no passage named'} · track {l.record.track ?? 'not named'} · version {String(l.record.version ?? '')} · <span className="text-ink">{l.record.state}</span></p>
+              <p className="text-xs text-ink-muted break-all" data-testid="scholar-lesson-key">{l.content_key}</p>
+              <p className="text-xs text-ink-secondary mt-1">Objective: {l.record.objective}</p>
+              <p className="text-xs text-ink-secondary">Activity: {l.record.activity} · Tradition: {l.record.tradition}</p>
               {lessonScreens[l.content_key] && <ScreenBeside s={lessonScreens[l.content_key]} />}
             </div>
           ))}

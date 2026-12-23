@@ -124,7 +124,7 @@ const TIER_COLORS: Record<Tier, string> = {
   LOW:      'text-ok bg-green-500/10 border-green-500/20',
   MEDIUM:   'text-warn bg-yellow-500/10 border-yellow-500/20',
   HIGH:     'text-orange-400 bg-orange-500/10 border-orange-500/20',
-  CRITICAL: 'text-red-400 bg-red-500/10 border-red-500/20',
+  CRITICAL: 'text-danger bg-red-500/10 border-red-500/20',
 };
 
 const STATUS_COLORS: Record<Status, string> = {
@@ -465,7 +465,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
               </div>
 
               {actionError?.id === entry.cca_id && (
-                <p className="text-xs text-red-400">{actionError.message}</p>
+                <p className="text-xs text-danger">{actionError.message}</p>
               )}
             </div>
           </motion.div>
@@ -657,7 +657,7 @@ function SubmitForm({ onSubmitted }: { onSubmitted: () => void }) {
               </div>
 
               {msg && (
-                <p className={`text-sm ${msg.startsWith('Error') ? 'text-red-400' : 'text-ok'}`}>{msg}</p>
+                <p className={`text-sm ${msg.startsWith('Error') ? 'text-danger' : 'text-ok'}`}>{msg}</p>
               )}
               {ledger && (
                 <p role={ledger.startsWith('⚠') ? 'alert' : undefined} data-testid="cca-ledger"
@@ -849,7 +849,7 @@ export const ChangeControlAgency: React.FC = () => {
         </div>
       ) : loadError ? (
         <div className="text-center py-16">
-          <p className="text-sm text-red-400">{loadError}</p>
+          <p className="text-sm text-danger">{loadError}</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 text-ink">

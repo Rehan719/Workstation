@@ -194,13 +194,13 @@ export const LivingMarketplace: React.FC = () => {
     <div className="flex flex-col gap-8 pb-10">
 
       <header>
-        <h1 className="text-3xl @[440px]:text-4xl @[900px]:text-5xl font-black mb-1 text-white tracking-tighter uppercase italic break-words">
-          Living <span className="text-aura">Marketplace</span>
+        <h1 className="text-3xl @[440px]:text-4xl @[900px]:text-5xl font-black mb-1 text-ink tracking-tighter uppercase italic break-words">
+          Living <span className="text-accent">Marketplace</span>
         </h1>
-        <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">
+        <p className="text-accent font-black uppercase text-xs tracking-[0.3em]">
           Sovereign Economy · {catalogProducts.filter(p => p.live).length} live products · {catalogProducts.length} registered entries ({catalogProducts.filter(p => p.has_directory).length} with a directory)
         </p>
-        <p className="text-slate-500 text-xs font-semibold mt-3 max-w-2xl leading-relaxed">
+        <p className="text-ink-muted text-xs font-semibold mt-3 max-w-2xl leading-relaxed">
           The platform's registered product directories. Only an entry marked live opens to a served surface on
           Workstation's own native AI fabric; a source entry is a pointer to code nothing serves yet, and a legacy
           entry is an archived directory that was never a product. Listings say which is which.
@@ -210,30 +210,30 @@ export const LivingMarketplace: React.FC = () => {
       {/* Controls */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-col @[500px]:flex-row gap-3 @[500px]:items-center @[500px]:justify-between">
-          <div className="flex items-center gap-3 px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-2xl max-w-xs flex-1">
-            <Search size={14} className="text-slate-600 shrink-0" />
+          <div className="flex items-center gap-3 px-4 py-2.5 bg-surface border border-subtle rounded-2xl max-w-xs flex-1">
+            <Search size={14} className="text-ink-muted shrink-0" />
             <input
               value={productSearch}
               onChange={e => setProductSearch(e.target.value)}
               placeholder="Search products..."
               aria-label="Search products"
-              className="bg-transparent outline-none text-xs text-white font-bold w-full"
+              className="bg-transparent outline-none text-xs text-ink font-bold w-full"
             />
             {productSearch && (
-              <button type="button" onClick={() => setProductSearch('')} aria-label="Clear search" title="Clear" className="text-slate-600 hover:text-white shrink-0">
+              <button type="button" onClick={() => setProductSearch('')} aria-label="Clear search" title="Clear" className="text-ink-muted hover:text-ink shrink-0">
                 <X size={12} />
               </button>
             )}
           </div>
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800 w-fit">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-surface border border-subtle w-fit">
             {(['tier', 'name'] as SortMode[]).map(mode => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setSortMode(mode)}
                 {...({ 'aria-pressed': sortMode === mode ? 'true' : 'false' } as { 'aria-pressed': 'true' | 'false' })}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${
-                  sortMode === mode ? 'bg-aura text-sovereign' : 'text-slate-500 hover:text-white'
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  sortMode === mode ? 'bg-accent text-accent-ink' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {mode === 'tier' ? <Crown size={10} /> : <ArrowDownAZ size={10} />}
@@ -244,8 +244,8 @@ export const LivingMarketplace: React.FC = () => {
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setActiveCategory(null)}
-            className={`px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${
-              activeCategory === null ? 'bg-aura text-sovereign' : 'bg-slate-900 text-slate-500 hover:text-white border border-slate-800'
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              activeCategory === null ? 'bg-accent text-accent-ink' : 'bg-surface text-ink-muted hover:text-ink border border-subtle'
             }`}>
             All ({catalogProducts.length})
           </button>
@@ -253,8 +253,8 @@ export const LivingMarketplace: React.FC = () => {
             const Icon = CATEGORY_ICON[cat] || Package;
             return (
               <button key={cat} type="button" onClick={() => setActiveCategory(cat)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${
-                  activeCategory === cat ? 'bg-aura text-sovereign' : 'bg-slate-900 text-slate-500 hover:text-white border border-slate-800'
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  activeCategory === cat ? 'bg-accent text-accent-ink' : 'bg-surface text-ink-muted hover:text-ink border border-subtle'
                 }`}>
                 <Icon size={11} /> {cat} ({catalogProducts.filter(p => normalizeCategory(p.category) === cat).length})
               </button>
@@ -264,13 +264,13 @@ export const LivingMarketplace: React.FC = () => {
       </div>
 
       {catalogLoading && (
-        <div className="flex items-center justify-center py-20 gap-3 text-slate-500">
+        <div className="flex items-center justify-center py-20 gap-3 text-ink-muted">
           <Loader2 className="animate-spin" size={18} />
           <span className="text-xs font-black uppercase tracking-widest">Scanning Registry...</span>
         </div>
       )}
       {catalogError && (
-        <div role="alert" data-testid="catalog-unread" className="flex items-center justify-center py-20 gap-3 text-red-400">
+        <div role="alert" data-testid="catalog-unread" className="flex items-center justify-center py-20 gap-3 text-danger">
           <AlertTriangle size={18} />
           <span className="text-xs font-black tracking-wide">The catalogue could not be read: {catalogError}</span>
         </div>
@@ -284,9 +284,9 @@ export const LivingMarketplace: React.FC = () => {
               <div key={section.category} className="space-y-5">
                 {!activeCategory && (
                   <div className="flex items-center gap-3 pb-3 border-b border-slate-800/60">
-                    <div className="p-2 rounded-xl bg-slate-900 text-aura"><Icon size={14} /></div>
-                    <h2 className="text-xs font-black uppercase tracking-widest text-white">{section.category}</h2>
-                    <span className="text-[10px] font-bold text-slate-600">({section.items.length})</span>
+                    <div className="p-2 rounded-xl bg-surface text-accent"><Icon size={14} /></div>
+                    <h2 className="text-xs font-semibold text-ink">{section.category}</h2>
+                    <span className="text-xs font-bold text-ink-muted">({section.items.length})</span>
                   </div>
                 )}
                 <div className="grid grid-cols-1 @[440px]:grid-cols-2 @[700px]:grid-cols-3 gap-5">
@@ -297,52 +297,52 @@ export const LivingMarketplace: React.FC = () => {
                       <motion.div key={product.slug} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}>
                         <Card className={`relative h-full flex flex-col group transition-all p-6 ${isPremium ? 'border-highlight/40 hover:border-highlight/70 shadow-lg shadow-highlight/5' : 'hover:border-aura/50'}`}>
                           {isPremium && (
-                            <div className="absolute -top-3 right-6 flex items-center gap-1 px-2.5 py-1 rounded-full bg-highlight text-sovereign text-[8px] font-black uppercase tracking-widest shadow-lg">
+                            <div className="absolute -top-3 right-6 flex items-center gap-1 px-2.5 py-1 rounded-full bg-highlight text-accent-ink text-xs font-semibold shadow-lg">
                               <Crown size={9} /> Premium
                             </div>
                           )}
                           <div className="flex justify-between items-start mb-5">
-                            <div className={`p-3 rounded-2xl transition-transform group-hover:scale-110 ${isPremium ? 'bg-highlight/10 text-highlight' : 'bg-slate-800/50 text-aura'}`}>
+                            <div className={`p-3 rounded-2xl transition-transform group-hover:scale-110 ${isPremium ? 'bg-highlight/10 text-highlight' : 'bg-surface-raised/50 text-accent'}`}>
                               <PIcon size={22} />
                             </div>
-                            <span className="text-[9px] font-black px-2.5 py-1 rounded-full bg-slate-950 text-slate-500 border border-slate-900 uppercase tracking-widest text-right max-w-[110px] leading-tight">
+                            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-overlay text-ink-muted border border-subtle text-right max-w-[110px] leading-tight">
                               {product.category}
                             </span>
                           </div>
-                          <h3 className="text-base font-black mb-1 text-white leading-tight">{product.name}</h3>
+                          <h3 className="text-base font-black mb-1 text-ink leading-tight">{product.name}</h3>
                           {product.status === 'legacy' && (
-                            <p className="text-[9px] font-black uppercase tracking-widest text-amber-400 mb-1" data-testid="catalog-legacy">Legacy archive — not a served product</p>
+                            <p className="text-xs font-semibold text-warn mb-1" data-testid="catalog-legacy">Legacy archive — not a served product</p>
                           )}
                           {product.status === 'source' && (
-                            <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1" data-testid="catalog-source">Source pointer — nothing served yet</p>
+                            <p className="text-xs font-semibold text-ink-muted mb-1" data-testid="catalog-source">Source pointer — nothing served yet</p>
                           )}
-                          <p className="text-[9px] font-mono text-slate-600 uppercase mb-4 truncate">{product.slug}</p>
+                          <p className="text-xs font-mono text-ink-muted uppercase mb-4 truncate">{product.slug}</p>
                           <div className="space-y-1.5 mb-5 flex-1">
                             {product.features.map(f => (
-                              <div key={f} className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                                <span className="w-1 h-1 rounded-full bg-aura shrink-0" />
+                              <div key={f} className="flex items-center gap-2 text-xs font-bold text-ink-muted">
+                                <span className="w-1 h-1 rounded-full bg-accent shrink-0" />
                                 {f}
                               </div>
                             ))}
                             {(product.features_declared_not_built || []).map(f => (
-                              <div key={f} className="flex items-center gap-2 text-[10px] font-bold text-slate-600"
+                              <div key={f} className="flex items-center gap-2 text-xs font-bold text-ink-muted"
                                    data-testid="catalog-not-built"
                                    title={product.features_basis || 'declared for this product and not built in this repository'}>
                                 <span className="w-1 h-1 rounded-full bg-slate-700 shrink-0" />
                                 <span className="line-through">{f}</span>
-                                <span className="text-[8px] uppercase tracking-wider text-slate-500">not built</span>
+                                <span className="text-xs uppercase tracking-wider text-ink-muted">not built</span>
                               </div>
                             ))}
                           </div>
                           <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-800/50">
-                            <Badge variant="outline" className={`font-black text-[9px] ${isPremium ? 'border-highlight/40 text-highlight' : 'border-slate-800 text-slate-400'}`}>
+                            <Badge variant="outline" className={`font-black text-xs ${isPremium ? 'border-highlight/40 text-highlight' : 'border-subtle text-ink-muted'}`}>
                               {product.tier}
                             </Badge>
                             {product.live && product.route && (
                               <button
                                 type="button"
                                 onClick={() => navigate(product.route!)}
-                                className="flex items-center gap-1.5 px-3 py-1.5 bg-aura text-sovereign font-black rounded-xl hover:scale-105 transition-all text-[9px] uppercase tracking-widest"
+                                className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-accent-ink font-black rounded-xl hover:scale-105 transition-all text-xs uppercase tracking-widest"
                               >
                                 Open <ExternalLink size={10} />
                               </button>
@@ -357,7 +357,7 @@ export const LivingMarketplace: React.FC = () => {
             );
           })}
           {filteredCatalog.length === 0 && (
-            <p className="text-xs text-slate-500 italic text-center py-12">No products match the current filters.</p>
+            <p className="text-xs text-ink-muted italic text-center py-12">No products match the current filters.</p>
           )}
         </div>
       )}
@@ -367,42 +367,42 @@ export const LivingMarketplace: React.FC = () => {
           this says what someone has PRICED. Nothing is presented as certified unless the
           listing actually carries a certification, and an empty state says why. */}
       <section className="border-t border-slate-800/60 pt-8">
-        <h2 className="text-lg font-black uppercase tracking-tight text-white italic">
-          Listings <span className="text-aura">· virtual WST</span>
+        <h2 className="text-lg font-black uppercase tracking-tight text-ink italic">
+          Listings <span className="text-accent">· virtual WST</span>
         </h2>
-        <p className="text-slate-500 text-xs font-semibold mt-2 max-w-2xl leading-relaxed" data-testid="listings-caption">
+        <p className="text-ink-muted text-xs font-semibold mt-2 max-w-2xl leading-relaxed" data-testid="listings-caption">
           Priced for trade in virtual WST. Money here is simulated — no real-money rail is involved.
-          Catalogue entries appear below as unpriced listings, badged <span className="text-slate-400">unpriced — not
+          Catalogue entries appear below as unpriced listings, badged <span className="text-ink-muted">unpriced — not
           for sale</span>; only a listing with a WST price can be bought.
         </p>
 
         {listingsUnread && (
           <div role="alert" data-testid="listings-unread" className="mt-4 flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
-            <AlertTriangle size={12} className="text-vital shrink-0 mt-0.5" />
-            <p className="text-[10px] font-bold text-vital leading-relaxed">{listingsUnread}</p>
+            <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
+            <p className="text-xs font-bold text-danger leading-relaxed">{listingsUnread}</p>
           </div>
         )}
         {listingsError && (
           <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
-            <AlertTriangle size={12} className="text-vital shrink-0 mt-0.5" />
-            <p className="text-[10px] font-bold text-vital leading-relaxed">{listingsError}</p>
+            <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
+            <p className="text-xs font-bold text-danger leading-relaxed">{listingsError}</p>
           </div>
         )}
         {receipt && (
-          <div role="status" className="mt-4 rounded-xl border border-aura/30 bg-aura/10 px-3 py-2">
-            <p className="text-[10px] font-bold text-aura leading-relaxed">{receipt}</p>
+          <div role="status" className="mt-4 rounded-xl border border-aura/30 bg-accent/10 px-3 py-2">
+            <p className="text-xs font-bold text-accent leading-relaxed">{receipt}</p>
           </div>
         )}
 
         {/* W444 refuter lesson: the smoke needle must anchor on text that renders in EVERY
             state — this hint line is permanent, not conditional on what happens to be priced. */}
         {listings.length > 0 && (
-          <p className="text-[10px] text-slate-500 font-bold mt-2">
+          <p className="text-xs text-ink-muted font-bold mt-2">
             Open any listing to set its price (virtual WST), edit it, or get an AI valuation.
           </p>
         )}
         {listings.length === 0 ? (listingsUnread ? null : (
-          <p className="text-xs text-slate-500 italic py-8">No listings are registered.</p>
+          <p className="text-xs text-ink-muted italic py-8">No listings are registered.</p>
         )) : (
           <>
             {/* W491 (refutation) - `tradeable` excludes BOTH unpriced and held listings, so this sentence
@@ -413,7 +413,7 @@ export const LivingMarketplace: React.FC = () => {
               const unpriced = listings.filter(l => !isPriced(l)).length;
               const held = listings.filter(l => isPriced(l) && l.status === 'held').length;
               return (
-                <p className="text-xs text-slate-500 italic py-3" data-testid="listings-unpriced-count">
+                <p className="text-xs text-ink-muted italic py-3" data-testid="listings-unpriced-count">
                   Nothing is offered for sale yet, of {listings.length} registered {listings.length === 1 ? 'listing' : 'listings'}:
                   {' '}{unpriced} {unpriced === 1 ? 'has' : 'have'} no WST price
                   {held > 0 ? `, and ${held} ${held === 1 ? 'is priced but held' : 'are priced but held'}` : ''}.
@@ -422,39 +422,39 @@ export const LivingMarketplace: React.FC = () => {
             })()}
             <div className="grid grid-cols-1 @[700px]:grid-cols-2 @[1100px]:grid-cols-3 gap-4 mt-5">
               {listings.map(l => (
-                <Card key={l.id} className="p-4 flex flex-col gap-2 border-slate-800 cursor-pointer hover:border-slate-700 transition-colors"
+                <Card key={l.id} className="p-4 flex flex-col gap-2 border-subtle cursor-pointer hover:border-subtle transition-colors"
                   onClick={() => setDrawerId(l.id)}>
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-black text-white leading-tight">{l.name}</h3>
+                    <h3 className="text-sm font-black text-ink leading-tight">{l.name}</h3>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      {l.certified && <Badge className="text-[8px]">Certified</Badge>}
+                      {l.certified && <Badge className="text-xs">Certified</Badge>}
                       {!isPriced(l) && <span data-testid="listing-unpriced" title={l.price_basis || 'no price was set on this listing'}
-                        className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">unpriced — not for sale</span>}
+                        className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface-raised text-ink-muted">unpriced — not for sale</span>}
                     </div>
                   </div>
-                  <p className="text-[10px] text-slate-500 font-semibold leading-relaxed line-clamp-3">{l.description}</p>
+                  <p className="text-xs text-ink-muted font-semibold leading-relaxed line-clamp-3">{l.description}</p>
                   {l.price_read && l.price_says && (
                     <p data-testid="listing-price-read" title={l.price_read.rule}
-                      className="text-[9px] text-slate-400 leading-relaxed">{l.price_says}</p>
+                      className="text-xs text-ink-muted leading-relaxed">{l.price_says}</p>
                   )}
-                  <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-600">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
                     <span>{l.category}</span><span>·</span><span>{l.author}</span>
                     {l.sales_count > 0 && <><span>·</span><span>{l.sales_count} sold</span></>}
                   </div>
                   <div className="flex items-center justify-between gap-2 mt-1">
-                    <span className="text-sm font-black text-aura" title={l.price_basis || undefined}>{isPriced(l) ? `${l.price_wst.toLocaleString()} WST` : '—'}</span>
+                    <span className="text-sm font-black text-accent" title={l.price_basis || undefined}>{isPriced(l) ? `${l.price_wst.toLocaleString()} WST` : '—'}</span>
                     {l.price_wst > 0 && l.status !== 'held' ? (
                       <button
                         type="button"
                         onClick={e => { e.stopPropagation(); purchase(l); }}
                         disabled={buying === l.id || l.status === 'sold_out'}
-                        className="px-3 py-1.5 bg-aura text-sovereign font-black rounded-xl text-[9px] uppercase tracking-widest disabled:opacity-40 hover:scale-105 transition-all"
+                        className="px-3 py-1.5 bg-accent text-accent-ink font-semibold rounded-xl text-xs disabled:opacity-40 hover:scale-105 transition-all"
                       >
                         {buying === l.id ? <Loader2 size={10} className="animate-spin" />
                           : l.status === 'sold_out' ? 'Sold out' : 'Purchase'}
                       </button>
                     ) : (
-                      <span className="text-[9px] font-black uppercase tracking-widest text-slate-600">details →</span>
+                      <span className="text-xs font-semibold text-ink-muted">details →</span>
                     )}
                   </div>
                 </Card>
@@ -540,100 +540,100 @@ const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
-      <div className="w-full max-w-lg h-full overflow-y-auto bg-slate-950 border-l border-slate-800 p-6 space-y-4"
+      <div className="w-full max-w-lg h-full overflow-y-auto bg-overlay border-l border-subtle p-6 space-y-4"
         onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-lg font-black text-white leading-tight">{detail?.name ?? '…'}</h3>
-          <button type="button" onClick={onClose} className="text-slate-500 hover:text-white text-xs font-black uppercase">close</button>
+          <h3 className="text-lg font-black text-ink leading-tight">{detail?.name ?? '…'}</h3>
+          <button type="button" onClick={onClose} className="text-ink-muted hover:text-ink text-xs font-black uppercase">close</button>
         </div>
         {dErr && (
           <div role="alert" className="flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
-            <AlertTriangle size={12} className="text-vital shrink-0 mt-0.5" />
-            <p className="text-[10px] font-bold text-vital leading-relaxed">{dErr}</p>
+            <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
+            <p className="text-xs font-bold text-danger leading-relaxed">{dErr}</p>
           </div>
         )}
         {held && (
           <div role="alert" className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2">
             {/* W492 (refutation) - a listing held because the screen RAISED did not FAIL a screen; no
                 screen completed. The two reasons are different and the owner acts on them differently. */}
-            <p className="text-[10px] font-bold text-amber-400 leading-relaxed" data-testid="held-reason">
+            <p className="text-xs font-bold text-warn leading-relaxed" data-testid="held-reason">
               {detail?.compliance?.overall === 'error'
                 ? '§11 screen COULD NOT RUN — nothing about this listing was assessed, so it is held off the marketplace until a screen completes.'
                 : '§11 screen FAIL — this edit put the listing on hold, off the marketplace, until a clean re-screen.'}
             </p>
           </div>
         )}
-        {notice && <p role="status" className="text-[10px] font-bold text-aura">{notice}</p>}
+        {notice && <p role="status" className="text-xs font-bold text-accent">{notice}</p>}
         {detail && edit && (
           <>
-            <div className="grid grid-cols-2 gap-2 text-[10px]">
+            <div className="grid grid-cols-2 gap-2 text-xs">
               {[['status', detail.status], ['origin', detail.origin], ['author', detail.author],
                 ['category', detail.category], ['tier', detail.tier], ['sales', String(detail.sales_count)],
                 ['vsb', detail.vsb_id || '—'], ['certified', detail.certified ? 'yes' : 'no']].map(([k, v]) => (
-                <p key={k as string}><span className="font-black uppercase tracking-widest text-slate-600">{k}:</span> <span className="text-slate-300 font-bold">{v as string}</span></p>
+                <p key={k as string}><span className="font-black uppercase tracking-widest text-ink-muted">{k}:</span> <span className="text-ink-secondary font-bold">{v as string}</span></p>
               ))}
             </div>
             {/* W444 refuter catch: an EMPTY compliance dict rendered an unnamed amber verdict
                 pill — implying a screen ran. Only a screen that produced an overall verdict renders. */}
             {detail.compliance?.overall && (
-              <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="p-3 rounded-xl bg-surface border border-subtle">
                 {/* W492 (FU-182) - the block was headed "§11 compliance screen" over an emerald pass pill
                     and `framework: status` rows, dropping the screen's own basis ("a screen can refuse
                     and can escalate; it cannot clear") and every per-row reason. All of it renders. */}
-                <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 mb-1.5" data-testid="screen-heading">
+                <p className="text-xs font-semibold text-ink-muted mb-1.5" data-testid="screen-heading">
                   §11 keyword screen — not a certification
                 </p>
                 {/* W483 — this had its own colour ternary and showed a bare 'pass'. One rule for
                     every §11 chip (lib/api.complianceChip), and each row says what it could read. */}
-                <p className="text-[10px] font-bold mb-1">
+                <p className="text-xs font-bold mb-1">
                   {(() => { const _c = complianceChip(detail.compliance); return (
-                    <span className={`px-1.5 py-0.5 rounded text-[8px] font-black uppercase ${_c.cls}`} title={_c.title}>{_c.label}</span>); })()}
+                    <span className={`px-1.5 py-0.5 rounded text-xs font-black uppercase ${_c.cls}`} title={_c.title}>{_c.label}</span>); })()}
                 </p>
                 {(detail.compliance.verdicts || []).map((v: any, i: number) => (
-                  <p key={i} className="text-[9px] text-slate-500" data-testid={`screen-row-${v.framework}`}>{v.framework}: <span className="text-slate-300">{v.status}</span>
-                    {v.coverage && <span className="text-slate-600"> [{v.coverage === 'engine' ? 'assessed' : v.coverage === 'vocabulary' ? 'term matched' : v.coverage === 'screen' ? 'screen found nothing' : 'not covered'}]</span>}
-                    {v.reason && <span className="block text-slate-600 leading-relaxed">{v.reason}</span>}</p>
+                  <p key={i} className="text-xs text-ink-muted" data-testid={`screen-row-${v.framework}`}>{v.framework}: <span className="text-ink-secondary">{v.status}</span>
+                    {v.coverage && <span className="text-ink-muted"> [{v.coverage === 'engine' ? 'assessed' : v.coverage === 'vocabulary' ? 'term matched' : v.coverage === 'screen' ? 'screen found nothing' : 'not covered'}]</span>}
+                    {v.reason && <span className="block text-ink-muted leading-relaxed">{v.reason}</span>}</p>
                 ))}
                 {(detail.compliance.coverage_gaps || []).length > 0 && (
-                  <p className="text-[9px] text-amber-400/80 font-bold mt-1.5" data-testid="screen-coverage-gaps">
+                  <p className="text-xs text-warn font-bold mt-1.5" data-testid="screen-coverage-gaps">
                     Nothing here assessed: {(detail.compliance.coverage_gaps || []).join(', ')}.
                   </p>
                 )}
                 {detail.compliance.basis && (
-                  <p className="text-[9px] text-slate-600 leading-relaxed mt-1.5" data-testid="screen-basis">{detail.compliance.basis}</p>
+                  <p className="text-xs text-ink-muted leading-relaxed mt-1.5" data-testid="screen-basis">{detail.compliance.basis}</p>
                 )}
                 {detail.compliance.overall === 'error' && (
-                  <p className="text-[9px] text-vital font-bold mt-1.5" data-testid="screen-error">
+                  <p className="text-xs text-danger font-bold mt-1.5" data-testid="screen-error">
                     The screen could not run{detail.compliance.error ? `: ${detail.compliance.error}` : ''} — nothing about this listing was assessed, and it is held.
                   </p>
                 )}
               </div>
             )}
             <div className="space-y-2">
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-600">Edit listing (re-screens public text)</p>
+              <p className="text-xs font-semibold text-ink-muted">Edit listing (re-screens public text)</p>
               <input value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} aria-label="listing name"
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white" />
+                className="w-full bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink" />
               <textarea value={edit.description} onChange={e => setEdit({ ...edit, description: e.target.value })} rows={3} aria-label="listing description"
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white" />
+                className="w-full bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink" />
               <div className="flex items-end gap-2">
                 {detail.price_read ? (
                   <p data-testid="drawer-price-read" title={detail.price_read.rule}
-                    className="text-[9px] text-slate-400 leading-relaxed max-w-xs">{detail.price_basis}</p>
+                    className="text-xs text-ink-muted leading-relaxed max-w-xs">{detail.price_basis}</p>
                 ) : (
                 <div>
-                  <label className="text-[8px] font-black uppercase tracking-widest text-slate-600 block mb-1">Set price (WST, virtual; 0 = unpriced)</label>
+                  <label className="text-xs font-semibold text-ink-muted block mb-1">Set price (WST, virtual; 0 = unpriced)</label>
                   <input type="number" min={0} value={edit.price_wst} onChange={e => setEdit({ ...edit, price_wst: Number(e.target.value) })}
                     aria-label="listing price"
-                    className="w-32 bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white" />
+                    className="w-32 bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink" />
                 </div>
                 )}
                 <button type="button" onClick={save} disabled={busy === 'save'}
-                  className="px-3 py-2 bg-aura text-sovereign font-black rounded-xl text-[9px] uppercase tracking-widest disabled:opacity-40">
+                  className="px-3 py-2 bg-accent text-accent-ink font-semibold rounded-xl text-xs disabled:opacity-40">
                   {busy === 'save' ? 'Saving…' : 'Save'}
                 </button>
                 {detail.origin === 'user' && (
                   <button type="button" onClick={() => setAskingRemove(true)} disabled={busy === 'del'}
-                    className="px-3 py-2 bg-vital/20 text-vital font-black rounded-xl text-[9px] uppercase tracking-widest disabled:opacity-40">
+                    className="px-3 py-2 bg-vital/20 text-danger font-semibold rounded-xl text-xs disabled:opacity-40">
                     Delete listing
                   </button>
                 )}
@@ -648,20 +648,20 @@ const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
                   onChoose={id => { if (id === 'delete') void remove(); else setAskingRemove(false); }} />
               )}
               {detail.origin !== 'user' && (
-                <p className="text-[9px] text-slate-600 italic">catalog-derived listing — it mirrors a registered platform product and cannot be deleted here (edit or unprice it instead)</p>
+                <p className="text-xs text-ink-muted italic">catalog-derived listing — it mirrors a registered platform product and cannot be deleted here (edit or unprice it instead)</p>
               )}
             </div>
-            <div className="pt-2 border-t border-slate-900">
+            <div className="pt-2 border-t border-subtle">
               <button type="button" onClick={getValuation} disabled={busy === 'val'}
-                className="px-3 py-2 bg-slate-900 border border-slate-800 text-slate-300 font-black rounded-xl text-[9px] uppercase tracking-widest disabled:opacity-40">
+                className="px-3 py-2 bg-surface border border-subtle text-ink-secondary font-semibold rounded-xl text-xs disabled:opacity-40">
                 {busy === 'val' ? 'Valuing…' : 'Get AI valuation'}
               </button>
-              <p className="text-[9px] text-slate-600 mt-1">Advisory only — nothing is auto-priced; a floor-only backend refuses rather than fabricating a valuation.</p>
+              <p className="text-xs text-ink-muted mt-1">Advisory only — nothing is auto-priced; a floor-only backend refuses rather than fabricating a valuation.</p>
               {valuation && badge && (
-                <div className="mt-2 p-3 rounded-xl bg-slate-900 border border-slate-800">
-                  <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${badge.cls}`} title={badge.title}>{badge.label}</span>
-                  <pre className="text-[10px] text-slate-300 whitespace-pre-wrap max-h-48 overflow-y-auto mt-1.5">{valuation.valuation}</pre>
-                  <p className="text-[9px] text-amber-400/80 italic mt-1">{valuation.disclaimer}</p>
+                <div className="mt-2 p-3 rounded-xl bg-surface border border-subtle">
+                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${badge.cls}`} title={badge.title}>{badge.label}</span>
+                  <pre className="text-xs text-ink-secondary whitespace-pre-wrap max-h-48 overflow-y-auto mt-1.5">{valuation.valuation}</pre>
+                  <p className="text-xs text-warn italic mt-1">{valuation.disclaimer}</p>
                 </div>
               )}
             </div>

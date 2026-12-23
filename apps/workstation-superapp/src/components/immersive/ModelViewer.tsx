@@ -85,7 +85,7 @@ export const ModelViewer: React.FC<{ modelId: string; annotations: Annotation[] 
     }
     return () => { gone = true; };
   }, []);
-  if (!verdict.ok) return <p role="alert" data-testid="model-refused" className="text-xs text-vital">{verdict.why}</p>;
+  if (!verdict.ok) return <p role="alert" data-testid="model-refused" className="text-xs text-danger">{verdict.why}</p>;
   const row = verdict.row;
   return (
     <section data-testid="model-viewer" aria-label="Equipment and procedures" className="space-y-2">

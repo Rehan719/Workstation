@@ -15,35 +15,24 @@
     "large": false,
     "ratio": 2.06,
     "floor": 4.5,
-    "uses": 12,
+    "uses": 23,
     "files": [
      "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
      "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
      "apps/workstation-superapp/src/pages/Deliverables.tsx",
      "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx",
+     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
+     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
      "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx",
      "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.tsx",
      "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.tsx",
      "apps/workstation-superapp/src/pages/governance/GovernanceCenter.tsx",
-     "apps/workstation-superapp/src/pages/organism/OrganismHub.tsx",
-     "packages/ui/src/RealmSelector.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "slate-500",
-    "bg": "aura",
-    "large": false,
-    "ratio": 2.25,
-    "floor": 4.5,
-    "uses": 9,
-    "files": [
-     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
-     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
      "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx",
      "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx",
+     "apps/workstation-superapp/src/pages/organism/OrganismHub.tsx",
      "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
+     "packages/ui/src/RealmSelector.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -53,26 +42,29 @@
     "large": false,
     "ratio": 1.38,
     "floor": 4.5,
-    "uses": 7,
+    "uses": 12,
     "files": [
      "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
      "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
      "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
      "packages/ui/src/CommandCenter.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
-    "text": "sovereign",
-    "bg": "slate-800",
+    "text": "accent-ink",
+    "bg": "surface",
     "large": false,
-    "ratio": 1.38,
+    "ratio": 1.13,
     "floor": 4.5,
     "uses": 6,
     "files": [
-     "apps/workstation-superapp/src/components/layout/Header.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
+     "apps/workstation-superapp/src/pages/Deliverables.tsx",
+     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -92,66 +84,41 @@
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
-    "text": "accent-ink",
-    "bg": "surface",
-    "large": false,
-    "ratio": 1.13,
-    "floor": 4.5,
-    "uses": 3,
-    "files": [
-     "apps/workstation-superapp/src/pages/Deliverables.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "sovereign",
-    "bg": "slate-900",
-    "large": false,
-    "ratio": 1.13,
-    "floor": 4.5,
-    "uses": 3,
-    "files": [
-     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
-     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "aura",
-    "bg": "aura",
-    "large": false,
-    "ratio": 1.0,
-    "floor": 4.5,
-    "uses": 2,
-    "files": [
-     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
-     "apps/workstation-superapp/src/components/layout/Header.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "slate-400",
-    "bg": "aura",
-    "large": false,
-    "ratio": 2.06,
-    "floor": 4.5,
-    "uses": 2,
-    "files": [
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
     "text": "accent",
     "bg": "accent",
     "large": false,
     "ratio": 1.0,
     "floor": 4.5,
-    "uses": 1,
+    "uses": 2,
     "files": [
+     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
      "packages/ui/src/CommandCenter.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "ink-muted",
+    "bg": "highlight",
+    "large": false,
+    "ratio": 1.84,
+    "floor": 4.5,
+    "uses": 2,
+    "files": [
+     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "ink-muted",
+    "bg": "white",
+    "large": false,
+    "ratio": 2.56,
+    "floor": 4.5,
+    "uses": 2,
+    "files": [
+     "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -164,6 +131,18 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/Deliverables.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "aura",
+    "bg": "aura",
+    "large": false,
+    "ratio": 1.0,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/components/layout/Header.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -193,6 +172,18 @@
    },
    {
     "text": "ink",
+    "bg": "emerald-500",
+    "large": false,
+    "ratio": 2.54,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "ink",
     "bg": "emerald-600",
     "large": false,
     "ratio": 3.77,
@@ -200,6 +191,18 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "ink",
+    "bg": "sky-600",
+    "large": false,
+    "ratio": 4.1,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -241,13 +244,13 @@
    },
    {
     "text": "ink-muted",
-    "bg": "highlight",
+    "bg": "sky-900",
     "large": false,
-    "ratio": 1.84,
+    "ratio": 3.69,
     "floor": 4.5,
     "uses": 1,
     "files": [
-     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
+     "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -264,18 +267,6 @@
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
-    "text": "ink-muted",
-    "bg": "white",
-    "large": false,
-    "ratio": 2.56,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/BTOCatalog.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
     "text": "ok",
     "bg": "green-400",
     "large": false,
@@ -288,69 +279,21 @@
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
-    "text": "slate-500",
-    "bg": "highlight",
+    "text": "sovereign",
+    "bg": "slate-800",
     "large": false,
-    "ratio": 2.0,
+    "ratio": 1.38,
     "floor": 4.5,
     "uses": 1,
     "files": [
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "slate-600",
-    "bg": "sky-900",
-    "large": false,
-    "ratio": 2.95,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "slate-600",
-    "bg": "white",
-    "large": false,
-    "ratio": 3.21,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "white",
-    "bg": "emerald-500",
-    "large": false,
-    "ratio": 2.54,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "white",
-    "bg": "sky-600",
-    "large": false,
-    "ratio": 4.1,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+     "apps/workstation-superapp/src/components/layout/Header.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    }
   ],
-  "failing_count": 26,
+  "failing_count": 21,
   "unregistered_count": 0,
-  "passing_count": 325,
+  "passing_count": 280,
   "semantic": [
    {
     "fg": "accent",
@@ -699,8 +642,8 @@
   "text_uses_under_text_floor_on_canvas": {
    "total": 180,
    "by_colour": {
-    "accent-ink": 99,
-    "sovereign": 71,
+    "accent-ink": 165,
+    "sovereign": 5,
     "slate-950": 4,
     "slate-900": 3,
     "black": 1,
@@ -718,35 +661,24 @@
     "large": false,
     "ratio": 1.07,
     "floor": 4.5,
-    "uses": 12,
+    "uses": 23,
     "files": [
      "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
      "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
      "apps/workstation-superapp/src/pages/Deliverables.tsx",
      "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx",
+     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
+     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
      "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx",
      "apps/workstation-superapp/src/pages/enterprise/EconomyCenter.tsx",
      "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.tsx",
      "apps/workstation-superapp/src/pages/governance/GovernanceCenter.tsx",
-     "apps/workstation-superapp/src/pages/organism/OrganismHub.tsx",
-     "packages/ui/src/RealmSelector.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "slate-500",
-    "bg": "aura",
-    "large": false,
-    "ratio": 1.05,
-    "floor": 4.5,
-    "uses": 9,
-    "files": [
-     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
-     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
      "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx",
      "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx",
+     "apps/workstation-superapp/src/pages/organism/OrganismHub.tsx",
      "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
+     "packages/ui/src/RealmSelector.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -756,26 +688,29 @@
     "large": false,
     "ratio": 1.13,
     "floor": 4.5,
-    "uses": 7,
+    "uses": 12,
     "files": [
      "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
      "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
      "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
      "packages/ui/src/CommandCenter.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
-    "text": "sovereign",
-    "bg": "slate-800",
+    "text": "accent-ink",
+    "bg": "surface",
     "large": false,
-    "ratio": 1.13,
+    "ratio": 1.0,
     "floor": 4.5,
     "uses": 6,
     "files": [
-     "apps/workstation-superapp/src/components/layout/Header.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
+     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
+     "apps/workstation-superapp/src/pages/Deliverables.tsx",
+     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -795,66 +730,41 @@
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
-    "text": "accent-ink",
-    "bg": "surface",
-    "large": false,
-    "ratio": 1.0,
-    "floor": 4.5,
-    "uses": 3,
-    "files": [
-     "apps/workstation-superapp/src/pages/Deliverables.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "sovereign",
-    "bg": "slate-900",
-    "large": false,
-    "ratio": 1.0,
-    "floor": 4.5,
-    "uses": 3,
-    "files": [
-     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
-     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "aura",
-    "bg": "aura",
-    "large": false,
-    "ratio": 1.03,
-    "floor": 4.5,
-    "uses": 2,
-    "files": [
-     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
-     "apps/workstation-superapp/src/components/layout/Header.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "slate-400",
-    "bg": "aura",
-    "large": false,
-    "ratio": 1.07,
-    "floor": 4.5,
-    "uses": 2,
-    "files": [
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
     "text": "accent",
     "bg": "accent",
     "large": false,
     "ratio": 1.03,
     "floor": 4.5,
-    "uses": 1,
+    "uses": 2,
     "files": [
+     "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
      "packages/ui/src/CommandCenter.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "ink-muted",
+    "bg": "highlight",
+    "large": false,
+    "ratio": 1.15,
+    "floor": 4.5,
+    "uses": 2,
+    "files": [
+     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "ink-muted",
+    "bg": "white",
+    "large": false,
+    "ratio": 2.3,
+    "floor": 4.5,
+    "uses": 2,
+    "files": [
+     "apps/workstation-superapp/src/pages/BTOCatalog.tsx",
+     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -867,6 +777,18 @@
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/Deliverables.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "aura",
+    "bg": "aura",
+    "large": false,
+    "ratio": 1.03,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/components/layout/Header.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -886,11 +808,23 @@
     "text": "danger",
     "bg": "accent",
     "large": false,
-    "ratio": 1.06,
+    "ratio": 1.1,
     "floor": 4.5,
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/Deliverables.tsx"
+    ],
+    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
+   },
+   {
+    "text": "ink",
+    "bg": "emerald-500",
+    "large": false,
+    "ratio": 2.86,
+    "floor": 4.5,
+    "uses": 1,
+    "files": [
+     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -922,23 +856,11 @@
     "text": "ink-muted",
     "bg": "emerald-500",
     "large": false,
-    "ratio": 1.12,
+    "ratio": 1.25,
     "floor": 4.5,
     "uses": 1,
     "files": [
      "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "ink-muted",
-    "bg": "highlight",
-    "large": false,
-    "ratio": 1.15,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
@@ -955,18 +877,6 @@
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
-    "text": "ink-muted",
-    "bg": "white",
-    "large": false,
-    "ratio": 2.3,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/BTOCatalog.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
     "text": "ok",
     "bg": "green-400",
     "large": false,
@@ -979,45 +889,21 @@
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    },
    {
-    "text": "slate-500",
-    "bg": "highlight",
+    "text": "sovereign",
+    "bg": "slate-800",
     "large": false,
-    "ratio": 1.14,
+    "ratio": 1.13,
     "floor": 4.5,
     "uses": 1,
     "files": [
-     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "slate-600",
-    "bg": "white",
-    "large": false,
-    "ratio": 2.33,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx"
-    ],
-    "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
-   },
-   {
-    "text": "white",
-    "bg": "emerald-500",
-    "large": false,
-    "ratio": 2.04,
-    "floor": 4.5,
-    "uses": 1,
-    "files": [
-     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
+     "apps/workstation-superapp/src/components/layout/Header.tsx"
     ],
     "registered_by": "Text the contrast census still finds under 4.5:1 in both themes after the lift: slate text on an accent or status fill, white on a saturated fill, and dark text on a dark surface"
    }
   ],
-  "failing_count": 23,
+  "failing_count": 18,
   "unregistered_count": 0,
-  "passing_count": 328,
+  "passing_count": 283,
   "semantic": [
    {
     "fg": "accent",
@@ -1050,28 +936,28 @@
    {
     "fg": "danger",
     "on": "canvas",
-    "ratio": 6.31,
+    "ratio": 6.55,
     "floor": 4.5,
     "meets_floor": true
    },
    {
     "fg": "danger",
     "on": "surface",
-    "ratio": 6.78,
+    "ratio": 7.04,
     "floor": 4.5,
     "meets_floor": true
    },
    {
     "fg": "danger",
     "on": "surface-raised",
-    "ratio": 6.02,
+    "ratio": 6.25,
     "floor": 4.5,
     "meets_floor": true
    },
    {
     "fg": "danger",
     "on": "overlay",
-    "ratio": 6.31,
+    "ratio": 6.55,
     "floor": 4.5,
     "meets_floor": true
    },
@@ -1366,8 +1252,8 @@
   "text_uses_under_text_floor_on_canvas": {
    "total": 179,
    "by_colour": {
-    "accent-ink": 99,
-    "sovereign": 71,
+    "accent-ink": 165,
+    "sovereign": 5,
     "slate-950": 4,
     "slate-900": 3,
     "black": 1,

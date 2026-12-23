@@ -233,6 +233,14 @@ HOOKS = {
                        "retired) and their name as a retirer of another's taken out; no file is deleted (G58)",
                        "the account's id (the binding, or the migration's rule over registered_by and its time)",
                        "agentic_core.api.agent_hub:erase_hook"),
+    #  merged round G36 (W3330, FU-2887; P17.30): the Agentic Commerce facade's records (checkout sessions, orders,
+    #  disputes, AP2 charges) name a buyer by an account id label and keep a dispute's words
+    "interop_commerce": ("the Agentic Commerce records (interop/commerce/records.json): the person's account id label "
+                         "as a buyer, a preparer or an AP2 charge's person becomes \"an erased account\", the words of "
+                         "their disputes (reason and notes) \"[erased]\", and their synthetic fixture balance and their AP2 "
+                         "signing key are taken out; amounts, modes and states are kept for the books and no record is removed (G36)",
+                         "the account's id (the label account:<id>)",
+                         "agentic_core.interop.commerce.checkout:erase_hook"),
     #  merged round G58 (FU-2424): an administrator's offers of a record that is no one's
     "record_returns.json": ("the offers of a record that is no one's: the person's account id, as the account offered "
                             "to or the administrator who offered, becomes \"an erased account\", and an offer to them "

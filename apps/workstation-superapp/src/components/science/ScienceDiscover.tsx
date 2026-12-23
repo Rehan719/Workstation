@@ -33,14 +33,14 @@ export const EvidenceBrowser: React.FC = () => {
   const c = claim?.claim ?? claim;
   return (
     <section data-testid="science-evidence-browser" className="space-y-2">
-      <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight">Evidence browser</h4>
-      <label className="text-xs text-slate-400 flex flex-col gap-1">Claim id
-        <input value={id} onChange={e => setId(e.target.value)} className="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white" />
+      <h4 className="text-xs font-semibold text-highlight">Evidence browser</h4>
+      <label className="text-xs text-ink-muted flex flex-col gap-1">Claim id
+        <input value={id} onChange={e => setId(e.target.value)} className="bg-surface border border-subtle rounded-lg p-2 text-sm text-ink" />
       </label>
-      <button type="button" onClick={open} disabled={!id.trim()} className="px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 text-highlight">Open the claim</button>
-      {said && <p data-testid="science-evidence-said" className="text-xs text-amber-400">{said}</p>}
+      <button type="button" onClick={open} disabled={!id.trim()} className="px-3 py-2 rounded-lg text-xs font-bold bg-surface-raised text-highlight">Open the claim</button>
+      {said && <p data-testid="science-evidence-said" className="text-xs text-warn">{said}</p>}
       {c && (
-        <div data-testid="science-evidence-claim" className="space-y-1 text-xs text-slate-300">
+        <div data-testid="science-evidence-claim" className="space-y-1 text-xs text-ink-secondary">
           <p>{String(c.text ?? '')}</p>
           <ul className="list-disc pl-4">
             {(Array.isArray(c.links) ? c.links : []).map((l: any, i: number) => (
@@ -89,32 +89,32 @@ export const ScienceDiscover: React.FC = () => {
 
   return (
     <div data-testid="science-discover" className="space-y-6">
-      <table data-testid="science-modes-table" className="text-xs text-slate-300 w-full">
-        <caption className="text-left text-[10px] text-slate-500 pb-1">Each mode's limits, as the server declares them</caption>
+      <table data-testid="science-modes-table" className="text-xs text-ink-secondary w-full">
+        <caption className="text-left text-xs text-ink-muted pb-1">Each mode's limits, as the server declares them</caption>
         <tbody>
           {Object.entries(table).map(([k, m]) => (
             <tr key={k}><th scope="row" className="text-left pr-3 text-highlight">{k}</th><td>{m.said}</td></tr>
           ))}
           {Object.entries(modes.data.routed || {}).map(([k, w]) => (
-            <tr key={k}><th scope="row" className="text-left pr-3 text-slate-500">{k}</th><td>{w}</td></tr>
+            <tr key={k}><th scope="row" className="text-left pr-3 text-ink-muted">{k}</th><td>{w}</td></tr>
           ))}
         </tbody>
       </table>
       <div className="space-y-2">
-        <label className="text-xs text-slate-400 flex flex-col gap-1">Your question
-          <textarea value={question} onChange={e => setQuestion(e.target.value)} rows={3} className="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white" />
+        <label className="text-xs text-ink-muted flex flex-col gap-1">Your question
+          <textarea value={question} onChange={e => setQuestion(e.target.value)} rows={3} className="bg-surface border border-subtle rounded-lg p-2 text-sm text-ink" />
         </label>
-        <label className="text-xs text-slate-400 flex flex-col gap-1">Mode
-          <select value={mode} onChange={e => setMode(e.target.value)} className="bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-white">
+        <label className="text-xs text-ink-muted flex flex-col gap-1">Mode
+          <select value={mode} onChange={e => setMode(e.target.value)} className="bg-surface border border-subtle rounded-lg p-2 text-sm text-ink">
             {Object.keys(table).map(k => <option key={k} value={k}>{k}</option>)}
           </select>
         </label>
-        <button type="button" onClick={ask} disabled={busy || !question.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-slate-800 text-highlight">Ask</button>
+        <button type="button" onClick={ask} disabled={busy || !question.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-surface-raised text-highlight">Ask</button>
       </div>
-      {said && <p data-testid="science-enquiry-said" className="text-xs text-amber-400">{said}</p>}
+      {said && <p data-testid="science-enquiry-said" className="text-xs text-warn">{said}</p>}
       {answer && (
         <div className="space-y-4">
-          <ol data-testid="science-stages" className="text-[11px] text-slate-400 space-y-1">
+          <ol data-testid="science-stages" className="text-xs text-ink-muted space-y-1">
             {(answer.stages || []).map((s: any, i: number) => (
               <li key={i}>{String(s.stage)}: {String(s.outcome)}
                 {s.counts && Object.keys(s.counts).length > 0
@@ -124,19 +124,19 @@ export const ScienceDiscover: React.FC = () => {
           </ol>
           <ul data-testid="science-verified" className="space-y-3">
             {(answer.answer?.verified || []).map((r: any) => (
-              <li key={r.source_id} className="text-xs text-slate-300">
+              <li key={r.source_id} className="text-xs text-ink-secondary">
                 <p className="font-bold">{String(r.title ?? 'a record with no title')}</p>
-                <p className="text-[10px] text-slate-500">{String(r.from ?? '')}</p>
+                <p className="text-xs text-ink-muted">{String(r.from ?? '')}</p>
                 <LevelWords words={r.words} />
-                {r.abstract && <p data-testid="science-abstract" className="text-[11px] text-slate-400">{String(r.abstract)} ({String(r.abstract_said_by ?? 'its provider')}'s words)</p>}
+                {r.abstract && <p data-testid="science-abstract" className="text-xs text-ink-muted">{String(r.abstract)} ({String(r.abstract_said_by ?? 'its provider')}'s words)</p>}
               </li>
             ))}
           </ul>
-          <div data-testid="science-synthesis" className="text-xs text-slate-300 space-y-1">
-            <p className="text-[10px] text-slate-500">{String(syn?.said ?? '')}</p>
+          <div data-testid="science-synthesis" className="text-xs text-ink-secondary space-y-1">
+            <p className="text-xs text-ink-muted">{String(syn?.said ?? '')}</p>
             {(syn?.sentences || []).map((s: any, i: number) => <p key={i}>{String(s.sentence)}</p>)}
             {(syn?.withheld || []).length > 0 && (
-              <ul data-testid="science-withheld" className="text-[11px] text-amber-400 list-disc pl-4">
+              <ul data-testid="science-withheld" className="text-xs text-warn list-disc pl-4">
                 {syn.withheld.map((w: any, i: number) => <li key={i}>Withheld: {String(w.sentence)} ({String(w.why)})</li>)}
               </ul>
             )}

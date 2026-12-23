@@ -52,18 +52,18 @@ export function teachingScene(l: Letter, t: Teaching, label: string | null): Sce
 const TeachingView: React.FC<{ l: Letter; t: Teaching; label: string | null; draft?: boolean }> = ({ l, t, label, draft }) => (
   draft ? (
     <article data-testid="articulation-draft" aria-label="Draft, a reviewer view" className="p-2 rounded border border-amber-700/60 space-y-1">
-      <p data-testid="articulation-draft-band" className="text-[8px] font-bold text-amber-300">{t.band}</p>
+      <p data-testid="articulation-draft-band" className="text-xs font-bold text-warn">{t.band}</p>
       {/* review 2 - a draft is shown as an AI build session's, never as a person's or an approved text, with the question
           it leaves open for the scholar (the server's words) */}
-      <p data-testid="articulation-draft-by" className="text-[8px] text-amber-300">Drafted by {t.drafted_by ?? 'an AI build session (not said by the server)'}</p>
-      {t.for_the_scholar && <p data-testid="articulation-draft-question" className="text-[8px] text-slate-400">For the scholar: {t.for_the_scholar}</p>}
-      <p data-testid="articulation-draft-text" className="text-[11px] text-slate-200">{t.text}</p>
+      <p data-testid="articulation-draft-by" className="text-xs text-warn">Drafted by {t.drafted_by ?? 'an AI build session (not said by the server)'}</p>
+      {t.for_the_scholar && <p data-testid="articulation-draft-question" className="text-xs text-ink-muted">For the scholar: {t.for_the_scholar}</p>}
+      <p data-testid="articulation-draft-text" className="text-xs text-ink-secondary">{t.text}</p>
       <Scene scene={teachingScene(l, t, label)} />
     </article>
   ) : (
-    <article data-testid="articulation-teaching" aria-label={`Where ${l.name} is said`} className="p-2 rounded border border-slate-800 space-y-1">
-      <p data-testid="articulation-approved-text" className="text-[11px] text-slate-200">{t.text}</p>
-      {l.approved && <p data-testid="articulation-approved" className="text-[8px] text-slate-500">{l.approved}</p>}
+    <article data-testid="articulation-teaching" aria-label={`Where ${l.name} is said`} className="p-2 rounded border border-subtle space-y-1">
+      <p data-testid="articulation-approved-text" className="text-xs text-ink-secondary">{t.text}</p>
+      {l.approved && <p data-testid="articulation-approved" className="text-xs text-ink-muted">{l.approved}</p>}
       <Scene scene={teachingScene(l, t, label)} />
     </article>
   )
@@ -92,11 +92,11 @@ export const Articulation: React.FC<{ compact?: boolean }> = ({ compact }) => {
   const letter = answer?.letters.find(l => l.letter_id === chosen) ?? null;
   const label = answer?.figure?.placeholder ? (answer.figure.said ?? null) : null;
   if (listening) {
-    return <p data-testid="articulation-closed" role="status" className="text-[9px] text-slate-400">{CLOSED_SAID}</p>;
+    return <p data-testid="articulation-closed" role="status" className="text-xs text-ink-muted">{CLOSED_SAID}</p>;
   }
   if (!asked) {
     return (
-      <button type="button" data-testid="articulation-open" onClick={() => setAsked(true)} className="text-[10px] underline text-slate-300">
+      <button type="button" data-testid="articulation-open" onClick={() => setAsked(true)} className="text-xs underline text-ink-secondary">
         Where each letter is said (articulation)
       </button>
     );
@@ -104,18 +104,18 @@ export const Articulation: React.FC<{ compact?: boolean }> = ({ compact }) => {
   const h = hold ?? IMMERSIVE_HELD;
   return (
     <section data-testid="articulation" aria-label="Where each letter is said" className="mt-2 space-y-2">
-      {hold && !h.open && <p data-testid="articulation-held" className="text-[9px] text-slate-400">{h.said}</p>}
-      {h.open && <p className="text-[8px] text-slate-500">{h.said}</p>}
-      {err && <p data-testid="articulation-err" className="text-[10px] text-amber-300">{err}</p>}
+      {hold && !h.open && <p data-testid="articulation-held" className="text-xs text-ink-muted">{h.said}</p>}
+      {h.open && <p className="text-xs text-ink-muted">{h.said}</p>}
+      {err && <p data-testid="articulation-err" className="text-xs text-warn">{err}</p>}
       {answer && (
         <>
-          <p data-testid="articulation-said" className="text-[10px] text-slate-400">{answer.said}</p>
+          <p data-testid="articulation-said" className="text-xs text-ink-muted">{answer.said}</p>
           <ul aria-label="The letters" className="flex flex-wrap gap-1">
             {answer.letters.map(l => (
               <li key={l.letter_id}>
                 <button type="button" data-testid="articulation-letter" data-letter={l.letter_id} aria-pressed={l.letter_id === chosen}
                   onClick={() => setChosen(l.letter_id)}
-                  className={`px-1.5 py-0.5 rounded border text-[10px] ${l.letter_id === chosen ? 'border-amber-400 text-amber-300' : 'border-slate-700 text-slate-300'}`}>
+                  className={`px-1.5 py-0.5 rounded border text-xs ${l.letter_id === chosen ? 'border-amber-400 text-warn' : 'border-subtle text-ink-secondary'}`}>
                   <span aria-hidden="true" lang="ar" dir="rtl" className="font-arabic text-sm">{glyphOf(l.code_point)}</span>
                   <span className="ms-1">{l.name}</span>
                 </button>
@@ -124,7 +124,7 @@ export const Articulation: React.FC<{ compact?: boolean }> = ({ compact }) => {
           </ul>
           {letter && letter.teaching && <TeachingView l={letter} t={letter.teaching} label={label} />}
           {letter && !letter.teaching && (
-            <p data-testid="articulation-withheld" className="text-[10px] text-slate-400">{letter.withheld}</p>
+            <p data-testid="articulation-withheld" className="text-xs text-ink-muted">{letter.withheld}</p>
           )}
           {letter && !letter.teaching && answer.review_view && letter.draft && (
             <TeachingView l={letter} t={letter.draft} label={label} draft />

@@ -31,7 +31,6 @@
     "domainName": {
      "primaryLinkUrl": "https://samplewood.example.com"
     },
-    "employees": 4,
     "address": {
      "addressCity": "Exampletown"
     }
@@ -46,7 +45,6 @@
     "domainName": {
      "primaryLinkUrl": "https://mockridge.example.com"
     },
-    "employees": 7,
     "address": {
      "addressCity": "Sampleford"
     }
@@ -61,7 +59,6 @@
     "domainName": {
      "primaryLinkUrl": "https://fixtureby.example.com"
     },
-    "employees": 10,
     "address": {
      "addressCity": "Mockbury"
     }
@@ -81,10 +78,10 @@
     },
     "phones": {
      "primaryPhoneNumber": "7700900120",
-     "primaryPhoneCountryCode": "+44"
+     "primaryPhoneCountryCode": "GB",
+     "primaryPhoneCallingCode": "+44"
     },
     "jobTitle": "Buyer",
-    "city": "Exampletown",
     "companyId": {
      "$ref": "c1"
     }
@@ -104,10 +101,10 @@
     },
     "phones": {
      "primaryPhoneNumber": "7700900127",
-     "primaryPhoneCountryCode": "+44"
+     "primaryPhoneCountryCode": "GB",
+     "primaryPhoneCallingCode": "+44"
     },
     "jobTitle": "Planner",
-    "city": "Sampleford",
     "companyId": {
      "$ref": "c2"
     }
@@ -127,10 +124,10 @@
     },
     "phones": {
      "primaryPhoneNumber": "7700900134",
-     "primaryPhoneCountryCode": "+44"
+     "primaryPhoneCountryCode": "GB",
+     "primaryPhoneCallingCode": "+44"
     },
     "jobTitle": "Director",
-    "city": "Mockbury",
     "companyId": {
      "$ref": "c3"
     }
@@ -150,10 +147,10 @@
     },
     "phones": {
      "primaryPhoneNumber": "7700900141",
-     "primaryPhoneCountryCode": "+44"
+     "primaryPhoneCountryCode": "GB",
+     "primaryPhoneCallingCode": "+44"
     },
     "jobTitle": "Buyer",
-    "city": "Fixton",
     "companyId": {
      "$ref": "c1"
     }
@@ -173,10 +170,10 @@
     },
     "phones": {
      "primaryPhoneNumber": "7700900148",
-     "primaryPhoneCountryCode": "+44"
+     "primaryPhoneCountryCode": "GB",
+     "primaryPhoneCallingCode": "+44"
     },
     "jobTitle": "Planner",
-    "city": "Placeham",
     "companyId": {
      "$ref": "c2"
     }
@@ -196,10 +193,10 @@
     },
     "phones": {
      "primaryPhoneNumber": "7700900155",
-     "primaryPhoneCountryCode": "+44"
+     "primaryPhoneCountryCode": "GB",
+     "primaryPhoneCallingCode": "+44"
     },
     "jobTitle": "Director",
-    "city": "Exampletown",
     "companyId": {
      "$ref": "c3"
     }

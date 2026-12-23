@@ -30,6 +30,12 @@
                                               the restricted customer entity through each store's own writer
                                               ({object_type, source_refs, vsb_id?}), by the representative
   GET  /api/v1/migrations/{id}/views          G38 (BM-11): the three views (as is, verified current, proposed to be)
+  GET  /api/v1/migrations/centre              G41 (BM-20, P16.23): the one Centre page's Migration tab: the mandates the
+                                              caller represents, each with its entry choice (new or established)
+  GET  /api/v1/migrations/{id}/centre         G41 (BM-20): the Command Centre's computed state (migration/centre.py):
+                                              the ten steps and the five levels three-valued with their basis, the
+                                              panels, imported identifiers fenced; no percentage or single score.
+                                              Both are held (H66, the one Centre page) for the review accounts
 Each bundle is handed to the person who asked, in the answer, and the server's copy is removed once sent: nothing is
 sent anywhere else. A restore is never a route: migration/restore.py, run on the machine into a fresh data root.
 
@@ -172,6 +178,48 @@ async def reopen_entity(vsb_id: str, body: Dict[str, Any], user: dict | None = D
         raise HTTPException(status_code=e.status, detail=str(e)) from None
     from agentic_core.migration import SENTENCE
     return {"api": M.API, "vsb_id": vsb_id, "state": state, "sentence": SENTENCE}
+
+
+# ── merged round G41 (BM-20 W3121; P16.23): the Command Centre's reads, held for the review accounts (H66) ─────
+CENTRE_HOLD = "H66"
+CENTRE_HELD = ("held: the one Centre page is shown to the review accounts only while its hold stands "
+               "(docs/HOLDS_REGISTER.json)")
+
+
+def _centre_hold(user: Any) -> None:
+    from agentic_core import holds
+    if not holds.is_open("H66", user):              # CENTRE_HOLD
+        raise HTTPException(status_code=423, detail=CENTRE_HELD)
+
+
+@router.get("/centre")
+async def centre_mine(user: dict | None = Depends(get_current_user)) -> dict:
+    """BM-20: the mandates the caller represents (ids, entry choice, state); a machine is refused."""
+    from agentic_core.auth import owner_ids
+    from agentic_core.migration import centre as CC
+    why = owner_ids.person_refusal(user)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    _centre_hold(user)
+    return CC.mine(user)
+
+
+@router.get("/{mandate_id}/centre")
+async def centre_status(mandate_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    """BM-20: one mandate's computed state, to its representative (or an administrator under a current grant,
+    logged); anyone else meets the unknown id's 404."""
+    from agentic_core.auth import owner_ids
+    from agentic_core.migration import centre as CC, crosswalk as XW
+    why = owner_ids.person_refusal(user)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    _centre_hold(user)                               # before any id is read: a shut hold answers every id alike
+    if not _valid_mandate_id(mandate_id):
+        raise _missing()
+    try:
+        return CC.status(mandate_id, user)
+    except XW.Refused as e:
+        raise _g38_refused(e, user, mandate_id) from None
 
 
 @router.post("")

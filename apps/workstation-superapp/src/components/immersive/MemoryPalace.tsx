@@ -35,11 +35,11 @@ const Verses: React.FC<{ s: WalkStep }> = ({ s }) => (
   <div data-testid="memory-palace-verses" className="space-y-1">
     {(s.verses ?? []).map(v => (
       <div key={v.ref} data-testid="memory-palace-verse">
-        <p className="text-[9px] text-slate-500">{passageWords(v.ref)}</p>
+        <p className="text-xs text-ink-muted">{passageWords(v.ref)}</p>
         {v.text_arabic
           ? (<><ArabicLabel passage={passageWords(v.ref)} />
             <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-loose font-arabic">{v.text_arabic}</p></>)
-          : <p className="text-[9px] text-slate-400">{v.said}</p>}
+          : <p className="text-xs text-ink-muted">{v.said}</p>}
       </div>
     ))}
   </div>
@@ -75,42 +75,42 @@ export const MemoryPalace: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   const place = () => act(() => apiJson<PalaceAnswer>(`${PALACE_ROUTE}/${id}/loci/${chosen}`, {
     method: 'PUT', body: { surah: Number(form.surah), ayah_from: Number(form.from), ayah_to: Number(form.to || form.from) } }));
   return (
-    <section data-testid="memory-palace" aria-label="Your memory palace" className="mt-3 p-2 rounded border border-slate-800 space-y-2">
-      {hold && !h.open && <p data-testid="memory-palace-held" className="text-[9px] text-slate-400">{h.said}</p>}
-      {h.open && <p className="text-[8px] text-slate-500">{h.said}</p>}
-      {answer && <p data-testid="memory-palace-said" className="text-[10px] text-slate-300">{answer.said}</p>}
-      {err && <p role="alert" data-testid="memory-palace-err" className="text-[10px] text-amber-300">{err}</p>}
+    <section data-testid="memory-palace" aria-label="Your memory palace" className="mt-3 p-2 rounded border border-subtle space-y-2">
+      {hold && !h.open && <p data-testid="memory-palace-held" className="text-xs text-ink-muted">{h.said}</p>}
+      {h.open && <p className="text-xs text-ink-muted">{h.said}</p>}
+      {answer && <p data-testid="memory-palace-said" className="text-xs text-ink-secondary">{answer.said}</p>}
+      {err && <p role="alert" data-testid="memory-palace-err" className="text-xs text-warn">{err}</p>}
       {answer && !answer.palace && (
         <button type="button" data-testid="memory-palace-make" onClick={() => void act(() => apiJson<PalaceAnswer>(PALACE_ROUTE, { method: 'POST' }))}
-          className="text-[10px] underline text-slate-300">Make my memory palace</button>
+          className="text-xs underline text-ink-secondary">Make my memory palace</button>
       )}
       {answer && answer.palace && (
         <>
           <div className="flex flex-wrap gap-2">
             <button type="button" data-testid="memory-palace-walk" onClick={() => { setWalking(true); go(0); }}
-              className="text-[10px] underline text-slate-300">Walk the palace in order</button>
+              className="text-xs underline text-ink-secondary">Walk the palace in order</button>
             {walking && (
               <>
                 <button type="button" data-testid="memory-palace-prev" disabled={at <= 0} onClick={() => go(at - 1)}
-                  className="text-[10px] underline text-slate-300">Previous place</button>
+                  className="text-xs underline text-ink-secondary">Previous place</button>
                 <button type="button" data-testid="memory-palace-next" disabled={at >= answer.walk.length - 1} onClick={() => go(at + 1)}
-                  className="text-[10px] underline text-slate-300">Next place</button>
+                  className="text-xs underline text-ink-secondary">Next place</button>
               </>
             )}
           </div>
           <Scene scene={palaceScene(answer)} selected={chosen} onSelect={setChosen}>
             {step && (
               <div data-testid="memory-palace-place" className="space-y-1">
-                <p className="text-[10px] text-slate-300">Place {step.step}: {step.room_name}, {step.name}. {step.passage ? step.passage.said : 'Nothing is placed here.'}</p>
+                <p className="text-xs text-ink-secondary">Place {step.step}: {step.room_name}, {step.name}. {step.passage ? step.passage.said : 'Nothing is placed here.'}</p>
                 {step.passage && <Verses s={step} />}
-                <fieldset className="flex flex-wrap items-end gap-1 text-[10px] text-slate-300">
-                  <legend className="text-[9px] text-slate-500">Place a passage here, by its numbers</legend>
+                <fieldset className="flex flex-wrap items-end gap-1 text-xs text-ink-secondary">
+                  <legend className="text-xs text-ink-muted">Place a passage here, by its numbers</legend>
                   <label>Surah <input data-testid="palace-surah" type="number" min={1} max={114} value={form.surah}
-                    onChange={e => setForm({ ...form, surah: e.target.value })} className="w-14 bg-slate-900 border border-slate-700 rounded px-1" /></label>
+                    onChange={e => setForm({ ...form, surah: e.target.value })} className="w-14 bg-surface border border-subtle rounded px-1" /></label>
                   <label>From ayah <input data-testid="palace-from" type="number" min={1} value={form.from}
-                    onChange={e => setForm({ ...form, from: e.target.value })} className="w-14 bg-slate-900 border border-slate-700 rounded px-1" /></label>
+                    onChange={e => setForm({ ...form, from: e.target.value })} className="w-14 bg-surface border border-subtle rounded px-1" /></label>
                   <label>To ayah <input data-testid="palace-to" type="number" min={1} value={form.to}
-                    onChange={e => setForm({ ...form, to: e.target.value })} className="w-14 bg-slate-900 border border-slate-700 rounded px-1" /></label>
+                    onChange={e => setForm({ ...form, to: e.target.value })} className="w-14 bg-surface border border-subtle rounded px-1" /></label>
                   <button type="button" data-testid="memory-palace-put" onClick={() => void place()} className="underline">Place it here</button>
                   {step.passage && (
                     <button type="button" data-testid="memory-palace-clear" className="underline"
