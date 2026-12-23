@@ -277,7 +277,8 @@ def test_fu2473_the_migration_exact_kinds_are_in_the_brief_and_registered_at_the
     (a HIGH and a MEDIUM kind), single use, never under a standing approval; a tier set by the caller is refused."""
     from agentic_core.ops import approvals
     fable = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    block = fable[fable.index(" P8.10 WHAT RUNS UNASKED"):]
+    #  CHANGED ON PURPOSE (merged round G64): P8.10 marked done, so its line carries the mark
+    block = fable[fable.index(" P8.10 ✅ DONE W2111 WHAT RUNS UNASKED"):]
     block = block[:block.index("ROUNDS:")]
     assert "W2111 ITEM 9" in block
     for k in ("migration.activate", "migration.cutover", "migration.remediate_sensitive", "migration.exclude",

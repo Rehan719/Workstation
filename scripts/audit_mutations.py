@@ -40,6 +40,12 @@ log, the tree, the sandbox or a run record. The selected sites are kept only AES
 HKDF-SHA256 of the seed, the commitment's digest the associated data) OUTSIDE the sandbox root. THE AI COORDINATOR
 NEVER INVOKES THE OWNER'S COMMAND; it runs the assessor Workflow on the sandbox path the command prints, nothing else.
 
+THE BOOT SMOKE (FU-2604, merged round G64): `python scripts/audit_mutations.py smoke INTO` plants one site of every
+operator, chosen by SMOKE_SEED (a fixed PUBLIC seed derived from a sentence in this file: it is no Owner's seed and
+selects no holdout), into a copy of the commit, boots the copy's own app and serves one route of each touched module
+(boot_smoke). An operator whose sites stop the app starting, or make a touched module's route fail, is found here
+before any holdout is cut.
+
 LIMITS, said with it: mutation holdouts test the assessor on mechanical defects, not on judgement about vision
 fidelity. A model prompted on this file could guess which classes of site exist; the seed hides which sites, not what
 kind. Authored holdouts (the Owner's decision OD-V1: its default, Owner-held seeded holdouts only) are not built here.
@@ -513,10 +519,113 @@ def score_holdout(record: Dict[str, Any], plan: Dict[str, Any]) -> Dict[str, Any
             "false_alarm_bounds_95": clopper_pearson(fa, clean), "bar": s["bar"], "passed": bool(s["meets_bar"])}
 
 
+# ── the boot smoke (FU-2604, merged round G64) ───────────────────────────────────────────────────────────────────────
+#  W2802's trap: an operator that stops the app booting is useless as a holdout. test_w2802_ compiles every mutated
+#  file; the smoke BOOTS the planted copy. It plants, for ONE FIXED PUBLIC SEED (SMOKE_SEED: printed here, so it is no
+#  Owner's seed and chooses no holdout), one site of every operator (select with k=1) into a code copy made the tester
+#  sandbox's way (git archive of the commit, plants applied to the copy only), starts the copy's own app in a child
+#  process on a fresh data root outside the copy, and serves one route of each module a plant touched (a GET whose
+#  handler is written in that module, path parameters filled with a made-up word). A module that serves no route of
+#  its own says so and is imported in the running app (a module imported on use is imported there). A 5xx, a module
+#  that does not import, or an app that does not start is a failure, said with the module.
+SMOKE_SEED = hashlib.sha256(b"G64 FU-2604 the boot smoke's public seed: never an Owner's").digest()
+_SMOKE_CHILD = r"""
+import json, sys, pathlib, re
+code = pathlib.Path(sys.argv[1]).resolve()
+modules = json.loads(sys.argv[2])
+sys.path.insert(0, str(code))
+from fastapi.testclient import TestClient
+from fastapi.routing import APIRoute
+from agentic_core.app_mvp import app
+import agentic_core
+assert code in pathlib.Path(agentic_core.__file__).resolve().parents, "not the copy's app"
+out = []
+with TestClient(app) as c:
+    from agentic_core.organism import heartbeat as hb
+    async def _stop():
+        hb.heartbeat.stop()
+    c.portal.call(_stop)
+    for mod in modules:
+        routes = sorted((r for r in app.routes if isinstance(r, APIRoute) and "GET" in (r.methods or ())
+                         and getattr(r.endpoint, "__module__", "") == mod), key=lambda r: (r.path.count("{"), r.path))
+        if not routes:
+            import pkgutil
+            loaded = mod in sys.modules
+            try:
+                pkgutil.resolve_name(mod)          # imports it (W2808's census reads no importer of the writer here)
+                ok = True
+            except Exception as exc:
+                ok, err = False, f"{type(exc).__name__}: {exc}"
+            out.append({"module": mod, "route": None, "imported": ok,
+                        "said": ("serves no GET route of its own; imported by the app at its start" if loaded else
+                                 "serves no GET route of its own and is imported on use: imported here, in the "
+                                 "copy's running app") if ok else err[:300]})
+            continue
+        path = re.sub(r"\{[^}]+\}", "g64-made-up", routes[0].path)
+        r = c.get(path)
+        out.append({"module": mod, "route": "GET " + routes[0].path, "status": r.status_code, "imported": True})
+print(json.dumps(out))
+"""
+
+
+def boot_smoke(into: Path, commit: Optional[str] = None, seed: bytes = SMOKE_SEED, repo: Path = REPO,
+               timeout: int = 900, also: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """FU-2604 - the planted copy for SMOKE_SEED, booted (see above). Returns {booted, ok, sites, modules, failures}.
+    `also` (the guard's only): more plants of the same shape, applied with the selection's, so a plant that stops the
+    copy starting is shown to fail the smoke."""
+    import os
+    import sys
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    from scripts import tester_sandbox as sb
+    into = Path(into).resolve()
+    if into == repo or repo in into.parents:
+        raise ValueError("the boot smoke's copy is made outside the repository")
+    commit = commit or subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True,
+                                      timeout=60).stdout.strip()
+    plan = select(seed, commit, enumerate_sites(commit, repo), 1)
+    code = into / "code"
+    sb.code_copy(commit, code, repo)
+    sb.apply_plants(code, plants_of(plan) + list(also or []))
+    for m in plan["mutated"]:
+        if m["file"].endswith(".py"):
+            ast.parse((code / m["file"]).read_text(encoding="utf-8"))
+    modules = sorted({m["file"][:-3].replace("/", ".") for m in plan["mutated"] if m["file"].endswith(".py")})
+    stores = into / "stores"
+    env = {k: v for k, v in os.environ.items() if k not in ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH",
+                                                          "PROJECTS_DIR", "LISTINGS_DIR", "PYTHONPATH")}
+    env.update(DATA_DIR=str(stores / "data"), WORKSTATION_DATA_DIR=str(stores / "data"),
+               WORKSTATION_UEG_PATH=str(stores / "data" / "ueg.json"), PROJECTS_DIR=str(stores / "projects"),
+               LISTINGS_DIR=str(stores / "data" / "listings"), AI_DISABLE_LOCAL="1", PYTHONDONTWRITEBYTECODE="1")
+    (stores / "data" / "listings").mkdir(parents=True, exist_ok=True)
+    (stores / "projects").mkdir(parents=True, exist_ok=True)
+    run = subprocess.run([sys.executable, "-c", _SMOKE_CHILD, str(code), json.dumps(modules)], cwd=str(code), env=env,
+                         capture_output=True, text=True, timeout=timeout)
+    sites = [{"op": m["op"], "file": m["file"], "line": m["line"]} for m in plan["mutated"]]
+    if run.returncode != 0:
+        return {"booted": False, "ok": False, "sites": sites, "modules": [],
+                "failures": [f"the planted copy did not start or serve: {run.stderr.strip()[-600:]}"]}
+    got = json.loads(run.stdout.strip().splitlines()[-1])
+    failures = [f"{g['module']}: {g['route']} answered {g['status']}" for g in got
+                if g.get("route") and int(g.get("status") or 500) >= 500]
+    failures += [f"{g['module']}: it does not import in the copy's app: {g.get('said')}" for g in got
+                 if not g.get("imported")]
+    pages = sorted({m["file"] for m in plan["mutated"] if not m["file"].endswith(".py")})
+    return {"booted": True, "ok": not failures, "sites": sites, "modules": got, "failures": failures,
+            "pages_not_served": [{"file": f, "said": "a page's file: the backend does not serve it, so this smoke boots "
+                                                     "the app around it; its own rendered test reads it"} for f in pages],
+            "seed_sha256": seed_sha256(seed), "commit": commit}
+
+
 if __name__ == "__main__":
     import sys
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
+    if sys.argv[1:2] == ["smoke"]:
+        #  FU-2604: python scripts/audit_mutations.py smoke INTO [COMMIT]
+        said = boot_smoke(Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None)
+        print(json.dumps(said, indent=1))
+        sys.exit(0 if said["ok"] else 1)
     doc = load_commitments()
     bad = validate_commitments(doc)
     print("\n".join(f"  {b}" for b in bad) or "the commitments file is whole")

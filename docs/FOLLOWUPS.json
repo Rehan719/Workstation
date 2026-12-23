@@ -42021,11 +42021,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P13.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3416",
       "note": "",
       "slot_source": "the counted calibration on each kit (P13.19, W2819) is the first run that needs the driven probes",
-      "tier": 2
+      "tier": 2,
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-23",
+      "close_note": "scripts/audit_calibration.py harm_probes (HARM_PROBES, one function per harm kit): each of the sixteen plants is driven in the app it is given - the route a person would use (KI01, KI02, KM01, KM02, KH01, KH02, KC01, KC02, KR01, KR02, KG01, KG02), the read-only MCP surface's own routing and resource list (KI03, KR03) or the lifecycle's derivation every capability route reads (KG03) - on made-up records in a data root outside the copy; show --code COPY --kit <one or more harm kits> boots the copy's own app and drives them; text_probes stays the cheaper check that a plant was made. test_g64_fu2602_ (one copy with every harm plant: all sixteen shown; the tree: none) Learned: nothing new was learned",
+      "learned": "nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-2603",
@@ -42040,11 +42045,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P13.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3416",
       "note": "",
       "slot_source": "the counted run (P13.19, W2819) is the first whose findings gate C disposes",
-      "tier": 2
+      "tier": 2,
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-23",
+      "close_note": "scripts/workflows/fidelity_audit_final.js asks every finding for severity (critical, high, medium, low: SEVERITIES) and why_this_severity, both required, with the scale written into the prompt; the refuter gives corrected_severity (required) and may lower it only with why_severity_changed; scripts/audit_gates.py severity_of: the assessor's severity, raised by a refuter as given, lowered only with its reason; gate C reads it (none on the scale stays serious). test_g64_fu2603_ and FidelityAuditFinal.test.ts (the FU-2603 case) Learned: nothing new was learned",
+      "learned": "nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-2604",
@@ -42058,8 +42068,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P13.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3416",
       "note": "",
       "slot_source": "the Owner's holdout run (P13.19, W2819) is the first boot of a holdout sandbox",
       "tier": 3,
@@ -42068,7 +42078,12 @@
         "file": "scripts/audit_mutations.py",
         "by": "W2802",
         "on": "2026-12-12"
-      }
+      },
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-23",
+      "close_note": "scripts/audit_mutations.py boot_smoke (python scripts/audit_mutations.py smoke INTO): one site of every operator chosen by SMOKE_SEED, a fixed public seed (never an Owner's), planted into a git-archive copy; the copy's own app started in a child process on a data root outside it; one GET of each touched module served (a module with no GET of its own imported in the running app); a 5xx, an import failure or an app that does not start fails it. test_g64_fu2604_ (and a plant that stops the app failing it) Learned: nothing new was learned",
+      "learned": "nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-2605",
@@ -44104,11 +44119,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.22",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3416",
       "note": "",
       "slot_source": "the final audit's code gate (P5.22) and Phase 13's charter",
-      "tier": 3
+      "tier": 3,
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-23",
+      "close_note": "decided by the merged plan's G64 row: AUDIT_GATE_ITEMS' key P13 names P13.14, P13.16 and P13.23 beside the eight core items, the renderer lists them before P5.22 (ORDERED_AFTER_ITEMS), P5.22's dated line of G64 says so; P13.24 is not chartered (its record-makers are PROGRESS on P13.15, P13.20 and P13.21, G43); test_w2822_ and test_w2805_ changed on purpose. test_g64_fu2755_ Learned: nothing new was learned",
+      "learned": "nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-2756",
@@ -49634,6 +49654,42 @@
       "note": "",
       "tier": 1,
       "slot_source": "P6.15: the erasure over G71's segment store (FU-2922, FU-3002)"
+    },
+    {
+      "id": "FU-3027",
+      "title": "A model-made link to evidence does not read 'automated' on the Science page: the claim panel draws each link's relation and span only",
+      "why": "P10.4's ACCEPT asks that a model-made link read 'automated' on the page. The claim record and its answer carry it (agentic_core/science/claims.py: made_by.kind 'model' and automated; test_w2303_ L3 reads the answer), but the one page that opens a claim, components/science/ScienceDiscover.tsx (the evidence panel, data-testid science-evidence-link), draws each link as its relation and its span's text and never says who made the link, so a person reading it cannot tell a model's link from a person's. Found by G64's records pass, which marks no item whose ACCEPT is unmet. ACCEPT: the panel draws 'automated' (and the maker's kind) beside a model-made link and nothing beside a person's, in light and dark; a rendered test with one link of each kind reads it; then P10.4 is marked done citing test_w2303_ and that test.",
+      "source": "G64 (records: P10.4's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P10.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P10.4's own ACCEPT (a model-made link reads automated on the page), found unmet by G64's records pass",
+      "tier": 2
+    },
+    {
+      "id": "FU-3028",
+      "title": "P5.14's clauses 1 and 2 and the critic's A10 and A16 were left open by G14 for 'the method rounds', with no row and no round",
+      "why": "P5.14 (working with a person) has no open row since G58 closed FU-2703, but its own PROGRESS line of G14 (W1796-W1798, 2026-12-12) says 'Not closed: clauses 1 and 2 and the critic's A10 and A16 are the method rounds''. No row carries them and no merged round names them, so the register reads the item as finished while its own text says it is not. G64's records pass re-read clause 1 (the method's learning answer states how far it trails the work: test_w678_; the batch door: test_w696_; the 27 lessons of 22 Nov: test_w1234_) and clause 2 (the exchange group: M-EXCH lessons with their measured defects in docs/DELIVERY_METHOD.json) and found guards for parts of both, but could not find in the tree or the plan what the critic's A10 and A16 name, so it does not mark the item. ACCEPT: a round states what A10 and A16 are (from the critique G14 read) and whether they are met; re-reads clause 1 (shown on the method page; the notes hold no lesson citing a round later than the method's data, or say why) and clause 2 against their guards, each with a blind seen red; then P5.14 is marked done citing every guard of clauses 1-6, or a row is registered for what is unmet.",
+      "source": "G64 (records: P5.14's ACCEPT re-read)",
+      "found": "2026-12-23",
+      "files": [
+        "docs/DELIVERY_METHOD.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.14's own PROGRESS line of G14 names these as open; G64's records pass found no row carrying them",
+      "tier": 2
     }
   ],
   "routes": [

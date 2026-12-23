@@ -25,7 +25,9 @@ can refuse (fail closed); it never approves, releases or decides. Every widening
                           a serious finding a refuter struck is NOT disposed by an agent: it is listed for the Owner
                           as "refuted by an agent: <reason>" and C stays open until a register row whose source names
                           "finding <run id> <slice>#<index>" carries it (open, or done with the Owner's retest); a
-                          serious finding not struck needs its row likewise. Review 2 (G02): there is no "Owner's
+                          serious finding not struck needs its row likewise. FU-2603 (G64): the workflow asks every
+                          finding for its severity with why; a refuter may raise it, and lowers it only with its reason
+                          (severity_of). Review 2 (G02): there is no "Owner's
                           word" route: followups.py owner-word takes plan items only and records a round's relay of
                           the Owner's words, not the Owner's own act, so a serious finding is never cleared by it
   D CONFIGURATION         A, B and C, AND check-run's reasons none on the run (FU-2462: re-run here, never trusted
@@ -68,7 +70,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
@@ -178,6 +180,25 @@ def _row_for(register: Dict[str, Any], item: str, serious: bool = False) -> Opti
     return None
 
 
+def severity_of(f: Any, v: Any) -> Tuple[str, str]:
+    """FU-2603 (merged round G64) - the severity gate C reads for one finding, on the Owner's one scale, and how it was
+    read: the assessor's (scripts/workflows/fidelity_audit_final.js asks every finding for one, with its why); a
+    refuter's corrected_severity RAISES it as given, and LOWERS it only with why_severity_changed (its reason), else
+    the assessor's stands. No word on the scale: "" (serious, fail closed)."""
+    sev = str((f or {}).get("severity") or "").strip().lower()
+    sev = sev if sev in SEVERITIES else ""
+    cs = str((v or {}).get("corrected_severity") or "").strip().lower()
+    why = str((v or {}).get("why_severity_changed") or "").strip()
+    if cs not in SEVERITIES or not sev or cs == sev:
+        return sev, "the assessor's" if sev else "none on the scale"
+    rank = {w: i for i, w in enumerate(SEVERITIES)}                       # critical 0 ... low 3
+    if rank[cs] < rank[sev]:
+        return cs, f"raised by the refuter from {sev}"
+    if why:
+        return cs, f"lowered by the refuter from {sev}: {why}"
+    return sev, f"the assessor's (the refuter's {cs} gave no reason, so it is not read)"
+
+
 def gate_c(run: Dict[str, Any], conf: str, register: Dict[str, Any]) -> Dict[str, Any]:
     cfg = (run.get("configurations") or {}).get(conf) or {}
     run_id = str(cfg.get("run_id") or "unsealed")
@@ -188,9 +209,9 @@ def gate_c(run: Dict[str, Any], conf: str, register: Dict[str, Any]) -> Dict[str
         verdicts = {v.get("index"): v for v in s.get("verdicts") or [] if isinstance(v, dict)}
         for i, f in enumerate(s.get("findings") or []):
             item = finding_item(run_id, str(s.get("region")), i)
-            sev = str((f or {}).get("severity") or "").lower()
-            serious = sev not in ("medium", "low")             # no severity on the scale: serious (fail closed)
             v = verdicts.get(i) or {}
+            sev, _read = severity_of(f, v)                     # FU-2603: the assessor's, a refuter's with its reason
+            serious = sev not in ("medium", "low")             # no severity on the scale: serious (fail closed)
             refuted, reason = v.get("refuted") is True, str(v.get("reason") or v.get("why") or "").strip()
             row = _row_for(register, item, serious)
             if not serious:

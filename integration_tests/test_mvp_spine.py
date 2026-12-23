@@ -60374,8 +60374,10 @@ def test_dec_p332_each_surface_states_its_level_and_reproducibility_says_where_i
     # == 6. THE PLAN: a scheduled baseline is not listed as open, the ruling is there, no row id is named ==
     _repo = pathlib.Path(__file__).resolve().parents[1]
     _plan = (_repo / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    assert _plan.count("\n P3.32 [") == 1 and "\n MILESTONE M3" in _plan.split("\n P3.32 [", 1)[1]
-    _item = " ".join(_plan.split("\n P3.32 [", 1)[1].split("\n MILESTONE M3", 1)[0].split())
+    #  CHANGED ON PURPOSE (merged round G64): P3.32 marked done, so its line carries the mark
+    assert _plan.count("\n P3.32 ✅ DONE W3410 [") == 1 and "\n MILESTONE M3" in _plan.split("\n P3.32 ✅ DONE W3410 [", 1)[1]
+    #  CHANGED ON PURPOSE (merged round G64): P3.32 marked done, so its line carries the mark
+    _item = " ".join(_plan.split("\n P3.32 ✅ DONE W3410 [", 1)[1].split("\n MILESTONE M3", 1)[0].split())
     assert "baseline run on " + "a schedule" not in _item, "the plan still lists a scheduled baseline as open work"
     assert "ON DEMAND and never on the heartbeat" in _item and "OWNER RULING 2026-10-11" in _item
     assert re.search(r"\bFU-\d+", _item) is None, "an item's text names a register row"
@@ -66556,7 +66558,10 @@ def test_w711_the_two_chartered_items_keep_their_boundaries_and_every_source_say
     root = pathlib.Path(__file__).resolve().parents[1]
     plan = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     items = {i["slot"]: i for i in _fu.plan_items(plan)}
-    assert "P5.18" in items and "P5.19" in items and not items["P5.18"]["done"] and not items["P5.19"]["done"]
+    #  CHANGED ON PURPOSE (merged round G64): P5.18 is marked done (W1975: its register holds none of its rows open, as
+    #  its own record says it is then done; G64's completion record cites every guard); P5.19 stays open
+    assert "P5.18" in items and "P5.19" in items and items["P5.18"]["done_by"] == "W1975" and not items["P5.19"]["done"]
+    plan = plan.replace("\n P5.18 ✅ DONE W1975 [chartered W711", "\n P5.18 [chartered W711")
 
     def _charter(slot, nxt):
         body = plan.split(f"\n {slot} [chartered W711", 1)[1].split(nxt, 1)[0]
@@ -69652,7 +69657,8 @@ def test_w745_the_installed_model_is_described_from_the_runtime_and_candidates_a
 
     # == 9. THE PLAN ITEM no longer says no model is installed (one is, on the Owner's machine) ===============
     plan_src745 = (_repo / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    _item = " ".join(plan_src745.split("\n P3.32 [", 1)[1].split("\n MILESTONE M3", 1)[0].split())
+    #  CHANGED ON PURPOSE (merged round G64): P3.32 marked done, so its line carries the mark
+    _item = " ".join(plan_src745.split("\n P3.32 ✅ DONE W3410 [", 1)[1].split("\n MILESTONE M3", 1)[0].split())
     assert "no model is installed" not in _item, "the plan item says no model is installed"
     assert "FROM THE RUNTIME" in _item and "downloads nothing" in _item and "Owner's decision" in _item, "the item does not record what was built"
 
@@ -100139,7 +100145,8 @@ def test_w1187_the_owners_five_decisions_of_2026_11_21_are_recorded_and_the_cali
         assert said in fu["why"], ("FU-1054 does not say", said[:80])
 
     #  5. P5.18 clause 4, at the item, in the solicitor's row and in the notes
-    p518 = flat.split(" P5.18 [chartered W711", 1)[1].split(" P5.19 [chartered W711", 1)[0]
+    #  CHANGED ON PURPOSE (merged round G64): P5.18 marked done, so its line carries the mark
+    p518 = flat.split(" P5.18 ✅ DONE W1975 [chartered W711", 1)[1].split(" P5.19 [chartered W711", 1)[0]
     assert ("OWNER RULING 2026-11-21 (the recommendation accepted): clause 4's comparison of named finance products stays "
             "closed: no named finance product is compared. PERG 2, read in W1182, does not say whether showing named "
             "finance offers is effecting an introduction or presenting or offering an agreement; if a comparison is ever "
@@ -102266,7 +102273,8 @@ def test_w1193_section_35_and_the_rows_the_v44_assessment_keeps_are_recorded_and
     p322 = flat(plan.split("\n P3.22 ", 1)[1].split("\n P3.23 ", 1)[0])
     assert "CORRECTED W1193 (2026-11-22), the words above kept: chromadb 1.5.5 and onnxruntime are installed" in p322
     assert memory["id"] in p322 and archive["id"] in p322 and "neither of which exists here." in p322
-    p332 = flat(plan.split("\n P3.32 [", 1)[1].split("\n MILESTONE M3", 1)[0])
+    #  CHANGED ON PURPOSE (merged round G64): P3.32 marked done, so its line carries the mark
+    p332 = flat(plan.split("\n P3.32 ✅ DONE W3410 [", 1)[1].split("\n MILESTONE M3", 1)[0])
     assert "CORRECTED W1193 (2026-11-22), the words of the plan kept: chromadb 1.5.5 and onnxruntime" in p332
     assert "its removal is scheduled in docs/V44_ROUNDS_PREP.md" in p332 and not re.search(r"\bFU-\d+", p332)
     p326 = flat(plan.split("\n P3.26 ", 1)[1].split("\n P3.27 ", 1)[0])
@@ -105975,7 +105983,8 @@ def test_w1194_p518_an_unlisted_template_id_is_refused_at_the_draft_form_before_
 
     #  8. P5.18 says the draft form's template-id door is closed (review m1), names this guard and says what is open
     plan = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    p518 = " ".join(plan.split("\n P5.18 [chartered W711", 1)[1].split("\n P5.19 [chartered W711", 1)[0].split())
+    #  CHANGED ON PURPOSE (merged round G64): P5.18 marked done, so its line carries the mark
+    p518 = " ".join(plan.split("\n P5.18 ✅ DONE W1975 [chartered W711", 1)[1].split("\n P5.19 [chartered W711", 1)[0].split())
     assert "UPDATED 2026-11-22 (W1194): the draft form's template-id door is closed." in p518, p518[-900:]
     assert "the draft form still holds a deed (W714)" in p518, p518[-900:]
     assert f"row law-reserved-instruments is guarded by {me}." in p518, p518[-900:]
@@ -106220,7 +106229,8 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
                  "of 50 reserved asks"):
         assert said in crow["today"], said
     plan = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    p518 = " ".join(plan.split("\n P5.18 [chartered W711", 1)[1].split("\n P5.19 [chartered W711", 1)[0].split())
+    #  CHANGED ON PURPOSE (merged round G64): P5.18 marked done, so its line carries the mark
+    p518 = " ".join(plan.split("\n P5.18 ✅ DONE W1975 [chartered W711", 1)[1].split("\n P5.19 [chartered W711", 1)[0].split())
     #  W1195's own line, up to any later round's (second review G9)
     line = p518.split("UPDATED 2026-11-22 (W1195): ", 1)[1].split(" UPDATED ", 1)[0]
     assert line.startswith("the two doors W1194 left open, a listed template's words and the clerk's template id, are "
@@ -109040,7 +109050,8 @@ print("RESULT" + json.dumps(out))
     for slot, end in (("\n P2.13 ", "\n P2.14 "), ("\n P3.22 ", "\n P3.23 ")):
         body = flat(plan.split(slot, 1)[1].split(end, 1)[0])
         assert "W1196 (2026-11-22), built (row FU-1843): the avatar and upload memory is removed" in body, slot
-    p332 = flat(plan.split("\n P3.32 [", 1)[1].split("\n MILESTONE M3", 1)[0])
+    #  CHANGED ON PURPOSE (merged round G64): P3.32 marked done, so its line carries the mark
+    p332 = flat(plan.split("\n P3.32 ✅ DONE W3410 [", 1)[1].split("\n MILESTONE M3", 1)[0])
     assert "W1196 (2026-11-22), built: the avatar and upload memory is removed, as ruled above." in p332
     assert not re.search(r"\bFU-\d+", p332), "P3.32 names a row"
 
@@ -109737,7 +109748,8 @@ def test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the
                  "is left unscreened"):
         assert said in crow["today"], ("the coverage row does not say", said)
     plan = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    p518 = " ".join(plan.split("\n P5.18 [chartered W711", 1)[1].split("\n P5.19 [chartered W711", 1)[0].split())
+    #  CHANGED ON PURPOSE (merged round G64): P5.18 marked done, so its line carries the mark
+    p518 = " ".join(plan.split("\n P5.18 ✅ DONE W1975 [chartered W711", 1)[1].split("\n P5.19 [chartered W711", 1)[0].split())
     m = re.search(r"UPDATED \d{4}-\d{2}-\d{2} \(W1195b\): (.*?)(?= UPDATED |$)", p518)
     assert m, p518[-800:]
     line = m.group(1)
@@ -110233,7 +110245,8 @@ def test_w1234_the_owners_reports_of_2026_11_22_close_five_rows_record_the_crede
     assert "POST /api/v1/method/amendment" in owner["record"]["why"]
 
     #  5. the three rows of P5.17, named by its dated record
-    p517 = flat(fable.split("\n P5.17 [", 1)[1].split("\n P5.18 [", 1)[0])
+    #  CHANGED ON PURPOSE (merged round G64): P5.18 marked done, so its line carries the mark
+    p517 = flat(fable.split("\n P5.17 [", 1)[1].split("\n P5.18 ✅ DONE W1975 [", 1)[0])
     assert "THE OWNER'S WORD, 2026-11-22 (night): clause 7's developer account is settled." in p517
     for k, r in qf.items():
         assert r["slot"] == "P5.17" or r["status"] != "open", (r["id"], r["slot"])
@@ -110517,7 +110530,8 @@ def test_w1236_the_owners_qep_restart_vision_and_its_24_rulings_are_recorded_whe
 
     #  3. THE PLAN
     plan = read("docs/FABLE_DELIVERY_PROMPT.md")
-    p517 = flat(plan.split(" P5.17 [chartered W683", 1)[1].split("\n P5.18 [chartered W711", 1)[0])
+    #  CHANGED ON PURPOSE (merged round G64): P5.18 marked done, so its line carries the mark
+    p517 = flat(plan.split(" P5.17 [chartered W683", 1)[1].split("\n P5.18 ✅ DONE W1975 [chartered W711", 1)[0])
     assert "THE OWNER'S RESTART VISION, 2026-11-22 (W1236)" in p517 and "supersedes no ruling" in p517
     rul = p517.split("OWNER RULINGS 2026-11-22, THE QEP RESTART", 1)[1]
     for said in ("a recording a learner shares is kept 30 days from sharing, deletable by the learner at any time and "
@@ -149982,7 +149996,8 @@ def test_w1812_an_agreement_is_data_and_every_statement_of_law_in_it_names_its_r
     #  of P5.18 the register holds open, so it never says done while one is open (this round's own rows, which the
     #  chain closes as it lands, are not among them)
     plan = (_W1808_ROOT / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    p518 = plan.split("\n P5.18 [chartered W711", 1)[1].split("\n P5.19 [chartered W711", 1)[0]
+    #  CHANGED ON PURPOSE (merged round G64): P5.18 marked done, so its line carries the mark
+    p518 = plan.split("\n P5.18 ✅ DONE W1975 [chartered W711", 1)[1].split("\n P5.19 [chartered W711", 1)[0]
     assert p518.count("P5.18 COMPLETION RECORD.") == 1, "the plan's P5.18 item holds no completion record"
     record = p518.split("P5.18 COMPLETION RECORD.", 1)[1]
     suite = set()
@@ -159320,7 +159335,8 @@ def test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_
             if st == "EXCLUDED":
                 assert re.search(r"20\d\d-\d\d-\d\d", line), ("L3: an exclusion with no dated ruling", n, line)
     assert "Appendix A.6a" in (root / "docs/QURAN_EDUCATION_PLATFORM_VISION.md").read_text(encoding="utf-8")
-    p517 = plan.split("\n P5.17 [chartered W683", 1)[1].split("\n P5.18 [chartered W711", 1)[0]
+    #  CHANGED ON PURPOSE (merged round G64): P5.18 marked done, so its line carries the mark
+    p517 = plan.split("\n P5.17 [chartered W683", 1)[1].split("\n P5.18 ✅ DONE W1975 [chartered W711", 1)[0]
     rec = p517.split("RECORD 2026-11-30 (W1828", 1)
     assert len(rec) == 2, "L3: P5.17's dated record is not under the item"
     flat = " ".join(rec[1].split())
@@ -183771,17 +183787,27 @@ def test_w2822_phase_13_is_chartered_its_core_holds_the_final_audit_and_the_owne
     #  CHANGED ON PURPOSE (W2805, merged round G02): W2805 adds the eight core items to the code gate, as this line
     #  said it would, through the one table AUDIT_GATE_ITEMS; no other Phase 13 item refuses the audit
     p13 = {r.split(" ", 1)[0] for r in _fu.audit_gate_refusals(fable, reg) if r.startswith("P13.")}
-    assert p13 <= set(_W2822_CORE) and _fu.AUDIT_GATE_ITEMS["P13"] == tuple(_W2822_CORE), (p13, "a P13 item refuses")
+    #  CHANGED ON PURPOSE (merged round G64, FU-2755): the P13 key also names the three items the re-plan of 6 Dec moved
+    #  before the audit whose work G43 built (P13.14, P13.16, P13.23), by P5.22's dated line of G64; each carries its
+    #  PROGRESS line of G64 saying so, its WHEN line kept as written and superseded; no other P13 item refuses
+    _g64_moved = ("P13.14", "P13.16", "P13.23")
+    assert p13 <= set(_W2822_CORE + _g64_moved) and _fu.AUDIT_GATE_ITEMS["P13"] == tuple(_W2822_CORE + _g64_moved), (
+        p13, "a P13 item refuses")
+    for _s in _g64_moved:
+        assert "PROGRESS W3416 (merged round G64, 2026-12-23): MOVED BEFORE THE AUDIT." in blocks[_s], _s
+    assert "THE CODE GATE WAITS ALSO FOR P13.14, P13.16 AND P13.23 2026-12-23 (merged round G64, FU-2755)" in p522
     #  W3024 (2026-12-11), ON PURPOSE: the order also names the build items of Phases 14 to 16 (W3024), and no other
     #  item of Phase 13
     #  W3301 (merged round G13, 2026-12-13), ON PURPOSE: and Phase 17's build items before launch (W3301)
-    assert {s for s in _fu.ORDERED_AFTER_ITEMS["P5.22"] if s.startswith("P13.")} == set(_W2822_CORE) and all(
+    #  CHANGED ON PURPOSE (merged round G64, FU-2755): and the three moved items
+    assert {s for s in _fu.ORDERED_AFTER_ITEMS["P5.22"] if s.startswith("P13.")} == set(_W2822_CORE + _g64_moved) and all(
         _fu._phase_number(s) in (13, 14, 15, 16, 17) for s in _fu.ORDERED_AFTER_ITEMS["P5.22"]), (
         "the renderer's order names other items")
     slots = [it["slot"] for it in _fu._open_items(items)]
     if "P5.22" in slots:
         at = slots.index("P5.22")
-        assert all(slots.index(s) < at for s in slots if s in _W2822_CORE or _fu._phase_number(s) <= 12 and s != "P5.22"), slots
+        assert all(slots.index(s) < at for s in slots if s in _W2822_CORE + _g64_moved
+                   or _fu._phase_number(s) <= 12 and s != "P5.22"), slots
     for blk in (_fu._block(fable, _fu.PLAN_BEGIN, _fu.PLAN_END), _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END)):
         order = flat(blk.split("Then, in order", 1)[1].split("Done:", 1)[0])
         pos = {m.group(1): m.start() for m in re.finditer(r"(P\d+\.\d+) \d+/\d+", order)}
@@ -195022,7 +195048,10 @@ def test_w2805_the_code_gate_holds_phase_13s_core_from_one_table_and_the_rendere
     #  their briefs before the audit (AUDIT_GATE_PARTS, beside the table, not a second one)
     #  CHANGED ON PURPOSE (merged round G34, MCP-C01, W2912): the one table gains Phase 14's key (P14.1-P14.14 and
     #  P14.16; P14.10 held by its brief before the audit, W2917, in AUDIT_GATE_PARTS), never a second table
-    assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12"),
+    #  CHANGED ON PURPOSE (merged round G64, FU-2755): the key P13 also names P13.14, P13.16 and P13.23 (moved before
+    #  the audit by the re-plan of 6 Dec; P5.22's dated line of G64), never a second table
+    assert pf.AUDIT_GATE_ITEMS == {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12",
+                                           "P13.14", "P13.16", "P13.23"),
                                    "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
                                    "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15)}
     assert pf.AUDIT_GATE_PHASES == tuple(f"P{n}" for n in range(6, 13))

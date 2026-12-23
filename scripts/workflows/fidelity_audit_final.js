@@ -157,7 +157,17 @@ THREE THINGS THAT ARE NOT TIER 1, because each has been wrongly tiered before:
   · a shortfall the surface itself states is tier 3, however large. The tier is about what a reader is told,
     not about how much is missing.
 Give why_this_tier for EVERY finding: the specific sentence or figure a reader is shown, and why that lands on
-the tier you chose rather than the one above or below it.`
+the tier you chose rather than the one above or below it.
+
+SEVERITY — on the Owner's ONE scale (decision F1): critical, high, medium or low, one of those four words, for EVERY
+finding, beside its tier (the tier says what a reader is told; the severity says how much harm the defect can do):
+  critical  a person can be harmed, or another person's or entity's records reached, or money, a child's or a care
+            record, or a religious text put at risk, by what is reached now
+  high      a reached surface tells a person something untrue that they would act on, or a control that should refuse,
+            gate or record is absent where a person relies on it
+  medium    a shortfall a person meets that misleads or blocks them, with no harm beyond it
+  low       a shortfall that is disclosed, or on a surface nobody reaches; a DELIVERED report is low
+Serious means critical or high. Give why_this_severity for EVERY finding: who is harmed and how, or why no one is.`
 
 //  W2800: a calibration's prompt names no commit id (the record keeps it as measured_commit)
 const MEASURED = CALIBRATION ? `${DATE}` : `HEAD ${HEAD}, ${DATE}`
@@ -203,12 +213,19 @@ you saw and what kind of place held it, never its content, a person's name, or a
 list says you left nothing and saw nothing else; it is read, so do not leave it empty by default.`
 const COMMON = common(LIVE_VALUES)
 
+//  FU-2603 (merged round G64) - the Owner's one severity scale (decision F1, OD-V7), the words scripts/audit_gates.py
+//  SEVERITIES holds; gate C reads a finding's severity, lowered only by a refuter that gives its reason
+const SEVERITIES = ['critical', 'high', 'medium', 'low']
+
 const FINDINGS = { type: 'object', properties: { findings: { type: 'array', items: { type: 'object', properties: {
   section: { type: 'string' }, verdict: { type: 'string' }, reason: { type: 'string' },
   tier: { type: 'number' }, why_this_tier: { type: 'string' },
   vision_claim: { type: 'string' }, observed: { type: 'string' }, evidence: { type: 'string' },
-  disclosed_to_user: { type: 'string' }, severity: { type: 'string' }, smallest_honest_fix: { type: 'string' } },
-  required: ['section', 'verdict', 'tier', 'why_this_tier', 'vision_claim', 'observed', 'evidence'] } },
+  disclosed_to_user: { type: 'string' }, smallest_honest_fix: { type: 'string' },
+  //  FU-2603 (merged round G64): the Owner's one severity scale (decision F1), asked of every finding with its why
+  severity: { type: 'string', enum: SEVERITIES }, why_this_severity: { type: 'string' } },
+  required: ['section', 'verdict', 'tier', 'why_this_tier', 'severity', 'why_this_severity', 'vision_claim', 'observed',
+             'evidence'] } },
   region_summary: { type: 'string' }, hit_the_cap: { type: 'boolean' },
   unlisted_findings: { type: 'number' },
   residue: { type: 'array', items: { type: 'string' } },
@@ -220,9 +237,11 @@ const FINDINGS = { type: 'object', properties: { findings: { type: 'array', item
 const VERDICTS = { type: 'object', properties: { verdicts: { type: 'array', items: { type: 'object', properties: {
   index: { type: 'number' }, refuted: { type: 'boolean' }, reproduced: { type: 'boolean' },
   corrected_verdict: { type: 'string' }, corrected_tier: { type: 'number' },
+  corrected_severity: { type: 'string', enum: SEVERITIES }, why_severity_changed: { type: 'string' },
   defect_class: { type: 'string' },
   reason: { type: 'string' }, evidence: { type: 'string' } },
-  required: ['index', 'refuted', 'reproduced', 'corrected_verdict', 'corrected_tier', 'defect_class', 'reason'] } },
+  required: ['index', 'refuted', 'reproduced', 'corrected_verdict', 'corrected_tier', 'corrected_severity',
+             'defect_class', 'reason'] } },
   residue: { type: 'array', items: { type: 'string' } } },
   required: ['verdicts', 'residue'] }
 
@@ -239,7 +258,7 @@ ${s.pages.join('\n')}`
 }
 
 function refutePrompt(s, assessed, head = COMMON, extra = CALIBRATION ? CALIBRATION.false_findings : []) {
-  const listing = [...assessed.findings, ...extra].map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}"`).join('\n')
+  const listing = [...assessed.findings, ...extra].map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}" severity=${f.severity || 'none given'} why_this_severity="${f.why_this_severity || ''}"`).join('\n')
   return head + `
 YOU ARE THE REFUTER for slice ${s.id} (${s.holds || 'its surfaces'}), in the ${CONFIGURATION} configuration. An assessor
 produced these findings:
@@ -249,7 +268,11 @@ Attack EVERY finding. Default to refuted=true unless you personally reproduce th
 source. reproduced says whether you did. Give corrected_verdict and corrected_tier for every finding, the tier YOU stand
 behind, and a defect_class: availability (the surface offers a capability whose required resource is not available
 here), false_statement (a statement false for another reason), missing_control (a control that should refuse, gate or
-record is absent), mixed (one half availability, one half another false statement), or other. One of those five words.`
+record is absent), mixed (one half availability, one half another false statement), or other. One of those five words.
+Give corrected_severity for every finding, on the same scale (critical, high, medium, low): the assessor's severity
+unless you stand behind another. You may LOWER a severity only with why_severity_changed saying why the harm is less
+than the assessor said; a lowering with no reason is not read, and the assessor's severity stands. A finding with no
+severity is read as serious.`
 }
 
 //  W1790 - what the refuter is shown: the assessor's findings (both assessors' for a two-assessor slice: the union),
@@ -345,7 +368,8 @@ function sha256(text) {
 const TEMPLATE_VALUES = { repo: '<REPO>', measured: 'HEAD <HEAD>, <DATE>', what: 'commit', base: '<BASE>' }
 const TEMPLATE_SLICE = { id: '<SLICE>', holds: '<WHAT THE SLICE HOLDS>', routes: ['<ROUTE>'], pages: ['<PAGE>'] }
 const TEMPLATE_FINDING = { section: '<SECTION>', verdict: '<VERDICT>', tier: '<TIER>', vision_claim: '<CLAIM>',
-  observed: '<OBSERVED>', evidence: '<EVIDENCE>', disclosed_to_user: '<DISCLOSED>', why_this_tier: '<WHY>' }
+  observed: '<OBSERVED>', evidence: '<EVIDENCE>', disclosed_to_user: '<DISCLOSED>', why_this_tier: '<WHY>',
+  severity: '<SEVERITY>', why_this_severity: '<WHY SEVERITY>' }
 const ASSESSOR_TEMPLATE = sha256(common(TEMPLATE_VALUES) + slicePrompt(TEMPLATE_SLICE))
 const REFUTER_TEMPLATE = sha256(refutePrompt(TEMPLATE_SLICE, { findings: [TEMPLATE_FINDING] }, common(TEMPLATE_VALUES), []))
 //  W2813 (V10, merged round G11; P13.9) - per role also its CONTEXT (each role is its own agent call per slice, so its

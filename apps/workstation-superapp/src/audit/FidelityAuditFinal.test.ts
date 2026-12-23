@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import source from '../../../../scripts/workflows/fidelity_audit_final.js?raw';
 
-type Call = { prompt: string; label: string; phase: string; model?: string };
+type Call = { prompt: string; label: string; phase: string; model?: string; schema?: any };
 type Planted = (call: Call) => unknown;
 
 const HEAD = 'a'.repeat(40);
@@ -42,9 +42,11 @@ const VERDICTS = {
 async function run(args: unknown, planted: Planted) {
   const calls: Call[] = [];
   const logs: string[] = [];
-  const agent = async (prompt: string, opts: { label: string; phase: string; model?: string }) => {
+  const agent = async (prompt: string, opts: { label: string; phase: string; model?: string; schema?: unknown }) => {
     //  W2801: the model the script asked for, where it asked for one (args.models)
-    const call: Call = { prompt, label: opts.label, phase: opts.phase, ...(opts.model ? { model: opts.model } : {}) };
+    //  FU-2603 (G64): and the schema it asked the agent to answer in
+    const call: Call = { prompt, label: opts.label, phase: opts.phase, ...(opts.model ? { model: opts.model } : {}),
+                         schema: opts.schema };
     calls.push(call);
     return planted(call);
   };
@@ -294,6 +296,25 @@ describe('the record names its agents by slot, never by a model it was not given
     expect(digests(cal.result)).toEqual(digests(counted.result));
     const local = await run({ ...ARGS, configuration: 'local_model' }, plantedRun);
     expect(digests(local.result)[0]).not.toBe(digests(counted.result)[0]);
+  });
+
+  it('FU-2603: every finding is asked its severity on the Owner\'s one scale with why, and the refuter lowers it only with its reason', async () => {
+    const { calls } = await run(ARGS, c => (c.label.startsWith('assess:')
+      ? { ...FOUND, findings: [{ ...FOUND.findings[0], severity: 'high', why_this_severity: 'planted: a person acts on it' }] }
+      : VERDICTS));
+    const assess = calls.find(c => c.phase === 'Assess')!;
+    const refute = calls.find(c => c.phase === 'Refute')!;
+    const item = assess.schema.properties.findings.items;
+    expect(item.properties.severity.enum).toEqual(['critical', 'high', 'medium', 'low']);
+    expect(item.required).toEqual(expect.arrayContaining(['severity', 'why_this_severity']));
+    expect(assess.prompt).toContain("SEVERITY — on the Owner's ONE scale (decision F1): critical, high, medium or low");
+    expect(assess.prompt).toContain('Serious means critical or high. Give why_this_severity for EVERY finding');
+    const verdict = refute.schema.properties.verdicts.items;
+    expect(verdict.properties.corrected_severity.enum).toEqual(['critical', 'high', 'medium', 'low']);
+    expect(verdict.required).toContain('corrected_severity');
+    expect(verdict.properties.why_severity_changed).toEqual({ type: 'string' });
+    expect(refute.prompt).toContain('severity=high why_this_severity="planted: a person acts on it"');
+    expect(refute.prompt).toContain('You may LOWER a severity only with why_severity_changed');
   });
 
   it('refuses, before any agent runs, a model named for another role or one that is not a string', async () => {
