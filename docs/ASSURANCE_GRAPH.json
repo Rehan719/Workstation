@@ -4099,7 +4099,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P17.13",
@@ -4360,7 +4360,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P17.40",

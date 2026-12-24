@@ -44953,10 +44953,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3437",
       "note": "G94 (merged round, 2026-12-24) BUILT it: agentic_core/interop/mesh_private.py, off (MESH_PRIVATE). (1) no discovery call: an AST guard over agentic_core/interop/ and the one sender; (2) an unlisted URL refused before anything is resolved; (3) a wrong instance key or a wrong pre-shared key gets the fixed 401; (4) /mesh/status still \"simulated\" with no real peer configured, with the switch alone on, and with only a loopback instance configured. Guards test_fu2780_. To close at G94's landing under its round id.",
-      "slot_source": "W3301 charters P17.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.12 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G94 (W3437, landed 2026-12-24): agentic_core/interop/mesh_private.py, off (MESH_PRIVATE). (1) no discovery call: an AST guard over agentic_core/interop/ and the one sender; (2) an unlisted URL refused before anything is resolved; (3) a wrong instance key or a wrong pre-shared key gets the fixed 401; (4) /mesh/status still \"simulated\" with no real peer configured, with the switch alone on, and with only a loopback instance configured. Guards test_fu2780_. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2781",
@@ -47076,11 +47081,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3437",
       "note": "G94 (merged round, 2026-12-24) BUILT it: science/egress.py PeerSender signs every request to a mesh peer over the admitted bytes, with the instance's own Ed25519 key (peer_auth.sign) and the pre-shared key's HMAC over the same signature base, or refuses it unsent; the other side refuses an unsigned one. A request to a peer that is not a mesh peer still leaves unsigned. Guards test_fu2876_. To close at G94's landing under its round id.",
       "slot_source": "G32 places it on P17.12 (the private mesh), which holds the instance key that signs outbound requests",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G94 (W3437, landed 2026-12-24): science/egress.py PeerSender signs every request to a mesh peer over the admitted bytes, with the instance's own Ed25519 key (peer_auth.sign) and the pre-shared key's HMAC over the same signature base, or refuses it unsent; the other side refuses an unsigned one. A request to a peer that is not a mesh peer still leaves unsigned. Guards test_fu2876_. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2877",
@@ -50439,11 +50449,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.39",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3437",
       "note": "G94 (merged round, 2026-12-24) BUILT it: MESH_PRIVATE is protected, off and withheld from contained processes; a mesh call with it off is refused, and with it on while no second instance's URL and key are configured is refused still, at admission and again before every side effect, both ways; an AST guard holds that nothing sets it. Guards test_fu3034_. To close at G94's landing under its round id, which then marks P17.39 done on a record citing test_fu3034_ and saying the Owner's word (FU-2806) comes later.",
       "slot_source": "P17.39's own ACCEPT, found with no gate to guard by G64 part 2",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G94 (W3437, landed 2026-12-24): MESH_PRIVATE is protected, off and withheld from contained processes; a mesh call with it off is refused, and with it on while no second instance's URL and key are configured is refused still, at admission and again before every side effect, both ways; an AST guard holds that nothing sets it. Guards test_fu3034_.39 done on a record citing test_fu3034_ and saying the Owner's word (FU-2806) comes later. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3033",

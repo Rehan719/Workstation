@@ -80,8 +80,18 @@ class Two:
             self.peer[here] = rec["id"]
         return rec["id"]
 
+    def sign(self, here, pid=None):
+        """Batch 3 landing (G94 on G84, FU-2924), CHANGED ON PURPOSE: a join that lists the other instance's key changes
+        the peer's admission, so the Owner signs it again at `here` (owner_key_helper's throwaway key, pinned for this
+        test only), as `peers sign-digest` / `peers signature` would; the mesh's gate and shared key are asked besides."""
+        import owner_key_helper
+        owner_key_helper.pin(self.M["mp"])
+        with self.at(here):
+            owner_key_helper.sign_peer(pid or self.peer[here])
+
     def configure(self):
-        """The whole configuration, as the Owner makes it on the two machines: keys, list, URLs, the shared key."""
+        """The whole configuration, as the Owner makes it on the two machines: keys, list, URLs, the shared key, and
+        (since G84) the Owner's signature over each listing's admission."""
         for n in ("A", "B"):
             with self.at(n):
                 self.pub[n] = self.PM.make_identity()["public_key"]
@@ -90,6 +100,7 @@ class Two:
             pid = self.list_other(here, other)
             with self.at(here):
                 self.PM.join(pid, self.pub[other], self.psk)
+            self.sign(here)
         self.M["mp"].setattr(self.M["PE"], "permitted_use_admitted", lambda r: True)      # P17.38's row is not built
         self.switches()
         return self
@@ -301,6 +312,8 @@ def test_fu2780_a_wrong_key_is_refused_the_instance_key_or_the_shared_key(two):
         one, two_ = (t.PM.sign_outbound(rec, "POST", "/interop/v1/peer", "127.0.0.1:8712", b) for b in (b"{}", b"[]"))
     with t.at("B"):
         t.PM.join(t.peer["B"], new["public_key"], t.psk)
+    t.sign("B")                                   # batch 3 landing: the new key is admitted once the Owner signs again
+    with t.at("B"):
         with pytest.raises(PA.PeerRefused):
             PA.verify("POST", "/interop/v1/peer", "", "127.0.0.1:8712", b"[]",
                       {**two_, t.PM.PSK_HEADER: one[t.PM.PSK_HEADER]})
@@ -629,12 +642,17 @@ def test_g94_a_revoked_key_stays_revoked_under_any_id_and_an_erasure_is_kept_too
     q = G32._peer(M, entities=(), label="Peer B", methods=("interop.peer",), trust=("interop.peer",))
     k2, pem2 = PE.issue_key(p["id"], 30, rotate=True)                 # the rotation revokes the first key
     k3, pem3 = PE.issue_key(p["id"], 30)
+    import owner_key_helper                       # batch 3 landing (G84, FU-2924), CHANGED ON PURPOSE: keys issued,
+    owner_key_helper.sign_peer(p["id"])           # so the Owner signs p's admission again (G32._peer pinned the key)
     PE.revoke_key(p["id"], k3["key_id"])
     rows = _unrevoke(_ledger(t))
     # the revoked key pasted back under another peer and another key id, too
     a, b = ([r for r in rows if r["id"] == x["id"]][0] for x in (p, q))
     b["keys"].append(dict(a["keys"][0], key_id="key-" + "0" * 16))
     _put(t, rows)
+    #  ... and even with q's edited admission signed again by the Owner (so G84's signature is not what refuses it), the
+    #  pasted key reads as revoked: the revocation record refuses it
+    owner_key_helper.sign_peer(q["id"])
     assert PE.key_lookup(p["key"]) is None and PE.key_lookup(k3["key_id"]) is None
     assert PE.key_lookup("key-" + "0" * 16) is None
     assert PE.key_lookup(k2["key_id"]) is not None and PE.key_lookup(q["key"]) is not None      # the others stand
