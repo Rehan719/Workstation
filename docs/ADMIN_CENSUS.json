@@ -1301,7 +1301,7 @@
    "function": "may_record",
    "kind": "admin_reach",
    "n": 1,
-   "line": 258,
+   "line": 263,
    "class": "entity_record",
    "why": "the owner check by a record's maker: the one helper answers an administrator"
   },
@@ -1310,7 +1310,7 @@
    "function": "may",
    "kind": "admin_reach",
    "n": 1,
-   "line": 395,
+   "line": 400,
    "class": "entity_record",
    "why": "the owner check on an entity: the one helper answers an administrator"
   },
@@ -1319,7 +1319,7 @@
    "function": "may_reach",
    "kind": "admin_reach",
    "n": 1,
-   "line": 671,
+   "line": 676,
    "class": "entity_record",
    "why": "the owner check on a record of any store: the one helper answers an administrator"
   },
@@ -1328,7 +1328,7 @@
    "function": "admin_reach",
    "kind": "role_test",
    "n": 1,
-   "line": 1209,
+   "line": 1216,
    "class": "helper",
    "why": "the one helper's own role test"
   },
@@ -1337,7 +1337,7 @@
    "function": "_reaches_customer",
    "kind": "admin_reach",
    "n": 1,
-   "line": 1325,
+   "line": 1332,
    "class": "entity_record",
    "why": "the listing filter's administrator branch (listed, listed_rows)"
   },
@@ -1346,7 +1346,7 @@
    "function": "_a_person",
    "kind": "role_test",
    "n": 1,
-   "line": 126,
+   "line": 271,
    "class": "own_record",
    "why": "refuses the administrator's account as the person a record is offered back to (FU-2424, decision C2): an account's own check, no entity's record is read"
   },
@@ -1355,7 +1355,7 @@
    "function": "record_return_offer",
    "kind": "admin_route",
    "n": 1,
-   "line": 309,
+   "line": 466,
    "class": "own_record",
    "why": "an administrator offers one record that is no one's (a week entry, a held care score: a person's own records, never an entity's) to one person, with a typed reason; nothing is bound until that person confirms it from their own account (FU-2424, decision C2)"
   },
@@ -1382,7 +1382,7 @@
    "function": "revoke_ratification",
    "kind": "role_test",
    "n": 1,
-   "line": 461,
+   "line": 462,
    "class": "platform_op",
    "why": "an avatar's ratification revoked: the platform's administration"
   },
@@ -1391,7 +1391,7 @@
    "function": "cosign_ratification",
    "kind": "admin_route",
    "n": 1,
-   "line": 467,
+   "line": 468,
    "class": "platform_op",
    "why": "an avatar's ratification: the platform's administration"
   },
@@ -1400,7 +1400,7 @@
    "function": "put_balance_objectives",
    "kind": "admin_route",
    "n": 1,
-   "line": 485,
+   "line": 486,
    "class": "platform_op",
    "why": "the avatars' balance objectives: the platform's own"
   },
@@ -1409,7 +1409,7 @@
    "function": "visible",
    "kind": "admin_reach",
    "n": 1,
-   "line": 191,
+   "line": 195,
    "class": "entity_record",
    "why": "a care hold: one naming a customer business only under a grant"
   },

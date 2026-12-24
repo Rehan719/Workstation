@@ -1084,7 +1084,7 @@
     "test_w1712_",
     "test_w1740_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P4.2",
@@ -1284,7 +1284,7 @@
     "test_w676_",
     "test_w1737_"
    ],
-   "open_rows": 4
+   "open_rows": 2
   },
   {
    "id": "P5.11",
@@ -1664,7 +1664,7 @@
     "test_w1921_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.12",
@@ -1685,7 +1685,7 @@
     "test_w1924_",
     "test_w1949_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P6.14",
@@ -2190,7 +2190,7 @@
     "test_w2600_",
     "test_w3112_"
    ],
-   "open_rows": 4
+   "open_rows": 1
   },
   {
    "id": "P9.5",
