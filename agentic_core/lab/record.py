@@ -170,6 +170,11 @@ def write_run(record: Dict[str, Any]) -> pathlib.Path:
     bad = defects(record)
     if bad:
         raise Refused("the run record is not whole: " + "; ".join(bad[:5]))
+    #  G98 (P17.34 clause 2) - no run is kept with a score-like measure, whoever computed it
+    scored = scored_keys([(a or {}).get("measures") for a in (record.get("arms") or {}).values()]
+                         + [[t.get("measures"), t.get("data")] for t in record.get("trials") or []])
+    if scored:
+        raise Refused(f"the run record holds {', '.join(scored[:4])}: no weighted total, score or rank is kept")
     d = runs_dir()
     d.mkdir(parents=True, exist_ok=True)
     p = d / f"{rid}.json"

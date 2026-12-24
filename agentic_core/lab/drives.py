@@ -290,9 +290,38 @@ def e3_migration_scenarios(arm: Dict[str, Any], seed: str, trial: int) -> Dict[s
     return {"scenario": name, "results": result, "child": ran}
 
 
+# ── E4, E5, E6 (AP-35 W3334, P17.34; merged round G98): the protocol lab ───────────────────────────────────────────
+#  the child: one setting observed in the arm's own copy (agentic_core/interop/protocol_lab.py observe), its end state
+#  written to the arm's data root for the drive to read
+_PROTOCOL_CHILD = r'''
+import json, os, sys
+sys.path.insert(0, os.environ["G09_CODE"])
+from agentic_core.config import data_path
+from agentic_core.interop import protocol_lab
+out = protocol_lab.observe(os.environ["G98_SETTING"], os.environ["G09_SEED"])
+with open(data_path("lab_protocol_result.json"), "w", encoding="utf-8", newline="\n") as f:
+    json.dump(out, f)
+'''
+
+
+def protocol_lab(arm: Dict[str, Any], seed: str, trial: int) -> Dict[str, Any]:
+    """E4, E5 and E6: the arm's setting (offer=, revision= or path=) observed in the arm's own copy. The end state is
+    what was observed: its rows or clock readings are the trial's data, its figures the trial's measures."""
+    p = pathlib.Path(arm["data"]) / "lab_protocol_result.json"
+    p.unlink(missing_ok=True)                           # a trial never reads the one before it
+    ran = _contained_child(arm, _PROTOCOL_CHILD, {"G98_SETTING": str(arm.get("setting") or ""),
+                                                  "G09_SEED": str(seed)}, 300.0)
+    try:
+        got = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"observed": None, "child": ran}
+    return {"observed": got, "child": ran, "measures": got.get("measures"), "data": got}
+
+
 DRIVES: Dict[str, Callable[..., Dict[str, Any]]] = {
     "e1_overlapping_screens": e1_overlapping_screens,
     "environment_request": environment_request,
     "e2_routing_tie_break": e2_routing_tie_break,
     "e3_migration_scenarios": e3_migration_scenarios,
+    "protocol_lab": protocol_lab,
 }

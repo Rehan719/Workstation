@@ -1363,6 +1363,18 @@ P16.27).
   would run in its own environment behind the worker runner, installed at a Sitting (FU-3042). Until then those pulls
   are refused after admission, saying so.
 
+## The evaluation harness added in G98: one switch, off until the Owner turns it on
+
+- `WORKER_INSPECT_AI` (P15.15): the evaluation harness's own environment (`locks/worker/inspect_ai.txt`, pending: the
+  library is not on the machine, and installing and pinning it is the Owner's act at a Sitting). A protected setting,
+  among `contain.SWITCHES`, read as exactly `true` and nothing else. With it on and the lock pinned,
+  `python -m agentic_core.lab harness calibration` (or `env:<set>`, `review:<discipline>`) runs on a development worker
+  only: through `ext_runner`, in its own process with the network none, over end states the platform already recorded.
+  Its result is a lead's evidence, never a promotion.
+
+The protocol lab (P17.34) has no switch: `python -m agentic_core.lab run E4` (E5, E6), `overhead` and `revision` are the
+Owner's commands on a development worker, and no route or job runs them.
+
 ## Payments & money safety (READ BEFORE LAUNCH)
 
 The payments rails (`agentic_core/api/v310/payments.py`) operate in modes

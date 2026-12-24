@@ -1520,6 +1520,7 @@
     "test_w2916_",
     "test_w2917_",
     "test_w3008_",
+    "test_w3013_",
     "test_w3016_",
     "test_w3018_",
     "test_w3019_",
@@ -3505,9 +3506,10 @@
    "phase": "P15",
    "done_by": null,
    "guards": [
+    "test_w3013_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P15.16",
@@ -4315,9 +4317,10 @@
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3334_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.35",
@@ -5026,7 +5029,7 @@
    "mcp_projection": 12,
    "mcp_server_row": 12,
    "mcp_tool": 16,
-   "outside_service": 7,
+   "outside_service": 8,
    "page": 75,
    "protocol": 10,
    "provider": 3,

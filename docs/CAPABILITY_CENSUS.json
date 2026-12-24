@@ -59674,6 +59674,34 @@
    ]
   },
   {
+   "id": "outside_service:inspect_ai",
+   "kind": "outside_service",
+   "owner": "agentic_core.lab.harness",
+   "what": "Inspect AI (an evaluation harness): a library in its own pinned worker environment (P15.15), never imported",
+   "sources": [
+    "agentic_core/adapters/service.py#WORKERS inspect_ai",
+    "agentic_core/lab/harness.py",
+    "locks/worker/inspect_ai.txt"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "nature_basis": "built, off: WORKER_INSPECT_AI is off, its lock is pending and its lead (lead_library_inspect_ai) is not promoted; pinning its environment is the Owner's (a Sitting)",
+   "licence_declared": "MIT",
+   "licence_class": "permissive",
+   "licence_boundary": "its own pinned worker environment behind ext_runner's subprocess boundary (network none); never in the product's process, image or lock",
+   "switch": "WORKER_INSPECT_AI",
+   "switch_default": "off",
+   "lock": "locks/worker/inspect_ai.txt",
+   "lead_id": "lead_library_inspect_ai",
+   "state": "lead: not promoted",
+   "item": "P15.15"
+  },
+  {
    "id": "outside_service:openlineage",
    "kind": "outside_service",
    "owner": "agentic_core.migration.lineage_export",
@@ -82275,6 +82303,17 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/protocol_lab.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/versions.py",
+     "agentic_core/mcp/dispatch.py",
+     "agentic_core/mcp/wire.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/revocations.py",
     "is": null,
     "imports": [
@@ -82326,7 +82365,9 @@
     "file": "agentic_core/lab/__main__.py",
     "is": null,
     "imports": [
+     "agentic_core/interop/protocol_lab.py",
      "agentic_core/lab/fixtures.py",
+     "agentic_core/lab/harness.py",
      "agentic_core/lab/record.py",
      "agentic_core/lab/runner.py",
      "agentic_core/lab/signing.py",
@@ -82370,6 +82411,23 @@
     "imports": [
      "agentic_core/lab/record.py",
      "agentic_core/lab/verifiers.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/harness.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/service.py",
+     "agentic_core/api/_review_calibration.py",
+     "agentic_core/capability_lifecycle.py",
+     "agentic_core/lab/ext_runner.py",
+     "agentic_core/lab/fixtures.py",
+     "agentic_core/lab/record.py",
+     "agentic_core/lab/runner.py",
+     "agentic_core/runs_manifest.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/runner.py"
     ],
     "stores": []
    },
@@ -82445,6 +82503,12 @@
    },
    {
     "file": "agentic_core/lab/workers/duckdb_worker.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/lab/workers/inspect_worker.py",
     "is": null,
     "imports": [],
     "stores": []

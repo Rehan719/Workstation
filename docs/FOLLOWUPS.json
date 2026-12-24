@@ -39401,7 +39401,7 @@
       "slot": "P15.15",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G98 (merged round, 2026-12-24) BUILT it, to close at G98's landing under its round id: agentic_core/lab/harness.py and lab/workers/inspect_worker.py, off (WORKER_INSPECT_AI, protected). (1) started only by one ext_runner call, in its own process with the network none; refused while the switch is off, the lock (locks/worker/inspect_ai.txt) pending, in a contained process or off a worker; its module is refused in the product's process. (2) its record is a lead's evidence (kind harness, which no promotion counts), filed as an evaluation against the lab runner; nothing is promoted. Held by test_w3013_. The library is not on the machine: the guards run a stand-in of the names the adapter calls, never the library; its first run is FU-3061.",
       "slot_source": "W3024 charters P15.15 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -45396,7 +45396,7 @@
       "slot": "P17.34",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G98 (merged round, 2026-12-24) BUILT it, to close at G98's landing under its round id: agentic_core/interop/protocol_lab.py and E4 (version drift), E5 (a made-up new revision read against the register) and E6 (native against MCP's and A2A's codecs and checks) in the one experiment register. (1) each trial keeps its rows, differences or clock readings as data in the lab's own run record; an overhead figure is computed from its readings, checked again by the verifier, and is 'not measured' without a kept run. (2) no weighted total: a score-like key is refused in a definition, a drive's figures and a record. Held by test_w3334_. What the lab does not read yet is FU-3062.",
       "slot_source": "W3301 charters P17.34 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -51057,6 +51057,66 @@
         "by": "W3321",
         "on": "2026-12-24"
       }
+    },
+    {
+      "id": "FU-3061",
+      "title": "The evaluation harness's adapter has never run against the library: its calls are written from memory",
+      "why": "G98 (W3013; P15.15) wrote agentic_core/lab/workers/inspect_worker.py, but locks/worker/inspect_ai.txt is pending (the library is not on the machine and nothing is fetched), so the guards run a stand-in of the few names the adapter calls. Not known until the first run: that those names are the pinned version's, that the library starts under the sandbox block with the network none and within its memory limit, that its mock model needs nothing, and the licence as its project states it (MIT, from memory). ACCEPT: once the Owner has pinned the environment, `python -m agentic_core.lab harness calibration` is run on the development worker with the switch on for that terminal, every plant fails and every reference passes, its evaluation is filed, and what differed is corrected with its guard.",
+      "source": "G98 (merged round, 2026-12-24: the evaluation harness and the protocol lab)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/lab/workers/inspect_worker.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P15.15's adapter, run once its environment is pinned",
+      "tier": 3
+    },
+    {
+      "id": "FU-3062",
+      "title": "The protocol lab reads a revision only for a namespace whose schema is one vendored file, and times no listener",
+      "why": "G98 (W3334; P17.34): E5 and the revision command compare one schema file, so a release of several files (A2UI's eleven) is refused and a namespace whose schema is pending is named as not run (A2A, MCP, Agentic Commerce and AP2 today); E6 times each protocol's codec and checks in one process, for MCP and A2A only, and says so: no listener, sign-in, admission, vendored-schema check, AG-UI or agent-client path is in a figure. ACCEPT: when a namespace's schema is vendored or a revision the platform must adopt is published, the command reads a release file by file, and E6 gains a path through the loopback listener with sign-in on in the arm's sandbox, each figure still computed from its own readings.",
+      "source": "G98 (merged round, 2026-12-24: the evaluation harness and the protocol lab)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/interop/protocol_lab.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.34",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.34's own experiments: what G98's do not cover",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3334",
+        "file": "agentic_core/interop/protocol_lab.py",
+        "by": "W3334",
+        "on": "2026-12-24"
+      }
+    },
+    {
+      "id": "FU-3063",
+      "title": "The lab's composition verifier passes an answer and a run row that both name no run",
+      "why": "Found by G98's harness, which reads the same end states by its own conditions: agentic_core/lab/verifiers.py composition_recorded looks for the row whose run_id equals the answer's, and where the answer carries no run_id and a row carries none either the two are equal (None and None), so AE03 passes without the row being this run's. The harness fails that state. No kept run is known to have met it. ACCEPT: an answer with no run_id fails composition_recorded, a plant in docs/AGENT_ENVIRONMENTS_PLANTS.json holds that state, and the environment set's version and the verifier's digest move with it.",
+      "source": "G98 (merged round, 2026-12-24: the evaluation harness and the protocol lab)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/lab/verifiers.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P15.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found by P15.15's harness beside the incumbent",
+      "tier": 3
     }
   ],
   "routes": [

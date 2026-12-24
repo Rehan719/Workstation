@@ -795,7 +795,8 @@ def test_g60_registers_name_every_heavy_tool_its_switch_its_licence_and_its_atta
     census = json.loads((ROOT / "docs/CAPABILITY_CENSUS.json").read_text(encoding="utf-8"))
     rows = {c["id"]: c for c in census["capabilities"] if c["kind"] == "outside_service"}
     tools = list(SV.HEAVY_SERVICES.values()) + list(SV.WORKERS.values())
-    assert len(tools) == 5 and {t.switch for t in tools} == set(SWITCHES) == set(SV.heavy_switches())
+    #  merged round G98 (P15.15) added a sixth, the evaluation harness, held by test_g98_; the row checks below read it too
+    assert len(tools) == 6 and {t.switch for t in tools} == {*SWITCHES, "WORKER_INSPECT_AI"} == set(SV.heavy_switches())
     for t in tools:
         r = rows[f"outside_service:{t.name}"]
         assert r["switch"] == t.switch and r["switch_default"] == "off" and r["licence_declared"] == t.licence

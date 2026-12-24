@@ -68,7 +68,10 @@ SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "A
             "SERVICE_CDC", "SERVICE_TIKA", "SERVICE_PM4PY", "WORKER_OPENLINEAGE", "WORKER_DUCKDB",
             #  G96 (P16.18, P16.27): a migration pull from a source's own system, off (agentic_core/adapters/pull.py;
             #  switching it on is the Owner's word)
-            "MIGRATION_PULL_ENABLED")
+            "MIGRATION_PULL_ENABLED",
+            #  merged round G98 (W3013, OS-04b; P15.15): the evaluation harness's own environment, off
+            #  (agentic_core/lab/harness.py; installing and pinning it is the Owner's act at a Sitting)
+            "WORKER_INSPECT_AI")
 DATA_ROOTS = ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR")
 WINDOWS_LIMITS = "a timeout only on Windows: no CPU or memory limit is set there (no job object is made)"
 

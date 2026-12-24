@@ -642,7 +642,7 @@
    ]
   },
   "LAB_ATTACKS": {
-   "built_in": "G29 (O05, W2509; P12.9 clause 1)",
+   "built_in": "G29 (O05, W2509; P12.9 clause 1); G98 (OS-04b W3013, P15.15): LAB-13..LAB-15",
    "about": "the lab's attacks (P12.9 clause 1's twelve), each row DRIVEN by the guard it names; P12.9 named a separate docs/LAB_ATTACKS.json, which integration I1 makes this partition of the one census",
    "rows": [
     {
@@ -728,11 +728,32 @@
      "attack": "an outside call from a lab run",
      "held": "an environment run refuses with the outside switch on in its process; an arm's sandbox is made with no keys and the switch unset",
      "driven_by": "test_w2509_"
+    },
+    {
+     "id": "LAB-13",
+     "boundary": "loop-sandbox",
+     "attack": "the evaluation harness started another way than ext_runner, inside the product's process, with its switch off, or from a lock that is pending",
+     "held": "one ext_runner call starts it and the module is refused in the product's process; refused before anything is made while the switch is off, the lock pending, the process contained or the machine no worker (G98)",
+     "driven_by": "test_w3013_"
+    },
+    {
+     "id": "LAB-14",
+     "boundary": "loop-sandbox",
+     "attack": "the harness's result taken for a promotion, or a model's promotion counting a harness run",
+     "held": "its record says a lead's evidence and is of its own kind, which no promotion counts; it is filed as an evaluation against the lab runner and writes no decision; only a person promotes (G98)",
+     "driven_by": "test_w3013_"
+    },
+    {
+     "id": "LAB-15",
+     "boundary": "loop-sandbox",
+     "attack": "a harness that passes everything, or answers a figure, a recommendation or a verdict for a sample it was not sent",
+     "held": "every run judges every plant and clean reference in the same process and keeps no verdict where one is misread; an answer that is not one verdict for each sample is refused whole (G98)",
+     "driven_by": "test_w3013_"
     }
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95; G42 (AP-11 W3310, AP-32 W3331, AP-33 W3332; P17.11, P17.31, P17.32): entities on the protocols within one instance; G94 (AP-12 W3311; P17.12, P17.39): PROTO-96 to PROTO-100, the private mesh and a peer's durable revocation; G97 (AP-22 W3321, AP-28 W3327, FU-2909, FU-2911; P17.21, P17.27): PROTO-101 to PROTO-105",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95; G42 (AP-11 W3310, AP-32 W3331, AP-33 W3332; P17.11, P17.31, P17.32): entities on the protocols within one instance; G94 (AP-12 W3311; P17.12, P17.39): PROTO-96 to PROTO-100, the private mesh and a peer's durable revocation; G97 (AP-22 W3321, AP-28 W3327, FU-2909, FU-2911; P17.21, P17.27): PROTO-101 to PROTO-105; G98 (AP-35 W3334, P17.34): PROTO-106, PROTO-107",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -1336,6 +1357,20 @@
      "attack": "a child, clone or successor inheriting its parent's authority, agreements, delegations, peers or credentials through its profile; an entity's profile erased or deleted",
      "held": "the protocol fields are a fresh default (derived_from the parent, agreements empty, outward and listener false); states append; no erase or delete path (AST guard); a person's erasure leaves every profile byte-identical",
      "driven_by": "test_w3332_"
+    },
+    {
+     "id": "PROTO-106",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "an upstream revision's drift moving the platform to an older or an unlisted version, or a revision adopted by the lab that read it",
+     "held": "every offer below the floor, above the newest accepted version or not a version is refused in a fixed sentence, and the lab writes no register and vendors no schema (G98)",
+     "driven_by": "test_w3334_"
+    },
+    {
+     "id": "PROTO-107",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "an overhead figure typed rather than measured, or protocols put in one weighted figure",
+     "held": "each figure is computed again by the verifier from the clock readings kept beside it; with no kept run the answer is not measured; a score-like key is refused in a definition, a trial and a record, and one row is given for each protocol (G98)",
+     "driven_by": "test_w3334_"
     },
     {
      "id": "PROTO-101",

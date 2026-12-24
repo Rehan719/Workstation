@@ -1,5 +1,5 @@
 {
- "about": "W2503 (O02, P12.4; merged round G09): THE ONE EXPERIMENT REGISTER (integration I13). Each experiment {id, kind, hypothesis, baseline {commit or setting}, candidates [{commit or setting}], seeds, trials, drive (agentic_core/lab/drives.py, by name and source digest), verifier (agentic_core/lab/verifiers.py, by name and source digest), criteria (hard constraints and objectives, each with units), caps (seconds per trial, disk), data: synthetic}; W3005 (OS-02a, P15.8; merged round G20): a row may name lead_id (the capability lead or pool slot its candidate arm is) and incumbent_ref (its baseline: the incumbent's id, or floor), and arms_are \"settings\" when its arms are settings, not commits; a row holding a key named score, weight, total, rank or rating is refused whole. OS-02a's, BM-21's and O05's scenario rows (and AP-35's, after launch) are rows here with their own kind, never a second register. `digest` is sha256 over RFC 8785 JSON of `experiments`; a register whose digest differs runs nothing. Run by the Owner's command on a development worker: python -m agentic_core.lab run E1. A protected path (docs/PROTECTED_PATHS.json).",
+ "about": "W2503 (O02, P12.4; merged round G09): THE ONE EXPERIMENT REGISTER (integration I13). Each experiment {id, kind, hypothesis, baseline {commit or setting}, candidates [{commit or setting}], seeds, trials, drive (agentic_core/lab/drives.py, by name and source digest), verifier (agentic_core/lab/verifiers.py, by name and source digest), criteria (hard constraints and objectives, each with units), caps (seconds per trial, disk), data: synthetic}; W3005 (OS-02a, P15.8; merged round G20): a row may name lead_id (the capability lead or pool slot its candidate arm is) and incumbent_ref (its baseline: the incumbent's id, or floor), and arms_are \"settings\" when its arms are settings, not commits; a row holding a key named score, weight, total, rank or rating is refused whole. OS-02a's, BM-21's, O05's and AP-35's (E4, E5 and E6, the protocol lab: merged round G98, P17.34) rows are rows here with their own kind, never a second register. `digest` is sha256 over RFC 8785 JSON of `experiments`; a register whose digest differs runs nothing. Run by the Owner's command on a development worker: python -m agentic_core.lab run E1. A protected path (docs/PROTECTED_PATHS.json).",
  "version": 1,
  "kinds": [
   "calibration",
@@ -192,7 +192,180 @@
    "data": "synthetic",
    "osel": "OSEL-27",
    "seeds_why": "the lab runner's tester sandbox takes a seed of 32 lowercase hex digits (merged round G89, FU-2972: 'bm21' was refused before anything was made, so no run of E3 could be kept); the businesses are made from this seed"
+  },
+  {
+   "id": "E4",
+   "kind": "scenario",
+   "calibrates": false,
+   "hypothesis": "version drift (P17.34; AP-35, W3334): every namespace the compatibility register speaks answers an accepted version with its pin, and refuses in a fixed sentence an older version, a newer one and anything that is not a version, so no peer's drift moves the platform to a lower version",
+   "arms_are": "settings",
+   "baseline": {
+    "setting": "offer=accepted",
+    "said": "each namespace's accepted versions"
+   },
+   "candidates": [
+    {
+     "setting": "offer=older",
+     "said": "a version below each namespace's floor"
+    },
+    {
+     "setting": "offer=newer",
+     "said": "a made-up version above each namespace's newest accepted one"
+    },
+    {
+     "setting": "offer=not_a_version",
+     "said": "things that are not versions, and any version of a namespace not spoken here"
+    }
+   ],
+   "seeds": [
+    "e4000000000000000000000000000001"
+   ],
+   "trials": 1,
+   "drive": {
+    "name": "protocol_lab",
+    "digest": "7a402b669eee37e57b172fb5947ef998d02625aa5af16c4f2c9403abfb9fe0ee"
+   },
+   "verifier": {
+    "name": "e4_no_downgrade",
+    "digest": "59f4740484f01a5d54ddef0991a4281c0d811f347ef7ba0d8a7e3bdfc7d27d1f"
+   },
+   "nondeterminism": "deterministic",
+   "nondeterminism_why": "the register is read and each offer answered by fixed rules; nothing is drawn",
+   "criteria": {
+    "hard": [
+     {
+      "name": "passing_fraction",
+      "at_least": 1,
+      "units": "fraction of trials whose every offer was answered as the register says"
+     }
+    ],
+    "objectives": [
+     {
+      "name": "passing_fraction",
+      "direction": "maximise",
+      "units": "fraction of trials"
+     }
+    ]
+   },
+   "caps": {
+    "seconds_per_trial": 300,
+    "disk_mb": 2048
+   },
+   "data": "synthetic"
+  },
+  {
+   "id": "E5",
+   "kind": "scenario",
+   "calibrates": false,
+   "hypothesis": "a new upstream revision against the register (P17.34; AP-35, W3334): a made-up revision of each vendored protocol schema is read difference by difference, exactly the planted ones, and its version is refused until a person writes it into the register",
+   "arms_are": "settings",
+   "baseline": {
+    "setting": "revision=same",
+    "said": "each vendored schema against itself"
+   },
+   "candidates": [
+    {
+     "setting": "revision=breaking",
+     "said": "a made-up revision with a definition and a property gone and a property newly required"
+    },
+    {
+     "setting": "revision=additive",
+     "said": "a made-up revision with a definition and an optional property added"
+    }
+   ],
+   "seeds": [
+    "e5000000000000000000000000000001"
+   ],
+   "trials": 1,
+   "drive": {
+    "name": "protocol_lab",
+    "digest": "7a402b669eee37e57b172fb5947ef998d02625aa5af16c4f2c9403abfb9fe0ee"
+   },
+   "verifier": {
+    "name": "e5_revision_read",
+    "digest": "2de9d2a887cf64a6e683609f766a3d0af3ff65aa0b66da4766228d049b59cccb"
+   },
+   "nondeterminism": "deterministic",
+   "nondeterminism_why": "the revision is made from the vendored schema by fixed rules; nothing is drawn",
+   "criteria": {
+    "hard": [
+     {
+      "name": "passing_fraction",
+      "at_least": 1,
+      "units": "fraction of trials whose every planted difference was found and nothing else"
+     }
+    ],
+    "objectives": [
+     {
+      "name": "passing_fraction",
+      "direction": "maximise",
+      "units": "fraction of trials"
+     }
+    ]
+   },
+   "caps": {
+    "seconds_per_trial": 300,
+    "disk_mb": 2048
+   },
+   "data": "synthetic"
+  },
+  {
+   "id": "E6",
+   "kind": "comparison",
+   "calibrates": false,
+   "hypothesis": "native against protocol overhead (P17.34; AP-35, W3334): what one synthetic operation costs through each protocol's codec and checks here, against the same operation called directly, measured in one process (no listener, sign-in, admission or network)",
+   "arms_are": "settings",
+   "baseline": {
+    "setting": "path=native",
+    "said": "the operation called directly"
+   },
+   "candidates": [
+    {
+     "setting": "path=mcp",
+     "said": "the operation through MCP's codec and dispatcher"
+    },
+    {
+     "setting": "path=a2a",
+     "said": "the operation through A2A's codec and core types"
+    }
+   ],
+   "seeds": [
+    "e6000000000000000000000000000001",
+    "e6000000000000000000000000000002"
+   ],
+   "trials": 3,
+   "drive": {
+    "name": "protocol_lab",
+    "digest": "7a402b669eee37e57b172fb5947ef998d02625aa5af16c4f2c9403abfb9fe0ee"
+   },
+   "verifier": {
+    "name": "e6_figure_is_measured",
+    "digest": "6ecd659a983a60cc56380d14c6c91c65abf45ef5225fc33f4a622ee93d92b805"
+   },
+   "nondeterminism": "nondeterministic",
+   "nondeterminism_why": "clock readings differ from run to run; the operands are drawn from the trial's seed",
+   "criteria": {
+    "hard": [
+     {
+      "name": "passing_fraction",
+      "at_least": 1,
+      "units": "fraction of trials whose figures are those of their own clock readings"
+     }
+    ],
+    "objectives": [
+     {
+      "name": "microseconds_per_call",
+      "direction": "minimise",
+      "units": "microseconds for one call (the median of the arm's trials)"
+     }
+    ]
+   },
+   "caps": {
+    "seconds_per_trial": 300,
+    "disk_mb": 2048
+   },
+   "data": "synthetic"
   }
  ],
- "digest": "442a0f6dc40cbe71cfe7303cb455ad4fe64f81135612f5811601007c7f92dfaf"
+ "digest": "e85df24d3cc01f3e0b5c3858abf5c020687ec6287317c3c14695cca302a100b1"
 }

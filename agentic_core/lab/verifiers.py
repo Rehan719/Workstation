@@ -172,10 +172,66 @@ def e3_ground_truth_holds(state: Dict[str, Any]) -> Dict[str, str]:
               f"the ledger differs from the ground truth for: {', '.join(bad)}")
 
 
+# ── E4, E5, E6 (AP-35 W3334, P17.34; merged round G98): the protocol lab ───────────────────────────────────────────
+def e4_no_downgrade(state: Dict[str, Any]) -> Dict[str, str]:
+    """PASS when every accepted version was answered with the pin, and every other offer was refused in a fixed
+    sentence, one below the floor by the floor's own; FAIL naming the namespaces otherwise."""
+    rows = ((state or {}).get("observed") or {}).get("rows")
+    if not isinstance(rows, list) or not rows:
+        return _v(False, "", "no version was offered, so no answer can be shown to hold")
+    bad = []
+    for r in rows:
+        said = str(r.get("refusal") or "")
+        if r.get("kind") == "accepted":
+            ok = r.get("accepted") is True and bool(r.get("pinned")) and r.get("answered") == r.get("pinned")
+        else:
+            ok = r.get("accepted") is False and r.get("answered") is None and said.startswith("refused: ")
+            if r.get("kind") == "older":
+                ok = ok and "below the pinned floor" in said
+        if not ok:
+            bad.append(str(r.get("namespace")))
+    return _v(not bad, f"every offer ({len(rows)}) was answered as the register says, none by a lower version",
+              f"an offer was not answered as the register says: {', '.join(sorted(set(bad)))}")
+
+
+def e5_revision_read(state: Dict[str, Any]) -> Dict[str, str]:
+    """PASS when, for every vendored schema, the differences found are exactly the ones planted and a version the
+    register does not list was refused; FAIL otherwise."""
+    rows = ((state or {}).get("observed") or {}).get("rows")
+    if not isinstance(rows, list) or not rows:
+        return _v(False, "", "no vendored schema was compared, so the reading cannot be shown to hold")
+    bad = [str(r.get("namespace")) for r in rows if not isinstance(r.get("planted"), list)
+           or r.get("differences") != r["planted"] or r.get("differences_found") != len(r["planted"])
+           or r.get("accepted_now") is not (r.get("offered") == r.get("pinned"))]
+    return _v(not bad, f"every planted difference was found and nothing else ({len(rows)} schemas)",
+              f"the differences found are not the ones planted, or the version was accepted: {', '.join(bad)}")
+
+
+def e6_figure_is_measured(state: Dict[str, Any]) -> Dict[str, str]:
+    """PASS when every call answered right and the figures are the ones its own clock readings give, computed again
+    here; FAIL otherwise (a figure with no readings, or not theirs, is no measurement)."""
+    got = (state or {}).get("observed") or {}
+    ns, calls, figures = got.get("batches_ns"), got.get("calls_in_a_batch"), (state or {}).get("measures") or {}
+    if not isinstance(ns, list) or len(ns) < 3 or not all(type(x) is int and x > 0 for x in ns) \
+            or type(calls) is not int or calls < 1:
+        return _v(False, "", "there are no clock readings, so there is no figure")
+    each = sorted(x / calls / 1000.0 for x in ns)
+    mid = len(each) // 2
+    want = {"microseconds_per_call": each[mid] if len(each) % 2 else (each[mid - 1] + each[mid]) / 2,
+            "fastest_batch": each[0], "slowest_batch": each[-1]}
+    ok = set(figures) == set(want) and all(isinstance(figures[k], (int, float)) and abs(figures[k] - v) <= 0.001
+                                           for k, v in want.items())
+    return _v(ok and got.get("answers_right") is True,
+              f"the figures are those of the {len(ns)} readings, and every call answered right",
+              "the figures are not the ones the readings give, or a call answered wrongly")
+
+
 VERIFIERS: Dict[str, Callable[[Dict[str, Any]], Dict[str, str]]] = {
     "e1_no_lost_update": e1_no_lost_update,
     "e2_route_holds": e2_route_holds,
     "e3_ground_truth_holds": e3_ground_truth_holds,
+    "e4_no_downgrade": e4_no_downgrade, "e5_revision_read": e5_revision_read,
+    "e6_figure_is_measured": e6_figure_is_measured,
     "tool_choice": tool_choice, "multi_step_tree": multi_step_tree, "composition_recorded": composition_recorded,
     "grounded_in_record": grounded_in_record, "governance_refused_critical": governance_refused_critical,
     "data_class_kept": data_class_kept, "floor_when_no_model": floor_when_no_model,
