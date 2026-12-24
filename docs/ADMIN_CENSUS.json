@@ -219,7 +219,7 @@
    "function": "admins_counted",
    "kind": "role_test",
    "n": 1,
-   "line": 231,
+   "line": 232,
    "class": "platform_op",
    "why": "counts administrator accounts for the Board's separation of duties"
   },
@@ -228,7 +228,7 @@
    "function": "_caller_may_see_change",
    "kind": "role_test",
    "n": 1,
-   "line": 362,
+   "line": 363,
    "class": "platform_op",
    "why": "a change record is the platform's governance record, never an entity's"
   },
@@ -237,7 +237,7 @@
    "function": "immune_reconfigure",
    "kind": "admin_route",
    "n": 1,
-   "line": 2145,
+   "line": 2146,
    "class": "platform_op",
    "why": "the immune system's configuration: the platform's own"
   },
@@ -246,7 +246,7 @@
    "function": "immune_reconfigure_revert",
    "kind": "admin_route",
    "n": 1,
-   "line": 2162,
+   "line": 2163,
    "class": "platform_op",
    "why": "the immune system's configuration: the platform's own"
   },
@@ -255,7 +255,7 @@
    "function": "immune_day_list",
    "kind": "admin_route",
    "n": 1,
-   "line": 2195,
+   "line": 2196,
    "class": "platform_op",
    "why": "the day's held immune defences (G88, FU-2942): the immune system's configuration levers, the platform's own"
   },
@@ -264,7 +264,7 @@
    "function": "immune_day_approve",
    "kind": "admin_route",
    "n": 1,
-   "line": 2219,
+   "line": 2220,
    "class": "platform_op",
    "why": "the Owner's one act over the day's held immune defences (G88, FU-2942): the immune system's configuration, the platform's own"
   },
@@ -273,7 +273,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 1,
-   "line": 2558,
+   "line": 2559,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -282,7 +282,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 2,
-   "line": 2581,
+   "line": 2582,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -291,7 +291,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 3,
-   "line": 2720,
+   "line": 2721,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -300,7 +300,7 @@
    "function": "implement_change",
    "kind": "role_test",
    "n": 1,
-   "line": 3005,
+   "line": 3010,
    "class": "platform_op",
    "why": "implementing a decided change: Change Control's own administration"
   },
@@ -309,7 +309,7 @@
    "function": "implement_change",
    "kind": "role_test",
    "n": 2,
-   "line": 3006,
+   "line": 3011,
    "class": "platform_op",
    "why": "implementing a decided change: Change Control's own administration"
   },
@@ -1175,7 +1175,7 @@
    "function": "require_admin",
    "kind": "role_test",
    "n": 1,
-   "line": 1307,
+   "line": 1321,
    "class": "platform_op",
    "why": "the administrator-only routes of the platform's own administration"
   },
@@ -1184,7 +1184,7 @@
    "function": "user_can_access",
    "kind": "admin_reach",
    "n": 1,
-   "line": 1352,
+   "line": 1366,
    "class": "entity_record",
    "why": "the owner check on a record by name: the one helper answers an administrator"
   },
@@ -1193,7 +1193,7 @@
    "function": "login",
    "kind": "role_test",
    "n": 1,
-   "line": 1429,
+   "line": 1443,
    "class": "platform_op",
    "why": "sign-in's own rule for an administrator's account"
   },
@@ -1202,7 +1202,7 @@
    "function": "register",
    "kind": "admin_route",
    "n": 1,
-   "line": 1685,
+   "line": 1699,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -1211,7 +1211,7 @@
    "function": "list_users",
    "kind": "admin_route",
    "n": 1,
-   "line": 1935,
+   "line": 1949,
    "class": "platform_op",
    "why": "account administration: the accounts, never a business's records"
   },
@@ -1220,7 +1220,7 @@
    "function": "revoke_account_access",
    "kind": "admin_route",
    "n": 1,
-   "line": 1966,
+   "line": 1980,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -1229,7 +1229,7 @@
    "function": "revoke_account_access",
    "kind": "role_test",
    "n": 1,
-   "line": 1977,
+   "line": 1991,
    "class": "platform_op",
    "why": "an account's access revoked: account administration"
   },
@@ -1238,7 +1238,7 @@
    "function": "returns_counted",
    "kind": "admin_route",
    "n": 1,
-   "line": 2045,
+   "line": 2059,
    "class": "platform_op",
    "why": "returning people counted: account metadata"
   },
@@ -1256,7 +1256,7 @@
    "function": "_is_recovering",
    "kind": "role_test",
    "n": 1,
-   "line": 196,
+   "line": 204,
    "class": "platform_op",
    "why": "account recovery's rule for the administrator's account"
   },
@@ -1265,7 +1265,7 @@
    "function": "_is_recovering",
    "kind": "role_test",
    "n": 2,
-   "line": 196,
+   "line": 204,
    "class": "platform_op",
    "why": "account recovery's rule for the administrator's account"
   },
@@ -1274,7 +1274,7 @@
    "function": "invite",
    "kind": "admin_route",
    "n": 1,
-   "line": 204,
+   "line": 212,
    "class": "platform_op",
    "why": "an invitation: account administration"
   },
@@ -1283,7 +1283,7 @@
    "function": "list_tester_roles",
    "kind": "admin_route",
    "n": 1,
-   "line": 349,
+   "line": 370,
    "class": "platform_op",
    "why": "the tester roles: account administration"
   },
