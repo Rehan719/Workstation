@@ -269,6 +269,10 @@ PROCESS_MEMORY = {
                                                                "answers another account's id as an unknown one, an "
                                                                "administrator reads all, and with sign-in off the one "
                                                                "person's"),
+    #  G96 (FU-3042) - the pull gate's driver slot: a registered driver factory per kind (none in this tree)
+    "agentic_core/adapters/pull.py:_DRIVERS": _pm(False, "the pull gate's registered driver factories, one per "
+                                                         "kind (none registered in this tree; a test's stand-in "
+                                                         "only); no person's data"),
     "agentic_core/ai/ceo/autonomy_pipelines.py:autonomy_pipelines": _pm(False, "the platform's autonomy pipelines' "
                                                                               "introspection; no person's words"),
     "agentic_core/ai/ceo/memory_v01.py:meeting_log": _pm(True, "per owner and per scope (W1713: each entry carries "

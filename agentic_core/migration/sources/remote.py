@@ -338,12 +338,18 @@ class RestSource(_Base):
     def _pages(self) -> Iterator[List[Dict[str, Any]]]:
         self._live()
         url: Any = self.config["url"]
+        began = _gate(G._split, url)[:3]
         seen = set()
         for _ in range(PAGES_MOST):
             if url in seen:
                 raise Refused("the source's next page repeats a page already read")
             seen.add(url)
-            body, here = _gate(G.get_json, self.mandate_id, url, credential_ref=self.credential_ref)
+            #  the credential goes only to the scheme, host and port the pull began at: a next page elsewhere (or one
+            #  reached through a redirect elsewhere) is a new GET, but the pull did not begin there
+            at = _gate(G._split, url)[:3]
+            ref = self.credential_ref if (at[0], at[1].lower(), at[2]) == (began[0], began[1].lower(), began[2]) \
+                else None
+            body, here = _gate(G.get_json, self.mandate_id, url, credential_ref=ref)
             items_key = self.config.get("items") or "items"
             if isinstance(body, list):
                 items, nxt = body, None

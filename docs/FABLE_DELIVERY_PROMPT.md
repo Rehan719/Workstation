@@ -648,6 +648,10 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     FU-2978 (G60, W3127) and FU-2979 (G60, W3128): at a sitting, if you choose, pin the lineage library's and DuckDB's
     own environments with scripts/worker_lock.py; a round then writes or runs their adapters. Default if you say
     nothing: both locks stay pending, and neither library is started.
+    FU-3042 (G96, your word of 23 Dec 2026): the pulled sources' drivers (an SFTP client, PostgreSQL and
+    MySQL/MariaDB) have no environment of their own. At a sitting, if you choose, pin each driver's worker lock
+    (scripts/worker_lock.py); a round then registers its adapter behind the worker runner. Default if you say
+    nothing: no driver is installed, and an SFTP or SQL server pull is refused even once the pull switch is on.
     FU-3012 and FU-3015 (G76, your publisher reads of 22 Dec 2026): two prayer-time differences go to a scholar,
     not changed by AI (H52). FU-3012: the Fiqh Council of North America gives 13 and 13 degrees for Canada, and the
     platform has 15 and 15 only. FU-3015: secondary sites give Umm al-Qura's Isha in Ramadan as 120 minutes after

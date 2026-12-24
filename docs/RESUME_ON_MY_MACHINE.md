@@ -671,6 +671,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2979 (G60, W3128): at a sitting, if you choose, pin DuckDB's own environment (`scripts/worker_lock.py`); a round
     then runs its adapter once on a made-up staged file. Default if you say nothing: the lock stays pending and nothing
     is profiled.
+  - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
+    and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
+    behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.
   - FU-3012 and FU-3015 (G76, the reads of 22 Dec 2026): prayer-time differences for a scholar, never changed by AI:
     Canada 13 and 13 (the Fiqh Council of North America; the platform has 15 and 15), and Umm al-Qura's Isha in
     Ramadan 120 minutes (secondary sites; the platform has 90). Default if you say nothing: no parameter changes.

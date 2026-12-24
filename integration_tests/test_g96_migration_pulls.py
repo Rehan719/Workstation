@@ -383,6 +383,18 @@ def test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_
         got = R.RestSource(mid, {"url": server.url("/r4"), "credential_ref": SECRET_NAME}).read_batch()
         assert [r["values"] for r in got] == [{"id": 7}]
         assert server.seen == [("/r4", f"Bearer {secret}")] and other.seen == [("/c", None)], (server.seen, other.seen)
+        #    nor past it on a later page: the other host's own next page (and a next page naming it) is a new GET,
+        #    but the pull still began at the first host and port, so the credential is not sent there
+        other.routes["/c"] = (200, {"items": [{"id": 7}], "next": "/c2"}, {})
+        other.routes["/c2"] = (200, {"items": [{"id": 8}], "next": None}, {})
+        server.routes["/n2"] = (200, {"items": [{"id": 6}], "next": other.url("/c")}, {})
+        for start in ("/r4", "/n2"):
+            server.seen.clear()
+            other.seen.clear()
+            got = R.RestSource(mid, {"url": server.url(start), "credential_ref": SECRET_NAME}).read_batch()
+            assert [r["values"]["id"] for r in got][-2:] == [7, 8]
+            assert server.seen == [(start, f"Bearer {secret}")], server.seen
+            assert other.seen == [("/c", None), ("/c2", None)], (start, other.seen)
     finally:
         other.close()
 
