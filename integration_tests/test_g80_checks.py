@@ -361,12 +361,15 @@ def test_fu3006_review1_a_forked_childs_refusal_and_a_childs_reverse_lookup_are_
     import multiprocessing
     cf = _cf(request)
     start = cf.child_record_end()
-    ctx = multiprocessing.get_context("fork")
-    q = ctx.Queue()
-    p = ctx.Process(target=_forked_dial, args=(q,))
-    p.start()
-    p.join(60)
-    assert q.get(timeout=10) == "ConnectionRefusedError"
+    #  L1 needs a 'fork' child, which exists only where the platform forks (not on Windows: PR 498); L2 runs everywhere
+    forks = "fork" in multiprocessing.get_all_start_methods()
+    if forks:
+        ctx = multiprocessing.get_context("fork")
+        q = ctx.Queue()
+        p = ctx.Process(target=_forked_dial, args=(q,))
+        p.start()
+        p.join(60)
+        assert q.get(timeout=10) == "ConnectionRefusedError"
     child = (
         "import json, socket\n"
         "out = {}\n"
@@ -385,7 +388,7 @@ def test_fu3006_review1_a_forked_childs_refusal_and_a_childs_reverse_lookup_are_
     assert got["info"].startswith("herror") and "no other machine's address" in got["info"], got
     assert got["here"] == "asked", got
     seen, _end = cf.child_refusals_since(start)
-    assert any("192.0.2.7" in x for x in seen), seen
+    assert (not forks) or any("192.0.2.7" in x for x in seen), seen
     assert any("192.0.2.9" in x for x in seen) and any("192.0.2.10" in x for x in seen), seen
     #  this test's own provoked refusals are taken back, so its teardown does not fail it
     with open(cf.CHILD_RECORD["path"], "r+b") as f:
