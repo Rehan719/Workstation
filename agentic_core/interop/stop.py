@@ -147,7 +147,7 @@ def stop(scope: Any, *, by: str, why: str = "the Owner's stop") -> Dict[str, Any
                 peers._move(r, "suspended", f"the stop {rec['id']}", why)
             return dict(r)
         try:
-            peers._mutate(sc["value"], suspend)
+            peers._mutate(sc["value"], suspend, narrowing=True)
         except (peers.Refused, StoreUnavailable):
             pass
     try:

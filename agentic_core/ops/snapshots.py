@@ -129,14 +129,18 @@ NEVER_RESTORED = {
                                "would bring back an approval withdrawn since, so no restore puts it back",
     **CREDENTIAL_STORES,
 }
-#  G99 review 1 (FU-3008, FU-3065) - what was given and spent under a delegation is counted from these two, so neither is
-#  put back over the live one. Apart from NEVER_RESTORED: a customer's own bundle restored into a FRESH root
-#  (migration/restore.py) may name a row of theirs in the job store
+#  G99 review 1 (FU-3008, FU-3065) and its fix run (the admissions) - what was given, spent and admitted under a delegation
+#  is read from these three, so none is put back over the live one. Apart from NEVER_RESTORED: a customer's own bundle
+#  restored into a FRESH root (migration/restore.py) may name a row of theirs in the job store
 NEVER_RESTORED_COUNTS = {
     "jobs/jobs.jsonl": "the job store counts the work units given to each delegation: an older copy would give them "
                        "again and queue a finished job once more, so no restore puts it back",
     "spend/ledger.jsonl": "the spend ledger counts every call held or spent: an older copy would forget money spent and "
                           "give a delegation its budget again, so no restore puts it back",
+    #  interop/admit.py STORE: delegation.consume takes the same key again as a replay, so only this row stops a second job
+    "interop/admissions.json": "the admissions store holds which request was already admitted: an older copy would "
+                               "forget one, and a single-use delegation could be asked again with the same key and its "
+                               "act run twice, so no restore puts it back",
 }
 #  review 1 of G08 (P16.1, P16.4) - every store under migrations/ (the mandates, appended only; the list of customer
 #  entities, appended only; the upload tickets, used once): an older copy would undo a revocation, forget that an entity
