@@ -162259,7 +162259,10 @@ def test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_noth
     ans = r.json()
     whole = json.dumps(ans, ensure_ascii=False)
     keys = [ls.KEY_PREFIX + "w1971-a-clean", ls.KEY_PREFIX + "w1971-b-flagged"]
-    assert ans["lessons"] == [{"content_key": k, "record": planted[k[len(ls.KEY_PREFIX):]]} for k in keys], whole[:600]
+    #  CHANGED ON PURPOSE (batch 3 review, round G81 W3444, FU-2154): each lesson is listed with the fingerprint of the
+    #  record shown (body_hash, lessons.record_hash), which a scholar's decision must carry back as seen_hash
+    assert ans["lessons"] == [{"content_key": k, "record": planted[k[len(ls.KEY_PREFIX):]],
+                               "body_hash": ls.record_hash(planted[k[len(ls.KEY_PREFIX):]])} for k in keys], whole[:600]
     assert sorted(ans["lesson_screens"]) == keys and ans["lessons_said"] == scr.LESSONS_SAID
     want = {keys[0]: set(), keys[1]: {"arabic_not_traced", "passage_unresolved", "work_not_a_row", "ruling_shaped"}}
     for k in keys:
