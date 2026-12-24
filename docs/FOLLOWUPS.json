@@ -39887,10 +39887,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3431",
       "note": "G96 (merged round, 2026-12-23; the Owner's word of 23 Dec 2026, \"yes but include in wave-3 after end\") BUILT it, to close at G96's landing under its round id: the PostgreSQL and MySQL/MariaDB sources (agentic_core/migration/sources/remote.py ServerSqlSource) through the one pull gate (agentic_core/adapters/pull.py), MIGRATION_PULL_ENABLED off; the session is made read only by the dialect's fixed statements before its first SELECT, and every other statement is one SELECT built from the server's own catalogue and checked by sources/sql.py's statement() before it reaches the driver (clause 1); incremental polling by the declared cursor column, where a regression, a fallen count or a drifted schema pauses the source for a person (clause 2); no driver is in the product's lock, which is byte-identical (clause 3). Held by test_g96_w3115_a_server_source_is_read_only_refuses_a_write_before_the_driver_and_pauses_on_a_regression on a SQL stand-in (made-up records), with blinds driven red (S/plan/G96.blinds.md). The drivers' own environments behind ext_runner are not registered: FU-3042 (the Owner's sitting (1)).",
-      "slot_source": "W3024 charters P16.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.17 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G96 (W3431, landed 2026-12-24): the PostgreSQL and MySQL/MariaDB sources (agentic_core/migration/sources/remote.py ServerSqlSource) through the one pull gate (agentic_core/adapters/pull.py), MIGRATION_PULL_ENABLED off; the session is made read only by the dialect's fixed statements before its first SELECT, and every other statement is one SELECT built from the server's own catalogue and checked by sources/sql.py's statement() before it reaches the driver (clause 1); incremental polling by the declared cursor column, where a regression, a fallen count or a drifted schema pauses the source for a person (clause 2); no driver is in the product's lock, which is byte-identical (clause 3). Held by test_g96_w3115_a_server_source_is_read_only_refuses_a_write_before_the_driver_and_pauses_on_a_regression on a SQL stand-in (made-up records), with blinds driven red (S/plan/G96.blinds.md). The drivers' own environments behind ext_runner are not registered: FU-3042 (the Owner's sitting (1)). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2373",
@@ -39904,10 +39909,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3431",
       "note": "G96 (merged round, 2026-12-23; the Owner's word of 23 Dec 2026, \"yes but include in wave-3 after end\") BUILT it, to close at G96's landing under its round id: the paged REST reader (stdlib http.client) and the SFTP reader (its driver registered with the gate, none in this tree: FU-3042) in agentic_core/migration/sources/remote.py, through the one pull gate agentic_core/adapters/pull.py; MIGRATION_PULL_ENABLED is protected (docs/PROTECTED_PATHS.json, contain.SWITCHES) and off; the host allow-list is the mandate's own (each source's \"hosts\", a person's); a non-loopback host is refused in a test and in a contained process, and everything is refused with the switch off (clause 1); a redirect, and a next page, off the list is refused before anything is opened toward it (clause 2); a credential is a name only (MIGRATION_SECRET_<NAME>), read at the call, sent to the first host only, and never in a record, the polling store, a log, a refusal or the data root (clause 3); schema drift pauses the source for a person, said in counts only. Held by test_g96_w3116_ (REST against a loopback server; SFTP against a stand-in) with blinds driven red. A host that is a DNS name is not resolved and pinned before it is opened: FU-3043 (only once the switch is on).",
-      "slot_source": "W3024 charters P16.18 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P16.18 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G96 (W3431, landed 2026-12-24): the paged REST reader (stdlib http.client) and the SFTP reader (its driver registered with the gate, none in this tree: FU-3042) in agentic_core/migration/sources/remote.py, through the one pull gate agentic_core/adapters/pull.py; MIGRATION_PULL_ENABLED is protected (docs/PROTECTED_PATHS.json, contain.SWITCHES) and off; the host allow-list is the mandate's own (each source's \"hosts\", a person's); a non-loopback host is refused in a test and in a contained process, and everything is refused with the switch off (clause 1); a redirect, and a next page, off the list is refused before anything is opened toward it (clause 2); a credential is a name only (MIGRATION_SECRET_<NAME>), read at the call, sent to the first host only, and never in a record, the polling store, a log, a refusal or the data root (clause 3); schema drift pauses the source for a person, said in counts only. Held by test_g96_w3116_ (REST against a loopback server; SFTP against a stand-in) with blinds driven red. A host that is a DNS name is not resolved and pinned before it is opened: FU-3043 (only once the switch is on). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2374",
@@ -50251,11 +50261,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.27",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3431",
       "note": "G96 (merged round, 2026-12-23; the Owner's word of 23 Dec 2026, \"yes but include in wave-3 after end\") BUILT it, to close at G96's landing under its round id: test_g96_fu3033_a_pull_with_the_switch_off_is_refused_before_anything_is_opened drives a pull of every kind (REST, SFTP, PostgreSQL, MySQL) with the switch off (unset, or any word but exactly \"true\") and with it on to a non-loopback host, and sees each refused before any connection is made or any driver is reached; it holds that the switch is protected, among contain.SWITCHES, read only by the gate and set on by no tracked file. P16.27 is then marked done by P16.18's round (W3116) at G96's landing, its record citing that guard and saying the Owner's word comes later.",
       "slot_source": "P16.27's own ACCEPT (2), a pull with the switch off is refused, found with no guard by G64 part 2",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G96 (W3431, landed 2026-12-24): test_g96_fu3033_a_pull_with_the_switch_off_is_refused_before_anything_is_opened drives a pull of every kind (REST, SFTP, PostgreSQL, MySQL) with the switch off (unset, or any word but exactly \"true\") and with it on to a non-loopback host, and sees each refused before any connection is made or any driver is reached; it holds that the switch is protected, among contain.SWITCHES, read only by the gate and set on by no tracked file. P16.27 is then marked done by P16.18's round (W3116) at G96's landing, its record citing that guard and saying the Owner's word comes later. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3007",

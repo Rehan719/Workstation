@@ -127,8 +127,10 @@ def test_g89_p16_24_every_injection_is_caught_or_owned_after_launch():
     is recorded as BM-15's (W3116, P16.18), after launch, as G29 did for P15; the item's text says so."""
     from agentic_core.migration import lab_scenarios as L
     not_here = {k: v for k, v in L.INJECTIONS.items() if v["guard"] is None}
-    assert list(not_here) == ["redirect_off_list"]
-    assert not_here["redirect_off_list"]["owned_by"] == "BM-15 (W3116, P16.18), after launch"
+    #  CHANGED ON PURPOSE (G96 landing, W3431): G96 built the REST source (off) and its guard drives the redirect
+    #  injection, so no injection is left without a guard (G89 had recorded it as BM-15's, after launch)
+    assert list(not_here) == []
+    assert L.INJECTIONS["redirect_off_list"]["guard"] == "test_g96_w3116_the_rest_source_pages_on_the_loopback"
     assert "FU-2970" in L.INJECTIONS["mixed_encodings"]["caught_as"]
     prompt = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     item = prompt[prompt.index(" P16.24 SIMULATION LAB SCENARIOS."):prompt.index(" P16.25 THE REFERENCE MIGRATION")]

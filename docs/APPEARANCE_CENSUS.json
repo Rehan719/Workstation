@@ -1,6 +1,6 @@
 {
  "about": "W2400 (P11.1) - written by scripts/appearance_census.py --write, never by hand. Counts are the parse rules' own (the script's docstring states each); nothing here is a visual judgement.",
- "head": "b90d37c0",
+ "head": "342958c7",
  "denominator": {
   "pages": 75,
   "page_files": 72,
