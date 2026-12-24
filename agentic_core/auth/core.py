@@ -358,6 +358,9 @@ def _sign_in_ended(payload: dict, user: dict) -> str | None:
     _why1950 = guardian_refusal(user)                # W1950 - review 2: a child's tokens end with its guardian's access
     if _why1950:
         return _why1950
+    _why103 = owner_tester_refusal(user)             # review 1 of G103 - the Owner role's tokens end outside a sandbox
+    if _why103:
+        return _why103
     gen = payload.get("gen")
     if not isinstance(payload.get("chain"), str) or not isinstance(gen, int) or isinstance(gen, bool) or (
             payload.get("type") == "refresh" and not isinstance(payload.get("jti"), str)):
@@ -1246,7 +1249,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
         if not user:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="API key not recognised.",
                                 headers={"WWW-Authenticate": "Bearer"})
-        _why1950 = guardian_refusal(user)               # W1950 - review 2: a child's keys end with its guardian's access
+        _why1950 = owner_tester_refusal(user) or guardian_refusal(user)   # review 1 of G103; W1950 - review 2: a child's keys end with its guardian's access
         if _why1950:
             raise _ended(_why1950)
         if is_child_account(user):                      # G47 (FU-2838) - a child never signs in with a key of its own

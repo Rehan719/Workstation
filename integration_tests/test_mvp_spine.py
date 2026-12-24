@@ -139444,6 +139444,10 @@ def test_w1674_each_role_leaves_feedback_on_its_own_form_labelled_where_it_is_sh
     general = [{"id": q, "question": t} for q, t in _contrib.GENERAL_QUESTIONS]
     assert off.json()["questions"] == general and off.json()["ai_simulated"] is False and "label" not in off.json()
     h, store, pw = _m05_accounts(client, monkeypatch, tmp_path)
+    #  CHANGED ON PURPOSE (review 1 of G103): the Owner role's made-up administrator signs in, refreshes and acts only
+    #  inside a tester sandbox (tokens and keys too, not the login alone); this process stands for that sandbox's
+    #  server for the rest of the test. The rule is test_g103_personas.py's, red without it
+    monkeypatch.setattr(core, "owner_tester_refusal", lambda held: None)
     fb = pathlib.Path(_contrib.FEEDBACK_STORE)
     form = lambda who: client.get("/api/v200/contribute/feedback/form", headers=h[who]).json()  # noqa: E731
     post = lambda who, body: client.post("/api/v200/contribute/feedback", headers=h[who], json=body)  # noqa: E731
@@ -140055,6 +140059,10 @@ def test_w1675_the_persona_run_drives_a_loopback_sandbox_of_synthetic_records_an
     tr = th.client_transport(client)
     made = sb.accounts(acc_box, tr, "http://127.0.0.1:1")
     monkeypatch.setattr(testers, "in_tester_sandbox", real_inside)
+    #  CHANGED ON PURPOSE (review 1 of G103): the Owner role's made-up administrator signs in, refreshes and acts only
+    #  inside a tester sandbox (tokens and keys too, not the login alone); this process stands for that sandbox's
+    #  server for the rest of the test. The rule is test_g103_personas.py's, red without it
+    monkeypatch.setattr(core, "owner_tester_refusal", lambda held: None)
     users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
     for r in testers.TESTER_ROLES:
         u = users[r["persona"]["email"]]

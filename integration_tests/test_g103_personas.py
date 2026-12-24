@@ -207,6 +207,38 @@ def test_the_owner_roles_account_is_signed_in_nowhere_but_a_sandbox(monkeypatch)
     assert login.count("owner_tester_refusal(held) or guardian_refusal(") == 2
 
 
+def test_the_owner_roles_sign_in_ends_outside_a_sandbox_token_refresh_and_key_alike(monkeypatch, tmp_path):
+    """Review 1 of G103 - a token, a refresh and an issued key of the Owner role's made-up administrator, made while
+    its sandbox stood, admit nothing once the process is no tester sandbox (sealed, or its store copied elsewhere):
+    the login alone asked it, so a sign-in made inside lived on outside."""
+    from fastapi.testclient import TestClient
+
+    from agentic_core.app_mvp import app
+    held = _account("owner-administrator", api_keys=[], created_at="2026-12-24T00:00:00Z")
+    name = held["username"]
+    raw_key = core.API_KEY_MARK + "0" * 48
+    held["api_keys"].append({"key_id": "g103", "key_prefix": raw_key[:core.API_KEY_PREFIX_LEN],
+                             "hashed_key": core._pwd_ctx.hash(raw_key), "created_at": "2026-12-24T00:00:00Z"})
+    chain, jti = core._start_chain(held)
+    pair = core._pair(held, chain, jti)
+    store = tmp_path / "users.json"
+    store.write_text(json.dumps({name: held}), encoding="utf-8")
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    client = TestClient(app)
+    asks = (lambda: client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {pair.access_token}"}),
+            lambda: client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {raw_key}"}))
+    monkeypatch.setattr(testers, "in_tester_sandbox", lambda *a: True)
+    for ask in asks:
+        assert ask().status_code == 200, "the probe's sign-in does not work even inside a sandbox"
+    monkeypatch.setattr(testers, "in_tester_sandbox", lambda *a: False)
+    for ask in asks:
+        got = ask()
+        assert got.status_code in (401, 403) and testers.OWNER_TESTER_OUTSIDE in got.text, got.text[:200]
+    got = client.post("/api/v1/auth/refresh", json={"refresh_token": pair.refresh_token})
+    assert got.status_code in (401, 403) and testers.OWNER_TESTER_OUTSIDE in got.text, got.text[:200]
+
+
 def test_an_owner_testers_decision_is_marked_never_counted_and_never_acted_on(signed_in):
     client, who, _store = signed_in
     person = dict(who["now"])
