@@ -38910,10 +38910,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3436",
       "note": "BUILT (G95, 2026-12-24), to close at G95's landing under its round id: agentic_core/mcp/remote.py (Streamable HTTP on its own loopback app, off: MCP_HTTP, sign-in on and the held row mcp_remote_host, read at the start and at every request) and remote_auth.py (authorisation code with PKCE S256 for a client the Owner lists; a token of one person's own terminal-made person grant, for one resource, a kind of the one ledger); agentic_core/sandbox/loopback.py takes the one loopback port and holds it. Each ACCEPT clause is driven by test_w2911_c1_ to test_w2916_c6_, each with a blind driven red. MCP-B01's move to the official library is not built: FU-3050; the conformance record over HTTP: FU-3051.",
-      "slot_source": "W3024 charters P14.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P14.10 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G95 (W3436, landed 2026-12-24): agentic_core/mcp/remote.py (Streamable HTTP on its own loopback app, off: MCP_HTTP, sign-in on and the held row mcp_remote_host, read at the start and at every request) and remote_auth.py (authorisation code with PKCE S256 for a client the Owner lists; a token of one person's own terminal-made person grant, for one resource, a kind of the one ledger); agentic_core/sandbox/loopback.py takes the one loopback port and holds it. Each ACCEPT clause is driven by test_w2911_c1_ to test_w2916_c6_, each with a blind driven red. MCP-B01's move to the official library is not built: FU-3050; the conformance record over HTTP: FU-3051. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2326",

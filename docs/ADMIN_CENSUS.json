@@ -1483,7 +1483,7 @@
    "function": "add",
    "kind": "role_test",
    "n": 1,
-   "line": 165,
+   "line": 176,
    "class": "platform_op",
    "why": "listing an outside caller (interop peers) is the operator's act at the terminal, metadata only; an entity enters its scope only through scope_allowed (the listing account owns it), never the role"
   },
@@ -1492,7 +1492,7 @@
    "function": "_current",
    "kind": "role_test",
    "n": 1,
-   "line": 270,
+   "line": 281,
    "class": "platform_op",
    "why": "a listed outside caller stays current only while its listing account is still an administrator: the platform's own peer list, metadata only, no entity's record"
   },
@@ -1501,7 +1501,7 @@
    "function": "person_refusal",
    "kind": "role_test",
    "n": 1,
-   "line": 426,
+   "line": 437,
    "class": "platform_op",
    "why": "a protocol peer's trust decided by a person (G19, W3305): with sign-in on an administrator's own account; the platform's list of callers, never an entity's record"
   },
@@ -1519,7 +1519,7 @@
    "function": "scope_allowed",
    "kind": "role_test",
    "n": 1,
-   "line": 204,
+   "line": 210,
    "class": "platform_op",
    "why": "a platform-scope MCP grant: the platform's metadata only"
   },
@@ -1528,7 +1528,7 @@
    "function": "call_allowed",
    "kind": "role_test",
    "n": 1,
-   "line": 450,
+   "line": 456,
    "class": "platform_op",
    "why": "a platform-scope MCP grant re-checked: the platform's metadata only"
   },
@@ -1681,7 +1681,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 1,
-   "line": 1480,
+   "line": 1483,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   },
@@ -1690,7 +1690,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 2,
-   "line": 1480,
+   "line": 1483,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   }
