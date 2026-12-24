@@ -116503,6 +116503,11 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  agentic_core/science/cus/__init__.py read, which opens a declared file under docs/instruments/cus/ (the image
         #  copies docs/) by a name its callers give as a constant (scales.json, cases.json)
         "agentic_core/science/cus/__init__.py::read": [],
+        #  CHANGED ON PURPOSE (review 1 of merged round G97, FU-2909, 2026-12-24): the A2UI arrivals route reaches
+        #  interop/a2ui/schema.py, whose _load reads the vendored release's files: only the paths the compatibility
+        #  register declares (versions.release_state, read whole, each sha256 the register's), under the release's own
+        #  folder agentic_core/interop/schemas/a2ui/ (the image copies agentic_core/); none is declared yet (FU-2868)
+        "agentic_core/interop/a2ui/schema.py::_load": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -148024,6 +148029,20 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                                         "quantity": 1}], "idempotency_key": "w1719-" + uuid.uuid4().hex}),
                             principal=_c35._get_user(full["a"]))["id"]
 
+    def _g97_w1719_task():
+        """G97 review 1: a task of A's entity carrying A2UI (A's canary in its words), written as the listener keeps one."""
+        from agentic_core.interop.a2a import tasks as _tk97
+        tid = "task-w1719" + uuid.uuid4().hex[:16]
+        part = {"mediaType": "application/json+a2ui", "data": [{"version": "v1.0", "createSurface": {
+            "surfaceId": "s1", "catalogId": "urn:workstation:a2ui:catalogue:1"}}]}
+        with _tk97._locked() as d:
+            d["tasks"].append({"id": tid, "peer": "peer-" + "0" * 32, "entity": ents()[0], "digest": "0" * 64,
+                               "message": {"messageId": "m-w1719", "role": "ROLE_USER",
+                                           "parts": [{"text": f"a made-up view {can}"}, part]},
+                               "state": "TASK_STATE_SUBMITTED", "artifacts": []})
+            _tk97._write(d)
+        return tid
+
     def _g35_w1719_order():
         from agentic_core.interop.commerce import checkout as _co35
         oid = "ord_w1719" + uuid.uuid4().hex[:16]
@@ -148069,6 +148088,7 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     PATHS_G25 = {"{source_id}": "src-0123456789abcdef"}
     BODIES["/api/v1/science/library/collections/{collection_id}"] = {"name": "w1719 renamed"}
     BODIES["/api/v1/science/library/notes/{note_id}"] = {"text": "w1719 made up"}
+    BODIES["/api/v1/a2ui/arrivals/{task_id}/action"] = {"action": "peer.acknowledge"}      # G97 review 1
 
     BODIES["/api/v1/science/observatory/topics/{topic_id}/schedule"] = {"cadence": "manual"}
     BODIES["/api/v1/science/observatory/topics/{topic_id}/proposals/{proposal_id}"] = {"decision": "dismiss"}
@@ -148408,6 +148428,10 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "record_return_offer_id": (lambda: _g58_w1719_offer(full["a"], can), None,
                                    lambda i: digest(__import__("agentic_core.auth.record_returns",
                                                                fromlist=["x"])._offers_path())),
+        #  CHANGED ON PURPOSE (2026-12-24, review 1 of merged round G97: FU-2789, FU-2911): an A2A task carrying a view,
+        #  waiting for A as the owner of A's entity, read and pressed as B: answered as for no task; the bytes held
+        "task_id": (_g97_w1719_task, lambda i: f"/api/v1/a2ui/arrivals/{i}",
+                    lambda i: digest(__import__("agentic_core.interop.a2a.tasks", fromlist=["x"]).store_path())),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))

@@ -181,6 +181,10 @@ KINDS["commission_id"] = (DRIVEN, "a commission (W2004): the platform's, read an
 KINDS["checkout_session_id"] = (DRIVEN, "a person's Agentic Commerce checkout session (W3325)")
 KINDS["order_id"] = (DRIVEN, "a person's Agentic Commerce order, its buyer's and its merchant entity's owner's (W3326)")
 KINDS["dispute_id"] = (DRIVEN, "a person's dispute on their Agentic Commerce order (W3326)")
+#  G97 (FU-2789, FU-2911; P17.21) - an A2A task a peer sent with a view: it waits for one person (its entity's owner,
+#  or an administrator for a task of no entity), and its view and its one acting button answer that person alone
+KINDS["task_id"] = (DRIVEN, "an A2A task a peer sent with a view (G97): its entity's owner's, or an administrator's for "
+                             "a task of no entity; anyone else is answered as for no task")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
     ("POST", "/api/v1/ops/approvals"): (PLATFORM, _OPS2111),
