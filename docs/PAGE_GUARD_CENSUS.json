@@ -15,11 +15,11 @@
   "scan_only_no_open_clause": 43,
   "pages": 299,
   "rendered_test_files": 417,
-  "testids_declared": 2833,
+  "testids_declared": 2834,
   "testids_exercised": 2004,
-  "testids_not_exercised": 829,
-  "testid_templates": 165,
-  "testid_templates_exercised": 106
+  "testids_not_exercised": 830,
+  "testid_templates": 171,
+  "testid_templates_exercised": 112
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -7859,7 +7859,7 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 2,
-   "testids": 38,
+   "testids": 39,
    "testids_exercised": 19
   },
   "apps/workstation-superapp/src/pages/centre/CentreActs.tsx": {
@@ -26349,6 +26349,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
    ]
+  },
+  "centre-paused": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "centre-peer-id": {
    "pages": [
@@ -46986,6 +46993,30 @@
    ],
    "exercised": true
   },
+  "centre-ask-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-ask-said-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-charset-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-charset-said-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
   "centre-decide-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -47017,6 +47048,18 @@
    "exercised": true
   },
   "centre-ns-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-paused-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-paused-said-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],

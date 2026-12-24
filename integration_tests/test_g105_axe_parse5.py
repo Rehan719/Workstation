@@ -237,7 +237,10 @@ def test_g105_a3_axe_core_is_a_pinned_dev_dependency_used_by_the_tests_and_the_a
     #  review 1: registered by rule and route alone, a second unlabelled field on /economy was excused)
     reg = {r["id"]: r for r in _json("docs/FOLLOWUPS.json")["items"]}
     r61 = reg["FU-3053"]
-    assert r61["status"] == "open" and "scripts/appearance_smoke.mjs" in r61["files"], r61
+    #  CHANGED ON PURPOSE (G99, FU-3053; W3446): the seven barriers are repaired in the pages, so when the row closes at
+    #  G99's landing the matcher excuses none of them (it reads open rows only); until then the row lists exactly these
+    assert r61["status"] in ("open", "done") and "scripts/appearance_smoke.mjs" in r61["files"], r61
+    still = r61["status"] == "open"
     axe_keys = re.findall(r'`appearance smoke: axe (\S+) (dark|light|\*) (375|1280|\*)(?: "([^"`]*)")?`',
                           r61["title"] + " " + r61["why"])
     assert sorted((k[0], k[2], k[3]) for k in axe_keys) == [
@@ -278,7 +281,7 @@ def test_g105_a3_axe_core_is_a_pinned_dev_dependency_used_by_the_tests_and_the_a
         ran = subprocess.run([node, "--input-type=module", "-e", probe, str(ROOT), json.dumps(cases)], cwd=ROOT,
                              capture_output=True, text=True, timeout=60)
         assert ran.returncode == 0, ran.stderr[-600:]
-        assert json.loads(ran.stdout) == [True] * 3 + [False] * 5, ("a new barrier is excused", ran.stdout)
+        assert json.loads(ran.stdout) == [still] * 3 + [False] * 5, ("a new barrier is excused", ran.stdout)
     #  the planted leg in a real browser, where it can run
     if not node or not (ROOT / "node_modules/axe-core/axe.min.js").is_file() or \
             not (ROOT / "node_modules/playwright").is_dir():

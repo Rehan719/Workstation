@@ -281,6 +281,12 @@ jobs:
             -o /dev/null || echo "seed failed — the smoke will still check the honest empty state"
       - name: Browser smoke
         run: node scripts/browser_smoke.mjs http://localhost:8010
+      #  G99 (FU-3054, P11.10) - THE ARABIC AND URDU LINE HEIGHT, on every run: the built SPA served by the script itself on
+      #  127.0.0.1 and read in the job's own Chromium, one load for each of three languages, no backend asked. Before the
+      #  journey, so the appearance step still follows it; bounded at 2 minutes, never retried or advisory.
+      - name: Arabic and Urdu line height (the built SPA, three languages)
+        timeout-minutes: 2
+        run: node scripts/arabic_line_height_check.mjs
       #  W1774 (merged round M24, 2026-11-29; FU-1924) - THE ADULT MEMORISATION JOURNEY, driven at 375px and 1280px,
       #  keyboard only, the Quran text source and the recitation publisher stood in by the app's own captures (no
       #  credential, no outside address). One step in this job, after the smoke: it reuses the job's install, build,

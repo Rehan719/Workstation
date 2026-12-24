@@ -355,7 +355,7 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
       <Card className="p-5">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-xs font-semibold text-ink-muted">Entity</span>
-          <select value={vsbId} onChange={e => setVsbId(e.target.value)} disabled={running || payingOut || closing || wfSaving || transferring}
+          <select aria-label="Entity" value={vsbId} onChange={e => setVsbId(e.target.value)} disabled={running || payingOut || closing || wfSaving || transferring}
             title={running || payingOut || closing || wfSaving || transferring ? 'Wait for the running action to finish before switching entity.' : undefined}
             className="text-xs bg-surface border border-subtle rounded-lg px-3 py-2 text-ink focus:outline-none focus:border-accent-2/50">
             {apex && <option value="workstation-idbo">Workstation IDBO (apex)</option>}
@@ -471,13 +471,13 @@ export const VSBEconomy: React.FC<{ start?: string; apex?: boolean }> = ({ start
       <Card className="p-8 space-y-6">
         <div className="grid grid-cols-1 @[440px]:grid-cols-2 gap-6">
           <div>
-            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Revenue (WST, virtual)</label>
-            <input type="number" value={revenue} onChange={e => setRevenue(Number(e.target.value))}
+            <label htmlFor="economy-revenue" className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Revenue (WST, virtual)</label>
+            <input id="economy-revenue" type="number" value={revenue} onChange={e => setRevenue(Number(e.target.value))}
               className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink focus:outline-none focus:border-accent-2/50" />
           </div>
           <div>
-            <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Costs (WST, virtual)</label>
-            <input type="number" value={costs} onChange={e => setCosts(Number(e.target.value))}
+            <label htmlFor="economy-costs" className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Costs (WST, virtual)</label>
+            <input id="economy-costs" type="number" value={costs} onChange={e => setCosts(Number(e.target.value))}
               className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink focus:outline-none focus:border-accent-2/50" />
           </div>
         </div>

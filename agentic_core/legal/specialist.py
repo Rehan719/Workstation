@@ -909,13 +909,19 @@ def reserved_help(*pairs: Tuple[str, Any]) -> Optional[Dict[str, Any]]:
                     "words": m.get("words") or "",
                     "provenance": {"served_by": "none", "is_external": False, "composed": False,
                                    "routed_by": "reserved_screen", **_nre(), "basis": RESERVED_HELP_BASIS}}
-    return None
+    #  G99 (FU-3037; W3446) - the same doors, the same moment (before any gate or model): an ask for a forecast figure is
+    #  refused by the one stated rule (agentic_core/ai/forecast_rule.py), whichever of them it is asked at
+    from agentic_core.ai import forecast_rule as _fr3037
+    return _fr3037.door_help(*pairs)
 
 
 def reserved_help_answer(help_: Dict[str, Any], reply: str, **shape: Any) -> Dict[str, Any]:
     """A conversational door's answer to an ask the screen read, in the route's own shape: `reply` names the field
     that holds the sentence, `shape` the route's other fields as they are on this path."""
     _level = {k: help_["provenance"][k] for k in ("evidence_level", "evidence_level_number", "evidence_basis")}
+    if help_.get("refusal"):                       # G99 (FU-3037) - a forecast figure asked for: refused, by its own rule
+        return {**shape, **_level, **help_["refusal"], reply: help_["said"], "served_by": "none", "is_external": False,
+                "composed": False, "routed_by": "forecast_rule", "ai_provenance": help_["provenance"]}
     return {**shape, **_level, reply: help_["said"], "served_by": "none", "is_external": False, "composed": False,
             "routed_by": "reserved_screen", "ai_provenance": help_["provenance"],
             "reserved_screen": {"read": help_["kind"], "where": help_["where"], "words": help_["words"]}}

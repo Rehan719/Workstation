@@ -37,6 +37,8 @@ What merged round G94 adds (W3311; AP-12):
   mesh_private.py  the private mesh between the Owner's own instances (MESH_PRIVATE off): configured URLs, the instance's
                    own Ed25519 key and a pre-shared key per peer, every request signed in the one sender, never discovery.
   revocations.py   the append-only record that keeps a peer's (and a key's) revocation whatever is put over the ledger.
+  ledger_ends.py   the same for every other end in it: a grant's, a delegation's and an agreement's, a stop, and a
+                   peer's suspended or degraded state (G99, FU-3056).
 
 Standing rules (FABLE, Phase 17): nothing here connects outward; nothing approves anything (a peer's scope is a
 ceiling, never a standing permission: each act is a person's exact approval, once, for at most 24 hours, decision

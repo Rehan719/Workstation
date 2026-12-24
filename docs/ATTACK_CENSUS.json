@@ -1497,6 +1497,20 @@
      "attack": "a revoked peer or key re-admitted by editing its mark out of the peer ledger or putting an older copy of it back",
      "held": "each revocation is appended to a chained record before the ledger is written and put back on every record read, by peer id, key id and public key; a record that is not whole makes no peer current; no restore puts an older copy back",
      "driven_by": "test_g94_"
+    },
+    {
+     "id": "PROTO-114",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "an older copy of the grant ledger put back, or a mark edited out, to bring back an ended grant, delegation or agreement, lift a stop or free a suspended peer",
+     "held": "each end, stop and held state is in an append-only chained record written before the ledger and laid over it at every read and write; only the Owner's lift ends a stop; a broken record grants nothing (G99)",
+     "driven_by": "test_fu3056_every_end_in_the_ledger_stands_whatever_older_copy_is_put_back"
+    },
+    {
+     "id": "PROTO-115",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a protocol delegation given its work units again after the job store rolls, or an outside call inside its job held by the Owner's ceiling alone",
+     "held": "the roll row keeps each delegation's units; every call made inside the job names the delegation to the spend ledger, held within its budget (G99)",
+     "driven_by": "test_fu3008_a_roll_of_the_job_store_never_gives_a_delegation_its_units_again"
     }
    ]
   },
@@ -1848,6 +1862,20 @@
      "attack": "a pulled source's schema drifting, its cursor going backwards or its records falling, taken silently; a drift reported with a field's name or a value",
      "held": "the source pauses for a person (counts only said), stays paused until the mandate's representative resumes it, and keeps its checkpoint (G96)",
      "driven_by": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift"
+    },
+    {
+     "id": "MIG-28",
+     "boundary": "migration-pull",
+     "attack": "a listed host whose name answers a private, loopback, link-local or metadata address, or another address at a second lookup",
+     "held": "the name is resolved once, every address it answers is checked, and the socket is opened to the one checked; a private one only where the source says the system is on the customer's own network (G99)",
+     "driven_by": "test_fu3043_a_pull_resolves_once_checks_every_address_and_opens_the_one_it_checked"
+    },
+    {
+     "id": "MIG-29",
+     "boundary": "migration-pull",
+     "attack": "another person, an administrator or a machine filing an approval request, stating a charset or resuming a paused source of a mandate that is not theirs; a request whose kind or arguments are typed",
+     "held": "the representative alone at a signed-in session; the kind, the arguments and the digest are read from the mandate's record; anyone else meets the unknown id, a machine 403 (G99)",
+     "driven_by": "test_fu3040_the_representative_files_their_own_steps_and_uploads_request_and_nobody_else"
     }
    ]
   },

@@ -20,8 +20,8 @@ until the Owner repairs it. No restore puts an older copy back (ops/snapshots.py
 
 WHAT IT DOES NOT HOLD, said plainly: a person who can write the data disk can put BOTH files back to an older state
 together, or cut the last lines off this one and the marks out of the other; a restore of the whole disk does the same.
-The chain has no secret in it. Only the peers' and their keys' revocations are here, not a grant's, a delegation's or
-a stop's.
+The chain has no secret in it. Only the peers' and their keys' revocations are here; a grant's, a
+delegation's, an agreement's, a stop and a peer's held state are kept by ledger_ends.py (G99, FU-3056).
 
 It holds ids, digests and instants: no person, account, label, address or key. Nothing here listens, connects,
 approves or reaches a model, and nothing takes a revocation back."""

@@ -108,6 +108,9 @@ NEVER_RESTORED = {
     #  G94: the peers' durable revocations (agentic_core/interop/revocations.py)
     "interop/peer_revocations.jsonl": "the record of revoked peers and keys is appended to only: an older copy would "
                                       "bring back a peer revoked since, so no restore puts it back",
+    #  G99 (FU-3056): every other end, stop and held state of the ledger (agentic_core/interop/ledger_ends.py)
+    "mcp/grants.ends.jsonl": "the record of ended grants, delegations and agreements, of stops and of suspended peers "
+                             "is appended to only: an older copy would bring one back, so no restore puts it back",
     "erasure_journal.jsonl": "the erasure journal is appended to only: an older copy would forget the erasures "
                              "journalled since, so no restore puts it back",
     "names_history.json": "the names' history decides which removed name is refused to anyone else: an older copy would "

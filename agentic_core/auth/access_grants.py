@@ -143,11 +143,12 @@ def grants_of(entity: Optional[str] = None) -> List[Dict[str, Any]]:
 def _change(grant_id: str, fn) -> Dict[str, Any]:
     """Change one grant under the ledger's lock: fn(rec) edits it; FIXED fields may never change and SET_ONCE fields
     only from null; every other record is kept byte for byte."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     from agentic_core.mcp import grants as G
     p = G.ledger_path()
     with store_lock(p):
-        rows = read_json_strict(p, list, expect=list)
+        rows = ledger_ends.load(p)
         hit = [r for r in rows if isinstance(r, dict) and r.get("kind") == KIND and r.get("id") == grant_id]
         if len(hit) != 1:
             raise Refused("no such grant", 404)
@@ -162,19 +163,20 @@ def _change(grant_id: str, fn) -> Dict[str, Any]:
                 raise Refused("a grant's recorded acts are never changed", 409)
         if set(rec) - set(before) - set(SET_ONCE):
             raise Refused("a grant gains no field but its recorded acts", 409)
-        atomic_write_json(p, rows)
+        ledger_ends.save(p, rows)
     return dict(rec)
 
 
 def _append(rec: Dict[str, Any]) -> None:
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     from agentic_core.mcp import grants as G
     p = G.ledger_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(p):
-        rows = read_json_strict(p, list, expect=list)
+        rows = ledger_ends.load(p)
         rows.append(rec)
-        atomic_write_json(p, rows)
+        ledger_ends.save(p, rows)
 
 
 # ── who may act ───────────────────────────────────────────────────────────────────────────────────────────────────
