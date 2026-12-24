@@ -33711,8 +33711,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3433",
       "note": "W1975 (F05, 2026-12-05): not reached in this round (21 typed descriptions on five pages need a served sentence each, the pages reading it and their pinned tests and fixtures moved); left open as it was batched. G62 (merged round, 2026-12-22): not built in G62 (21 typed descriptions on six domain pages, each needing a served sentence or a listed route behaviour with a driven guard; ScienceHub.tsx and ReligionHub.tsx are G31's files, reviewed and not landed). It stays open for the next round on the domain pages. G62b (merged round, 2026-12-22): not built. EducationHub already draws its four forms' sentences from the server (formSays over the education tools' answer); the other five pages still type 21 sentences (CareHub 4, EmploymentHub 6, LawHub 3, ReligionHub 4, ScienceHub 4), each needing a served sentence in the same way and its pinned tests moved. It stays open. G80 (merged round, 2026-12-23): BUILT, to close at G80's landing under its round id, by the ACCEPT's second form: each of the 21 typed sentences (CareHub 4, EmploymentHub 6, LawHub 3, ReligionHub 4, ScienceHub 4) is listed with the route behaviour it states (integration_tests/test_g80_checks.py SENTENCES: the page, the route, the sentence's opening words, what the form sends, and each clause with its check), and the guard drives each route against it with no model serving: a sentence rewritten so a listed clause is gone, a form added, or a route that stops doing what its clause says (a halal verdict given, say) fails. Clauses that say what a model's answer would do are held where the floor's answer states it too (its own disclaimer or label). No sentence was moved to the server, so no pinned test or fixture moved. Guard: test_g80_checks.py test_fu2112_.",
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
@@ -33721,7 +33721,12 @@
         "file": "apps/workstation-superapp/src/pages/domains/CareHub.tsx",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G80 (W3433, landed 2026-12-24): by the ACCEPT's second form: each of the 21 typed sentences (CareHub 4, EmploymentHub 6, LawHub 3, ReligionHub 4, ScienceHub 4) is listed with the route behaviour it states (integration_tests/test_g80_checks.py SENTENCES: the page, the route, the sentence's opening words, what the form sends, and each clause with its check), and the guard drives each route against it with no model serving: a sentence rewritten so a listed clause is gone, a form added, or a route that stops doing what its clause says (a halal verdict given, say) fails. Clauses that say what a model's answer would do are held where the floor's answer states it too (its own disclaimer or label). No sentence was moved to the server, so no pinned test or fixture moved. Guard: test_g80_checks.py test_fu2112_. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2113",
@@ -37274,10 +37279,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3433",
       "note": "G62 (merged round, 2026-12-22): built in part. whoami (lib/auth.ts) now shares a read of /auth/me still out for the token held now (never one for another token; nothing kept after the answer), so the boot probe, the identity hook and the appearance hold's reader ask it once between them; the appearance hold is not asked when the session answers 401 (lib/appearanceHold.ts); the shell reads the session before the avatar and asks /avatar/status only once the session is read and is not 401 (useAvatarSession(asks)); the streams socket already waited for the session (W2704). Left open for the rest of 'the session read once': ChildModeGate.tsx and ReviewBand.tsx still fetch /auth/me themselves (two reads beside whoami's; ChildModeGate is G31's file); this row closes when they read it through whoami. Guards: test_g62_design3.py test_fu2256_ and lib/signedOut.g62.test.tsx. G62b (merged round, 2026-12-22): built further, LEFT OPEN. ChildModeGate and ReviewBand no longer ask /auth/me themselves: they read its body through lib/auth.ts sessionBody (whoami's one shared read for the token held now; nothing kept after the answer), and the gate hands its answer to the band (lib/sessionAnswer.ts). Measured in Chromium against the built SPA with /auth/me answered 401 page-side (sign-in on, no one signed in), 12 s on /login: no appearance hold, no avatar status and no streams socket at 375px or 1280px in either theme; /auth/me asked once at 1280px and twice at 375px, because the boot probe's read (lib/auth.ts sendSignedOutToLogin, run at module load) is answered before the shell's identity hook mounts there, and nothing is kept after an answer (G62's rule, which lib/signedOut.g62.test.tsx holds). This row closes when a settled answer for the token held now is shared with a reader that mounts after it (until the token or the identity changes), or the hook is handed the probe's answer. Guards so far: test_g62b_design3b.py test_fu2256_ and lib/sessionOnce.g62b.test.tsx. G80 (merged round, 2026-12-23): BUILT, to close at G80's landing under its round id. The boot probe's settled answer (lib/auth.ts sendSignedOutToLogin) is now kept for the token it asked about and handed to whoami and sessionBody readers of that token that mount after it, until the token changes, 'ws:identity' is dispatched, another tab changes the stored token, or PROBE_KEPT_MS (15 s, the first screen) pass; an 'unknown' answer is never kept, and no other reader's answer is (G62's rule stands for them). Measured in Chromium against the built SPA with /auth/me answered 401 page-side, 12 s on /login: /auth/me asked once at 375px and at 1280px in both themes; no appearance hold, no avatar status, no socket. Guards: test_g80_checks.py test_fu2256_ and lib/probeAnswer.g80.test.tsx (5).",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G80 (W3433, landed 2026-12-24): The boot probe's settled answer (lib/auth.ts sendSignedOutToLogin) is now kept for the token it asked about and handed to whoami and sessionBody readers of that token that mount after it, until the token changes, 'ws:identity' is dispatched, another tab changes the stored token, or PROBE_KEPT_MS (15 s, the first screen) pass; an 'unknown' answer is never kept, and no other reader's answer is (G62's rule stands for them). Measured in Chromium against the built SPA with /auth/me answered 401 page-side, 12 s on /login: /auth/me asked once at 375px and at 1280px in both themes; no appearance hold, no avatar status, no socket. Guards: test_g80_checks.py test_fu2256_ and lib/probeAnswer.g80.test.tsx (5). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2257",
@@ -47971,9 +47981,15 @@
       "slot": "P6.13",
       "status": "open",
       "closed_by": null,
-      "note": "G71 (merged round, 2026-12-22) did NOT build it: moving the footer companion (hooks/useAvatarSession.ts) off the browser's recognition and /api/v1/avatar/transcribe rewrites the guards W1700, F03 (W1972) and M29 hold on that hook (test_mvp_spine's speech and transcribe legs and AvatarWidget.voice.test.tsx) and did not fit beside the round's other rows; components/LocalVoiceButton.tsx (FU-2918) is the piece it can reuse. The row stays open.",
+      "note": "G71 (merged round, 2026-12-22) did NOT build it: moving the footer companion (hooks/useAvatarSession.ts) off the browser's recognition and /api/v1/avatar/transcribe rewrites the guards W1700, F03 (W1972) and M29 hold on that hook (test_mvp_spine's speech and transcribe legs and AvatarWidget.voice.test.tsx) and did not fit beside the round's other rows; components/LocalVoiceButton.tsx (FU-2918) is the piece it can reuse. The row stays open. G80 landing (W3433, 2026-12-24): it rode FU-2256 (useAvatarSession.ts), which G80 closed; batched into the found-row round F06 until merged round G82, which builds it (no round id yet), lands.",
       "slot_source": "G55 places it on P6.13, whose clause 2 the Chief by voice and the avatar serve",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "F06",
+        "file": "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
+        "by": "W3433",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "FU-2916",
@@ -49470,11 +49486,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3433",
       "note": "G80 (merged round, 2026-12-23): BUILT, to close at G80's landing under its round id. W-OUT (FU-3360) had already stood the Qur'an text routes in for the smoke and the appearance checks (scripts/qep_text_stood_in.mjs, test_wout_l5_); G80 drove them green here with no outside network (a logging proxy as the environment's proxy, backend and browser: the smoke's 17 deep routes and 80 swept, the appearance checks 68 of 68 loads, the journey at 375px and 1280px) and found the third check still reaching out: the journey answered its own routes only, so the studio's GET /api/v1/qep/suwar went to the backend on each width, the backend asked the text source (two CONNECTs to the publisher in the proxy log) and answered 503. The journey now answers every text route its own stand-ins do not from the same captures (its own first), and says how many; measured again, nothing reached the proxy. Guard: test_g80_checks.py test_fu2993_ (beside test_wout_l5_).",
       "slot_source": "P5.1 (the round tools a build is checked with): the browser checks are its instruments",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G80 (W3433, landed 2026-12-24): W-OUT (FU-3360) had already stood the Qur'an text routes in for the smoke and the appearance checks (scripts/qep_text_stood_in.mjs, test_wout_l5_); G80 drove them green here with no outside network (a logging proxy as the environment's proxy, backend and browser: the smoke's 17 deep routes and 80 swept, the appearance checks 68 of 68 loads, the journey at 375px and 1280px) and found the third check still reaching out: the journey answered its own routes only, so the studio's GET /api/v1/qep/suwar went to the backend on each width, the backend asked the text source (two CONNECTs to the publisher in the proxy log) and answered 503. The journey now answers every text route its own stand-ins do not from the same captures (its own first), and says how many; measured again, nothing reached the proxy. Guard: test_g80_checks.py test_fu2993_ (beside test_wout_l5_). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2994",
@@ -49707,11 +49728,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3433",
       "note": "G80 (merged round, 2026-12-23): BUILT, to close at G80's landing under its round id. Playwright already starts Chromium with its background networking off, so a launch argument alone was not the fix: the three checks (scripts/browser_smoke.mjs, appearance_smoke.mjs, qep_journey.mjs) now launch it through scripts/check_browser_launch.mjs checkBrowserLaunch, whose proxy is a closed port on this machine named on Chromium's command line (the suite's dead proxy's port; the environment's proxy is never read), with this machine's own names bypassing it (Playwright proxies even loopback unless they are named) and the background services switched off by name as well. Measured with a logging proxy as the environment's proxy (backend and browser both pointed at it): the smoke (17 deep routes, 80 swept), the journey (375px and 1280px) and the appearance checks (68 of 68 loads) all green, and the browser sent it nothing; a page on another machine is refused at the closed port (net::ERR_PROXY_CONNECTION_FAILED). Guards: test_g80_checks.py test_fu3005_ (the options, and a driven leg in Chromium where Playwright's browser is installed: with the environment's proxy a listener here, a page on another machine is refused and the listener is sent nothing). G80 review 1 (2026-12-24): two ways out found and closed. A caller's own proxy switch (--proxy-server, --proxy-bypass-list, --no-proxy-server, a PAC or auto-detect) followed Playwright's and won, sending the browser to the environment's proxy (its sign-in CONNECTs measured), and ignoreDefaultArgs dropped the closed proxy: checkBrowserLaunch now refuses each. WebRTC's UDP skips any proxy: a page naming a STUN or TURN server had it looked up and sent binding requests straight from this machine (measured with strace; Chromium's --force-webrtc-ip-handling-policy is not honoured by this build): each check's contexts now get a script that leaves every peer connection with no ICE server (keepPeersHere). Measured after: fetch, WebSocket, an absolute outside URL, a service worker's fetch, DNS prefetch, preconnect and STUN all sent nothing outside this machine, and the journey run with the environment's proxy a logging listener sent nothing from the browser or the backend. Guards: test_g80_checks.py test_fu3005_review1_.",
       "slot_source": "the browser smoke's own item, as FU-920",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G80 (W3433, landed 2026-12-24): Playwright already starts Chromium with its background networking off, so a launch argument alone was not the fix: the three checks (scripts/browser_smoke.mjs, appearance_smoke.mjs, qep_journey.mjs) now launch it through scripts/check_browser_launch.mjs checkBrowserLaunch, whose proxy is a closed port on this machine named on Chromium's command line (the suite's dead proxy's port; the environment's proxy is never read), with this machine's own names bypassing it (Playwright proxies even loopback unless they are named) and the background services switched off by name as well. Measured with a logging proxy as the environment's proxy (backend and browser both pointed at it): the smoke (17 deep routes, 80 swept), the journey (375px and 1280px) and the appearance checks (68 of 68 loads) all green, and the browser sent it nothing; a page on another machine is refused at the closed port (net::ERR_PROXY_CONNECTION_FAILED). Guards: test_g80_checks.py test_fu3005_ (the options, and a driven leg in Chromium where Playwright's browser is installed: with the environment's proxy a listener here, a page on another machine is refused and the listener is sent nothing). G80 review 1 (2026-12-24): two ways out found and closed. A caller's own proxy switch (--proxy-server, --proxy-bypass-list, --no-proxy-server, a PAC or auto-detect) followed Playwright's and won, sending the browser to the environment's proxy (its sign-in CONNECTs measured), and ignoreDefaultArgs dropped the closed proxy: checkBrowserLaunch now refuses each. WebRTC's UDP skips any proxy: a page naming a STUN or TURN server had it looked up and sent binding requests straight from this machine (measured with strace; Chromium's --force-webrtc-ip-handling-policy is not honoured by this build): each check's contexts now get a script that leaves every peer connection with no ICE server (keepPeersHere). Measured after: fetch, WebSocket, an absolute outside URL, a service worker's fetch, DNS prefetch, preconnect and STUN all sent nothing outside this machine, and the journey run with the environment's proxy a logging listener sent nothing from the browser or the backend. Guards: test_g80_checks.py test_fu3005_review1_. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3006",
