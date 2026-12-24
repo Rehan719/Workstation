@@ -520,7 +520,8 @@ def reseal(mandate_id: str, *, by: Any, reason: str, approval_id: Optional[str])
     entry ids, the chain's head before and after), so the rewritten chain is explained, never silent. Refused: a rule
     or a machine, no reason, no approval or another one, a crosswalk with no entry made before G37 (nothing to
     re-seal: the recorded answer is unsealed() == []), a mandate whose key is gone, a crosswalk that does not read
-    whole. Once sealed, a subject's erasure tombstones those entries in place (tombstone_doc)."""
+    whole. Once sealed, a subject's erasure tombstones those entries in place (tombstone_doc); an entry of a subject
+    erased BEFORE the re-seal is tombstoned by it, never sealed with the erased source id (review 1 of G89)."""
     from agentic_core.migration import fidelity as FD
     who = _who(by)
     if "rule" in who:
@@ -540,15 +541,29 @@ def reseal(mandate_id: str, *, by: Any, reason: str, approval_id: Optional[str])
         args = reseal_args(mandate_id, doc)
         _approved_reseal(mandate_id, args, approval_id)
         before = args["chain_head"]
+        #  review 1 of G89: a subject erased before the re-seal (their entry made before G37, so only superseded, the
+        #  source id left in place) is never sealed with that source id: the re-seal completes the erasure, tombstoning
+        #  the entry in place (its seal made of the erased marker, never a keyed digest of the erased id)
+        by_id = {e["entry_id"]: e for e in doc["entries"]}
+        erasures = {by_id[x["supersedes"]]["source_id"]: x for x in doc["entries"]
+                    if x.get("rule") == "erased: a data subject" and x.get("supersedes") in by_id}
+        erasures.pop(ERASED, None)
+        tombstoned = []
         prev = None
         for e in doc["entries"]:
+            if e["entry_id"] in todo and e.get("source_id") in erasures:
+                x = erasures[e["source_id"]]
+                e["source_id"], e["ws_id"], e["key"] = ERASED, None, None
+                e["tombstone"] = {"erased_at": x.get("at"), "journal_id": None, "reason": str(x.get("why") or "")[:200],
+                                  "erasure_entry": x["entry_id"]}
+                tombstoned.append(e["entry_id"])
             if e["entry_id"] in todo:
                 e["seal"] = hmac.new(k, _sealed_text(e).encode("utf-8"), hashlib.sha256).hexdigest()
             e["prev"] = prev
             e["digest"] = _digest(_body(e))
             prev = e["digest"]
         rec = {"at": _now(), "by": who, "why": why[:200], "approval_id": approval_id, "entries": list(todo),
-               "chain_before": before, "chain_after": prev}
+               "erasures_completed": tombstoned, "chain_before": before, "chain_after": prev}
         doc.setdefault("reseals", []).append(rec)
         check_chain(mandate_id, doc, k)
         from agentic_core.config import atomic_write_json

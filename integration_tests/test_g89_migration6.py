@@ -330,3 +330,48 @@ def test_g89_the_refusals_fold_digits_drawn_like_letters():
     assert why and "s4lary" in why and "52000" not in why
     why = IP.migration_field_refusal({"made_up": {"p4y": "41000"}})
     assert why and "41000" not in why
+
+
+def test_g89_a_reseal_never_seals_an_erased_subjects_entry_it_completes_the_erasure(monkeypatch):
+    """Review 1 of G89: a subject erased before the re-seal (their pre-G37 entry only superseded, the source id left in
+    place) is never re-sealed with that source id: the re-seal tombstones the entry in place (the erasure completed,
+    no keyed seal made of the erased id) and never resurrects it as a current entry."""
+    from agentic_core.migration import crosswalk as XW, execute as X, fidelity as FD, lab_scenarios as L
+    from agentic_core.ops import approvals as A
+    mid = L.mandate_for(L.make("sole_trader"), REP)
+    FD.keyed(mid, "made-up first use")
+    old = _pre_g37_crosswalk(mid)
+    ids = [e["entry_id"] for e in old["entries"]]
+    assert XW.erase_hook(mid, ["MADE-UP-1"], {"journal_id": "j-made-up"}, "made-up erasure") >= 1
+    assert XW._read(mid)["entries"][0]["source_id"] == "MADE-UP-1"
+    monkeypatch.setattr(X, "_standing", lambda rec, a, r: None)
+    monkeypatch.setattr(A, "authorise", lambda ex: {"approver": {"user_id": "made-up-approver"},
+                                                    "ratifier": {"user_id": "made-up-board"}})
+    rec = XW.reseal(mid, by=REP, reason="made-up one-off re-seal", approval_id="cc-made-up")
+    assert set(ids) <= set(rec["entries"])
+    doc = XW._read(mid)
+    raw = XW._path(mid).read_text(encoding="utf-8")
+    assert "MADE-UP-1" not in raw, "the re-seal kept (and sealed) an erased subject's source id"
+    e1 = next(e for e in doc["entries"] if e["entry_id"] == ids[0])
+    assert e1["source_id"] == XW.ERASED and e1["ws_id"] is None and e1["tombstone"]["reason"] == "made-up erasure"
+    assert XW.current(mid, "files", "organisation", "MADE-UP-1") is None
+    e2 = next(e for e in doc["entries"] if e["entry_id"] == ids[1])
+    assert e2["source_id"] == "MADE-UP-2" and "seal" in e2 and "tombstone" not in e2
+    assert XW.unsealed(mid) == []
+
+
+def test_g89_the_refusals_read_signs_drawn_like_letters_and_letters_spelt_out():
+    """Review 1 of G89: "$alary", "p@y" and a word spelt out letter by letter ("P A Y", "k_p_i") are refused by both
+    writers, naming the field and never its value; ordinary names (a lone sign, single letters that spell nothing)
+    stay."""
+    from agentic_core.migration import products as PR
+    from agentic_core.org import imported_people as IP
+    for k in ("$alary", "p@y", "w@ge", "P A Y", "p_a_y", "s a l a r y"):
+        assert "pay field" in (PR.name_refusal(k) or ""), k
+        why = IP.migration_field_refusal({k: "52000"}) or ""
+        assert "pay field" in why and "52000" not in why, k
+    for k in ("r@ting", "k p i", "k_p_i"):
+        assert "performance" in (PR.name_refusal(k) or ""), k
+    assert "password, hash or token" in (PR.name_refusal("p@ssword") or "")
+    for k in ("price_$", "$amount", "@mention", "user@host", "a_b_c", "item_a_y", "s_k_u", "type_a", "x_y"):
+        assert PR.name_refusal(k) is None and IP.migration_field_refusal({k: "1"}) is None, k

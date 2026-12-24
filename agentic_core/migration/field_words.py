@@ -38,15 +38,25 @@ PERFORMANCE_STEMS = ("performance", "appraisal", "perfscore", "perfrating", "pro
 LOOKALIKES = str.maketrans("аеіјорсухѕԁһӏԛԝ" "αεικνορτυχ" "АВЕНІЈКМОРСТУХЅ" "ΑΒΕΗΙΚΜΝΟΡΤΥΧΖ",
                            "aeijopcyxsdhlqw" "aeiknoptux" "ABEHIJKMOPCTYXS" "ABEHIKMNOPTYXZ")
 #  FU-2850: digits drawn like letters; 1 is read both ways (i and l)
-DIGIT_LETTERS = (str.maketrans("013457", "oieast"), str.maketrans("013457", "oleast"))
-_RUN = re.compile(r"[A-Za-z0-9]+")
+#  review 1 of G89: and the signs drawn like letters ("$alary", "p@y"), read the same way inside a run
+DIGIT_LETTERS = (str.maketrans("013457$@", "oieastsa"), str.maketrans("013457$@", "oleastsa"))
+_RUN = re.compile(r"[A-Za-z0-9$@]+")
 
 
 def field_words(name: str) -> List[str]:
     """A name's words and each pair of neighbours run together (snake, kebab, camel and spaced names)."""
     w = re.sub(r"([a-z])([A-Z])", r"\1_\2", str(name))
     parts = [x for x in re.split(r"[^a-z0-9]+", w.lower()) if x]
-    return parts + [a + b for a, b in zip(parts, parts[1:])]
+    #  review 1 of G89: letters spelled out one by one ("P A Y", "k_p_i") are read as the word they spell
+    spelt, run = [], []
+    for x in parts + [""]:
+        if len(x) == 1:
+            run.append(x)
+            continue
+        if len(run) > 1:
+            spelt.append("".join(run))
+        run = []
+    return parts + [a + b for a, b in zip(parts, parts[1:])] + spelt
 
 
 def folded(name: str) -> str:
@@ -61,7 +71,7 @@ def folded(name: str) -> str:
 def _digits_as_letters(s: str, table: dict) -> str:
     def one(m: "re.Match[str]") -> str:
         run = m.group(0)
-        if not any(c.isalpha() for c in run) or not any(c.isdigit() for c in run):
+        if not any(c.isalpha() for c in run) or not any(c.isdigit() or c in "$@" for c in run):
             return run
         out = run.lower().translate(table)
         return out.upper() if run.upper() == run else out
