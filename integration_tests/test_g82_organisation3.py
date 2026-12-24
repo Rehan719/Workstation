@@ -223,6 +223,23 @@ def test_fu3009_a_torn_bucket_or_head_no_longer_refuses_the_erasure(monkeypatch,
     assert _repairs(comms, folder) == rep, "B4"
 
 
+def test_g82r1_a_torn_key_bucket_mended_by_an_erasure_still_finds_a_post_sent_again(monkeypatch, tmp_path):
+    """Review 1 of G82 (FU-3009) - a torn key bucket was emptied by an erasure, so another person's post sent again with
+    its key within the day was stored twice. The erasure now writes the bucket again from the last day's rows: the retry
+    finds the first, and the erased person's token is still gone."""
+    comms, here, c, v, folder = _channel(monkeypatch, tmp_path)
+    first, _ = comms.post(v, c, A, here, "G82-A words", "a-1", None, False, [])
+    comms.post(v, c, B, here, "G82-B words", "b-1", None, False, [])
+    log = comms.open_log(v, c["channel_id"])
+    for p in sorted((folder / "keys").glob("*.json")):
+        p.write_bytes(p.read_bytes().rstrip()[:-1])
+    comms.erase_messages(B)
+    again, new = comms.post(v, c, A, here, "G82-A words", "a-1", None, False, [])
+    assert not new and again["seq"] == first["seq"], "a post sent again within the day was stored twice"
+    assert not _left(folder, B, comms._token(B, "b-1")), "the erased person's key came back"
+    assert len(log.all_messages(log.head())) == 2
+
+
 def test_fu3009_the_pair_channel_and_an_imported_subject_are_covered_too(monkeypatch, tmp_path):
     """B6 two entities' own channel (erase_between, reached from erase_messages) and an imported subject's erasure pass a
     torn head and torn buckets as an entity's own channel's erasure does."""
@@ -621,12 +638,14 @@ def _planted(monkeypatch, tmp_path, name):
 
     def verified(p, field, pick=lambda d: d):
         return lambda u: oi.is_mine(u, pick(get(p)), field, oi.STATED_ONLY)
+    #  CHANGED ON PURPOSE (review 1 of G82): a roster entry returned is the person's record, bound by their id (their
+    #  erasure finds it), never their place: N6 asks that it opens nothing
+    def bound(p, k):
+        return lambda u: get(p)[k].get("account_id") == u["user_id"]
     return {
-        "clinical_roster": (name, lambda u: oi.entry_is_mine(u, name, get(j("care"))[name], "account_id", None, oi.STATED_ONLY)),
-        "scholar_roster": (name, lambda u: oi.entry_is_mine(u, name, get(j("scholars"))[name], S.SCHOLAR_ACCOUNT_ID, None,
-                                                            oi.STATED_ONLY)),
-        "qa_roster": ("qa-1", lambda u: oi.entry_is_mine(u, name, get(j("gmp_roster"))["qa-1"], "account_id", None,
-                                                         oi.STATED_ONLY)),
+        "clinical_roster": (name, bound(j("care"), name)),
+        "scholar_roster": (name, bound(j("scholars"), name)),
+        "qa_roster": ("qa-1", bound(j("gmp_roster"), "qa-1")),
         "gmp_records": ("b-1", verified(j("gmp_records"), "owner_id", lambda d: d[f"{name}|b-1"])),
         "fund_allocations": ("al-1", verified(j("fund"), "requested_by", lambda d: d["allocations"][0])),
         "changes": (ids[0], verified(C._cca_path(ids[0]), "submitted_by")),
@@ -673,3 +692,21 @@ def test_fu2925_every_no_ones_store_is_returnable_to_the_account_that_holds_its_
     from agentic_core.ai.memory import memory
     from agentic_core.api import kept
     assert [kept._entry_mine(e, me) for e in memory._load_strict()] == [True], "N5"
+    #  N6 (review 1 of G82) - a returned roster entry grants no authority: not a clinical reviewer, not the scholar, not
+    #  the QA signatory, and a hold kept naming them is bound to no reviewer; granted afresh by whoever grants it
+    from agentic_core.api import scholar_review as S
+    from agentic_core.auth import owner_ids as oi
+    from agentic_core.care import hold as HD
+    from agentic_core.science import gmp_signoff as G
+    name = N["pub"]
+    assert HD.on_roster(me) is False, "N6: a returned place made them a clinical reviewer"
+    assert S.scholar_account_is(me, name) is False, "N6: a returned place made them a scholar"
+    recs = json.loads(G._p("records").read_text(encoding="utf-8"))
+    recs[G.record_key("b-9", "a-made-up-maker")] = {"record_id": "b-9", "owner_id": "a-made-up-maker", "state": "submitted"}
+    G._p("records").write_text(json.dumps(recs), encoding="utf-8")
+    got = G.sign("b-9", "qa-1", True, requested_by=name, owner_id="a-made-up-maker", requested_by_id=me["user_id"])
+    assert got["ok"] is False and got["reason"] == G.NOT_BOUND, ("N6: a returned place signed", got)
+    assert HD.keep("someone-else", name, "a made-up tool", {}, "", None)[HD.REVIEWER_ID] is None, "N6: a hold"
+    assert not oi.entry_is_mine(me, name, HD.roster()[name], "account_id", None, oi.STATED_ONLY), "N6"
+    HD.engage(name, "a made-up nurse", "the administrator")
+    assert HD.on_roster(me) is True, "N6: granted afresh, the place opens"

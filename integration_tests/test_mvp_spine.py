@@ -188668,6 +188668,13 @@ W3102R2_NAME_QUERIES_JUDGED = {
         (1, "deletes by the name only every row of a person (the erasure, by the removed name: live names are unique) "
             "or the rows api/kept.py found the caller's by the account-id rule (by kept id, or all when every row "
             "under the name is theirs)"),
+    #  CHANGED ON PURPOSE (review 1 of G82, FU-2925): the kept question's return, judged here (G82 added them unjudged)
+    ("agentic_core/ai/logger.py", "return_row", "AND owner_id = ?"):
+        (1, "binds one row chosen by its kept id; the name is a second condition only, so a row whose name changed "
+            "since it was offered is not bound (auth/record_returns.py asks the name's holder again first)"),
+    ("agentic_core/ai/logger.py", "returned_ids", "WHERE owner_id = ?"):
+        (1, "reads only which of a name's rows were returned and to which account id, for api/kept.py, which keeps "
+            "the caller's by the account-id rule (kept._theirs) and never shows the map"),
 }
 _W3102R2_NAME_COLUMNS = ("owner", "owner_id", "owner_name", "username", "user_name", "author", "learner", "account",
                          "requested_by", "submitted_by", "created_by", "registered_by", "made_by", "added_by", "by",

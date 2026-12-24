@@ -515,8 +515,8 @@ class _Log:
     #  other, so the person's readable posts are blanked as G71 blanks them. Every other reader still refuses a torn
     #  segment (503): only an erasure repairs.
     #  G82 (FU-3009) - A TORN ID OR KEY BUCKET, OR A TORN HEAD, NO LONGER REFUSES THE ERASURE EITHER. After the segments,
-    #  each torn ids/ bucket is rebuilt from the segments' rows and each torn keys/ bucket is emptied (it holds only a
-    #  day's idempotency: a post sent again with its key within that day may then be stored twice). A torn head cannot
+    #  each torn ids/ bucket is rebuilt from the segments' rows and each torn keys/ bucket from the rows of the last
+    #  day (review 1 of G82: emptied, a post sent again with its key that day was stored twice). A torn head cannot
     #  be trusted for what was committed and its bytes can hold a reader's account id, so they are replaced by a marker,
     #  {format, torn}, that is no head: it carries no sequence, every ordinary reader and writer still refuses the
     #  channel (503, never read as a fresh one), and the erasure walks it by the head rebuilt in memory, never written
@@ -558,7 +558,7 @@ class _Log:
     def repair_torn(self) -> int:
         """G77 (FU-3026), G82 (FU-3009) - for the erasures only, inside the lock: each torn segment rebuilt from what can
         be read, the rest dropped and recorded; then each torn id bucket rebuilt from the segments, each torn key bucket
-        emptied, and a torn head's bytes replaced by the marker (see above). How many files were repaired."""
+        from the last day's rows, and a torn head's bytes replaced by the marker (see above). How many files were repaired."""
         seg = self.dir / "seg"
         done = 0
         for p in sorted(seg.glob("*.json")) if seg.is_dir() else []:
@@ -643,8 +643,8 @@ class _Log:
         return sorted(out, key=lambda m: m["seq"])
 
     def _repair_buckets(self, for_what: str) -> int:
-        """G82 (FU-3009) - each torn ids/ bucket written again from the segments' rows, each torn keys/ bucket emptied,
-        each recorded first. How many."""
+        """G82 (FU-3009) - each torn ids/ bucket written again from the segments' rows, each torn keys/ bucket from the
+        rows of the last day, each recorded first. How many."""
         done, rows = 0, None
         for kind in ("ids", "keys"):
             folder = self.dir / kind
@@ -652,20 +652,27 @@ class _Log:
                 raw = self._torn_bytes(p, kind, dict)
                 if raw is None:
                     continue
-                new: Dict[str, Any] = {}
+                rows = self._rows_present() if rows is None else rows
                 if kind == "ids":
-                    rows = self._rows_present() if rows is None else rows
                     new = {m["message_id"]: m["seq"] for m in rows if isinstance(m.get("message_id"), str)
                            and self._bucket("ids", m["message_id"]) == p}
+                else:                                   # review 1 of G82: a day's keys written again from their rows,
+                    new = {t: r for t, r in self._key_entries(rows).items()     # so a post re-sent is not stored twice
+                           if self._bucket("keys", t) == p}
                 self._record_repair({"file": f"{kind}/{p.name}", "kept_entries": len(new), "lost_bytes": len(raw),
                                      "lost_sha256": hashlib.sha256(raw).hexdigest(),
-                                     "why": f"a torn {'id' if kind == 'ids' else 'key'} bucket " +
-                                            ("rebuilt from the segments" if kind == "ids" else
-                                             "emptied (a day's idempotency)") + f" for {for_what}"})
+                                     "why": f"a torn {'id' if kind == 'ids' else 'key'} bucket rebuilt from the "
+                                            f"segments{'' if kind == 'ids' else ' (the last day)'} for {for_what}"})
                 _write(p, {kind: new})
                 _log.warning("org comms: a torn %s bucket repaired for %s", kind, for_what)
                 done += 1
         return done
+
+    def _key_entries(self, rows: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+        """The idempotency entries of the rows sent within the last day, by token (as append writes them)."""
+        cut = time.time() - IDEMPOTENCY_S
+        return {_token(m["author"], m["idempotency_key"]): {"seq": m["seq"], "at": m["at"]} for m in rows
+                if m.get("author") and m.get("idempotency_key") and _epoch(m.get("at")) >= cut}
 
     def _head_doc(self) -> Optional[Dict[str, Any]]:
         """head.json when it is a whole head, else None (missing, torn, or the marker that says it was torn)."""
@@ -740,15 +747,13 @@ class _Log:
                                f"type back the last number, {last} (confirm_last). Nothing was changed.")
         self._record_repair({"file": "head.json" if h is None else "ids, keys", **took,
                              "why": "repaired by the entity's owner, the last number typed back"})
-        cut = time.time() - IDEMPOTENCY_S
         ids: Dict[pathlib.Path, Dict[str, Any]] = {}
         keys: Dict[pathlib.Path, Dict[str, Any]] = {}
         for m in rows:
             if isinstance(m.get("message_id"), str):
                 ids.setdefault(self._bucket("ids", m["message_id"]), {})[m["message_id"]] = m["seq"]
-            if m.get("author") and m.get("idempotency_key") and _epoch(m.get("at")) >= cut:
-                tok = _token(m["author"], m["idempotency_key"])
-                keys.setdefault(self._bucket("keys", tok), {})[tok] = {"seq": m["seq"], "at": m["at"]}
+        for tok, r in self._key_entries(rows).items():
+            keys.setdefault(self._bucket("keys", tok), {})[tok] = r
         for kind, want in (("ids", ids), ("keys", keys)):
             for p in torn:
                 if p.parent.name == kind:

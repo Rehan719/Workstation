@@ -28,8 +28,9 @@ week entries and the held care scores, the three rosters (clinical, scholars', Q
 requests and its allocations, a change's submitter and the kept questions. Each is read whole, and written under its own
 lock, as before. A record kept BESIDE A NAME (a roster entry, a GMP record, a request, a change, a kept question) is
 offered only to the account that holds that name now (NOT_THE_NAMED): binding it to another account would open nothing
-to them, since those stores read the name and the id. A roster entry is a place, not a paper: its return re-opens the place
-the entry already names to that name's account, and grants no other.
+to them, since those stores read the name and the id. A roster entry is a place, not a paper: its return opens the place
+the entry already names to nobody (review 1 of G82): it is that account's record, and the authority is granted
+afresh by whoever grants it.
 """
 from __future__ import annotations
 
@@ -86,7 +87,11 @@ def _entry_view(name: Any, entry: Dict[str, Any], made_at: Any) -> Dict[str, Any
 
 
 def _bind_entry(rec: Dict[str, Any], uid: str) -> None:
+    #  review 1 of G82 - the entry is the person's record (their erasure and export find it by the id), never a grant:
+    #  a returned place opens nothing until whoever grants it grants it afresh (owner_ids.RETURNED_NO_AUTHORITY)
+    from agentic_core.auth import owner_ids as oi
     rec["account_id"] = uid
+    rec[oi.RETURNED_NO_AUTHORITY] = True
 
 
 def _roster_row(label: str, path: Callable[[], Any], name_of: Callable[[str, dict], Any]) -> Dict[str, Any]:
