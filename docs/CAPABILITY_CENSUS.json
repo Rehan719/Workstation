@@ -836,13 +836,16 @@
    "sources": [
     "agentic_core/api/a2ui.py#GET /api/v1/a2ui/arrivals/{task_id}",
     "agentic_core/route_inventory.py#mounted_paths",
-    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census task_id: DRIVEN"
    ],
    "exists": true,
    "reached": "GET /api/v1/a2ui/arrivals/{task_id}",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -12551,12 +12554,15 @@
    "owner": "agentic_core.api.a2ui",
    "sources": [
     "agentic_core/api/a2ui.py#POST /api/v1/a2ui/arrivals/{task_id}/action",
-    "agentic_core/route_inventory.py#mounted_paths"
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census task_id: DRIVEN"
    ],
    "exists": true,
    "reached": "POST /api/v1/a2ui/arrivals/{task_id}/action",
    "executes": "not run here",
-   "verified": "none",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -68759,7 +68765,9 @@
      "module:agentic_core/interop/a2ui/trusted.py",
      "route_group:agentic_core/auth/core.py"
     ],
-    "guards": "none"
+    "guards": [
+     "test_w1719_"
+    ]
    },
    "exists": true,
    "reached": "the routes whose handlers are written in agentic_core/api/a2ui.py",

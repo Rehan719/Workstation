@@ -626,3 +626,12 @@ def test_w3327_the_switch_is_off_by_default_and_protected_and_no_checkout_is_mad
         modes.usable("processor_sandbox")
     assert not any(ps.SWITCH in p.read_text(encoding="utf-8", errors="replace")
                    for p in [*ROOT.glob("docker-compose*.yml"), *ROOT.glob(".env.example"), *ROOT.glob("Dockerfile*")])
+
+
+def test_g97_review2_the_rounds_local_notes_are_never_committed():
+    """Review 2 of G97: the round's notes and blinds under .lane/ are the lane's own and never ship."""
+    import subprocess
+    if not (ROOT / ".git").exists():
+        pytest.skip("not a git checkout: what is tracked cannot be read")
+    got = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", ".lane"], capture_output=True, text=True, check=True)
+    assert got.stdout.strip() == "", f"local notes are committed: {got.stdout.split()}"
