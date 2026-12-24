@@ -5,7 +5,10 @@ forecast, predict, prediction, projection, prognosis - together with a word or s
 amount, total, revenue, sales, profit, turnover, income, price, cost, value, growth, rate, a percentage or a currency
 sign) is answered refused: true, with this rule as its reason, and no figure. Nothing is asked of any model, the floor
 included, so no figure can be composed. The law tools' own "never forecasts an outcome" (agentic_core/legal/
-specialist.py) is the same rule in their words; this is the console's, read by /api/v1/native-ai/complete.
+specialist.py) is the same rule in their words; this is the console's, read by /api/v1/native-ai/complete and, since
+G99 (FU-3037), by every other conversational door: each reads specialist.reserved_help over its own free fields before
+anything runs, and that one function reads refusal() too (door_help below). A route that writes a document a person
+asked for by name (a business plan, a report) is not a conversational door and does not read it.
 
 A question about forecasting that asks for no figure ("what does a forecast field mean?") is not refused; a stored
 forecast a person's own product keeps (agentic_core/api/products.py) is a store, not an answer here. The test is plain
@@ -32,6 +35,19 @@ def refusal(text: Any) -> Optional[Dict[str, Any]]:
     if not (FORECAST.search(t) and FIGURE.search(t)):
         return None
     return {"refused": True, "refused_reason": RULE, "rule": "forecast_figure"}
+
+
+def door_help(*pairs: Any) -> Optional[Dict[str, Any]]:
+    """G99 (FU-3037) - for a conversational door, over its (name, words) fields, each on its own: the answer to give in
+    the route's own shape (specialist.reserved_help's keys, and the refusal's), or None. No model is asked."""
+    for where, words in pairs:
+        got = refusal(words)
+        if got:
+            from agentic_core.api._ai_provenance import no_reply_evidence
+            return {"said": SAID, "kind": "forecast_figure", "where": str(where), "words": "", "refusal": got,
+                    "provenance": {"served_by": "none", "is_external": False, "composed": False,
+                                   "routed_by": "forecast_rule", **no_reply_evidence(), "basis": RULE}}
+    return None
 
 
 def complete_answer(found: Dict[str, Any]) -> Dict[str, Any]:

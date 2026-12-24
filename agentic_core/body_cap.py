@@ -45,7 +45,8 @@ JSON_CHAR_BYTES_MOST = 12           # the most one character takes in JSON text:
 UPLOAD_CAPS = (
     ("POST", "/api/v1/ingest/", INGEST_CAP, "an uploaded document or recording"),
     ("POST", "/api/v1/career/uploads/auto", CAREER_CLASSIFY_CAP, "a career document to classify"),
-    ("POST", "/api/v1/avatar/transcribe", AVATAR_TRANSCRIBE_CAP, "one voice recording"),
+    ("POST", "/api/v1/avatar/transcribe", AVATAR_TRANSCRIBE_CAP,
+     "one voice recording (the route is retired, FU-3069: 410 before a byte is read; the cap its kept code reads)"),
     ("POST", "/api/v1/avatar/chat", AVATAR_CHAT_CAP, "a message with one photo as base64"),
     ("POST", "/api/v1/describe/file", ("agentic_core.describe.media", "MAX_BYTES"),
      "one file to describe, read in a contained process and not kept (W1923's own cap)"),

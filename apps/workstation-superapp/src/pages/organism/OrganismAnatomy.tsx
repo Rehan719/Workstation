@@ -339,7 +339,7 @@ export const OrganismAnatomy: React.FC = () => {
                 {Object.entries(systems.nervous.total_signals).map(([k, v]) => <Chip key={k} tone="dim">{k} {v}</Chip>)}
               </div>
               <div className="flex items-center gap-1.5 mt-2">
-                <select value={stimType} onChange={e => setStimType(e.target.value as any)}
+                <select aria-label="Signal type to stimulate" value={stimType} onChange={e => setStimType(e.target.value as any)}
                   className="text-xs bg-surface border border-subtle rounded-lg p-1.5 text-ink-secondary">
                   {['sensory', 'motor', 'reflex', 'cognitive'].map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -363,7 +363,7 @@ export const OrganismAnatomy: React.FC = () => {
           <div className="grid grid-cols-1 @[960px]:grid-cols-2 gap-3 mt-3">
             <div>
               <p className="text-xs font-semibold text-ink-muted mb-1">Signal feed (latest 25)</p>
-              <div className="max-h-36 overflow-y-auto space-y-0.5">
+              <div role="region" aria-label="Signal feed" tabIndex={0} className="max-h-36 overflow-y-auto space-y-0.5">
                 {signalsUnread && signals.length === 0 && (
                   <p className="text-xs text-warn italic" data-testid="anatomy-signals-unread">The signal feed could not be read, so this is not a feed of none.</p>
                 )}
@@ -378,7 +378,7 @@ export const OrganismAnatomy: React.FC = () => {
               <p className="text-xs font-semibold text-ink-muted mb-1">
                 Healing log {healLog && <span className="normal-case">· showing {healLog.events.length} of {healLog.events_ever} events ever (cap {healLog.capacity})</span>}
               </p>
-              <div className="max-h-36 overflow-y-auto space-y-0.5">
+              <div role="region" aria-label="Healing log" tabIndex={0} className="max-h-36 overflow-y-auto space-y-0.5">
                 {(healLog?.events || []).slice().reverse().map((e, i) => (
                   <p key={i} className="text-xs text-ink-muted truncate">{e.ts.slice(11, 19)} · {e.endpoint} → <span className="text-warn">{e.state}</span> — {e.reason}</p>
                 ))}
@@ -507,7 +507,7 @@ export const OrganismAnatomy: React.FC = () => {
                   className="text-xs font-black uppercase px-2 py-1 rounded-lg border border-subtle text-ink-muted hover:text-ink flex items-center gap-1">
                   {busy === 'mutate' ? '…' : <><Play size={10} /> Mutate</>}
                 </button>
-                <select value={crossB} onChange={e => setCrossB(e.target.value)}
+                <select aria-label="Genome to cross with" value={crossB} onChange={e => setCrossB(e.target.value)}
                   className="text-xs bg-surface border border-subtle rounded-lg p-1 text-ink-muted max-w-36">
                   <option value="">× cross with…</option>
                   {(genomes ?? []).filter(g => g.genome_id !== selGenome.genome_id).map(g => <option key={g.genome_id} value={g.genome_id}>{g.entity_name}</option>)}

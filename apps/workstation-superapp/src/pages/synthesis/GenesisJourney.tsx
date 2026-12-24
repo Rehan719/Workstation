@@ -902,7 +902,7 @@ export const GenesisJourney: React.FC = () => {
         ];
         const currentIdx = steps.findIndex(s => !s.done);
         return (
-          <div className="flex items-stretch gap-2 overflow-x-auto pb-1">
+          <div role="region" aria-label="Steps of the journey" tabIndex={0} className="flex items-stretch gap-2 overflow-x-auto pb-1">
             {steps.map((s, i) => {
               const isCurrent = i === currentIdx;
               return (

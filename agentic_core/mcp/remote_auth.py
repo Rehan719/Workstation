@@ -168,18 +168,19 @@ def own_grant(acct: Any) -> Optional[Dict[str, Any]]:
 # ── the token's record, in the one ledger ────────────────────────────────────────────────────────────────────────────
 def _mark(match: Callable[[Dict[str, Any]], bool]) -> List[str]:
     """Stamp every matching unrevoked token record revoked (nothing is deleted); their ids."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     from agentic_core.mcp import grants
     p = grants.ledger_path()
     if not p.exists():
         return []
     with store_lock(p):
-        rows = read_json_strict(p, list, expect=list)
+        rows = ledger_ends.load(p)
         hit = [r for r in rows if isinstance(r, dict) and r.get("kind") == KIND and not r.get("revoked_at") and match(r)]
         for r in hit:
             r["revoked_at"] = grants._stamp(grants._now())
         if hit:
-            atomic_write_json(p, rows)
+            ledger_ends.save(p, rows)
     return [str(r.get("id")) for r in hit]
 
 
@@ -195,7 +196,8 @@ def end_every_token() -> int:
 def issue(client_id: str, grant: Dict[str, Any], acct: Dict[str, Any], audience: str) -> Tuple[str, Dict[str, Any]]:
     """A token and its record. The person's oldest tokens past TOKENS_PER_PERSON are revoked in the same write."""
     from agentic_core.auth import core, owner_ids
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     from agentic_core.mcp import grants
     now = grants._now()
     until = min(now + datetime.timedelta(seconds=TOKEN_SECONDS), grants._parse(grant.get("expires_at")) or now)
@@ -207,13 +209,13 @@ def issue(client_id: str, grant: Dict[str, Any], acct: Dict[str, Any], audience:
            "made_at_terminal": False, "revoked_at": None}
     p = grants.ledger_path()
     with store_lock(p):
-        rows = read_json_strict(p, list, expect=list)
+        rows = ledger_ends.load(p)
         live = [r for r in rows if isinstance(r, dict) and r.get("kind") == KIND
                 and r.get("account_id") == rec["account_id"] and grants.state_word(r, now) == "current"]
         for r in sorted(live, key=lambda r: str(r.get("made_at")))[:max(0, len(live) - TOKENS_PER_PERSON + 1)]:
             r["revoked_at"] = rec["made_at"]
         rows.append(rec)
-        atomic_write_json(p, rows)
+        ledger_ends.save(p, rows)
     return token, rec
 
 

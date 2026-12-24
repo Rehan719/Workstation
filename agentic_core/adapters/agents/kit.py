@@ -93,6 +93,7 @@ class Agent:
     use_row: Optional[str] = None              # its docs/PERMITTED_USE.json row (a hosted provider's)
     basis: str = "from memory; checked at the Owner's sitting (1) against the pinned release"
     notes: Tuple[str, ...] = ()
+    bundle: bool = False                       # G99 (FU-3055): its release is a folder of files, each of them checked
 
     @property
     def switch(self) -> str:
@@ -113,7 +114,7 @@ AGENTS: Dict[str, Agent] = {
     "gemini_cli": Agent(
         name="gemini_cli", product="Gemini CLI (a hosted provider's coding-agent client, speaking ACP)",
         transport="acp", licence="Apache-2.0", brief="OS-03c (W3011); AP-23 (W3322)", hosted=True,
-        use_row="agent_hosted_gemini_cli", notes=("driven over ACP by interop/acp_client/",)),
+        use_row="agent_hosted_gemini_cli", bundle=True, notes=("driven over ACP by interop/acp_client/",)),
     "codex_cli": Agent(
         name="codex_cli", product="Codex CLI (a hosted provider's coding-agent client)", transport="cli",
         licence="Apache-2.0", brief="OS-03c (W3011)", hosted=True, use_row="agent_hosted_codex_cli"),
@@ -227,6 +228,85 @@ def pin_refusal(agent: Agent, program: Any, pins: Optional[Dict[str, Dict[str, A
         return f"refused: {agent.product}'s program is not present here as a file; nothing was started"
     if sha256_file(program) != want:
         return f"refused: {agent.product}'s program is not the pinned release (its sha256 differs); nothing was started"
+    return bundle_refusal(agent, program, pin) if agent.bundle else None
+
+
+#  G99 (FU-3055; W3446) - A PROGRAM THAT IS A FOLDER OF FILES. Gemini CLI's release is an archive of hundreds of files
+#  and its pin names the entry file's checksum, so a changed file beside it would have started unnoticed. Before such an
+#  agent starts, the downloaded archive itself (the pin's release_file, kept beside the unpacked folder, never inside
+#  it) is compared with the pin's own checksum of it, and every file of the folder with the archive's own: each one the
+#  archive's by name and content, none more, none fewer, none a link. Read again at every start.
+BUNDLE_FILES_MOST = 20_000
+BUNDLE_BYTES_MOST = 2 * 1024 * 1024 * 1024
+
+
+def _archive_files(archive: pathlib.Path) -> Dict[str, str]:
+    """{member name: sha256} of a zip's files, streamed; ValueError for one that is not plain (a name that leaves its
+    folder, a name given twice, a link, or one past the bounds)."""
+    import stat
+    import zipfile
+    out: Dict[str, str] = {}
+    total = 0
+    with zipfile.ZipFile(archive) as z:
+        for m in z.infolist():
+            if m.is_dir():
+                continue
+            parts = pathlib.PurePosixPath(m.filename).parts
+            if not parts or m.filename.startswith("/") or ".." in parts or "\\" in m.filename or m.filename in out \
+                    or stat.S_ISLNK(m.external_attr >> 16) or len(out) >= BUNDLE_FILES_MOST:
+                raise ValueError("not a plain archive")
+            h = hashlib.sha256()
+            with z.open(m) as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    total += len(chunk)
+                    if total > BUNDLE_BYTES_MOST:
+                        raise ValueError("larger than the bound")
+                    h.update(chunk)
+            out["/".join(parts)] = h.hexdigest()
+    return out
+
+
+def bundle_refusal(agent: Agent, program: Any, pin: Dict[str, Any]) -> Optional[str]:
+    """Why the folder this program stands in is not the pinned release, whole, or None."""
+    no = f"refused: {agent.product}'s folder is not the pinned release: "
+    want, name, entry = pin.get("release_sha256"), pin.get("release_file"), pin.get("program")
+    if not (isinstance(want, str) and re.fullmatch(r"[0-9a-f]{64}", want) and isinstance(name, str) and name
+            and pathlib.PurePath(name).name == name and isinstance(entry, str) and entry):
+        return no + "its pin names no release file to check it against; nothing was started"
+    prog = pathlib.Path(str(program)).absolute()
+    #  the unpacked folder is the nearest one above the entry file that the pin's own release file is kept beside
+    for up in range(0, min(4, len(prog.parents) - 1)):
+        root = prog.parents[up]
+        archive = root.parent / name
+        if archive.is_file() and not archive.is_symlink():
+            break
+    else:
+        return no + "the downloaded release file is not kept beside it, so nothing can be checked; nothing was started"
+    try:
+        if sha256_file(archive) != want:
+            return no + "the release file's sha256 is not the pin's; nothing was started"
+        files = _archive_files(archive)
+        rel = prog.relative_to(root).as_posix()
+        if pathlib.PurePosixPath(rel).name != pathlib.PurePosixPath(entry).name or rel not in files:
+            return no + "the program is not the release's entry file; nothing was started"
+        seen = set()
+        for at, dirs, names in os.walk(root):
+            for n in dirs + names:
+                p = pathlib.Path(at) / n
+                r = p.relative_to(root).as_posix()
+                if p.is_symlink():
+                    return no + "it holds a link; nothing was started"
+                if n in dirs:
+                    continue
+                if r not in files:
+                    return no + "it holds a file the release does not; nothing was started"
+                if not p.is_file() or sha256_file(p) != files[r]:
+                    return no + "one of its files is not the release's; nothing was started"
+                seen.add(r)
+        if seen != set(files):
+            return no + "a file of the release is missing from it; nothing was started"
+    except Exception:                                   # noqa: BLE001 - a folder not read whole starts nothing
+        return no + "it could not be read whole; nothing was started"
     return None
 
 

@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import csv
 import datetime
+import hashlib
 import io
 import json
 import re
@@ -211,6 +212,46 @@ def _commit(mandate_id: str, key: str, *, schema: Optional[List[List[str]]], new
 def resume(mandate_id: str, kind: str, source: str, obj: str, *, by: Any, reason: str) -> Dict[str, Any]:
     """A paused pulled source resumed by a PERSON, the mandate's representative: the checkpoint is kept; a drift
     resumed adopts the schema it paused on (the person has seen it)."""
+    return _resume_key(mandate_id, _key(kind, source, obj), by=by, reason=reason)
+
+
+#  G99 (FU-3044; W3446) - EVERY PAUSED SOURCE OF A MANDATE, for the Command Centre: the pulled ones (kept under
+#  "<kind>:<source>|<object>") and the SQLite ones ("<source>|<table>") share the one polling store.
+KINDS = ("rest", "sftp", "sql_server")
+
+
+def _paused_id(key: str) -> str:
+    """A paused source's id at the page: a digest of its key, so no imported name is ever sent back as an address."""
+    return "ps-" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:24]
+
+
+def paused(mandate_id: str) -> List[Dict[str, Any]]:
+    """Each source waiting for a person: {paused_id, kind, source, object, why, since}. `source` and `object` are
+    imported names; `why` is this package's own sentence, in counts only."""
+    out = []
+    for key, e in sorted(SQ._cursors_read(mandate_id).items()):
+        p = e.get("paused") if isinstance(e, dict) else None
+        if not isinstance(p, dict):
+            continue
+        kind, sep, rest = key.partition(":")
+        if not (sep and kind in KINDS):
+            kind, rest = SQ.KIND, key
+        source, _, obj = rest.partition("|")
+        out.append({"paused_id": _paused_id(key), "kind": kind, "source": source, "object": obj,
+                    "why": str(p.get("why") or ""), "since": p.get("at")})
+    return out
+
+
+def resume_paused(mandate_id: str, paused_id: str, *, by: Any, reason: str) -> Dict[str, Any]:
+    """resume() by the id paused() gave: the same person, the same rules, whichever kind the source is."""
+    key = next((k for k in SQ._cursors_read(mandate_id) if _paused_id(k) == paused_id), None) \
+        if M.valid_id(mandate_id) and isinstance(paused_id, str) else None
+    if key is None:
+        raise Refused("no paused source by that id", 404)
+    return _resume_key(mandate_id, key, by=by, reason=reason)
+
+
+def _resume_key(mandate_id: str, key: str, *, by: Any, reason: str) -> Dict[str, Any]:
     from agentic_core.migration.spec import person_refusal
     rec = M.current(mandate_id) if M.valid_id(mandate_id) else None
     if rec is None or not M.is_representative(by, rec):
@@ -218,7 +259,6 @@ def resume(mandate_id: str, kind: str, source: str, obj: str, *, by: Any, reason
     why = person_refusal(by)
     if why:
         raise Refused(why, 403)
-    key = _key(kind, source, obj)
     with SQ._cursors_lock(mandate_id):
         d = SQ._cursors_read(mandate_id)
         e = d.get(key)

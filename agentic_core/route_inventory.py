@@ -195,6 +195,8 @@ ROUTE_CLASS = {
     ("GET", "/api/v260/user/preferences"): (RETIRED, "W692: retired, 410 to everyone (USER_PREFERENCES_ROUTE_RETIRED)"),
     ("GET", "/api/v260/user/recommendations"): (RETIRED, "W692: retired with the preferences route, 410 to everyone"),
     ("POST", "/api/v260/user/activity"): (RETIRED, "W692: retired with the preferences route, 410 to everyone"),
+    #  G99 (FU-3069) - a voice is heard by the local transcriber alone (POST /api/v1/describe/voice)
+    ("POST", "/api/v1/avatar/transcribe"): (RETIRED, "G99: retired, 410 to everyone (AVATAR_TRANSCRIBE_RETIRED)"),
 }
 #  F03 (W1972; W2502's brief) - THE DIGITAL TWIN STORE IS ITS OWNERS': its five routes (agentic_core/api/digital_twin.py).
 #  The three keyed on a twin's id (a read, a scenario, an optimisation) are DRIVEN by test_w1719_'s "model_id" recipe (a

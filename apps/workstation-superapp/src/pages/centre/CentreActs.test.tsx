@@ -7,7 +7,7 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Centre } from './Centre';
+import { AskApproval, Centre, PausedSource, StateCharset } from './Centre';
 
 const PEER = 'peer-' + '1'.repeat(32);
 const fact = (state: string, value: boolean | null, basis: string) => ({ state, value, basis });
@@ -93,5 +93,53 @@ describe('the Collaboration tab\'s acts (G88)', () => {
     expect(sent.map(s => s.url)).toContain('/api/v1/interop/centre/card');
     expect(sent.map(s => s.url)).not.toContain('/api/v1/interop/a2a/card');
     expect(container.querySelector('a[href]')).toBeNull();
+  });
+});
+
+// G99 (FU-3040, FU-3041, FU-3044; W3446) - the Command Centre's three acts for the mandate's representative.
+describe('the representative\'s asks, charset and resume (G99)', () => {
+  const MID = 'made-up-mandate';
+  const P = { paused_id: 'ps-' + 'a'.repeat(24), kind: 'rest', source: { untrusted: '"crm"' }, object: { untrusted: '"<b>orders</b>"' },
+    since: '2026-12-24T00:00:00Z', basis: 'the cursor went backwards (the newest value is below the checkpoint)' };
+  for (const theme of ['light', 'dark']) {
+    it(`an approval is asked for by the step's or the upload's id alone, and asking decides nothing (${theme})`, async () => {
+      document.documentElement.dataset.appearance = theme;
+      const url = `/api/v1/migrations/${MID}/approvals`;
+      const sent = serve({ [`POST ${url}`]: [200, {}] });
+      render(<><AskApproval mid={MID} of={{ step_id: 's-1' }} /><AskApproval mid={MID} of={{ item_id: 'up-1' }} /></>);
+      fireEvent.click(screen.getByTestId('centre-ask-s-1'));
+      await waitFor(() => expect(screen.getByTestId('centre-ask-said-s-1').textContent).toContain('nothing is decided by asking'));
+      fireEvent.click(screen.getByTestId('centre-ask-up-1'));
+      await waitFor(() => expect(screen.getByTestId('centre-ask-said-up-1').textContent).toContain('nothing is decided by asking'));
+      expect(sent).toEqual([{ url, method: 'POST', body: { step_id: 's-1' } }, { url, method: 'POST', body: { item_id: 'up-1' } }]);
+    });
+  }
+
+  it('a charset is sent only once typed, and a refusal is said in the server\'s words', async () => {
+    const url = `/api/v1/migrations/${MID}/files/charset`;
+    const sent = serve({ [`POST ${url}`]: [422, { detail: "made-up: the file's bytes are not text in euc-kr" }] });
+    render(<StateCharset mid={MID} item="up-1" basis="2 record(s) read under a guessed charset wait for a person to state it" />);
+    expect(screen.getByTestId('centre-charset-up-1').textContent).toContain('2 record(s)');
+    const go = screen.getByRole('button', { name: 'State the charset' }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('the charset of up-1'), { target: { value: ' euc-kr ' } });
+    fireEvent.click(go);
+    await waitFor(() => expect(screen.getByTestId('centre-charset-said-up-1').textContent).toContain('not text in euc-kr'));
+    expect(sent).toEqual([{ url, method: 'POST', body: { item_id: 'up-1', charset: 'euc-kr' } }]);
+  });
+
+  it('a paused source says why, its names as text, and is resumed only with a reason typed', async () => {
+    const url = `/api/v1/migrations/${MID}/sources/resume`;
+    const sent = serve({ [`POST ${url}`]: [200, {}] });
+    const { container } = render(<ul><PausedSource mid={MID} p={P} /></ul>);
+    const row = screen.getByTestId(`centre-paused-${P.paused_id}`);
+    expect(row.textContent).toContain('the cursor went backwards');
+    expect(container.querySelector('b')).toBeNull();
+    const go = screen.getByRole('button', { name: 'Resume this source' }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Why it may go on'), { target: { value: 'put back on purpose' } });
+    fireEvent.click(go);
+    await waitFor(() => expect(screen.getByTestId(`centre-paused-said-${P.paused_id}`).textContent).toContain('its checkpoint is kept'));
+    expect(sent).toEqual([{ url, method: 'POST', body: { paused_id: P.paused_id, reason: 'put back on purpose' } }]);
   });
 });

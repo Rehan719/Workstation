@@ -79,6 +79,7 @@ NOT_EXPORTED_DIRS = ("migration_bundle",)
 #  register stores a bundle never walks for rows: appended-only ledgers no restore puts back (ops/snapshots.py
 #  NEVER_RESTORED), each read on its own path (security) or not at all
 NEVER_WALKED = ("erasure_journal.jsonl", "names_history.json", "access_grant_log.jsonl", "mcp/grants.json",
+                "mcp/grants.ends.jsonl",
                 "migration_customer_import_release.json", "ops_support_consents.json", "ops_entity_actions.json")
 
 

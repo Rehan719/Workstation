@@ -17165,6 +17165,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/approvals",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/approvals",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/approvals",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/approvals/{cca_id}/decide",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -17367,6 +17387,26 @@
    "nature_basis": "the endpoint of resource:migration_reader_sqlite: the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
   },
   {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/files/charset",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/files/charset",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/files/charset",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/files/ticket",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -17417,6 +17457,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/revoke",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/sources/resume",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/sources/resume",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/sources/resume",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -71093,7 +71153,7 @@
    "id": "route_group:agentic_core/api/migrations.py",
    "kind": "route_group",
    "owner": "agentic_core.api.migrations",
-   "what": "33 route path(s) whose handlers are written in agentic_core/api/migrations.py",
+   "what": "35 route path(s) whose handlers are written in agentic_core/api/migrations.py",
    "sources": [
     "agentic_core/api/migrations.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -71115,12 +71175,15 @@
      "module:agentic_core/migration/centre.py",
      "module:agentic_core/migration/crosswalk.py",
      "module:agentic_core/migration/equivalence.py",
+     "module:agentic_core/migration/execute.py",
      "module:agentic_core/migration/fidelity.py",
      "module:agentic_core/migration/mandate.py",
+     "module:agentic_core/migration/sources/remote.py",
      "module:agentic_core/migration/sources/sql.py",
      "module:agentic_core/migration/spec.py",
      "module:agentic_core/migration/staging.py",
      "module:agentic_core/migration/tickets.py",
+     "module:agentic_core/ops/approvals.py",
      "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/auth/core.py"
     ],
@@ -77088,7 +77151,8 @@
     "file": "agentic_core/ai/forecast_rule.py",
     "is": null,
     "imports": [
-     "agentic_core/ai/native/orchestrator.py"
+     "agentic_core/ai/native/orchestrator.py",
+     "agentic_core/api/_ai_provenance.py"
     ],
     "stores": []
    },
@@ -78380,12 +78444,15 @@
      "agentic_core/migration/centre.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/equivalence.py",
+     "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/sources/remote.py",
      "agentic_core/migration/sources/sql.py",
      "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py",
-     "agentic_core/migration/tickets.py"
+     "agentic_core/migration/tickets.py",
+     "agentic_core/ops/approvals.py"
     ],
     "stores": []
    },
@@ -79806,6 +79873,7 @@
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/ledger_ends.py",
      "agentic_core/mcp/grants.py",
      "agentic_core/migration/__init__.py",
      "agentic_core/notifications.py",
@@ -82623,6 +82691,7 @@
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/ledger_ends.py",
      "agentic_core/interop/peers.py",
      "agentic_core/mcp/grants.py",
      "agentic_core/mcp/perimeter.py",
@@ -82638,6 +82707,16 @@
     "imports": [
      "agentic_core/interop/proto_schema.py",
      "agentic_core/model_tag.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/ledger_ends.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/interop/stop.py",
+     "agentic_core/mcp/grants.py"
     ],
     "stores": []
    },
@@ -82699,6 +82778,7 @@
      "agentic_core/capability_lifecycle.py",
      "agentic_core/config.py",
      "agentic_core/interop/admit.py",
+     "agentic_core/interop/ledger_ends.py",
      "agentic_core/interop/mesh_private.py",
      "agentic_core/interop/revocations.py",
      "agentic_core/mcp/grants.py",
@@ -82742,6 +82822,7 @@
     "imports": [
      "agentic_core/config.py",
      "agentic_core/interop/delegation.py",
+     "agentic_core/interop/ledger_ends.py",
      "agentic_core/interop/peers.py",
      "agentic_core/mcp/grants.py",
      "agentic_core/organism/jobs.py",
@@ -83093,6 +83174,7 @@
     "file": "agentic_core/legal/specialist.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/where_help.py",
      "agentic_core/config.py",
@@ -83300,6 +83382,7 @@
      "agentic_core/capability_lifecycle.py",
      "agentic_core/config.py",
      "agentic_core/interop/delegation.py",
+     "agentic_core/interop/ledger_ends.py",
      "agentic_core/mcp/grants.py"
     ],
     "stores": []
@@ -83314,6 +83397,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/capability_lifecycle.py",
      "agentic_core/config.py",
+     "agentic_core/interop/ledger_ends.py",
      "agentic_core/interop/revocations.py",
      "agentic_core/mcp/federation.py"
     ],
@@ -83425,6 +83509,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/second_factor.py",
      "agentic_core/config.py",
+     "agentic_core/interop/ledger_ends.py",
      "agentic_core/interop/peers.py",
      "agentic_core/interop/stop.py",
      "agentic_core/mcp/grants.py"
@@ -83671,6 +83756,7 @@
      "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/sources/remote.py",
      "agentic_core/migration/staging.py"
     ],
     "stores": []

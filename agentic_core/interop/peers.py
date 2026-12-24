@@ -168,7 +168,8 @@ def add(label: Any, peer_kind: Any, protocols: Any, entities: Any = (), methods:
     both, no token is ever issued to it); no other caller has either. The record carries no key: key issue makes one.
     Returns the record."""
     from agentic_core.auth import owner_ids
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     grants = _ledger()
     if not isinstance(label, str) or not LABEL.match(label) or ID_SCREEN.search(label):
         raise Refused("refused: a label is a plain name of 1 to 40 letters, digits, spaces, dots, dashes or "
@@ -199,21 +200,22 @@ def add(label: Any, peer_kind: Any, protocols: Any, entities: Any = (), methods:
            "revoked_at": None, **({"redirect_uris": back, "origins": froms} if back or froms else {})}
     p = grants.ledger_path()
     with store_lock(p):
-        ledger = read_json_strict(p, list, expect=list)
+        ledger = ledger_ends.load(p)
         ledger.append(rec)
-        atomic_write_json(p, ledger)
+        ledger_ends.save(p, ledger)
     return rec
 
 
 def _mutate(peer_id: Any, change) -> Any:
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     from agentic_core.interop import revocations
     if not isinstance(peer_id, str) or not PEER_ID.match(peer_id):
         raise Refused("refused: no caller by that id")
     grants = _ledger()
     p = grants.ledger_path()
     with store_lock(p):
-        ledger = read_json_strict(p, list, expect=list)
+        ledger = ledger_ends.load(p)
         hit = [r for r in ledger if isinstance(r, dict) and r.get("kind") == KIND and r.get("id") == peer_id]
         if not hit:
             raise Refused("refused: no caller by that id")
@@ -222,7 +224,7 @@ def _mutate(peer_id: Any, change) -> Any:
         revocations.overlay(hit[0], revocations.marks())
         out = change(hit[0])
         revocations.keep(ledger)
-        atomic_write_json(p, ledger)
+        ledger_ends.save(p, ledger, moving=peer_id)     # G99 (FU-3056): a held state, and the way out of it
     return out
 
 

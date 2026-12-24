@@ -165,7 +165,8 @@ def propose(provider: Any, consumer: Any, tools: Any, days: Any, *, side: Any, b
     """One side's owner proposes, and so decides for their side; the agreement is in force only when the other side's
     owner decides too (decide()). Refused: ids, tools not S0, days out of 1..MAX_DAYS, depth other than one, transitive
     asked for, a person without authority on this side, a pair already open, a cycle."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     G = _grants()
     if not (isinstance(provider, str) and ENTITY.match(provider) and isinstance(consumer, str)
             and ENTITY.match(consumer)):
@@ -203,31 +204,32 @@ def propose(provider: Any, consumer: Any, tools: Any, days: Any, *, side: Any, b
     p = G.ledger_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(p):
-        ledger = read_json_strict(p, list, expect=list)
+        ledger = ledger_ends.load(p)
         live = [r for r in ledger if isinstance(r, dict) and r.get("kind") == G.KIND_AGREEMENT and _live(r, now)]
         if any(r.get("provider") == provider and r.get("consumer") == consumer for r in live):
             raise Refused("refused: an agreement for that pair stands; revoke it first")
         if cycle_with(provider, consumer, [r for r in ledger if isinstance(r, dict)]):
             raise Refused("refused: that agreement would close a cycle")
         ledger.append(rec)
-        atomic_write_json(p, ledger)
+        ledger_ends.save(p, ledger)
     return dict(rec)
 
 
 def _mutate(agreement_id: Any, change: Callable[[Dict[str, Any], List[Dict[str, Any]]], Any]) -> Any:
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     G = _grants()
     if not isinstance(agreement_id, str) or not AGR_ID.match(agreement_id):
         raise Refused("refused: no agreement by that id")
     p = G.ledger_path()
     with store_lock(p):
-        ledger = read_json_strict(p, list, expect=list)
+        ledger = ledger_ends.load(p)
         hit = [r for r in ledger if isinstance(r, dict) and r.get("kind") == G.KIND_AGREEMENT
                and r.get("id") == agreement_id]
         if not hit:
             raise Refused("refused: no agreement by that id")
         out = change(hit[0], [r for r in ledger if isinstance(r, dict)])
-        atomic_write_json(p, ledger)
+        ledger_ends.save(p, ledger)
     return out
 
 
