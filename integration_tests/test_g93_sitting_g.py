@@ -187,6 +187,10 @@ def test_g93_pins_the_programs_own_checksum_passes_and_the_release_files_never_d
     if rows["FU-3055"]["status"] == "open":
         why = pins["gemini_cli"]["why"]
         assert "FU-3055" in why and "nothing checks an unpacked folder" in why and "checked before" not in why, why
+    else:   # CHANGED ON PURPOSE at G99's landing (W3446): G99 built FU-3055, and the pin's words say what is checked now
+        why = pins["gemini_cli"]["why"]
+        assert "FU-3055" in why and "nothing checks an unpacked folder" not in why, why
+        assert "every file in its folder is the release's" in why and "bundle_refusal" in why, why
     lock =(ROOT / "locks/worker/openhands.txt").read_text(encoding="utf-8")
     assert "# status: pending" in lock
     prog, archive = tmp_path / "opencode", tmp_path / "opencode.tar.gz"
@@ -398,8 +402,19 @@ def test_g93_review1_the_gemini_pin_says_its_bundle_is_not_checked_when_it_start
     files are checked by it. Red before review 1: the gemini pin said they were 'checked before it is unpacked'."""
     from agentic_core.adapters.agents import kit
     code = re.sub(r'"""[\s\S]*?"""', "", (ROOT / "agentic_core/adapters/agents/kit.py").read_text(encoding="utf-8"))
-    assert "release_sha256" not in code.replace('"release_sha256"', "")
-    for n, p in kit.read_pins().items():
-        assert not re.search(r"\bchecked\b", p["why"].split("release_sha256", 1)[-1]) or "not checked" in p["why"], n
-    g = kit.read_pins()["gemini_cli"]["why"]
-    assert "FU-3055" in g and "not checked" in g
+    rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
+    if rows["FU-3055"]["status"] == "open":
+        assert "release_sha256" not in code.replace('"release_sha256"', "")
+        for n, p in kit.read_pins().items():
+            assert not re.search(r"\bchecked\b", p["why"].split("release_sha256", 1)[-1]) or "not checked" in p["why"], n
+        g = kit.read_pins()["gemini_cli"]["why"]
+        assert "FU-3055" in g and "not checked" in g
+    else:
+        #  CHANGED ON PURPOSE at G99's landing (W3446): G99 built FU-3055. The kit now reads release_sha256, in
+        #  bundle_refusal only (the pin's own release file compared before a folder release starts), and the gemini pin
+        #  says its folder is checked whole instead of "not checked".
+        body = code.split("def bundle_refusal", 1)
+        assert "release_sha256" not in body[0].split("def pin_refusal", 1)[0].replace('"release_sha256"', "")
+        assert 'pin.get("release_sha256")' in body[1].split("\ndef ", 1)[0]
+        g = kit.read_pins()["gemini_cli"]["why"]
+        assert "FU-3055" in g and "not checked" not in g and "every file in its folder is the release's" in g, g

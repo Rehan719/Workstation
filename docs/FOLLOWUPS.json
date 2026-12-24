@@ -50692,11 +50692,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.22",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3446",
       "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: a roll of the job store keeps, on its roll row, the work units given to each delegation's jobs it moved out (jobs.rolled_units), and delegation._units_left counts them; a sum older than 48 hours is dropped, a delegation standing at most 24. Guard: integration_tests/test_g99_cleanup.py test_fu3008_ (blind red). Review 1: no snapshot restore puts an older job store back (ops/snapshots.NEVER_RESTORED_COUNTS; test_g99_review1_no_restore_). Review 2: a job still running through a roll is counted once (test_g99_review2_a_job_still_running_). Fix run: nor an older admissions store, which would let a single-use delegation be asked again (test_g99_fix_no_restore_).",
       "slot_source": "P17.22 (AP-23): the delegation's limits, beside FU-3000",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: a roll of the job store keeps, on its roll row, the work units given to each delegation's jobs it moved out (jobs.rolled_units), and delegation._units_left counts them; a sum older than 48 hours is dropped, a delegation standing at most 24. Guard: integration_tests/test_g99_cleanup.py test_fu3008_ (blind red). Review 1: no snapshot restore puts an older job store back (ops/snapshots.NEVER_RESTORED_COUNTS; test_g99_review1_no_restore_). Review 2: a job still running through a roll is counted once (test_g99_review2_a_job_still_running_). Fix run: nor an older admissions store, which would let a single-use delegation be asked again (test_g99_fix_no_restore_). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3009",
@@ -50770,7 +50775,7 @@
       "slot": "P3.30",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: legal/specialist.reserved_help, which every conversational door reads before anything runs, ends in ai/forecast_rule.door_help, so each refuses a forecast figure by the one stated rule in its own shape. The routes that write a document a person asked for by name (a plan, a report) are not conversational doors and do not read it. Guard: integration_tests/test_g99_cleanup.py test_fu3037_ (blind red). Review 1: an ask split over a door's first field and another, or written with hidden or full-width characters, is refused too (test_g99_review1_a_forecast_ask_). Review 2: a guard drives every answering door by itself (test_g99_review2_every_answering_door_), and the AI in an entity's channel refuses the task too (org/ai_participant.ask). The analysing and document doors are FU-4102.",
+      "note": "BUILT IN PART (G99, 2026-12-24) under W3446, the one rule on the conversational doors and the entity channel; the row stays OPEN at G99's landing: legal/specialist.reserved_help, which every conversational door reads before anything runs, ends in ai/forecast_rule.door_help, so each refuses a forecast figure by the one stated rule in its own shape. The routes that write a document a person asked for by name (a plan, a report) are not conversational doors and do not read it. Guard: integration_tests/test_g99_cleanup.py test_fu3037_ (blind red). Review 1: an ask split over a door's first field and another, or written with hidden or full-width characters, is refused too (test_g99_review1_a_forecast_ask_). Review 2: a guard drives every answering door by itself (test_g99_review2_every_answering_door_), and the AI in an entity's channel refuses the task too (org/ai_participant.ask). G99's landing (W3446, 2026-12-24): still left: the analysing and document doors (G99's duplicate row FU-3075 dropped as this same work). For the Owner to confirm or change, the recommendation: the platform never generates forecast figures; a person may type their own assumed figures only into their own planning document, shown to them as 'your assumption', never on a public page, an export to others or anything the platform composes.",
       "slot_source": "a disclosed limit of G84's forecast rule beyond P12.6's AE10 route: the tier-3 queue (P3.30), one row per region",
       "tier": 3
     },
@@ -50823,10 +50828,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3446",
       "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: POST /api/v1/migrations/{id}/approvals: the representative files the request of their own A2 step or held upload, its kind, arguments and digest read from the mandate's record; filed twice it is the same request; nothing is decided by filing. The Command Centre has the button. Guards: integration_tests/test_g99_cleanup.py test_fu3040_ (two; blind red); the page's rendered legs are in CentreActs.test.tsx, not run in this round (no node_modules). Review 2: a request past its own expiry no longer stands in the way of a new one (test_g99_review2_a_request_past_its_expiry_).",
-      "slot_source": "the Command Centre (BM-20, P16.23) is where the representative acts on their own migration's approvals; found by G87 beside FU-2640"
+      "slot_source": "the Command Centre (BM-20, P16.23) is where the representative acts on their own migration's approvals; found by G87 beside FU-2640",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: POST /api/v1/migrations/{id}/approvals: the representative files the request of their own A2 step or held upload, its kind, arguments and digest read from the mandate's record; filed twice it is the same request; nothing is decided by filing. The Command Centre has the button. Guards: integration_tests/test_g99_cleanup.py test_fu3040_ (two; blind red); the page's rendered legs are in CentreActs.test.tsx, not run in this round (no node_modules). Review 2: a request past its own expiry no longer stands in the way of a new one (test_g99_review2_a_request_past_its_expiry_). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3041",
@@ -50842,11 +50852,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3446",
       "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: POST /api/v1/migrations/{id}/files/charset (staging.state_charset): the representative states the charset of an upload read under a guess, from a fixed list; the bytes that landed are read again under it and the answered exceptions are kept with who answered. Guard: integration_tests/test_g99_cleanup.py test_fu3041_ (blind red); rendered legs as FU-3040's. Before: G89 landing (W3430, 2026-12-24): the Centre rows it was slotted to ride (FU-2973) closed at G87's landing first, so it names the routes file a person's confirmation would be posted through (agentic_core/api/migrations.py) and rides FU-3040's representative routes. Review 2: a Latin-1 file driven from held to validated (test_g99_review2_a_latin1_file_).",
       "slot_source": "the representative's acts on the Command Centre's migration page (BM-20, P16.23) are where a person confirms a held upload's charset; it rides the Centre's open rows (centre.py)",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: POST /api/v1/migrations/{id}/files/charset (staging.state_charset): the representative states the charset of an upload read under a guess, from a fixed list; the bytes that landed are read again under it and the answered exceptions are kept with who answered. Guard: integration_tests/test_g99_cleanup.py test_fu3041_ (blind red); rendered legs as FU-3040's. Before: G89 landing (W3430, 2026-12-24): the Centre rows it was slotted to ride (FU-2973) closed at G87's landing first, so it names the routes file a person's confirmation would be posted through (agentic_core/api/migrations.py) and rides FU-3040's representative routes. Review 2: a Latin-1 file driven from held to validated (test_g99_review2_a_latin1_file_). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3042",
@@ -50879,11 +50894,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.27",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3446",
       "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: a pull resolves a host once, checks every address it answers and opens the first of them (adapters/pull.pinned_address); a private one only where the source that lists the host says own_network true; loopback, link-local, metadata, multicast and reserved ones never. SFTP and SQL drivers are handed the checked address. Guard: integration_tests/test_g99_cleanup.py test_fu3043_ (blind red). Not covered: a public address that a NAT64 network maps to a private one. Review 1: own_network opens only the private IPv4 and unique local blocks; the old site-local block, two more clouds' metadata blocks, the protocol assignments and one cloud's host agent are never opened (test_g99_review1_no_special_address_).",
       "slot_source": "P16.27's activation (the switch on) needs it first; found by G96",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: a pull resolves a host once, checks every address it answers and opens the first of them (adapters/pull.pinned_address); a private one only where the source that lists the host says own_network true; loopback, link-local, metadata, multicast and reserved ones never. SFTP and SQL drivers are handed the checked address. Guard: integration_tests/test_g99_cleanup.py test_fu3043_ (blind red). Not covered: a public address that a NAT64 network maps to a private one. Review 1: own_network opens only the private IPv4 and unique local blocks; the old site-local block, two more clouds' metadata blocks, the protocol assignments and one cloud's host agent are never opened (test_g99_review1_no_special_address_). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3044",
@@ -50899,11 +50919,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P16.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3446",
       "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: the Command Centre lists each paused source, pulled or SQLite, to the representative with why in counts only, and POST /api/v1/migrations/{id}/sources/resume resumes it by the id the page was given, its reason typed and its checkpoint kept. Guard: integration_tests/test_g99_cleanup.py test_fu3044_ (blind red); rendered legs as FU-3040's. Before: G96 landing (W3431, 2026-12-24): it shared centre.py only with another found low row (FU-3041), so it names the routes file the resume would be offered through (agentic_core/api/migrations.py) and rides FU-3040's representative routes. Review 2: a pause made by the reader itself driven to the page and back, and shown to no other reader (test_g99_review2_a_pause_made_by_the_reader_).",
       "slot_source": "P16.18's 'schema drift pauses and waits for a person', the person's side; found by G96",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: the Command Centre lists each paused source, pulled or SQLite, to the representative with why in counts only, and POST /api/v1/migrations/{id}/sources/resume resumes it by the id the page was given, its reason typed and its checkpoint kept. Guard: integration_tests/test_g99_cleanup.py test_fu3044_ (blind red); rendered legs as FU-3040's. Before: G96 landing (W3431, 2026-12-24): it shared centre.py only with another found low row (FU-3041), so it names the routes file the resume would be offered through (agentic_core/api/migrations.py) and rides FU-3040's representative routes. Review 2: a pause made by the reader itself driven to the page and back, and shown to no other reader (test_g99_review2_a_pause_made_by_the_reader_). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3045",
@@ -50962,11 +50987,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3446",
       "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: clause 2's guards were each run against a planted defect in a copy of the tree and seen red, then green: test_w678_ (the currency measure, and the settings' printed form), test_w696_ (a ruled lesson without its apply) and test_w1234_ (the same lesson set). The blinds are in the round's .lane notes. No code changed. P5.14 is still not marked: FU-3046 is open.",
       "slot_source": "FU-3028's ACCEPT (P5.14 clause 2 re-read against its guards with blinds), the part G83 did not do",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: clause 2's guards were each run against a planted defect in a copy of the tree and seen red, then green: test_w678_ (the currency measure, and the settings' printed form), test_w696_ (a ruled lesson without its apply) and test_w1234_ (the same lesson set). The blinds are in the round's .lane notes. No code changed. P5.14 is still not marked: FU-3046 is open. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3048",
@@ -51080,11 +51110,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P11.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3446",
       "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: each control the row lists has a name and each scrolling region is a named region in the tab order (VSBEconomy.tsx, OrganismAnatomy.tsx, GenesisJourney.tsx). Guard: integration_tests/test_g99_cleanup.py test_fu3053_, read from the source (blind red); axe itself runs in CI. The row's seven keys are excused only while it is open, so closing it makes the browser step hold the repair (test_g105_axe_parse5.py follows the row's status).",
       "slot_source": "P11.7's MQ32 clause (the rule engine's findings, FU-2241)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: each control the row lists has a name and each scrolling region is a named region in the tab order (VSBEconomy.tsx, OrganismAnatomy.tsx, GenesisJourney.tsx). Guard: integration_tests/test_g99_cleanup.py test_fu3053_, read from the source (blind red); axe itself runs in CI. The row's seven keys are excused only while it is open, so closing it makes the browser step hold the repair (test_g105_axe_parse5.py follows the row's status). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3054",
@@ -51099,11 +51134,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P11.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3446",
       "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: the browser job of .github/workflows/spine.yml runs scripts/arabic_line_height_check.mjs on the built site after the browser smoke, two minutes at most, a failure failing the job. Guard: integration_tests/test_g99_cleanup.py test_fu3054_ (blind red). The step itself was not run in this round (no browser there): the first CI run is its first.",
       "slot_source": "P11.7 (the appearance is checked in CI): the Arabic line-height check G79 built for P11.10 belongs in the same browser job",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: the browser job of .github/workflows/spine.yml runs scripts/arabic_line_height_check.mjs on the built site after the browser smoke, two minutes at most, a failure failing the job. Guard: integration_tests/test_g99_cleanup.py test_fu3054_ (blind red). The step itself was not run in this round (no browser there): the first CI run is its first. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3056",
@@ -51119,11 +51159,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.39",
-      "status": "open",
-      "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: mcp/grants.ends.jsonl (agentic_core/interop/ledger_ends.py), appended to before the ledger is written and laid over it at every read and write: a grant's, a delegation's, an agreement's, an access grant's and a token's end, each stop with its scope, and a peer's suspended or degraded state. Only stop.lift ends a stop and only a person's move frees a peer. Guards: integration_tests/test_g99_cleanup.py test_fu3056_ (two; blind red). Not held: a hand that puts both files back together; a delegation's one use (used_at). Review 1: an emptied record is damage, and a stop made while the record is damaged revokes, suspends and cancels as any stop does (two test_g99_review1_ guards); both files put back together is FU-4101. Fix run: G94's record of revoked peers likewise: emptied or not readable it is damage, no peer is current, and a peer or key is still revoked, a peer suspended and an erasure made meanwhile (test_g99_fix_a_damaged_).",
+      "status": "done",
+      "closed_by": "W3446",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: mcp/grants.ends.jsonl (agentic_core/interop/ledger_ends.py), appended to before the ledger is written and laid over it at every read and write: a grant's, a delegation's, an agreement's, an access grant's and a token's end, each stop with its scope, and a peer's suspended or degraded state. Only stop.lift ends a stop and only a person's move frees a peer. Guards: integration_tests/test_g99_cleanup.py test_fu3056_ (two; blind red). Not held: a hand that puts both files back together; a delegation's one use (used_at). Review 1: an emptied record is damage, and a stop made while the record is damaged revokes, suspends and cancels as any stop does (two test_g99_review1_ guards); both files put back together is FU-3074. Fix run: G94's record of revoked peers likewise: emptied or not readable it is damage, no peer is current, and a peer or key is still revoked, a peer suspended and an erasure made meanwhile (test_g99_fix_a_damaged_).",
       "slot_source": "found by G94 while making a peer's revocation durable; it rides P17.39 because the ledger's other marks matter most once another instance is let in",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: mcp/grants.ends.jsonl (agentic_core/interop/ledger_ends.py), appended to before the ledger is written and laid over it at every read and write: a grant's, a delegation's, an agreement's, an access grant's and a token's end, each stop with its scope, and a peer's suspended or degraded state. Only stop.lift ends a stop and only a person's move frees a peer. Guards: integration_tests/test_g99_cleanup.py test_fu3056_ (two; blind red). Not held: a hand that puts both files back together; a delegation's one use (used_at). Review 1: an emptied record is damage, and a stop made while the record is damaged revokes, suspends and cancels as any stop does (two test_g99_review1_ guards); both files put back together is FU-3074. Fix run: G94's record of revoked peers likewise: emptied or not readable it is damage, no peer is current, and a peer or key is still revoked, a peer suspended and an erasure made meanwhile (test_g99_fix_a_damaged_). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3057",
@@ -51319,11 +51364,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.38",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3446",
       "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: the job runner marks every call made inside a job a protocol delegation commissioned (ai/spend_ledger.commissioned, organism/jobs.run), and admit_call names it to reserve(), so the call is held within that delegation's budget and the Owner's ceilings still bind. Guard: integration_tests/test_g99_cleanup.py test_fu3065_ (blind red). Review 1: no snapshot restore puts an older spend ledger back (ops/snapshots.NEVER_RESTORED_COUNTS; test_g99_review1_no_restore_).",
       "slot_source": "P17.38 is where an outside peer's work could first cost money; it must hold before that switch",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: the job runner marks every call made inside a job a protocol delegation commissioned (ai/spend_ledger.commissioned, organism/jobs.run), and admit_call names it to reserve(), so the call is held within that delegation's budget and the Owner's ceilings still bind. Guard: integration_tests/test_g99_cleanup.py test_fu3065_ (blind red). Review 1: no snapshot restore puts an older spend ledger back (ops/snapshots.NEVER_RESTORED_COUNTS; test_g99_review1_no_restore_). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3066",
@@ -51407,11 +51457,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3446",
       "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: the avatar's outside transcribing door answers 410 to everyone (agentic_core/avatars/api.py AVATAR_TRANSCRIBE_RETIRED), before the switch, a key or the form is read; its code is kept below; the route inventory, the instrument cell and the body cap say so. Guard: integration_tests/test_g99_cleanup.py test_fu3069_ (blind red).",
       "slot_source": "P6.13: no voice leaves the platform (FU-2915)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: the avatar's outside transcribing door answers 410 to everyone (agentic_core/avatars/api.py AVATAR_TRANSCRIBE_RETIRED), before the switch, a key or the form is read; its code is kept below; the route inventory, the instrument cell and the body cap say so. Guard: integration_tests/test_g99_cleanup.py test_fu3069_ (blind red). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3070",
@@ -51444,10 +51499,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3446",
       "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: before Gemini CLI starts, kit.bundle_refusal compares the downloaded archive with the pin's checksum and every file of the unpacked folder with the archive's, none more, fewer or a link; the archive is kept beside the folder. Guard: integration_tests/test_g99_cleanup.py test_fu3055_ (blind red). At the landing the pin's own words in locks/worker/agents.json (\"nothing checks an unpacked folder\") are to be corrected: test_g93_sitting_g.py holds them while this row is open, and that file is the Owner's pin record. Review 1: a folder that cannot be listed starts nothing (test_g99_review1_an_unread_folder_).",
-      "slot_source": "the agent kit is P15.14's; the check is needed before P15.20 could switch a hosted agent on"
+      "slot_source": "the agent kit is P15.14's; the check is needed before P15.20 could switch a hosted agent on",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G99 (W3446, landed 2026-12-24): W3446: before Gemini CLI starts, kit.bundle_refusal compares the downloaded archive with the pin's checksum and every file of the unpacked folder with the archive's, none more, fewer or a link; the archive is kept beside the folder. Guard: integration_tests/test_g99_cleanup.py test_fu3055_ (blind red). At the landing the pin's own words in locks/worker/agents.json (\"nothing checks an unpacked folder\") are to be corrected: test_g93_sitting_g.py holds them while this row is open, and that file is the Owner's pin record. Review 1: a folder that cannot be listed starts nothing (test_g99_review1_an_unread_folder_). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3071",
@@ -51498,7 +51558,7 @@
       }
     },
     {
-      "id": "FU-4100",
+      "id": "FU-3073",
       "title": "A customer's own word (own_network) opens a private address on whatever network this server stands in",
       "why": "G99 (FU-3043) opens a private address when the mandate's source says own_network true. That word is the representative's, and any signed-in person who makes a mandate is its representative. On a server only the customer uses, the private network is theirs; on a server many customers share it is the platform's own, so a customer could name a host that resolves to one of the platform's internal services and read its answer. Nothing is reachable today: the pull switch is off, no page sets the field and only synthetic sources are admitted. ACCEPT: before the switch is turned on, a private address also needs the Owner's own setting that this server stands on that customer's network (off by default, a protected setting), or own_network is refused on a shared server; a guard drives a mandate that says own_network true without the Owner's word and sees nothing opened.",
       "source": "G99 review 1 (W3446)",
@@ -51517,7 +51577,7 @@
       "tier": 2
     },
     {
-      "id": "FU-4101",
+      "id": "FU-3074",
       "title": "The ledger and its record of ends put back together, or both cut, bring an ended grant or a lifted-out stop back",
       "why": "G99 (FU-3056) keeps every end, stop and held state of mcp/grants.json in mcp/grants.ends.jsonl, and G94 the peers' revocations likewise. Each record's chain has no secret and both files lie on the same disk, so a hand on the data disk that puts an older copy of both back, or cuts whole last lines off the record and puts an older ledger beside it, brings an ended grant or delegation back and drops a stop. No restore the platform offers does this; a restore of the whole disk does. Another file on the same disk would not close it. ACCEPT: the record's length and last hash are witnessed somewhere that hand does not reach (off the disk, or signed by a key it does not hold), read when the ledger is, and a shorter record than the witness's grants nothing until the Owner repairs it; a guard puts both files back and sees it refused.",
       "source": "G99 review 1 (W3446)",
@@ -51536,7 +51596,7 @@
       "tier": 2
     },
     {
-      "id": "FU-4102",
+      "id": "FU-3075",
       "title": "The analysing and document doors compose from a person's words without reading the forecast-figure rule",
       "why": "G99 (FU-3037) has every door that answers a typed message, and the AI in an entity's channel, refuse an ask for a forecast figure by the one stated rule (agentic_core/ai/forecast_rule.py). FU-3037's ACCEPT says every AI door that composes an answer from a person's ask. The routes that analyse a problem a person types (POST /api/v1/intelligence/solve, /mjm, /bdp, /spi and their like, POST /api/v1/ceo/delegate) and those that write a document asked for by name (a business plan, a fund report, a twin's simulation) still compose from the words as given: 'forecast next year's sales' typed there reaches a model. A plan or a simulation may properly carry a person's own assumed figures, so the rule cannot be put on them as it stands without deciding which. ACCEPT: each route that composes from a person's words is listed as reading the rule or as not, with why; each analysing route refuses a forecast figure before any model; a guard walks the mounted routes so a new one is placed or fails, and drives each that reads it.",
       "source": "G99 review 2 (W3446)",
@@ -51548,9 +51608,9 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
+      "status": "dropped",
       "closed_by": null,
-      "note": "",
+      "note": "DROPPED at G99's landing (W3446, 2026-12-24): the same work as FU-3037, which stays open for it (the analysing and document doors).",
       "slot_source": "FU-3037's own slot, for the part of its ACCEPT its build left out",
       "tier": 2
     }
