@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { AiLabel, aiLabelOf } from './AiLabel';
 import { QuotedText } from './QuotedText';
@@ -52,6 +53,7 @@ export const AskAScholarAI: React.FC<{ signedIn: boolean }> = ({ signedIn }) => 
   const block = answer ? aiLabelOf(answer) : null;
   return (
     <section data-testid="ask-scholar-ai" aria-label="AI Ask-a-Scholar" className="space-y-2 p-2 rounded border border-slate-800">
+      <HoldMark id="H22" />
       <h3 className="text-[11px] font-bold text-slate-200">AI Ask-a-Scholar</h3>
       {held && <p data-testid="ask-scholar-ai-held" className="text-[10px] text-slate-400">{held}</p>}
       {about && (

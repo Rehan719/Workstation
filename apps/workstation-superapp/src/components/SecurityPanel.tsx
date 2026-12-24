@@ -97,7 +97,7 @@ export default function SecurityPanel() {
       </p>
 
       {codes ? (
-        <div data-testid="recovery-codes" className="space-y-3 rounded-xl border border-amber-500/30 p-4">
+        <div data-testid="recovery-codes" className="space-y-3 rounded-xl border border-warn/30 p-4">
           <p className="text-xs text-warn font-bold">{codes.shown_once}</p>
           <ul className="grid grid-cols-2 gap-1 font-mono text-sm text-ink">
             {codes.recovery_codes.map(c => <li key={c}>{c}</li>)}

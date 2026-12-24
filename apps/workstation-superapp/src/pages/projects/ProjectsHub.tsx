@@ -70,9 +70,9 @@ const DOMAINS = [
 const STAGE_ORDER: Stage[] = ['concept', 'prototype', 'commercialise'];
 
 const STAGE_COLOUR: Record<Stage, string> = {
-  concept:       'text-info border-sky-400/40 bg-sky-400/10',
-  prototype:     'text-warn border-amber-400/40 bg-amber-400/10',
-  commercialise: 'text-ok border-emerald-400/40 bg-emerald-400/10',
+  concept:       'text-info border-info/40 bg-info/10',
+  prototype:     'text-warn border-warn/40 bg-warn/10',
+  commercialise: 'text-ok border-ok/40 bg-ok/10',
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -140,7 +140,7 @@ const CreateForm: React.FC<CreateFormProps> = ({ onCreated, onCancel, initialRea
   };
 
   return (
-    <form onSubmit={handleSubmit} className="border border-aura/30 rounded-2xl bg-overlay/80 p-6 space-y-4">
+    <form onSubmit={handleSubmit} className="border border-accent/30 rounded-2xl bg-overlay/80 p-6 space-y-4">
       <p className="text-xs font-black uppercase tracking-[0.3em] text-accent">New Project</p>
 
       <div className="space-y-1">
@@ -149,7 +149,7 @@ const CreateForm: React.FC<CreateFormProps> = ({ onCreated, onCancel, initialRea
           value={title}
           onChange={e => setTitle(e.target.value)}
           placeholder="e.g. AI-powered legal research assistant"
-          className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura transition-colors"
+          className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent transition-colors"
         />
       </div>
 
@@ -160,7 +160,7 @@ const CreateForm: React.FC<CreateFormProps> = ({ onCreated, onCancel, initialRea
           onChange={e => setDescription(e.target.value)}
           rows={3}
           placeholder="What does this project do, for whom, and why does it matter?"
-          className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura transition-colors resize-none custom-scrollbar"
+          className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent transition-colors resize-none custom-scrollbar"
         />
       </div>
 
@@ -174,7 +174,7 @@ const CreateForm: React.FC<CreateFormProps> = ({ onCreated, onCancel, initialRea
             onChange={e => setRealm(e.target.value)}
             aria-label="Project subject"
             data-testid="project-subject"
-            className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura transition-colors"
+            className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent transition-colors"
           >
             {!REALMS.some(r => r.value === initialRealm) && (
               <option key={initialRealm} value={initialRealm}>
@@ -195,7 +195,7 @@ const CreateForm: React.FC<CreateFormProps> = ({ onCreated, onCancel, initialRea
             value={domain}
             onChange={e => setDomain(e.target.value)}
             aria-label="Project area"
-            className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura transition-colors"
+            className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent transition-colors"
           >
             {DOMAINS.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}
           </select>
@@ -435,7 +435,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
           disabled={deleting || streaming}
           title="Delete project"
           aria-label="Delete project"
-          className="shrink-0 p-2 rounded-xl border border-subtle text-ink-muted hover:text-danger hover:border-red-400/30 transition-colors disabled:opacity-30"
+          className="shrink-0 p-2 rounded-xl border border-subtle text-ink-muted hover:text-danger hover:border-danger/30 transition-colors disabled:opacity-30"
         >
           {deleting ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
         </button>
@@ -456,7 +456,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
         {STAGE_ORDER.map((s, i) => (
           <React.Fragment key={s}>
             <span className={`text-xs font-semibold px-2 py-1 rounded-lg border transition-colors ${
-              i < currentStageIdx  ? 'text-ok border-emerald-400/30 bg-emerald-400/10' :
+              i < currentStageIdx  ? 'text-ok border-ok/30 bg-ok/10' :
               i === currentStageIdx ? STAGE_COLOUR[s] :
               'text-ink-muted border-subtle bg-transparent'
             }`}>{s}</span>
@@ -490,7 +490,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
             type="button"
             onClick={handleAdvance}
             disabled={advancing}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-aura/40 text-accent text-xs font-semibold disabled:opacity-40 hover:bg-accent/10 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-accent/40 text-accent text-xs font-semibold disabled:opacity-40 hover:bg-accent/10 transition-colors"
           >
             {advancing ? <Loader2 size={11} className="animate-spin" /> : <ChevronRight size={11} />}
             Propose Advance
@@ -499,7 +499,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
       </div>
 
       {error && (
-        <div className={`shrink-0 flex items-start gap-2 rounded-xl border px-3 py-2 ${error.startsWith('✓') ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-red-500/30 bg-red-500/10'}`}>
+        <div className={`shrink-0 flex items-start gap-2 rounded-xl border px-3 py-2 ${error.startsWith('✓') ? 'border-ok/30 bg-ok/10' : 'border-danger/30 bg-danger/10'}`}>
           <AlertCircle size={12} className={`shrink-0 mt-0.5 ${error.startsWith('✓') ? 'text-ok' : 'text-danger'}`} />
           <p data-testid="project-message" className={`text-xs leading-relaxed ${error.startsWith('✓') ? 'text-ok' : 'text-danger'}`}>{error}</p>
         </div>
@@ -507,11 +507,11 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
 
       {/* Live stream output */}
       {(streaming || streamText) && (
-        <div className="shrink-0 border border-aura/20 rounded-2xl overflow-hidden">
-          <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-aura/20 bg-accent/5">
+        <div className="shrink-0 border border-accent/20 rounded-2xl overflow-hidden">
+          <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-accent/20 bg-accent/5">
             <div className="flex items-center gap-2">
               {streaming
-                ? <><div className="w-5 h-5 rounded-full border-2 border-aura animate-spin border-t-transparent" /><span className="text-xs font-black uppercase tracking-[0.3em] text-accent">Generating…</span></>
+                ? <><div className="w-5 h-5 rounded-full border-2 border-accent animate-spin border-t-transparent" /><span className="text-xs font-black uppercase tracking-[0.3em] text-accent">Generating…</span></>
                 : <><Sparkles size={12} className="text-accent" /><span className="text-xs font-black uppercase tracking-[0.3em] text-accent">Latest output</span></>
               }
               {/* W495 (FU-131, S12.6) - the stream's done frame carries served_by and is_external and
@@ -526,7 +526,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
               <button
                 type="button"
                 onClick={handleExportMarkdown}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-aura/30 text-accent text-xs font-semibold hover:bg-accent/10 transition-colors"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-accent/30 text-accent text-xs font-semibold hover:bg-accent/10 transition-colors"
               >
                 <Download size={9} /> Export .md
               </button>
@@ -570,7 +570,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
                     downloadExport(out.download_url, String(out.output_id ?? 'output'))
                       .catch((e: unknown) => setDlErr({ id: out.output_id, msg: errorMessage(e) }));
                   }}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-aura/30 text-accent text-xs font-semibold hover:bg-accent/10 transition-colors"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-accent/30 text-accent text-xs font-semibold hover:bg-accent/10 transition-colors"
                 >
                   <Download size={9} /> Download
                 </button>
@@ -691,7 +691,7 @@ export const ProjectsHub: React.FC = () => {
           )}
 
           {fetchError && (
-            <div className="px-3 py-3 rounded-xl border border-red-500/20 bg-red-500/10 mx-1">
+            <div className="px-3 py-3 rounded-xl border border-danger/20 bg-danger/10 mx-1">
               <p data-testid="projects-unread" className="text-xs text-danger font-bold">{fetchError}</p>
             </div>
           )}
@@ -712,7 +712,7 @@ export const ProjectsHub: React.FC = () => {
               onClick={() => { setSelected(p); setShowCreate(false); }}
               className={`w-full text-left px-3 py-3 rounded-xl border transition-all ${
                 selected?.id === p.id
-                  ? 'border-aura/40 bg-accent/10'
+                  ? 'border-accent/40 bg-accent/10'
                   : 'border-slate-800/60 bg-surface/30 hover:border-subtle hover:bg-surface/60'
               }`}
             >

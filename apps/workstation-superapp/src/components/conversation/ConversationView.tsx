@@ -49,7 +49,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
                 {m.role === 'user' ? 'You' : 'Avatar'}
               </span>
               <div className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed font-medium space-y-1 ${
-                m.role === 'user' ? 'bg-accent/10 border border-aura/20 text-ink rounded-tr-sm' : 'bg-overlay border border-subtle text-ink-secondary rounded-tl-sm'
+                m.role === 'user' ? 'bg-accent/10 border border-accent/20 text-ink rounded-tr-sm' : 'bg-overlay border border-subtle text-ink-secondary rounded-tl-sm'
               }`}>
                 {m.imageDataUrl && <img src={m.imageDataUrl} alt="Attached" className="rounded-lg mb-2 max-h-32 object-cover" />}
                 {renderRichText(m.content)}
@@ -136,7 +136,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
                       type="button"
                       title={a.because}
                       onClick={() => navigate(a.route)}
-                      className="flex items-center gap-1 text-xs font-semibold text-highlight border border-highlight/40 px-2 py-1 rounded-lg hover:bg-highlight/10 transition-colors"
+                      className="flex items-center gap-1 text-xs font-semibold text-accent-2 border border-accent-2/40 px-2 py-1 rounded-lg hover:bg-accent-2/10 transition-colors"
                     >
                       <Compass size={9} /> {a.label} →
                     </button>
@@ -159,7 +159,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
       </div>
 
       {notice && (
-        <div className="shrink-0 mt-2 px-3 py-2 text-xs font-bold text-warn bg-amber-500/10 border border-amber-500/20 rounded-xl">
+        <div className="shrink-0 mt-2 px-3 py-2 text-xs font-bold text-warn bg-warn/10 border border-warn/20 rounded-xl">
           {notice}
         </div>
       )}

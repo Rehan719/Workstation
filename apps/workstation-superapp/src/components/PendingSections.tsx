@@ -8,6 +8,7 @@
 // existing door (the Cockpit's own box, or a link to it from Genesis). No door repeats the journey, nothing here
 // says a section is written that the server does not, and every sentence shown is the server's.
 import React, { useEffect, useRef, useState } from 'react';
+import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { bodyOrNull } from '../lib/api';
 
 type Row = { section: string; state: string; said: string; offers: string[]; waits_on: string | null };
@@ -76,6 +77,7 @@ export const PendingSections: React.FC<{
   const open = offer.sections.filter(s => Array.isArray(s?.offers) && s.offers.length > 0);
   return (
     <div data-testid="pending-sections" className="space-y-2">
+      <HoldMark id="H33" />
       <p data-testid="pending-sections-composer" className="text-xs text-ink-muted leading-relaxed">{offer.composer?.said}</p>
       {open.map(s => (
         <div key={s.section} data-testid={`pending-section-${s.section}`} className="space-y-1">
@@ -84,7 +86,7 @@ export const PendingSections: React.FC<{
           <div className="flex flex-wrap items-center gap-2">
             {s.offers.includes('compose') && (
               <button type="button" data-testid={`pending-compose-${s.section}`} disabled={!!busy}
-                onClick={() => compose(s.section)} className="text-xs px-3 py-1 rounded-lg bg-surface-raised text-highlight font-bold">
+                onClick={() => compose(s.section)} className="text-xs px-3 py-1 rounded-lg bg-surface-raised text-accent-2 font-bold">
                 {busy === s.section ? 'Composing…' : 'Compose with the model'}
               </button>
             )}

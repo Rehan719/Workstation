@@ -21,9 +21,16 @@ object {id, component, children?, ...props}; a prop is a literal or, where the c
   - a button names an action id of the registry (its label is the registry's, drawn by the page, never the payload's);
   - and the trusted-surface guard (trusted.py) finds no action of a trusted kind and no approval vocabulary.
 
-THE VENDORED SCHEMA (A2UI 1.0, eleven files, FU-2868): the register names a release of files, and while they are
-pending (the Owner vendors them at a sitting) `schema` says so; the catalogue rules above are the gate either way, and
-they are narrower than the schema (only this platform's components, props and limits).
+THE VENDORED SCHEMA (A2UI 1.0, eleven files, FU-2868, vendored whole at the Owner's sitting G, 23 Dec 2026; the leg
+G97, FU-2909: schema.py): with the release whole, every
+surface is also checked against the release's own message schema, and one it refuses is refused with the code `schema`.
+While the files are pending (the Owner vendors them at a sitting) `schema` says so: the platform's OWN surfaces stand on
+the catalogue rules above, which are narrower than the schema; an OUTSIDE party's (`outside`, remote.py) is REFUSED,
+since nothing from outside is drawn on half its checks. A release the register refuses (a file missing or changed)
+refuses both.
+
+`outside` is what an arrival carries besides the surface: {"messages": the messages as they came, "acts": the acting
+actions an outside surface may name (act.py)}. The platform's own surfaces name none: an acting id is unmapped there.
 
 Nothing here renders, fetches, executes or reaches a model; it reads a payload and answers."""
 from __future__ import annotations
@@ -125,8 +132,9 @@ def forbidden_name(name: str) -> bool:
 
 
 class _Out:
-    def __init__(self) -> None:
+    def __init__(self, acts: Any = ()) -> None:
         self.refusals: List[Dict[str, str]] = []
+        self.acts = tuple(acts)                                 # G97: an outside arrival's acting ids, else none
 
     def no(self, code: str, at: str, why: str) -> None:
         self.refusals.append({"code": code, "at": at, "why": why})
@@ -211,7 +219,7 @@ def _check_prop(out: _Out, node: Dict[str, Any], name: str, ps: Dict[str, Any], 
         if not isinstance(v, str) or not pats["data_id"].fullmatch(v) or v not in r["images"]:
             out.no("image", at, "an image is named by an id of the rules' image list, never by an address")
     elif t == "action_id":
-        if not isinstance(v, str) or v not in r["actions"]:
+        if not isinstance(v, str) or (v not in r["actions"] and v not in out.acts):
             out.no("action_unmapped", at, "a button names an action the registry maps; this one maps to nothing")
     elif t == "options":
         if not isinstance(v, list) or not v or len(v) > r["limits"]["options"]:
@@ -237,12 +245,12 @@ def _check_prop(out: _Out, node: Dict[str, Any], name: str, ps: Dict[str, Any], 
         out.no("bad_value", at, "a prop type this validator does not read is refused")
 
 
-def validate(payload: Any, *, guard: bool = True) -> Dict[str, Any]:
+def validate(payload: Any, *, guard: bool = True, outside: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The verdict on one surface (see the module). `guard` False skips the trusted-surface guard (its own tests)."""
     r = rules()
     lim = r["limits"]
     pats = _compiled()["patterns"]
-    out = _Out()
+    out = _Out((outside or {}).get("acts") or ())
     res: Dict[str, Any] = {"ok": False, "refusals": out.refusals, "nodes": 0, "schema": schema_leg()}
     if not isinstance(payload, dict):
         out.no("shape", "", "a surface is an object")
@@ -311,8 +319,21 @@ def validate(payload: Any, *, guard: bool = True) -> Dict[str, Any]:
     _check_tree(out, payload.get("root"), by_id)
     if guard and not out.refusals:
         from agentic_core.interop.a2ui import trusted
-        out.refusals.extend(trusted.guard(payload))
+        out.refusals.extend(trusted.guard(payload, out.acts))
+    _check_schema(out, res, payload, outside)
     return _done(res, out)
+
+
+def _check_schema(out: _Out, res: Dict[str, Any], payload: Dict[str, Any], outside: Optional[Dict[str, Any]]) -> None:
+    """G97 (FU-2909) - the vendored-schema leg (see the module and schema.py). A surface the rules already refused is
+    not written as messages: it is refused either way."""
+    from agentic_core.interop.a2ui import schema
+    if out.refusals:
+        return
+    got = schema.check(outside["messages"] if outside is not None else schema.messages_of(payload))
+    res["schema"]["surface_checked"] = bool(got["checked"])
+    if got["refusal"] and (outside is not None or got["state"] != "pending"):
+        out.no("schema", "", got["refusal"])
 
 
 def _spec_of(node: Dict[str, Any]) -> Dict[str, Any]:
@@ -385,9 +406,8 @@ def update_data_model(payload: Dict[str, Any], data_model: Any) -> Dict[str, Any
 def schema_leg(root: Optional[pathlib.Path] = None) -> Dict[str, Any]:
     """The vendored A2UI schema's state, read from the compatibility register (versions.release_state): whole (every
     file of the release vendored and its sha256 the register's), pending (the Owner's sitting vendors it) or refused.
-    The release's state is not this surface's: no surface is checked against the schema yet (FU-2909 adds that leg),
-    so the answer says `surface_checked` False whatever the release's state, and a whole release never reads as a
-    schema-valid surface."""
+    The release's state is not this surface's: `surface_checked` is False here, and only validate()'s own schema leg
+    (schema.py, G97, FU-2909) sets it True, once every message of the surface was read against the whole release."""
     try:
         from agentic_core.interop import versions as V
         state = dict(V.release_state("A2UI", root))

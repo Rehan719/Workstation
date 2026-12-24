@@ -40,7 +40,7 @@ export const layerSource = (plan: Plan, field: 'strategy' | 'action_plan'): stri
   return `Written by the ${field === 'strategy' ? 'strategic' : 'action-plan'} cadence on ${String(last.at ?? '').slice(0, 10) || 'a date not recorded'} — served by ${String(last.served_by ?? 'not recorded')}. ${String(last.provenance_basis ?? 'No basis was recorded for it.')}`;
 };
 
-const STATUS_TONE: Record<string, string> = { done: 'text-ok', in_progress: 'text-highlight', blocked: 'text-danger', planned: 'text-ink-muted' };
+const STATUS_TONE: Record<string, string> = { done: 'text-ok', in_progress: 'text-accent-2', blocked: 'text-danger', planned: 'text-ink-muted' };
 
 export const BusinessPlan: React.FC = () => {
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -167,7 +167,7 @@ export const BusinessPlan: React.FC = () => {
       {actErr && <p className="text-danger text-xs font-bold" data-testid="plan-action-error">{actErr}</p>}
       {/* W488 — the plan could not be read: say which file and that nothing was written, never a blank page */}
       {planErr && (
-        <Card className="p-6 border-vital/50 bg-vital/5" data-testid="plan-unreadable">
+        <Card className="p-6 border-danger/50 bg-danger/5" data-testid="plan-unreadable">
           <div className="flex items-start gap-3">
             <AlertCircle size={18} className="text-danger mt-0.5 shrink-0" />
             <div>
@@ -189,18 +189,18 @@ export const BusinessPlan: React.FC = () => {
             Nothing is lost: there is no plan to show for this account yet. A plan belongs to an enterprise; start a
             Genesis to make yours, and its plan is written there.
           </p>
-          <Link to="/genesis" data-testid="plan-none-genesis" className="inline-block mt-4 text-xs font-semibold text-highlight">
+          <Link to="/genesis" data-testid="plan-none-genesis" className="inline-block mt-4 text-xs font-semibold text-accent-2">
             Start a Genesis
           </Link>
         </Card>
       )}
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">{scope === 'workstation' ? 'Workstation IDBO' : `VSB · ${scope}`} · Living Business Plan</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">{scope === 'workstation' ? 'Workstation IDBO' : `VSB · ${scope}`} · Living Business Plan</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Business Plan</h1>
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           {/* W492 (FU-188) - no twin model is trained; the Chief is the Owner's standing charter */}
-          The living plan owned by your <span className="text-highlight">Chief</span> (your standing charter — no twin model is trained) and the Board —
-          opening with <span className="text-highlight">Executive Summary · Concept · Vision</span>, then mission, strategy,
+          The living plan owned by your <span className="text-accent-2">Chief</span> (your standing charter — no twin model is trained) and the Board —
+          opening with <span className="text-accent-2">Executive Summary · Concept · Vision</span>, then mission, strategy,
           and timelined objectives with KPIs, reviewed for progress. You set direction; the org delivers.
         </p>
       </header>
@@ -210,9 +210,9 @@ export const BusinessPlan: React.FC = () => {
           {genNote && <p className="text-xs text-warn font-bold" data-testid="plan-generate-note">{genNote}</p>}
           {/* W671 (ledger v16 R3.4) — this card was shown only once an opening or its provenance existed, so a
               plan with nothing recorded gave no way to write one. PlanOpening has its own empty state. */}
-            <Card className="p-8 border-highlight/40 bg-gradient-to-br from-highlight/10 to-transparent" data-testid="chiefs-opening">
+            <Card className="p-8 border-accent-2/40 bg-gradient-to-br from-highlight/10 to-transparent" data-testid="chiefs-opening">
               <div className="flex items-center gap-3 mb-4 flex-wrap">
-                <Crown size={18} className="text-highlight" />
+                <Crown size={18} className="text-accent-2" />
                 {/* W617 (FU-491, M2 v8 R3.4) — this heading named the Chief unconditionally, above PlanOpening's own
                     heading that says when the Chief wrote nothing. The outer card names the section; the inner one
                     decides whether it is the Chief's. */}
@@ -231,9 +231,9 @@ export const BusinessPlan: React.FC = () => {
               <PlanOpening plan={plan as any} scope={scope} onSaved={load} onError={setActErr} />
             </Card>
 
-          <Card className="p-8 border-highlight/30 bg-highlight/5">
+          <Card className="p-8 border-accent-2/30 bg-accent-2/5">
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3"><Crown size={18} className="text-highlight" /><h3 className="text-sm font-black text-ink uppercase tracking-wide">Strategic Layer</h3></div>
+              <div className="flex items-center gap-3"><Crown size={18} className="text-accent-2" /><h3 className="text-sm font-black text-ink uppercase tracking-wide">Strategic Layer</h3></div>
               <Button onClick={generate} disabled={busy} className="flex items-center gap-2 bg-highlight text-accent-ink text-xs">
                 {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} Chief: AI-Generate
               </Button>
@@ -244,7 +244,7 @@ export const BusinessPlan: React.FC = () => {
               </label>
               <textarea id="plan-generate-context" data-testid="plan-generate-context" value={genContext} onChange={e => setGenContext(e.target.value)} rows={2}
                 placeholder="Describe the enterprise and what you want from this plan"
-                className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none" />
+                className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 resize-none" />
             </div>
             {plan.mission && <Field label="Mission" value={plan.mission} edited={plan.owner_edits?.mission} />}
             {plan.strategy && <Field label="Strategy" value={plan.strategy} edited={plan.owner_edits?.strategy} />}
@@ -285,7 +285,7 @@ export const BusinessPlan: React.FC = () => {
               </div>
             )}
             {/* W988 (FU-399 part 20) - with no objective this printed "0% overall objective progress · 0 objectives" */}
-            <div className="flex items-end gap-3 mt-5 pt-4 border-t border-highlight/20" data-testid="plan-overall">
+            <div className="flex items-end gap-3 mt-5 pt-4 border-t border-accent-2/20" data-testid="plan-overall">
               {overall !== null ? (
                 <>
                   <span className="text-3xl font-black text-ok">{overall}%</span>
@@ -298,9 +298,9 @@ export const BusinessPlan: React.FC = () => {
           </Card>
 
           {plan.roadmap && plan.roadmap.phases.length > 0 && (
-            <Card className="p-6 border-highlight/30">
+            <Card className="p-6 border-accent-2/30">
               <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-                <h3 className="text-xs font-semibold text-highlight flex items-center gap-2"><Target size={14} /> Living roadmap</h3>
+                <h3 className="text-xs font-semibold text-accent-2 flex items-center gap-2"><Target size={14} /> Living roadmap</h3>
                 <span className="text-xs font-black uppercase text-ink-muted">overall {plan.roadmap.overall_progress_pct}% · current: {plan.roadmap.current_phase ?? '—'}</span>
                 {/* W593 (FU-427) — THE PHASES ARE IN TIME ORDER AND WHAT COULD NOT BE PLACED IS SAID.
                     The roadmap excludes an unparseable timeline from current/next; saying nothing about it
@@ -315,10 +315,10 @@ export const BusinessPlan: React.FC = () => {
               </div>
               <div className="space-y-3">
                 {plan.roadmap.phases.map((ph, i) => (
-                  <div key={i} className={`p-3 rounded-xl border ${ph.timeline === plan.roadmap!.current_phase ? 'bg-highlight/5 border-highlight/40' : 'bg-surface border-subtle'}`}>
+                  <div key={i} className={`p-3 rounded-xl border ${ph.timeline === plan.roadmap!.current_phase ? 'bg-accent-2/5 border-accent-2/40' : 'bg-surface border-subtle'}`}>
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-black uppercase tracking-wider text-ink">{ph.timeline}</p>
-                      <span className="text-xs font-black text-highlight">{ph.progress_pct}% · {ph.count} obj{ph.complete ? ' ✓' : ''}</span>
+                      <span className="text-xs font-black text-accent-2">{ph.progress_pct}% · {ph.count} obj{ph.complete ? ' ✓' : ''}</span>
                     </div>
                     <div className="mt-2 h-1.5 rounded-full bg-surface-raised overflow-hidden"><div className="h-full bg-highlight" style={{ width: `${ph.progress_pct}%` }} /></div>
                     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5">{ph.objectives.map((o, j) => <span key={j} className="text-xs text-ink-muted">· {o.title}</span>)}</div>
@@ -339,15 +339,15 @@ export const BusinessPlan: React.FC = () => {
                       <p className="font-black text-ink text-sm">{o.title}</p>
                       <p className="text-xs text-ink-muted mt-0.5">
                         {o.kpi && `KPI: ${o.kpi} · `}{o.timeline && `${o.timeline} · `}owner {o.owner_role}
-                        {o.directive_id && <span className="text-highlight" title="Landed by a Chief/Board directive (apex traceability)"> · ⌘ {o.directive_id}</span>}
+                        {o.directive_id && <span className="text-accent-2" title="Landed by a Chief/Board directive (apex traceability)"> · ⌘ {o.directive_id}</span>}
                       </p>
                     </div>
                     <span className={`text-xs font-black uppercase shrink-0 ${STATUS_TONE[o.status] ?? 'text-ink-muted'}`}>{o.progress_pct}% · {o.status.replace('_', ' ')}</span>
                   </div>
                   <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden mb-3"><div className="h-full bg-highlight transition-all" style={{ width: `${o.progress_pct}%` }} /></div>
                   <div className="flex gap-2 flex-wrap">
-                    <button type="button" onClick={() => review(o.id, Math.min(100, o.progress_pct + 25), o.progress_pct + 25 >= 100 ? 'done' : 'in_progress')} className="text-xs font-black uppercase text-highlight border border-highlight/30 px-2 py-1 rounded">+25% progress</button>
-                    <button type="button" onClick={() => review(o.id, o.progress_pct, 'blocked')} className="text-xs font-black uppercase text-danger border border-vital/30 px-2 py-1 rounded">Mark blocked</button>
+                    <button type="button" onClick={() => review(o.id, Math.min(100, o.progress_pct + 25), o.progress_pct + 25 >= 100 ? 'done' : 'in_progress')} className="text-xs font-black uppercase text-accent-2 border border-accent-2/30 px-2 py-1 rounded">+25% progress</button>
+                    <button type="button" onClick={() => review(o.id, o.progress_pct, 'blocked')} className="text-xs font-black uppercase text-danger border border-danger/30 px-2 py-1 rounded">Mark blocked</button>
                     <button type="button" onClick={() => orchestrate(o.id)} disabled={orchestrating === o.id} className="text-[9px] font-black uppercase text-aura border border-aura/30 px-2 py-1 rounded flex items-center gap-1 disabled:opacity-50">
                       {orchestrating === o.id ? <Loader2 size={10} className="animate-spin" /> : <Crown size={10} />} Chief: deliver via tree
                     </button>
@@ -378,7 +378,7 @@ export const BusinessPlan: React.FC = () => {
                                 </span>
                               );
                             })()}
-                            {rv.transformation && <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/15 text-info">transformation {rv.transformation.transformation_id}</span>}
+                            {rv.transformation && <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-info/15 text-info">transformation {rv.transformation.transformation_id}</span>}
                             {rv.note && <span className="text-xs text-ink-muted">{rv.note.slice(0, 120)}</span>}
                           </div>
                         ))}
@@ -386,11 +386,11 @@ export const BusinessPlan: React.FC = () => {
                     </details>
                   )}
                   {orchResult[o.id] && (
-                    <div className="mt-3 p-3 rounded-xl bg-accent/5 border border-aura/20">
+                    <div className="mt-3 p-3 rounded-xl bg-accent/5 border border-accent/20">
                       <div className="flex items-center flex-wrap gap-2 mb-1.5">
                         <span className="text-[8px] font-black uppercase tracking-widest text-aura">Chief workflow-tree</span>
-                        <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-highlight/15 text-highlight">decision: {orchResult[o.id].decision?.recommendation ?? '—'}</span>
-                        <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${orchResult[o.id].consensus?.choice === 'proceed' ? 'bg-emerald-500/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>consensus: {orchResult[o.id].consensus?.choice ?? 'none'}</span>
+                        <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-accent-2/15 text-accent-2">decision: {orchResult[o.id].decision?.recommendation ?? '—'}</span>
+                        <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${orchResult[o.id].consensus?.choice === 'proceed' ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>consensus: {orchResult[o.id].consensus?.choice ?? 'none'}</span>
                         <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface text-ink-muted">{orchResult[o.id].node_count} nodes</span>
                         {/* W490 (refutation) — the SAME tree the cockpit badges. business_plan.py now
                             sends the per-node served_by trace; this page renders `final` as a delivered

@@ -350,6 +350,12 @@ def delete_own(key: str) -> List[str]:
         raise HTTPException(status_code=503, detail=f"Your memory palace was not removed: {UNREADABLE_SAID}.") from None
 
 
+def replay_self_delete(key: str, at: str) -> int:
+    """G81 - the learner's palace when it was made at or before their own delete (AT), taken out again after
+    a restore; a palace made since stays. A store not read whole raises (the replay stops)."""
+    return _remove(lambda k, rec: k == key and not (isinstance(rec, dict) and str(rec.get("made_at") or "") > at))
+
+
 def erase_person(name: str) -> int:
     """agentic_core.retention.erase's eraser for this store: the person's palace (by their key, or its owner_id)."""
     key = key_for(name)

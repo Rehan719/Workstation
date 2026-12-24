@@ -30,6 +30,15 @@
   html:lang(ur) body {
     line-height: 1.8;
   }
+  /* G79 (FU-3032, P11.10) - and the type scale's own line heights too: a size class (text-xs ... text-4xl) carries the
+     token file's line height for its size, so the body's rule above reached only text with no size class (G79's rendered
+     check found most translated strings at 1.35-1.65). In Arabic or Urdu every element takes the taller line except one
+     that says its own (a leading-* class), one that carries a lang of its own or sits inside one, and font-arabic: QEP's
+     Qur'anic text, which carries lang="ar" and its own leading class, its fonts and its source rows are not touched. */
+  html:lang(ar) body :not(body [lang], body [lang] *, .font-arabic, [class*="leading-"]),
+  html:lang(ur) body :not(body [lang], body [lang] *, .font-arabic, [class*="leading-"]) {
+    line-height: 1.8;
+  }
 }
 
 @layer components {
@@ -57,7 +66,8 @@
    sits on a colour the theme did not choose; an empty bar or dot keeps its own. W2400 (P11.2, 8b): each group also
    names the semantic utilities (text-ink and its kin, text-accent, text-ok, -warn, -danger, -info, bg-canvas, bg-surface
    and its kin, bg-overlay, bg-accent, border-subtle, border-strong), so a page that draws with them stays inside high
-   contrast. */
+   contrast. G79 (FU-2976): and the status fills and edges (bg-ok, -warn, -danger, -info; border-ok ... border-info and
+   border-accent, which border-accent-2 falls under) the token file gained. */
 .ws-high-contrast body, .ws-high-contrast .adaptive-ui-root { background-color: var(--hc-bg) !important; color: var(--hc-text) !important; }
 .ws-high-contrast [class*="text-"] { color: var(--hc-text-dim) !important; }
 .ws-high-contrast [class*="text-slate-"], .ws-high-contrast [class*="text-gray-"], .ws-high-contrast [class*="text-white"], .ws-high-contrast [class*="text-ink"], .ws-high-contrast [class*="text-unavailable"], .ws-high-contrast [class*="text-simulated"] { color: var(--hc-text-dim) !important; }
@@ -65,8 +75,8 @@
 .ws-high-contrast [class*="text-sky-"], .ws-high-contrast [class*="text-info"], .ws-high-contrast a { color: var(--hc-link) !important; }
 .ws-high-contrast [class*="text-vital"], .ws-high-contrast [class*="text-red-"], .ws-high-contrast [class*="text-danger"], .ws-high-contrast [role="alert"] { color: var(--hc-alert) !important; }
 .ws-high-contrast [class*="text-emerald-"], .ws-high-contrast [class*="text-green-"], .ws-high-contrast [class*="text-ok"] { color: var(--hc-ok) !important; }
-.ws-high-contrast [class*="bg-slate-"], .ws-high-contrast [class*="bg-surface"], .ws-high-contrast [class*="bg-sovereign"], .ws-high-contrast [class*="bg-black"], .ws-high-contrast [class*="bg-canvas"], .ws-high-contrast [class*="bg-overlay"], .ws-high-contrast [class*="bg-accent"] { background-color: var(--hc-surface) !important; }
-.ws-high-contrast [class*="border-"], .ws-high-contrast [class*="border-subtle"], .ws-high-contrast [class*="border-strong"] { border-color: var(--hc-border) !important; }
+.ws-high-contrast [class*="bg-slate-"], .ws-high-contrast [class*="bg-surface"], .ws-high-contrast [class*="bg-sovereign"], .ws-high-contrast [class*="bg-black"], .ws-high-contrast [class*="bg-canvas"], .ws-high-contrast [class*="bg-overlay"], .ws-high-contrast [class*="bg-accent"], .ws-high-contrast [class*="bg-ok"], .ws-high-contrast [class*="bg-warn"], .ws-high-contrast [class*="bg-danger"], .ws-high-contrast [class*="bg-info"] { background-color: var(--hc-surface) !important; }
+.ws-high-contrast [class*="border-"], .ws-high-contrast [class*="border-subtle"], .ws-high-contrast [class*="border-strong"], .ws-high-contrast [class*="border-ok"], .ws-high-contrast [class*="border-warn"], .ws-high-contrast [class*="border-danger"], .ws-high-contrast [class*="border-info"], .ws-high-contrast [class*="border-accent"] { border-color: var(--hc-border) !important; }
 .ws-high-contrast [class*="bg-"]:not(:empty) { background-color: var(--hc-surface) !important; background-image: none !important; }
 
 /* W2405 (P11.9) - while a dialog, drawer or sheet is open (components/ui/Dialog.tsx), the page behind it does not scroll */

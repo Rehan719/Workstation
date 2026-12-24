@@ -1,8 +1,8 @@
 """Phase 17's A2A (Agent2Agent 1.0), merged round G26: AP-07 (W3306; P17.7) and AP-08 (W3307; P17.8).
 
   types.py      the core types, written here from the published 1.0 shapes (decision C17: no protocol library in
-                the product's lock), bounded; every message also checked against the vendored schema (pending until
-                the Owner's sitting (1): everything that needs it refuses until then).
+                the product's lock), bounded; every message also checked against the vendored schema (its
+                references resolved inside the file) and for the members the published shapes require (G93).
   jsonrpc.py    the JSON-RPC 2.0 binding: a parser, one Call per request; unknown methods never run.
   http_json.py  the HTTP+JSON binding: the same Call, from the path. gRPC is not built.
   card.py       this platform's Agent Card from the fabric's registrations the coverage matrix allows outward (none

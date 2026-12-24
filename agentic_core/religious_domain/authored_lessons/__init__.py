@@ -99,4 +99,21 @@ def delete_parts(key: str) -> list:
     return _ex.delete_own(key) + _cp.delete_own(key)          # W1906 - and their completions
 
 
+def replay_self_delete(key: str, at: str) -> int:
+    """G81 (FU-2926) - the learner's own delete run again after a restore, on their requests and their completions: a
+    file whose first entry was kept at or before AT is one from before the delete, and goes whole; a file begun since
+    stays whole. A file that cannot be read raises (the replay stops)."""
+    from agentic_core.religious_domain.authored_lessons import explanations as _ex
+    from agentic_core.religious_domain.authored_lessons import completion as _cp
+    n = 0
+    for mod, times in ((_ex, lambda d: [r.get("asked_at") for r in d.get("requests") or [] if isinstance(r, dict)]),
+                       (_cp, lambda d: [f.get("finished_at") for f in d.get("facts") or [] if isinstance(f, dict)])):
+        if not mod.path_for(key).exists():
+            continue
+        kept = [str(t or "") for t in times(mod._load(key))]
+        if not kept or min(kept) <= at:
+            n += len(mod.delete_own(key))
+    return n
+
+
 from agentic_core.religious_domain.authored_lessons.api import router  # noqa: E402,F401  (the package's routes)

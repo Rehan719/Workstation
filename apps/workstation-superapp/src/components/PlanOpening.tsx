@@ -133,9 +133,9 @@ export const PlanOpening: React.FC<Props> = ({ plan, scope, onSaved, fields = AB
   return (
     <>
       {anyText && (
-        <Card className="p-6 border-highlight/40 bg-gradient-to-br from-highlight/10 to-transparent">
+        <Card className="p-6 border-accent-2/40 bg-gradient-to-br from-highlight/10 to-transparent">
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <Crown size={15} className="text-highlight" />
+            <Crown size={15} className="text-accent-2" />
             <h4 className="text-xs font-semibold text-ink" data-testid="plan-opening-heading">
               {heading}
             </h4>
@@ -155,7 +155,7 @@ export const PlanOpening: React.FC<Props> = ({ plan, scope, onSaved, fields = AB
               </span>
             )}
             <button type="button" onClick={openEdit}
-                    className="ml-auto text-xs font-semibold text-highlight border border-highlight/40 rounded-lg px-2 py-1 flex items-center gap-1"
+                    className="ml-auto text-xs font-semibold text-accent-2 border border-accent-2/40 rounded-lg px-2 py-1 flex items-center gap-1"
                     data-testid="plan-owner-edit-open"><PenLine size={10} /> Owner: edit</button>
           </div>
 
@@ -169,7 +169,7 @@ export const PlanOpening: React.FC<Props> = ({ plan, scope, onSaved, fields = AB
 
           {shown.filter(([k]) => (plan as any)[k]).map(([k, label]) => (
             <div key={k} className="mb-3 last:mb-0">
-              <p className="text-xs font-semibold text-highlight/70 mb-1 flex items-center gap-2">
+              <p className="text-xs font-semibold text-accent-2 mb-1 flex items-center gap-2">
                 {label}
                 {writer(k) === 'owner' && plan.owner_edits?.[k] && (
                   <span className="text-ok font-bold" data-testid={`plan-owner-edited-${k}`}
@@ -204,10 +204,10 @@ export const PlanOpening: React.FC<Props> = ({ plan, scope, onSaved, fields = AB
       {!anyText && (
         <Card className="p-6">
           <div className="flex items-center gap-2 mb-2">
-            <Crown size={15} className="text-highlight" />
+            <Crown size={15} className="text-accent-2" />
             <h4 className="text-xs font-semibold text-ink">Plan opening</h4>
             <button type="button" onClick={openEdit}
-                    className="ml-auto text-xs font-semibold text-highlight border border-highlight/40 rounded-lg px-2 py-1 flex items-center gap-1"
+                    className="ml-auto text-xs font-semibold text-accent-2 border border-accent-2/40 rounded-lg px-2 py-1 flex items-center gap-1"
                     data-testid="plan-owner-edit-open"><PenLine size={10} /> Owner: edit</button>
           </div>
           <p className="text-xs text-ink-muted">
@@ -220,10 +220,10 @@ export const PlanOpening: React.FC<Props> = ({ plan, scope, onSaved, fields = AB
       {/* W726 - the platform's own plan may be entered from the Owner's ratified document, by one action */}
       {scope === 'workstation' && <RatifiedPlanEntry onEntered={onSaved} />}
       {edit && (
-        <Card className="p-6 border-highlight/40" data-testid="plan-owner-edit">
+        <Card className="p-6 border-accent-2/40" data-testid="plan-owner-edit">
           <div className="flex items-center gap-2 mb-3">
-            <PenLine size={14} className="text-highlight" />
-            <h3 className="text-xs font-semibold text-highlight">
+            <PenLine size={14} className="text-accent-2" />
+            <h3 className="text-xs font-semibold text-accent-2">
               Owner edit — set or clear the opening and strategic layers
             </h3>
           </div>

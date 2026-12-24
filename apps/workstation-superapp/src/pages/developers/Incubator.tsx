@@ -128,7 +128,7 @@ export const Incubator: React.FC = () => {
           {tournaments.map(t => (
             <motion.div key={t.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
               onClick={() => setSelected(t.id)}
-              className={`p-4 rounded-2xl border cursor-pointer transition-all ${selected === t.id ? 'border-aura bg-accent/5' : 'border-subtle bg-overlay/50 hover:border-subtle'}`}>
+              className={`p-4 rounded-2xl border cursor-pointer transition-all ${selected === t.id ? 'border-accent bg-accent/5' : 'border-subtle bg-overlay/50 hover:border-subtle'}`}>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
                   <Beaker size={14} className="text-accent shrink-0" />
@@ -216,7 +216,7 @@ export const Incubator: React.FC = () => {
 
                   {/* Winner card — or the stated absence of one */}
                   {selectedT.result.scored && selectedT.result.winner && selectedT.result.winner.fitness_score != null ? (
-                    <div className="p-5 rounded-2xl bg-yellow-500/5 border border-yellow-500/30">
+                    <div className="p-5 rounded-2xl bg-warn/5 border border-warn/30">
                       <div className="flex items-center gap-3 mb-3">
                         <Trophy size={16} className="text-yellow-500" />
                         <span className="text-xs font-black uppercase text-yellow-500 tracking-widest">Winner — Variant {selectedT.result.winner.rank}</span>
@@ -224,11 +224,11 @@ export const Incubator: React.FC = () => {
                       </div>
                       <p className="text-xs text-ink-secondary leading-relaxed line-clamp-4">{selectedT.result.winner.response}</p>
                       <div className="mt-3 grid grid-cols-2 gap-3">
-                        <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                        <div className="p-2 rounded-xl bg-ok/10 border border-ok/20">
                           <p className="text-xs font-black text-ok uppercase mb-1">Strengths</p>
                           <p className="text-xs text-ink-muted">{selectedT.result.winner.strengths ?? 'not returned by the evaluator'}</p>
                         </div>
-                        <div className="p-2 rounded-xl bg-red-500/10 border border-red-500/20">
+                        <div className="p-2 rounded-xl bg-danger/10 border border-danger/20">
                           <p className="text-xs font-black text-danger uppercase mb-1">Weaknesses</p>
                           <p className="text-xs text-ink-muted">{selectedT.result.winner.weaknesses ?? 'not returned by the evaluator'}</p>
                         </div>
@@ -322,13 +322,13 @@ export const Incubator: React.FC = () => {
                   <label className="text-xs font-semibold text-ink-muted block mb-1">Tournament Name</label>
                   <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Growth Hypothesis Round 1"
                     aria-label="Tournament name"
-                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-aura" />
+                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-accent" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-semibold text-ink-muted block mb-1">Domain</label>
                     <select value={domain} onChange={e => setDomain(e.target.value)} aria-label="Domain"
-                      className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura">
+                      className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent">
                       {DOMAINS.map(d => <option key={d} value={d}>{d.charAt(0).toUpperCase()+d.slice(1)}</option>)}
                     </select>
                   </div>
@@ -337,7 +337,7 @@ export const Incubator: React.FC = () => {
                     <input type="number" min={2} max={5} value={variants}
                       onChange={e => setVariants(Math.min(5, Math.max(2, parseInt(e.target.value) || 2)))}
                       aria-label="Number of variants"
-                      className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura" />
+                      className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent" />
                   </div>
                 </div>
                 <div>
@@ -345,7 +345,7 @@ export const Incubator: React.FC = () => {
                   <input type="number" min={1} max={4} value={iterations}
                     onChange={e => setIterations(Math.min(4, Math.max(1, parseInt(e.target.value) || 1)))}
                     aria-label="Number of generations"
-                    className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura" />
+                    className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent" />
                   <p className="text-xs text-ink-muted mt-1 leading-relaxed">
                     Each generation after the first evolves the previous winner. With more than one
                     generation and nothing scoring the variants, there is no winner to evolve and each
@@ -357,12 +357,12 @@ export const Incubator: React.FC = () => {
                   <textarea value={basePrompt} onChange={e => setBasePrompt(e.target.value)} rows={4}
                     placeholder="Describe the task you want to evolve the best response for…"
                     aria-label="Base prompt"
-                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-aura resize-none" />
+                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-accent resize-none" />
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-ink-muted block mb-1">Fitness Criteria</label>
                   <input value={fitness} onChange={e => setFitness(e.target.value)} aria-label="Fitness criteria"
-                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-aura" />
+                    className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-accent" />
                 </div>
               </div>
 

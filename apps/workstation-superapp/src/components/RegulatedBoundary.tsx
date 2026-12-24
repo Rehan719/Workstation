@@ -21,7 +21,7 @@ export const regulatorSaid = (r: Boundary['regulator']) =>
 export default function RegulatedBoundary({ b }: { b: Boundary }) {
   return (
     <section data-testid="regulated-boundary" aria-label="Regulated advice"
-      className="p-3 rounded-xl bg-overlay border border-sky-500/30 space-y-1">
+      className="p-3 rounded-xl bg-overlay border border-info/30 space-y-1">
       <p data-testid="boundary-subject" className="text-xs font-bold text-info">{b.subject}: regulated advice, not answered here</p>
       <p data-testid="boundary-regulated" className="text-xs text-ink-secondary">{b.regulated}.</p>
       {b.words.length > 0 && (

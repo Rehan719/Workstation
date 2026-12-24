@@ -59,7 +59,7 @@ export const RatifiedPlanEntry: React.FC<{ onEntered: () => void }> = ({ onEnter
 
   return (
     <Card className="p-5 border-subtle" data-testid="ratified-plan-entry">
-      <h3 className="text-xs font-semibold text-highlight">Enter my ratified plan</h3>
+      <h3 className="text-xs font-semibold text-accent-2">Enter my ratified plan</h3>
       <p className="text-xs text-ink-muted mt-1 mb-3">
         Reads the business plan document the Owner ratified and shows what would be entered here. Nothing is written until you confirm.
       </p>

@@ -8,6 +8,7 @@
 // run's records, labelled so. Each appraisal tool's form is listed as open, or with the server's sentence why it does
 // not open (its terms not read). Nothing here screens, appraises or decides: the person does, by the server's routes.
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 
 import { apiJson, errorMessage } from '../../lib/api';
 import { Read, TabState, readTab } from './scienceRead';
@@ -58,6 +59,7 @@ export const ScienceReview: React.FC = () => {
 
   return (
     <div data-testid="science-review" className="space-y-6">
+      <HoldMark id="H48" />
       <ul data-testid="science-appraisal-forms" className="text-xs text-ink-muted list-disc pl-4">
         {(d.appraisal_forms || []).map(f => (
           <li key={f.tool}>{f.name}: {f.opens ? 'its form opens' : String(f.said)}</li>
@@ -80,7 +82,7 @@ export const ScienceReview: React.FC = () => {
             {(d.methodologies || []).map(m => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
-        <button type="button" onClick={make} disabled={!question.trim() || !terms.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-surface-raised text-highlight">Make the review run</button>
+        <button type="button" onClick={make} disabled={!question.trim() || !terms.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-surface-raised text-accent-2">Make the review run</button>
       </div>
       {said && <p data-testid="science-review-said" className="text-xs text-warn">{said}</p>}
       <ul data-testid="science-review-list" className="space-y-2">

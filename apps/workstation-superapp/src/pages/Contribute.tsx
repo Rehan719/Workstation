@@ -27,7 +27,7 @@ export const Contribute: React.FC = () => {
 
       <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-10">
          <main className="@[440px]:col-span-8 space-y-10">
-            <Card className="p-10 space-y-10 bg-accent/5 border-aura/10 relative overflow-hidden">
+            <Card className="p-10 space-y-10 bg-accent/5 border-accent/10 relative overflow-hidden">
                <div className="absolute top-0 right-0 p-10 opacity-5">
                   <Github size={120} className="text-ink" />
                </div>
@@ -49,7 +49,7 @@ export const Contribute: React.FC = () => {
                     // W3300 (AP-01) - this card asked for contributions to the platform's ACP and A2A specs, which it does not have
                     { title: 'Standards', desc: 'Help bring in the official agent protocols. The platform speaks none of A2A or ACP today.', icon: BookOpen },
                   ].map(area => (
-                    <div key={area.title} className="p-6 rounded-[2rem] bg-overlay border border-subtle group hover:border-aura/30 transition-all">
+                    <div key={area.title} className="p-6 rounded-[2rem] bg-overlay border border-subtle group hover:border-accent/30 transition-all">
                        <div className="w-12 h-12 rounded-2xl bg-surface flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-accent-ink transition-all mb-4">
                           <area.icon size={24} />
                        </div>

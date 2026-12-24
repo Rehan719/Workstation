@@ -14,6 +14,8 @@
                providers' rows admission false; the programs pinned by the Owner's sitting (1)
   erpnext.py   the ERP adapter (OS-07d, W3019): a synthetic company only, its figures checked against the native
                ledger's own reading (the incumbent), never cut over
+  processor_sandbox.py  a payment processor's test API (merged round G97, AP-28, W3327): hand-written stand-ins only,
+               under an explicit test key, behind PROCESSOR_SANDBOX, off; no route calls it and no money moves
 
 Nothing here calls a model, sets a switch, sends anything anywhere but a loopback address behind a switch that is off,
 or deletes anything. Every licence of an outside product stays outside this tree (service.LICENCE_BOUNDARY)."""

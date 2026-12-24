@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { ApprovedExplanations, type Explanation } from './ExplainRequest';
 import { QuotedText } from './QuotedText';
@@ -77,6 +78,7 @@ export const StudyCompanion: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
   if (!signedIn) return null;
   return (
     <section data-testid="study-companion" aria-label="Study companion" className="space-y-2 p-2 rounded border border-subtle">
+      <HoldMark id="H23" />
       <h3 className="text-xs font-bold text-ink-secondary">Study companion</h3>
       {held && <p data-testid="study-companion-held" className="text-xs text-ink-muted">{held}</p>}
       {about && (

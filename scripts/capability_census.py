@@ -1062,6 +1062,120 @@ def licence_release_problems(rows: List[Dict[str, Any]], root: pathlib.Path = RO
             f"{LICENCE_ITEM!r}"]
 
 
+#  G105 (FU-2241, P11.7's MQ32) - THE OWNER'S LICENCE ADMISSIONS. V11's screen passes only "permissive"; every other
+#  known class is HELD for the Owner's use decision (agentic_core/capability_lifecycle.py screen). A library row of a
+#  held class (not "unknown": that is the release item's, above) is a problem unless docs/LICENCE_ADMISSIONS.json
+#  holds the Owner's dated word for that package under those licence words, decided by a person
+#  (capability_lifecycle.decided_by_a_person) and never by a machine; and an admission covers DEVELOPMENT only: the
+#  admitted package is refused in any shipped dependency set (a runtime row of either lock, a manifest's dependencies,
+#  optionalDependencies or peerDependencies, an import from a page or package source that is not a test file, a
+#  script the image copies, or a built bundle that carries it). This script reads the admissions; it never writes one.
+LICENCE_ADMISSIONS = "docs/LICENCE_ADMISSIONS.json"
+ADMISSION_KEYS = ("ecosystem", "package", "licence", "licence_class", "scope", "use", "decided_by_kind",
+                  "decided_by", "on", "said", "gap_ref", "recorded_by", "recorded_as")
+ADMISSION_SCOPES = ("development",)          # an admission never covers the shipped product
+SHIP_MANIFEST_KEYS = ("dependencies", "optionalDependencies", "peerDependencies")
+_TEST_FILE = re.compile(r"(?:\.test\.[cm]?[jt]sx?$|/__tests__/)")
+
+
+def licence_admissions(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """(the admissions, the problems with the file's rows). A file that cannot be read holds no admission (fail
+    closed: every held-class row is then a problem)."""
+    from agentic_core import capability_lifecycle as cl
+    try:
+        rows = json.loads((root / LICENCE_ADMISSIONS).read_text(encoding="utf-8")).get("admissions")
+    except (OSError, ValueError, AttributeError):
+        return [], [f"{LICENCE_ADMISSIONS} could not be read: it holds no admission"]
+    if not isinstance(rows, list):
+        return [], [f"{LICENCE_ADMISSIONS}: admissions is not a list"]
+    out, probs = [], []
+    for a in rows:
+        name = str((a or {}).get("package") if isinstance(a, dict) else "?")
+        bad = [] if isinstance(a, dict) else ["not an object"]
+        if isinstance(a, dict):
+            bad += [f"{k} is missing" for k in ADMISSION_KEYS if not str(a.get(k) or "").strip()]
+            bad += [f"the key {k!r} is not in the admission's schema" for k in a if k not in ADMISSION_KEYS]
+            if not cl.decided_by_a_person(a):
+                bad.append("it is not a person's decision (decided_by_kind \"person\", named, never a machine)")
+            if a.get("ecosystem") not in ("npm", "pypi"):
+                bad.append(f"the ecosystem {a.get('ecosystem')!r} is not npm or pypi")
+            if a.get("scope") not in ADMISSION_SCOPES:
+                bad.append(f"the scope {a.get('scope')!r} is refused: an admission covers development only, "
+                           "never the shipped product")
+            if cl.classify_licence(a.get("licence"))["class"] != a.get("licence_class"):
+                bad.append(f"licence_class {a.get('licence_class')!r} is not V11's class for {a.get('licence')!r}")
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(a.get("on") or "")):
+                bad.append("on is not a date")
+        if bad:
+            probs.append(f"{LICENCE_ADMISSIONS} {name}: " + "; ".join(bad))
+        else:
+            out.append(a)
+    return out, probs
+
+
+def _image_copies(root: pathlib.Path) -> str:
+    try:
+        return "\n".join(ln for ln in (root / "Dockerfile").read_text(encoding="utf-8").splitlines()
+                         if ln.strip().upper().startswith("COPY"))
+    except OSError:
+        return ""
+
+
+def licence_admission_problems(rows: List[Dict[str, Any]], root: pathlib.Path = ROOT) -> List[str]:
+    """Every library row of a held licence class with no admission of the Owner's for it, and every admitted package
+    found in a shipped dependency set. [] when the licence check passes."""
+    from agentic_core import capability_lifecycle as cl
+    admitted, probs = licence_admissions(root)
+    by = {(a["ecosystem"], _norm(a["package"]) if a["ecosystem"] == "pypi" else a["package"]): a for a in admitted}
+    for r in rows:
+        cls = r.get("licence_class")
+        if cls in (None, "unknown") or cl.LICENCE_CLASSES.get(cls, {}).get("screen") == "pass":
+            continue
+        name = r["id"].split(":", 2)[2]
+        a = by.get((r.get("ecosystem"), name))
+        if a is None or a.get("licence") != r.get("licence_declared"):
+            probs.append(f"{r['id']} is licensed {r.get('licence_declared')} ({cls}), held for the Owner's use "
+                         f"decision, and {LICENCE_ADMISSIONS} holds no admission of the Owner's for it under those "
+                         "words")
+        elif r.get("scope") != "development":
+            probs.append(f"{r['id']} is admitted for development only (the Owner's word of {a['on']}) and the lock "
+                         f"has it in the shipped product (scope {r.get('scope')})")
+    copies = _image_copies(root)
+    for (eco, name), a in sorted(by.items()):
+        if eco == "npm":
+            manifests = ["package.json"] + sorted(p.relative_to(root).as_posix() + "/package.json"
+                                                  for base in ("apps", "packages") if (root / base).is_dir()
+                                                  for p in (root / base).iterdir()
+                                                  if (p / "package.json").is_file())
+            for m in manifests:
+                try:
+                    man = json.loads((root / m).read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    probs.append(f"{m} could not be read, so {name}'s place in it is not known: that is not a pass")
+                    continue
+                for k in SHIP_MANIFEST_KEYS:
+                    if name in (man.get(k) or {}):
+                        probs.append(f"{name} is admitted for development only and {m} lists it in {k}")
+            for site in _js_imports(root).get(name, []):
+                if _TEST_FILE.search(site):
+                    continue
+                if site.startswith("scripts/") and site not in copies:
+                    continue                 # a development tool the image does not copy
+                probs.append(f"{name} is admitted for development only and {site} imports it (not a test file and "
+                             "not a development script)")
+            dist = root / "apps/workstation-superapp/dist"
+            if dist.is_dir():
+                for p in sorted(dist.rglob("*")):
+                    if p.is_file() and p.suffix in (".js", ".mjs", ".css", ".html") and \
+                            f"/*! {name.split('-')[0]} v".encode() in p.read_bytes():
+                        probs.append(f"{name} is admitted for development only and the built bundle carries it "
+                                     f"({p.relative_to(root).as_posix()})")
+        else:
+            if _py_imports(root).get(name.replace("-", "_")):
+                probs.append(f"{name} is admitted for development only and agentic_core imports it")
+    return probs
+
+
 def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Every locked package as a library row, and the supply-chain sections (sbom, licences, findings). Reads the
     two locks, the manifests, the dependency record and the source trees; refuses when a lock lists nothing."""
@@ -1184,7 +1298,12 @@ def library_rows(root: pathlib.Path = ROOT) -> Tuple[List[Dict[str, Any]], Dict[
                      "fonts": _fonts(root), "datasets": _datasets(root),
                      "model_files": ("none named in a tracked file: a local model is the Owner's slot, its licence "
                                      "text read from the runtime at promotion (W1203) and kept by digest"),
-                     "basis": "unknown is never guessed: a class is V11's table's for the words as declared"},
+                     "admissions": [{k: a[k] for k in ("ecosystem", "package", "licence", "licence_class", "scope",
+                                                       "decided_by", "on", "said", "gap_ref")}
+                                    for a in licence_admissions(root)[0]],
+                     "basis": "unknown is never guessed: a class is V11's table's for the words as declared; a held "
+                              f"class is used only under the Owner's dated admission ({LICENCE_ADMISSIONS}), for "
+                              "development only"},
         "findings": findings,
     }
     return rows, sections
@@ -1375,8 +1494,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"capability_census: REFUSED - {a.against} could not be read ({type(exc).__name__}); that is not "
                   "a pass", file=sys.stderr)
             return 2
-        raised = check_findings_raised(census["supply_chain"]["findings"]) + licence_release_problems(
-            [e for e in census["capabilities"] if e.get("kind") == "library"])
+        libs = [e for e in census["capabilities"] if e.get("kind") == "library"]
+        raised = (check_findings_raised(census["supply_chain"]["findings"]) + licence_release_problems(libs)
+                  + licence_admission_problems(libs))
         if raised:
             print("FAIL - " + "; ".join(raised))
             return 1
@@ -1441,7 +1561,8 @@ def _supply_main(a) -> int:
         print(f"capability_census: REFUSED - {a.against} could not be read ({type(exc).__name__})", file=sys.stderr)
         return 2
     where = supply_difference(rows, sections, held)
-    raised = check_findings_raised(sections["findings"]) + licence_release_problems(rows)
+    raised = (check_findings_raised(sections["findings"]) + licence_release_problems(rows)
+              + licence_admission_problems(rows))
     if where or raised:
         print(f"FAIL - the register's supply chain is not what the locks hold now: "
               + (f"it differs first at {where}. Generate it again with scripts/capability_census.py" if where else "")

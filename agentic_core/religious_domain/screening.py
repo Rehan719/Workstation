@@ -334,7 +334,9 @@ def lessons_beside() -> Dict[str, Any]:
         return {"lessons": [], "lesson_screens": {}, "lessons_said": LESSONS_UNREAD}
     waiting = [(_lessons.KEY_PREFIX + str(k), r) for k, r in sorted(store.items(), key=lambda kv: str(kv[0]))
                if isinstance(r, dict) and r.get("state") == IN_REVIEW]
-    return {"lessons": [{"content_key": key, "record": dict(r)} for key, r in waiting],
+    #  G81 (FU-2154) - body_hash: the record's fingerprint (lessons.record_hash), which a decision on it carries back
+    return {"lessons": [{"content_key": key, "record": dict(r), "body_hash": _lessons.record_hash(r)}
+                        for key, r in waiting],
             "lesson_screens": {key: lesson_screen(r, key) for key, r in waiting}, "lessons_said": LESSONS_SAID}
 
 

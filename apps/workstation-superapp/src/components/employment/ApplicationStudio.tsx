@@ -441,7 +441,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
             value={companyWebsite}
             onChange={(e) => setCompanyWebsite(e.target.value)}
             placeholder="https://company.com"
-            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-aura"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-accent"
           />
         </div>
         <div className="space-y-2">
@@ -452,7 +452,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
             value={linkedinUrl}
             onChange={(e) => setLinkedinUrl(e.target.value)}
             placeholder="https://linkedin.com/in/your-profile"
-            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-aura"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-accent"
           />
         </div>
       </div>
@@ -466,7 +466,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
           onChange={(e) => setInstructions(e.target.value)}
           placeholder="e.g. Targeting a Senior Backend Engineer role, emphasise leadership and distributed systems experience..."
           rows={4}
-          className="w-full bg-surface border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-aura resize-none"
+          className="w-full bg-surface border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-accent resize-none"
         />
       </div>
 
@@ -485,7 +485,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
             value={jobQuery}
             onChange={(e) => setJobQuery(e.target.value)}
             placeholder="Optional: override search terms (e.g. remote senior react developer)"
-            className="flex-1 bg-overlay border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-aura"
+            className="flex-1 bg-overlay border border-subtle rounded-2xl p-4 text-xs text-ink outline-none focus:border-accent"
             onKeyDown={(e) => { if (e.key === 'Enter') handleJobSearch(); }}
           />
           <Button onClick={handleJobSearch} disabled={jobSearching} className="bg-accent text-accent-ink px-5 shrink-0">
@@ -540,7 +540,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
                         {listing.salary_estimate && <><span className="text-ink-muted">·</span> est. {listing.salary_estimate}</>}
                       </p>
                     </div>
-                    <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn shrink-0" title={listing.basis || 'AI-synthesised example — not a live advert'}>illustrative · no live URL</span>
+                    <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-warn/15 text-warn shrink-0" title={listing.basis || 'AI-synthesised example — not a live advert'}>illustrative · no live URL</span>
                   </div>
                   <p className="text-xs text-ink-muted leading-relaxed line-clamp-3">{listing.description}</p>
                   {used ? (
@@ -576,7 +576,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
         <div className="grid grid-cols-2 @2xl:grid-cols-4 gap-3">
           {OUTPUT_TYPES.map(o => {
             const active = selectedOutputs.includes(o.id);
-            const activeClass = 'p-3 rounded-2xl border flex flex-col items-center gap-2 transition-all bg-accent text-accent-ink border-aura';
+            const activeClass = 'p-3 rounded-2xl border flex flex-col items-center gap-2 transition-all bg-accent text-accent-ink border-accent';
             const inactiveClass = 'p-3 rounded-2xl border flex flex-col items-center gap-2 transition-all bg-surface border-subtle text-ink-muted hover:border-subtle';
             return active ? (
               <button type="button" key={o.id} onClick={() => toggleOutput(o.id)} aria-pressed="true" className={activeClass}>
@@ -603,7 +603,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
       {results && (
         <div className="space-y-4 pt-6 border-t border-subtle">
           {unread.length > 0 && (
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30" data-testid="studio-unread-files">
+            <div className="p-3 rounded-xl bg-warn/10 border border-warn/30" data-testid="studio-unread-files">
               <p className="text-xs font-semibold text-warn">
                 {unread.length} uploaded file(s) were NOT used
               </p>

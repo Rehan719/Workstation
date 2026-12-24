@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { readExtras, EXTRAS_HELD, type ExtrasHold } from '../../lib/memorisationExtras';
 import { ReviewMap } from './ReviewMap';
@@ -59,6 +60,7 @@ export const MemorisationExtras: React.FC<{ uid: string }> = ({ uid }) => {
   }, [uid]);
   return (
     <div data-testid="memorisation-extras" className="mt-3 p-2 rounded border border-subtle">
+      <HoldMark id="H29" />
       <p data-testid="memorisation-extras-said" className="text-xs text-ink-muted">{hold.said}</p>
       {hold.open && (
         <>

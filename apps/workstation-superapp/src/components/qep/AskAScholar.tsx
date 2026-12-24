@@ -4,6 +4,7 @@
 // marked "draft, not approved by a scholar"). The surface says no scholar is verified, in the server's words. No model
 // asks, answers or rewrites anything here. A rostered scholar sees the queue (never who asked) and writes answers.
 import React, { useCallback, useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { act, box, field, head, Legal, Passage, Passages, passagesOf, PostingLinks, small } from './CommunityLinks';
 
@@ -82,6 +83,7 @@ export const AskAScholar: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   };
   return (
     <section className="space-y-3" aria-label="Ask a scholar">
+      <HoldMark id="H14" />
       <p className={head}>Ask a scholar</p>
       {mine && <p className={small} data-testid="scholar-verified">{mine.verified_said}</p>}
       {mine?.roster_said && <p className={small}>{mine.roster_said}</p>}

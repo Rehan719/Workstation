@@ -115,10 +115,10 @@ export const SovereignEvolution: React.FC = () => {
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Self-Evolution</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Self-Evolution</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Sovereign Evolution Office</h1>
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
-          The <span className="text-highlight">AI CEO → C-Suite → CoE → BTO</span> curate self-improvement,
+          The <span className="text-accent-2">AI CEO → C-Suite → CoE → BTO</span> curate self-improvement,
           maintenance, development and correction into a governed transformation ROADMAP. A cycle writes
           that roadmap; it does not change the organism by itself.
           {' '}
@@ -145,7 +145,7 @@ export const SovereignEvolution: React.FC = () => {
           {ORG_TIERS.map(({ icon: Icon, label, desc }, i) => (
             <div key={label} className="p-4 rounded-2xl border bg-surface border-subtle">
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-7 h-7 rounded-lg bg-highlight/10 flex items-center justify-center"><Icon size={12} className="text-highlight" /></div>
+                <div className="w-7 h-7 rounded-lg bg-accent-2/10 flex items-center justify-center"><Icon size={12} className="text-accent-2" /></div>
                 <span className="text-xs font-semibold text-ink-muted">Tier {i + 1}</span>
               </div>
               <p className="text-xs font-black text-ink mb-1">{label}</p>
@@ -158,7 +158,7 @@ export const SovereignEvolution: React.FC = () => {
             const Icon = FN_ICON[k];
             return (
               <span key={k} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-overlay border border-subtle text-xs font-black uppercase tracking-wider text-ink-muted">
-                <Icon size={11} className="text-highlight" /> {label}
+                <Icon size={11} className="text-accent-2" /> {label}
               </span>
             );
           })}
@@ -173,7 +173,7 @@ export const SovereignEvolution: React.FC = () => {
             value={focus}
             onChange={e => setFocus(e.target.value)}
             placeholder="Steer this cycle, e.g. 'frontend latency' or 'test coverage' — or leave blank for full autonomy"
-            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50"
+            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50"
           />
         </div>
         <label className="flex items-center gap-3 cursor-pointer">
@@ -202,7 +202,7 @@ export const SovereignEvolution: React.FC = () => {
           {/* Introspection snapshot */}
           <Card className="p-6">
             <div className="flex items-center gap-3 mb-4">
-              <Activity size={16} className="text-highlight" />
+              <Activity size={16} className="text-accent-2" />
               {/* W492 (FU-212) - /roadmap returns the LAST SAVED cycle, which can be arbitrarily old.
                   The card showed cycle_id and duration but never created_at, so a stale snapshot (its
                   CPU %, its immune reading) read as the organism's current state. */}
@@ -254,7 +254,7 @@ export const SovereignEvolution: React.FC = () => {
           {/* CEO directives curated by C-Suite */}
           <Card className="p-6">
             <div className="flex items-center gap-3 mb-5">
-              <Crown size={16} className="text-highlight" />
+              <Crown size={16} className="text-accent-2" />
               {/* W496 (FU-120) — the heading asserted the curation; curated_by now lists only the
                   tiers that produced something, and the basis says what the others did. */}
               <h3 className="text-xs font-semibold text-ink-muted">CEO Directives</h3>
@@ -268,7 +268,7 @@ export const SovereignEvolution: React.FC = () => {
                   <div key={d.id} className="p-4 rounded-2xl bg-overlay border border-subtle">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-highlight/10 flex items-center justify-center shrink-0"><Icon size={14} className="text-highlight" /></div>
+                        <div className="w-8 h-8 rounded-xl bg-accent-2/10 flex items-center justify-center shrink-0"><Icon size={14} className="text-accent-2" /></div>
                         <div className="min-w-0">
                           <p className="font-black text-ink text-sm">{d.title}</p>
                           <p className="text-xs text-ink-muted font-bold mt-0.5">{d.rationale}</p>
@@ -280,7 +280,7 @@ export const SovereignEvolution: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0">
-                        <span className="text-xs font-black uppercase tracking-wider text-highlight">{d.owner}</span>
+                        <span className="text-xs font-black uppercase tracking-wider text-accent-2">{d.owner}</span>
                         <span className="text-xs font-black uppercase text-ink-muted">{FN_LABEL[d.function] ?? d.function} · {d.priority}</span>
                         {/* W496 (FU-120) — this printed "proceed · M" for a directive the C-Suite
                             never evaluated: the backend's own default, repeated on the page. */}
@@ -298,10 +298,10 @@ export const SovereignEvolution: React.FC = () => {
           </Card>
 
           {/* BTO transformation roadmap */}
-          <Card className="p-6 border-highlight/30 bg-highlight/5">
+          <Card className="p-6 border-accent-2/30 bg-accent-2/5">
             <div className="flex items-center gap-3 mb-3">
-              <GitBranch size={16} className="text-highlight" />
-              <h3 className="font-black text-highlight uppercase tracking-widest text-sm">BTO Transformation Roadmap</h3>
+              <GitBranch size={16} className="text-accent-2" />
+              <h3 className="font-black text-accent-2 uppercase tracking-widest text-sm">BTO Transformation Roadmap</h3>
             </div>
             <p className="text-sm text-ink-secondary leading-relaxed whitespace-pre-wrap">{roadmap.bto_roadmap}</p>
           </Card>

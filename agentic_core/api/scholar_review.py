@@ -374,6 +374,10 @@ def decide(content_key: str, reviewer_id: str, approve: bool, note: str = "",
     if str(content_key).startswith(ASK_PREFIX) and (attestation not in (OWN_ACCOUNT, ATTESTED) or seen_hash is None
                                                     or not (extra or {}).get("ask_checked")):
         return {"ok": False, "record": None, "reason": "not_decidable", "detail": ASK_FROM_CODE}
+    #  G81 (FU-2154) - EVERY key's decision carries the fingerprint of the text shown: one without it is refused here
+    #  whoever calls (the route, or code), so no text is approved, or rejected, that the scholar was not shown
+    if not seen_hash:
+        return {"ok": False, "record": None, "reason": "text_not_seen", "detail": NOT_SEEN}
     #  W1905 - a decision already recorded on this key is kept in the history before this one is written; the fields a
     #  decision carries of its own (the fingerprint seen, and a lesson's track and roster spell) are this decision's
     _kept1905 = _history_with(rec)
@@ -391,8 +395,7 @@ def decide(content_key: str, reviewer_id: str, approve: bool, note: str = "",
     #  record says the Owner entered it and that it is attested, not verified.
     rec["entered_by"] = entered_by
     rec["attestation"] = attestation
-    if seen_hash is not None:
-        rec["seen_hash"] = seen_hash          # review 2 of M36 - the text the decision saw
+    rec["seen_hash"] = seen_hash              # review 2 of M36 - the text the decision saw (G81: every decision)
     recs[content_key] = rec
     _save(_review_path(), recs)
     #  SHAPE-COMPLETE: the refusals above all carry `reason` and `detail`, so this carries them too and
@@ -440,6 +443,10 @@ def published_body(content_key: str, body: str) -> Tuple[Optional[str], str, str
             return (None, "withheld", (
                 "This was approved, but the text has CHANGED since that approval, so the approval no "
                 "longer covers what would be shown. It is withheld until the new text is reviewed."))
+        #  G81 (FU-2154) - and only where the approval carries the fingerprint of the text the scholar was shown, and
+        #  it is this text's: an approval recorded before every decision carried one is withheld until decided again
+        if rec.get("seen_hash") != rec.get("body_hash"):
+            return (None, "withheld", APPROVED_UNSEEN)
         _name = (roster().get(str(rec.get("reviewer_id"))) or {}).get("name") or rec.get("reviewer_id")
         return (rec.get("body") or body, APPROVED, (
             f"Reviewed and approved by {_name}"
@@ -671,7 +678,8 @@ class DecisionRequest(BaseModel):
     scholar_id: str
     approve: bool
     note: str = ""
-    #  review 2 of M36 - the fingerprint (body_hash) of the text the scholar was shown: required of a tajwid rule
+    #  review 2 of M36 - the fingerprint (body_hash) of the text the scholar was shown; G81 (FU-2154): required of
+    #  every key's decision, a lesson's included (its record's fingerprint, lessons.record_hash)
     seen_hash: str = ""
 
 
@@ -762,7 +770,7 @@ def _decide_any(content_key: str, scholar_id: str, approve: bool, note: str, ent
         from agentic_core.config import StoreUnavailable
         try:
             return _lessons.decide(content_key[len(_lessons.KEY_PREFIX):], scholar_id, approve, note,
-                                   entered_by=entered_by, attestation=attestation)
+                                   entered_by=entered_by, attestation=attestation, seen_hash=seen_hash)
         except StoreUnavailable as e:
             raise HTTPException(status_code=503, detail=f"{e}. Nothing was recorded.")
     #  W1905 - a named author's lesson or explanation (a versioned key): decided only on a version put to the scholars,
@@ -1061,13 +1069,21 @@ TAJWID_FOOTINGS = (OWN_ACCOUNT, ATTESTED)
 #  (seen_hash: the body_hash the queue lists beside the body) and is refused (409, nothing written) when it is missing
 #  or is not the text's now; the record keeps the fingerprint seen, and the companion shows a rule only when the
 #  fingerprint its approval carries is its text's. Any other key's decision is checked too when it carries one.
+#  G81 (FU-2154) - and every other key's decision now carries one: decide() refuses one without it (NOT_SEEN), and
+#  published_body shows a text only where the fingerprint its approval carries is that text's.
+NOT_SEEN = ("Religious content is decided on the text the scholar was shown: send that text's fingerprint (seen_hash, "
+            "the body_hash the queue lists beside it). Nothing was recorded.")
+APPROVED_UNSEEN = ("This was approved, but the approval does not carry the fingerprint of the text the scholar was "
+                   "shown, so it cannot be shown that this text is the one approved. It is withheld until a scholar "
+                   "decides on it again.")
 TAJWID_NOT_SEEN = ("A tajwid rule is decided on the text the scholar was shown: send that text's fingerprint (seen_hash, "
                    "the body_hash the queue lists beside it). Nothing was recorded.")
 
 
 def tajwid_seen(content_key, seen_hash) -> Optional[str]:
     """The fingerprint a decision carries: required of a tajwid rule's decision (409 without it), checked by decide()
-    against the text's now for any key that carries one."""
+    against the text's now for any key that carries one. G81: every other key's is required by decide() itself, after
+    its own refusals (no scholar engaged, not on the roster, not submitted)."""
     seen = str(seen_hash or "").strip() or None
     if seen is None and str(content_key or "").startswith(TAJWID_PREFIX):
         raise HTTPException(status_code=409, detail=TAJWID_NOT_SEEN)

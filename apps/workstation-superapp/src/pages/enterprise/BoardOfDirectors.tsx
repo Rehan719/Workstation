@@ -205,10 +205,10 @@ export const BoardOfDirectors: React.FC = () => {
   return (
     <div className="space-y-10 pb-24">
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Apex Governance</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Apex Governance</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Board of Directors</h1>
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
-          The apex governance tier — above the AI CEO. Chaired by your <span className="text-highlight">Chief</span>,
+          The apex governance tier — above the AI CEO. Chaired by your <span className="text-accent-2">Chief</span>,
           standing for you (<span title={status?.represents_owner_basis}>{status?.represents_owner ?? 'the Owner'}</span>) in your presence and absence and directing the
           whole organism on your behalf.
         </p>
@@ -223,7 +223,7 @@ export const BoardOfDirectors: React.FC = () => {
 
       {/* W398 — the charter's constitutional invariant, previously fetched by nobody */}
       {charter?.arms_length_agency && (
-        <Card className="p-6 border-highlight/20">
+        <Card className="p-6 border-accent-2/20">
           <h3 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2">
             <ShieldCheck size={13} /> Charter · the constraint that makes this a governance tier
           </h3>
@@ -322,7 +322,7 @@ export const BoardOfDirectors: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             {status.hierarchy.map((tier, i) => (
               <React.Fragment key={tier}>
-                <span className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${i <= 2 ? 'bg-highlight/15 text-highlight border border-highlight/30' : 'bg-surface text-ink-muted border border-subtle'}`}>{tier}</span>
+                <span className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${i <= 2 ? 'bg-accent-2/15 text-accent-2 border border-accent-2/30' : 'bg-surface text-ink-muted border border-subtle'}`}>{tier}</span>
                 {i < status.hierarchy.length - 1 && <ChevronDown size={12} className="text-ink-muted rotate-[-90deg]" />}
               </React.Fragment>
             ))}
@@ -331,9 +331,9 @@ export const BoardOfDirectors: React.FC = () => {
       )}
 
       {/* Chief instruction */}
-      <Card className="p-8 space-y-6 border-highlight/30 bg-highlight/5">
+      <Card className="p-8 space-y-6 border-accent-2/30 bg-accent-2/5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-highlight/20 flex items-center justify-center"><Crown size={18} className="text-highlight" /></div>
+          <div className="w-10 h-10 rounded-2xl bg-accent-2/20 flex items-center justify-center"><Crown size={18} className="text-accent-2" /></div>
           <div>
             <h3 className="font-black text-ink text-sm uppercase tracking-wide">Instruct your Chief</h3>
             <p className="text-xs text-ink-muted font-bold">Recorded → Chief directive → AI CEO plan. Each part says what composed it.</p>
@@ -344,7 +344,7 @@ export const BoardOfDirectors: React.FC = () => {
           onChange={e => setInstruction(e.target.value)}
           placeholder="Give your Chief an instruction — a wish, a priority, a decision. It is recorded as your instruction and grounds the Chief's direction of the organism."
           rows={3}
-          className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none"
+          className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 resize-none"
         />
         {/* FU-2918 (G71; P6.13 clause 2, ledger v16 R3.14) — the Chief is instructed by voice heard on this platform
             only (a WAV to the local transcriber, never the browser's speech recognition); what is heard is appended,
@@ -385,7 +385,7 @@ export const BoardOfDirectors: React.FC = () => {
                 Slate for a screen that found nothing, amber when the gate did not run. */}
             {result.governance?.status && (
               <span
-                className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${result.governance.status === 'allowed' ? 'bg-surface-raised text-ink-muted' : 'bg-amber-500/15 text-warn'}`}
+                className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${result.governance.status === 'allowed' ? 'bg-surface-raised text-ink-muted' : 'bg-warn/15 text-warn'}`}
                 title={result.governance.basis ?? 'The gaas.v5 pre-gate screens the declared intent, not the directive\'s content.'}
               >
                 {result.governance.status === 'allowed'
@@ -394,14 +394,14 @@ export const BoardOfDirectors: React.FC = () => {
               </span>
             )}
             {typeof result.objectives_added === 'number' && (
-              <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${result.objectives_added > 0 ? 'bg-highlight/15 text-highlight' : 'bg-surface-raised text-ink-muted'}`}>
+              <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${result.objectives_added > 0 ? 'bg-accent-2/15 text-accent-2' : 'bg-surface-raised text-ink-muted'}`}>
                 {result.objectives_added} objective{result.objectives_added === 1 ? '' : 's'} → living plan{result.business_plan_scope ? ` (${result.business_plan_scope})` : ''}{result.objectives_fallback === true ? ' · your instruction, filed as written' : ''}
               </span>
             )}
           </div>
           <Card className="p-0 overflow-hidden border-slate-800/80">
             <button type="button" onClick={() => setOpen('directive')} className={`w-full flex items-center justify-between p-5 text-left ${open === 'directive' ? 'bg-surface-raised/30' : ''}`}>
-              <div className="flex items-center gap-3"><Crown size={14} className="text-highlight" /><p className="font-black text-ink text-sm">Chief's Board Directive</p></div>
+              <div className="flex items-center gap-3"><Crown size={14} className="text-accent-2" /><p className="font-black text-ink text-sm">Chief's Board Directive</p></div>
               {open === 'directive' ? <ChevronUp size={14} className="text-ink-muted" /> : <ChevronDown size={14} className="text-ink-muted" />}
             </button>
             {open === 'directive' && <div className="px-5 pb-6 border-t border-slate-800/50 pt-4">
@@ -431,12 +431,12 @@ export const BoardOfDirectors: React.FC = () => {
           the text that follows. */}
       <Card className="p-8 space-y-4 border-subtle" data-testid="board-topic-form">
         <div>
-          <h3 className="font-black text-ink text-sm uppercase tracking-wide flex items-center gap-2"><Users size={15} className="text-highlight" /> Put a topic to the Board</h3>
+          <h3 className="font-black text-ink text-sm uppercase tracking-wide flex items-center gap-2"><Users size={15} className="text-accent-2" /> Put a topic to the Board</h3>
           <p className="text-xs text-ink-muted font-bold mt-1">What comes back is shown with its own status and with what served it.</p>
         </div>
         <textarea data-testid="board-topic" aria-label="Topic for the Board" value={topic} onChange={e => setTopic(e.target.value)} rows={2}
           placeholder="A question for the Board"
-          className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none" />
+          className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 resize-none" />
         <div className="flex flex-wrap items-center gap-3">
           <input data-testid="board-topic-domain" aria-label="Domain (optional)" value={topicDomain} onChange={e => setTopicDomain(e.target.value)}
             placeholder="Domain (optional)"
@@ -462,8 +462,8 @@ export const BoardOfDirectors: React.FC = () => {
               <span data-testid="board-topic-provenance" className={`inline-block text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>
             ); })()}
             {Object.values(boardResult.director_inputs ?? {}).map((di, i) => (
-              <div key={`${String(di.title ?? 'director')}-${i}`} className="border-l-2 border-highlight/30 pl-3 space-y-0.5">
-                <p className="text-xs font-black uppercase text-highlight">{String(di.title ?? 'director')}</p>
+              <div key={`${String(di.title ?? 'director')}-${i}`} className="border-l-2 border-accent-2/30 pl-3 space-y-0.5">
+                <p className="text-xs font-black uppercase text-accent-2">{String(di.title ?? 'director')}</p>
                 <p className="text-xs text-ink-muted italic">live grounding: {String(di.live_grounding ?? 'not returned')}</p>
                 <p className="text-xs text-ink-secondary leading-relaxed">{String(di.input ?? '').slice(0, 600)}</p>
               </div>
@@ -480,8 +480,8 @@ export const BoardOfDirectors: React.FC = () => {
           typed on Status but never rendered */}
       {/* W671 (ledger v16 R3.5) — the Owner's own latest instruction, shown whatever the five rows below hold */}
       {status?.latest_owner_instruction?.instruction && (
-        <Card className="p-4 border-highlight/30" data-testid="latest-owner-instruction">
-          <p className="text-xs font-semibold text-highlight mb-1">Your latest instruction</p>
+        <Card className="p-4 border-accent-2/30" data-testid="latest-owner-instruction">
+          <p className="text-xs font-semibold text-accent-2 mb-1">Your latest instruction</p>
           <p className="text-sm font-black text-ink">{String(status.latest_owner_instruction.instruction)}</p>
           <p className="text-xs text-ink-muted">
             {String(status.latest_owner_instruction.created_at ?? 'time not recorded')}
@@ -502,7 +502,7 @@ export const BoardOfDirectors: React.FC = () => {
                   <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface text-ink-muted">{d.kind ?? 'chief_instruction'}</span>
                   {(d as any).unprompted === true && (
                     <span data-testid="directive-unprompted" title={String((d as any).instruction_source ?? '')}
-                      className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-warn">restated by your Chief on a beat — not a new instruction from you</span>
+                      className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-warn/15 text-warn">restated by your Chief on a beat — not a new instruction from you</span>
                   )}
                   {(d as any).unprompted === true && (d as any).restated_kind && (
                     <span data-testid="directive-restated-kind"
@@ -512,7 +512,7 @@ export const BoardOfDirectors: React.FC = () => {
                   )}
                   {(d as any).status && (
                     <span data-testid="deliberation-status" title={(d as any).status_basis}
-                      className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${(d as any).status === 'resolved' ? 'bg-emerald-500/15 text-ok' : 'bg-amber-500/15 text-warn'}`}>
+                      className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${(d as any).status === 'resolved' ? 'bg-ok/15 text-ok' : 'bg-warn/15 text-warn'}`}>
                       {(d as any).status === 'resolved' ? 'resolved' : 'framed by the floor — not deliberated'}
                     </span>
                   )}
@@ -520,8 +520,8 @@ export const BoardOfDirectors: React.FC = () => {
                   <span className="text-xs text-ink-muted ml-auto">{d.created_at}</span>
                 </div>
                 {d.director_inputs && Object.values(d.director_inputs).map(di => (
-                  <div key={di.title} className="border-l-2 border-highlight/30 pl-3 space-y-0.5">
-                    <p className="text-xs font-black uppercase text-highlight">{di.title}</p>
+                  <div key={di.title} className="border-l-2 border-accent-2/30 pl-3 space-y-0.5">
+                    <p className="text-xs font-black uppercase text-accent-2">{di.title}</p>
                     <p className="text-xs text-ink-muted italic">live grounding: {di.live_grounding}</p>
                     <p className="text-xs text-ink-secondary leading-relaxed">{di.input.slice(0, 400)}{di.input.length > 400 ? '…' : ''}</p>
                   </div>
@@ -537,8 +537,8 @@ export const BoardOfDirectors: React.FC = () => {
         <div>
           <h3 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2"><Users size={14} /> The Board</h3>
           <div className="grid grid-cols-1 @[560px]:grid-cols-2 gap-3">
-            <div className="p-5 rounded-2xl bg-highlight/10 border border-highlight/30">
-              <div className="flex items-center gap-2 mb-1"><Crown size={15} className="text-highlight" /><p className="font-black text-ink text-sm">{status.chief.title}</p></div>
+            <div className="p-5 rounded-2xl bg-accent-2/10 border border-accent-2/30">
+              <div className="flex items-center gap-2 mb-1"><Crown size={15} className="text-accent-2" /><p className="font-black text-ink text-sm">{status.chief.title}</p></div>
               <p className="text-xs text-ink-muted leading-relaxed">{status.chief.mandate}</p>
             </div>
             {status.directors.map(d => (

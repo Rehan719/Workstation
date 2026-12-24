@@ -553,6 +553,25 @@ def job_limits(delegation_id: Any, kind: str, now: Optional[datetime.datetime] =
     return out
 
 
+def carried(job: Dict[str, Any], now: Optional[datetime.datetime] = None) -> Dict[str, Any]:
+    """G86 (FU-2851, FU-2881, FU-2999) - WHAT A PROTOCOL JOB'S RUNNER RUNS WITHIN, read before its first step: the job's
+    own limits, which are inside its delegation's ceilings now (a job queued past the admission order, at its kind's
+    limits, is refused), and the most the spend ledger would hold for a call its delegation commissions (spend_ledger.
+    delegation_cap: micro-units, or None with the ledger's own reason). Refused when the chain no longer holds.
+    Nothing is reserved or spent here, and the ledger's own ceilings (the 20 pound cap) are untouched."""
+    from agentic_core.ai import spend_ledger
+    did, lim = job.get("commission_id"), job.get("limits") or {}
+    eff = effective_ceilings(did, now)
+    calls = lim.get("tool_calls")
+    if isinstance(calls, bool) or not isinstance(calls, int) or calls > eff["work_units"]:
+        raise Refused("refused: the job's limits are wider than its delegation's work units, so it was not admitted "
+                      "through the one order")
+    cap = spend_ledger.delegation_cap(did, PENNY_CURRENCY, None)
+    held = cap if isinstance(cap, int) and not isinstance(cap, bool) else None
+    return {"tool_calls": calls, "seconds": lim.get("seconds"), "spend_max": held,
+            "spend_why": None if held is not None else str(cap)}
+
+
 def tree_work_units(delegation_id: Any, now: Optional[datetime.datetime] = None) -> List[Tuple[str, int, set]]:
     """G77 (FU-3000): WORK UNITS ARE THE TREE'S, AS THE BUDGET IS (tree_budgets, G73 review 1). For each link of this
     delegation's chain: (its id, its work_units, every delegation whose chain holds it, the link included). Refused when

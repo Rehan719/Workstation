@@ -188,7 +188,7 @@ export const MyWork: React.FC = () => {
             //  W1255 - a prior version opened keeps its item open: it closed the item, so no prior version could be read
             const open = openId === rec.id || (openId ?? '').startsWith(`${rec.id}-v`);
             return (
-              <Card key={rec.id} id={`work-${rec.id}`} className={`p-5${rec.id === askedFor ? ' border-sky-500/40' : ''}`}>
+              <Card key={rec.id} id={`work-${rec.id}`} className={`p-5${rec.id === askedFor ? ' border-info/40' : ''}`}>
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <button type="button" onClick={() => setOpenId(open ? null : rec.id)} className="flex items-center gap-3 min-w-0 text-left flex-1">
                     <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center shrink-0"><Sparkles size={15} className="text-accent" /></div>
@@ -209,7 +209,7 @@ export const MyWork: React.FC = () => {
                     </button>
                     <button type="button" onClick={() => download(rec)} aria-label="Download" className="text-xs font-black uppercase px-2 py-1 rounded bg-surface-raised text-ink-secondary hover:text-ink flex items-center gap-1"><Download size={11} /></button>
                     {/* W303 - any saved work can become a venture: the bridge carries the OUTPUT */}
-                    <button type="button" aria-label="Commercialise via Genesis" onClick={() => { const sid = `seed_${Date.now().toString(36)}`; try { sessionStorage.setItem(`ws_genesis_${sid}`, JSON.stringify({ title: rec.title, domain: rec.domain, input: rec.input || rec.title, output: rec.output })); } catch { silenceIsRight('the seed handed to the Genesis journey is browser storage is a per-browser convenience that nothing else depends on')(); } navigate(`/genesis?seed=${sid}${rec.domain ? `&domain=${encodeURIComponent(rec.domain)}` : ""}`); }} className="text-xs font-black uppercase px-2 py-1 rounded bg-highlight/15 text-highlight hover:bg-highlight/25 flex items-center gap-1"><Sparkles size={11} /> Venture</button>
+                    <button type="button" aria-label="Commercialise via Genesis" onClick={() => { const sid = `seed_${Date.now().toString(36)}`; try { sessionStorage.setItem(`ws_genesis_${sid}`, JSON.stringify({ title: rec.title, domain: rec.domain, input: rec.input || rec.title, output: rec.output })); } catch { silenceIsRight('the seed handed to the Genesis journey is browser storage is a per-browser convenience that nothing else depends on')(); } navigate(`/genesis?seed=${sid}${rec.domain ? `&domain=${encodeURIComponent(rec.domain)}` : ""}`); }} className="text-xs font-black uppercase px-2 py-1 rounded bg-accent-2/15 text-accent-2 hover:bg-highlight/25 flex items-center gap-1"><Sparkles size={11} /> Venture</button>
                     <button type="button" onClick={() => { if (!stillTheirs()) return; removeOutput(rec.id); refresh(); }} aria-label="Remove" className="text-xs font-black uppercase px-2 py-1 rounded bg-surface-raised text-ink-muted hover:text-danger flex items-center gap-1"><Trash2 size={11} /></button>
                   </div>
                 </div>

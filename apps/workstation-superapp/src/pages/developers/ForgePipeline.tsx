@@ -97,11 +97,11 @@ export const ForgePipeline: React.FC = () => {
     <div className="space-y-10 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Forge</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Forge</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Digital Resource Forge</h1>
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           Compose the IDBO's digital resources — Petri Dish · Incubator · Laboratory · Factory · Generator · Simulator · Reactor —
-          into a <span className="text-highlight">swarm-orchestrated cascade pipeline</span> (AI CEO frames → resources process → CoE integrates),
+          into a <span className="text-accent-2">swarm-orchestrated cascade pipeline</span> (AI CEO frames → resources process → CoE integrates),
           producing integrated multi-type outputs for Concept→Commercialisation.
         </p>
         <div className="mt-3"><FabricLink /></div>
@@ -113,10 +113,10 @@ export const ForgePipeline: React.FC = () => {
           {resources.map(r => {
             const sel = selected.includes(r.id);
             return (
-              <button key={r.id} type="button" onClick={() => toggle(r.id)} className={`text-left p-3 rounded-xl border transition-all ${sel ? 'bg-highlight/10 border-highlight/50' : 'bg-surface border-subtle'}`}>
+              <button key={r.id} type="button" onClick={() => toggle(r.id)} className={`text-left p-3 rounded-xl border transition-all ${sel ? 'bg-accent-2/10 border-accent-2/50' : 'bg-surface border-subtle'}`}>
                 <div className="flex items-center justify-between mb-1">
-                  <FlaskConical size={13} className="text-highlight" />
-                  {sel && <Check size={12} className="text-highlight" />}
+                  <FlaskConical size={13} className="text-accent-2" />
+                  {sel && <Check size={12} className="text-accent-2" />}
                 </div>
                 <p className="text-xs font-black text-ink">{r.name}</p>
                 <p className="text-xs text-ink-muted italic">{r.biomimetic}</p>
@@ -125,7 +125,7 @@ export const ForgePipeline: React.FC = () => {
             );
           })}
         </div>
-        {selected.length > 0 && <p className="text-xs font-mono text-highlight mt-3">pipeline: {selected.join(' → ')}</p>}
+        {selected.length > 0 && <p className="text-xs font-mono text-accent-2 mt-3">pipeline: {selected.join(' → ')}</p>}
         {/* W508 (P2.8(4)) — each SELECTED stage can be configured, which is what makes these resources
             reconfigurable in practice rather than in their registry entry. */}
         {selected.length > 0 && (
@@ -152,7 +152,7 @@ export const ForgePipeline: React.FC = () => {
                     onChange={e => setStageConfig({ ...stageConfig, [id]: e.target.value })}
                     rows={2}
                     placeholder={first ? `${first}=…` : 'key=value'}
-                    className="flex-1 bg-surface border border-subtle rounded-lg px-2 py-1.5 text-xs font-mono text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/40 resize-none"
+                    className="flex-1 bg-surface border border-subtle rounded-lg px-2 py-1.5 text-xs font-mono text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/40 resize-none"
                   />
                 </div>
               );
@@ -174,7 +174,7 @@ export const ForgePipeline: React.FC = () => {
       </Card>
 
       <Card className="p-8 space-y-5">
-        <textarea value={objective} onChange={e => setObjective(e.target.value)} rows={3} placeholder="Objective to forge — e.g. 'A halal meal-prep subscription for busy professionals'" className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none" />
+        <textarea value={objective} onChange={e => setObjective(e.target.value)} rows={3} placeholder="Objective to forge — e.g. 'A halal meal-prep subscription for busy professionals'" className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 resize-none" />
         <div className="flex items-center gap-4">
           <Button onClick={run} disabled={running || !objective.trim() || selected.length === 0} className="flex items-center gap-2 bg-highlight text-accent-ink">
             {running ? <Loader2 size={16} className="animate-spin" /> : <Hammer size={16} />}
@@ -212,7 +212,7 @@ export const ForgePipeline: React.FC = () => {
               } catch (e: any) { setError(errorMessage(e)); }
               setRerunning(false);
             }}
-            className="text-xs font-semibold text-highlight hover:text-ink transition-colors disabled:opacity-40">
+            className="text-xs font-semibold text-accent-2 hover:text-ink transition-colors disabled:opacity-40">
             {rerunning ? 'Rerunning…' : 'Rerun with the same configuration'}
           </button>
           {(result as any).rerun_basis && (
@@ -244,7 +244,7 @@ export const ForgePipeline: React.FC = () => {
           {result.stage_outputs.map((s, i) => (
             <Card key={i} className="p-0 overflow-hidden border-slate-800/80">
               <button type="button" data-testid="forge-stage-toggle" onClick={() => setOpen(open === String(i) ? '' : String(i))} className={`w-full flex items-center justify-between p-4 text-left ${open === String(i) ? 'bg-surface-raised/30' : ''}`}>
-                <div className="flex items-center gap-3"><FlaskConical size={13} className="text-highlight" /><p className="font-black text-ink text-sm">{s.name}</p><span className="text-xs text-ink-muted italic">{s.biomimetic}</span></div>
+                <div className="flex items-center gap-3"><FlaskConical size={13} className="text-accent-2" /><p className="font-black text-ink text-sm">{s.name}</p><span className="text-xs text-ink-muted italic">{s.biomimetic}</span></div>
                 {open === String(i) ? <ChevronUp size={13} className="text-ink-muted" /> : <ChevronDown size={13} className="text-ink-muted" />}
               </button>
               {open === String(i) && <div className="px-4 pb-5 border-t border-slate-800/50 pt-3">
@@ -258,8 +258,8 @@ export const ForgePipeline: React.FC = () => {
                 <div data-testid="forge-stage-output" className="text-sm text-ink-secondary leading-relaxed space-y-1"><RichText text={s.output} /></div></div>}
             </Card>
           ))}
-          <Card className="p-6 border-highlight/30 bg-highlight/5">
-            <div className="flex items-center gap-2 mb-3"><Rocket size={16} className="text-highlight" /><h3 className="font-black text-highlight uppercase tracking-widest text-sm">Integrated Deliverable</h3>
+          <Card className="p-6 border-accent-2/30 bg-accent-2/5">
+            <div className="flex items-center gap-2 mb-3"><Rocket size={16} className="text-accent-2" /><h3 className="font-black text-accent-2 uppercase tracking-widest text-sm">Integrated Deliverable</h3>
               {(() => { const b = provenanceMapBadge(result.ai_provenance?.served_by, result.ai_provenance?.any_external);
                 //  W979 (FU-399 part 12) - the title said no stage's own provenance was recorded, untrue since W805
                 return <span data-testid="forge-deliverable-provenance" className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}

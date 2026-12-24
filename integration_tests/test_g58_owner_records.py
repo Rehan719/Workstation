@@ -732,7 +732,8 @@ def test_g58_fu2859_a_made_up_adults_delete_everything_stays_deleted_after_a_sna
     assert stopped["stopped"] and EP.held() is not None
     jr.write_text("\n".join(x for x in jr.read_text().splitlines()[:-1]) + "\n")
     assert EP.replay(via="g58")["stopped"] is None and EP.held() is None
-    assert set(EP.SELF_DELETE_HOOKS) == {"reflection_private", "kept", "user_workspace"}
+    #  CHANGED ON PURPOSE at G81 (FU-2926): the learner's own Qur'an delete is a row too
+    assert set(EP.SELF_DELETE_HOOKS) == {"reflection_private", "kept", "user_workspace", "qep_learner"}
 
 
 # ── FU-2871: the MCP stdio server's record of its calls ───────────────────────────────────────────────────────────
@@ -776,7 +777,7 @@ def test_g58_fu2879_a_queued_review_is_applied_only_after_the_server_checks_sign
     L1 THE REPLAY ROUTE: another kind (422), a time in the future (422), no sign-in (401), another learner's record
        (404), a learner whose opt-in does not stand (409) are each refused with nothing written; the learner's own,
        opted in, is applied through the review's own route;
-    L2 THE DEVICE (lib/offlinePack.ts): only QUEUED_KINDS ('hifz_review') is queued, only for the uid it is given and
+    L2 THE DEVICE (lib/offlinePack.ts): only QUEUED_KINDS ('hifz_review', and since G81 'trouble_spot') is queued, only for the uid it is given and
        the account signed in, only with the offline copy kept, encrypted; on reconnect a queue kept for another
        account is dropped, never sent; each change leaves the queue whatever the answer and the learner is told;
        W1776's rule is changed on purpose (the module's words say so)."""
@@ -801,18 +802,23 @@ def test_g58_fu2879_a_queued_review_is_applied_only_after_the_server_checks_sign
     assert r.status_code == 200 and r.json()["applied"] is True, r.text[:300]
     #  L2 - the device's half, read from the module the studio uses
     pack = " ".join(_code("lib/offlinePack.ts").split())
-    assert "export const QUEUED_KINDS = ['hifz_review'] as const;" in pack
-    q = pack.split("export async function queueOwnProgress(", 1)[1].split("export async function replayOwnProgress(", 1)[0]
+    #  CHANGED ON PURPOSE at G81 (FU-2126): a trouble spot is the learner's own fact too; another account's queue is told
+    #  as well as dropped; a sign-in that cannot be read leaves the queue waiting; each answer is kept to show
+    assert "export const QUEUED_KINDS = ['hifz_review', 'trouble_spot'] as const;" in pack
+    q = pack.split("export async function queueOwnProgress(", 1)[1].split("export function replayOwnProgress(", 1)[0]
     assert "if (!(QUEUED_KINDS as readonly string[]).includes(change.kind)) throw" in q
     assert "if (change.uid !== uid) throw" in q and "if (!(await offlineKept())) throw" in q
     assert "had && had.account === account" in q and "crypto.subtle.encrypt" in pack.split("async function writeQueue(", 1)[1]
-    rp = pack.split("export async function replayOwnProgress(", 1)[1].split("export function replayOwnProgressWhenOnline(", 1)[0]
+    rp = pack.split("export function replayOwnProgress(", 1)[1].split("export function replayOwnProgressWhenOnline(", 1)[0]
     assert "await idb('readwrite', s => s.delete('queue'));" in rp
-    assert "if (account === null || had.account !== account) return out;" in rp
+    assert "if (had.account !== account) { refuse('another sign-in', otherSignInSaid(had.changes.length)); return out; }" in rp
+    assert "if (account === null || (account === 'local' && had.account !== 'local')" in rp
+    assert rp.index("if (had.account !== account)") < rp.index("await send(c)")
     assert rp.index("s.delete('queue')") < rp.index("await send(c)")
     assert "CHANGED ON PURPOSE (merged round G58, FU-2879" in pack and "No change is queued offline" not in pack
     studio = " ".join(_code("components/QEPStudio.tsx").split())
-    assert "await apiJson('/api/v1/qep/offline/replay', { method: 'POST', body: c });" in studio
+    assert "apiJson<{ said?: string }>('/api/v1/qep/offline/replay', { method: 'POST', body: c })" in studio
+    assert "queueOwnProgress(own, { kind: 'trouble_spot', uid: own" in studio
     assert "navigator.onLine === false" in studio and "queueOwnProgress(own, { kind: 'hifz_review', uid: own" in studio
 
 
@@ -858,7 +864,10 @@ def test_g58_review2_the_closures_say_what_was_built_and_the_clauses_left_are_ow
     assert "HEAD" not in rows["FU-2452"]["close_note"] and "not known" in rows["FU-2452"]["close_note"]
     assert "no record is no account" not in rows["FU-2666"]["close_note"]
     assert "default record" in rows["FU-2666"]["close_note"]
-    left = {k: r for k, r in rows.items() if r.get("status") == "open" and r.get("source", "").startswith("G58 review 2")}
+    #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): the same-field row (FU-2930) was built by merged
+    #  round G82 and closed at its landing, W3443; the two rows are still each held, open or closed by that round alone
+    left = {k: r for k, r in rows.items() if r.get("source", "").startswith("G58 review 2")
+            and (r.get("status") == "open" or (k == "FU-2930" and (r["status"], r["closed_by"]) == ("done", "W3443")))}
     said = {(r["slot"], r["files"][0]) for r in left.values()}
     assert ("P2.40", "agentic_core/holds.py") in said and ("P5.10", "agentic_core/api/vsb.py") in said, said
     assert any("Everyone:W" in r["why"] for r in left.values())

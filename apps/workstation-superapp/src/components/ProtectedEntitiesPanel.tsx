@@ -88,7 +88,7 @@ export const ProtectedEntitiesPanel: React.FC = () => {
         </label>
         <button type="button" onClick={save} disabled={!confirm || rows.every(r => !r.id.trim())}
           data-testid="protected-entities-save"
-          className="px-3 py-2 rounded-lg text-xs font-semibold bg-accent/20 text-accent border border-aura/40 disabled:opacity-40">
+          className="px-3 py-2 rounded-lg text-xs font-semibold bg-accent/20 text-accent border border-accent/40 disabled:opacity-40">
           Name these as protected
         </button>
         {signInMoved && <SignInChanged />}

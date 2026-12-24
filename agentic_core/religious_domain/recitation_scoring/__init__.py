@@ -174,7 +174,12 @@ async def recitation_scoring_score(surah_number: str, ayah_number: str, request:
         raise HTTPException(status_code=422, detail=("Nothing was scored: a verse is named by its surah and ayah "
                                                      "numbers, in the digits 0 to 9."))
     s, a = int(surah_number), int(ayah_number)
-    return {"hold": HOLD, "band": _holds.delivered_line(HOLD), **await score_verse(s, a, request)}
+    out = await score_verse(s, a, request)
+    #  G81 - the findings sealed to this account, for the learner to keep for their teacher if they choose;
+    #  nothing is kept by making it (circle_extras/spot_checks.py)
+    from agentic_core.religious_domain.circle_extras import spot_checks as _sc2936
+    return {"hold": HOLD, "band": _holds.delivered_line(HOLD), **out,
+            "for_your_teacher": _sc2936.for_the_teacher(out, who)}
 
 
 async def score_verse(s: int, a: int, request: Request) -> dict:

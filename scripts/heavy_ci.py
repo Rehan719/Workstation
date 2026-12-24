@@ -1,0 +1,546 @@
+"""The heavy services and the add-on tools in CI: each run on a GitHub runner, in its own environment, with made-up
+records (merged round G102; FU-2977, FU-2763, FU-2978, FU-2979: the live runs of W3124-W3128 and W3015; the Owner's
+ruling of 23 Dec 2026, decision sheet A2 and A3, "all as recommended": as act 8 runs in CI, G100).
+
+    python scripts/heavy_ci.py tika            # the Tika server, .github/heavy/tika.compose.yml, at 127.0.0.1:9998
+    python scripts/heavy_ci.py cdc-setup       # Kafka Connect, .github/heavy/cdc.compose.yml: the connector made
+    python scripts/heavy_ci.py cdc             # the change-capture module against it, at 127.0.0.1:8083
+    python scripts/heavy_ci.py cdc-topic TABLE # the change log as Kafka holds it, read from stdin (counts and names)
+    python scripts/heavy_ci.py pm4py           # .github/heavy/pm4py_service.py in PM4Py's own environment, :8099
+    python scripts/heavy_ci.py docling         # Docling in its own worker environment (WS_WORKER_ENVS)
+    python scripts/heavy_ci.py openlineage     # the lineage library in its own worker environment
+    python scripts/heavy_ci.py duckdb          # DuckDB in its own worker environment
+
+Run only by .github/workflows/heavy_tools_live.yml, on a runner, once the service is up or the environment installed
+and its lock written in the runner's own checkout (never committed). It does what the Owner's hands would do at a
+Sitting (docs/RESUME_ON_MY_MACHINE.md, FU-2977's and FU-2763's acts), with no browser:
+- a service: the repository's own module (agentic_core/migration/cdc.py, extract_text.py, process_mining.py) is run
+  against it, live, on made-up records only (a mandate of the fixture maker's synthetic source, in a data root made
+  here and removed at the end), with the service's switch set in THIS process only, named through
+  agentic_core/adapters/service.py and never typed; then each answer's shape is compared with the service's recording
+  (agentic_core/adapters/shapes.compare): endpoints, status codes, field names and kinds, never a value;
+- a tool: its adapter is run through agentic_core/lab/ext_runner.py, in its own process, under the sandbox block with
+  the network none, on made-up records, exactly as the product would start it (Docling also through the ingestion
+  path's comparison and test_w3015_).
+
+WHAT IT SAYS: only its own lines, each "<tool>: ..." (steps, statuses, field names, counts, yes or no), and pytest's
+one result line; each also goes to the job's summary. Never a record's value, a password or a configuration's value.
+It connects only to 127.0.0.1, with no proxy and no redirect, and holds no credential (the job's passwords never reach
+it: the connector reads its own from the file the job made). Exit 0 read whole, 1 differs, 2 a step was refused."""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from typing import Any, Dict, List, Optional, Tuple
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+HOST = "127.0.0.1"
+SERVICES = ("tika", "cdc", "pm4py")
+WORKERS = ("docling", "openlineage", "duckdb")
+COMMANDS = SERVICES + WORKERS + ("cdc-setup", "cdc-topic")
+CONNECTOR_FILE = ROOT / ".github/heavy/cdc/connector.json"
+RESULT_LINE = re.compile(r"^=*\s*\d+ (passed|failed|skipped|error|errors|deselected)\b.*$")
+WAIT_S = {"tika": 300, "cdc": 600, "pm4py": 120}
+#  a made-up person of the install (sign-in is off on a runner; as G60's guards act)
+PERSON = {"username": "admin", "user_id": "admin", "role": "admin"}
+#  the made-up CSV and JSON-lines files DuckDB profiles (the fixture maker's towns; no person)
+MADE_UP_CSV = b"id,town,crates\n1,Sampleford,3\n2,Mockbury,\n3,Fixton,7\n"
+MADE_UP_JSONL = b'{"id": 1, "town": "Sampleford", "crates": 3}\n{"id": 2, "town": "Mockbury", "crates": null}\n'
+MADE_UP_COLUMNS = ["id", "town", "crates"]
+
+
+class Stop(Exception):
+    """A step refused: the message names the step and codes only."""
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):  # noqa: D401 - a redirect is refused
+        raise Stop("a redirect was answered; nothing follows a redirect")
+
+
+def _opener() -> urllib.request.OpenerDirector:
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+
+
+class Run:
+    """One tool's run: what it said."""
+
+    def __init__(self, tool: str, out=None):
+        self.tool = tool.split("-")[0]
+        self.said: List[str] = []
+        self.out = out or sys.stdout
+
+    def say(self, line: str) -> None:
+        line = line if line.startswith(f"{self.tool}: ") else f"{self.tool}: {line}"
+        self.said.append(line)
+        print(line, file=self.out, flush=True)
+
+    def request(self, method: str, port: int, path: str, body: Any = None, timeout: int = 60) -> Tuple[int, Any]:
+        """One request to the loopback literal; the status and the parsed answer (None if it is not JSON)."""
+        data = None if body is None else json.dumps(body).encode("utf-8")
+        req = urllib.request.Request(f"http://{HOST}:{int(port)}{path}", data=data, method=method)
+        req.add_header("Accept", "application/json")
+        if data is not None:
+            req.add_header("Content-Type", "application/json")
+        try:
+            with _opener().open(req, timeout=timeout) as r:
+                status, raw = r.status, r.read()
+        except urllib.error.HTTPError as e:
+            status, raw = e.code, e.read()
+        except (urllib.error.URLError, OSError) as e:
+            raise Stop(f"{method} {path.split('?')[0]}: no answer ({type(e).__name__})") from None
+        try:
+            return status, json.loads(raw.decode("utf-8"))
+        except ValueError:
+            return status, None
+
+    def wait(self, port: int, path: str, seconds: int) -> int:
+        """Wait for the service to answer at all (any status); the seconds waited."""
+        t0 = time.monotonic()
+        while True:
+            try:
+                self.request("GET", port, path, timeout=10)
+                return int(time.monotonic() - t0)
+            except Stop:
+                if time.monotonic() - t0 > seconds:
+                    raise Stop(f"the service did not answer on 127.0.0.1:{port} within {seconds} s") from None
+                time.sleep(5)
+
+
+# ── a made-up mandate, in a data root made here ───────────────────────────────────────────────────────────────────
+
+def own_data_root() -> pathlib.Path:
+    """A fresh data root for this run (removed at the end), set before the product is imported."""
+    d = pathlib.Path(tempfile.mkdtemp(prefix="heavy-ci-data-"))
+    for k in ("DATA_DIR", "WORKSTATION_DATA_DIR"):
+        os.environ[k] = str(d)
+    os.environ["WORKSTATION_UEG_PATH"] = str(d / "ueg.json")
+    os.environ["LISTINGS_DIR"] = str(d / "l")
+    os.environ["PROJECTS_DIR"] = str(d / "pj")
+    os.environ["AI_DISABLE_LOCAL"] = "1"
+    return d
+
+
+def made_up_mandate() -> str:
+    import datetime
+    from agentic_core.migration import mandate as M, synthetic
+    exp = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    doc = {"entity_target": {"kind": "new", "name": "G102 made-up wholesaler"},
+           "sources": [{"source_id": synthetic.make_source(note="made-up records for G102's CI run")["source_id"]}],
+           "datasets": ["customers", "records"], "operations": ["discover", "read", "stage", "import"],
+           "purposes": ["represent the business's own records on the platform"], "expires_at": exp,
+           "basis_of_authority": "the business's sole director (as stated)"}
+    return M.make(doc, by=PERSON)["mandate_id"]
+
+
+def land(mid: str, name: str, data: bytes) -> Dict[str, Any]:
+    from agentic_core.migration import staging as ST
+    item, p = ST.new_upload(mid)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(data)
+    return ST.land(mid, item, name, by=PERSON)
+
+
+def made_up_pdfs() -> List[Tuple[str, bytes]]:
+    """The fixture maker's made-up one-page PDF, and a two-page one built the same way (made-up words only)."""
+    sys.path.insert(0, str(ROOT / "integration_tests/fixtures/migration"))
+    import make as MK
+    pages = ["Order 7 for a made-up joinery: three made-up crates.", "Page two of the same made-up order."]
+    objs = [b"<< /Type /Catalog /Pages 2 0 R >>",
+            b"<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>"]
+    for i, text in enumerate(pages):
+        stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode("latin-1")
+        objs.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents {4 + 2 * i} 0 R "
+                    f"/Resources << /Font << /F1 7 0 R >> >> >>".encode())
+        objs.append(b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream")
+    objs.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    out, offs = b"%PDF-1.4\n", []
+    for i, o in enumerate(objs, 1):
+        offs.append(len(out))
+        out += f"{i} 0 obj\n".encode() + o + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode()
+    out += b"".join(f"{o:010d} 00000 n \n".encode() for o in offs)
+    out += f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    return [("delivery-note.pdf", MK.heavy_document()), ("two-pages.pdf", out)]
+
+
+def compare_lines(run: Run, service: str, cl: Any) -> int:
+    """The live answers' shapes against the service's recording: the kit's own report lines (names and kinds)."""
+    from agentic_core.adapters import recorded as R, service as SV, shapes as SH
+    rec = R.load(ROOT / SV.HEAVY_SERVICES[service].recording)
+    report = SH.compare(service, rec, cl.shapes)
+    for ln in SH.lines(report):
+        run.say(ln.strip() if ln.startswith(f"{service}: ") else f"{service}: {ln.strip()}")
+    return 0 if report["verdict"] == SH.READ_WHOLE else 1
+
+
+def switch_on(service: str) -> None:
+    """The service's switch, set in this process only (named through the kit, never typed)."""
+    from agentic_core.adapters import service as SV
+    os.environ[SV.HEAVY_SERVICES[service].switch] = "true"
+
+
+# ── the services ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+def tika(run: Run) -> int:
+    from agentic_core.adapters import service as SV
+    from agentic_core.migration import extract_text as T
+    port = SV.HEAVY_SERVICES["tika"].port
+    run.say(f"answered after {run.wait(port, '/version', WAIT_S['tika'])} s")
+    switch_on("tika")
+    cl = T.client(live=True)
+    code = 0
+    try:
+        cl.get("/version")
+        run.say("GET /version: answered JSON")
+    except SV.Refused as e:
+        run.say(f"GET /version: refused by the kit ({e})")
+        code = 1
+    #  one warm-up parse of a made-up PDF, not counted (the server loads its parsers at its first parse; the kit's
+    #  timeout is the product's own, ten seconds)
+    warm = urllib.request.Request(f"http://{HOST}:{port}/rmeta/text", data=made_up_pdfs()[0][1], method="PUT",
+                                  headers={"Accept": "application/json", "Content-Type": "application/octet-stream"})
+    try:
+        with _opener().open(warm, timeout=120) as r:
+            run.say(f"a warm-up parse answered {r.status} (not counted)")
+    except (urllib.error.URLError, OSError) as e:
+        run.say(f"a warm-up parse did not answer ({type(e).__name__}; not counted)")
+    mid = made_up_mandate()
+    for name, data in made_up_pdfs():
+        item = land(mid, name, data)
+        if item["zone"] != "raw":
+            raise Stop(f"the made-up PDF {name} was not passed by the screens (zone {item['zone']})")
+        try:
+            out = T.extract(mid, item["item_id"], cl, by=PERSON)
+            words = ("Delivery note 0042" if name == "delivery-note.pdf" else "Page two of the same") in out["text"]
+            run.say(f"PUT /rmeta/text, made-up {name}: parts {out['parts']}, characters {out['chars']}; "
+                    f"the made-up words read back: {'yes' if words else 'no'}")
+            code = code or (0 if words else 1)
+        except (T.Refused, SV.Refused) as e:
+            run.say(f"PUT /rmeta/text, made-up {name}: refused ({e})")
+            code = 1
+    return max(code, compare_lines(run, "tika", cl))
+
+
+def cdc_setup(run: Run) -> int:
+    """Kafka Connect up: the connector's settings validated (names only), the connector made, and RUNNING."""
+    from agentic_core.migration import cdc as CDC
+    port = 8083
+    run.say(f"Kafka Connect answered after {run.wait(port, '/', WAIT_S['cdc'])} s")
+    cfg = json.loads(CONNECTOR_FILE.read_text(encoding="utf-8"))
+    why = CDC.config_refusal(cfg)
+    if why:
+        raise Stop(f"the connector's own configuration is refused by cdc.config_refusal: {why}")
+    status, ans = run.request("PUT", port, f"/connector-plugins/{cfg['connector.class']}/config/validate", cfg)
+    if status != 200 or not isinstance(ans, dict):
+        raise Stop(f"the settings' validation answered {status}")
+    names = {str(((c or {}).get("definition") or {}).get("name")) for c in ans.get("configs") or []}
+    bad = sorted(str(((c or {}).get("value") or {}).get("name")) for c in ans.get("configs") or []
+                 if ((c or {}).get("value") or {}).get("errors"))
+    ans = None
+    run.say(f"the connector's settings validated: {len(names)} named by the connector, error_count "
+            f"{len(bad)}{' (' + ', '.join(bad) + ')' if bad else ''}")
+    for k in sorted(cfg):
+        if k not in names:
+            run.say(f"a setting the connector does not name: {k}")
+    run.say(f"read.only is a setting the connector names: {'yes' if 'read.only' in names else 'no'}")
+    status, _ = run.request("POST", port, "/connectors", {"name": CDC.CONNECTOR, "config": cfg})
+    if status not in (200, 201):
+        raise Stop(f"POST /connectors answered {status}")
+    t0 = time.monotonic()
+    while True:
+        status, st = run.request("GET", port, CDC.STATUS_PATH)
+        conn = ((st or {}).get("connector") or {}).get("state") if isinstance(st, dict) else None
+        tasks = [t.get("state") for t in (st or {}).get("tasks") or [] if isinstance(t, dict)] \
+            if isinstance(st, dict) else []
+        if conn == "RUNNING" and tasks and all(t == "RUNNING" for t in tasks):
+            run.say(f"the connector is RUNNING, {len(tasks)} task(s), after {int(time.monotonic() - t0)} s")
+            return 0
+        if conn == "FAILED" or "FAILED" in tasks or time.monotonic() - t0 > 300:
+            raise Stop(f"the connector is {conn}, its tasks {tasks}")
+        time.sleep(5)
+
+
+def cdc(run: Run) -> int:
+    from agentic_core.adapters import service as SV
+    from agentic_core.migration import cdc as CDC
+    switch_on("cdc")
+    cl = CDC.client(live=True)
+    mid = made_up_mandate()
+    code = 0
+    try:
+        src = CDC.CdcSource(mid, cl, by=PERSON)
+        run.say(f"the connector's configuration checked: {', '.join(src.checked['checked'])}; "
+                f"state {src.checked['state']}")
+        for table in ("customers", "orders"):
+            try:
+                out = CDC.land_changes(src, table)
+                run.say(f"{table}: landed {out['landed']}, deletes not landed {out['deletes_not_landed']}, "
+                        f"zone {out.get('zone')}")
+            except (CDC.Refused, SV.Refused) as e:
+                run.say(f"{table}: refused ({e})")
+                code = 1
+    except (CDC.Refused, SV.Refused) as e:
+        run.say(f"the change-capture source: refused ({e})")
+        code = 1
+    return max(code, compare_lines(run, "cdc", cl))
+
+
+def cdc_topic(run: Run, table: str, stream=None) -> int:
+    """The change log as Kafka holds it (the console consumer's lines on stdin): counts and field names, no value."""
+    from agentic_core.adapters import shapes as SH
+    if not re.fullmatch(r"[a-z][a-z0-9_]{0,62}", table or ""):
+        raise Stop("not a table name")
+    ops: Dict[str, int] = {}
+    fields: set = set()
+    n = tomb = other = 0
+    for raw in (stream or sys.stdin):
+        raw = raw.strip()
+        if not raw:
+            continue
+        if raw == "null":
+            tomb += 1
+            continue
+        try:
+            m = json.loads(raw)
+        except ValueError:
+            other += 1
+            continue
+        n += 1
+        p = m.get("payload", m) if isinstance(m, dict) else None
+        if not isinstance(p, dict):
+            other += 1
+            continue
+        ops[str(p.get("op"))[:3]] = ops.get(str(p.get("op"))[:3], 0) + 1
+        fields |= {k for k in SH.shape_of(p) if k != "$" and not k.startswith("source.")}
+        fields |= {"source" for k in p if k == "source"}
+    run.say(f"the change log as Kafka holds it, table {table}: {n} message(s) (ops "
+            + ", ".join(f"{k} {v}" for k, v in sorted(ops.items())) + f"), {tomb} tombstone(s), {other} not JSON")
+    run.say(f"the change log's fields, table {table}: " + ", ".join(sorted(fields)))
+    return 0 if n else 1
+
+
+def pm4py(run: Run) -> int:
+    from agentic_core.adapters import recorded as R, service as SV
+    from agentic_core.migration import process_mining as PM
+    port = SV.HEAVY_SERVICES["pm4py"].port
+    run.say(f"answered after {run.wait(port, '/health', WAIT_S['pm4py'])} s")
+    switch_on("pm4py")
+    cl = PM.client(live=True)
+    code = 0
+    try:
+        cl.get("/health")
+        log = PM.synthetic_log(3)
+        out = PM.discover(log, cl)
+        rec = R.load(ROOT / SV.HEAVY_SERVICES["pm4py"].recording)
+        want = next(e["body"] for e in rec["exchanges"] if e["path"] == "/discover")
+        same = out["activities"] == want["activities"] and out["edges"] == want["edges"]
+        run.say(f"POST /discover, the made-up log ({out['events']} events): {len(out['activities'])} activities, "
+                f"{len(out['edges'])} edges; the graph equals the recorded one: {'yes' if same else 'no'}")
+        code = 0 if same else 1
+    except (PM.Refused, SV.Refused) as e:
+        run.say(f"refused ({e})")
+        code = 1
+    return max(code, compare_lines(run, "pm4py", cl))
+
+
+# ── the tools, each in its own worker environment ────────────────────────────────────────────────────────────────
+
+def _pinned(run: Run, lib: str) -> Dict[str, Any]:
+    from agentic_core.lab import ext_runner as X
+    head = X.lock(lib)
+    if head["status"] != "pinned" or not head.get("adapter"):
+        raise Stop(f"locks/worker/{lib}.txt is {head['status']} on this runner: the environment was not installed")
+    run.say(f"locks/worker/{lib}.txt pinned on this runner (not committed): {len(head['requirements'])} package(s); "
+            f"the adapter {head['adapter']}; its site {'present' if X.env_site(lib) else 'absent'}")
+    return head
+
+
+def docling(run: Run) -> int:
+    from agentic_core.ingestion import documents as DOC
+    from agentic_core.lab import ext_runner as X
+    _pinned(run, "docling")
+    data = X.env_data("docling")
+    run.say(f"its data folder (the layout files): {'present' if data else 'absent'}")
+    st = DOC.docling_state()
+    run.say(f"docling_state: installed {'yes' if st['installed'] else 'no'}, lock {st['lock_status']}")
+    code = 0
+    for name, pdf in made_up_pdfs():
+        try:
+            c = DOC.compare(pdf, name)
+            run.say(f"compare, made-up {name}: plain {c['plain']['pages']} page(s) {c['plain']['chars']} characters; "
+                    f"docling {c['docling']['pages']} page(s) {c['docling']['chars']} characters; pages whose words "
+                    f"differ {c['pages_whose_words_differ']}")
+            code = code or (0 if c["docling"]["pages"] else 1)
+        except DOC.DocRefused as e:
+            run.say(f"compare, made-up {name}: refused ({e.code}: {e.reason})"[:400])
+            code = 1
+    p = subprocess.run([sys.executable, "-m", "pytest", "integration_tests/test_g25_science3.py", "-k", "test_w3015_",
+                        "-q", "--tb=line", "-p", "no:cacheprovider", "--no-header", "-rN"], cwd=str(ROOT),
+                       env=dict(os.environ, PYTHONIOENCODING="utf-8"), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=1800)
+    for ln in p.stdout.splitlines():
+        if RESULT_LINE.match(ln.strip()):
+            run.say(f"test_w3015_: {ln.strip()}")
+    return max(code, 0 if p.returncode == 0 else 1)
+
+
+def _made_up_events() -> List[Dict[str, Any]]:
+    from agentic_core.migration import fidelity as F, lineage_export as LE
+    out = []
+    for i in range(1, 4):
+        rec = F.lineage_record({"id": f"ledger-{i}", "kind": "fidelity ledger", "source_set_digest": "sha256:" + f"{i}" * 64},
+                               {"id": f"account:ledger-{i}", "kind": "migration accounting",
+                                "at": f"2026-12-2{i}T10:00:00Z"},
+                               {"id": f"acct-{i}", "kind": "person"}, [f"snapshot:src|s{i}"], [f"ledger:ledger-{i}"])
+        out.append(LE.to_event(rec))
+    return out
+
+
+def openlineage(run: Run) -> int:
+    from agentic_core.lab import ext_runner as X
+    _pinned(run, "openlineage")
+    events = _made_up_events()
+    bad = dict(events[0], eventTime="yesterday")
+    got = X.run("openlineage", {"op": "evaluate", "events": events + [bad]}, seconds=120)
+    run.say(f"the adapter's answer: {got['outcome']} (exit {got.get('exit')})"
+            + (f"; {got.get('why')}" if got.get("why") else ""))
+    res = got.get("result") if got.get("outcome") == "answered" else None
+    if not isinstance(res, dict):
+        return 2
+    results = res.get("results") or []
+    run.say(f"openlineage-python {res.get('library_version')}: {res.get('valid')} of {res.get('events')} events "
+            "taken whole (the last is a made-up bad one)")
+    good = results[:-1]
+    added = sorted({p for r in good if r.get("valid") for p in r.get("added_by_library") or []})
+    left = sorted({p for r in good if r.get("valid") for p in r.get("left_out_by_library") or []})
+    run.say("the paths the library's serialisation adds: " + (", ".join(added) or "none"))
+    run.say("the paths the library's serialisation leaves out: " + (", ".join(left) or "none"))
+    run.say(f"the schema URL: {'added by the library' if 'schemaURL' in added else 'not added by the library'}")
+    last = results[-1] if results else {}
+    run.say(f"the made-up bad event refused by the library: {'yes' if last.get('valid') is False else 'no'}"
+            + (f" (at {last.get('step')}, {last.get('error')})" if last.get("valid") is False else ""))
+    ok = all(r.get("valid") for r in good) and len(good) == len(events) and last.get("valid") is False
+    return 0 if ok else 1
+
+
+def _snapshot(root: pathlib.Path) -> Dict[str, Tuple[int, int]]:
+    return {str(p): (p.stat().st_size, p.stat().st_mtime_ns) for p in root.rglob("*") if p.is_file()} \
+        if root.exists() else {}
+
+
+def _git_status() -> str:
+    return subprocess.run(["git", "status", "--porcelain"], cwd=str(ROOT), capture_output=True, text=True,
+                          timeout=300).stdout
+
+
+def duckdb(run: Run, data_root: pathlib.Path) -> int:
+    from agentic_core.lab import ext_runner as X
+    from agentic_core.migration import profile_large as PL, staging as ST
+    from agentic_core.migration import mandate as M
+    _pinned(run, "duckdb")
+    mid = made_up_mandate()
+    code = 0
+    tmp = pathlib.Path(tempfile.gettempdir())
+    wrote: List[str] = []
+
+    def contained(request: Dict[str, Any], inputs: Optional[Dict[str, bytes]] = None) -> Dict[str, Any]:
+        """One worker run, with what it could have written read before and after it: the data root, the checkout and
+        the temporary folder's work folders (ext_runner removes its own when the run ends)."""
+        before = (_snapshot(data_root), _git_status(), sorted(p.name for p in tmp.glob("ext-call-*")))
+        got = X.run("duckdb", request, seconds=120, inputs=inputs)
+        after = (_snapshot(data_root), _git_status(), sorted(p.name for p in tmp.glob("ext-call-*")))
+        for part, a, b in zip(("the data root", "the checkout", "a work folder left"), before, after):
+            if a != b:
+                wrote.append(part)
+        return got
+
+    for name, data in (("made-up.csv", MADE_UP_CSV), ("made-up.jsonl", MADE_UP_JSONL)):
+        item = land(mid, name, data)
+        why = PL.staged_refusal(mid, item["item_id"])
+        if why:
+            raise Stop(f"the made-up file {name} is not staged: {why}")
+        it = ST._read(mid)["items"][item["item_id"]]
+        kind = PL.PROFILE_KINDS[str(it["ext"]).lower()]
+        staged = M.zone_path(mid, "raw", "files", item["item_id"], it["file"]).read_bytes()
+        #  as profile_large.profile hands it over (a copy, a plain name), without its lead's promotion: a person's
+        #  act this run does not take (the run checks the environment; it promotes nothing)
+        got = contained({"op": "profile", "file": PL.INPUT[kind], "kind": kind}, {PL.INPUT[kind]: staged})
+        cols = (got.get("result") or {}).get("columns") if got.get("outcome") == "answered" else None
+        if not isinstance(cols, list):
+            run.say(f"profile of the made-up {name}: {got['outcome']} (exit {got.get('exit')}); {got.get('why')}")
+            code = 1
+            continue
+        shape_ok = all(isinstance(c, dict) and tuple(c) == PL.PROFILE_KEYS for c in cols)
+        names = [c.get("column") for c in cols]
+        run.say(f"profile of the made-up {name}: answered, {len(cols)} column(s) {names}; each is name, type, count, "
+                f"null share and distinct estimate only: {'yes' if shape_ok else 'no'}; the columns are the file's: "
+                f"{'yes' if names == MADE_UP_COLUMNS else 'no'}")
+        code = code or (0 if shape_ok and names == MADE_UP_COLUMNS else 1)
+    got = contained({"op": "refusals"})
+    tries = (got.get("result") or {}).get("tries") if got.get("outcome") == "answered" else None
+    if not isinstance(tries, dict):
+        run.say(f"the refusals: {got['outcome']} (exit {got.get('exit')}); {got.get('why')}")
+        code = 1
+    else:
+        for k in ("extension_load", "remote_path", "setting_after_lock"):
+            t = tries.get(k) or {}
+            run.say(f"{k.replace('_', ' ')} refused: {'yes' if t.get('refused') else 'no'}"
+                    + (f" ({t.get('error')})" if t.get("refused") else ""))
+            code = code or (0 if t.get("refused") else 1)
+    run.say("nothing written outside its work folder (the data root, the checkout, no work folder left): "
+            + ("yes" if not wrote else "no (" + ", ".join(sorted(set(wrote))) + ")"))
+    return code or (0 if not wrote else 1)
+
+
+# ── the run ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def summary(run: Run, code: int) -> None:
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    head = {0: "read whole", 1: "differs", 2: "a step was refused"}[code]
+    with open(path, "a", encoding="utf-8", newline="\n") as f:
+        f.write(f"### Heavy tools in CI: {run.tool} ({head})\n\n```\n" + "\n".join(run.said) + "\n```\n\n")
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] not in COMMANDS or len(argv) != (2 if argv[0] == "cdc-topic" else 1):
+        print("usage: python scripts/heavy_ci.py " + "|".join(COMMANDS) + " (cdc-topic TABLE)")
+        return 2
+    run = Run(argv[0])
+    data_root = own_data_root()
+    try:
+        if argv[0] == "cdc-topic":
+            code = cdc_topic(run, argv[1])
+        elif argv[0] == "cdc-setup":
+            code = cdc_setup(run)
+        elif argv[0] == "duckdb":
+            code = duckdb(run, data_root)
+        else:
+            code = {"tika": tika, "cdc": cdc, "pm4py": pm4py, "docling": docling,
+                    "openlineage": openlineage}[argv[0]](run)
+    except Stop as e:
+        run.say(f"STOPPED - {e}")
+        code = 2
+    finally:
+        shutil.rmtree(str(data_root), ignore_errors=True)
+    summary(run, code)
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

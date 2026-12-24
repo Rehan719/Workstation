@@ -1,0 +1,20 @@
+{
+ "about": "The Owner's licence admissions (G105, FU-2241). V11's screen (agentic_core/capability_lifecycle.py) passes only a permissive licence; every other known class is held for the Owner's use decision. Each row here is the Owner's dated word admitting one package under its licence words, for development only, recorded by a round as the Owner's (never a machine's decision). scripts/capability_census.py reads this file in --check and --check-supply: a held-class library row with no row here is a problem, and an admitted package found in any shipped dependency set (a runtime lock row, a manifest's dependencies, a page or package source that is not a test file, a script the image copies, the built bundle) is a problem. Rows are added only on the Owner's word and are never removed by a round.",
+ "admissions": [
+  {
+   "ecosystem": "npm",
+   "package": "axe-core",
+   "licence": "MPL-2.0",
+   "licence_class": "weak_copyleft",
+   "scope": "development",
+   "use": "tests only, unmodified: the accessibility rule engine of the rendered test suite (vitest, apps/workstation-superapp/src/a11y) and of the appearance step (scripts/a11y_axe.mjs, run by scripts/appearance_smoke.mjs); never in the app bundle, the backend or any runtime dependency",
+   "decided_by_kind": "person",
+   "decided_by": "the Owner",
+   "on": "2026-12-23",
+   "said": "yes approve axe-core for tests and allow the parse5 fix",
+   "gap_ref": "FU-2241",
+   "recorded_by": "G105 (merged round; its round id is given at landing)",
+   "recorded_as": "the Owner's word in chat of 23 Dec 2026, recorded by this round as the Owner's; no machine decided or approved it"
+  }
+ ]
+}

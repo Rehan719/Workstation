@@ -117,7 +117,7 @@ export const VenturePortfolioPanel: React.FC<{ vsbId: string }> = ({ vsbId }) =>
                 <input type="number" min={0} value={retAmt[h.id] ?? ''} placeholder="WST"
                   onChange={e => setRetAmt({ ...retAmt, [h.id]: Number(e.target.value) })}
                   aria-label={`return amount for ${h.id}`}
-                  className="w-24 bg-surface border border-subtle rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-highlight/50" />
+                  className="w-24 bg-surface border border-subtle rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-accent-2/50" />
                 <Button onClick={() => recordReturn(h.id)} disabled={!!busy || !(retAmt[h.id] > 0)}
                   className="flex items-center gap-1.5 bg-highlight text-accent-ink text-xs">
                   {busy === h.id ? <Loader2 size={12} className="animate-spin" /> : <Recycle size={12} />}
@@ -302,7 +302,7 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
           <div>
             <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">To</label>
             <select value={to} onChange={e => setTo(e.target.value)} aria-label="transfer receiver"
-              className="text-xs bg-surface border border-subtle rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:border-highlight/50">
+              className="text-xs bg-surface border border-subtle rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:border-accent-2/50">
               <option value="">select receiver…</option>
               {targets.map(t => <option key={t.vsb_id} value={t.vsb_id}>{t.name || t.vsb_id}</option>)}
             </select>
@@ -311,12 +311,12 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
             <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Amount (WST)</label>
             <input type="number" min={0} value={amount || ''} onChange={e => setAmount(Number(e.target.value))}
               aria-label="transfer amount"
-              className="w-28 bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink focus:outline-none focus:border-highlight/50" />
+              className="w-28 bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink focus:outline-none focus:border-accent-2/50" />
           </div>
           <div className="flex-1 min-w-[140px]">
             <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Memo</label>
             <input value={memo} onChange={e => setMemo(e.target.value)} aria-label="transfer memo"
-              className="w-full bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink focus:outline-none focus:border-highlight/50" />
+              className="w-full bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink focus:outline-none focus:border-accent-2/50" />
           </div>
           <Button onClick={doTransfer} disabled={busy || completing || !openChecked || strandedIds.length > 0 || !to || amount <= 0}
             title={strandedIds.length > 0 ? 'Complete the debited transfer first — sending it again would debit the sender again.'
@@ -328,7 +328,7 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
         </div>
       )}
       {held && (
-        <div className={`mt-4 p-4 rounded-2xl border ${['blocked', 'halted'].includes(held.status) ? 'border-vital/40 bg-vital/5' : 'border-amber-500/40 bg-amber-500/5'}`}>
+        <div className={`mt-4 p-4 rounded-2xl border ${['blocked', 'halted'].includes(held.status) ? 'border-danger/40 bg-danger/5' : 'border-warn/40 bg-warn/5'}`}>
           {/* W442 refuter catch: a constitutional-gate BLOCK rendered as "Held for Change Control —
               Owner approval required" — both claims false (no CCA request exists; approval won't
               release it). The three verdicts are distinct and say distinct things. */}
@@ -376,7 +376,7 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
         </div>
       )}
       {result && (
-        <div className="mt-4 p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5">
+        <div className="mt-4 p-4 rounded-2xl border border-ok/30 bg-ok/5">
           <p className="text-xs font-semibold text-ok flex items-center gap-2">
             <ShieldCheck size={13} /> Transfer posted · {result.transfer_id}
           </p>
@@ -396,7 +396,7 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
         </div>
       )}
       {err && gateRefused && (
-        <div className="mt-3 p-3 rounded-2xl border border-vital/40 bg-vital/5" data-testid="transfer-gate-refused">
+        <div className="mt-3 p-3 rounded-2xl border border-danger/40 bg-danger/5" data-testid="transfer-gate-refused">
           <p className="text-xs font-semibold text-danger flex items-center gap-1.5"><ShieldCheck size={12} /> Refused by the constitutional gate</p>
           <p className="text-xs text-ink-muted mt-1.5 leading-relaxed">{err}</p>
         </div>
@@ -405,7 +405,7 @@ export const TransferPanel: React.FC<{ fromVsb: string; entities: { vsb_id: stri
       {strandedIds.map(tid => {
         const leg = openLegs.find(l => l.transfer_id === tid);
         return (
-          <div key={tid} className="mt-3 p-3 rounded-2xl border border-amber-500/40 bg-amber-500/5" data-testid="transfer-stranded">
+          <div key={tid} className="mt-3 p-3 rounded-2xl border border-warn/40 bg-warn/5" data-testid="transfer-stranded">
             <p className="text-xs text-warn font-bold leading-relaxed">
               Transfer <span className="font-mono">{tid}</span>{leg ? ` (${leg.amount_wst.toLocaleString()} WST → ${leg.to_vsb})` : ''} debited {fromVsb} but
               {leg?.receiver_unknown ? ' may not have reached' : ' has not reached'} the receiver. Do not send it again — complete it: the receiver is credited once and nothing is debited again.

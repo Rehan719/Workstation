@@ -10,7 +10,7 @@ interface Role { role_id: string; kind: string; role_key: string; label: string;
 interface Draft { draft_id: string; label: string; text: string | null; withheld: string | null; read: { message_id: string; seq: number }[]; sent: boolean; discarded: boolean }
 interface AiAnswer { roles: Role[]; your_drafts: Draft[]; label: string }
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const field = 'bg-surface border border-subtle rounded-lg px-2 py-1 text-xs text-ink';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
@@ -58,7 +58,7 @@ export const AiDrafter: React.FC<{ vsbId: string; channelId: string; messageIds:
       )}
       {answer.your_drafts.filter(d => !d.sent && !d.discarded).map(d => (
         <div key={d.draft_id} className="rounded border border-subtle p-2">
-          <p className="text-xs font-bold text-highlight">{d.label}</p>
+          <p className="text-xs font-bold text-accent-2">{d.label}</p>
           <p className="text-xs text-ink-secondary whitespace-pre-wrap">{d.withheld || d.text}</p>
           <p className={small}>Read: {d.read.map(r => `#${r.seq}`).join(', ')}</p>
           <button type="button" className={act} disabled={!!d.withheld} onClick={() => post(`${base}/drafts/${d.draft_id}/send`, undefined, onSent)}>Send it to the channel</button>

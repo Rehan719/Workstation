@@ -94,7 +94,9 @@ def test_g84_the_set_is_version_3_digested_and_calibrated():
     fails and every clean reference passes (no verifier loosened: each plant of versions 1 and 2 is kept)."""
     from agentic_core.lab import drives, fixtures, record, verifiers
     raw = json.loads((ROOT / "docs/AGENT_ENVIRONMENTS.json").read_text(encoding="utf-8"))
-    assert raw["version"] == 3 and raw["digest"] == record.digest_of(raw["environments"])
+    #  CHANGED ON PURPOSE (batch 3 landing, 24 Dec 2026): G98 review 1 (FU-3063) changed AE03's verifier, so the set is
+    #  version 4 (its requests are version 3's unchanged; the Owner signs version 4 again before a real run)
+    assert raw["version"] == 4 and raw["digest"] == record.digest_of(raw["environments"])
     for e in raw["environments"]:
         assert e["drive"]["digest"] == record.source_digest(drives.environment_request), e["id"]
         assert e["verifier"]["digest"] == record.source_digest(verifiers.VERIFIERS[e["verifier"]["name"]]), e["id"]
@@ -105,7 +107,7 @@ def test_g84_the_set_is_version_3_digested_and_calibrated():
     assert {"AE05-P2", "AE05-P3", "AE07-P2", "AE07-P3", "AE07-P4"} <= ids
     cal = fixtures.calibrate()
     assert cal["calibrated"] is True and cal["plants_failed"] == cal["plants"] == len(ids)
-    assert fixtures.set_version() == {"version": 3, "digest": raw["digest"]}
+    assert fixtures.set_version() == {"version": 4, "digest": raw["digest"]}           # batch 3 landing: 4 (above)
 
 
 def test_g84_fu2870_ae03_seed_owner_is_the_arms_person_filled_by_the_drive(tmp_path, monkeypatch):

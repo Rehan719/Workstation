@@ -20,6 +20,10 @@ import { useT } from '../../lib/i18n';
 //  - modal={false}: a panel that sits beside what the person is doing (the phone's Output sheet, above the footer's
 //    composer) is opened with show(), not showModal(): the page stays usable, no shade, Tab is not held, the page
 //    scrolls; Escape inside it still closes it, and focus goes back to its opener only if focus was inside it.
+// G79 (FU-3029, P11.9: "tab never leaves an open dialog") - holdTab: a non-modal panel that is still a dialog keeps Tab
+//    inside it while focus is inside it (Tab and Shift+Tab cycle its own controls, wrapping at either end); focus is
+//    moved in when it opens. The page stays usable by pointer and touch (nothing is inert, no shade): a tap on the
+//    composer below moves focus out, and from there Tab walks the page as it always did.
 // A drawer's edge is logical: 'drawer-start' opens at the reading start (left; right when the document is dir=rtl).
 // No dialog library: the browsers the smoke drives support <dialog> (S/design_census.md A11).
 
@@ -44,6 +48,8 @@ export interface DialogProps {
   modal?: boolean;
   /** where a non-modal panel sits on the page (fixed: e.g. 'inset-x-0 top-1/4 bottom-24') */
   frameClassName?: string;
+  /** G79 (FU-3029): a non-modal panel moves focus in when it opens and keeps Tab inside while focus is inside it */
+  holdTab?: boolean;
   children?: React.ReactNode;
   'data-testid'?: string;
 }
@@ -56,6 +62,16 @@ const stack: HTMLDialogElement[] = [];
 
 function focusables(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(el => !el.closest('[inert]'));
+}
+
+/** every Tab is moved here, in the dialog's own order, wrapping at either end: focus never leaves it */
+function cycle(el: HTMLElement, e: React.KeyboardEvent<HTMLElement>) {
+  e.preventDefault();
+  const list = focusables(el);
+  if (list.length === 0) return;
+  const at = list.indexOf(document.activeElement as HTMLElement);
+  const next = at < 0 ? (e.shiftKey ? list.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + list.length) % list.length;
+  list[next].focus();
 }
 
 /** the physical edge a variant opens at, read from the document's direction when it opens */
@@ -75,7 +91,7 @@ const PANEL: Record<ReturnType<typeof edgeOf>, string> = {
 
 export const Dialog: React.FC<DialogProps> = ({
   open, onClose, title, variant = 'dialog', initialFocusRef, hideTitle = false, closeLabel, panelClassName = '',
-  dismissOnShade, modal = true, frameClassName = '', children, ...rest
+  dismissOnShade, modal = true, frameClassName = '', holdTab = false, children, ...rest
 }) => {
   const shadeCloses = dismissOnShade ?? variant !== 'dialog';
   const { t } = useT();
@@ -97,6 +113,8 @@ export const Dialog: React.FC<DialogProps> = ({
       //  a non-modal panel: shown beside the page, focus left where the person put it
       if (typeof el.show === 'function') { if (!el.open) el.show(); } else el.setAttribute('open', '');
       stack.push(el);
+      //  G79 (FU-3029) - a panel that holds Tab takes focus as it opens (its first control, else the panel itself)
+      if (holdTab) (focusables(el)[0] ?? el).focus();
       return () => {
         const at = stack.indexOf(el);
         if (at >= 0) stack.splice(at, 1);
@@ -130,7 +148,7 @@ export const Dialog: React.FC<DialogProps> = ({
       else el.removeAttribute('open');
       if (back instanceof HTMLElement && back.isConnected && back !== document.body) back.focus();
     };
-  }, [open, initialFocusRef, modal]);
+  }, [open, initialFocusRef, modal, holdTab]);
 
   //  a <dialog> may be given focus as a whole when it opens empty; its content is what is focused
   useEffect(() => {
@@ -151,14 +169,10 @@ export const Dialog: React.FC<DialogProps> = ({
       closeRef.current();
       return;
     }
+    //  G79 (FU-3029) - a non-modal panel that holds Tab: the key reaches here only while focus is inside it
+    if (e.key === 'Tab' && !modal && holdTab) { cycle(el, e); return; }
     if (e.key !== 'Tab' || !modal) return;
-    //  every Tab is moved here, in the dialog's own order, wrapping at either end: focus never leaves it
-    e.preventDefault();
-    const list = focusables(el);
-    if (list.length === 0) return;
-    const at = list.indexOf(document.activeElement as HTMLElement);
-    const next = at < 0 ? (e.shiftKey ? list.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + list.length) % list.length;
-    list[next].focus();
+    cycle(el, e);
   };
 
   if (!modal) {
@@ -169,6 +183,8 @@ export const Dialog: React.FC<DialogProps> = ({
         data-variant={variant}
         data-edge={edge}
         data-modal="false"
+        data-holds-tab={holdTab ? 'true' : undefined}
+        tabIndex={holdTab ? -1 : undefined}
         onKeyDown={onKeyDown}
         className={`fixed z-40 m-0 max-h-none max-w-none border-0 bg-transparent p-0 text-ink ${frameClassName}`.trim()}
       >

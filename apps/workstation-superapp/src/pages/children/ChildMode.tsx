@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../../components/HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { MemorisationPractice } from './MemorisationPractice';
 import { OwnPastChallenge } from './OwnPastChallenge';
@@ -59,7 +60,7 @@ export function TellSomeone({ home, page }: { home: Home; page: string }) {
           <textarea data-testid="tell-someone-text" value={text} onChange={e => setText(e.target.value)} rows={3}
             className="w-full rounded-xl p-2 text-slate-900" aria-label="What would you like to tell someone?" />
           <button type="button" data-testid="tell-someone-send" disabled={!text.trim()} onClick={() => { void send(); }}
-            className="px-4 py-2 rounded-xl bg-sky-600 text-ink font-bold">Send</button>
+            className="px-4 py-2 rounded-xl bg-info text-accent-ink font-bold">Send</button>
         </div>
       )}
       {said && <p data-testid="tell-someone-said" role="status" className="text-sm text-ink">{said}</p>}
@@ -146,6 +147,7 @@ export const ChildMode: React.FC = () => {
     //  G47 (W1920) - the theme the guardian chose (light unless the guardian chose dark); the child cannot change it
     <div data-testid="child-mode" data-appearance={home.theme === 'dark' ? 'dark' : 'light'}
       className="min-h-screen bg-overlay p-6 max-w-2xl mx-auto">
+      <HoldMark id="H24" />
       <p data-testid="child-mode-band" className="text-xs uppercase tracking-widest text-warn">{home.band}</p>
       {view !== 'home' && (
         <button type="button" data-testid="child-mode-back" onClick={() => setView('home')}

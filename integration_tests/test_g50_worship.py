@@ -74,8 +74,10 @@ def _approve(monkeypatch, approved):
     """A made-up roster of one scholar and review records approving exactly `approved` ({key: body}), read through the
     real gate (published_body: the body's hash bound to the decision). This process only."""
     from agentic_core.api import scholar_review as sr
+    #  G81 (FU-2154), CHANGED ON PURPOSE: an approval carries the fingerprint of the text the scholar was shown, as
+    #  decide() now records it; one without it is withheld (APPROVED_UNSEEN)
     recs = {k: {"state": sr.APPROVED, "body": b, "body_hash": sr.body_hash(b), "reviewer_id": "g50-scholar",
-                "reviewed_at": "2026-12-14T00:00:00Z"} for k, b in approved.items()}
+                "reviewed_at": "2026-12-14T00:00:00Z", "seen_hash": sr.body_hash(b)} for k, b in approved.items()}
     monkeypatch.setattr(sr, "roster", lambda: {"g50-scholar": {"name": "A Made-up Scholar"}})
     monkeypatch.setattr(sr, "_load", lambda p: recs)
 

@@ -8,6 +8,8 @@ import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - th
 import { CONVERSATION_WORDS } from '../lib/deleteWords';   // G58 (FU-2703)
 import { voiceable } from '../lib/arabicVoice';   // W1826 (M40) - no synthesised voice reads Arabic script
 import { arabicDictation, heardArabic } from '../components/DictateButton';   // F03 (W1972) - the dictation button's own reads
+import { VOICE_ROUTE } from '../components/LocalVoiceButton';   // FU-2915 (G82) - the local transcriber's route, one spelling
+import { blobToWav } from '../lib/wav';   // FU-2915 (G82) - the recording made a WAV in this tab
 
 export interface AvatarSuggestedArea {
   route: string;    // WHITELISTED backend catalogue — only real platform routes
@@ -118,12 +120,15 @@ const routeToContext = (pathname: string): string => {
 export type AiStatus = 'online' | 'offline' | 'checking';
 
 //  F03 (W1972; M29's microphone ruling, the row review 1 of F02 found) - THE COMPANION'S VOICE INPUT TAKES NO ARABIC
-//  AND DOES NOT LISTEN ON THE QURAN PAGES. The avatar's microphone (drawn by AvatarWidget in the footer of every page)
-//  starts the browser's speech recognition, which may send the voice to its maker's speech service, or records the voice
-//  and posts it to /api/v1/avatar/transcribe. So, as the dictation button (components/DictateButton.tsx, read with its
-//  own functions, never a second copy):
+//  AND DOES NOT LISTEN ON THE QURAN PAGES. CHANGED ON PURPOSE (G82, FU-2915): the avatar's microphone (drawn by
+//  AvatarWidget in the footer of every page) started the browser's own speech service, which may send the voice to its
+//  maker, or posted the recording to the avatar's outside route. Now it does neither: a voice is recorded only where the
+//  platform's LOCAL transcriber is installed (asked at the click, before the microphone is), made a WAV in this tab and
+//  posted to /api/v1/describe/voice, where it is heard on this platform and not kept; elsewhere the companion says it
+//  does not listen, and records nothing. There is no other path a voice can take. And, as the dictation button
+//  (components/DictateButton.tsx, read with its own functions, never a second copy):
 //  - while the dictation language is Arabic, or another written in Arabic script, it does not listen and records nothing;
-//  - a transcript holding Arabic script (read as the dictation button reads it) is never sent, from either path;
+//  - a transcript holding Arabic script (read as the dictation button reads it) is never sent;
 //  - on the religion hub, the Quran platform's pages and the children's pages it draws no microphone at all: the voice
 //    is taken there only by an on-device speech engine (the Owner's question 40, as recommended), and this app knows of
 //    none, so none serves.
@@ -133,6 +138,20 @@ export const VOICE_OFF_HERE = 'No voice input on this page: the companion does n
 export const VOICE_NOT_FOR_ARABIC = 'The companion does not take Arabic script by voice, so it does not listen while the '
   + 'dictation language is Arabic or another language written in Arabic script. Type to the companion instead.';
 export const VOICE_HEARD_ARABIC = 'Nothing was sent: the companion does not take Arabic by voice. Type the words instead.';
+//  FU-2915 (G82) - said when the companion does not listen, and nothing was recorded
+export const VOICE_NOT_INSTALLED = 'The companion does not listen here: no local transcriber is installed on this platform, '
+  + 'and a voice is never sent anywhere else. Nothing was recorded. Type to the companion instead.';
+export const VOICE_UNCHECKED = 'The companion does not listen: whether a local transcriber is installed could not be read. '
+  + 'Nothing was recorded. Type to the companion instead.';
+//  the local transcriber's own state, read now: null when it could not be read
+async function transcriberInstalled(): Promise<boolean | null> {
+  try {
+    const r = await axios.get('/api/v1/describe/engines');
+    const audio = r.data?.engines?.audio;
+    const t = Array.isArray(audio) ? audio.find((e: any) => e?.reads === 'the words spoken') : null;
+    return t ? t.state === 'installed' : null;
+  } catch { return null; }
+}
 //  review 1: the path as the router matches it - the router reads a path without regard to case and with its escapes
 //  read ('/Religion' and '/%72eligion' draw the religion hub), so it is read so here (and a repeated slash as one)
 const routerPath = (pathname: string): string => {
@@ -183,8 +202,7 @@ export function useAvatarSession(asks: boolean = true) {
   const [micAmplitude, setMicAmplitude] = useState(0);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const speechRecRef = useRef<any>(null);   // W325 — browser-native STT session
-  const audioChunksRef = useRef<Blob[]>([]);
+  const startingVoice = useRef(false);      // FU-2915 - one start at a time: a second click opens no second microphone
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
@@ -391,17 +409,16 @@ export function useAvatarSession(asks: boolean = true) {
     }
   }, [input, pendingImage, sessionId, context, speakReplies, speakText]);
 
-  //  W1076 - a voice message is sent as the conversation stands when it is heard: the recogniser's and the
-  //  recorder's answers called the send as it was when the recording started, so a session opened meanwhile was
+  //  W1076 - a voice message is sent as the conversation stands when it is heard: the recorder's
+  //  answer called the send as it was when the recording started, so a session opened meanwhile was
   //  not continued (another was opened)
   const sendLatest = useRef(sendMessage);
   useEffect(() => { sendLatest.current = sendMessage; }, [sendMessage]);
 
   const startRecording = useCallback(async () => {
-    // W325 — IN-HOUSE voice input first: the browser's Web Speech recognition needs no key; the
-    // recorder + external Whisper path is the labelled fallback when it is unavailable.
+    //  FU-2915 (G82) - the one path: this platform's local transcriber, or the companion says it does not listen
     //  W1700 (review 2) - THE SIGN-IN A VOICE MESSAGE IS HEARD UNDER, kept as the recording starts. A voice message
-    //  waits for its words (the browser's recognition, or the recording's transcription, which sends the audio first)
+    //  waits for its words (the recording's transcription, which sends the audio to the platform first)
     //  before it is handed to the send, and kept its sign-in only as it was handed over, after that wait: words spoken
     //  while one person was signed in, heard after another tab signed someone else in, were read for the next person's
     //  entity and sent under their token, the recording itself was sent to be transcribed under it, and after a
@@ -419,31 +436,15 @@ export function useAvatarSession(asks: boolean = true) {
       setSendError(NOT_SENT);
       return false;
     };
-    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (SR) {
-      try {
-        const rec = new SR();
-        rec.lang = voiceLang;
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        rec.onresult = (ev: any) => {
-          const text = ev.results?.[0]?.[0]?.transcript || '';
-          if (!voiceAllowedRef.current) { setRecording(false); return; }   // F03 (W1972) - moved onto a Quran page
-          if (text && heardArabic(text)) { setRecording(false); setNotice(VOICE_HEARD_ARABIC); return; }   // F03 (W1972)
-          if (text && !stillHeard()) { setRecording(false); return; }   // W1700 (review 2) - before the words go
-          if (text) sendLatest.current(text);
-          setRecording(false);
-        };
-        rec.onerror = () => { setRecording(false); setNotice('Voice input failed — try typing instead.'); };
-        rec.onend = () => setRecording(false);
-        speechRecRef.current = rec;
-        rec.start();
-        setRecording(true);
-        return;
-      } catch { silenceIsRight('browser speech recognition could not start, so the recorder path below is used instead')(); }
-    }
+    if (startingVoice.current) return;
+    startingVoice.current = true;
     try {
+      //  FU-2915 - the transcriber is asked before the microphone is: where none is installed nothing is recorded
+      const installed = await transcriberInstalled();
+      if (!voiceAllowedRef.current || !stillHeard()) return;   // moved onto a Quran page, or the sign-in changed, meanwhile
+      if (!installed) { setNotice(installed === null ? VOICE_UNCHECKED : VOICE_NOT_INSTALLED); return; }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!voiceAllowedRef.current || !stillHeard()) { stream.getTracks().forEach(t => t.stop()); return; }
 
       try {
         const ctx = getAudioContext();
@@ -455,23 +456,26 @@ export function useAvatarSession(asks: boolean = true) {
       } catch { silenceIsRight('the live microphone level is optional visual flair; recording works without it')(); }
 
       const recorder = new MediaRecorder(stream);
-      audioChunksRef.current = [];
-      recorder.ondataavailable = (e) => audioChunksRef.current.push(e.data);
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (e) => chunks.push(e.data);
       recorder.onstop = async () => {
         stream.getTracks().forEach(t => t.stop());
         micAnalyserRef.current = null;
+        setRecording(false);
+        const recordedBlob = new Blob(chunks.splice(0), { type: recorder.mimeType || 'audio/webm' });   // not kept in the page
         if (!stillHeard()) return;   // W1700 (review 2) - before the recording is sent to be transcribed
-        if (!voiceAllowedRef.current) { audioChunksRef.current = []; return; }   // F03 (W1972) - moved onto a Quran page: the recording is not posted, nor kept
-        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        if (!voiceAllowedRef.current) return;   // F03 (W1972) - moved onto a Quran page: the recording is not posted, nor kept
         setTranscribing(true);
         try {
+          const wav = await blobToWav(recordedBlob);
+          if (!voiceAllowedRef.current) return;   // F03 (W1972) - and again after the wait the WAV was made in
+          if (!stillHeard()) return;   // W1700 - the last wait before the recording goes
           const formData = new FormData();
-          formData.append('file', blob, 'recording.webm');
-          const resp = await axios.post('/api/v1/avatar/transcribe', formData);
-          audioChunksRef.current = [];
+          formData.append('file', wav, 'voice.wav');
+          const resp = await axios.post(VOICE_ROUTE, formData);
           if (!voiceAllowedRef.current) return;   // review 1 - moved onto a Quran page while it was transcribed: not sent
-          if (heardArabic(String(resp.data?.text ?? ''))) { setNotice(VOICE_HEARD_ARABIC); return; }   // F03 (W1972) - never sent
-          const text: string = resp.data.text;
+          const text = String(resp.data?.text ?? '').trim();
+          if (heardArabic(text)) { setNotice(VOICE_HEARD_ARABIC); return; }   // F03 (W1972) - never sent
           if (text && !stillHeard()) return;   // W1700 (review 2) - and after the transcription's wait
           if (text) sendLatest.current(text);
         } catch (err: any) {
@@ -485,12 +489,15 @@ export function useAvatarSession(asks: boolean = true) {
       setRecording(true);
     } catch {
       setNotice('Microphone access was denied or is unavailable.');
+    } finally {
+      startingVoice.current = false;
     }
   }, [sendMessage]);
 
   const stopRecording = useCallback(() => {
-    try { speechRecRef.current?.stop?.(); } catch { silenceIsRight('the browser speech recognition may already have stopped')(); }
-    mediaRecorderRef.current?.stop();
+    const recorder = mediaRecorderRef.current;
+    mediaRecorderRef.current = null;
+    recorder?.stop();
     setRecording(false);
   }, []);
 

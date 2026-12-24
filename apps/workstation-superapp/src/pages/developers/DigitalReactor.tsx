@@ -162,13 +162,13 @@ export const DigitalReactor: React.FC = () => {
             onChange={e => setDomain(e.target.value as Domain)}
             aria-label="Select simulation domain"
             disabled={isRunning}
-            className="bg-surface border border-subtle rounded-xl px-3 py-2 text-xs font-black uppercase text-ink focus:outline-none focus:border-aura disabled:opacity-40"
+            className="bg-surface border border-subtle rounded-xl px-3 py-2 text-xs font-black uppercase text-ink focus:outline-none focus:border-accent disabled:opacity-40"
           >
             {DOMAINS.map(d => <option key={d} value={d}>{d.charAt(0).toUpperCase()+d.slice(1)}</option>)}
           </select>
           <Button
             onClick={handleLaunch}
-            className={isRunning ? 'bg-vital text-ink' : 'bg-accent text-accent-ink'}
+            className={isRunning ? 'bg-vital text-accent-ink' : 'bg-accent text-accent-ink'}
           >
             {isRunning
               ? <><Square size={16} fill="currentColor" /> Stop</>
@@ -189,7 +189,7 @@ export const DigitalReactor: React.FC = () => {
                 value={serving}
                 onChange={e => setServing(e.target.value)}
                 disabled={isRunning}
-                className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs font-black uppercase text-ink focus:outline-none focus:border-aura disabled:opacity-40"
+                className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs font-black uppercase text-ink focus:outline-none focus:border-accent disabled:opacity-40"
               >
                 {SERVING.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
               </select>
@@ -212,7 +212,7 @@ export const DigitalReactor: React.FC = () => {
         </aside>
 
         {/* Main: console */}
-        <main className="@[440px]:col-span-2 rounded-[2rem] bg-overlay/70 border border-aura/20 flex flex-col overflow-hidden">
+        <main className="@[440px]:col-span-2 rounded-[2rem] bg-overlay/70 border border-accent/20 flex flex-col overflow-hidden">
           <div className="flex items-center gap-2 px-5 py-3 border-b border-subtle shrink-0">
             <Terminal size={12} className="text-accent" />
             <span className="text-xs font-semibold text-accent">Reactor Console</span>
@@ -240,7 +240,7 @@ export const DigitalReactor: React.FC = () => {
               log.map((line, i) => {
                 const cls = line.startsWith('[ERROR]') ? 'text-danger'
                   : line.startsWith('[SYSTEM]') ? 'text-accent'
-                  : line.includes('[INIT]') || line.includes('[PROCESS]') ? 'text-highlight'
+                  : line.includes('[INIT]') || line.includes('[PROCESS]') ? 'text-accent-2'
                   : line.includes('[VALIDATE]') ? 'text-warn'
                   : line.includes('[OUTPUT]') || line.includes('[METRICS]') ? 'text-ok'
                   : 'text-ink-muted';
@@ -261,7 +261,7 @@ export const DigitalReactor: React.FC = () => {
               <button
                 type="button"
                 onClick={handleExport}
-                className="flex items-center gap-2 px-3 py-1.5 border border-subtle rounded-xl text-xs font-black text-ink-muted hover:text-ink hover:border-aura/50 transition-all uppercase tracking-widest"
+                className="flex items-center gap-2 px-3 py-1.5 border border-subtle rounded-xl text-xs font-black text-ink-muted hover:text-ink hover:border-accent/50 transition-all uppercase tracking-widest"
               >
                 <Download size={11} /> Export Trace
               </button>

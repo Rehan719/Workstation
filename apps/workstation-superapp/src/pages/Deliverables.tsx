@@ -227,7 +227,7 @@ export const Deliverables: React.FC = () => {
     <div className="space-y-8 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Living Deliverables</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Living Deliverables</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Living Deliverables</h1>
         {/* W830 (FU-855, ledger v16 R2.15) - every type is ONE text document under its type's section headings
             (GET /api/v1/deliverables/types). The heading listed websites and apps as if they were built, and said
@@ -244,7 +244,7 @@ export const Deliverables: React.FC = () => {
       {error && <p className="text-danger text-xs font-bold" data-testid="deliverables-error">{error}</p>}
 
       {/* Produce */}
-      <Card className="p-6 border-aura/30">
+      <Card className="p-6 border-accent/30">
         <h3 className="text-xs font-semibold text-accent mb-3 flex items-center gap-2"><Sparkles size={14} /> Produce a deliverable</h3>
         <div className="flex flex-wrap gap-2 mb-3">
           {types.map(t => (
@@ -272,7 +272,7 @@ export const Deliverables: React.FC = () => {
           <h3 className="text-xs font-semibold text-ink-muted mb-3 flex items-center gap-2"><Layers size={14} /> Deliverables ({listUnread && list.length === 0 ? 'not read' : list.length})
             {listBasis?.truncated && (
               <span data-testid="deliverables-truncated" title={listBasis.total_basis}
-                    className="normal-case tracking-normal text-xs font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-warn">
+                    className="normal-case tracking-normal text-xs font-bold px-1.5 py-0.5 rounded bg-warn/20 text-warn">
                 older ones dropped
               </span>
             )}
@@ -284,7 +284,7 @@ export const Deliverables: React.FC = () => {
               : <p className="text-xs text-ink-muted">None yet — produce one above.</p>)}
             {list.map(d => (
               <button key={d.id} onClick={() => open(d.id)}
-                className={`w-full text-left p-3 rounded-xl border ${selected?.id === d.id ? 'border-aura/50 bg-accent/5' : 'border-subtle bg-overlay'}`}>
+                className={`w-full text-left p-3 rounded-xl border ${selected?.id === d.id ? 'border-accent/50 bg-accent/5' : 'border-subtle bg-overlay'}`}>
                 <p className="text-xs font-black text-ink truncate">{d.title}</p>
                 <p className="text-xs font-bold uppercase text-ink-muted mt-0.5 flex items-center gap-1.5">
                   {d.type} · v{d.versions} ·
@@ -302,7 +302,7 @@ export const Deliverables: React.FC = () => {
                     <span className={c.verdict === 'pass' ? 'text-slate-200' : c.verdict === 'fail' ? 'text-vital' : 'text-ink-muted'} title={`Living-QMS structure gate: ${c.verdict} — ${c.title}`}>● QMS structure</span>
                     {f933 && <span className="text-amber-300" data-testid="deliv-row-stub-flag">{f933}</span>}
                   </>); })()}
-                  {d.compliance_overall === 'fail' && <span className="px-1.5 py-0.5 rounded bg-vital/15 text-danger" title="§11 compliance FAIL — routed to Change Control; every export carries the verdict on page one">compliance FAIL</span>}
+                  {d.compliance_overall === 'fail' && <span className="px-1.5 py-0.5 rounded bg-danger/15 text-danger" title="§11 compliance FAIL — routed to Change Control; every export carries the verdict on page one">compliance FAIL</span>}
                 </p>
               </button>
             ))}
@@ -316,7 +316,7 @@ export const Deliverables: React.FC = () => {
             <Card className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <div>
-                  <p className="text-xs font-semibold text-highlight">{selected.type} · v{selected.versions.length}</p>
+                  <p className="text-xs font-semibold text-accent-2">{selected.type} · v{selected.versions.length}</p>
                   <h3 className="text-lg font-black text-ink">{selected.title}</h3>
                 </div>
                 {(() => { const b = provenanceBadge(selected.ai_provenance.served_by, selected.ai_provenance.is_external); return <span className={`text-xs font-black uppercase px-2 py-1 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
@@ -353,7 +353,7 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                   {/* §13 (W425) — did the last regeneration actually IMPROVE this? Measured, and
                       said out loud. A regression used to replace the content with nothing reported. */}
                   {selected.improvement && selected.improvement.verdict !== 'not_compared' && (
-                    <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${selected.improvement.verdict === 'improved' ? 'bg-emerald-500/15 text-ok' : selected.improvement.verdict === 'regressed' ? 'bg-vital/15 text-danger' : 'bg-surface-raised text-ink-muted'}`}
+                    <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${selected.improvement.verdict === 'improved' ? 'bg-ok/15 text-ok' : selected.improvement.verdict === 'regressed' ? 'bg-danger/15 text-danger' : 'bg-surface-raised text-ink-muted'}`}
                       title={`§13 — measured against the draft this version replaced.\ncoverage ${selected.improvement.coverage_before} -> ${selected.improvement.coverage_after}${(selected.improvement.improvement_focus || []).length ? `\nthe pass was aimed at: ${(selected.improvement.improvement_focus || []).join(' · ')}` : ''}${(selected.improvement.sections_uncovered_after || []).length ? `\nstill uncovered: ${(selected.improvement.sections_uncovered_after || []).join(' · ')}` : ''}${selected.improvement.note ? `\n${selected.improvement.note}` : ''}`}>
                       v{selected.versions?.length ?? 1} {selected.improvement.verdict}
                       {typeof selected.improvement.coverage_delta === 'number' && selected.improvement.coverage_delta !== 0
@@ -451,7 +451,7 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                     catch (e: any) { setError(errorMessage(e)); }
                   }}
                   title={selected.quality_assurance?.quality?.compliance?.overall === 'fail' ? 'This export carries the COMPLIANCE FAIL verdict on page one — the artifact is not cleared for use' : undefined}
-                  className={`flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl hover:opacity-90 ${selected.quality_assurance?.quality?.compliance?.overall === 'fail' ? 'bg-vital/20 text-danger border border-vital/40' : 'bg-accent text-accent-ink'}`}>
+                  className={`flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl hover:opacity-90 ${selected.quality_assurance?.quality?.compliance?.overall === 'fail' ? 'bg-danger/20 text-danger border border-danger/40' : 'bg-accent text-accent-ink'}`}>
                   <Download size={12} /> {selected.quality_assurance?.quality?.compliance?.overall === 'fail' ? 'Download (carries FAIL verdict)' : 'Download'}
                 </button>
               </div>
@@ -465,7 +465,7 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                   className="flex-1 text-xs bg-overlay border border-subtle rounded-xl p-2.5 text-ink-secondary"
                   placeholder="Refine this deliverable (in-house) — the result is saved as the next version…" />
                 <Button onClick={refineToNextVersion} disabled={refining || !refineInstr.trim()}
-                  className="flex items-center gap-1.5 bg-surface text-highlight text-xs">
+                  className="flex items-center gap-1.5 bg-surface text-accent-2 text-xs">
                   {refining ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />} Refine → new version
                 </Button>
               </div>

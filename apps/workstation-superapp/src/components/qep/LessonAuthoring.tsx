@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { useIdentity } from '../../lib/useIdentity';   // W2407 first-impression pass (D3): who is signed in
 import { ApprovedExplanations, ExplainRequest, type Explanation } from './ExplainRequest';
@@ -78,6 +79,7 @@ export const LessonAuthoring: React.FC<{ signedIn: boolean }> = ({ signedIn }) =
   if (!signedIn) return null;
   return (
     <section data-testid="authored-lessons" aria-label="Lessons" className="space-y-2">
+      {!held && <HoldMark id="H35" />}
       {held && <p data-testid="authored-lessons-held" className="text-xs text-ink-muted">{held}</p>}
       {list && (
         <>

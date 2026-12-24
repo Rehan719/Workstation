@@ -38,7 +38,7 @@ export const EconomyForAccount: React.FC = () => {
           An economy belongs to an enterprise, and this account has none yet, so there is nothing to show here. A
           Genesis makes one; its economy (virtual WST: no real money moves) is then shown on this page.
         </p>
-        <Link to="/genesis" data-testid="economy-no-entity-genesis" className="inline-block text-xs font-semibold text-highlight">
+        <Link to="/genesis" data-testid="economy-no-entity-genesis" className="inline-block text-xs font-semibold text-accent-2">
           Start a Genesis
         </Link>
       </div>

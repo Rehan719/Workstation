@@ -32,7 +32,7 @@ export const StartProjectCTA: React.FC<StartProjectCTAProps> = ({
       type="button"
       onClick={() => navigate(`/projects?realm=${realm}&domain=${domain}&new=1`
         + (prefRealm ? `&taxonomyRealm=${encodeURIComponent(prefRealm)}` : ''))}
-      className="group flex items-center justify-between w-full px-5 py-4 rounded-2xl border border-aura/20 bg-accent/5 hover:border-aura/50 hover:bg-accent/10 transition-all"
+      className="group flex items-center justify-between w-full px-5 py-4 rounded-2xl border border-accent/20 bg-accent/5 hover:border-accent/50 hover:bg-accent/10 transition-all"
     >
       <div className="flex items-center gap-3">
         <div className="w-8 h-8 rounded-xl bg-accent/20 flex items-center justify-center">

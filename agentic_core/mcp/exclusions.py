@@ -44,6 +44,8 @@ EXCLUDED = frozenset({
     "migration_reader_sqlite",
     # G20 (FU-2689): the federated compliance check declares religious_content (its Sharia and Halal frameworks), kept
     "compliance",
+    # G86: the two protocol jobs that carry an outside peer's material (peer_material, barred)
+    "protocol_a2a_task", "protocol_agui_run",
 })
 
 

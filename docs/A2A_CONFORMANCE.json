@@ -130,7 +130,7 @@
   },
   {
    "what": "push configuration",
-   "reason": "CreateTaskPushNotificationConfig is read as {taskId, pushNotificationConfig {url}}; the key is made by this platform and answered once as authentication {scheme ws-hmac-sha256, credentials}; a URL other than the peer row's own loopback endpoint is refused; the read, list and delete methods are not served (UnsupportedOperation)."
+   "reason": "CreateTaskPushNotificationConfig is read and answered in the vendored schema's flat shape {taskId, url} (the 0.3 form, the url nested, is refused: G93); the key is made by this platform and answered once as authentication {scheme ws-hmac-sha256, credentials}; a URL other than the peer row's own loopback endpoint is refused; the read, list and delete methods are not served (UnsupportedOperation)."
   },
   {
    "what": "client signature",

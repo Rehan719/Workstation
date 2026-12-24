@@ -297,7 +297,7 @@
    "site": {
     "file": "agentic_core/economy/qep_trust.py",
     "check": "holds.is_open(\"H18\", u)",
-    "asked_by": "agentic_core/economy/qep_trust.py (require_giving_open: GET /api/v1/qep/trust, /books, /mine, /ledger; the spends; a gift to QEP's trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student, and its statement; G70 (FU-2920): a gift to an entity of QEP's form, redirected into the trust); agentic_core/economy/qep_movements.py (G70, FU-2921: GET and POST /api/v1/qep/trust/movements, and a movement's approve and decline)"
+    "asked_by": "agentic_core/economy/qep_trust.py (require_giving_open: GET /api/v1/qep/trust, /books, /mine, /ledger; the spends; a gift to QEP's trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student, and its statement; G70 (FU-2920): a gift to an entity of QEP's form, redirected into the trust); agentic_core/economy/qep_movements.py (G70, FU-2921: GET and POST /api/v1/qep/trust/movements, and a movement's approve and decline; G82 (FU-2983): POST /api/v1/qep/trust/movements/host-funding)"
    },
    "how": "gate",
    "opens_to_the_public_when": "no real rail exists",
@@ -1143,7 +1143,7 @@
    "site": {
     "file": "agentic_core/api/comms.py",
     "check": "holds.is_open(\"H67\", user)",
-    "asked_by": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier (no HTTP route serves it yet: FU-2987), after sign-in and child mode; then the one admission order's entity lane (A2A_ENTITIES off)"
+    "asked_by": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier, after sign-in and child mode; and (G82, FU-2987) GET and POST /api/v1/org/{vsb_id}/between/{other}, which ask it after the entity's membership and before the other id is looked at, read by components/org/BetweenChannel.tsx on pages/Messages.tsx; then the one admission order's entity lane (A2A_ENTITIES off)"
    },
    "how": "gate",
    "opens_to_the_public_when": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, and the Owner's dated release",

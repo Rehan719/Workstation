@@ -11,6 +11,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { GuardianPanel } from './GuardianPanel';
 import { sessionBody } from '../lib/auth';
+import { ReviewChecklist } from './ReviewChecklist';   // G81 (FU-2967) - what to try, for review accounts only
 import { SessionAnswer } from '../lib/sessionAnswer';
 
 type Notice = { child: string; said: string };
@@ -52,6 +53,7 @@ export function ReviewBand() {
         <p key={n.child} data-testid="guardian-notice">{n.said}</p>
       ))}
       {review.mode === 'adult' && notices.length > 0 && <GuardianPanel />}
+      {review.mode === 'adult' && <ReviewChecklist />}
     </div>
   );
 }

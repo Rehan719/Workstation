@@ -77,8 +77,8 @@ const DEPLOY_MODES = [
 
 const PHASES = [
   { id: 'design', label: 'Design',  icon: Brain,   color: 'text-violet-400',   bg: 'bg-violet-500/10 border-violet-500/20', active: 'border-violet-500' },
-  { id: 'build',  label: 'Build',   icon: Wrench,  color: 'text-warn',    bg: 'bg-amber-500/10 border-amber-500/20',   active: 'border-amber-500' },
-  { id: 'launch', label: 'Launch',  icon: Rocket,  color: 'text-ok',  bg: 'bg-emerald-500/10 border-emerald-500/20', active: 'border-emerald-500' },
+  { id: 'build',  label: 'Build',   icon: Wrench,  color: 'text-warn',    bg: 'bg-warn/10 border-warn/20',   active: 'border-warn' },
+  { id: 'launch', label: 'Launch',  icon: Rocket,  color: 'text-ok',  bg: 'bg-ok/10 border-ok/20', active: 'border-ok' },
 ] as const;
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -323,7 +323,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                 disabled={!unlocked}
                 className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl border-2 transition-all font-semibold text-xs ${
                   isActive ? `${phase.bg} ${phase.active} ${phase.color}` :
-                  st === 'done' ? 'bg-emerald-500/10 border-emerald-500/30 text-ok' :
+                  st === 'done' ? 'bg-ok/10 border-ok/30 text-ok' :
                   unlocked ? 'bg-surface border-subtle text-ink-muted hover:border-subtle hover:text-ink' :
                   'bg-overlay border-subtle text-ink-muted cursor-not-allowed'
                 }`}
@@ -444,7 +444,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                     disabled={designing || !spec.description.trim()}
                     className={`flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-semibold text-xs transition-all ${
                       !designing && spec.description.trim()
-                        ? 'bg-violet-500 text-ink hover:bg-violet-400 hover:scale-[1.01] shadow-lg shadow-violet-500/20'
+                        ? 'bg-violet-400 text-accent-ink hover:opacity-90 hover:scale-[1.01] shadow-lg shadow-violet-500/20'
                         : 'bg-surface-raised text-ink-muted cursor-not-allowed'
                     }`}
                   >
@@ -468,7 +468,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                     </div>
                     {spec.generated_spec && (
                       <button type="button" onClick={() => setActivePhase('build')}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/40 text-ok rounded-xl text-xs font-semibold hover:bg-emerald-500/30 transition-colors">
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-ok/20 border border-ok/40 text-ok rounded-xl text-xs font-semibold hover:bg-emerald-500/30 transition-colors">
                         Proceed to Build <ArrowRight size={10} />
                       </button>
                     )}
@@ -535,7 +535,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
             <div className="grid grid-cols-1 @[700px]:grid-cols-2 gap-6">
               {/* Config panel */}
               <div className="flex flex-col gap-4">
-                <Card className="p-6 border-amber-500/20 bg-amber-500/5 flex flex-col gap-5">
+                <Card className="p-6 border-warn/20 bg-warn/5 flex flex-col gap-5">
                   <div className="flex items-center gap-2">
                     <Wrench size={16} className="text-warn" />
                     <span className="text-xs font-black text-warn uppercase tracking-[0.25em]">Infrastructure Configuration</span>
@@ -554,7 +554,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                             type="button"
                             onClick={() => setBuildConfig(c => ({ ...c, mode: m.id }))}
                             className={`flex flex-col items-start gap-1.5 p-3 rounded-xl border transition-all text-left ${
-                              active ? 'bg-amber-500/20 border-amber-500 text-ink' : 'bg-surface border-subtle text-ink-muted hover:border-subtle'
+                              active ? 'bg-warn/20 border-warn text-ink' : 'bg-surface border-subtle text-ink-muted hover:border-subtle'
                             }`}
                           >
                             <Icon size={13} className={active ? 'text-warn' : ''} />
@@ -578,7 +578,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                             type="button"
                             onClick={() => setBuildConfig(c => ({ ...c, scale_tier: t.id }))}
                             className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl border transition-all ${
-                              active ? 'bg-amber-500/20 border-amber-500 text-ink' : 'bg-surface border-subtle text-ink-muted hover:border-subtle'
+                              active ? 'bg-warn/20 border-warn text-ink' : 'bg-surface border-subtle text-ink-muted hover:border-subtle'
                             }`}
                           >
                             <span className="text-xs font-black uppercase tracking-widest">{t.label}</span>
@@ -616,7 +616,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                       value={buildConfig.facility_type}
                       onChange={e => setBuildConfig(c => ({ ...c, facility_type: e.target.value }))}
                       title="Facility Type"
-                      className="w-full bg-overlay border border-subtle rounded-xl px-3 py-2.5 text-sm text-ink outline-none focus:border-amber-500/50 transition-colors"
+                      className="w-full bg-overlay border border-subtle rounded-xl px-3 py-2.5 text-sm text-ink outline-none focus:border-warn/50 transition-colors"
                     >
                       {FACILITY_TYPES.map(f => <option key={f} value={f}>{f}</option>)}
                     </select>
@@ -636,7 +636,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                             type="button"
                             onClick={() => toggleRegion(r)}
                             className={`px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider transition-all border ${
-                              active ? 'bg-amber-500/20 border-amber-500 text-ink' : 'bg-surface border-subtle text-ink-muted hover:border-subtle hover:text-ink-secondary'
+                              active ? 'bg-warn/20 border-warn text-ink' : 'bg-surface border-subtle text-ink-muted hover:border-subtle hover:text-ink-secondary'
                             }`}
                           >{r}</button>
                         );
@@ -662,7 +662,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
 
               {/* Build result + capabilities */}
               <div className="flex flex-col gap-4">
-                <Card className={`flex-1 p-6 min-h-[320px] flex flex-col transition-all ${builtConfig ? 'border-amber-500/30' : 'border-subtle'}`}>
+                <Card className={`flex-1 p-6 min-h-[320px] flex flex-col transition-all ${builtConfig ? 'border-warn/30' : 'border-subtle'}`}>
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
                       <Database size={14} className="text-warn" />
@@ -670,7 +670,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                     </div>
                     {builtConfig && (
                       <button type="button" onClick={() => setActivePhase('launch')}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/40 text-ok rounded-xl text-xs font-semibold hover:bg-emerald-500/30 transition-colors">
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-ok/20 border border-ok/40 text-ok rounded-xl text-xs font-semibold hover:bg-emerald-500/30 transition-colors">
                         Proceed to Launch <ArrowRight size={10} />
                       </button>
                     )}
@@ -686,8 +686,8 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                   {building && (
                     <div className="flex-1 flex flex-col items-center justify-center gap-6">
                       <div className="relative w-16 h-16">
-                        <div className="absolute inset-0 rounded-full border-2 border-amber-500/20 animate-ping" />
-                        <div className="w-16 h-16 rounded-full border-2 border-amber-500 animate-spin border-t-transparent" />
+                        <div className="absolute inset-0 rounded-full border-2 border-warn/20 animate-ping" />
+                        <div className="w-16 h-16 rounded-full border-2 border-warn animate-spin border-t-transparent" />
                       </div>
                       <p className="text-warn font-black uppercase tracking-[0.25em] text-xs animate-pulse">Recording the deployment plan...</p>
                     </div>
@@ -735,7 +735,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
             <div className="grid grid-cols-1 @[700px]:grid-cols-2 gap-6">
               {/* Mission config */}
               <div className="flex flex-col gap-4">
-                <Card className="p-6 border-emerald-500/20 bg-emerald-500/5 flex flex-col gap-5">
+                <Card className="p-6 border-ok/20 bg-ok/5 flex flex-col gap-5">
                   <div className="flex items-center gap-2">
                     <Rocket size={16} className="text-ok" />
                     {/* W494 - named an execution runtime that does not exist in the codebase */}
@@ -780,7 +780,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                       onChange={e => setMissionName(e.target.value)}
                       placeholder="e.g. OMEGA-HEALTH-001..."
                       aria-label="Mission Name"
-                      className="w-full bg-overlay border border-subtle rounded-xl px-3 py-2.5 text-sm text-ink placeholder-slate-600 outline-none focus:border-emerald-500/50 transition-colors font-mono uppercase"
+                      className="w-full bg-overlay border border-subtle rounded-xl px-3 py-2.5 text-sm text-ink placeholder-slate-600 outline-none focus:border-ok/50 transition-colors font-mono uppercase"
                     />
                   </div>
 
@@ -819,7 +819,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
 
               {/* Mission log */}
               <div className="flex flex-col gap-4">
-                <Card className={`flex-1 p-6 flex flex-col transition-all ${missionId ? 'border-emerald-500/30' : 'border-subtle'}`}>
+                <Card className={`flex-1 p-6 flex flex-col transition-all ${missionId ? 'border-ok/30' : 'border-subtle'}`}>
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
                       <MonitorPlay size={14} className="text-ok" />
@@ -827,7 +827,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                       {missionId && <span className="text-xs font-mono text-ink-muted">{missionId}</span>}
                     </div>
                     {status.launch === 'done' && (
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30">
+                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ok/10 border border-ok/30">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                         <span className="text-xs font-black text-ok uppercase tracking-widest">Checked</span>
                       </div>

@@ -27,7 +27,8 @@ THE PROPOSAL RULES (--propose), each a computation over the token file and the p
   - THE LIFT (each theme): slate-500, slate-600 and slate-700 as text move along the line from the name's own value
     toward slate-400's text value, in 64 steps, to the first point that clears 4.5 on the canvas and on every neutral
     surface (slate, sovereign, surface, black, white at 10% or less) and every tint (a background at 30% or less) the
-    census pairs the name with as text; then the
+    census pairs the name with as text, and (review of G79) the shared Card's fill over the canvas once and twice,
+    a card inside a card (packages/ui's Card, read from its source: a class list the pairs never see); then the
     hierarchy is kept (slate-700's text value never brighter than slate-600's, nor slate-600's than slate-500's).
   - THE ALPHA FLOOR (each theme): a name drawn as text with an opacity draws at no less than the least opacity, in
     steps of 0.05, at which each such use clears 4.5 on the canvas and on each neutral surface or tint (a background at
@@ -150,6 +151,13 @@ def semantic_pairs(tokens: dict) -> list[tuple]:
             out += [(name, s, "text") for s in SURFACES if s in sem]
     if "accent-ink" in sem and "accent" in sem:
         out.append(("accent-ink", "accent", "text"))
+    #  G79 (FU-2976) - a status or second-brand fill is a tint (roles.tint_only): its own text on it at 5%, 10% and at
+    #  the most the codemod maps (20%: at 30% the light theme's ok, warn, danger, info and accent-2 fall under 4.5), so
+    #  each fill role is measured at its floor in both themes
+    tint = (tokens.get("roles") or {}).get("tint_only") or {}
+    for name in tint.get("names") or ():
+        if name in sem and "bg" in (sem[name].get("roles") or []) and "text" in (sem[name].get("roles") or []):
+            out += [(name, f"{name}/{a}", "text") for a in sorted({5, 10, int(tint.get("max_alpha", 20))})]
     for name, floor in (("focus", "focus"), ("border-strong", "border_strong")):
         if name in sem:
             out += [(name, s, floor) for s in SURFACES if s in sem]
@@ -318,6 +326,80 @@ def a2ui_leg(tokens: dict, root: pathlib.Path = ROOT) -> dict:
             "components": comps, "every_leg_meets_its_floor": ok}
 
 
+# ── G79 (FU-2965; the 13 Dec ruling (b), P6.14) - THE PHASE 6 LEG: G31's census re-run over the Phase 6 pages
+#  The pages are the .tsx files the Phase 6 rounds wrote (G46-G57's merged-round commits, read from git once, at G79:
+#  every component and page file each commit added or changed, tests and lib/i18n.tsx left out). Each pair the
+#  appearance census saw drawn in them is measured in both themes, as compute() does; a pair under its floor is listed
+#  with its file, and the leg passes only with none.
+P6_FILES = (
+    "apps/workstation-superapp/src/components/ChildCodeSignIn.tsx",
+    "apps/workstation-superapp/src/components/DescribeMedia.tsx",
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx",
+    "apps/workstation-superapp/src/components/HearYourself.tsx",
+    "apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/QepBooks.tsx",
+    "apps/workstation-superapp/src/components/QepDonorStatement.tsx",
+    "apps/workstation-superapp/src/components/QepGovernance.tsx",
+    "apps/workstation-superapp/src/components/StatedSettings.tsx",
+    "apps/workstation-superapp/src/components/immersive/HistoricalSettings.tsx",
+    "apps/workstation-superapp/src/components/immersive/Scene.tsx",
+    "apps/workstation-superapp/src/components/immersive/SceneTextEquivalent.tsx",
+    "apps/workstation-superapp/src/components/live/ScreenShare.tsx",
+    "apps/workstation-superapp/src/components/live/Whiteboard.tsx",
+    "apps/workstation-superapp/src/components/org/LiveMeeting.tsx",
+    "apps/workstation-superapp/src/components/qep/AiLabel.tsx",
+    "apps/workstation-superapp/src/components/qep/AskAScholar.tsx",
+    "apps/workstation-superapp/src/components/qep/AskAScholarAI.tsx",
+    "apps/workstation-superapp/src/components/qep/Boards.tsx",
+    "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx",
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx",
+    "apps/workstation-superapp/src/components/qep/CircleTeaching.tsx",
+    "apps/workstation-superapp/src/components/qep/CommunityLinks.tsx",
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx",
+    "apps/workstation-superapp/src/components/qep/Events.tsx",
+    "apps/workstation-superapp/src/components/qep/IdentityRecords.tsx",
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx",
+    "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePackOffer.tsx",
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx",
+    "apps/workstation-superapp/src/components/qep/Reflection.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx",
+    "apps/workstation-superapp/src/components/qep/TeachingSession.tsx",
+    "apps/workstation-superapp/src/components/qep/Worship.tsx",
+    "apps/workstation-superapp/src/pages/CEOChat.tsx",
+    "apps/workstation-superapp/src/pages/Login.tsx",
+    "apps/workstation-superapp/src/pages/Settings.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
+    "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx",
+    "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
+    "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
+)
+
+
+def p6_leg(tokens: dict, census: dict) -> dict:
+    by_path = {f["path"]: f for f in census["files"]}
+    out = {"about": ("G79 (FU-2965): the contrast census over the Phase 6 pages (P6_FILES: the files the Phase 6 "
+                     "rounds wrote), every pair in both themes; it states ratios and floors and nothing more"),
+           "files": len(P6_FILES), "missing": sorted(f for f in P6_FILES if f not in by_path)}
+    ok = not out["missing"]
+    for theme in THEMES:
+        pal = Palette(tokens, theme)
+        under, measured = [], 0
+        for rel in P6_FILES:
+            for fg, bg, large, n in (by_path.get(rel) or {}).get("pairs") or []:
+                floor = FLOORS["large_text" if large else "text"]
+                ratio = pal.on(fg, bg)
+                measured += 1
+                if ratio < floor:
+                    under.append({"file": rel, "text": fg, "bg": bg, "ratio": round(ratio, 2), "floor": floor})
+        out[theme] = {"pairs_measured": measured, "under_floor": under}
+        ok = ok and not under and measured > 0
+    out["every_pair_meets_its_floor"] = ok
+    return out
+
+
 def measure(root: pathlib.Path = ROOT, census: dict | None = None, tokens: dict | None = None) -> dict:
     sys.path.insert(0, str(root / "scripts"))
     import appearance_census
@@ -333,6 +415,7 @@ def measure(root: pathlib.Path = ROOT, census: dict | None = None, tokens: dict 
         **compute(tokens, census, registered(root)),
         "charts": charts(tokens),
         "a2ui": a2ui_leg(tokens, root),
+        "p6": p6_leg(tokens, census),
     }
 
 
@@ -355,6 +438,18 @@ def _mix(a: tuple, b: tuple, t: float) -> tuple:
     return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
 
 
+CARD_SOURCE = "packages/ui/src/index.tsx"
+
+
+def card_fill() -> str | None:
+    """Review of G79 - the shared Card's background (`bg-<name>/<alpha>` in its class list, read from its source), which
+    the lift counts as a surface under every lift name drawn as text."""
+    src = (ROOT / CARD_SOURCE).read_text(encoding="utf-8")
+    at = src.find("export const Card =")
+    m = re.search(r"\bbg-([a-z0-9-]+(?:/\d+)?)", src[at:at + 600]) if at >= 0 else None
+    return m.group(1) if m else None
+
+
 def propose(tokens: dict, census: dict, palette: dict | None = None) -> dict:
     """The values the rules in this file's head compute, per theme; nothing is written."""
     pairs, text_uses = _pairs(census)
@@ -371,6 +466,13 @@ def propose(tokens: dict, census: dict, palette: dict | None = None) -> dict:
             start = rgb_of(names[name][theme])
             bgs = sorted({bg for (fg, bg, _l) in pairs if fg == name and (_neutral(bg) or _tint(bg))}) + [None]
             surfaces = [canvas if b is None else composite(*pal.rgb(b), canvas) for b in bgs]
+            #  review of G79: the shared Card's fill, over the canvas once and twice (a card inside a card), is under
+            #  every lift name's text; the pairs above are read per class list and never see it (the appearance smoke
+            #  measured slate-600 at 4.3 and 4.42 on QEPStudio's cards in dark)
+            card = card_fill()
+            if card:
+                once = composite(*pal.rgb(card), canvas)
+                surfaces += [once, composite(*pal.rgb(card), once)]
             for i in range(65):
                 c = _mix(start, toward, i / 64)
                 if all(contrast_ratio(c, s) >= FLOORS["text"] for s in surfaces):
@@ -499,6 +601,12 @@ def main(argv=None) -> int:
     leg = doc.get("a2ui") or {}
     print(f"a2ui: {len(leg.get('components') or {})} catalogue components, every leg at or over its floor in both "
           f"themes: {leg.get('every_leg_meets_its_floor')}")
+    p6 = doc.get("p6") or {}
+    print(f"p6: {p6.get('files')} Phase 6 files, {(p6.get('dark') or {}).get('pairs_measured')} pairs a theme, every pair "
+          f"at or over its floor in both themes: {p6.get('every_pair_meets_its_floor')}")
+    for theme in THEMES:
+        for r in (p6.get(theme) or {}).get("under_floor") or []:
+            print(f"  p6 {theme}: {r['text']} on {r['bg']}: {r['ratio']} (floor {r['floor']}) in {r['file']}")
     if a.write:
         with open(ROOT / OUT, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")

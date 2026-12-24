@@ -160,18 +160,18 @@ export const provenanceBadge = (servedBy: string | Record<string, number> | null
   // the synthesis fallback endpoint, which records no provenance at all. `provenanceLine` has said
   // "not recorded for this output" since W485; the badge was the half that still guessed.
   if (servedBy === null || servedBy === undefined || servedBy === '') {
-    return { label: 'provenance not recorded', cls: 'bg-slate-800 text-slate-400',
+    return { label: 'provenance not recorded', cls: 'bg-surface-raised text-ink-muted',
       title: 'no call is recorded as having served this output — neither a model nor the floor is claimed' };
   }
   const sb = servedBy;
-  if (isExternal) return { label: `via ${sb}`, cls: 'bg-amber-500/20 text-amber-400',
+  if (isExternal) return { label: `via ${sb}`, cls: 'bg-warn/20 text-warn',
     title: 'served by an external accelerant (opt-in)' };
-  if (sb === 'native' || sb === 'template') return { label: 'structured floor — not model analysis', cls: 'bg-amber-500/20 text-amber-400',
+  if (sb === 'native' || sb === 'template') return { label: 'structured floor — not model analysis', cls: 'bg-warn/20 text-warn',
     title: 'the deterministic native floor composes structured output from the prompt it is given — it is not model inference' };
   // W490 (refutation) — `verbatim-ingest` means the CALLER supplied this text and declared no origin.
   // The platform composed nothing, so the emerald "in-house · verbatim-ingest" was a composition claim
   // over someone else's words — and it contradicted the exported file, which now says so correctly.
-  if (sb === 'verbatim-ingest') return { label: 'supplied verbatim by the caller', cls: 'bg-slate-800 text-slate-400',
+  if (sb === 'verbatim-ingest') return { label: 'supplied verbatim by the caller', cls: 'bg-surface-raised text-ink-muted',
     title: 'the platform did not compose this text and records no origin for it' };
   // W495 (FU-123, S11.3) - the emerald `in-house · <sb>` arm caught every token that is not 'native',
   // 'template', 'verbatim-ingest' or external - and the backend writes several NON-MODEL PLACEHOLDERS
@@ -179,17 +179,17 @@ export const provenanceBadge = (servedBy: string | Record<string, number> | null
   // failed board call), 'unavailable' (a failed business-plan Chief) and '' (an ensemble whose members
   // reported none). Each rendered as the in-house MODEL badge this helper exists to withhold from floor
   // or failed output, on every surface that calls it. They are named for what they are.
-  if (sb === 'real-engine') return { label: 'engine ran · no model call recorded', cls: 'bg-slate-800 text-slate-400',
+  if (sb === 'real-engine') return { label: 'engine ran · no model call recorded', cls: 'bg-surface-raised text-ink-muted',
     title: 'a resource ran to completion and recorded no AI call, so nothing here is model output' };
-  if (sb === 'none') return { label: 'no call served this', cls: 'bg-slate-800 text-slate-400',
+  if (sb === 'none') return { label: 'no call served this', cls: 'bg-surface-raised text-ink-muted',
     title: 'the run recorded no serving call at all - neither a model nor the floor is claimed' };
-  if (sb === 'unavailable') return { label: 'the serving call FAILED', cls: 'bg-vital/20 text-vital',
+  if (sb === 'unavailable') return { label: 'the serving call FAILED', cls: 'bg-danger/20 text-danger',
     title: 'the resource that should have served this raised, so there is no output to attribute' };
   // W1730 (FU-1828) - a refusal by the platform's constitutional gate fell to the emerald arm and read as an
   // in-house model's answer. It names the gate and claims no model.
-  if (sb === 'constitutional_policy_gate') return { label: "refused by the platform's constitutional gate", cls: 'bg-amber-500/20 text-amber-300',
+  if (sb === 'constitutional_policy_gate') return { label: "refused by the platform's constitutional gate", cls: 'bg-warn/20 text-warn',
     title: "the platform's constitutional gate refused this before any model or the floor was asked - no model is claimed" };
-  return { label: `in-house · ${sb}`, cls: 'bg-emerald-500/20 text-emerald-400', title: undefined };
+  return { label: `in-house · ${sb}`, cls: 'bg-ok/20 text-ok', title: undefined };
 };
 
 // W453 (delivery-plan P1.5, ledger 1.5) — the same class-kill for provenance MAPS: a run that
@@ -203,8 +203,8 @@ export const provenanceBadge = (servedBy: string | Record<string, number> | null
 // chips coloured by `compliant` (= not fail) painted every 'review' green.
 // W460 — emerald only for an explicit 'pass'; anything unscreened or unknown is neutral, never green
 export const complianceCls = (overall: string | null | undefined) =>
-  overall === 'fail' ? 'bg-vital/15 text-vital' : overall === 'review' ? 'bg-amber-500/15 text-amber-400'
-    : overall === 'pass' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-500';
+  overall === 'fail' ? 'bg-danger/15 text-danger' : overall === 'review' ? 'bg-warn/15 text-warn'
+    : overall === 'pass' ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted';
 // W483 (ledger v5 R1.1 / sweep S3.6) — ONE rule for every §11 chip on every page. The chip used to
 // read a bare "COMPLIANCE: PASS" in emerald with a tooltip listing framework statuses, on a verdict
 // whose frameworks had mostly assessed nothing. A pass is now only ever shown as the pass of what
@@ -275,7 +275,7 @@ export const complianceChip = (c: ComplianceRecord | null | undefined) => {
     : overall === 'pass' && gaps.length ? ` (${assessedBy.join(' · ')} only)` : '';
   // A pass nothing assessed is never emerald — nor is a pass we cannot interrogate.
   const cls = (overall === 'pass' && (legacy || !assessedBy.length))
-    ? 'bg-slate-800 text-slate-400' : complianceCls(overall);
+    ? 'bg-surface-raised text-ink-muted' : complianceCls(overall);
   const detail = rows.map(v => `${v?.framework}:${v?.status}${v?.coverage ? ` [${v.coverage}]` : ''}`).join(' · ');
   // W576 (FU-318) — A DIMENSION-LEVEL GAP REACHES THE READER. This derived everything from
   // framework-level status and coverage, so the ethical engine's four inner dimensions were
@@ -305,7 +305,7 @@ export const provenanceMapFromTrace = (steps: Array<{ served_by?: string | null 
 export const provenanceMapBadge = (servedBy: Record<string, number> | null | undefined, anyExternal?: boolean): ProvBadge => {
   const keys = Object.entries(servedBy ?? {}).filter(([, n]) => (n || 0) > 0).map(([k]) => k);
   // refuter F4 — an external run still lists the owned model in its map; 'via' names only the accelerant
-  if (anyExternal) return { label: `via ${keys.filter(k => k !== 'native' && !k.startsWith('ollama:')).join(' · ') || 'external'}`, cls: 'bg-amber-500/20 text-amber-400',
+  if (anyExternal) return { label: `via ${keys.filter(k => k !== 'native' && !k.startsWith('ollama:')).join(' · ') || 'external'}`, cls: 'bg-warn/20 text-warn',
     title: 'served by an external accelerant (opt-in)' };
   // W490 (refutation) — an EMPTY map is not the floor: it is the absence of any record, and this
   // returned the floor's positive claim for it (the same shape W485 fixed in provenanceLine).
@@ -322,14 +322,14 @@ export const provenanceMapBadge = (servedBy: Record<string, number> | null | und
   const modelCalls = models.reduce((n, k) => n + (servedBy?.[k] || 0), 0);
   const placeholderCalls = placeholders.reduce((n, k) => n + (servedBy?.[k] || 0), 0);
   if (!models.length) return { label: `no model call recorded${placeholderCalls ? ` · ${placeholders.join(' · ')}` : ''}`,
-    cls: 'bg-slate-800 text-slate-400',
+    cls: 'bg-surface-raised text-ink-muted',
     title: `this run records ${floorCalls} floor call(s)${placeholderCalls ? ` and ${placeholderCalls} call(s) that served nothing (${placeholders.join(', ')})` : ''} and no model call, so nothing here is model output` };
   // W479 (refutation 3) — the counts decide: a run the floor served mostly is not an in-house model run,
   // and the tooltip states the split instead of assuming the model served most calls
   if (floorCalls >= modelCalls) return { label: `mostly structured floor · ${floorCalls} of ${floorCalls + modelCalls} calls (+${models.join(' · ')})`,
-    cls: 'bg-amber-500/20 text-amber-400',
+    cls: 'bg-warn/20 text-warn',
     title: `the deterministic floor served ${floorCalls} of ${floorCalls + modelCalls} calls (structured output, not model analysis); the owned model served ${modelCalls}` };
-  return { label: `in-house · ${models.join(' · ')}${floorCalls ? ` (+${floorCalls} floor)` : ''}`, cls: 'bg-emerald-500/20 text-emerald-400',
+  return { label: `in-house · ${models.join(' · ')}${floorCalls ? ` (+${floorCalls} floor)` : ''}`, cls: 'bg-ok/20 text-ok',
     title: floorCalls ? `a mix: the owned model served ${modelCalls} of ${floorCalls + modelCalls} calls; the deterministic floor served the rest` : undefined };
 };
 
@@ -366,7 +366,7 @@ export const qmsChip = (q: QmsQuality, prefix = 'QMS') => {
     const flag = qmsStubFlag(q);
     const why = q.qms_basis || 'not assessable — floor-served: the floor emits the requested headings, so the gate cannot measure it';
     return { verdict: 'not assessable' as const, label: flag ? `${prefix} — ${flag}` : `${prefix} —`,
-      cls: flag ? 'bg-amber-500/15 text-amber-300' : 'bg-slate-800 text-slate-500',
+      cls: flag ? 'bg-warn/15 text-warn' : 'bg-surface-raised text-ink-muted',
       title: flag ? `The length and stub screen found: ${flag}. The coverage gate did not run — ${why}` : why };
   }
   // OWNER RULING 2026-10-12 (ledger v17 R1.0) - the LABEL says what passed: the structure gate. `verdict`
@@ -374,8 +374,8 @@ export const qmsChip = (q: QmsQuality, prefix = 'QMS') => {
   // A structure pass is drawn in a NEUTRAL colour: the colour of a good result is not earned by headings.
   const said = typeof q.qms_basis === 'string' && q.qms_basis.includes('content was not read');
   const title = said ? (q.qms_basis as string) : `${q.qms_basis ? `${q.qms_basis} — ` : ''}${QMS_GATE_MEASURES}`;
-  if (v) return { verdict: 'pass' as const, label: `${prefix} structure pass${cov}${doc}`, cls: 'bg-slate-700/40 text-slate-200', title };
-  return { verdict: 'fail' as const, label: `${prefix} structure fail${cov}${doc}`, cls: 'bg-vital/15 text-vital', title };
+  if (v) return { verdict: 'pass' as const, label: `${prefix} structure pass${cov}${doc}`, cls: 'bg-slate-700/40 text-ink-secondary', title };
+  return { verdict: 'fail' as const, label: `${prefix} structure fail${cov}${doc}`, cls: 'bg-danger/15 text-danger', title };
 };
 
 /**

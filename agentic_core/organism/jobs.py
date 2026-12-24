@@ -163,8 +163,8 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     "mcp_task": _kind("auto_mcp_task", "one MCP task a person started, dispatched at most once (W2913)",
                       dict(_limits(120, None, 1, 16), retries=0), phases=ALL_PHASES),
     #  W3304 (AP-05, merged round G19; P17.5) - the agent protocols' work, each admitted by agentic_core/interop/admit.py
-    #  (the one admission order) and carrying its delegation id as its commission id. Every switch OFF, with no runner
-    #  in this round (each fails "no runner registered"); attempts capped at 3 (retries 2); no exactly-once claim: a
+    #  (the one admission order) and carrying its delegation id as its commission id. Every switch OFF. G86: a2a.task,
+    #  agui.run and acp.turn have their runners (below); the others have none and fail "no runner registered". Attempts capped at 3 (retries 2); no exactly-once claim: a
     #  protocol's effects are keyed upserts. A revocation or a scoped stop cancels them (cancel(), below)
     "a2a.task": _kind("auto_a2a_task", "an A2A task a person's root delegation admits (W3307)",
                       dict(_limits(600, None, 20, 64), retries=2), phases=ALL_PHASES),
@@ -1031,6 +1031,26 @@ async def _entity_commission(job: Dict[str, Any], check: Checkpoint) -> str:
     return await asyncio.to_thread(_c2623.run_entity_job, job)
 
 
+#  G86 (FU-2851, FU-2881, FU-2999) - the agent protocols' runners: each finds its admitted act by the delegation its job
+#  names, revalidates it through interop/admit.py before every side effect and keeps inside its chain's ceilings
+async def _a2a_task(job: Dict[str, Any], check: Checkpoint) -> str:
+    from agentic_core.interop.a2a import tasks as _t2851
+    return await _t2851.run_job(job, check)
+
+
+async def _agui_run(job: Dict[str, Any], check: Checkpoint) -> str:
+    from agentic_core.interop.agui import remote as _r2881
+    return await _r2881.run_job(job, check)
+
+
+async def _acp_turn(job: Dict[str, Any], check: Checkpoint) -> str:
+    from agentic_core.interop.acp_client import cascade as _c2999
+    return await _c2999.run_job(job, check)
+
+
+RUNNERS["a2a.task"] = _a2a_task
+RUNNERS["agui.run"] = _agui_run
+RUNNERS["acp.turn"] = _acp_turn
 RUNNERS["organisation_observation"] = _org_observation
 RUNNERS["notifications.digest"] = _digest
 RUNNERS["entity.commission"] = _entity_commission
@@ -1050,7 +1070,14 @@ def _diagnose_feed() -> List[Dict[str, Any]]:
     return _dgn2540.waiting_for_native()
 
 
-FEEDERS: Dict[str, Callable[[], List[Dict[str, Any]]]] = {"ops.diagnose": _diagnose_feed}
+#  G86 (FU-2851): with its switch on, the beat takes up each A2A task a person has decided (the peer need not ask); its
+#  job is enqueued by the one admission order, with the delegation as its commission, so no payload is named here
+def _a2a_feed() -> List[Dict[str, Any]]:
+    from agentic_core.interop.a2a import tasks as _t2851
+    return _t2851.feed()
+
+
+FEEDERS: Dict[str, Callable[[], List[Dict[str, Any]]]] = {"ops.diagnose": _diagnose_feed, "a2a.task": _a2a_feed}
 
 
 def _feed(kind: str, current: Dict[str, Dict[str, Any]], now: Optional[datetime.datetime]) -> List[str]:

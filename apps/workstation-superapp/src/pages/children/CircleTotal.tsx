@@ -1,4 +1,6 @@
 import React from 'react';
+//  G81 - this section names its hold (a comment of its own line: test_w1815_ reads the page's code for the words it never says)
+import { HoldMark } from '../../components/HoldMark';
 import { ChildrenToolScreen, Screened, emptyWhenNotFound, useTool } from './ChildrenToolScreen';
 
 // W1815 (merged round M36; P5.21 clause 4, tool 6) - A CIRCLE'S SHARED TOTAL, its screen held behind the gate and hold
@@ -20,6 +22,7 @@ export const CircleTotal: React.FC = () => {
         {(t.screen.sentences || []).map((s, i) => (
           <p key={i} data-testid="circle-total-sentence" className="text-sm text-ink">{s}</p>
         ))}
+        <HoldMark id="H03" />
         <ul data-testid="circle-total-earlier-weeks" className="text-xs text-ink-muted">
           {t.earlier_weeks.map(w => <li key={w.week_starting}>{w.week_starting}: {w.portions}</li>)}
         </ul>

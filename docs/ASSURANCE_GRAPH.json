@@ -1084,7 +1084,7 @@
     "test_w1712_",
     "test_w1740_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P4.2",
@@ -1284,7 +1284,7 @@
     "test_w676_",
     "test_w1737_"
    ],
-   "open_rows": 4
+   "open_rows": 2
   },
   {
    "id": "P5.11",
@@ -1423,7 +1423,7 @@
     "test_w1951_",
     "test_w1955_"
    ],
-   "open_rows": 3
+   "open_rows": 1
   },
   {
    "id": "P5.18",
@@ -1520,6 +1520,7 @@
     "test_w2916_",
     "test_w2917_",
     "test_w3008_",
+    "test_w3013_",
     "test_w3016_",
     "test_w3018_",
     "test_w3019_",
@@ -1663,7 +1664,7 @@
     "test_w1921_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.12",
@@ -1696,7 +1697,7 @@
     "test_w1949_",
     "test_w3400_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.15",
@@ -1721,7 +1722,7 @@
     "test_w1952_",
     "test_w1953_"
    ],
-   "open_rows": 4
+   "open_rows": 2
   },
   {
    "id": "P6.17",
@@ -1733,7 +1734,7 @@
     "test_w1955_",
     "test_w1956_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P6.18",
@@ -1774,7 +1775,7 @@
     "test_w1950_",
     "test_w2702_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.21",
@@ -1784,7 +1785,7 @@
     "test_w2705_",
     "test_w3400_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P7.1",
@@ -2189,7 +2190,7 @@
     "test_w2600_",
     "test_w3112_"
    ],
-   "open_rows": 3
+   "open_rows": 1
   },
   {
    "id": "P9.5",
@@ -2660,7 +2661,7 @@
     "test_w2403_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P11.8",
@@ -2675,23 +2676,23 @@
   {
    "id": "P11.9",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W3440",
    "guards": [
     "test_w2405_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P11.10",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W3440",
    "guards": [
     "test_w1826_",
     "test_w2405_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P11.11",
@@ -2743,7 +2744,7 @@
     "test_w2408_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P11.16",
@@ -2766,7 +2767,7 @@
     "test_w2409_",
     "test_w2600_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P11.18",
@@ -3498,16 +3499,17 @@
     "test_w3011_",
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 5
   },
   {
    "id": "P15.15",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3439",
    "guards": [
+    "test_w3013_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P15.16",
@@ -3539,7 +3541,7 @@
     "test_w3019_",
     "test_w3024_"
    ],
-   "open_rows": 5
+   "open_rows": 6
   },
   {
    "id": "P15.19",
@@ -4085,21 +4087,21 @@
   {
    "id": "P17.11",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3310",
    "guards": [
     "test_w3301_",
     "test_w3310_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.12",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3311",
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P17.13",
@@ -4109,17 +4111,17 @@
     "test_w3301_",
     "test_w3312_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P17.14",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3313",
    "guards": [
     "test_w3301_",
     "test_w3313_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.15",
@@ -4139,7 +4141,7 @@
     "test_w3301_",
     "test_w3315_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P17.17",
@@ -4188,7 +4190,8 @@
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3321_"
    ],
    "open_rows": 3
   },
@@ -4201,7 +4204,7 @@
     "test_w3301_",
     "test_w3322_"
    ],
-   "open_rows": 4
+   "open_rows": 1
   },
   {
    "id": "P17.23",
@@ -4242,7 +4245,8 @@
    "done_by": null,
    "guards": [
     "test_w3200_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3327_"
    ],
    "open_rows": 1
   },
@@ -4313,7 +4317,8 @@
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3334_"
    ],
    "open_rows": 1
   },
@@ -4333,7 +4338,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P17.37",
@@ -4342,7 +4347,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P17.38",
@@ -4351,7 +4356,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P17.39",
@@ -4360,7 +4365,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 2
+   "open_rows": 4
   },
   {
    "id": "P17.40",
@@ -4869,7 +4874,7 @@
   },
   {
    "id": "capital-pricing-payments",
-   "routes": 46,
+   "routes": 47,
    "pages": 0
   },
   {
@@ -4899,12 +4904,12 @@
   },
   {
    "id": "domain-pages-and-review",
-   "routes": 12,
+   "routes": 14,
    "pages": 9
   },
   {
    "id": "economy",
-   "routes": 157,
+   "routes": 160,
    "pages": 0
   },
   {
@@ -4969,7 +4974,7 @@
   },
   {
    "id": "platform",
-   "routes": 52,
+   "routes": 54,
    "pages": 25
   },
   {
@@ -4984,7 +4989,7 @@
   },
   {
    "id": "religion",
-   "routes": 214,
+   "routes": 219,
    "pages": 0
   },
   {
@@ -5009,7 +5014,7 @@
   }
  ],
  "census": {
-  "routes": 1285,
+  "routes": 1298,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5020,20 +5025,20 @@
    "heartbeat": 1,
    "hold": 69,
    "layer": 7,
-   "library": 551,
+   "library": 552,
    "mcp_projection": 12,
    "mcp_server_row": 12,
    "mcp_tool": 16,
-   "outside_service": 7,
+   "outside_service": 8,
    "page": 75,
    "protocol": 10,
    "provider": 3,
    "realm": 4,
-   "resource": 85,
-   "route": 1285,
-   "route_group": 148,
+   "resource": 88,
+   "route": 1298,
+   "route_group": 149,
    "step": 29,
-   "store": 278,
+   "store": 280,
    "volume": 1
   }
  },
@@ -5060,7 +5065,7 @@
   }
  },
  "retention": {
-  "rows": 278,
+  "rows": 280,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",

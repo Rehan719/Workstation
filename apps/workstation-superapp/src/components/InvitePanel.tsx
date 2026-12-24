@@ -161,12 +161,12 @@ export default function InvitePanel() {
       )}
       <div className="flex items-center gap-3">
         <Button onClick={send} disabled={busy || !form.name.trim() || !form.email.trim()}
-          className="bg-sky-500/20 text-info text-xs">Create the invitation</Button>
+          className="bg-info/20 text-info text-xs">Create the invitation</Button>
         {error && <p role="alert" data-testid="invite-error" className="text-xs text-danger font-bold">{error}</p>}
       </div>
       {signInMoved && <SignInChanged />}
       {made && (
-        <div data-testid="invite-made" className="space-y-2 border border-sky-500/30 rounded-xl p-4">
+        <div data-testid="invite-made" className="space-y-2 border border-info/30 rounded-xl p-4">
           <p className="text-xs text-ink-secondary">
             Invited {made.name} ({made.username}) as {made.role}.
             {made.replaced_an_unused_link ? ' The link made for this email address before no longer works.' : ''}

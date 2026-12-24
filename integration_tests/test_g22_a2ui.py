@@ -444,11 +444,17 @@ def test_g22_review2_a_verdict_never_reads_as_schema_checked_while_the_schema_le
     from agentic_core.interop import versions as V
     from agentic_core.interop.a2ui import validate as VA
     v = VA.validate(GOOD)
-    assert v["ok"] and v["schema"]["state"] == "pending"
-    assert v["schema"]["surface_checked"] is False and v["schema"]["surface_leg"] == "FU-2909"
+    #  CHANGED ON PURPOSE by G93 (W3425): the Owner vendored the eleven files at sitting G, so the release is whole
+    assert v["ok"] and v["schema"]["state"] == "whole" and v["schema"]["files"] == v["schema"]["expected"] == 11
+    #  CHANGED ON PURPOSE at G93's landing (W3425): G97 built the schema leg (FU-2909), so with the real release whole
+    #  the surface IS checked, against the published files themselves; a "whole" release the leg cannot read is not
+    assert v["schema"]["surface_checked"] is True and v["schema"]["surface_leg"] == "FU-2909"
     monkeypatch.setattr(V, "release_state", lambda ns, root=None: {"state": "whole", "paths": ["x.json"]})
     w = VA.validate(GOOD)
     assert w["schema"]["state"] == "whole" and w["schema"]["surface_checked"] is False
+    monkeypatch.setattr(V, "release_state", lambda ns, root=None: {"state": "pending"})
+    p = VA.validate(GOOD)
+    assert p["schema"]["state"] == "pending" and p["schema"]["surface_checked"] is False
 
 
 def test_g22_the_register_carries_a_release_of_several_files_without_weakening_a_check(monkeypatch, tmp_path):
@@ -456,26 +462,34 @@ def test_g22_the_register_carries_a_release_of_several_files_without_weakening_a
     from agentic_core.interop import versions as V
     monkeypatch.setattr(config, "data_path", lambda *parts: (tmp_path / "data").joinpath(*parts))
     PR = _script("protocol_register")
-    # as the tree stands: A2UI declares eleven files and names none; it is pending and refused whole
+    # as the tree stands: CHANGED ON PURPOSE by G93 (W3425): the Owner vendored the eleven files at sitting G (23 Dec
+    # 2026), so the release is whole: eleven named, each handed out only at its recorded sha256, all from one commit
     row = V.rows()["A2UI"]
-    assert row["schema_release"]["files_expected"] == 11 and row["schema_files"] == []
-    assert any(ns == "A2UI" and "11 of the release's 11" in p for ns, p in V.pending())
-    with pytest.raises(V.Refused, match="pending"):
-        V.schema("A2UI")
-    assert V.release_state("A2UI")["state"] == "pending" and PR.problems() == []
-    # a copy of the tree with a release of three, vendored at the faked terminal
+    assert row["schema_release"]["files_expected"] == len(row["schema_files"]) == 11
+    assert not any(ns == "A2UI" for ns, _p in V.pending())
+    for i, f in enumerate(row["schema_files"]):
+        assert V.sha256_lf(V.schema("A2UI", None, i).read_bytes()) == f["sha256"], f["path"]
+    assert {f["commit"] for f in row["schema_files"]} == {"64e7a9d541b549ea663b1bf57a92c2e36c04a9b1"}
+    assert V.release_state("A2UI")["state"] == "whole" and PR.problems() == []
+    # a copy of the tree with a release of three, none named yet (as the register stood before sitting G), vendored at
+    # the faked terminal
     root = tmp_path / "root"
     (root / "docs").mkdir(parents=True)
     reg = json.loads((ROOT / V.REGISTER_REL).read_text(encoding="utf-8"))
     for r in reg["rows"]:
         if r["namespace"] == "A2UI":
-            r["schema_release"]["files_expected"] = 3
+            r["schema_release"]["files_expected"], r["schema_files"] = 3, []
         for f in r["schema_files"]:
             if f["sha256"] is not None or V.LEGACY_FILE.match(f["path"]):
                 (root / f["path"]).parent.mkdir(parents=True, exist_ok=True)
                 (root / f["path"]).write_bytes((ROOT / f["path"]).read_bytes())
     (root / V.REGISTER_REL).write_text(json.dumps(reg, indent=2), encoding="utf-8")
     ok = lambda: None                                                                   # noqa: E731
+    # a release none of whose files is named: pending, refused whole
+    assert any(ns == "A2UI" and "3 of the release's 3" in p for ns, p in V.pending(root))
+    with pytest.raises(V.Refused, match="pending"):
+        V.schema("A2UI", root)
+    assert V.release_state("A2UI", root)["state"] == "pending"
     files = {}
     for i, name in enumerate(("server_to_client.json", "common_types.json", "catalogs/basic.json")):
         body = json.dumps({"title": f"part {i}", "type": "object"}).encode("utf-8")

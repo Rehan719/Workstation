@@ -278,8 +278,10 @@ class _StandIn:
 
 def _approve(monkeypatch, approved):
     from agentic_core.api import scholar_review as sr
+    #  G81 (FU-2154), CHANGED ON PURPOSE: an approval carries the fingerprint of the text the scholar was shown, as
+    #  decide() now records it; one without it is withheld (APPROVED_UNSEEN)
     recs = {k: {"state": sr.APPROVED, "body": b, "body_hash": sr.body_hash(b), "reviewer_id": "g65-scholar",
-                "reviewed_at": "2026-12-18T00:00:00Z"} for k, b in approved.items()}
+                "reviewed_at": "2026-12-18T00:00:00Z", "seen_hash": sr.body_hash(b)} for k, b in approved.items()}
     monkeypatch.setattr(sr, "roster", lambda: {"g65-scholar": {"name": "A Made-up Scholar"}})
     monkeypatch.setattr(sr, "_load", lambda p: recs)
 

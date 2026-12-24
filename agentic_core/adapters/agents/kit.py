@@ -25,8 +25,8 @@ THE ORDER OF REFUSALS (start_refusal), each before anything is started, each nam
      decision in the row, every terms document quoted with the date it was read, and a monthly cap inside the
      Owner's 20 pounds (P15.20, CAP_GBP). Every hosted row is admission false, so every hosted agent is refused here;
   4. the agent's program is not the pinned one: locks/worker/agents.json names each program's release artifact and
-     sha256, which the Owner records at sitting (1) (fetched by the Owner, never by the platform; no `curl | sh`). A
-     pin still pending, a program absent, or a program whose sha256 is not the pin's is refused;
+     the sha256 of the release file and of the program inside it (G93; the program's is the one checked), which the
+     Owner records at sitting (1) (fetched by the Owner, never by the platform; no `curl | sh`). A pin still pending, a program absent, or a program whose sha256 is not the pin's is refused;
   5. the namespace layer is not evaluable here;
   6. the agent's configuration points anywhere but the stub: every URL in it must be the stub's own loopback address,
      no proxy setting, and every telemetry or usage-report setting off (config_refusal).
@@ -200,20 +200,32 @@ def sha256_file(p: Any) -> str:
 
 
 def pin_refusal(agent: Agent, program: Any, pins: Optional[Dict[str, Dict[str, Any]]] = None) -> Optional[str]:
-    """Why this program is not the pinned one, or None: a pin pinned (its sha256 recorded by the Owner's sitting), the
-    program present as a regular file, and its sha256 the pin's."""
+    """Why this program is not the pinned one, or None: a pin pinned by the Owner's sitting, the program present as a
+    regular file, and its sha256 the pin's program_sha256. G93: a pin records two checksums, the downloaded RELEASE
+    file's (release_sha256: an archive or a wheel, never started) and the PROGRAM's inside it (program_sha256, the one
+    compared here). A pin without the program's starts nothing: the release's is never taken in its place, and a pin
+    whose program_sha256 IS its release_sha256 starts nothing either (G93 review 1): a release file is never started.
+    A WHEEL'S PROGRAM is no file inside it: it is the installed distribution, pinned by the environment's own lock
+    (locks/worker/<name>.txt, record-sha256 of the RECORD that lists every installed file's sha256), which
+    environment_refusal reads; so a wheel-installed agent's program_sha256 stays null until its program is named."""
     try:
         pins = pins if pins is not None else read_pins()
     except (OSError, ValueError, Refused):
         return "refused: the agents' pin file could not be read whole, so no program is started"
     pin = pins.get(agent.name)
-    if not isinstance(pin, dict) or pin.get("status") != "pinned" or not re.fullmatch(r"[0-9a-f]{64}",
-                                                                                      str(pin.get("sha256") or "")):
+    if not isinstance(pin, dict) or pin.get("status") != "pinned":
         return (f"refused: {agent.product} is not installed here: its pin is pending (the Owner fetches the pinned "
                 "release and records its checksum at sitting (1)); nothing was started")
+    want = pin.get("program_sha256")
+    if not isinstance(want, str) or not re.fullmatch(r"[0-9a-f]{64}", want):
+        return (f"refused: {agent.product} is not installed here: its pin records the release file's sha256 and not its "
+                "program's, so no program can be checked; nothing was started")
+    if want == pin.get("release_sha256"):
+        return (f"refused: {agent.product}'s pin names the release file's sha256 as its program's: a release file (an "
+                "archive or a wheel) is never started, so no program can be checked; nothing was started")
     if not program or not os.path.isfile(str(program)) or os.path.islink(str(program)):
         return f"refused: {agent.product}'s program is not present here as a file; nothing was started"
-    if sha256_file(program) != pin["sha256"]:
+    if sha256_file(program) != want:
         return f"refused: {agent.product}'s program is not the pinned release (its sha256 differs); nothing was started"
     return None
 

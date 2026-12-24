@@ -3,5 +3,10 @@
     "path": "scripts/screen_phrasings.py",
     "kind": "credential",
     "reason": "holds the private-key header as a phrase its own screen must recognise (allowed by W729 too); it is not a key"
+  },
+  {
+    "path": "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json",
+    "kind": "credential",
+    "reason": "the Agentic Commerce Protocol's published schema, vendored unchanged by the Owner (sitting G, W3425); its two findings are the spec's own example of a vault token under \"example\" (a sample value, not a key). The file is pinned by sha256 in docs/PROTOCOL_REGISTER.json, so any change to it is refused there (held by test_w732_)"
   }
 ]

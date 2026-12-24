@@ -6,7 +6,7 @@ it off), bound to the task's digest (the message as read and its entity). Nothin
 Then take_up() claims the approval into a ROOT DELEGATION (interop/delegation.issue_root: the person's exact words)
 and admits the task through THE ONE ADMISSION ORDER again, now with that delegation (admit.admit: the scoped stop,
 the peer's trust, the entity, the chain, the data class, the budget, the queues, the idempotency key), which takes the
-single-use delegation and enqueues the N04 job a2a.task (its switch off; no runner in this round). Nothing a peer
+single-use delegation and enqueues the N04 job a2a.task (its switch auto_a2a_task the Owner's, off). Nothing a peer
 sends approves, pays, publishes or changes a person's records; a rejected approval rejects the task.
 
 STATE: the task's A2A state is read from its record and its N04 job (the translation matrix's lossless row): waiting
@@ -31,6 +31,16 @@ peer echoes it (a task's view holds no history), nothing sends it onward, and it
 through the gateway, after W2909, which refuses peer material before any model: G19's rule until MCP-A06's fence).
 An artifact this platform makes for a peer declares its data class, and a barred class is never put on a task.
 
+THE RUNNER (G86, FU-2851): run_job(), the a2a.task kind's in agentic_core/organism/jobs.py, leased only while the Owner's
+switch is on. On each beat with it on, feed() takes up every task a person has decided (without waiting for the peer to
+ask) and settles each task whose job ended without it. A run: the job's limits inside its delegation's ceilings
+(delegation.carried), then the model step, then the artifact, the chain read at each checkpoint, one work unit counted
+for each step, and every step through admit.run or admit.revalidate, which reads the registration it runs
+(admit.RUNS: protocol_a2a_task). A model is asked only through the gateway, which refuses peer material: the task then
+FAILS, its artifact the platform's own fixed words saying that no model was asked. An answer made from peer material is
+peer material itself (ANSWER_CLASS), so it is never put on a task either: nothing a run makes from a peer's words leaves
+until the Owner rules what class such an answer carries.
+
 THE STORE: one file under the data root (store_path(): interop/a2a_tasks.json), read whole and replaced whole under
 store_lock (atomic_write_json): {"origin": this instance's origin id, "tasks": [...]}. It holds no account id: the
 principal is read from the entity's binding when the person's decision is claimed."""
@@ -54,6 +64,14 @@ CEILINGS = {"budget_pence": 0, "work_units": 10, "depth_left": 1, "fanout_left":
 APPROVAL_HOURS = 23
 JOB_KIND = "a2a.task"
 TRACE_KEY = "ws_trace"
+#  G86 (FU-2851) - the runner's own words and classes
+NOTICE_CLASS = "platform_metadata"
+ANSWER_CLASS = "peer_material"
+NOT_ASKED = ("This task was approved by a person and run. Its material comes from outside this platform, and no model on "
+             "this platform was asked to read it, so there is no answer.")
+KEPT_ANSWER = "an answer made from a peer's material carries its class, which never leaves this platform"
+KEPT_HERE = "G86 - a protocol job's model step is kept on the platform: no outside model is asked for a peer"
+TAKING_SECONDS = 120
 WAITING = "waiting for a person's decision; nothing runs until a person approves this exact task"
 
 
@@ -347,6 +365,14 @@ def take_up(task_id: str) -> Dict[str, Any]:
             return dict(rec)
         if status != "approved":
             return dict(rec)
+        #  G86: a person's approval is single-use, and two readers may now act on it at once (the job's feeder and the
+        #  peer's own read): the first marks the task as being taken up, and the second leaves it alone. A mark older
+        #  than TAKING_SECONDS is a taker that died; the next one tries, and a spent approval then fails the task
+        taking = _parse(rec.get("taking_at"))
+        if taking is not None and _now() - taking < datetime.timedelta(seconds=TAKING_SECONDS):
+            return dict(rec)
+        rec["taking_at"] = _stamp(_now())
+        _save(d, rec)
         snapshot = dict(rec)
     principal, args = terms(snapshot, snapshot["approval_expires_at"])
     try:
@@ -471,24 +497,113 @@ async def model_step(task_id: str, text: str, agent: str = "a2a.task") -> Dict[s
     post-gate), the task's material fenced as peer_material (the fence's mark rides the text), the one per-domain rule
     read at the call (data_class.by_rule), no recall, revalidated first. In this tree the gateway refuses peer material
     before any model (G19), so no model is reached."""
-    from agentic_core.ai import data_class as dc
-    from agentic_core.ai.gateway import gateway
     from agentic_core.interop import admit as AD
     adm = admission(task_id)
     if isinstance(adm, AD.Refused):
         return {"ran": False, "why": f"refused at {adm.step}"}
+    return await ask_gateway(adm, text, agent)
+
+
+async def ask_gateway(adm: Any, text: str, agent: str) -> Dict[str, Any]:
+    """The one model step of an admitted peer act (A2A's task, and G86's AG-UI run): see model_step. Kept on the platform
+    whatever is switched (kept_here), so no outside call is made, and none is held in the spend ledger, for a peer."""
+    from agentic_core.ai import data_class as dc
+    from agentic_core.ai.gateway import gateway
+    from agentic_core.interop import admit as AD
     r = AD.revalidate(adm, presented_peer=adm.peer_id)
     if r is not None:
         return {"ran": False, "why": f"refused at {r.step}"}
     fenced = dc.peer_fenced(text)                          # the fence's mark rides the text: the gateway reads it
     try:
         #  the one per-domain rule at the call (by_rule), no recall, and no person's typed text: the peer wrote it
-        with dc.by_rule([], fenced):
+        with dc.kept_here(KEPT_HERE), dc.by_rule([], fenced):
             out = await gateway.query_meta(fenced, agent=agent, augment=False, user_text=None)
     except dc.PeerMaterialRefused as e:
         AD.evidence(adm, "model_refused:peer_material")
         return {"ran": False, "why": str(e)}
     return {"ran": True, "out": out}
+
+
+# ── G86 (FU-2851): the a2a.task job's runner and its feeder ─────────────────────────────────────────────────────────
+def feed() -> List[Dict[str, Any]]:
+    """On a beat, with the Owner's switch on: every task a person has decided is taken up (rejected, or admitted with
+    their delegation, which enqueues its job), and each task whose job ended without it is ended. Names no payload: a
+    task's job is enqueued by the one admission order only."""
+    with _locked() as d:
+        ids = [t["id"] for t in d["tasks"] if t.get("state") == "submitted" and not t.get("ended_at")]
+    for tid in ids:
+        try:
+            _settle(take_up(tid))
+        except Exception:                                # noqa: BLE001 - one task not read never holds up the others
+            continue
+    return []
+
+
+def _settle(rec: Dict[str, Any]) -> None:
+    """End a task whose job ended without its runner saying so (cancelled, abandoned, stopped): the task then stops
+    counting as one of its peer's waiting tasks, and its stream says how it ended."""
+    if rec.get("ended_at") or not rec.get("job"):
+        return
+    j = _job(rec["job"])
+    if j is None or j["state"] in ("queued", "leased"):
+        return
+    from agentic_core.interop.a2a import stream as ST
+    if j["state"] == "done":
+        _ended(rec["id"])
+    else:
+        _fail(rec["id"], "its job ended: " + str(j.get("reason") or "no reason given"))
+    ST.observe(rec["id"])
+
+
+def _ended(task_id: str) -> None:
+    with _locked() as d:
+        rec = next(t for t in d["tasks"] if t.get("id") == task_id)
+        if not rec.get("ended_at"):
+            rec["ended_at"] = rec["changed_at"] = _stamp(_now())
+            _save(d, rec)
+
+
+def _text(rec: Dict[str, Any]) -> str:
+    """The task's message as text (its text parts): given to the gateway only, fenced as peer material."""
+    return "\n".join(str(p.get("text")) for p in (rec.get("message") or {}).get("parts") or []
+                     if isinstance(p, dict) and isinstance(p.get("text"), str))
+
+
+async def run_job(job: Dict[str, Any], check: Any) -> str:
+    """The a2a.task runner (see the module): one admitted task, found by the delegation its job names. Any failure ends
+    the task as FAILED and is the job's failure; nothing is retried here."""
+    from agentic_core.interop import delegation as D
+    from agentic_core.interop.a2a import stream as ST
+    with _locked() as d:
+        rec = next((dict(t) for t in d["tasks"] if t.get("delegation")
+                    and t.get("delegation") == job.get("commission_id")), None)
+    if rec is None or rec.get("job") not in (None, job.get("id")):
+        raise Refused(409, "refused", "no task names this job")
+    tid = rec["id"]
+    try:
+        check()
+        D.carried(job)
+        if rec.get("state") != "submitted" or rec.get("ended_at"):
+            raise Refused(409, "refused", "the task has ended or waits for a person")
+        ST.observe(tid)
+        check(tool_calls=1)
+        out = await model_step(tid, _text(rec))
+        check(tool_calls=1)
+        if not out["ran"]:
+            add_artifact(tid, {"artifactId": "notice", "name": "not answered", "parts": [{"text": NOT_ASKED}]},
+                         NOTICE_CLASS)
+            raise Refused(403, "refused", str(out["why"]))
+        answer = str((out.get("out") or {}).get("output") or "")
+        try:
+            add_artifact(tid, {"artifactId": "answer", "name": "answer", "parts": [{"text": answer}]}, ANSWER_CLASS)
+        except Refused:
+            raise Refused(403, "refused", KEPT_ANSWER) from None
+        _ended(tid)
+        return f"{tid}: answered"
+    except BaseException as e:                            # a stop, a limit or the process ending is an ending too
+        _fail(tid, str(getattr(e, "text", None) or getattr(e, "reason", None) or e.__class__.__name__))
+        ST.observe(tid)
+        raise
 
 
 # ── input-required: a person's answer only ──────────────────────────────────────────────────────────────────────

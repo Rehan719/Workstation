@@ -119,8 +119,55 @@ def _read(owner: str, tools) -> tuple:
 def _theirs(rows: list, owner: str, user: Optional[dict]) -> list:
     """The log's rows under OWNER that are the signed-in caller's own (see the words above)."""
     from agentic_core.auth import owner_ids as _oi
-    return [r for r in rows if _oi.is_mine(user, {"owner_id": owner, "created_at": r.get("when")}, "owner_id",
-                                           _oi.STATED_ONLY)]
+    from agentic_core.ai import logger as _log
+
+    def own(back: Dict[str, str]) -> list:
+        return [r for r in rows if _oi.is_mine(user, {"owner_id": owner, "created_at": r.get("when"),
+                                                      **({_oi.ENTITY_ACCOUNT: back[r["id"]]} if r.get("id") in back
+                                                         else {})}, "owner_id", _oi.STATED_ONLY)]
+    mine = own({})
+    if len(mine) == len(rows):
+        return mine
+    #  G82 (FU-2925) - a row returned to an account (auth/record_returns.py) is that account's, by its id alone
+    try:
+        back = _log.returned_ids(owner)
+    except _log.LogUnreadable as exc:
+        raise HTTPException(status_code=503, detail=f"{exc}; nothing was listed or deleted") from None
+    return own(back) if back else mine
+
+
+#  G82 (FU-2925) - THE KEPT QUESTIONS' ROW OF THE RETURN (auth/record_returns.py RETURNABLE): a question's row of the log
+#  that is no one's is bound to the account it is returned to, with the recall entries made from that same question that
+#  are no one's too. The question's words are never in the answer: only its tool and its stated time are shown.
+def returnable(kept_id: str) -> Optional[Dict[str, Any]]:
+    from agentic_core.ai import logger as _log
+    from agentic_core.auth import owner_ids as _oi
+    try:
+        r = _log.row_named(kept_id)
+    except _log.LogUnreadable as exc:
+        raise HTTPException(status_code=503, detail=f"{exc}; nothing was changed") from None
+    if r is None or not any(r["agent"] in p["tools"] for p in PAGES.values()):
+        return None
+    out = {**r, "created_at": r["when"]}
+    uid = out.pop("account_id")
+    return {**out, _oi.ENTITY_ACCOUNT: uid} if uid else out
+
+
+def returned_to(row: Dict[str, Any], uid: str) -> None:
+    from agentic_core.ai import logger as _log
+    from agentic_core.ai.memory import memory as _mem
+    from agentic_core.auth import owner_ids as _oi, record_returns as _rr
+    from agentic_core.config import StoreUnavailable
+    binding = {_oi.ENTITY_ACCOUNT: uid, _oi.ENTITY_BASIS: _rr.RETURNED, _oi.ENTITY_BOUND_AT: _oi._stamp()}
+    st = {"owner": "owner_id"}
+    try:        # the recall entries first: read strictly, so a store that cannot be read whole changes neither
+        _mem.bind_entries(row["owner_id"], (row["agent"],), row["question"], binding,
+                          only_if=lambda e: _rr.no_ones(_entry_view(e), st))
+    except StoreUnavailable as exc:
+        raise HTTPException(status_code=503, detail=f"the AI memory store could not be read whole ({exc.problem}); "
+                                                    "nothing was changed") from None
+    if _log.return_row(row["id"], row["owner_id"], uid) != 1:
+        raise HTTPException(status_code=409, detail=_rr.NOT_NO_ONES)
 
 
 #  G58 (FU-2425) - A RECALL ENTRY IS THE CALLER'S BY THE SAME RULE. An entry carries its writer's account id (stamped at

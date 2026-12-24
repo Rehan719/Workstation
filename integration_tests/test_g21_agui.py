@@ -427,8 +427,9 @@ def test_w3313_every_streaming_route_answers_through_the_one_adapter(g21):
 def test_w3313_the_pages_form_is_the_route_s_own_frames_and_ag_ui_carries_the_same_text(g21):
     """P17.14 ACCEPT: existing streamed answers carry the same content (a fixture of the reactor's answer): the pages'
     form (no header: every reader not yet moved) is the route's frames byte for byte, each now preceded by its id; AG-UI
-    carries each frame as a CUSTOM ws.frame event whose value is that frame, between RUN_STARTED and RUN_FINISHED, every
-    event with its id, in the caller's own run log."""
+    carries the same frames in the same order between RUN_STARTED and RUN_FINISHED, every event with its id, in the
+    caller's own run log. CHANGED ON PURPOSE (G86, FU-2882): a frame that is only text is a TEXT_MESSAGE_CONTENT whose
+    delta is that text; every other frame is still a CUSTOM ws.frame whose value is that frame."""
     M = g21
     _fixed_reactor(M)
     c = _app(M)
@@ -443,7 +444,8 @@ def test_w3313_the_pages_form_is_the_route_s_own_frames_and_ag_ui_carries_the_sa
     assert all(re.match(r"^id: \d+\ndata: ", b + "\n") for b in old.text.strip().split("\n\n")), old.text[:200]
     assert [e["type"] for _i, e in agui][0] == "RUN_STARTED" and agui[-1][1]["type"] == "RUN_FINISHED"
     assert [i for i, _e in agui] == list(range(1, len(agui) + 1))
-    frames = [e["value"] for _i, e in agui if e["type"] == "CUSTOM" and e["name"] == "ws.frame"]
+    frames = [{"token": e["delta"]} if e["type"] == "TEXT_MESSAGE_CONTENT" else e["value"] for _i, e in agui
+              if e["type"] == "TEXT_MESSAGE_CONTENT" or e["type"] == "CUSTOM" and e["name"] == "ws.frame"]
     tok = lambda fs: "".join(f.get("token", "") for f in fs)                      # noqa: E731
     assert tok(frames) == tok([e for _i, e in legacy]) == "Stage one. Stage two. Stage three."
     strip = lambda f: {k: v for k, v in f.items() if k != "duration_ms"}         # noqa: E731
@@ -491,7 +493,9 @@ def test_w3313_a_drop_and_a_kill_resume_from_last_event_id_with_no_loss_and_no_d
     whole = L.events("local", rid)
     assert [i for i, _e in got] + [i for i, _e in again] == [i for i, _e in whole]   # no loss, no duplicate
     assert [e for _i, e in got] + [e for _i, e in again] == [e for _i, e in whole]
-    assert whole[-1][1]["type"] == "RUN_FINISHED" and len(whole) == 14
+    assert whole[-1][1]["type"] == "RUN_FINISHED" and len(whole) == 16     # CHANGED ON PURPOSE (G86): the
+    #  twelve pieces of text are one message, so its start and its end are two events more
+    assert [e["delta"] for _i, e in whole if e["type"] == "TEXT_MESSAGE_CONTENT"] == [f"t{i}" for i in range(12)]
     # a kill: the producer gone, the log without an ending
     h = L.open_run("local", route="/killed", producer="process")
     for i in range(3):

@@ -8,6 +8,7 @@
 // server's own "no synthesis on this machine" and the abstracts' own words. The evidence browser opens one of the
 // caller's claims with its links and spans (GET /api/v1/science/claims/{id}).
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 
 import { apiJson, errorMessage } from '../../lib/api';
 import { LevelWords, Read, TabState, readTab } from './scienceRead';
@@ -52,11 +53,11 @@ export const EvidenceBrowser: React.FC = () => {
   const links: any[] = Array.isArray(claim?.links) ? claim.links : (Array.isArray(c?.links) ? c.links : []);
   return (
     <section data-testid="science-evidence-browser" className="space-y-2">
-      <h4 className="text-xs font-semibold text-highlight">Evidence browser</h4>
+      <h4 className="text-xs font-semibold text-accent-2">Evidence browser</h4>
       <label className="text-xs text-ink-muted flex flex-col gap-1">Claim id
         <input value={id} onChange={e => setId(e.target.value)} className="bg-surface border border-subtle rounded-lg p-2 text-sm text-ink" />
       </label>
-      <button type="button" onClick={open} disabled={!id.trim()} className="px-3 py-2 rounded-lg text-xs font-bold bg-surface-raised text-highlight">Open the claim</button>
+      <button type="button" onClick={open} disabled={!id.trim()} className="px-3 py-2 rounded-lg text-xs font-bold bg-surface-raised text-accent-2">Open the claim</button>
       {said && <p data-testid="science-evidence-said" className="text-xs text-warn">{said}</p>}
       {c && (
         <div data-testid="science-evidence-claim" className="space-y-1 text-xs text-ink-secondary">
@@ -109,11 +110,12 @@ export const ScienceDiscover: React.FC = () => {
 
   return (
     <div data-testid="science-discover" className="space-y-6">
+      <HoldMark id="H46" />
       <table data-testid="science-modes-table" className="text-xs text-ink-secondary w-full">
         <caption className="text-left text-xs text-ink-muted pb-1">Each mode's limits, as the server declares them</caption>
         <tbody>
           {Object.entries(table).map(([k, m]) => (
-            <tr key={k}><th scope="row" className="text-left pr-3 text-highlight">{k}</th><td>{m.said}</td></tr>
+            <tr key={k}><th scope="row" className="text-left pr-3 text-accent-2">{k}</th><td>{m.said}</td></tr>
           ))}
           {Object.entries(modes.data.routed || {}).map(([k, w]) => (
             <tr key={k}><th scope="row" className="text-left pr-3 text-ink-muted">{k}</th><td>{w}</td></tr>
@@ -129,7 +131,7 @@ export const ScienceDiscover: React.FC = () => {
             {Object.keys(table).map(k => <option key={k} value={k}>{k}</option>)}
           </select>
         </label>
-        <button type="button" onClick={ask} disabled={busy || !question.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-surface-raised text-highlight">Ask</button>
+        <button type="button" onClick={ask} disabled={busy || !question.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-surface-raised text-accent-2">Ask</button>
       </div>
       {said && <p data-testid="science-enquiry-said" className="text-xs text-warn">{said}</p>}
       {answer && (

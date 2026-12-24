@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { Card, Button } from '@workstation/ui';
 import { BookOpen, Brain, Loader2, Sparkles, Trophy, Languages, CheckCircle2 } from 'lucide-react';
 import { apiJson, bodyDetail, errorMessage } from '../lib/api';
@@ -15,7 +16,7 @@ import { MemorisationExtras } from './qep/MemorisationExtras';   // W1908 (P6.4)
 import { RecitationScoring } from './qep/RecitationScoring';   // W1951 (P6.16) - recitation scoring (held)
 import { readScoringHold, SCORING_HELD, type ScoringHold } from '../lib/recitationScoring';   // W1951 - the server's answer
 import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
-import { queueOwnProgress, replayOwnProgressWhenOnline } from '../lib/offlinePack';   // G58 (FU-2879) - the offline queue
+import { forgetOpenAnswer, keptForThisSignIn, queueOwnProgress, replayOwnProgressWhenOnline, type QueueAnswer } from '../lib/offlinePack';   // G58 (FU-2879), G81 (FU-2126) - the offline queue
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
 import { CirclePanel } from './qep/CirclePanel';   // W1777, W1778 (M33) - the teaching circle (hold H28)
 import { QuotedText } from './qep/QuotedText';   // W1956 (P6.18) - an AI's quote drawn from the licensed dataset's bytes
@@ -66,9 +67,16 @@ interface Recall { comparable: boolean; reason?: string; text_similarity?: numbe
 const LOCAL_UID = 'local';
 
 function Chip({ tone, children, title }: { tone: 'ok' | 'warn' | 'dim'; children: React.ReactNode; title?: string }) {
-  const cls = tone === 'ok' ? 'bg-emerald-500/15 text-ok' : tone === 'warn' ? 'bg-amber-500/20 text-warn' : 'bg-surface-raised text-ink-muted';
+  const cls = tone === 'ok' ? 'bg-ok/15 text-ok' : tone === 'warn' ? 'bg-warn/20 text-warn' : 'bg-surface-raised text-ink-muted';
   return <span title={title} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${cls}`}>{children}</span>;
 }
+
+//  W959 (FU-1181), batch 3 landing: G81's two silences, named. A kept answer that cannot be read (no store, another
+//  sign-in's, sealed under another key) is no kept answer: the studio offers nothing offline, as with none kept. A
+//  kept OPEN answer that could not be forgotten still lapses by itself after a day, and is read only for its own
+//  account and opt-in (lib/offlinePack.ts), so the studio says nothing of it.
+const noKeptAnswer = (): null => null;
+const keptAnswerLapses = (): undefined => undefined;
 
 export const QEPStudio: React.FC = () => {
   const [suwar, setSuwar] = useState<Surah[] | null>(null);
@@ -88,6 +96,10 @@ export const QEPStudio: React.FC = () => {
   const [signedIn, setSignedIn] = useState(false);
   //  W2702 - sign-in off (the Owner's own machine): the companion is drawn and the server decides (never production)
   const [authOff, setAuthOff] = useState(false);
+  //  G81 (FU-2126) - the server was not reached, so who is signed in was not read (never "signed out"): the studio then
+  //  uses the uid sealed with the record kept for the account this browser holds a sign-in for, and asks again online
+  const [whoUnread, setWhoUnread] = useState(false);
+  const [keptOpen, setKeptOpen] = useState<DeviceHold | null>(null);   // hold H27's last open answer, for a day at most
   const [recordMsg, setRecordMsg] = useState('');
   const [askingDelete, setAskingDelete] = useState(false);   // W968 - the question before the record is deleted
   //  W1729 (M14, FU-1930) - the religious-data opt-in, read and given here once sign-in is on: nothing about the
@@ -137,19 +149,37 @@ export const QEPStudio: React.FC = () => {
   };
   useEffect(() => {
     loadSuwar();
-    whoami().then(w => {
+    const whoIs = () => whoami().then(async w => {
       const mine = w.mode === 'authenticated' && w.username;
+      const unread = w.mode === 'unknown';
+      const kept = unread ? await keptForThisSignIn().catch(noKeptAnswer) : null;
+      setWhoUnread(unread);
       setSignedIn(Boolean(mine));
       setAuthOff(w.mode === 'auth-off');
-      setUid(mine ? String(w.username) : LOCAL_UID);
-    }).catch(() => setUid(LOCAL_UID));
+      setUid(mine ? String(w.username) : (kept?.uid ?? LOCAL_UID));
+      return unread;
+    }).catch(() => { setUid(LOCAL_UID); return false; });
+    let again: (() => void) | null = null;
+    void whoIs().then(unread => {
+      if (!unread) return;
+      again = () => { void whoIs(); };
+      window.addEventListener('online', again);
+    });
+    return () => { if (again) window.removeEventListener('online', again); };
   }, []);
   useEffect(() => { if (uid) loadCore(); }, [uid]);
   const loadConsent = () => {
     apiJson('/api/v1/qep/consent').then((d: any) => setConsent(d && d.needed ? d : null)).catch(e => setConsentMsg(errorMessage(e)));
   };
   useEffect(() => { if (signedIn) loadConsent(); }, [signedIn]);
-  useEffect(() => { void readDeviceHold().then(setDevice); }, [signedIn]);   // W1775, W1776 (M29) - hold H27
+  useEffect(() => {   // W1775, W1776 (M29) - hold H27
+    void readDeviceHold().then(async d => {
+      setDevice(d);
+      //  G81 (FU-2126) - only when no answer came at all: this account's last open answer, for the offline offer alone
+      setKeptOpen(d.unread ? (await keptForThisSignIn().catch(noKeptAnswer))?.open ?? null : null);
+      if (!d.unread && !d.open) await forgetOpenAnswer().catch(keptAnswerLapses);   // answered closed: nothing to draw from later
+    });
+  }, [signedIn]);
   useEffect(() => { void readScoringHold().then(setScoring); }, [signedIn]);   // W1951 (P6.16)
   const consentAct = async (act: 'opt-in' | 'withdraw') => {
     setConsentMsg('');
@@ -205,7 +235,17 @@ export const QEPStudio: React.FC = () => {
     try {
       await apiJson('/api/v1/qep/hifz/schedule', { method: 'POST', body: { uid: uid ?? LOCAL_UID, surah_number: surahNo, ayaat_range: [rangeStart, rangeEnd] } });
       loadCore();
-    } catch (e) { setReaderErr(errorMessage(e)); }
+    } catch (e) {
+      //  G81 (FU-2126) - offline, the learner's own trouble spot is kept on this device as a review is, and sent once
+      const spot = `${surahNo}:${rangeStart}-${rangeEnd}`;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        try {
+          const own = uid ?? LOCAL_UID;
+          await queueOwnProgress(own, { kind: 'trouble_spot', uid: own, surah_number: surahNo, ayaat_range: [rangeStart, rangeEnd], made_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z') });
+          setReaderErr(`You are offline: the trouble spot ${spot} is kept on this device and sent when you are back online, where it is checked again before its cards are made.`);
+        } catch (q) { setReaderErr(`The trouble spot ${spot} was not scheduled: you are offline, and ${errorMessage(q)}.`); }
+      } else setReaderErr(errorMessage(e));
+    }
     setBusy('');
   };
 
@@ -273,13 +313,14 @@ export const QEPStudio: React.FC = () => {
   };
   //  G58 (FU-2879) - back online, the queued reviews are sent, each checked again by the server, and the learner told
   const [queueSaid, setQueueSaid] = useState('');
+  const [queueAnswers, setQueueAnswers] = useState<QueueAnswer[]>([]);   // G81 (FU-2126) - the answer to each
   useEffect(() => {
     if (!uid) return undefined;
-    return replayOwnProgressWhenOnline(uid, async c => {
-      await apiJson('/api/v1/qep/offline/replay', { method: 'POST', body: c });
-    }, r => {
-      setQueueSaid(`${r.applied} review(s) made offline were checked again and recorded`
-        + (r.refused.length ? `; ${r.refused.length} were refused and not recorded (${r.refused.join('; ')})` : '') + '.');
+    return replayOwnProgressWhenOnline(uid, c => apiJson<{ said?: string }>('/api/v1/qep/offline/replay', { method: 'POST', body: c }), r => {
+      setQueueAnswers(r.answers);
+      setQueueSaid(`${r.applied} change(s) made offline were checked again and recorded`
+        + (r.refused.length ? `; ${r.refused.length} answer(s) say a change was not recorded` : '')
+        + (r.waiting ? `; ${r.waiting} still wait to be sent` : '') + '.');
       loadCore();
     });
   }, [uid]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -357,8 +398,10 @@ export const QEPStudio: React.FC = () => {
       <Worship signedIn={signedIn || authOff} />{/* G50 (P6.6 cl 5-6) - worship tools and guidance, held */}
       <div data-testid="qep-immersive"><Articulation compact /><MemoryPalace signedIn={signedIn || authOff} /><HistoricalSettings /></div>{/* W1918 (P6.9) - immersive learning, held */}
       {/* W1776 (M29) - the offline copy, offered here only; the learner's own record only under their opt-in */}
-      {device.open && (
-        <OfflinePackOffer uid={uid} said={device.offline_said ?? ''} optedIn={consent ? consent.opted_in : (signedIn ? null : false)}
+      {/* G81 (FU-2126) - drawn from this account's kept answer while the server cannot be reached; a sign-in or an opt-in
+          that was not read is null (not known), never false, so it removes nothing kept */}
+      {(device.open || keptOpen) && (
+        <OfflinePackOffer uid={uid} said={(device.open ? device : keptOpen)?.offline_said ?? ''} optedIn={consent ? consent.opted_in : (signedIn || whoUnread ? null : false)} open={device.open ? device : null}
           progress={progress} progressUnread={!progress && loadErrs.length > 0} onCopy={rec => setProgress(rec)} />
       )}
 
@@ -390,7 +433,7 @@ export const QEPStudio: React.FC = () => {
           <div className="flex flex-wrap gap-1.5">
             {Object.entries(qepStatus.components || {}).map(([k, v]) => (
               <span key={k} title={String(v)}
-                className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${/only|no |never|unavailable/i.test(String(v)) ? 'bg-surface-raised text-ink-muted' : 'bg-emerald-500/15 text-ok'}`}>
+                className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${/only|no |never|unavailable/i.test(String(v)) ? 'bg-surface-raised text-ink-muted' : 'bg-ok/15 text-ok'}`}>
                 {k}
               </span>
             ))}
@@ -499,7 +542,7 @@ export const QEPStudio: React.FC = () => {
                       <span className="flex gap-1.5">
                         {!consent.opted_in && consent.may_opt_in && (
                           <button type="button" data-testid="qep-consent-opt-in" onClick={() => void consentAct('opt-in')}
-                            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-accent hover:bg-accent/10">I agree: keep my practice</button>
+                            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-accent/40 text-accent hover:bg-accent/10">I agree: keep my practice</button>
                         )}
                         {consent.opted_in && (
                           <button type="button" data-testid="qep-consent-withdraw" onClick={() => void consentAct('withdraw')}
@@ -512,7 +555,7 @@ export const QEPStudio: React.FC = () => {
                   <button type="button" data-testid="hifz-export" onClick={exportRecord}
                     className="text-xs font-black uppercase px-2 py-0.5 rounded border border-subtle text-ink-secondary hover:text-ink">download my record</button>
                   <button type="button" data-testid="hifz-delete" onClick={() => setAskingDelete(true)}
-                    className="text-xs font-black uppercase px-2 py-0.5 rounded border border-vital/40 text-danger hover:bg-vital/10">delete my record</button>
+                    className="text-xs font-black uppercase px-2 py-0.5 rounded border border-danger/40 text-danger hover:bg-danger/10">delete my record</button>
                   {recordMsg && <span data-testid="hifz-record-message" className="text-xs text-ink-muted">{recordMsg}</span>}
                   {askingDelete && (
                     <AskPerson question="Delete your whole memorisation and award record?" kind="confirmation"
@@ -532,7 +575,7 @@ export const QEPStudio: React.FC = () => {
           <div className="flex flex-wrap gap-1.5 mb-3">
             {(progress?.due_refs ?? []).map(ref => (
               <button key={ref} type="button" onClick={() => openReview(ref)}
-                className={`text-xs font-mono px-2 py-1 rounded-lg border transition-colors ${reviewRef === ref ? 'border-aura/40 text-accent bg-accent/5' : 'border-subtle text-ink-muted hover:text-ink'}`}>{ref}</button>
+                className={`text-xs font-mono px-2 py-1 rounded-lg border transition-colors ${reviewRef === ref ? 'border-accent/40 text-accent bg-accent/5' : 'border-subtle text-ink-muted hover:text-ink'}`}>{ref}</button>
             ))}
             {progress && progress.due_refs.length === 0 && <p className="text-xs text-ink-muted italic">nothing due — schedule ayaat on the left</p>}
             {progress && progress.due_today > progress.due_refs.length && (
@@ -541,6 +584,11 @@ export const QEPStudio: React.FC = () => {
           </div>
           {reviewErr && <p role="alert" data-testid="qep-review-error" className="text-danger text-xs font-bold mb-2">{reviewErr}</p>}
           {queueSaid && <p role="status" data-testid="qep-queue-said" className="text-xs font-bold mb-2">{queueSaid}</p>}
+          {queueAnswers.length > 0 && (
+            <ul data-testid="qep-queue-answers" className="text-xs text-ink-secondary mb-2">
+              {queueAnswers.map((a, i) => <li key={`${a.what}-${i}`} data-testid="qep-queue-answer" className={a.ok ? undefined : 'text-warn'}>{a.what}: {a.said}</li>)}
+            </ul>
+          )}
           {reviewRef && reviewAyah && (
             <div className="p-3 rounded-xl bg-overlay border border-subtle">
               {/* W717 - the same fetched text in both branches: split on spaces and joined with spaces, never altered */}
@@ -575,7 +623,7 @@ export const QEPStudio: React.FC = () => {
                 </button>
               )}
               {meaning && (
-                <div data-testid="ayah-translation" className="mb-2 p-2 rounded-lg border border-sky-500/20 bg-sky-500/5">
+                <div data-testid="ayah-translation" className="mb-2 p-2 rounded-lg border border-info/20 bg-info/5">
                   <p className="text-xs text-ink-secondary leading-relaxed">{meaning.translation_text}</p>
                   <p className="text-xs text-ink-muted mt-1">
                     {meaning.translator}, {meaning.work} ({meaning.first_published}) · {meaning.source} · edition {meaning.edition}
@@ -588,7 +636,7 @@ export const QEPStudio: React.FC = () => {
               <div className="flex gap-1.5 mb-2">
                 {[0, 1, 2, 3, 4, 5].map(q => (
                   <button key={q} type="button" onClick={() => submitReview(q)} disabled={busy === 'review'}
-                    className={`w-8 h-8 rounded-lg text-xs font-black border transition-colors ${q >= 3 ? 'border-emerald-500/30 text-ok hover:bg-emerald-500/10' : 'border-amber-500/30 text-warn hover:bg-amber-500/10'}`}>{q}</button>
+                    className={`w-8 h-8 rounded-lg text-xs font-black border transition-colors ${q >= 3 ? 'border-ok/30 text-ok hover:bg-ok/10' : 'border-warn/30 text-warn hover:bg-warn/10'}`}>{q}</button>
                 ))}
               </div>
               {reviewResult && (
@@ -655,6 +703,7 @@ export const QEPStudio: React.FC = () => {
           {lessonErr && <p role="alert" data-testid="qep-lesson-error" className="text-danger text-xs font-bold mb-2">{lessonErr}</p>}
           {lesson && (
             <div className="p-3 rounded-xl bg-overlay border border-subtle">
+              <HoldMark id="H09" />
               <div className="flex gap-1.5 mb-1.5">
                 <Chip tone={lesson.floor_served ? 'warn' : 'ok'}>served by {lesson.served_by}</Chip>
                 {lesson.lesson_plan == null

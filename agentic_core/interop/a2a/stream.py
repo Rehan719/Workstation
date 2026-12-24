@@ -151,8 +151,8 @@ def payload(rec: Dict[str, Any], ev: Dict[str, Any]) -> Dict[str, Any]:
     if ev["kind"] == "task":
         return {"task": {"id": rec["id"], "contextId": rec["context_id"], "status": status, "artifacts": []}}
     if ev["kind"] == "status":
-        return {"statusUpdate": {"taskId": rec["id"], "contextId": rec["context_id"], "status": status,
-                                 "final": ev.get("state") in T.TERMINAL}}
+        #  no "final" member (G93, FU-2852): A2A 1.0 has none and its schema refuses it; a terminal state says the end
+        return {"statusUpdate": {"taskId": rec["id"], "contextId": rec["context_id"], "status": status}}
     art = next((a for a in rec.get("artifacts") or [] if isinstance(a, dict) and
                 a.get("artifactId") == ev.get("artifact_id")), None)
     return {"artifactUpdate": {"taskId": rec["id"], "contextId": rec["context_id"],

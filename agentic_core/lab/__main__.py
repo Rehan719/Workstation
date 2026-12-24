@@ -9,6 +9,10 @@
                                 their laptop (python -m agentic_core.owner_signing sign --digest HEX)
     signature                   G84 (FU-2924): the signature typed back at the Owner's own terminal, verified against
                                 the pinned key before it is kept; refused in an AI agent's session and off a terminal
+    overhead                    the latest kept run of E6, one row per protocol beside native, or "not measured"
+    revision NS FILE --version V   a revision's schema (a file you copied) read against the vendored one; adopts nothing
+    harness [SUBJECT] [--root DIR] [--model SLOT]   the evaluation harness (off): with no SUBJECT, what it is now; else
+                                calibration, env:<set> or review:<discipline>, judged in its own environment
 
 Each refuses on the release machine and off a worker, and runs nothing outside the sandboxes it makes."""
 from __future__ import annotations
@@ -34,7 +38,17 @@ def main(argv=None) -> int:
     c.add_argument("experiment")
     sub.add_parser("sign-digest")
     sub.add_parser("signature")
+    sub.add_parser("overhead")
+    v = sub.add_parser("revision")
+    v.add_argument("namespace")
+    v.add_argument("file")
+    v.add_argument("--version", required=True)
+    h = sub.add_parser("harness")
+    h.add_argument("subject", nargs="?", default=None)
+    h.add_argument("--root", default=None)
+    h.add_argument("--model", default=None)
     a = ap.parse_args(argv)
+    from agentic_core.interop import protocol_lab
     from agentic_core.lab import fixtures, record, runner
     try:
         if a.cmd == "run":
@@ -52,10 +66,22 @@ def main(argv=None) -> int:
             said = {"stop_file": str(runner.request_stop())}
         elif a.cmd in ("sign-digest", "signature"):
             said = _signature(a.cmd)
+        elif a.cmd == "overhead":
+            kept = sorted(record.runs_for(None, "E6"), key=lambda x: str(x.get("ended_at") or ""))
+            said = protocol_lab.overhead(kept[-1] if kept else None)
+        elif a.cmd == "revision":
+            said = protocol_lab.revision_file(a.namespace, a.file, a.version)
+        elif a.cmd == "harness":
+            from agentic_core.lab import harness
+            if a.subject is None:
+                said = harness.standing()
+            else:
+                out = harness.run(a.subject, a.root, model=a.model)
+                said = {k: out[k] for k in ("run_id", "calibrated", "calibrated_why", "agreement", "standing")}
         else:
             defn = record.experiment(a.experiment)
             said = record.compare(defn, record.arms_of(record.runs_for(None, a.experiment)))
-    except (record.Refused, ValueError) as x:
+    except (record.Refused, protocol_lab.Refused, ValueError) as x:
         print(json.dumps({"refused": str(x)}))
         return 2
     print(json.dumps(said, indent=1))

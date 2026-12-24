@@ -75,7 +75,7 @@ def test_w2409_page_waves_two_and_three_draw_the_semantic_tokens_and_keep_their_
     L1 THE WAVES: scripts/token_codemod.py's WAVE_2 holds every page the item names (VSBCockpit, NativeAI, GenesisJourney,
        ResourceFabric, Settings, the governance, support, marketplace and operations pages) and the AG-UI pages themed in
        the same pass (I18); WAVE_3 the pages later rounds wrote; none of them in SKIPPED, which keeps only the shell,
-       packages/ui, App.tsx, the two pages a brief keeps whole and lib/api.ts;
+       packages/ui, App.tsx and the two pages a brief keeps whole (G79: the class maps run with the waves);
     L2 THE CODEMOD: its dry run over every wave changes nothing (idempotent, and applied); a class a rendered test reads
        through getAttribute('class') is skipped (Scene.test.tsx's), and the table's new danger, warn and info names
        map to semantic names with the text role;
@@ -96,12 +96,14 @@ def test_w2409_page_waves_two_and_three_draw_the_semantic_tokens_and_keep_their_
     assert set(cm.SKIPPED) == {
         "App.tsx", "components/PreviewBanner.tsx", "components/ReviewBand.tsx", "components/TechnicalDetails.tsx",
         "components/layout/CommandPalette.tsx", "components/layout/Dock.tsx", "components/layout/FourthColumn.tsx",
-        "components/layout/Header.tsx", "components/layout/Shell.tsx", "components/layout/Sidebar.tsx", "lib/api.ts",
+        "components/layout/Header.tsx", "components/layout/Shell.tsx", "components/layout/Sidebar.tsx",
         "packages/ui/src/index.tsx", "packages/ui/src/states.tsx", "packages/ui/src/toaster.tsx"}, sorted(cm.SKIPPED)
+    #  CHANGED ON PURPOSE (G79, FU-2975): the class maps' file left SKIPPED and is run with the waves (cm.MAPS; held
+    #  by test_g79_design4.py)
     assert all(cm._path(f).is_file() for f in waves)
 
     out = _codemod_check()
-    assert f"in {len(cm.WAVE_1) + len(waves)} files" in out, out[-200:]
+    assert f"in {len(cm.WAVE_1) + len(waves) + len(cm.MAPS)} files" in out, out[-200:]   # G79: + MAPS, on purpose
     reads = cm.tested_classes()
     assert "text-amber-300" in reads.get("apps/workstation-superapp/src/components/immersive/Scene.tsx", set())
     tok = json.loads(_read("docs/DESIGN_TOKENS.json"))
@@ -304,9 +306,16 @@ def test_g31_the_registers_name_the_round_s_rows_and_files():
     streaming-route census holds the two routes (seventeen calls over eleven modules)."""
     fu = {r["id"]: r for r in json.loads(_read("docs/FOLLOWUPS.json"))["items"]}
     assert (fu["FU-2784"]["status"], fu["FU-2784"]["closed_by"]) == ("done", "W3315") and "G31" in fu["FU-2784"]["note"]
-    assert fu["FU-2881"]["status"] == fu["FU-2882"]["status"] == "open"
+    #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): P17.16's two later rows were built by merged round
+    #  G86 (the agui.run runner; the routes' text on AG-UI's text events) and closed at its landing, W3442
+    assert [(fu[f]["status"], fu[f]["closed_by"], fu[f]["slot"]) for f in ("FU-2881", "FU-2882")] == \
+        [("done", "W3442", "P17.16")] * 2
     new = [r for r in fu.values() if r.get("source", "").startswith(("W2409", "W2410")) and "G31" in r["source"]]
-    assert len(new) == 2 and {r["slot"] for r in new} == {"P11.17"} and {r["status"] for r in new} == {"open"}
+    #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): merged round G79 built FU-2976 (the fills' and
+    #  borders' semantic tokens) and closed it at its landing, W3440; FU-2975 stays open (built in part)
+    assert len(new) == 2 and {r["slot"] for r in new} == {"P11.17"}
+    assert {r["id"]: (r["status"], r.get("closed_by")) for r in new} == {"FU-2975": ("open", None),
+                                                                          "FU-2976": ("done", "W3440")}
     assert "`dark: ink-muted on sky-900`" in fu["FU-2237"]["why"] and "`dark: ink on sky-600`" in fu["FU-2237"]["why"]
     fable = _read("docs/FABLE_DELIVERY_PROMPT.md")
     for w in ("PROGRESS W2409 (merged round G31", "PROGRESS W2410 (merged round G31", "PROGRESS W3315 (merged round G31"):

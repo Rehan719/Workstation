@@ -144,6 +144,26 @@ def client():
 # ── Health ───────────────────────────────────────────────────────────────────
 
 
+def _shown_hash2154(key):
+    """G81 (FU-2154) - the fingerprint of the text the scholar is shown now under this key (the body_hash the queue lists,
+    or a lesson record's own), "" when nothing is held there: every decision at /decide, and decide(), carries it."""
+    from agentic_core.api import scholar_review as _s
+    from agentic_core.religious_domain import lessons as _l
+    if str(key).startswith(_l.KEY_PREFIX):
+        rec = _l._load().get(str(key)[len(_l.KEY_PREFIX):])
+        return _l.record_hash(rec) if isinstance(rec, dict) else ""
+    return str((_s._load(_s._review_path()).get(key) or {}).get("body_hash") or "")
+
+
+def _g81_kept(name):
+    """G81 (FU-2936) - a made-up scoring result kept for their teacher by this learner of a circle; its id."""
+    from agentic_core.auth import core as _c
+    from agentic_core.religious_domain.circle_extras import spot_checks as _sc
+    who = _c._load_users()[name]
+    got = _sc.for_the_teacher({"verse": "2:7", "scope_version": 1, "findings": []}, who)
+    return _sc.keep(who, got, True)["id"]
+
+
 def _as_meta(fn):
     """W506 — wrap a text-returning gateway stub into the `query_meta` shape.
 
@@ -5875,7 +5895,10 @@ def test_avatar_grounding_live_and_honest(client):
     # the platform surface sends vsb_id + language now (frontend contract, grep-verified)
     hook = open("apps/workstation-superapp/src/hooks/useAvatarSession.ts", encoding="utf-8").read()
     assert "resolveGroundingVsb()" in hook and "prefLanguageName()" in hook
-    assert "speechSynthesis" in _code_only(hook) and "SpeechRecognition" in hook   # in-house voice both ways
+    #  CHANGED ON PURPOSE (merged round G82, FU-2915): the voice is heard by this platform's local transcriber only (the
+    #  browser's recogniser may send it to its maker), so the hook names no recogniser and no outside route
+    assert "speechSynthesis" in _code_only(hook) and "axios.post(VOICE_ROUTE, formData)" in _code_only(hook)
+    assert "SpeechRecognition" not in hook and "avatar/transcribe" not in hook, "the companion's voice can leave the platform"
     panel = open("apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
                  encoding="utf-8").read()
     assert "setSpeakReplies" in panel                             # the toggle is REACHABLE
@@ -10696,7 +10719,7 @@ def test_w456_tafsir_tab_completes_section_11_both_ways(client, monkeypatch):
     assert len(_item_rel) == 1 and _item_rel[0]["body"] == "## Exegesis\nnotes", ("the queue does not hold the text awaiting review", _item_rel)
     #  state 2 - a scholar is added and approves that exact text: it is shown, and the sacred sections still are not
     assert client.post("/api/v1/scholar-review/roster", json={"scholar_id": "rel-w456", "name": "Shaykh Rel W456", "credential": "stated"}).status_code == 200
-    assert client.post("/api/v1/scholar-review/decide", json={"content_key": _key_rel, "scholar_id": "rel-w456", "approve": True}).status_code == 200
+    assert client.post("/api/v1/scholar-review/decide", json={"content_key": _key_rel, "scholar_id": "rel-w456", "approve": True, "seen_hash": _shown_hash2154(_key_rel)}).status_code == 200
     tf3 = client.post("/api/v1/religion/quran-tafsir", json={"surah": 1, "ayah_start": 1}).json()
     assert tf3["tafsir"] == "## Exegesis\nnotes" and tf3["sections_withheld"] == ["Transliteration", "Translation"], tf3
     assert "In the name of God" not in str(tf3) and "bismillah" not in str(tf3), "an approval released a sacred section"
@@ -11594,7 +11617,8 @@ def test_w460_compliance_badges_are_evaluated_or_absent(client):
 
     # POSITIVE — the badges that ARE evaluated still render, conditionally on the verdict
     api_ts = (S / "lib/api.ts").read_text(encoding="utf-8")
-    assert "overall === 'pass' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-500'" in api_ts
+    #  CHANGED ON PURPOSE (G79, FU-2975): lib/api.ts's maps draw the semantic names - green (ok) only for a pass
+    assert "overall === 'pass' ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted'" in api_ts
     rfab = (S / "pages/synthesis/ResourceFabric.tsx").read_text(encoding="utf-8")
     assert "gov (intent only): {runResult.org_cascade.governance}" in rfab                 # a constant verdict is never green
     assert "runResult.org_cascade.governance === 'allowed' ? 'bg-emerald" not in rfab
@@ -43099,7 +43123,7 @@ def test_w594_r7_a_named_scholar_approves_before_a_learner_sees_it(client):
         assert _b594.get("disclaimer") and _b594.get("served_by"), _b594
 
         # ── (2) A TRUST SCORE THE CALLER ASSERTS APPROVES NOTHING ────────────────────────────────
-        _d1 = _sr594.decide(_KEY, "whoever", approve=True)
+        _d1 = _sr594.decide(_KEY, "whoever", approve=True, seen_hash=_shown_hash2154(_KEY))
         assert _d1["ok"] is False and _d1["reason"] == "no_scholar_engaged", (
             "an approval succeeded with no scholar on the roster", _d1)
         assert "not a lookup failure" in _d1["detail"], (
@@ -43108,12 +43132,12 @@ def test_w594_r7_a_named_scholar_approves_before_a_learner_sees_it(client):
 
         # ── (3) A REVIEWER OFF THE ROSTER IS REFUSED, AND DISTINCTLY ─────────────────────────────
         _sr594.add_scholar("w594-shaykh", "A Named Scholar", "ijazah", "pytest-owner")
-        _d2 = _sr594.decide(_KEY, "someone-else", approve=True)
+        _d2 = _sr594.decide(_KEY, "someone-else", approve=True, seen_hash=_shown_hash2154(_KEY))
         assert _d2["ok"] is False and _d2["reason"] == "reviewer_not_on_roster", (
             "any id can approve, so `approved_by` records a name nobody verified", _d2)
 
         # ── (4) A ROSTERED REVIEWER APPROVES WITH NO SCORE AT ALL, AND THE BODY IS SERVED ────────
-        _d3 = _sr594.decide(_KEY, "w594-shaykh", approve=True, note="checked")
+        _d3 = _sr594.decide(_KEY, "w594-shaykh", approve=True, note="checked", seen_hash=_shown_hash2154(_KEY))
         assert _d3["ok"] is True and _d3["record"]["state"] == "approved", _d3
         _r2 = client.post("/api/v1/qep/tajweed/lesson",
                           json={"rule_name": "W594Idgham", "level": "beginner"}).json()
@@ -43136,7 +43160,7 @@ def test_w594_r7_a_named_scholar_approves_before_a_learner_sees_it(client):
             "they never read", _st, _why)
 
         # ── (7) A REJECTION IS NEVER RENDERED ───────────────────────────────────────────────────
-        _sr594.decide(_KEY, "w594-shaykh", approve=False, note="not sound")
+        _sr594.decide(_KEY, "w594-shaykh", approve=False, note="not sound", seen_hash=_shown_hash2154(_KEY))
         _r4 = client.post("/api/v1/qep/tajweed/lesson",
                           json={"rule_name": "W594Idgham", "level": "beginner"}).json()
         assert _r4["lesson_plan"] is None and "rejected" in _r4["review_note"].lower(), (
@@ -44098,7 +44122,7 @@ def test_w597_p310_no_curriculum_without_a_named_scholar(client):
         # ── (3) AN APPROVED MODULE NAMES THE REVIEW THAT CLEARED IT ──────────────────────────────
         _sr310.add_scholar("w597-shaykha", "A Named Scholar", "ijazah in qira'at", "pytest-owner")
         _key310 = "qep_curriculum:W597 Quran Studies:Intermediate:6"
-        _d310 = _sr310.decide(_key310, "w597-shaykha", approve=True, note="sound for this level")
+        _d310 = _sr310.decide(_key310, "w597-shaykha", approve=True, note="sound for this level", seen_hash=_shown_hash2154(_key310))
         assert _d310["ok"] is True, ("the approval was refused, so clause (3) cannot be driven", _d310)
         _c2 = client.post("/api/v1/qep/curriculum",
                           json={"subject": "W597 Quran Studies", "level": "Intermediate",
@@ -53694,7 +53718,7 @@ def test_w669_a_scholar_can_be_added_and_a_decision_says_who_entered_it(client, 
         _q = client.get("/api/v1/scholar-review/queue").json()
         assert _q["total"] == 1 and _q["items"][0]["state"] == "in_review" and _q["items"][0]["body"] == _body, _q
         #     the designed state is kept: with nobody on the roster nothing can be approved
-        _no = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "anyone", "approve": True})
+        _no = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "anyone", "approve": True, "seen_hash": _shown_hash2154("w669:lesson")})
         assert _no.status_code == 409 and "No scholar is on the roster" in _no.text, (_no.status_code, _no.text[:200])
         assert _sr.published_body("w669:lesson", _body)[0] is None
         #     a scholar is a named person with a stated credential - none may be blank
@@ -53703,9 +53727,9 @@ def test_w669_a_scholar_can_be_added_and_a_decision_says_who_entered_it(client, 
         assert _add.status_code == 200 and "not verified" in _add.json()["credential_basis"], _add.text[:200]
         assert _add.json()["added_by"] == "the Owner (single-user mode)", _add.json()
         #     a reviewer who is not on the roster is still refused
-        _bad = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s2", "approve": True})
+        _bad = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s2", "approve": True, "seen_hash": _shown_hash2154("w669:lesson")})
         assert _bad.status_code == 409 and "not on the scholar roster" in _bad.text
-        _ok = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s1", "approve": True, "note": "reviewed"})
+        _ok = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s1", "approve": True, "note": "reviewed", "seen_hash": _shown_hash2154("w669:lesson")})
         assert _ok.status_code == 200, _ok.text[:200]
         _rec = _ok.json()["record"]
         assert _rec["state"] == "approved" and _rec["entered_by"] == "the Owner (single-user mode)", _rec
@@ -53719,7 +53743,7 @@ def test_w669_a_scholar_can_be_added_and_a_decision_says_who_entered_it(client, 
         monkeypatch.setattr(_sr, "auth_enabled", lambda: True)
         _a = client.post("/api/v1/scholar-review/roster", json={"scholar_id": "s3", "name": "N", "credential": "c"})
         assert _a.status_code in (401, 403), ("a scholar was added without an administrator", _a.status_code)
-        _d = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s1", "approve": False})
+        _d = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s1", "approve": False, "seen_hash": _shown_hash2154("w669:lesson")})
         assert _d.status_code in (401, 403), ("a decision was entered on a scholar's behalf with authentication on", _d.status_code)
         assert _sr._load(_sr._review_path())["w669:lesson"]["state"] == "approved", "the refused decision was recorded"
         assert "s3" not in _sr.roster()
@@ -54099,7 +54123,7 @@ def test_w671_sacred_text_is_never_composed_and_a_page_shows_what_the_server_ret
             _sid, _name = approve_as
             _add = client.post("/api/v1/scholar-review/roster", json={"scholar_id": _sid, "name": _name, "credential": "stated"})
             _dec = client.post("/api/v1/scholar-review/decide", json={
-                "content_key": _r.json()["scholar_review"]["content_key"], "scholar_id": _sid, "approve": True})
+                "content_key": _r.json()["scholar_review"]["content_key"], "scholar_id": _sid, "approve": True, "seen_hash": _shown_hash2154(_r.json()["scholar_review"]["content_key"])})
             assert _add.status_code == 200 and _dec.status_code == 200, (_add.text[:200], _dec.text[:200])
             _r = client.post("/api/v1/religion/quran-tafsir", json={"surah": 1, "ayah_start": 1})
         monkeypatch.undo()
@@ -56162,7 +56186,7 @@ def test_rel_a_model_composed_religious_answer_is_withheld_until_a_named_scholar
             _body = _items[0]["body"]
             assert all(m in _body for m in _m - _t["never"]) and not any(m in _body for m in _t["never"]), (
                 _t["tool"], "the text queued for review is not the text a scholar may approve", _body)
-            _no = client.post("/api/v1/scholar-review/decide", json={"content_key": _key, "scholar_id": _SID, "approve": True})
+            _no = client.post("/api/v1/scholar-review/decide", json={"content_key": _key, "scholar_id": _SID, "approve": True, "seen_hash": _shown_hash2154(_key)})
             assert _no.status_code == 409, (_t["tool"], "an approval was recorded with nobody on the roster", _no.status_code)
             _keys[_t["tool"]] = _key
         assert client.get(_Q).json()["total"] == len(_TOOLS)
@@ -56182,7 +56206,7 @@ def test_rel_a_model_composed_religious_answer_is_withheld_until_a_named_scholar
         # -- 3. THAT EXACT TEXT IS APPROVED THROUGH THE ROUTE: shown whole, and the basis names who and how ------
         for _t in _TOOLS:
             _m = _marks(_t["text"])
-            _ok = client.post("/api/v1/scholar-review/decide", json={"content_key": _keys[_t["tool"]], "scholar_id": _SID, "approve": True})
+            _ok = client.post("/api/v1/scholar-review/decide", json={"content_key": _keys[_t["tool"]], "scholar_id": _SID, "approve": True, "seen_hash": _shown_hash2154(_keys[_t["tool"]])})
             assert _ok.status_code == 200 and _ok.json()["record"]["attestation"] == _sr.ATTESTED, (_t["tool"], _ok.text[:300])
             _r, _j = _ask(_t, _t["text"])
             assert _j[_t["key"]] == _queued(_keys[_t["tool"]])[0]["body"], (_t["tool"], "what is shown is not the text that was approved")
@@ -56217,7 +56241,7 @@ def test_rel_a_model_composed_religious_answer_is_withheld_until_a_named_scholar
 
         # -- 5. A REJECTED TEXT STAYS WITHHELD, and is not said to be awaiting review ----------------------------
         _t = _TOOLS[0]
-        _rej = client.post("/api/v1/scholar-review/decide", json={"content_key": _t["edited_key"], "scholar_id": _SID, "approve": False, "note": "guard"})
+        _rej = client.post("/api/v1/scholar-review/decide", json={"content_key": _t["edited_key"], "scholar_id": _SID, "approve": False, "note": "guard", "seen_hash": _shown_hash2154(_t["edited_key"])})
         assert _rej.status_code == 200, _rej.text[:200]
         _r, _j = _ask(_t, _t["edited"])
         assert [m for m in sorted(_marks(_t["edited"])) if m in _r.text] == [], "a rejected text is shown"
@@ -56312,7 +56336,7 @@ def test_rel_refine_a_rewrite_of_religious_content_follows_the_scholar_rule(clie
                                                               "credential": "stated"}).status_code == 200
     _key = next(i["content_key"] for i in _q if i["body"] == _rewrite)
     assert client.post("/api/v1/scholar-review/decide", json={"content_key": _key, "scholar_id": "r1",
-                                                              "approve": True}).status_code == 200
+                                                              "approve": True, "seen_hash": _shown_hash2154(_key)}).status_code == 200
     _c = _post(source_endpoint="/api/v1/religion/quran-tafsir")
     assert _c["refine_withheld"] is False and _c["refined"] == _rewrite, _c
     assert "Shaykha Reviewer" in _c["scholar_review"]["basis"] and "attested, not verified" in _c["scholar_review"]["basis"], _c["scholar_review"]
@@ -56392,7 +56416,7 @@ def test_rel_refine_the_gate_reads_the_rewrite_and_a_withheld_rewrite_is_not_sav
     assert _d["refine_withheld"] is True
     client.post("/api/v1/scholar-review/roster", json={"scholar_id": "g2", "name": "Reviewer Two", "credential": "stated"})
     _key = _d["scholar_review"]["content_key"]
-    assert client.post("/api/v1/scholar-review/decide", json={"content_key": _key, "scholar_id": "g2", "approve": True}).status_code == 200
+    assert client.post("/api/v1/scholar-review/decide", json={"content_key": _key, "scholar_id": "g2", "approve": True, "seen_hash": _shown_hash2154(_key)}).status_code == 200
     _e = client.post("/api/v1/refine", json={"previous": _plain, "instruction": "x", "source_endpoint": "/api/v1/religion/quran-tafsir"}).json()
     _approved = _sr._load(_sr._review_path())[_key]["body"]
     assert _e["refine_withheld"] is False and _e["refined"] == _approved, ("the route returned its own copy, not the approved text", _e["refined"])
@@ -57619,7 +57643,7 @@ def test_t2b_eight_statements_say_what_the_code_beside_them_does(client, monkeyp
         assert not _sr.roster_is_empty()
         assert "roster yet" not in _sr.published_body("t2b:absent", "x")[2], "the empty-roster sentence is given with a scholar on the roster"
         assert client.post("/api/v1/scholar-review/decide", json={"content_key": _mw["scholar_review"]["content_key"],
-                                                                  "scholar_id": "t2b-r1", "approve": True}).status_code == 200
+                                                                  "scholar_id": "t2b-r1", "approve": True, "seen_hash": _shown_hash2154(_mw["scholar_review"]["content_key"])}).status_code == 200
         _ma = _hadith(_body)
         assert "ZZ-T2B-BODY one" in _ma["study"] and _ma["scholar_review"]["state"] == "approved", _ma
         assert "Shaykha T2B" in _ma["scholar_review"]["basis"] and "review_note" not in _ma, _ma["scholar_review"]
@@ -60864,8 +60888,10 @@ def test_t1_r10_the_gate_reports_what_it_measured_and_marks_nothing_met_from_hea
     assert "return { verdict: 'fail' as const, label: `${prefix} structure fail${cov}${doc}`" in _chip
     #    the pass line itself carries the neutral class, and the colour of a good result is on no line of the chip
     _pass_line = [l for l in _chip.splitlines() if l.lstrip().startswith("if (v) return")]
-    assert len(_pass_line) == 1 and "cls: 'bg-slate-700/40 text-slate-200'" in _pass_line[0], _pass_line
-    assert "emerald" not in _chip, "a structure pass is still drawn as a good result"
+    #  CHANGED ON PURPOSE (G79, FU-2975): lib/api.ts's maps draw the semantic names; the colour of a good result is ok
+    assert len(_pass_line) == 1 and "cls: 'bg-slate-700/40 text-ink-secondary'" in _pass_line[0], _pass_line
+    assert "emerald" not in _chip and not any(c in _chip for c in ("bg-ok", "text-ok", "border-ok")), (
+        "a structure pass is still drawn as a good result")
     assert "`${prefix} pass${cov}" not in _chip and "`${prefix} fail${cov}" not in _chip, "a bare pass or fail is still a label"
     assert "the content was not read" in _api[_api.index("export const QMS_GATE_MEASURES"):_api.index("export const qmsChip")]
     assert "q.qms_basis.includes('content was not read')" in _chip and "${QMS_GATE_MEASURES}" in _chip
@@ -67583,6 +67609,7 @@ def test_w732_the_public_tree_holds_no_privacy_exposure(client, tmp_path, monkey
     import importlib.util
     import json
     import pathlib
+    import re
     import subprocess
     import sys
     from agentic_core import privacy_exposure as _pe
@@ -67599,6 +67626,22 @@ def test_w732_the_public_tree_holds_no_privacy_exposure(client, tmp_path, monkey
     _r = _pe.scan(_root, markers=_pe.load_markers(), allowed=_pe.load_allowed(_root))
     assert _r["files_read"] > 1000, _r["files_read"]
     assert _r["findings"] == [], [(f["path"], f["line"], f["kind"]) for f in _r["findings"]]
+    #  CHANGED ON PURPOSE (batch 3 review, merged round G93 W3425): the Owner vendored the Agentic Commerce Protocol's
+    #  published schema, whose own example of a vault token reads as a credential; it is allowed by path. Held: every
+    #  allowance but W729's own is a vendored schema pinned by sha256 in the protocol register, unchanged, and what the
+    #  screen finds in it is only that example (a key added to the file breaks the pin, or is a finding of its own)
+    _reg732 = {f["path"]: f["sha256"] for _row in json.loads((_root / "docs/PROTOCOL_REGISTER.json").read_text(
+        encoding="utf-8"))["rows"] for f in (_row.get("schema_files") or []) if f.get("sha256")}
+    for _p732, _k732 in _pe.load_allowed(_root):
+        if _p732 == "scripts/screen_phrasings.py":
+            continue
+        _b732 = (_root / _p732).read_bytes()
+        assert _reg732.get(_p732) == hashlib.sha256(_b732).hexdigest(), ("an allowance is not a pinned vendored file", _p732)
+        _lines732 = _b732.decode("utf-8").splitlines()
+        _found732 = _pe.scan_one(_p732, _b732)
+        assert _found732 and all(f["kind"] == _k732 and re.fullmatch(r'\s*"token": "vt_[0-9A-Z]{10,}"',
+                                                                     _lines732[f["line"] - 1]) for f in _found732), (
+            "an allowed file holds a finding other than its spec's example", [(f["line"], f["kind"]) for f in _found732])
     assert _r["not_checked"] == ["private_marker"] and "NOT looked for" in _r["not_checked_basis"], _r
     assert "private_marker" not in _r["checked"]
     assert _r["not_read_in_full"] == [], ("a tracked file was too large to read whole", _r["not_read_in_full"])
@@ -70988,7 +71031,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/reviewer_money_census.py",
                     #  CHANGED ON PURPOSE (merged round G31, review 2, 2026-12-22): the AG-UI census refuses a walk that
                     #  read no file or missed a named reader ("examined nothing", exit 2, nothing written)
-                    "scripts/agui_census.py"]
+                    "scripts/agui_census.py",
+                    #  CHANGED ON PURPOSE (merged round G79, FU-3032): the Arabic line-height check refuses a tree with
+                    #  no built SPA, and a run with fewer than five translated strings ("examined nothing", exit 1)
+                    "scripts/arabic_line_height_check.mjs"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -71114,6 +71160,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/act8_ci.py": "drives act 8 on a CI runner: makes the made-up workspace or company and its credential "
                               "at the loopback address, then runs the loader and the live test (exits 2 on a refused "
                               "step, 1 when the live test did not read whole)",
+        #  CHANGED ON PURPOSE (merged round G102, FU-2977/FU-2763/FU-2978/FU-2979, 2026-12-24): the heavy tools' driver
+        #  on a CI runner (each module or adapter against its tool, made-up records), not a census; it exits 2 on a
+        #  refused step and 1 when a tool did not read whole, saying only its own lines (names and counts)
+        "scripts/heavy_ci.py": "drives the heavy services and add-on tools on a CI runner: runs the repository's own "
+                               "modules and adapters against each, at the loopback address or under the sandbox block, "
+                               "on made-up records (exits 2 on a refused step, 1 when a tool did not read whole)",
         #  CHANGED ON PURPOSE (G66 review 1, 2026-12-20): the Owner's terminal command recording the dated fetch-admission
         #  decision, not a census; it refuses (exit 2, nothing written) an AI session, a stdin not a terminal, a name not
         #  typed back, a row outside the source-fetch lane, and a register that is a link or another user's
@@ -71138,7 +71190,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (merged round G80, FU-3005, 2026-12-23): a module the three browser checks import, not a
         #  census: the launch options of their own Chromium (its proxy a closed port here, its background services off)
         "scripts/check_browser_launch.mjs": "the launch options of the browser checks' own Chromium: its proxy a closed "
-                                            "port on this machine, its background services off"}
+                                            "port on this machine, its background services off",
+        #  CHANGED ON PURPOSE (G105, FU-2241, the Owner's word of 23 Dec 2026 admitting axe-core for tests): a module the
+        #  appearance step imports, not a census: it evaluates the installed rule engine in a page the step loaded; its
+        #  --planted leg exits 1 when the engine does not name a planted unlabelled control (finding nothing is no pass)
+        "scripts/a11y_axe.mjs": "evaluates the installed accessibility rule engine (axe-core, tests only) in a page the "
+                                "appearance step loaded (--planted exits 1 when it does not name the planted control)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -72420,7 +72477,7 @@ def test_w796_fu980_r1_3_a_scholar_can_be_retired_and_a_queued_item_says_what_co
         assert r.status_code == 200, r.text[:300]
         assert sid not in _sr.roster() and _sr.retired()[sid][-1]["reason"] == "stopped reviewing"
         assert _sr.retired()[sid][-1]["name"] == "W796 Probe", "the retired record lost who it was"
-        assert _sr.decide("any-key", sid, approve=True)["ok"] is False, "a retired scholar can still approve"
+        assert _sr.decide("any-key", sid, approve=True, seen_hash=_shown_hash2154("any-key"))["ok"] is False, "a retired scholar can still approve"
         assert client.post(f"/api/v1/scholar-review/roster/{sid}/retire", json={"reason": "again"}).status_code == 404
         #  a floor-served lesson is queued saying the floor composed it
         rule = f"w796rule{uuid.uuid4().hex[:4]}"
@@ -73577,7 +73634,7 @@ def test_w817_a_scholars_approval_of_a_rewrite_is_of_that_rewrite_of_that_draft(
     assert client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w817", "name": "Shaykh W817",
                                                               "credential": "stated"}).status_code == 200
     assert client.post("/api/v1/scholar-review/decide", json={"content_key": key_a, "scholar_id": "w817",
-                                                              "approve": True}).status_code == 200
+                                                              "approve": True, "seen_hash": _shown_hash2154(key_a)}).status_code == 200
     a2 = _refine(draft_a)
     assert a2["refine_withheld"] is False and a2["refined"] == rewrite, ("the approved rewrite was not released", a2)
 
@@ -75410,7 +75467,9 @@ def test_w852_with_sign_in_on_a_learner_exports_and_deletes_their_own_record_and
 
     page = _code_only((_pl852.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src"
                        / "components" / "QEPStudio.tsx").read_bytes().decode("utf-8"))
-    assert "whoami()" in page and "setUid(mine ? String(w.username) : LOCAL_UID)" in page, (
+    #  CHANGED ON PURPOSE (round G81, FU-2126): when who is signed in could not be read, the uid the sealed offline record
+    #  was kept for under this same sign-in, else the local one as before
+    assert "whoami()" in page and "setUid(mine ? String(w.username) : (kept?.uid ?? LOCAL_UID))" in page, (
         "the studio does not use the signed-in learner's own id")
     assert "uid: UID" not in page and "${UID}" not in page, "the studio still sends a fixed id"
     assert 'data-testid="hifz-export"' in page and 'data-testid="hifz-delete"' in page, (
@@ -81727,6 +81786,7 @@ def test_w944_p521_a_childs_challenge_is_against_their_own_past_only_and_opens_o
     and the adult removes the record whole."""
     import datetime as _dt944
     import json
+    import re
     import uuid
     import agentic_core.auth.core as _ac944
     from agentic_core.api import qep_children as _qc
@@ -81816,7 +81876,11 @@ def test_w944_p521_a_childs_challenge_is_against_their_own_past_only_and_opens_o
     #  what is kept is which portion and which day, under a file no name is in
     path = _qc._record_path(adult)
     rec = json.loads(path.read_text(encoding="utf-8"))
-    assert set(rec) == {"children"} and set(rec["children"]) == {"1"}
+    #  CHANGED ON PURPOSE (batch 3 review, merged round G81 W3444, FU-2926): the record also says when it began
+    #  (began_at, a UTC time and nothing else), so the adult's own delete replayed after a restore never takes a record
+    #  begun after that delete. No other key is kept, and nothing of a child is in it but portions and days.
+    assert set(rec) == {"children", "began_at"} and set(rec["children"]) == {"1"}, sorted(rec)
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", rec["began_at"]), rec["began_at"]
     assert all(set(e) == {"surah", "from_ayah", "to_ayah", "on"} for e in rec["children"]["1"])
     assert adult not in str(path), path
 
@@ -81966,7 +82030,7 @@ def test_w946_p521_a_reflection_prompt_is_a_persons_words_a_scholar_approved_and
     assert client.post("/api/v1/scholar-review/roster",
                        json={"scholar_id": sid, "name": "W946 Test Scholar", "credential": "stated"}).status_code == 200
     ok = client.post("/api/v1/scholar-review/decide",
-                     json={"content_key": one.json()["content_key"], "scholar_id": sid, "approve": True})
+                     json={"content_key": one.json()["content_key"], "scholar_id": sid, "approve": True, "seen_hash": _shown_hash2154(one.json()["content_key"])})
     assert ok.status_code == 200 and ok.json()["record"]["state"] == "approved", ok.text[:200]
 
     #  sign-in on, the current pack approved with the scholar's own account: the real gate opens
@@ -83109,8 +83173,12 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  is not JSON (CEOChat, GenesisJourney, SynthesisStudio) are gone with their readers: lib/agui.ts says such a frame
     #  (51 -> 48; frames 3 -> 0); the Agent Hub's feed names its silence as aguiFeed's onProblem, no longer a catch
     #  holding only it (43 -> 39)
-    assert len(in_catch) == 39, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 48 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (batch 3 review, merged round G82 W3443, FU-2915): the companion's voice is heard only by this
+    #  platform's local transcriber; the browser's own speech recognition is gone from hooks/useAvatarSession.ts, and with
+    #  it its two silences, each a catch holding only it (a recogniser that could not start, one already stopped)
+    #  (39 -> 37, 48 -> 46). The transcriber's state read there returns null when unread, and that is said (VOICE_UNCHECKED)
+    assert len(in_catch) == 37, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 46 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
@@ -89976,7 +90044,9 @@ def test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answ
     auth = _code_only((src / "lib/auth.ts").read_text(encoding="utf-8"))
     assert "window.dispatchEvent(new CustomEvent('ws:identity'));" in auth
     #  a voice message is sent as the conversation stands when it is heard
-    assert hook.count("if (text) sendLatest.current(text);") == 2 and "if (text) sendMessage(text);" not in hook
+    #  CHANGED ON PURPOSE (merged round G82, FU-2915): one path a voice takes (the local transcriber), so one hand-over
+    assert hook.count("if (text) sendLatest.current(text);") == 1 and hook.count("sendLatest.current(") == 1
+    assert "if (text) sendMessage(text);" not in hook
     #  no rewind offered for a reply the browser speaks
     spoken = hook[hook.index("window.speechSynthesis.speak(u);"):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
     assert "setHasPlayedAudio(true)" not in spoken
@@ -104955,8 +105025,14 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2922): one customer's erasure, behind the same
                 #  owner check (test_fu2922_ drives another entity's owner and a second entity), driven here (B2c) too
                 ("POST", CU + "/{customer_id}/erase"): ("test_fu2922", "test_w1207")}
+    #  CHANGED ON PURPOSE (2026-12-24, merged round G82, FU-2987, FU-3025): the channel two entities share, whose second
+    #  id is another entity's, and the owner's repair of a channel, each behind membership (test_fu2987_ and
+    #  test_fu3025_ drive another entity's member and an id that names nothing to one same 404)
+    HELD_G82 = {("GET", "/api/v1/org/{vsb_id}/between/{other}"): ("test_fu2987",),
+                ("POST", "/api/v1/org/{vsb_id}/between/{other}"): ("test_fu2987",),
+                ("POST", C + "/repair"): ("test_fu3025", "test_w2204")}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
-                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56))
+                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -104966,10 +105042,12 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g28_org2.py"),
                                                            here.with_name("test_g30_books.py"),
                                                            here.with_name("test_g56_trust_customers.py"),
-                                                           here.with_name("test_g71_org_voice.py")))
+                                                           here.with_name("test_g71_org_voice.py"),
+                                                           here.with_name("test_g82_organisation3.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
-                                                  *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values())
+                                                  *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
+                                                  *HELD_G82.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -116494,6 +116572,11 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  agentic_core/science/cus/__init__.py read, which opens a declared file under docs/instruments/cus/ (the image
         #  copies docs/) by a name its callers give as a constant (scales.json, cases.json)
         "agentic_core/science/cus/__init__.py::read": [],
+        #  CHANGED ON PURPOSE (review 1 of merged round G97, FU-2909, 2026-12-24): the A2UI arrivals route reaches
+        #  interop/a2ui/schema.py, whose _load reads the vendored release's files: only the paths the compatibility
+        #  register declares (versions.release_state, read whole, each sha256 the register's), under the release's own
+        #  folder agentic_core/interop/schemas/a2ui/ (the image copies agentic_core/); none is declared yet (FU-2868)
+        "agentic_core/interop/a2ui/schema.py::_load": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -119548,9 +119631,11 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
                          ("The platform's shared records are read and written by every signed-in account", "P5.1")):
         found = [r for r in rows.values() if r.get("title", "").startswith(prefix)]
         assert len(found) == 1 and found[0]["slot"] == slot, (prefix, len(found))
-    for f in ("agentic_core/api/vsb.py", "agentic_core/api/synthesis_studio.py"):
-        assert "atomic_write_json(_vsb_path(" in read(f) and re.search(
-            r"atomic_write_json\(_vsb_path\([^)]*\), reviewer_mark\((vsb|entity)\)\)", read(f)), f
+    #  CHANGED ON PURPOSE (merged round G82, FU-2927): the studio writes through the entity store's one writer, which
+    #  marks the record at its one write; the studio has no write of its own left
+    assert read("agentic_core/api/vsb.py").count("atomic_write_json(path, reviewer_mark(vsb))") == 1
+    studio = read("agentic_core/api/synthesis_studio.py")
+    assert "_vsb2927._save_vsb(entity, _vsb_path(entity[\"entity_id\"]))" in studio and "atomic_write_json" not in studio
 
     #  5. AN ENTITY'S REMOVAL REFUSED, AND THE ENTITY STAYS
     for act in ("propose-removal", "propose-restore"):
@@ -120030,7 +120115,7 @@ def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by
         "FU-1913": {("user_activity", "p"), ("spawn_twin", "store"), ("bounty_submit", "p")},
         "FU-1914": {("_save_twin", "_twin_path(model[model_id])")},
         "FU-1915": {("_save_roadmap", "_ROADMAP")},
-        "FU-1916": {("_save_vsb", "_vsb_path(vsb[vsb_id])"), ("_version_control_commit", "chain_path"),
+        "FU-1916": {("_save_vsb", "path"), ("_version_control_commit", "chain_path"),
                     ("generate_vsb_repo", "_REPO_STORE / f{vsb_id}.manifest.json"),
                     ("generate_vsb_website", "root / web / site.json"),
                     ("generate_vsb_website", "_REPO_STORE / f{vsb_id}.website.json"),
@@ -121757,14 +121842,20 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  CHANGED ON PURPOSE by G100 (2026-12-23, the Owner's word "act 8 in CI ok"; FU-2845): a fourth workflow,
     #  act8_live.yml, runs act 8 on a runner, started by hand only; its rules are test_g100_'s, and it is held here to
     #  W1678's concurrency rule, no job condition and a time limit like the others
+    #  CHANGED ON PURPOSE by G102 (2026-12-24, the Owner's ruling of 23 Dec, decision sheet A2/A3; FU-2977, FU-2763,
+    #  FU-2978, FU-2979): a fifth workflow, heavy_tools_live.yml, runs the three heavy services and the three add-on
+    #  tools on runners, started by hand only; its rules are test_g102_'s, and it is held here as act8_live.yml is
     assert sorted(p.name for p in wf_dir.glob("*.y*ml")) == ["act8_live.yml", "documentation_sync.yml",
-                                                            "release_image.yml", "spine.yml"], (
-        "the workflows are not the four this guard holds", sorted(p.name for p in wf_dir.glob("*.y*ml")))
+                                                            "heavy_tools_live.yml", "release_image.yml",
+                                                            "spine.yml"], (
+        "the workflows are not the five this guard holds", sorted(p.name for p in wf_dir.glob("*.y*ml")))
     raw = {n: (wf_dir / n).read_text(encoding="utf-8") for n in ("spine.yml", "documentation_sync.yml",
-                                                                  "release_image.yml", "act8_live.yml")}
+                                                                  "release_image.yml", "act8_live.yml",
+                                                                  "heavy_tools_live.yml")}
     spine, docs = yaml.safe_load(raw["spine.yml"]), yaml.safe_load(raw["documentation_sync.yml"])
     rel = yaml.safe_load(raw["release_image.yml"])
     act8 = yaml.safe_load(raw["act8_live.yml"])
+    heavy = yaml.safe_load(raw["heavy_tools_live.yml"])
 
     def trig(doc):
         #  YAML 1.1 reads the bare key on as true, as test_w589 notes
@@ -121865,6 +121956,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     assert set(ron) == {"pull_request", "workflow_dispatch"} and not ron["workflow_dispatch"], sorted(ron)
     #  G100: act 8 in CI runs on nothing but a run started by hand (no input)
     assert set(trig(act8)) == {"workflow_dispatch"} and not trig(act8)["workflow_dispatch"], sorted(trig(act8))
+    #  G102: the heavy tools in CI likewise
+    assert set(trig(heavy)) == {"workflow_dispatch"} and not trig(heavy)["workflow_dispatch"], sorted(trig(heavy))
     #  review 2 (M21): Dockerfile* and .dockerignore (what goes into the image's build context) are the image's too
     assert ron["pull_request"] == {"branches": ["main"], "paths": [
         "Dockerfile*", ".dockerignore", "**/startup.sh", "requirements*", "deploy/**", ".github/workflows/spine.yml",
@@ -121874,7 +121967,7 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
 
     #  2. THE CONCURRENCY RULE
     for name, doc in (("spine.yml", spine), ("documentation_sync.yml", docs), ("release_image.yml", rel),
-                      ("act8_live.yml", act8)):
+                      ("act8_live.yml", act8), ("heavy_tools_live.yml", heavy)):
         conc = doc.get("concurrency")
         assert isinstance(conc, dict) and set(conc) == {"group", "cancel-in-progress"}, (name, conc)
         assert flat(conc["group"]) == "${{ github.workflow }}-${{ github.ref }}", (name, conc["group"])
@@ -121889,10 +121982,12 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
             assert "concurrency" not in job, (name, jn, "a job sets a concurrency of its own")
 
     #  3. THE WINDOWS CONDITION
-    jobs, alljobs = spine["jobs"], {**spine["jobs"], **docs["jobs"], **rel["jobs"], **act8["jobs"]}
-    assert len(alljobs) == len(spine["jobs"]) + len(docs["jobs"]) + len(rel["jobs"]) + len(act8["jobs"]), (
-        "two workflows share a job id")
+    jobs, alljobs = spine["jobs"], {**spine["jobs"], **docs["jobs"], **rel["jobs"], **act8["jobs"], **heavy["jobs"]}
+    assert len(alljobs) == len(spine["jobs"]) + len(docs["jobs"]) + len(rel["jobs"]) + len(act8["jobs"]) + len(
+        heavy["jobs"]), "two workflows share a job id"
     assert set(act8["jobs"]) == {"act8-live"}, sorted(act8["jobs"])
+    heavy_jobs = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb"}
+    assert set(heavy["jobs"]) == heavy_jobs, sorted(heavy["jobs"])
     assert set(rel["jobs"]) == {"release-image"} and "release-image" not in spine["jobs"], sorted(rel["jobs"])
     win = jobs["backend-windows"]
     assert flat(win.get("if", "")) == "${{ github.event_name == 'workflow_dispatch' && inputs.windows == true }}", (
@@ -121918,7 +122013,12 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
               #  G100 (2026-12-23) - act 8 in CI, not yet measured on a runner: the install (about 10 minutes, as the
               #  backend job's), Twenty's start, ERPNext's 1.59 GB image, its site's creation and setup wizard; 90
               #  until its runs are read and this rule is applied to them (FU-3045)
-              "act8-live": 90}
+              "act8-live": 90,
+              #  G102 (2026-12-24) - the heavy tools in CI, not yet measured on a runner: each job installs the floor
+              #  (about 10 minutes, as the backend job's) and then its own tool; bounded until their runs are read and
+              #  this rule is applied to them (FU-3072)
+              "heavy-tika": 30, "heavy-cdc": 45, "heavy-pm4py": 30, "heavy-docling": 60, "heavy-openlineage": 25,
+              "heavy-duckdb": 25}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
     p90 = {"import-integrity": 1, "browser-smoke": 7, "frontend": 5, "lint-and-sync": 6.5}
@@ -121929,7 +122029,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  vitest), the documentation job's run 1524 of 2026-11-14 (17.8 minutes, 17.7 of them in pip install -e .)
     on_2cpu = {"import-integrity": 2 * 20 / 60, "browser-smoke": 2 * 6.6 + 2 * 1.5, "frontend": (2 * (13 + 86 + 28) + 3 * 117) / 60,
                "lint-and-sync": 2 * 17.8}
-    assert set(alljobs) == set(limits), ("the jobs are not the base's six, W1823's release image and G100's act 8",
+    assert set(alljobs) == set(limits), ("the jobs are not the base's six, W1823's release image, G100's act 8 and "
+                                         "G102's six heavy jobs",
                                          sorted(alljobs))
     for n, job in alljobs.items():
         t = job.get("timeout-minutes")
@@ -121961,7 +122062,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
              #  W1823 - its steps are held by the W1823 guard (its flags against the dry run's and startup.sh's)
              "release-image": ("Release image — built and booted under the 1 GiB cap", "ubuntu-latest"),
              #  G100 - its steps are held by test_g100_ (loopback only, no secret, no artifact, pinned, torn down)
-             "act8-live": ("Act 8 live — Twenty then ERPNext, loopback only, made-up records", "ubuntu-latest")}
+             "act8-live": ("Act 8 live — Twenty then ERPNext, loopback only, made-up records", "ubuntu-latest"),
+             #  G102 - their steps are held by test_g102_ (loopback only, no secret, no record out, pinned, torn down)
+             **{n: (heavy["jobs"][n]["name"], "ubuntu-latest") for n in heavy_jobs}}
     for n, (title, runner) in heads.items():
         job = alljobs[n]
         assert job.get("name") == title and job["runs-on"] == runner, (n, job.get("name"), job["runs-on"])
@@ -127609,8 +127712,8 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     4. THE AVATAR: the message keeps its sign-in beside its conversation mark before its first wait; reads the entity
        first; straight after that last wait asks the mark, then stillSignedIn, which says NOT_SENT; and the chat call's
        arguments wait for nothing. Review 2: a voice message keeps the sign-in it is heard under as the recording
-       starts, before any wait, and asks it (stillHeard: stillSignedIn, which says NOT_SENT) before the recogniser's
-       words are handed to the send, before the recording is sent to be transcribed, and again when its words come;
+       starts, before any wait, and asks it (stillHeard: stillSignedIn, which says NOT_SENT) after each wait: before the
+       recording is sent to be transcribed, and again when its words come (G82, FU-2915: the one path a voice has);
     5. THE FOUR TESTS (pages/MyWork.staletab.test.tsx, pages/Settings.staletab.test.tsx, lib/session.othertab.test.ts,
        hooks/useAvatarSession.signin.test.tsx): no vi.mock; the race held, not stood in (a held read, another tab's
        storage writes with the browser's 'storage' events, calls recorded with the token stored when made); bounded;
@@ -127858,20 +127961,30 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     sr = sr[:sr.index("\n  }, [sendMessage]);")]
     heard = ("    const heardAs = signInNow();\n    const stillHeard = (): boolean => {\n"
              "      if (stillSignedIn(heardAs)) return true;\n      setSendError(NOT_SENT);\n      return false;\n    };\n")
-    assert sr.count(heard) == 1 and sr.index(heard) < sr.index("    const SR: any = ") and "await " not in sr[:sr.index(heard)], (
+    #  CHANGED ON PURPOSE (merged round G82, FU-2915): one path now (the recording, heard by the local transcriber), and
+    #  the sign-in is asked at every wait on it: the transcriber's state, the microphone, the stop, the WAV, the words
+    assert sr.count(heard) == 1 and sr.index(heard) < sr.index("await transcriberInstalled()") and (
+        "await " not in sr[:sr.index(heard)]), (
         "a voice message does not keep the sign-in it is heard under as the recording starts")
-    words = "          if (text && !stillHeard()) { setRecording(false); return; }"
+    moved = "      if (!voiceAllowedRef.current || !stillHeard()) return;"
+    opened = "      if (!voiceAllowedRef.current || !stillHeard()) { stream.getTracks().forEach(t => t.stop()); return; }"
     audio = "        if (!stillHeard()) return;"
+    made = "\n          if (!stillHeard()) return;"
     later = "          if (text && !stillHeard()) return;"
     handed = "          if (text) sendLatest.current(text);"
-    assert sr.count(handed) == 2 and sr.count("stillHeard()") == 3, "a voice message is handed over somewhere this guard does not know"
-    first, second = sr.index(handed), sr.rindex(handed)
-    assert lines_of(sr[:first])[-1] == words and sr.index(words) < sr.index("rec.start();"), (
-        "the recogniser's words are handed to the send without asking the sign-in they were heard under")
+    assert sr.count(handed) == 1 and sr.count("stillHeard()") == 5, "a voice message is handed over somewhere this guard does not know"
+    assert sr.count("sendLatest.current(") == 1 and sr.count("axios.post(") == 1 and sr.count("fetch(") == 0
+    in_order(sr, ("await transcriberInstalled();", moved, "getUserMedia({ audio: true });", opened, "new MediaRecorder(stream)"),
+             "the sign-in is not asked again after the transcriber's and the microphone's waits")
     onstop = sr[sr.index("      recorder.onstop = async () => {"):]
-    assert lines_of(onstop)[3] == audio and onstop.index(audio) < onstop.index("axios.post('/api/v1/avatar/transcribe'"), (
-        "the recording is sent to be transcribed before the sign-in it was heard under is asked")
-    assert lines_of(sr[:second])[-2:] == ["          const text: string = resp.data.text;", later], (
+    post = "          const resp = await axios.post(VOICE_ROUTE, formData);"
+    assert lines_of(onstop)[5] == audio and "await " not in onstop[len("      recorder.onstop = async () => {"):onstop.index(audio)], (
+        "the recording is made ready to be sent before the sign-in it was heard under is asked")
+    in_order(onstop, ("\n" + audio, "          const wav = await blobToWav(recordedBlob);", made, post, later, handed), "the recording")
+    assert "await " not in onstop[onstop.index(made):onstop.index("await axios.post(VOICE_ROUTE")], (
+        "something is waited for between the sign-in's last ask and the recording's going")
+    assert lines_of(onstop[:onstop.index(handed)])[-1] == later and "await " not in onstop[
+        onstop.index(post) + len(post):onstop.index(handed)], (
         "the transcribed words are handed to the send without asking again after the transcription's wait")
     assert hook.count("resolveGroundingVsb(") == 2 and hook.count("stillSignedIn(") == 2 and hook.count("signInNow(") == 2
 
@@ -128088,10 +128201,13 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
                         "    expect(chats(sent)[0].body).toMatchObject({ message: TYPED, vsb_id: "
                         "captured.vsb_one.body.entities[0].vsb_id, session_id: null });"),
         #  review 2: the words, or the recording, come after the change; nothing is read or sent under B's sign-in
-        4: ("    recognises();", "    mountWithVoice();", "    startVoice();",
+        #  CHANGED ON PURPOSE (merged round G82, FU-2915): the local transcriber's answer is the wait; the recording goes
+        #  once, as a WAV under A's sign-in (speaks), and its words go nowhere
+        4: ("    records();", "    mountWithVoice();", "    startVoice();", "    await speaks(sent);",
             "    anotherTab([['workstation_refresh', null], ['ws_output_history_v1', null], ['ws_user_prefs_v1', null],",
-            "    hears(SPOKEN);", "    await act(async () => { letGo(); await new Promise(r => setTimeout(r, 50)); });",
-            "    expect(reads).toEqual([]);   // not even the entity is read under B's sign-in", "    expect(sent).toEqual([]);",
+            "    await hears();", "    await act(async () => { letGo(); await new Promise(r => setTimeout(r, 50)); });",
+            "    expect(reads).toEqual([]);   // not even the entity is read under B's sign-in",
+            "    expect(sent.map(s => s.url)).toEqual([TRANSCRIBE]);   // posted under A's sign-in; the words go nowhere",
             "    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain(NOT_SENT));"),
         5: ("    records();", "    mountWithVoice();", "    startVoice();",
             "    await waitFor(() => expect(recorded.rec).not.toBeNull());",
@@ -128100,12 +128216,13 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
             "    expect(sent.filter(s => s.url === TRANSCRIBE)).toEqual([]);   // A's recording goes nowhere under B's sign-in",
             "    expect(sent).toEqual([]);", "    expect(reads).toEqual([]);",
             "    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain(NOT_SENT));"),
-        6: ("    recognises();", "    mountWithVoice();", "    startVoice();", "    act(() => clearToken());",
-            "    act(() => setToken(TOKEN_B));", "    hears(SPOKEN);",
+        6: ("    records();", "    mountWithVoice();", "    startVoice();", "    await speaks(sent);",
+            "    act(() => clearToken());", "    act(() => setToken(TOKEN_B));", "    await hears();",
             "    await act(async () => { letGo(); await new Promise(r => setTimeout(r, 50)); });",
-            "    expect(reads).toEqual([]);", "    expect(sent).toEqual([]);",
+            "    expect(reads).toEqual([]);",
+            "    expect(sent.map(s => s.url)).toEqual([TRANSCRIBE]);   // posted under A's sign-in; the words go nowhere",
             "    expect(screen.queryByText(SPOKEN)).toBeNull();   // nothing of it in B's conversation"),
-        7: ("    recognises();", "    mountWithVoice();", "    startVoice();", "    hears(SPOKEN);",
+        7: ("    records();", "    mountWithVoice();", "    startVoice();", "    await speaks(sent);", "    await hears();",
             "    await waitFor(() => expect(reads).toEqual([TOKEN_A]));", "    await act(async () => { letGo(); });",
             "    expect(chats(sent)[0].token).toBe(TOKEN_A);",
             "    expect(chats(sent)[0].body).toMatchObject({ message: SPOKEN, vsb_id: "
@@ -128114,9 +128231,10 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
          "import { ConversationPanel } from '../components/avatar/ConversationPanel';", writes, claims_line,
          "import { AvatarWidget } from '../components/avatar/AvatarWidget';",   # review 2: the footer's voice controls
          "  return (<><ConversationPanel avatar={avatar} /><AvatarWidget avatar={avatar} /></>);",
-         "  (window as any).SpeechRecognition = class {",
-         "const hears = (words: string) => act(() => { listening.rec.onresult({ results: [[{ transcript: words }]] }); });",
-         "  (window as any).MediaRecorder = class {", "    delete (window as any).SpeechRecognition;",
+         "const TRANSCRIBE = '/api/v1/describe/voice';", "  expect(sent[0].token).toBe(TOKEN_A);",
+         "    if (url === TRANSCRIBE) { await heard; return { status: 200, data: { text: SPOKEN } }; }",
+         "  expect(((sent[0].body as FormData).get('file') as File).type).toBe('audio/wav');",
+         "  (window as any).MediaRecorder = class {",
          "    delete (window as any).MediaRecorder;", "    delete (window.navigator as any).mediaDevices;",
          "    sent.push({ url, token: localStorage.getItem('workstation_token'), body });",
          "    if (sent.length > CAP) throw new Error('W1700 stand-in: called again and again');",
@@ -129237,6 +129355,10 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
             "agentic_core/api/v310/governance.py": "it reads the fund's totals and its allocation count",
             "agentic_core/api/v310/payments.py": "it reads the fund's available figure",
             "agentic_core/economy/turnover.py": "it reads the fund's total capital",
+            #  CHANGED ON PURPOSE (2026-12-24, G82, FU-2925)
+            "agentic_core/auth/record_returns.py": (
+                "an administrator offers an allocation or a request that is no one's to the account holding the name it "
+                "is kept beside; that person is shown its times and state, never another's, and no figure"),
         }
         root = pathlib.Path(hz.__file__).resolve().parents[1]
         door = re.compile(r"from agentic_core\.horizon import[^\n]*\b(?:kernel|muhasabah|archive)\b|agentic_core\.horizon"
@@ -132486,7 +132608,7 @@ def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_sav
             assert client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1708-s1", "name": "W1708 Made-Up "
                                "Reviewer", "credential": "stated"}).status_code == 200
             assert client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1708-s1",
-                                                                      "approve": True}).status_code == 200
+                                                                      "approve": True, "seen_hash": _shown_hash2154(key)}).status_code == 200
             ok_ = client.post(R, json=note).json()
             assert ok_["refined"] == rewrite and _rf._W671_APPROVED1708 in ok_["checks"][2]["said"], ok_["checks"]
             arec = {"refine_id": ok_["refine_id"], "review": ok_["ai_provenance"]["review"], "checks": ok_["checks"]}
@@ -133387,6 +133509,7 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  too
     #  W3325, W3326, W3328 (merged round G35, 2026-12-18), ON PURPOSE: G35's entry (Phase 17's commerce) is above G32's
     #  W3329, W3330 (merged round G36, 2026-12-21), ON PURPOSE: G36's entry (Phase 17's commerce 2) is above G35's
+    #  W3311 (merged round G94, 2026-12-24), ON PURPOSE: G94's entry (Phase 17's private mesh) is above G36's, later too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
@@ -133395,6 +133518,7 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(W3308, W3309, W3312; merged round G32)" in h
                or "(W3325, W3326, W3328; merged round G35)" in h
                or "(W3329, W3330; merged round G36)" in h
+               or "(W3311; merged round G94)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -133835,7 +133959,7 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
         key2 = f"tajweed_lesson:{rule2}:beginner"
         before = client.post("/api/v1/qep/tajweed/lesson", json={"rule_name": rule2}).json()
         assert before["lesson_plan"] is None and before["example_passages"] == [], before["example_passages"]
-        assert _sr.decide(key2, "w1723-scholar", True)["ok"]
+        assert _sr.decide(key2, "w1723-scholar", True, seen_hash=_shown_hash2154(key2))["ok"]
         after = client.post("/api/v1/qep/tajweed/lesson", json={"rule_name": rule2}).json()
         assert after["review_state"] == "approved" and after["lesson_plan"], after["review_note"]
         assert not _ct.ARABIC_SCRIPT_RE.search(after["lesson_plan"]), "model-written Arabic was published"
@@ -133847,7 +133971,7 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
         sourced = {m for p in shown for m in _ct.ARABIC_SCRIPT_RE.findall(p["text_arabic"])}
         assert set(_ct.ARABIC_SCRIPT_RE.findall(json.dumps(after, ensure_ascii=False))) <= sourced, (
             "Arabic in the approved answer that is not the edition's")
-        assert _sr.decide(key2, "w1723-scholar", False)["ok"]
+        assert _sr.decide(key2, "w1723-scholar", False, seen_hash=_shown_hash2154(key2))["ok"]
         rejected = client.post("/api/v1/qep/tajweed/lesson", json={"rule_name": rule2}).json()
         assert rejected["lesson_plan"] is None and rejected["example_passages"] == [], rejected["example_passages"]
     finally:
@@ -135453,7 +135577,10 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
             assert wrote == [] and t["retains"].startswith("nothing"), (t["id"], wrote)
         if t["id"] == "own-past-challenge":
             kept = json.loads((droot / wrote[0]).read_text(encoding="utf-8"))
-            assert set(kept) == {"children"} and [sorted(e) for e in kept["children"]["3"]] == [
+            #  CHANGED ON PURPOSE (batch 3 review, round G81 W3444, FU-2926): a record says when it was begun (the
+            #  replay of a delete reads it), a bare UTC time; nothing else is added
+            assert set(kept) == {"children", "began_at"} and re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", kept["began_at"]) and [sorted(e) for e in kept["children"]["3"]] == [
                 ["from_ayah", "on", "surah", "to_ayah"]] * 2, kept
             assert N["adult"] not in wrote[0] and N["adult"] not in json.dumps(kept)
             assert client.delete(f"{prefix}/challenge/3", headers=H["adult"]).json()["removed"] == 2
@@ -136872,7 +136999,8 @@ def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_rev
     CENSUS = {
         "agentic_core/api/v200/contribute.py": "marked at save (reviewer_mark)",
         "agentic_core/api/vsb.py": "marked at save (reviewer_mark)",
-        "agentic_core/api/synthesis_studio.py": "marked at save (reviewer_mark)",
+        #  CHANGED ON PURPOSE (merged round G82, FU-2927): its save is vsb._save_vsb, the entity store's one writer
+        "agentic_core/api/synthesis_studio.py": "marked at save (reviewer_mark, by vsb._save_vsb)",
         "agentic_core/projects/api.py": "told by the history: a project carries the owner's account name (owner_id)",
         "agentic_core/api/change_control.py": "told by the history: a change carries it (submitted_by)",
         "agentic_core/api/marketplace.py": "told by the history: a listing carries it (creator_id)",
@@ -136924,7 +137052,8 @@ def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_rev
                                                                   "or one listed is gone", sorted(set(stamping) ^
                                                                                                   set(CENSUS)))
     assert all(re.match(r"marked at save|told by the history|a reviewer is refused", w) for w in CENSUS.values())
-    for f in ("agentic_core/api/v200/contribute.py", "agentic_core/api/vsb.py", "agentic_core/api/synthesis_studio.py"):
+    assert "_vsb2927._save_vsb(entity, " in (root / "agentic_core/api/synthesis_studio.py").read_text(encoding="utf-8")
+    for f in ("agentic_core/api/v200/contribute.py", "agentic_core/api/vsb.py"):
         assert "reviewer_mark(" in (root / f).read_text(encoding="utf-8"), f
     refused = {p for _w, routes in core.REVIEWER_REFUSED for _m, p in routes}
     assert {"/api/v1/ueg/log", "/api/v1/organism/config/update", "/api/v1/fund/allocate", "/api/v1/economy/transfer"} <= (
@@ -137938,7 +138067,7 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "scholar_id": PLAIN, "name": "A Made-up Name", "credential": "a made-up credential"},
         headers=admin).status_code == 200
     ok = client.post("/api/v1/scholar-review/decide", json={"content_key": "w1673-a-made-up-lesson",
-                                                           "scholar_id": PLAIN, "approve": False}, headers=rev)
+                                                           "scholar_id": PLAIN, "approve": False, "seen_hash": _shown_hash2154("w1673-a-made-up-lesson")}, headers=rev)
     assert ok.status_code == 200 and ok.json()["record"]["state"] != "approved", ok.text[:200]
 
 
@@ -138089,6 +138218,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                       "tester field is read",
         "agentic_core/lab/fixtures.py": "G09 (W2506) - the environments' clean references carry a SYNTHETIC token in "
                                         "their records; no account's tester field is read",
+        #  CHANGED ON PURPOSE (2026-12-24, merged round G98: W3013): the harness's run record says its data is synthetic
+        "agentic_core/lab/harness.py": "G98 (W3013) - a harness run's record says its data is \"synthetic\"; no "
+                                       "account's tester field is read",
         "agentic_core/lab/runner.py": "G09 (W2503) - a run's data is \"synthetic\" and an arm's sandbox carries the "
                                       "tester sandbox marker; no account's tester field is read",
         "agentic_core/runs_manifest.py": "G09 (W2500) - a run record's data must read \"synthetic\"; no account's "
@@ -144696,7 +144828,7 @@ def test_w1772_quran_answers_carry_their_role_the_demo_learner_counts_nowhere_an
     assert cur["content_role"] == "ai_assisted" and cur["content_roles"]["curriculum"] == "ai_assisted"
     _sr.add_scholar("w1772-made-up-scholar", "w1772 made-up roster entry", "made-up credential", added_by="w1772")
     key = f"qep_curriculum:{ask['subject']}:{ask['level']}:4"
-    assert _sr.decide(key, "w1772-made-up-scholar", True)["ok"] is True
+    assert _sr.decide(key, "w1772-made-up-scholar", True, seen_hash=_shown_hash2154(key))["ok"] is True
     cur = client.post("/api/v1/qep/curriculum", json=ask).json()
     lab = cur["approved_label"]
     assert cur["review_state"] == "approved" and lab["ai_assisted"] is True and lab["reviewer"] == (
@@ -148016,6 +148148,20 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
                                         "quantity": 1}], "idempotency_key": "w1719-" + uuid.uuid4().hex}),
                             principal=_c35._get_user(full["a"]))["id"]
 
+    def _g97_w1719_task():
+        """G97 review 1: a task of A's entity carrying A2UI (A's canary in its words), written as the listener keeps one."""
+        from agentic_core.interop.a2a import tasks as _tk97
+        tid = "task-w1719" + uuid.uuid4().hex[:16]
+        part = {"mediaType": "application/json+a2ui", "data": [{"version": "v1.0", "createSurface": {
+            "surfaceId": "s1", "catalogId": "urn:workstation:a2ui:catalogue:1"}}]}
+        with _tk97._locked() as d:
+            d["tasks"].append({"id": tid, "peer": "peer-" + "0" * 32, "entity": ents()[0], "digest": "0" * 64,
+                               "message": {"messageId": "m-w1719", "role": "ROLE_USER",
+                                           "parts": [{"text": f"a made-up view {can}"}, part]},
+                               "state": "TASK_STATE_SUBMITTED", "artifacts": []})
+            _tk97._write(d)
+        return tid
+
     def _g35_w1719_order():
         from agentic_core.interop.commerce import checkout as _co35
         oid = "ord_w1719" + uuid.uuid4().hex[:16]
@@ -148061,6 +148207,7 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     PATHS_G25 = {"{source_id}": "src-0123456789abcdef"}
     BODIES["/api/v1/science/library/collections/{collection_id}"] = {"name": "w1719 renamed"}
     BODIES["/api/v1/science/library/notes/{note_id}"] = {"text": "w1719 made up"}
+    BODIES["/api/v1/a2ui/arrivals/{task_id}/action"] = {"action": "peer.acknowledge"}      # G97 review 1
 
     BODIES["/api/v1/science/observatory/topics/{topic_id}/schedule"] = {"cadence": "manual"}
     BODIES["/api/v1/science/observatory/topics/{topic_id}/proposals/{proposal_id}"] = {"decision": "dismiss"}
@@ -148155,6 +148302,8 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "note_id": (lambda: (j(client.post("/api/v1/qep/notes", headers=H["a"], json={
             "passage": "quran-uthmani/hafs/1:2", "note": f"w1719 a made-up note {can}"})).get("note") or {}).get("id"),
             lambda i: f"/api/v1/qep/notes/{i}", circle_rec),
+        #  CHANGED ON PURPOSE (round G81, FU-2936): a scoring result the learner kept for their teacher
+        "kept_id": (lambda: _g81_kept(full["a"]), None, circle_rec),
         #  CHANGED ON PURPOSE (W1905, P6.3, round 1905, 2026-12-04): a named author's draft, a request
         "qep_lesson_id": (lambda: (j(client.post("/api/v1/qep/authoring/lessons", headers=H["a"], json={
             "track": "w1773-track-a", "objective": f"w1719 made up {can}", "passages": ["2:255"],
@@ -148400,6 +148549,10 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "record_return_offer_id": (lambda: _g58_w1719_offer(full["a"], can), None,
                                    lambda i: digest(__import__("agentic_core.auth.record_returns",
                                                                fromlist=["x"])._offers_path())),
+        #  CHANGED ON PURPOSE (2026-12-24, review 1 of merged round G97: FU-2789, FU-2911): an A2A task carrying a view,
+        #  waiting for A as the owner of A's entity, read and pressed as B: answered as for no task; the bytes held
+        "task_id": (_g97_w1719_task, lambda i: f"/api/v1/a2ui/arrivals/{i}",
+                    lambda i: digest(__import__("agentic_core.interop.a2a.tasks", fromlist=["x"]).store_path())),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -151437,10 +151590,10 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
     before = store_file.read_bytes()
     key = ls.KEY_PREFIX + rec["lesson_id"]
     wrong = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-b",
-                                                               "approve": True})
+                                                               "approve": True, "seen_hash": _shown_hash2154(key)})
     assert wrong.status_code == 409 and "not rostered for this lesson's track" in wrong.json()["detail"], wrong.text
     nobody = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-not-rostered",
-                                                                "approve": True})
+                                                                "approve": True, "seen_hash": _shown_hash2154(key)})
     assert nobody.status_code == 409 and store_file.read_bytes() == before, nobody.text
     assert json.loads(before)[rec["lesson_id"]]["decisions"] == [], "L2: a refused decision was recorded"
     #  review 2 - a roster entry carrying the track but no spell on it (an entry not made by add_scholar) decides nothing
@@ -151448,11 +151601,11 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
     roster_file.write_text(json.dumps({**_r, "w1773-made-up-scholar-old": {"name": "Made Up Old", "credential": "made up",
                                        "added_by": "made up", "added_at": "made up", "tracks": ["w1773-track-a"]}}))
     old = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-old",
-                                                             "approve": True})
+                                                             "approve": True, "seen_hash": _shown_hash2154(key)})
     assert old.status_code == 409 and "no current spell" in old.json()["detail"] and store_file.read_bytes() == before, old.text
     roster_file.write_text(json.dumps(_r))
     ok = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
-                                                            "approve": True, "note": "made up"})
+                                                            "approve": True, "note": "made up", "seen_hash": _shown_hash2154(key)})
     assert ok.status_code == 200, ok.text
     body = ok.json()
     d = body["record"]["decisions"][-1]
@@ -151481,7 +151634,7 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
     #  a scholar taken off the track no longer makes their decision count
     stored, _ = ls.put_record({**rec, "version": 3, "state": "in_review"})
     assert client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
-                                                              "approve": True}).status_code == 200
+                                                              "approve": True, "seen_hash": _shown_hash2154(key)}).status_code == 200
     assert len(client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"]) == 1
     client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1773-made-up-scholar-a", "name": "Made Up A",
                                                        "credential": "made up", "tracks": ["w1773-track-b"]})
@@ -151497,7 +151650,7 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
 
     def _again():
         r = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
-                                                               "approve": True})
+                                                               "approve": True, "seen_hash": _shown_hash2154(key)})
         assert r.status_code == 200, r.text
         return len(client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"])
     assert _again() == 1
@@ -151522,7 +151675,7 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
     _ps.register_rows()["w1773-made-up-row-a"]["status"] = "replaced"
     assert client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"] == [], "a shut track's lesson listed"
     shut = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
-                                                              "approve": True})
+                                                              "approve": True, "seen_hash": _shown_hash2154(key)})
     assert shut.status_code == 409 and "is not open" in shut.json()["detail"], shut.text
     _ps.register_rows()["w1773-made-up-row-a"]["status"] = "current"
     client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1773-made-up-scholar-a", "name": "Made Up A",
@@ -153239,7 +153392,9 @@ _M29_LISTENERS = {
                      "components/live/useLiveRoom.ts", "pages/CEOChat.tsx", "components/LocalVoiceButton.tsx"},
     "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "pages/CEOChat.tsx",
                       "components/LocalVoiceButton.tsx"},
-    "speechrecognition": {"components/DictateButton.tsx", "hooks/useAvatarSession.ts", "pages/enterprise/VSBCockpit.tsx",
+    #  CHANGED ON PURPOSE (merged round G82, FU-2915): the companion's hook starts the browser's recogniser no longer; it
+    #  records only where the LOCAL transcriber is installed and posts a WAV to /api/v1/describe/voice (test_g82_)
+    "speechrecognition": {"components/DictateButton.tsx", "pages/enterprise/VSBCockpit.tsx",
                           "pages/Settings.tsx"},
 }
 #  the Quran platform's own surface: none of it listens, but the one component
@@ -153333,14 +153488,19 @@ def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens
             #  recorder still sends nothing (H1 above): the take goes at the learner's click, through the page
             "onShare={shareTake ?? undefined} />}") in studio, ("H1: not beside the player")
     assert studio.count("<HearYourself") == 1 and "useState<DeviceHold>(HELD)" in studio
-    assert "void readDeviceHold().then(setDevice);" in studio
+    #  CHANGED ON PURPOSE (round G81, FU-2126): the same read, and with no answer at all the open answer kept for this sign-in
+    assert "void readDeviceHold().then(async d => { setDevice(d);" in studio
     users = sorted(k for k, p in _m29_page_files().items() if "HearYourself" in _code_only(p.read_text(encoding="utf-8"))
                    and k != "components/HearYourself.tsx")
     #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): the tajwid companion's page draws
     #  the same recorder beside a rule, held by the children's gate and hold H02 (test_w1814_ holds it: on the device)
-    assert users == ["components/QEPStudio.tsx", "pages/children/TajwidCompanion.tsx"], users
+    #  CHANGED ON PURPOSE (round G81, FU-2939): an entrant's own practice take in an event, recorded by the same recorder
+    #  (no other file listens) and sent once, at their choice, through the event's own route
+    assert users == ["components/QEPStudio.tsx", "components/qep/PracticeTake.tsx", "pages/children/TajwidCompanion.tsx"], users
     hold_lib = _m29_flat("lib/deviceHold.ts")
-    assert "d.open === true ? d :" in hold_lib and "return HELD;" in hold_lib and "open: false" in hold_lib
+    #  CHANGED ON PURPOSE (round G81, FU-2126): not read is still held; with no answer at all it says it was unread
+    assert "d.open === true ? d :" in hold_lib and "open: false" in hold_lib
+    assert "return e instanceof ApiError ? HELD : { ...HELD, unread: true };" in hold_lib
 
     #  H2 - THE BAN NARROWED: every listening API by file, across the app
     found = {k: set() for k in _M29_LISTENERS}
@@ -153503,11 +153663,14 @@ def test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own
     assert users == ["components/QEPStudio.tsx", "components/qep/OfflinePackOffer.tsx"], users
     offer = _m29_flat("components/qep/OfflinePackOffer.tsx")
     assert re.findall(r"\bkeepForOffline\(\)", offer) == ["keepForOffline()"] and "onClick={() => void keep()}" in offer
-    assert "if (optedIn === true && progress && !copyAt) keepOwnRecord(uid, progress)" in offer
+    #  CHANGED ON PURPOSE (round G81, FU-2126): with the record goes H27's answer when it was read open just now
+    assert "if (optedIn === true && progress && !copyAt) keepOwnRecord(uid, progress, open ?? undefined)" in offer
     assert "if (optedIn === false) { void forgetOwnRecord(); return; }" in offer
     studio = _m29_flat("components/QEPStudio.tsx")
-    assert studio.count("<OfflinePackOffer") == 1 and "{device.open && ( <OfflinePackOffer uid={uid}" in studio
-    assert "optedIn={consent ? consent.opted_in : (signedIn ? null : false)}" in studio
+    assert studio.count("<OfflinePackOffer") == 1 and "{(device.open || keptOpen) && ( <OfflinePackOffer uid={uid}" in studio
+    #  G81 (FU-2126), ON PURPOSE: with the server out of reach the offer is drawn from the open answer kept for this same
+    #  sign-in (under a day old), and a sign-in that could not be read is not read as an opt-in withdrawn
+    assert "optedIn={consent ? consent.opted_in : (signedIn || whoUnread ? null : false)}" in studio
     offers = sorted(k for k, p in files.items() if "<OfflinePackOffer" in p.read_text(encoding="utf-8"))
     assert offers == ["components/QEPStudio.tsx"], offers
     #     the learner's own record: encrypted, its key not exportable, read back for the same uid and account only
@@ -153515,15 +153678,18 @@ def test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own
     #  generic: readOwnRecord<T = unknown>), so the offline queue's own write later in the module is not read as this one's
     keep = pack.split("export async function keepOwnRecord(", 1)[1].split("export async function readOwnRecord<", 1)[0]
     assert "crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain)" in keep
-    assert "s.put({ uid, account, iv, sealed }, 'record')" in keep and keep.count(".put(") == 1
+    #  G81 (FU-2126), ON PURPOSE: the uid and the opt-in are sealed with the record, never on the row in the clear
+    assert "s.put({ account, iv, sealed }, 'record')" in keep and keep.count("'record'))") == 1 and keep.count(".put(") == 1
     assert "if (account === null) throw new Error(" in keep
     assert "crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])" in pack
-    read = pack.split("export async function readOwnRecord", 1)[1].split("export function forgetOwnRecord", 1)[0]
-    assert "if (now === null || kept.uid !== uid || kept.account !== now) { await forgetOwnRecord();" in read
+    read = pack.split("export async function readOwnRecord", 1)[1].split("async function dropRecord", 1)[0]
+    #  G81, ON PURPOSE: dropRecord removes the record, and the whole store with its key when no change waits to be sent
+    assert "if (now === null || kept.account !== now) { await dropRecord();" in read and "(got.uid ?? kept.uid) === uid" in read
+    assert "else await forgetOwnRecord(); }" in pack.split("async function dropRecord", 1)[1].split("export function", 1)[0]
     #     review 2: a record whose key the browser no longer holds (or that does not open under it) is removed, never
     #     shown in part, and no key is made to read it
     assert "deviceKey(" not in read and "const key = await idb<CryptoKey | undefined>('readonly', s => s.get('key'));" in read
-    assert "if (opened === null) await forgetOwnRecord(); return opened;" in read and read.count("return ") == 3, read
+    assert "if (opened === null) await dropRecord(); return opened;" in read and read.count("return ") == 3, read
     remove = pack.split("export async function removeOfflineCopy(", 1)[1].split("//  ── the learner's own record", 1)[0]
     for step in ("caches.delete(OFFLINE_PACK_CACHE)", "await forgetOwnRecord()", "reg.unregister()"):
         assert step in remove, step
@@ -154021,16 +154187,16 @@ def test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_wit
     shown, _w, review, _note = gate()
     assert shown == "" and review["state"] == "withheld" and _sr.roster_is_empty(), ("L2: religious text shown with no "
                                                                                      "scholar", review)
-    assert _sr.decide(review["content_key"], "w1823-not-a-scholar", True)["reason"] == "no_scholar_engaged"
+    assert _sr.decide(review["content_key"], "w1823-not-a-scholar", True, seen_hash=_shown_hash2154(review["content_key"]))["reason"] == "no_scholar_engaged"
     _sr.add_scholar("w1823-scholar", "A Made-up Scholar", "a made-up credential", added_by=N["adm"])
-    assert _sr.decide(review["content_key"], "w1823-not-on-the-roster", True)["reason"] == "reviewer_not_on_roster"
+    assert _sr.decide(review["content_key"], "w1823-not-on-the-roster", True, seen_hash=_shown_hash2154(review["content_key"]))["reason"] == "reviewer_not_on_roster"
     shown, _w, review, _note = gate()
     assert shown == "" and review["state"] == "in_review", ("L2: religious text shown before a scholar approved", review)
     refused["religious content: a named scholar approves model-written text"] = review["state"]
     #  review 1 (M21): with sign-in on, the route takes a decision only from the scholar's own account; the
     #  administrator naming the rostered scholar is refused and the text stays in review
     r = client.post("/api/v1/scholar-review/decide", headers=H["adm"],
-                    json={"content_key": review["content_key"], "scholar_id": "w1823-scholar", "approve": True})
+                    json={"content_key": review["content_key"], "scholar_id": "w1823-scholar", "approve": True, "seen_hash": _shown_hash2154(review["content_key"])})
     assert r.status_code == 403 and gate()[2]["state"] == "in_review", ("L2: an account not the scholar's approved "
                                                                         "religious text", r.status_code)
     #  review 2 (M21): nor does the administrator who puts its own name on the roster approve under that name
@@ -154038,7 +154204,7 @@ def test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_wit
                     json={"scholar_id": N["adm"], "name": "A Made-up Administrator", "credential": "none stated"})
     assert r.status_code == 200, r.status_code
     r = client.post("/api/v1/scholar-review/decide", headers=H["adm"],
-                    json={"content_key": review["content_key"], "scholar_id": N["adm"], "approve": True})
+                    json={"content_key": review["content_key"], "scholar_id": N["adm"], "approve": True, "seen_hash": _shown_hash2154(review["content_key"])})
     assert r.status_code == 403 and gate()[2]["state"] == "in_review" and gate()[0] == "", (
         "L2: the administrator rostered itself and approved religious text", r.status_code)
     r = client.post("/api/v1/scholar-review/pack/decide", headers=H["adm"],
@@ -154049,7 +154215,7 @@ def test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_wit
     #  accounts above, not every account)
     _sr.add_scholar(N["two"], "A Made-up Scholar Two", "a made-up credential", added_by=N["adm"])
     r = client.post("/api/v1/scholar-review/decide", headers=H["two"],
-                    json={"content_key": review["content_key"], "scholar_id": N["two"], "approve": True})
+                    json={"content_key": review["content_key"], "scholar_id": N["two"], "approve": True, "seen_hash": _shown_hash2154(review["content_key"])})
     assert r.status_code == 200 and r.json().get("ok") is True, ("L2: a rostered scholar's own account was refused",
                                                                  r.status_code, r.text[:200])
     shown, _w, review, _note = gate()
@@ -156242,7 +156408,8 @@ def test_w1778_a_learner_shares_only_what_they_choose_their_pinned_note_is_their
         "notes": [], "assignments": [], "shares": [], "word_notes": [], "attestations": [], "challenge": None,
         #  CHANGED ON PURPOSE (2026-12-19, merged round G49, W1909): and G49's parts (lessons and quizzes assigned,
         #  the written feedback to the learner, their place on the circle's board)
-        "judged_events": [], "lesson_assignments": [], "feedback": [], "board": []}, (
+        #  CHANGED ON PURPOSE (round G81, FU-2936): and the results kept for their teacher
+        "judged_events": [], "lesson_assignments": [], "feedback": [], "board": [], "kept_for_your_teacher": []}, (
         "L5: the export after the learner's own delete")
 
     #  THE REGISTERS
@@ -156332,7 +156499,8 @@ def test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_pe
     assert "method tips" in reg["H09"]["what"] and "W1908" in reg["H09"]["built_part"], reg["H09"]
     api_src = (root / "agentic_core/religious_domain/api.py").read_text(encoding="utf-8")
     assert api_src.count("from agentic_core.religious_domain import memorisation_extras as _extras;") == 1
-    assert api_src.count("_extras.") == 3, "the mount line, and one line each in the learner's export and delete"
+    #  CHANGED ON PURPOSE (round G81, FU-2926): and one line in the delete's replay after a restore
+    assert api_src.count("_extras.") == 4, "the mount line, and one line each in the learner's export, delete and replay"
     tag = uuid.uuid4().hex[:8]
     A, B, P = f"w1908-a-{tag}", f"w1908-b-{tag}", f"w1908-p-{tag}"
     opened = {A, B}
@@ -156541,7 +156709,7 @@ def test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_pe
         sr.add_scholar(f"s-{tag}", "A Made-up Scholar", "a made-up credential", "the Owner")
         key = f"tip:w1908t{tag}:v1"
         sr.submit(key, "memorisation-method-tip", text)
-        sr.decide(key, f"s-{tag}", True, note="made-up", entered_by="the Owner")
+        sr.decide(key, f"s-{tag}", True, note="made-up", entered_by="the Owner", seen_hash=_shown_hash2154(key))
         shown = client.get(f"{X}/tips")
         assert [x["text"] for x in shown.json()["tips"]] == [text] and "A Made-up Scholar" in shown.json()["tips"][0]["approved"]
         #  review 1: the method row read outside the register's review period shows no tip, approved or not
@@ -157645,7 +157813,7 @@ def test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_schola
     for k, word in (("adult", scr.NEVER_DECIDES), ("ai", sr.TESTER_DECIDES_NOT), ("tester", sr.TESTER_DECIDES_NOT)):
         for approve in (True, False):
             d = client.post("/api/v1/scholar-review/decide", headers=heads[k],
-                            json={"content_key": "w1809:clean", "scholar_id": N[k], "approve": approve})
+                            json={"content_key": "w1809:clean", "scholar_id": N[k], "approve": approve, "seen_hash": _shown_hash2154("w1809:clean")})
             assert (d.status_code, d.json()) == (403, {"detail": word}), (k, d.status_code, d.text[:300])
         p = client.post("/api/v1/scholar-review/pack/decide", headers=heads[k],
                         json={"scholar_id": N[k], "decision": "approve", "seen_hash": seen, "notes": "w1809"})
@@ -158067,10 +158235,10 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
                             ({"Authorization": f"Bearer {tok.json()['access_token']}"}, ra, _scr1814.NEVER_DECIDES)):
         sr.add_scholar(name, "W1814 made-up rostered name", "stated for the guard", added_by="test_w1814")
         rr = client.post("/api/v1/scholar-review/decide", headers=hdr, json={
-            "content_key": key, "scholar_id": name, "approve": True, "note": "w1814"})
+            "content_key": key, "scholar_id": name, "approve": True, "note": "w1814", "seen_hash": _shown_hash2154(key)})
         assert (rr.status_code, rr.json().get("detail")) == (403, word), (name, rr.text[:200])
     assert review.read_bytes() == held and companion()["rules"] == [], "L1: a rostered non-scholar's approval"
-    assert sr.decide(key, N["sch"], True, "w1814 from code")["ok"] is True
+    assert sr.decide(key, N["sch"], True, "w1814 from code", seen_hash=_shown_hash2154(key))["ok"] is True
     assert companion()["rules"] == [], "L1: an approval recorded from code, not at /decide, was shown"
     assert decide(key).status_code == 200
     c1 = companion()
@@ -158205,7 +158373,8 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
     files = store()
     assert len(files) == 1 and N["adult"] not in files[0].name
     kept = json.loads(files[0].read_text(encoding="utf-8"))
-    assert set(kept) == {"children", "feedback"} and list(kept["feedback"]) == ["1"] and \
+    #  CHANGED ON PURPOSE (round G81, FU-2926): a record says when it was begun (the replay of a delete reads it)
+    assert set(kept) == {"children", "feedback", "began_at"} and list(kept["feedback"]) == ["1"] and \
         [sorted(f) for f in kept["feedback"]["1"]] == [["on", "rule", "text"]], kept
     assert N["adult"] not in json.dumps(kept)
     #     review 1 of M36: the adult's export carries the children's record whole, another's carries none of it, and
@@ -158364,7 +158533,10 @@ def test_w1815_a_circles_shared_total_names_no_child_and_p521_is_built_and_held(
     files = store()
     assert len(files) == 1 and N["adult"] not in files[0].name
     kept = json.loads(files[0].read_text(encoding="utf-8"))
-    assert set(kept) == {"children", "circle"} and kept["children"] == {}, kept
+    #  CHANGED ON PURPOSE (batch 3 review, round G81 W3444, FU-2926): a record says when it was begun (the replay of a
+    #  delete reads it), a bare UTC time; nothing else is added
+    assert set(kept) == {"children", "circle", "began_at"} and kept["children"] == {}, kept
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", kept["began_at"]), kept["began_at"]
     c = kept["circle"]
     assert set(c) == {"id", "made_on", "members", "portions"} and [sorted(m) for m in c["members"]] == [
         ["added_on", "number"]] * 3, c
@@ -159175,7 +159347,14 @@ def test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held
     assert _pn.main(["submit-wording"]) == 0
     #  review 2 (M44): an approval with no fingerprint of the text shown, or recorded from code with no footing (not at
     #  /decide), opens nothing
-    assert _sr.decide(_pn.WORDING_KEY, sch, True, attestation=_sr.ATTESTED)["ok"] is True
+    #  CHANGED ON PURPOSE (G81, FU-2154): a decision with no fingerprint is refused and writes nothing; one an earlier
+    #  round kept (planted: approved, on a real footing, its fingerprint taken out) still opens nothing
+    assert _sr.decide(_pn.WORDING_KEY, sch, True, attestation=_sr.ATTESTED)["reason"] == "text_not_seen"
+    assert _sr.decide(_pn.WORDING_KEY, sch, True, attestation=_sr.ATTESTED,
+                      seen_hash=_sr.body_hash(_pn.WORDING))["ok"] is True
+    _recs81 = _sr._load(_sr._review_path())
+    _recs81[_pn.WORDING_KEY].pop("seen_hash")
+    _sr._save(_sr._review_path(), _recs81)
     assert client.get("/api/v1/qep/circle/teaching", headers=H[A]).json()["attestations"] == [], (
         "L2: an approval with no fingerprint of the text shown opened the wording")
     assert _sr.decide(_pn.WORDING_KEY, sch, True, seen_hash=_sr.body_hash(_pn.WORDING))["ok"] is True
@@ -161175,8 +161354,8 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
     #  THE GATE KEEPS EVERY DECISION: a submit after a decision, and a second decision, keep the earlier ones
     tk = f"tip:w1905-made-up-{N['sch']}:v1"
     sr.submit(tk, "w1905", "w1905 a made-up text")
-    sr.decide(tk, N["sch"], True, "first")
-    sr.decide(tk, N["sch"], False, "second")
+    sr.decide(tk, N["sch"], True, "first", seen_hash=_shown_hash2154(tk))
+    sr.decide(tk, N["sch"], False, "second", seen_hash=_shown_hash2154(tk))
     sr.submit(tk, "w1905", "w1905 a made-up text, changed")
     assert [(d["decision"], d["note"]) for d in sr.decisions_of(tk)] == [("approved", "first"), ("rejected", "second")]
     assert json.loads(sr._review_path().read_text(encoding="utf-8"))[tk]["state"] == sr.IN_REVIEW
@@ -161192,7 +161371,8 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
         time.sleep(0.25)
         return got_
     monkeypatch.setattr(sr, "_load", slow_load)
-    both = [threading.Thread(target=sr.decide, args=(tr, N["sch"], True, "race")),
+    both = [threading.Thread(target=sr.decide, args=(tr, N["sch"], True, "race"),
+                             kwargs={"seen_hash": _shown_hash2154(tr)}),
             threading.Thread(target=sr.submit, args=(tq, "w1905", "w1905 a made-up text submitted"))]
     for th in both:
         th.start()
@@ -162083,7 +162263,10 @@ def test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_noth
     ans = r.json()
     whole = json.dumps(ans, ensure_ascii=False)
     keys = [ls.KEY_PREFIX + "w1971-a-clean", ls.KEY_PREFIX + "w1971-b-flagged"]
-    assert ans["lessons"] == [{"content_key": k, "record": planted[k[len(ls.KEY_PREFIX):]]} for k in keys], whole[:600]
+    #  CHANGED ON PURPOSE (batch 3 review, round G81 W3444, FU-2154): each lesson is listed with the fingerprint of the
+    #  record shown (body_hash, lessons.record_hash), which a scholar's decision must carry back as seen_hash
+    assert ans["lessons"] == [{"content_key": k, "record": planted[k[len(ls.KEY_PREFIX):]],
+                               "body_hash": ls.record_hash(planted[k[len(ls.KEY_PREFIX):]])} for k in keys], whole[:600]
     assert sorted(ans["lesson_screens"]) == keys and ans["lessons_said"] == scr.LESSONS_SAID
     want = {keys[0]: set(), keys[1]: {"arabic_not_traced", "passage_unresolved", "work_not_a_row", "ruling_shaped"}}
     for k in keys:
@@ -164695,7 +164878,7 @@ def test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphon
     rendered test components/avatar/AvatarWidget.voice.test.tsx drives the widget on the hook):
     L1 the hook reads the dictation button's own functions (arabicDictation, heardArabic), no second copy;
     L2 before anything listens or records, startRecording refuses an Arabic-script dictation language and a page where
-       the companion does not listen; both paths check the words for Arabic before anything is sent;
+       the companion does not listen; the one path (G82, FU-2915) checks the words for Arabic before anything is sent;
     L3 the pages: the religion hub, the Quran platform's pages and the children's pages; the widget draws no microphone
        there and says why; a voice started elsewhere is dropped on a move there."""
     import re
@@ -164709,13 +164892,17 @@ def test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphon
     start = hook[hook.index("const startRecording = useCallback(async () => {"):hook.index("const stopRecording")]
     first = [start.index(s) for s in ("if (!voiceAllowedRef.current) { setNotice(VOICE_OFF_HERE); return; }",
                                       "if (arabicDictation(voiceLang)) { setNotice(VOICE_NOT_FOR_ARABIC); return; }")]
-    for later in ("signInNow()", "new SR()", "getUserMedia", "new MediaRecorder"):
+    #  CHANGED ON PURPOSE (merged round G82, FU-2915): one path, the local transcriber's; no recogniser, no outside route
+    assert "SpeechRecognition" not in hook and "avatar/transcribe" not in hook, "L2: a voice may leave the platform"
+    for later in ("signInNow()", "transcriberInstalled()", "getUserMedia", "new MediaRecorder"):
         assert all(f < start.index(later) for f in first), ("L2: something listens before the checks", later)
-    assert start.count("heardArabic(") == 2 and start.index("heardArabic(") < start.index(
+    assert start.count("heardArabic(") == 1 and start.count("sendLatest.current(") == 1 and start.index("heardArabic(") < start.index(
         "sendLatest.current(text)"), "L2: a path sends before its Arabic check"
-    tr = start[start.index("axios.post('/api/v1/avatar/transcribe'"):]
+    tr = start[start.index("axios.post(VOICE_ROUTE"):]
     assert tr.index("heardArabic(") < tr.index("sendLatest.current(text)"), "L2: the transcription is sent unread"
-    assert start.count("voiceAllowedRef.current") == 4, "L3: a voice started elsewhere is not dropped on a move"
+    assert start.count("voiceAllowedRef.current") == 6, "L3: a voice started elsewhere is not dropped on a move"
+    assert start.index("if (!voiceAllowedRef.current) return;   // F03 (W1972) - and again") < start.index("axios.post("), \
+        "L3: a recording is posted after a move"
     assert tr.index("if (!voiceAllowedRef.current) return;") < tr.index("sendLatest.current(text)"), \
         "L3 (review 1): a transcription that comes back after a move is sent"
     path_rule = hook[hook.index("const routerPath = "):hook.index("export const voiceOffHere")]
@@ -164727,7 +164914,8 @@ def test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphon
         "if (voiceAllowed === false) {") + 40)]
     assert "<button" not in nomic and "toggleRecording" not in nomic and "<Mic" not in nomic, nomic
     for case in ("draws no microphone on the religion hub", "does not listen, nor record",
-                 "never sends a transcript holding Arabic script", "never sends a transcription holding Arabic",
+                 "posts the recording as a WAV to the local transcriber only", "never sends a transcription holding Arabic",
+                 "says it does not listen, and opens no microphone, where no local transcriber is installed",
                  "stops when the person moves onto a Quran page",
                  "transcription comes back after a move onto a Quran page is not sent", "'/Religion', '/%72eligion'"):
         assert case in test, case
@@ -168632,7 +168820,7 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
         key = art.review_key(ba)
         assert key == "articulation:ba:v1"
         approved_body = art.review_body(ba, doc)
-        assert sr.decide(key, f"s-{tag}", True, note="made-up", entered_by="the Owner", attestation=sr.ATTESTED)["ok"]
+        assert sr.decide(key, f"s-{tag}", True, note="made-up", entered_by="the Owner", attestation=sr.ATTESTED, seen_hash=_shown_hash2154(key))["ok"]
         as_(L)
         lr2 = client.get(f"{Y}/ba")
         answers.append(lr2.json())
@@ -168792,7 +168980,8 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
     assert "articulation texts" in reg["H09"]["what"] and "W1918" in reg["H09"]["built_part"]
     api_src = (root / "agentic_core/religious_domain/api.py").read_text(encoding="utf-8")
     assert api_src.count("from agentic_core.religious_domain import immersive as _m1918;") == 1
-    assert api_src.count("_m1918.") == 3, "the mount line, and one line each in the learner's export and delete"
+    #  CHANGED ON PURPOSE (round G81, FU-2926): and one line in the delete's replay after a restore
+    assert api_src.count("_m1918.") == 4, "the mount line, and one line each in the learner's export, delete and replay"
     ret = {e["store"]: e for e in _rt.load_register()["stores"]}["immersive/palaces.json"]
     assert ret["reached"] is False and ret["erasure"]["method"].startswith("agentic_core.retention.erase") and (
         ret["writer"] == ["agentic_core/religious_domain/immersive/palace.py:_path"])
@@ -174116,7 +174305,12 @@ def test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device():
     assert regs == ["lib/onDeviceSpeech.ts"], regs
     #  review 1 (W1911): the page's files never type a hold's id (ids shift at integration; the replay writes them only
     #  into sourced_search.py's constants and is_open lines)
-    for name, src in (("QuranCompanion.tsx", comp), ("onDeviceSpeech.ts", speech)):
+    #  CHANGED ON PURPOSE (batch 3 review, round G81 W3444, FU-2966): a held section draws one HoldMark naming its holds,
+    #  hidden, deciding nothing (test_g81_qep3 holds each mark to the checklist, so a shifted id is caught there); that one
+    #  mark is the only place the page may name a hold's id
+    marks = re.findall(r'<HoldMark id="(?:H[0-9]{2} ?)+" />', comp)
+    assert len(marks) == 1 and "import { HoldMark } from './HoldMark';" in comp, marks
+    for name, src in (("QuranCompanion.tsx", comp.replace(marks[0], "")), ("onDeviceSpeech.ts", speech)):
         assert not re.search(r"\bH[0-9]{2}\b", src), (name, re.findall(r"\bH[0-9]{2}\b", src))
     for line in studio.splitlines():
         if "W1911" in line:
@@ -176173,7 +176367,8 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   ("PUT", "{b}/{c}/messages/{m}", {"body": "w2204 not yours"}),
                   ("POST", "{b}/{c}/messages/{m}/remove", {"confirm_seq": 2}),
                   ("GET", "{b}/{c}/messages/{m}/versions", None), ("POST", "{b}/{c}/messages/{m}/ack", None),
-                  ("PUT", "{b}/{c}/read", {"seq": 1}), ("GET", "{b}/{c}/marks", None)]
+                  ("PUT", "{b}/{c}/read", {"seq": 1}), ("GET", "{b}/{c}/marks", None),
+                  ("POST", "{b}/{c}/repair", {"confirm_last": 1})]     # G82 (FU-3025): the owner's repair
 
         def call(h, method, tpl, body, v, c, m):
             path = tpl.format(b=f"/api/v1/org/{v}/channels", c=c, m=m)
@@ -176239,9 +176434,11 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         #  CHANGED ON PURPOSE (2026-12-12, review 2 of G28): G28's communities', mentoring's, challenges', pathways' and
         #  inheritance routes are under the same prefix and are held by integration_tests/test_g28_org2.py (test_w2216_
         #  drives each as another entity's owner) and test_w1207_'s second-person leg; this census counts the channels'
+        #  CHANGED ON PURPOSE (2026-12-24, G82, FU-2987): the routes of the channel two entities share (/between/) are
+        #  held by integration_tests/test_g82_organisation3.py; the owner's repair of a channel is one of ROUTES above
         census = {(x["method"], x["path"]): x for x in ri.id_census(client.app) if x["path"].startswith("/api/v1/org/")
                   and "/view" not in x["path"] and "/meetings" not in x["path"]
-                  and not __import__("re").search(r"/(assignments|knowledge|knowledge-answers|observations|ai)(/|$)",
+                  and not __import__("re").search(r"/(assignments|knowledge|knowledge-answers|observations|ai|between)(/|$)",
                                                   x["path"])
                   and not __import__("re").search(r"/(communities|mentoring|challenges|pathways|inheritance)(/|$)",
                                                   x["path"])}
@@ -182128,8 +182325,10 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     assert any(f.startswith("axios: a critical or high RUNTIME advisory") for f in found), found
     bad = copy.deepcopy(record)
     #  CHANGED ON PURPOSE (W3423, G91): vitest's advisories are fixed by vitest 4.1.12; parse5 is the open development one
-    next(e for e in bad["entries"] if e["package"] == "parse5")["reason"] = " "
-    assert dep.problems(bad, pkgs, None) == ["parse5: an open advisory is neither fixed nor recorded with its reason "
+    #  CHANGED ON PURPOSE (G105, the Owner's word of 23 Dec 2026 "yes approve axe-core for tests and allow the parse5
+    #  fix"): parse5 is fixed (8.1.1); tsup's esbuild is the open development entry the plants use
+    next(e for e in bad["entries"] if e["package"] == "esbuild")["reason"] = " "
+    assert dep.problems(bad, pkgs, None) == ["esbuild: an open advisory is neither fixed nor recorded with its reason "
                                              "and its reachability"]
     back = copy.deepcopy(pkgs)
     back["node_modules/axios"] = dict(back["node_modules/axios"], version="1.16.1")
@@ -182139,10 +182338,12 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     assert any("the lock is not the one the record audited" in f for f in dep.problems(record, back, None))
     #  (review 1) a development package moved into dependencies keeps its path and version (the fingerprint holds),
     #  but the lock now calls it runtime; an open entry taken out of the record by hand
+    #  CHANGED ON PURPOSE (G105): parse5 is fixed; tsup's esbuild is the open development entry moved
     moved = copy.deepcopy(pkgs)
-    moved["node_modules/parse5"] = {k: v for k, v in moved["node_modules/parse5"].items() if k != "dev"}
+    es = "node_modules/tsup/node_modules/esbuild"
+    moved[es] = {k: v for k, v in moved[es].items() if k != "dev"}
     assert dep.fingerprint(moved) == record["lock_fingerprint"]
-    assert [f for f in dep.problems(record, moved, None) if f.startswith("parse5: the record says runtime=False")], \
+    assert [f for f in dep.problems(record, moved, None) if f.startswith("esbuild: the record says runtime=False")], \
         dep.problems(record, moved, None)
     cut = copy.deepcopy(record)
     cut["entries"] = [e for e in cut["entries"] if e["package"] not in ("vite", "vite-node")]
@@ -185152,6 +185353,12 @@ _W3101R2_RULE = "auth/owner_ids.py: the account-id rule itself, which reads the 
 _W3101R2_IDTOO = "the same test also requires the record's account id to equal the caller's user_id"
 _W3101R2_SELF = "a refusal of naming oneself: a match can only refuse more, never open a record"
 W3101R2_NAME_COMPARES_JUDGED = {
+    #  CHANGED ON PURPOSE (batch 3 review, merged round G82 W3443, FU-2925): a no one's record kept beside a name is
+    #  offered only to the account that holds that name now (asked again at the confirmation)
+    ("agentic_core/auth/record_returns.py", "_named_so", "view.get(st['owner']) == username"): (
+        1, "G82 (FU-2925): an administrator's offer of a record that is no one's (no account id to read) and kept beside "
+           "a name goes only to the account holding that name now: the match can only refuse more, after owner_ids' "
+           "rule found it no one's and the account a person's, and the person still confirms it themself"),
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): the teacher's, institutions' and outside sign-in's compares,
     #  each with the account id beside the name, or the erasure by the account's name
     ("agentic_core/auth/outside_signin.py", "callback", "user.get('username') == s.get('account')"): (1, _W3101R2_IDTOO),
@@ -185283,6 +185490,10 @@ W3101R2_NAME_COMPARES_JUDGED = {
     #  reads by the account id)
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "m.get('learner') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('account') != name"): (1, _W3101R2_ERASE),
+    #  round G81 (FU-2936, FU-2939) - a teacher's look on a kept result, and a prize recorded for the person erased
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "(x.get('looked') or {}).get('by') == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "a.get('learner') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('educator') != name"):
         (2, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('learner') != name"): (3, _W3101R2_ERASE),
@@ -185677,7 +185888,10 @@ _W3024_BRIEFS = {
 _W3024_COUNTS = {"P14": 17, "P15": 23, "P16": 38}
 #  the wave-3 merged rounds that marked a Phase 14-16 item at their landing (round id: the items), batch 2 of 24 Dec
 _W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W3431": ("P16.17",),
-                 "W3434": ("P14.16",)}
+                 "W3434": ("P14.16",),
+                 #  CHANGED ON PURPOSE (batch 3's landing, 2026-12-24): G98 (W3439) closed P15.15's last build rows
+                 #  (FU-2347, FU-3063); FU-3061, left on it, is the Owner's
+                 "W3439": ("P15.15",)}
 #  the Owner's activation items: never a round's, never holding the audit, listed after it
 _W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
                       "P16.29", "P16.30", "P16.31")
@@ -186601,7 +186815,8 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
     ids = [r["id"] for r in _fab._REGISTRY]
     #  67 until G16 (a45e7ee9) added the nine migration file readers below: 67 + 9 = 76; CHANGED ON PURPOSE (G24,
     #  W3115): the SQLite source's reader, 77
-    assert len(ids) == 85 == len(set(ids)), len(ids)          # CHANGED ON PURPOSE (G40): the eight Science registrations
+    assert len(ids) == 88 == len(set(ids)), len(ids)          # CHANGED ON PURPOSE (G40): the eight Science registrations;
+    #  (G86, FU-2851, FU-2881, FU-2999): the three protocol jobs' registrations, 88
     assert set(_fab._CONTRACT) == set(ids), sorted(set(_fab._CONTRACT) ^ set(ids))
     kept_classes = _dc.KEPT_IN_DOMAINS
     #  G16 (BM-04 W3105): the nine readers of the migration file source, each customer_import (barred: never sent to
@@ -186738,17 +186953,19 @@ def test_w2901_the_exclusions_equal_their_derivation_and_nothing_excluded_is_lis
                                   "sovereign_evolution"} and set(ex.PRIVILEGED) <= ex.EXCLUDED
     #  21 (15 kept forms + 6 privileged) until G16 (a45e7ee9) added nine registrations of the barred class
     #  customer_import: 21 + 9 = 30; CHANGED ON PURPOSE (G24, W3115): the SQLite reader, 31; CHANGED ON PURPOSE (G20,
-    #  FU-2689): the federated compliance check declares religious_content (its Sharia and Halal frameworks), 32
+    #  FU-2689): the federated compliance check declares religious_content (its Sharia and Halal frameworks), 32;
+    #  CHANGED ON PURPOSE (G86, FU-2851 and FU-2881): a peer's A2A task and AG-UI run carry peer_material, 34
     barred = {rid for rid, row in _fab._CONTRACT.items() if row["data_class"] in _dc.BARRED and rid not in forms}
     assert barred == {f"migration_reader_{k}" for k in ("delimited", "xlsx", "json", "xml", "email", "calendar", "pdf",
-                                                         "docx", "zip", "sqlite")} | {"compliance"}, sorted(barred)
-    assert ex.EXCLUDED == forms | set(ex.PRIVILEGED) | barred and len(ex.EXCLUDED) == 32
+                                                         "docx", "zip", "sqlite")} | {"compliance", "protocol_a2a_task",
+                                                                                       "protocol_agui_run"}, sorted(barred)
+    assert ex.EXCLUDED == forms | set(ex.PRIVILEGED) | barred and len(ex.EXCLUDED) == 34
     for rid, row in _fab._CONTRACT.items():
         if row["data_class"] in _dc.BARRED:
             assert rid in ex.EXCLUDED, rid
     every = [r["id"] for r in _fab._REGISTRY]
     listed = ex.listable(every)
-    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 32, listed   # CHANGED ON PURPOSE (G24): 31; (G20): 32
+    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 34, listed   # CHANGED ON PURPOSE (G24): 31; (G20): 32; (G86): 34
     assert all(ex.excluded(r) for r in ex.EXCLUDED) and not ex.excluded("bdp")
 
 
@@ -188581,6 +188798,13 @@ W3102R2_NAME_QUERIES_JUDGED = {
         (1, "deletes by the name only every row of a person (the erasure, by the removed name: live names are unique) "
             "or the rows api/kept.py found the caller's by the account-id rule (by kept id, or all when every row "
             "under the name is theirs)"),
+    #  CHANGED ON PURPOSE (review 1 of G82, FU-2925): the kept question's return, judged here (G82 added them unjudged)
+    ("agentic_core/ai/logger.py", "return_row", "AND owner_id = ?"):
+        (1, "binds one row chosen by its kept id; the name is a second condition only, so a row whose name changed "
+            "since it was offered is not bound (auth/record_returns.py asks the name's holder again first)"),
+    ("agentic_core/ai/logger.py", "returned_ids", "WHERE owner_id = ?"):
+        (1, "reads only which of a name's rows were returned and to which account id, for api/kept.py, which keeps "
+            "the caller's by the account-id rule (kept._theirs) and never shows the map"),
 }
 _W3102R2_NAME_COLUMNS = ("owner", "owner_id", "owner_name", "username", "user_name", "author", "learner", "account",
                          "requested_by", "submitted_by", "created_by", "registered_by", "made_by", "added_by", "by",
@@ -194690,7 +194914,10 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     #  CHANGED ON PURPOSE (merged round G26, W3306, 2026-12-13): A2A's types check a message against the vendored A2A
     #  schema with jsonschema (already the lock's, kept as a direct dependency by FU-2502's ruling; nothing added)
     #  CHANGED ON PURPOSE (merged round G73, FU-2872): the ACP agent face checks its frames against the vendored ACP schema
+    #  CHANGED ON PURPOSE (batch 3 review, merged round G97 W3438 and G93's landing W3425): an outside party's A2UI is
+    #  checked against the vendored A2UI release with jsonschema (agentic_core/interop/a2ui/schema.py; nothing added)
     assert lib["library:pypi:jsonschema"]["imported_by"] == ["agentic_core/interop/a2a/types.py",
+                                                             "agentic_core/interop/a2ui/schema.py",
                                                              "agentic_core/interop/acp_agent/handlers.py",
                                                              "scripts/mcp_conformance.py (loads it)"]
     assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True

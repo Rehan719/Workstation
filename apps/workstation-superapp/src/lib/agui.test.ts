@@ -88,6 +88,36 @@ describe('the one AG-UI client', () => {
     expect(r.said).toEqual([]);
   });
 
+  //  G86 (FU-2882): the route's text as TEXT_MESSAGE_*, its stages inside STEP_*
+  const text = (id: number, type: string, m: string, delta?: string) =>
+    ev(id, { type, messageId: m, ...(type === 'TEXT_MESSAGE_START' ? { role: 'assistant' } : {}), ...(delta ? { delta } : {}) });
+
+  it('G86: text messages reach the page as its routes write text, the same text, across a drop once each', async () => {
+    serve({ text: started() + text(2, 'TEXT_MESSAGE_START', 'm1') + text(3, 'TEXT_MESSAGE_CONTENT', 'm1', 'One\n'), drop: true },
+          [{ text: text(3, 'TEXT_MESSAGE_CONTENT', 'm1', 'One\n') + text(4, 'TEXT_MESSAGE_CONTENT', 'm1', 'two.')
+             + text(5, 'TEXT_MESSAGE_END', 'm1') + frame(6, { done: true }) + finished(7) }]);
+    const got: Array<{ token?: string; content?: string; done?: boolean }> = [];
+    const onDone = vi.fn(); const onError = vi.fn();
+    await aguiPost<{ token?: string }>(ROUTE, {}, f => got.push(f), onDone, onError, { backoffMs: 1 });
+    expect(got).toEqual([{ token: 'One\n', content: 'One\n', done: false }, { token: 'two.', content: 'two.', done: false },
+                         { done: true }]);
+    expect(onDone).toHaveBeenCalledTimes(1); expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('G86: a stage\'s frame waits for its text (ws_text) and is handed on whole; a run that ends first hands on what came', async () => {
+    const stage = { stage: 'complete', stage_key: 'problem' };
+    serve({ text: started() + ev(2, { type: 'STEP_STARTED', stepName: 'problem' })
+      + frame(3, { ...stage, content: { ws_text: 'm1' } }) + text(4, 'TEXT_MESSAGE_START', 'm1')
+      + text(5, 'TEXT_MESSAGE_CONTENT', 'm1', 'First. ') + text(6, 'TEXT_MESSAGE_CONTENT', 'm1', 'Text.')
+      + text(7, 'TEXT_MESSAGE_END', 'm1') + ev(8, { type: 'STEP_FINISHED', stepName: 'problem' })
+      + frame(9, { ...stage, content: { ws_text: 'm2' } }) + text(10, 'TEXT_MESSAGE_START', 'm2')
+      + text(11, 'TEXT_MESSAGE_CONTENT', 'm2', 'Half') + ev(12, { type: 'RUN_ERROR', message: 'stopped' }) });
+    const got: object[] = []; const onError = vi.fn();
+    await aguiPost<object>(ROUTE, {}, f => got.push(f), vi.fn(), onError);
+    expect(got).toEqual([{ ...stage, content: 'First. Text.' }, { ...stage, content: 'Half' }]);
+    expect(onError).toHaveBeenCalledWith('stopped');
+  });
+
   it('a dropped connection resumes from the last id, the request never sent again, nothing handed on twice', async () => {
     const calls = serve({ text: started() + frame(2, { token: 'a' }), drop: true },
       [{ text: frame(2, { token: 'a' }) + frame(3, { token: 'b' }) + finished(4) }]);

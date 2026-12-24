@@ -13,8 +13,8 @@ operation, entity, key and digest the request names), then peer_auth.authorize_p
 THE OPERATIONS
   agui.run      POST /interop/v1/agui/run: a run THE PEER STARTS UNDER ITS DELEGATION ONLY (x-ws-delegation: a
                 person's root, or a narrowing of it, bound to this exact run's digest; admit's delegation step), the
-                single-use delegation taken and the N04 job agui.run enqueued (its switch off; no runner in this
-                round). The run is the PEER'S: kept in its own folder of the run log (log.peer_owner), never an
+                single-use delegation taken and the N04 job agui.run enqueued (its switch auto_agui_run the
+                Owner's, off). The same request again is the same run, not a second one. The run is the PEER'S: kept in its own folder of the run log (log.peer_owner), never an
                 account's. Answered with the run's events so far.
   agui.events   GET /interop/v1/agui/runs/{run_id}/events: the peer's OWN run from after Last-Event-ID; another
                 peer's run, or none, is one answer, byte for byte (404 "no such run").
@@ -29,6 +29,15 @@ THE INBOUND FIELDS (S-3), read by parse_run before anything is admitted:
   context, forwardedProps   DROPPED (never kept, never read, never sent on);
   state            never accepted: the server is authoritative;
   and what is taken is peer_material: kept in the peer's run, never echoed to another, never to a model.
+
+THE RUNNER (G86, FU-2881): run_job(), the agui.run kind's in agentic_core/organism/jobs.py, leased only while the Owner's
+switch is on. The run is found by the job its log names; its admission is read again (admit's replay of the very key
+and digest) and every event is written through log.append inside admit.run: the peer's trust, the chain, the stop and
+the registration the run runs (admit.RUNS: protocol_agui_run) are read before each. The job's limits are inside its
+delegation's ceilings (delegation.carried). The model step is A2A's (a2a/tasks.ask_gateway): only through the gateway,
+which refuses peer material, so the run then says in the platform's own fixed words that no model was asked
+(TEXT_MESSAGE_*) and ends RUN_ERROR. TOOLS is empty: this platform declares no tool for a peer's run, so no TOOL_CALL is
+written. An answer made from peer material is peer material, withheld until the Owner rules what class it carries.
 
 Nothing here connects outward, approves, pays, publishes or changes a person's records."""
 from __future__ import annotations
@@ -52,8 +61,17 @@ RESUME = "agui.resume"
 JOB_KIND = "agui.run"
 MESSAGE_CAP = 16 * 1024
 TOOLS_REFUSED = "refused: client-declared tools are never taken (S-3): a tool runs only as this platform declares it"
-QUEUED = ("the run waits for its job (agui.run), whose switch is off and which has no runner in this round; nothing "
-          "has run")
+QUEUED = "the run waits for its job (agui.run), which runs only while the Owner's switch is on; nothing has run"
+#  G86 (FU-2881) - the runner's own words; the tools this platform declares for a peer's run (none)
+TOOLS: tuple = ()
+NOT_ASKED = ("This run was approved by a person and carried out. Its material comes from outside this platform, and no "
+             "model on this platform was asked to read it, so there is no answer.")
+UNANSWERED = "the run ended without an answer: no model was asked to read material from outside this platform"
+WITHHELD = "the run ended without an answer: an answer made from a peer's material never leaves this platform"
+STOPPED = "the run was stopped by this platform before it ended"
+JOB_ENDED = "the run's job ended without it"
+OPEN_WAIT = 5.0
+OPEN_POLL = 0.05
 INPUT_KEYS = ("threadId", "runId", "state", "messages", "tools", "context", "forwardedProps", "resume", "ws_entity")
 
 
@@ -200,16 +218,24 @@ async def run_route(request, identity, body, admission=None, call=None):
     if bad is not None:
         return bad
     owner = L.peer_owner(identity["peer_id"])
+    job = getattr(admission, "job", None)
+    #  G86: the same request again (admit's replay) is the same run, never a second one
+    h = (run_of_job(owner, job) if getattr(admission, "replay", False) else None) or _open(owner, call, job)
+    return StreamingResponse(AD.read_run(owner, h["run_id"], 0), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-store", AD.ANSWER_HEADER: "1", AD.RUN_HEADER: h["run_id"]})
+
+
+def _open(owner: str, call: Call, job: Any) -> Dict[str, Any]:
+    """The admitted run opened in the peer's log: the thread's earlier turns, the message taken, the job it waits for."""
     earlier = history(owner, call.params["threadId"])
     h = L.open_run(owner, route=BASE + "/run", entity=call.entity, thread_id=call.params["threadId"],
                    data_class="peer_material", producer="job")
     msg = {k: v for k, v in call.params["message"].items() if v is not None}
     L.append(owner, h["run_id"], "MESSAGES_SNAPSHOT", messages=earlier + [msg])
     L.append(owner, h["run_id"], "CUSTOM", name="ws.queued",
-             value={"job": getattr(admission, "job", None), "why": QUEUED,
+             value={"job": job, "why": QUEUED, "client_key": call.client_key,
                     "ignored_messages": call.params["ignored"], "dropped": call.params["dropped"]})
-    return StreamingResponse(AD.read_run(owner, h["run_id"], 0), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-store", AD.ANSWER_HEADER: "1", AD.RUN_HEADER: h["run_id"]})
+    return h
 
 
 @admitted(NAMESPACE, parse_events)
@@ -224,6 +250,7 @@ async def events_route(request, identity, body, admission=None, call=None):
         L.header(owner, call.params["run_id"])
     except L.Unknown:
         return _unknown()
+    settle(owner, call.params["run_id"])
     return StreamingResponse(AD.read_run(owner, call.params["run_id"], call.params["after"]),
                              media_type="text/event-stream", headers={"Cache-Control": "no-store",
                                                                       AD.ANSWER_HEADER: "1"})
@@ -243,6 +270,126 @@ async def resume_route(request, identity, body, admission=None, call=None):
     except L.Unknown:
         return _unknown()
     return JSONResponse(AD.recheck(owner, call.params["run_id"], executor="interop.agui.remote"))
+
+
+# ── G86 (FU-2881): the agui.run job's runner ────────────────────────────────────────────────────────────────────────
+def queued(owner: str, run_id: str) -> Dict[str, Any]:
+    """What the run's log says of its job (its ws.queued event's value), or {}."""
+    return next((dict(ev["value"]) for _i, ev in L.events(owner, run_id)
+                 if ev.get("type") == "CUSTOM" and ev.get("name") == "ws.queued"), {})
+
+
+def run_of_job(owner: str, job_id: Any) -> Optional[Dict[str, Any]]:
+    """The first row of the run that names this job in its log (with its ws.queued value as "queued"), or None."""
+    if not job_id:
+        return None
+    for h in L.runs(owner):
+        try:
+            q = queued(owner, h["run_id"])
+        except L.Unknown:
+            continue
+        if q.get("job") == job_id:
+            return {**h, "queued": q}
+    return None
+
+
+def settle(owner: str, run_id: str) -> None:
+    """A run whose job ended without writing its ending (cancelled, abandoned, its process killed) is ended here."""
+    from agentic_core.organism import jobs
+    if L.status(owner, run_id) != "running":
+        return
+    jid = queued(owner, run_id).get("job")
+    j = jobs.fold(jobs.read_rows()).get(jid) if jid else None
+    if j is not None and j["state"] not in ("queued", "leased"):
+        AD._end(owner, run_id, JOB_ENDED, "job_ended")
+
+
+def undeclared(kind: str, fields: Dict[str, Any]) -> bool:
+    """Whether this event is a tool call this platform does not declare for a peer's run (TOOLS; there is none)."""
+    return kind.startswith("TOOL_CALL") and fields.get("toolCallName") not in TOOLS
+
+
+async def _opened(owner: str, job_id: str) -> Dict[str, Any]:
+    """The job's run. The route opens it just after its admission enqueued the job, so it is waited for, briefly."""
+    import asyncio
+    import time
+    t0 = time.monotonic()
+    while True:
+        h = run_of_job(owner, job_id)
+        if h is not None:
+            return h
+        if time.monotonic() - t0 >= OPEN_WAIT:
+            raise L.Unknown("no run names this job")
+        await asyncio.sleep(OPEN_POLL)
+
+
+def _readmitted(peer_id: str, job: Dict[str, Any], owner: str, h: Dict[str, Any]) -> tuple:
+    """The run's admission read again: the act rebuilt from the run's own log (its digest recomputed from the message as
+    taken), admitted by replay only. An act that is not the one admitted is refused by its digest or its job."""
+    from agentic_core.interop import admit as ADM
+    msg = next((ev["messages"][-1] for _i, ev in L.events(owner, h["run_id"])
+                if ev.get("type") == "MESSAGES_SNAPSHOT" and ev.get("messages")), None)
+    if msg is None:
+        raise ADM.Refused("revalidation", "the run holds no message")
+    adm = ADM.admit({"protocol": NAMESPACE, "operation": RUN, "ingress": "listener", "peer_id": peer_id,
+                     "data_class": "peer_material", "payload_digest": run_digest(h["thread_id"], msg, h.get("entity")),
+                     "entity": h.get("entity"), "delegation_id": job["commission_id"],
+                     "client_key": h["queued"].get("client_key"), "job_kind": JOB_KIND})
+    if isinstance(adm, ADM.Refused):
+        raise adm
+    if not adm.replay or adm.job != job["id"]:
+        raise ADM.Refused("revalidation", "the run's admission is not this job's")
+    return adm, msg
+
+
+async def run_job(job: Dict[str, Any], check: Any) -> str:
+    """The agui.run runner (see the module): one admitted run, every event through log.append inside admit.run. Whatever
+    fails, the run's ending is written (an ending only narrows), and the failure is the job's."""
+    from agentic_core.ai import data_class as dc
+    from agentic_core.interop import admit as ADM, delegation as D
+    from agentic_core.interop.a2a import tasks as TK
+    peer_id = next((str(r.get("holder")) for r in D.rows() if r.get("id") == job.get("commission_id")), "")
+    owner = L.peer_owner(peer_id)
+    h = await _opened(owner, job["id"])
+    rid = h["run_id"]
+    try:
+        check()
+        D.carried(job)
+        if L.status(owner, rid) != "running":
+            raise L.Ended("the run has ended or waits for a person")
+        adm, msg = _readmitted(peer_id, job, owner, h)
+
+        def write(kind: str, **fields: Any) -> None:
+            check()
+            if undeclared(kind, fields):
+                raise PermissionError(TOOLS_REFUSED)
+            ADM.run(adm, lambda: L.append(owner, rid, kind, **fields), presented_peer=peer_id)
+
+        def say(text: str) -> None:
+            mid = rid + "-answer"
+            write("TEXT_MESSAGE_START", messageId=mid, role="assistant")
+            write("TEXT_MESSAGE_CONTENT", messageId=mid, delta=text)
+            write("TEXT_MESSAGE_END", messageId=mid)
+
+        check(tool_calls=1)
+        out = await TK.ask_gateway(adm, str(msg.get("content") or ""), JOB_KIND)
+        check(tool_calls=1)
+        if not out["ran"]:
+            say(NOT_ASKED)
+            write("RUN_ERROR", message=UNANSWERED, code="not_answered")
+            raise PermissionError(str(out["why"])[:200])
+        answer = str((out.get("out") or {}).get("output") or "")
+        if not answer or not dc.preflight(f"peer:{peer_id}", TK.ANSWER_CLASS).get("send"):
+            write("RUN_ERROR", message=WITHHELD, code="withheld")
+            raise PermissionError(TK.KEPT_ANSWER)
+        say(answer)
+        write("RUN_FINISHED", threadId=h["thread_id"], runId=rid, outcome={"type": "success"})
+        return f"{rid}: answered"
+    except BaseException as e:
+        #  a refusal, a stop, a limit or the process ending: the run's ending is written, if it has none
+        #  (in fixed words: why the platform stopped it is the job's reason, never the peer's to read)
+        AD._end(owner, rid, f"refused at {e.step}" if isinstance(e, ADM.Refused) else STOPPED, "stopped")
+        raise
 
 
 def routes(environ: Any = None) -> List[Any]:

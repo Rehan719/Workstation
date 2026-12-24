@@ -65,8 +65,7 @@ def parser(operation: str) -> Callable[[Any, bytes], J.Call]:
                 params = T.loads(body)
                 if not isinstance(params, dict):
                     raise T.Invalid("invalid_params", "the body is an object")
-                params = {"taskId": (getattr(incoming, "path_params", {}) or {}).get("task_id"),
-                          "pushNotificationConfig": params.get("pushNotificationConfig", params)}
+                params = {**params, "taskId": (getattr(incoming, "path_params", {}) or {}).get("task_id")}
             elif operation == "tasks/cancel":
                 params = T.loads(body) if body.strip() else {}
                 if not isinstance(params, dict):

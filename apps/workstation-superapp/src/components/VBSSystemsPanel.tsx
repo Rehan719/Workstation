@@ -32,7 +32,7 @@ interface DefectSummary { gates_run: number; defects_total: number; gate_failure
 //  was never in the page.
 function Chip({ tone, children, title, 'data-testid': testId }: { tone: 'ok' | 'warn' | 'dim'; children: React.ReactNode;
                                                                   title?: string; 'data-testid'?: string }) {
-  const cls = tone === 'ok' ? 'bg-emerald-500/15 text-ok' : tone === 'warn' ? 'bg-amber-500/20 text-warn' : 'bg-surface-raised text-ink-muted';
+  const cls = tone === 'ok' ? 'bg-ok/15 text-ok' : tone === 'warn' ? 'bg-warn/20 text-warn' : 'bg-surface-raised text-ink-muted';
   return <span title={title} data-testid={testId} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${cls}`}>{children}</span>;
 }
 
@@ -286,7 +286,7 @@ export const VBSSystemsPanel: React.FC = () => {
           <div className="max-h-40 overflow-y-auto space-y-1 mb-2">
             {(defects?.defects ?? []).map(d => (
               <button key={d.id} type="button" onClick={() => { setSelDefect(d.id); setLoopResult(''); }}
-                className={`w-full text-left p-2 rounded-lg border text-xs transition-colors ${selDefect === d.id ? 'border-aura/40 bg-accent/5' : 'border-subtle bg-overlay hover:border-subtle'}`}>
+                className={`w-full text-left p-2 rounded-lg border text-xs transition-colors ${selDefect === d.id ? 'border-accent/40 bg-accent/5' : 'border-subtle bg-overlay hover:border-subtle'}`}>
                 <span className="font-mono text-ink-muted">{d.id}</span> · {d.label} ·{' '}
                 <span className={d.status === 'open' ? 'text-warn' : d.status === 'closed' ? 'text-ok' : d.status === 'corrected' ? 'text-info' : 'text-ink-muted'}>{d.status.replace(/_/g, ' ')}</span>
                 {(d.status === 'open' || d.status === 'corrected') && d.label_live === false && <span className="text-ink-muted"> · no live surface uses this label</span>}

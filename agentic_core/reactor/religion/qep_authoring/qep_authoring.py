@@ -71,7 +71,9 @@ class QEPAuthoringReactor(SpecializedReactor):
         if not reviewer:
             return {"status": "DENIED", "annotation": None, "reason": "no reviewer named",
                     "detail": "An approval must record WHO approved it; no scholar_id was supplied."}
-        result = _sr.decide(annotation_id, reviewer, approve=True, note=str(params.get("note") or ""))
+        #  G81 (FU-2154) - with the fingerprint of the text the reviewer was shown: decide() refuses one without it
+        result = _sr.decide(annotation_id, reviewer, approve=True, note=str(params.get("note") or ""),
+                            seen_hash=str(params.get("seen_hash") or "") or None)
         if not result.get("ok"):
             return {"status": "DENIED", "annotation": None,
                     "reason": result.get("reason"), "detail": result.get("detail")}

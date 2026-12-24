@@ -77,11 +77,16 @@ PARTS = ("educators", "circles", "assignments", "shares", "notes",
          "word_notes", "attestations", "challenges", "events", "tallies",
          #  G49 (W1909, P6.5 clauses 1 and 3): lessons and quizzes assigned, announcements, written feedback on a
          #  share, and the effort board's opt-ins (circle_extras/coursework.py and board.py)
-         "lesson_assignments", "announcements", "feedback", "board")
-#  a store written before M44 (or G49) holds none of the later parts: each is read as empty, and written on the next
+         "lesson_assignments", "announcements", "feedback", "board",
+         #  G81 (FU-2936): results a learner chose to keep for their teacher (circle_extras/spot_checks.py)
+         "spot_checks",
+         #  G81 (FU-2926): which learners' own deletes this file has already had (a random word each, no person and no
+         #  time of day), and when the file began; read by replay_self_delete only
+         "self_deletes")
+#  a store written before M44 (or G49, or G81) holds none of the later parts: each is read as empty, and written on the next
 #  change
 LATER_PARTS = ("word_notes", "attestations", "challenges", "events", "tallies",
-               "lesson_assignments", "announcements", "feedback", "board")
+               "lesson_assignments", "announcements", "feedback", "board", "spot_checks", "self_deletes")
 #  G49 (W1909, P6.5 clause 2): more than one circle per educator, held (hold H11) until the first stage's review
 #  (decision 18). While H11 is held for an account (everyone but the Owner's review accounts) CIRCLE_CAP stands; where
 #  H11 opens for the educator signed in, they make up to MORE_CIRCLES_CAP circles of their own. Nothing here lifts
@@ -298,8 +303,11 @@ def _change(fn: Callable[[Dict[str, Any]], Any]) -> Any:
     p = _path()
     p.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(p):
+        began = not p.exists()
         d = _read()
         out = fn(d)
+        if began:                                 # G81 (FU-2926) - a delete made before the file began took nothing in it
+            d["self_deletes"].append({"file_began_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
         atomic_write_json(p, d)
     return out
 
@@ -1034,12 +1042,13 @@ def export_of(user) -> Dict[str, Any]:
             **_later_parts("export", d, user)}                                        # M44 (W1828, W1829)
 
 
-def delete_own(user) -> List[str]:
+def delete_own(user, token: str = "") -> List[str]:
     """Review 2 (M33): DELETE /learner/{uid}, the learner's own delete, took nothing from here, and said "there was no
     record for this learner to remove" while their pinned notes, shares and recordings' bytes were kept (driven), though
     their export carries them. It now takes the learner's own notes, assignments and shares (a recording's bytes
     with its share), whatever the gate says now, as export_of reads them. Their place in a circle stays until they
-    leave it. Returns what was removed, said as the route says it."""
+    leave it. Returns what was removed, said as the route says it. G81 (FU-2926): TOKEN is the delete's random word in
+    the erasure journal, kept in the file (self_deletes) so a replay knows this file has already had the delete."""
     if not isinstance(user, dict) or not user.get("username") or not _path().exists():
         return []
 
@@ -1055,8 +1064,23 @@ def delete_own(user) -> List[str]:
             if mine:
                 said.append(f"{name}s ({len(mine)})" + (", a recording's bytes with its share"
                                                         if part == "shares" else ""))
+        if token:
+            d["self_deletes"].append({"delete": token})
         return said + _later_parts("delete_own", d, user)                          # M44 (W1828, W1829)
     return _change(run)
+
+
+def replay_self_delete(user: dict, at: str, token: str) -> int:
+    """G81 (FU-2926) - the learner's own delete run again on a file a restore brought back. The file says itself
+    whether it has had this delete (its word in self_deletes) or began after it: then nothing is touched, and what the
+    learner kept since stays. Otherwise the file is as it was before the delete, so all it holds of the learner goes.
+    Returns how many kinds of record were taken out. A file that cannot be read whole raises (the replay stops)."""
+    if not _path().exists():
+        return 0
+    marks = _read()["self_deletes"]
+    if any(m.get("delete") == token or str(m.get("file_began_at") or "") > at for m in marks):
+        return 0
+    return len(delete_own(user, token))
 
 
 # ── the erasure (agentic_core/retention.py) ───────────────────────────────────────────────────────────────────────

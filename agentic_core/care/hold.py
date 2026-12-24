@@ -170,8 +170,12 @@ def keep(owner: str, reviewer: str, tool: str, observations: dict, clinical_cont
         entry = roster().get(reviewer)
     except Exception:                                        # noqa: BLE001 - not read whole: the name's holder now
         entry = None
-    rec[REVIEWER_ID] = (str(entry["account_id"]) if isinstance(entry, dict) and entry.get("account_id")
-                        else _account_id_for(reviewer))
+    from agentic_core.auth import owner_ids as _oi
+    if isinstance(entry, dict) and entry.get(_oi.RETURNED_NO_AUTHORITY):
+        rec[REVIEWER_ID] = None                              # review 1 of G82: a returned place reviews nothing
+    else:
+        rec[REVIEWER_ID] = (str(entry["account_id"]) if isinstance(entry, dict) and entry.get("account_id")
+                            else _account_id_for(reviewer))
     with store_lock(p):
         rows = read_json_strict(p, [], list)
         rows.append(rec)

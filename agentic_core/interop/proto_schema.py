@@ -2,10 +2,12 @@
 
 A2A 1.0.1 publishes its specification as a2a.proto and no JSON schema (found at the Owner's Sitting 1, act 6). The
 compatibility register now vendors the proto file itself (by its sha256 at its commit, the Owner's act), and names a
-second file, agentic_core/interop/schemas/a2a/1.0.1/a2a.json, GENERATED from the vendored proto by this module: the
+second file, agentic_core/interop/schemas/a2a/1.0.1/a2a_from_proto.json, GENERATED from the vendored proto by this
+module (G93's landing, W3425: a2a.json is the published bundle the Owner vendored at sitting G, not made here; FU-2867
+compares the two once the proto is vendored): the
 named generator the register pins by its sha256 (docs/PROTOCOL_REGISTER.json, derived_from.generator_sha256), whose
 output the check reproduces from the vendored proto every time it runs (agentic_core/interop/versions.verify). The
-A2A reader (interop/a2a/types.vendored_refusal) reads the generated JSON as it would have read a published one.
+A2A reader (interop/a2a/types.vendored_refusal) reads the vendored published bundle, a2a.json.
 
   parse(text)            -> {syntax, package, messages: {name: [field]}, enums: {name: [value]}}; ProtoRefused when the
                             text is not a proto3 file this reader can read whole (nothing is guessed)

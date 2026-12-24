@@ -281,7 +281,7 @@ const ARVRLab = () => (
 );
 
 const TournamentCard = ({ title, tier, players, status }: any) => (
-  <Card className="p-8 border-subtle bg-overlay/40 group hover:border-aura/30 transition-all">
+  <Card className="p-8 border-subtle bg-overlay/40 group hover:border-accent/30 transition-all">
      <div className="flex justify-between items-start mb-6">
         <Badge color={status === 'LIVE' ? 'vital' : status === 'OPEN' ? 'aura' : 'slate-800'}>{status}</Badge>
         <Trophy size={20} className="text-ink-muted group-hover:text-accent transition-colors" />

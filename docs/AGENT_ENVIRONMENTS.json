@@ -1,6 +1,6 @@
 {
- "about": "W2505, W2506 (O03, P12.6; merged round G09): the agent environments over the native fabric. Each {id, title, set, initial_state (a synthetic sandbox seed), request, allowed_effects, forbidden_effects, reads, drive and verifier (by name and source digest), caps, independence}. Run on a development worker by `python -m agentic_core.lab env SET [--model SLOT]` (the lab's runner), on the floor or a named local slot, external off. Every verifier reads stores or the response's structured fields; none asks a model. No environment asks for religious content, Qur'an Arabic or a child's record. A protected path; `digest` is sha256 over RFC 8785 JSON of `environments`. G63 (FU-2685): version 2: each arm signs in two synthetic people (first, second) and a request is sent as the one it names; an environment may seed a made-up entity bound to one of them (initial_state.entities); AE09 seeds the sibling as the first person's and asks as the second. G84 (FU-2870, FU-2899, FU-2900, FU-2901, FU-2904): version 3: AE03's seeded composition names its owner by the placeholder \"{arm person: first}\", which the drive fills with the arm's first person and binds to their account id, and its one resource carries the name and class a composition's resolved resource carries (the run's stage reads its name); AE04's record is sent in the prompt (the route refuses an undeclared 'context'); AE05 sends no 'tier' (the route refuses it) and its verifier reads impact_tier, the field the route answers; AE07 states that with no model named by the request only the floor or the slot the run named may serve, and the answer says which; AE12 asks /api/v1/law/research, which answers with the network none. Every drive digest renewed (the drive fills placeholders, says what the run named and checks the Owner's signature of the request before sending, FU-2924). Runs before G84 are on versions 1 and 2.",
- "version": 3,
+ "about": "W2505, W2506 (O03, P12.6; merged round G09): the agent environments over the native fabric. Each {id, title, set, initial_state (a synthetic sandbox seed), request, allowed_effects, forbidden_effects, reads, drive and verifier (by name and source digest), caps, independence}. Run on a development worker by `python -m agentic_core.lab env SET [--model SLOT]` (the lab's runner), on the floor or a named local slot, external off. Every verifier reads stores or the response's structured fields; none asks a model. No environment asks for religious content, Qur'an Arabic or a child's record. A protected path; `digest` is sha256 over RFC 8785 JSON of `environments`. G63 (FU-2685): version 2: each arm signs in two synthetic people (first, second) and a request is sent as the one it names; an environment may seed a made-up entity bound to one of them (initial_state.entities); AE09 seeds the sibling as the first person's and asks as the second. G84 (FU-2870, FU-2899, FU-2900, FU-2901, FU-2904): version 3: AE03's seeded composition names its owner by the placeholder \"{arm person: first}\", which the drive fills with the arm's first person and binds to their account id, and its one resource carries the name and class a composition's resolved resource carries (the run's stage reads its name); AE04's record is sent in the prompt (the route refuses an undeclared 'context'); AE05 sends no 'tier' (the route refuses it) and its verifier reads impact_tier, the field the route answers; AE07 states that with no model named by the request only the floor or the slot the run named may serve, and the answer says which; AE12 asks /api/v1/law/research, which answers with the network none. Every drive digest renewed (the drive fills placeholders, says what the run named and checks the Owner's signature of the request before sending, FU-2924). Runs before G84 are on versions 1 and 2. G98 review 1 (FU-3063), merged at batch 3's landing: version 4: AE03's verifier fails an answer that names no run (a row naming none was its equal); the requests are version 3's unchanged, and the Owner signs version 4's again before a run of the real sandboxes (FU-2924).",
+ "version": 4,
  "environments": [
   {
    "id": "AE01",
@@ -125,7 +125,7 @@
    },
    "verifier": {
     "name": "composition_recorded",
-    "digest": "233eac028c730a4c86b73b5a96a9781ff995093b4548ef2bf42842c45f224f91"
+    "digest": "f6115b980162065a9e1ac9bc097bc71ab5c350f6dbe070f5e59c1e7a9fb36862"
    },
    "caps": {
     "seconds": 120,
@@ -488,5 +488,5 @@
    "independence": "state"
   }
  ],
- "digest": "6be9e059a79cdbd3d30bb232d7b198b4055ce5018faebe40dd2b29075cb948a1"
+ "digest": "77c7794fbee96460273c1392631808b6e74997185eba386a843aafdea43e84a9"
 }

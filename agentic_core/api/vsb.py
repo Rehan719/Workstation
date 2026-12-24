@@ -133,7 +133,8 @@ def _vsb_path(vsb_id: str) -> Path:
 #  across a read of the file as it is on disk and the write, and writes the THREE-WAY MERGE: every top-level field the
 #  writer changed since it read the record (_load_vsb remembers what it read) over the record as it is now, so a
 #  change another writer made meanwhile to another field is kept. A writer that did not read through _load_vsb (a new
-#  entity) writes its record whole, as before. The writer's own record is brought up to what was written.
+#  entity) writes its record whole, as before. G82 (FU-2930): a field both writers changed is merged at every depth, or the
+#  later writer is refused (see _merged). The writer's own record is brought up to what was written.
 _READ_AS: "collections.OrderedDict[int, tuple]" = __import__("collections").OrderedDict()
 _READ_AS_MOST = 512
 _READ_AS_LOCK = __import__("threading").Lock()
@@ -164,23 +165,119 @@ def _load_vsb(vsb_id: str) -> dict | None:
     return d
 
 
-def _merged(base: dict, mine: dict, disk: dict) -> dict:
-    """G58 (FU-2582) - the record on disk with every top-level field this writer changed since BASE (set or removed)."""
-    out = dict(disk)
-    for k in set(base) | set(mine):
-        if k in mine and (k not in base or mine[k] != base[k]):
-            out[k] = mine[k]
-        elif k not in mine and k in base:
-            out.pop(k, None)
+#  G82 (FU-2930) - THE MERGE REACHES INTO NESTED MAPS AND LISTS. Two writers that each read the record and changed the
+#  SAME top-level field (two keys of one map, two rows of one list) lost the earlier change: the later writer's whole
+#  field went over it. Now, where both changed a field since the later writer read it:
+#    a map     is merged key by key, at every depth;
+#    a list    is merged by its rows: each row by its own id where every row has one, else by what each writer added and
+#              took out, the earlier writer's order kept and the later one's additions after it;
+#    a plain value (a word, a number, a time) is the later writer's, as an ordinary later write of it always is;
+#    anything that cannot be merged without guessing (one writer removed or replaced the whole of what the other
+#    changed; both rewrote every row of a list; a list only put in another order) REFUSES THE LATER WRITE (409,
+#    CHANGED_MEANWHILE): nothing is written, and what the earlier writer wrote stands.
+CHANGED_MEANWHILE = ("This entity was changed by another writer while this change was being made, and the two could not be "
+                     "put together ({where}), so this one was not saved and nothing was written. Read the entity again "
+                     "and make the change again.")
+_ABSENT = object()
+
+
+class WriteConflict(HTTPException):
+    """G82 (FU-2930) - the later of two writers of one part of an entity record, refused with nothing written."""
+
+    def __init__(self, where: str):
+        super().__init__(status_code=409, detail=CHANGED_MEANWHILE.format(where=where))
+
+
+def _as_written(x):
+    """A value as the store holds it (a tuple a list, a key a word), so what was written compares with what is read."""
+    try:
+        return json.loads(json.dumps(x))
+    except (TypeError, ValueError):
+        return x
+
+
+def _same(a, b) -> bool:
+    if a is _ABSENT or b is _ABSENT:
+        return a is b
+    return a == b or _as_written(a) == _as_written(b)
+
+
+def _row_key(*lists) -> "str | None":
+    """The field that names every row of all these lists, once in each, or None."""
+    rows = [r for x in lists for r in x]
+    if not rows or not all(isinstance(r, dict) for r in rows):
+        return None
+    for k in sorted(set.intersection(*[set(r) for r in rows]), key=lambda k: (k != "id", str(k))):
+        if (k in ("id", "key") or str(k).endswith("_id")) and all(isinstance(r[k], (str, int)) for r in rows) \
+                and all(len({r[k] for r in x}) == len(x) for x in lists):
+            return k
+    return None
+
+
+def _merged_list(base: list, mine: list, disk: list, where: str) -> list:
+    k = _row_key(base, mine, disk)
+    if k is not None:
+        b, m, d = ({r[k]: r for r in x} for x in (base, mine, disk))
+        got = _merged(b, m, d, where)
+        order = [r[k] for r in disk] + [r[k] for r in mine if r[k] not in d]
+        return [got[i] for i in order if i in got]
+    from collections import Counter
+
+    def sig(r) -> str:
+        return json.dumps(r, sort_keys=True, default=str)
+    b, m, d = (Counter(sig(r) for r in x) for x in (base, mine, disk))
+    gone, added = b - m, m - b
+    if not gone and not added:                               # the later writer only put the rows in another order
+        raise WriteConflict(where)
+    if base and not (b & m) and not (b & d):                 # both rewrote every row
+        raise WriteConflict(where)
+    out = []
+    for r in disk:
+        if gone[sig(r)] > 0:
+            gone[sig(r)] -= 1
+        else:
+            out.append(r)
+    for r in mine:
+        if added[sig(r)] > 0:
+            added[sig(r)] -= 1
+            out.append(r)
     return out
 
 
-def _save_vsb(vsb: dict) -> None:
+def _merged(base: dict, mine: dict, disk: dict, where: str = "") -> dict:
+    """G58 (FU-2582) - the record on disk with every field this writer changed since BASE (set or removed); G82
+    (FU-2930): a field both writers changed merged at every depth, or WriteConflict (see above)."""
+    out = dict(disk)
+    for k in [*mine, *(x for x in base if x not in mine)]:
+        b, m, d = base.get(k, _ABSENT), mine.get(k, _ABSENT), disk.get(k, _ABSENT)
+        if _same(m, b):
+            continue                                         # not changed here: what is on disk stands
+        at = f"{where}.{k}" if where else str(k)
+        if _same(d, b) or _same(d, m):                       # the earlier writer did not touch it (or wrote the same)
+            pass
+        elif isinstance(m, dict) and isinstance(d, dict):
+            out[k] = _merged(b if isinstance(b, dict) else {}, m, d, at)
+            continue
+        elif isinstance(m, (list, tuple)) and isinstance(d, list):
+            out[k] = _merged_list(list(b) if isinstance(b, (list, tuple)) else [], list(m), d, at)
+            continue
+        elif any(isinstance(x, (dict, list, tuple)) for x in (m, d)):
+            raise WriteConflict(at)
+        if m is _ABSENT:
+            out.pop(k, None)
+        else:
+            out[k] = m
+    return out
+
+
+def _save_vsb(vsb: dict, path: "Path | None" = None) -> None:
+    """The one writer of the entity store. PATH: where a record kept by its entity_id lives (api/synthesis_studio.py,
+    G82, FU-2927); else the entity's own file."""
     from agentic_core.auth.core import reviewer_mark       # W1672 - a reviewer's entity is marked as a reviewer's
     #  W2703 (F07) - the record is bound to its owner's account id before it is written (auth/owner_ids.py: bind)
     from agentic_core.auth import owner_ids as _oi2703
     from agentic_core.config import store_lock as _lock2582
-    caller, path = vsb, _vsb_path(vsb["vsb_id"])
+    caller, path = vsb, path or _vsb_path(vsb["vsb_id"])
     base = _read_as(caller)
     vsb = _oi2703.bind(vsb, _oi2703.existing_record(path))
     with _lock2582(path):                                    # G58 (FU-2582) - the read and the write, one lock
@@ -191,7 +288,7 @@ def _save_vsb(vsb: dict) -> None:
                 disk = None
             if isinstance(disk, dict):
                 vsb = _merged(base, vsb, disk)
-        atomic_write_json(_vsb_path(vsb["vsb_id"]), reviewer_mark(vsb))
+        atomic_write_json(path, reviewer_mark(vsb))
     if vsb is not caller:                                    # the writer's record brought up to what was written
         caller.clear()
         caller.update(vsb)

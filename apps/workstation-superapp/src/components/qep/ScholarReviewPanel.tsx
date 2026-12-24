@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { Card, Button } from '@workstation/ui';
 import { apiJson, asClause, errorMessage } from '../../lib/api';
 import { ChildrenApprovalPack } from './ChildrenApprovalPack';   // W739 (P5.21)
+import { AIAnswersForReview } from './AIAnswersForReview';   // G81 (FU-2997) - the kept AI answers, for a scholar to spot-check
 import { DecisionCard } from '../DecisionCard';   // W1798 (G14) - the scholar's decision is put on a decision card
 
 // W669 (FU-693, Owner ruling 2026-10-11) - THE REVIEWING HALF OF THE SCHOLAR GATE, ON A SCREEN.
@@ -33,7 +35,7 @@ interface Screen { sources: ScreenSource[]; flags: ScreenFlag[]; automated: stri
 //  never orders, approves or changes a lesson, and a lesson is decided only by a scholar rostered for its track.
 interface LessonRecord { lesson_id?: string; version?: number; track?: string; passage_id?: string; objective?: string;
                          tradition?: string; activity?: string; author_id?: string; state?: string }
-interface Lesson { content_key: string; record: LessonRecord }
+interface Lesson { content_key: string; record: LessonRecord; body_hash?: string }   // G81 (FU-2154) - the record's fingerprint, which a decision on it carries
 interface Screening { automated: string; not_a_review: string; order_rule: string; held_text: string }
 const rowSaid = (r: RowSaid) => r.held
   ? `${r.id} (${r.status ?? 'status not stated'}${r.permits && r.permits.length ? `: permits ${r.permits.join(', ')}` : r.status_said ? `: ${r.status_said}` : ''})`
@@ -206,7 +208,7 @@ const ScholarReviewPanel: React.FC = () => {
         )}
         {/* W1809 - the queue's stated order and what the screen is not, in the server's words */}
         {items && items.length > 0 && screening && (
-          <p className="text-xs text-ink-muted mb-2" data-testid="scholar-queue-order">Order: {screening.order_rule} {screening.not_a_review}</p>
+          <p className="text-xs text-ink-muted mb-2" data-testid="scholar-queue-order"><HoldMark id="H30" />Order: {screening.order_rule} {screening.not_a_review}</p>
         )}
         {(items ?? []).map(it => (
           <div key={it.content_key} className="p-3 rounded-xl bg-overlay border border-subtle mb-2" data-testid="scholar-item">
@@ -240,6 +242,9 @@ const ScholarReviewPanel: React.FC = () => {
         {msg && <p role="status" className="text-xs text-ink-secondary mt-3">{msg}</p>}
       </Card>
 
+      {/* G81 (FU-2997) - the kept AI Ask-a-Scholar answers, where the server lists them for a scholar on the roster */}
+      <AIAnswersForReview chosen={chosen} chosenName={status?.roster?.[chosen]?.name ?? ''} />
+
       {/* F02 (W1971) - the lessons awaiting a scholar, each as its store keeps it, the automated screen beside it */}
       {lessonsSaid && (
         <div data-testid="scholar-lessons"><Card className="p-6 border-subtle bg-surface/40">
@@ -251,6 +256,7 @@ const ScholarReviewPanel: React.FC = () => {
               <p className="text-xs text-ink-muted break-all" data-testid="scholar-lesson-key">{l.content_key}</p>
               <p className="text-xs text-ink-secondary mt-1">Objective: {l.record.objective}</p>
               <p className="text-xs text-ink-secondary">Activity: {l.record.activity} · Tradition: {l.record.tradition}</p>
+              {l.body_hash && <p className="text-xs text-ink-muted break-all" data-testid="scholar-lesson-fingerprint">Fingerprint a decision on this lesson carries: {l.body_hash}</p>}
               {lessonScreens[l.content_key] && <ScreenBeside s={lessonScreens[l.content_key]} />}
             </div>
           ))}

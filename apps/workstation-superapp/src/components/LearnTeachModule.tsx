@@ -81,7 +81,7 @@ export const LearnTeachModule: React.FC = () => {
   return (
     <div className="space-y-10">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-        <Card className="p-10 border-aura/20 bg-accent/5">
+        <Card className="p-10 border-accent/20 bg-accent/5">
           <div className="flex items-center gap-6 mb-8">
             <div className="w-16 h-16 rounded-2xl bg-accent flex items-center justify-center text-accent-ink">
               <User size={32} />
@@ -105,7 +105,7 @@ export const LearnTeachModule: React.FC = () => {
           </div>
         </Card>
 
-        <Card className="p-10 border-highlight/20 bg-highlight/5">
+        <Card className="p-10 border-accent-2/20 bg-accent-2/5">
           <div className="flex items-center gap-6 mb-8">
             <div className="w-16 h-16 rounded-2xl bg-highlight flex items-center justify-center text-accent-ink">
               <GraduationCap size={32} />
@@ -135,7 +135,7 @@ export const LearnTeachModule: React.FC = () => {
               dressed, so the reason is shown plainly and no plan is implied. */}
           {reviewState && !report && (
             <div data-testid="learnteach-review-state"
-                 className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
+                 className="mt-4 rounded-2xl border border-warn/30 bg-warn/5 p-4">
               <p data-testid="learnteach-review-heading" className="text-xs font-semibold text-warn mb-2">
                 {reviewState === "withheld" ? "withheld" : `withheld — ${reviewState}`}
               </p>
@@ -165,7 +165,7 @@ export const LearnTeachModule: React.FC = () => {
                   the moment a scholar approves something — and a page that understates its own review
                   is as wrong as one that overstates it. The referral to a teacher stays either way:
                   an approved study plan is still not a substitute for one. */}
-              <p data-testid="learnteach-plan-caption" className="mb-3 text-xs font-bold text-highlight leading-relaxed">
+              <p data-testid="learnteach-plan-caption" className="mb-3 text-xs font-bold text-accent-2 leading-relaxed">
                 {reviewState === "approved"
                   ? <>Reviewed study plan for Qur'an study. {reviewNote} It remains a study plan and not
                       scholarship: study with a qualified teacher.</>

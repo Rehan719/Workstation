@@ -11,6 +11,7 @@
 // The page writes no religious text of its own and voices nothing. Built, held from the public (H52, H53, H54).
 // Semantic tokens only: reads in light and dark.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { calculate, clock, PRAYERS, readPlace, type Method, type Prayer } from '../../lib/prayerTimes';
 import { ArabicLabel } from './ArabicLabel';
@@ -32,7 +33,7 @@ type Duas = { topics: Topic[]; ayat: { reference: string; ref: string }[]; said:
 type Guidance = { topics: string[]; texts: { guidance_id: string; text: string; approved?: string }[]; said: string;
   drafts?: { text: string; band: string; withheld_because: string }[] };
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const field = 'bg-surface border border-strong rounded px-2 py-1 text-xs text-ink';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
@@ -125,6 +126,7 @@ export const Worship: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   if (!signedIn) return null;
   return (
     <section data-testid="qep-worship" aria-labelledby="qep-worship-head" className="space-y-3 p-2 rounded border border-subtle">
+      <HoldMark id="H52 H53 H54" />
       <h3 id="qep-worship-head" className={head}>Worship tools and guidance</h3>
       {times?.delivered && <p data-testid="worship-delivered" className={small}>{times.delivered}</p>}
 

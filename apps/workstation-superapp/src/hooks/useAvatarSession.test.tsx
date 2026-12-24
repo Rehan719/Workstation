@@ -20,6 +20,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './useAvatarSession.fixture.json';
+vi.mock('../lib/wav', () => ({ blobToWav: async () => new Blob(['RIFF made-up'], { type: 'audio/wav' }) }));   // FU-2915: jsdom decodes no audio
 import { useAvatarSession } from './useAvatarSession';
 import { AvatarWidget } from '../components/avatar/AvatarWidget';
 import { ConversationPanel } from '../components/avatar/ConversationPanel';
@@ -90,7 +91,8 @@ describe('useAvatarSession, rendered against its routes\' own answers (made-up m
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    delete (window as any).SpeechRecognition;
+    delete (window as any).MediaRecorder;
+    delete (window.navigator as any).mediaDevices;
     delete (window as any).speechSynthesis;
     delete (window as any).SpeechSynthesisUtterance;
     localStorage.clear();
@@ -171,22 +173,37 @@ describe('useAvatarSession, rendered against its routes\' own answers (made-up m
   it('sends a voice message on the session as it stands when the words are heard', async () => {
     const first = hold(captured.reply_1);
     const { sent } = serve([first, captured.reply_2], { now: captured.vsb_one });
-    let heard: any = null;
-    (window as any).SpeechRecognition = class {
-      lang = ''; interimResults = false; maxAlternatives = 1;
-      onresult: any = null; onerror: any = null; onend: any = null;
-      constructor() { heard = this; }
-      start() { /* the browser listens */ }
-      stop() { this.onend?.(); }
+    //  CHANGED ON PURPOSE (G82, FU-2915): heard by the platform's local transcriber, whose answer waits as the first reply does
+    const chat = vi.mocked(axios.post).getMockImplementation()!;
+    const status = vi.mocked(axios.get).getMockImplementation()!;
+    let hears: (text: string) => void = () => undefined;
+    const posted: string[] = [];
+    vi.mocked(axios.get).mockImplementation(async (url: string, c?: any) => (url === '/api/v1/describe/engines'
+      ? { status: 200, data: { engines: { audio: [{ reads: 'the words spoken', state: 'installed' }] } } } : status(url, c)));
+    vi.mocked(axios.post).mockImplementation(async (url: string, body?: any) => {
+      if (url !== '/api/v1/describe/voice') return chat(url, body);
+      posted.push(url);
+      return new Promise(r => { hears = text => r({ status: 200, data: { text } }); });
+    });
+    let recorder: any = null;
+    Object.defineProperty(window.navigator, 'mediaDevices', { configurable: true,
+      value: { getUserMedia: async () => ({ getTracks: () => [{ stop: () => undefined }] }) } });
+    (window as any).MediaRecorder = class {
+      ondataavailable: any = null; onstop: any = null;
+      constructor() { recorder = this; }
+      start() { this.ondataavailable?.({ data: new Blob(['made up: no audio']) }); }
+      stop() { void this.onstop?.(); }
     };
     mount();
     await say(captured.ask_1.message);
     await waitFor(() => expect(sent.length).toBe(1));
     fireEvent.click(screen.getByRole('button', { name: 'Start voice message to avatar' }));
-    expect(heard).not.toBeNull();
+    await waitFor(() => expect(recorder).not.toBeNull());
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop voice message to avatar' }));
+    await waitFor(() => expect(posted.length).toBe(1));
     await act(async () => { first.letGo(); });
     await waitFor(() => expect(replies()).toBe(1));
-    act(() => { heard.onresult({ results: [[{ transcript: captured.ask_2.message }]] }); });
+    act(() => { hears(captured.ask_2.message); });
     await waitFor(() => expect(sent.length).toBe(2));
     expect(sent[1].session_id).toBe(sid1);
     expect(sent[1].message).toBe(captured.ask_2.message);

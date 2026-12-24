@@ -30,7 +30,9 @@ approval, writes a memory, starts a job or reaches a model from what a peer said
 module, stream.py and push.py import none of those), and a peer's task state (input-required among them) is a fact
 about the peer's task, never a question put to anyone here.
 
-The client does not sign its requests: the instance's own key and the private mesh are AP-12's (P17.12).
+SIGNING (G94, W3311, FU-2876): this client signs nothing itself. A request to a MESH peer (another of the Owner's
+instances) is signed by the one sender, over the admitted bytes, with the instance's key and the pre-shared key
+(interop/mesh_private.py, P17.12), or refused; one to any other peer leaves unsigned, as before.
 
 Nothing here listens, approves, pays, publishes or reaches a model; with the switches off nothing leaves."""
 from __future__ import annotations
@@ -202,7 +204,7 @@ def keep_push_key(peer_id: Any, task_id: Any, answered: Dict[str, Any]) -> Dict[
     verify that peer's pushes (push.remember). Only those two values are read from the answer, as data."""
     from agentic_core.interop.a2a import push as PU
     a = ((answered.get("peer_material") or {}).get("answer") or {}) if answered.get("ok") else {}
-    conf = ((a.get("result") or {}).get("pushNotificationConfig") or {}) if isinstance(a, dict) else {}
+    conf = (a.get("result") or {}) if isinstance(a, dict) else {}
     auth = conf.get("authentication") if isinstance(conf, dict) else None
     if not isinstance(auth, dict) or auth.get("scheme") != PU.SCHEME:
         raise PU.Refused(400, "invalid_params", "the peer's answer names no push configuration this platform reads")

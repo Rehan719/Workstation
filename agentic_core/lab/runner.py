@@ -18,10 +18,14 @@ computed" with the reason. STOP (clause 7): the stop file the Owner's `stop` com
 trial; the trials not run are recorded "stopped"."""
 from __future__ import annotations
 
+import copy
+import json
+import math
 import os
 import pathlib
 import re
 import shutil
+import statistics
 import time
 import uuid
 from typing import Any, Callable, Dict, List, Optional
@@ -191,6 +195,47 @@ def _default_teardown(arm: Dict[str, Any]) -> bool:
     return not box.exists()
 
 
+#  G98 (W3334, P17.34) - A DRIVE'S OWN FIGURES AND DATA. A drive may return `measures` (figures, by name) and `data` (what
+#  it observed, as JSON): the trial keeps both, whole, and the arm's measure of each figure is the median over its trials
+#  that passed. A figure named like a score, a figure that is no number, or data past the ceiling is refused:
+#  the trial is kept as an error, with no figure (record.scored_keys: no weighted total is computed, stored or shown)
+MOST_TRIAL_DATA = 256 * 1024
+OWN_MEASURES = ("seconds", "passing_fraction")
+
+
+def drive_measures(state: Any) -> Dict[str, Any]:
+    """{measures, data} of a drive's end state, checked; {} when it returned none."""
+    if not isinstance(state, dict):
+        return {}
+    out: Dict[str, Any] = {}
+    figures, data = state.get("measures"), state.get("data")
+    if figures is not None:
+        if not isinstance(figures, dict) or not all(
+                isinstance(k, str) and k not in OWN_MEASURES and isinstance(v, (int, float))
+                and not isinstance(v, bool) and math.isfinite(v) for k, v in figures.items()):
+            raise ValueError("a drive's measures are finite numbers by name, none of the runner's own names")
+        out["measures"] = dict(figures)
+    if data is not None:
+        if len(json.dumps(data, ensure_ascii=True)) > MOST_TRIAL_DATA:
+            raise ValueError("a trial's data is past the record's ceiling")
+        out["data"] = data
+    bad = record.scored_keys(out)
+    if bad:
+        raise ValueError(f"a trial's result holds {', '.join(bad[:4])}: no weighted total, score or rank is kept")
+    return out
+
+
+def _medians(trials: List[Dict[str, Any]]) -> Dict[str, float]:
+    """Each figure the drive measured: its median over the arm's trials that PASSED (a trial whose figures its verifier
+    refused gives the arm none)."""
+    got: Dict[str, List[float]] = {}
+    for t in trials:
+        for k, v in t["measures"].items() if t["outcome"] == "pass" else ():
+            if k not in OWN_MEASURES:
+                got.setdefault(k, []).append(v)
+    return {k: round(statistics.median(v), 3) for k, v in got.items()}
+
+
 def _arms(defn: Dict[str, Any]) -> List[Dict[str, str]]:
     out = [{"arm": "baseline", "setting": str((defn.get("baseline") or {}).get("commit")
                                               or (defn.get("baseline") or {}).get("setting") or "")}]
@@ -230,7 +275,7 @@ def run_experiment(exp_id: str, root: os.PathLike, *, owner: str = record.OWNER,
                         arm_trials.append(_trial(exp_id, arm["arm"], arm["setting"], seed, n, "stopped",
                                                  "the Owner's stop file was present before this trial"))
                         continue
-                    t0 = time.monotonic()
+                    t0, own = time.monotonic(), {}
                     try:
                         if made is None:
                             #  W2508 (E2) - an experiment whose arms are settings, not commits, makes each arm's
@@ -241,6 +286,7 @@ def run_experiment(exp_id: str, root: os.PathLike, *, owner: str = record.OWNER,
                                 raise Refused("the arm's sandbox carries no tester sandbox marker: nothing is driven")
                         state = drive({**made, "setting": arm["setting"]}, str(seed), n)
                         took = time.monotonic() - t0
+                        own = drive_measures(state)
                         if isinstance(state, dict) and state.get("not_run"):
                             #  W2508 (E2) - a drive that says this arm does not run here: kept as "not run", never pass
                             outcome, why = "not run", str(state["not_run"])[:300]
@@ -258,16 +304,18 @@ def run_experiment(exp_id: str, root: os.PathLike, *, owner: str = record.OWNER,
                     except Exception as e:                  # noqa: BLE001 - an errored trial is kept, as error
                         outcome, why, took = "error", f"{e.__class__.__name__}: {str(e)[:200]}", time.monotonic() - t0
                     arm_trials.append(_trial(exp_id, arm["arm"], arm["setting"], seed, n, outcome, why,
-                                             {"seconds": round(took, 3)},
+                                             {"seconds": round(took, 3), **own.get("measures", {})},
                                              verifier=defn["verifier"]["name"],
                                              verifier_digest=defn["verifier"]["digest"],
                                              drive=defn["drive"]["name"], drive_digest=defn["drive"]["digest"]))
+                    if "data" in own:
+                        arm_trials[-1]["data"] = own["data"]
         finally:
             removed = teardown(made) if made is not None else None
         summary = record.arm_summary(arm_trials)
         arms_out[arm["arm"]] = {"setting": arm["setting"], **summary, "sandbox_removed": removed,
                                 "measures": {"passing_fraction": (summary["passing"] / summary["denominator"])
-                                             if summary["denominator"] else None}}
+                                             if summary["denominator"] else None, **_medians(arm_trials)}}
         trials += arm_trials
     after = record.data_root_digest()
     cal, cal_why = calibration(defn, arms_out)
@@ -310,9 +358,12 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
                      teardown: Optional[Callable[[Dict[str, Any]], bool]] = None,
                      worker: Optional[Callable[[], Dict[str, Any]]] = None,
                      envs: Optional[List[Dict[str, Any]]] = None, keep: bool = True,
-                     require_signed: bool = False) -> Dict[str, Any]:
+                     require_signed: bool = False,
+                     observe: Optional[Callable[[str, Dict[str, Any]], None]] = None) -> Dict[str, Any]:
     """P12.6 clause 2: run a set of environments through this runner, on the floor or a named local slot, external
-    off. Every case is kept with its denominator; a case not run is "not run", never pass.
+    off. Every case is kept with its denominator; a case not run is "not run", never pass. G98 (W3013, P15.15): OBSERVE,
+    where given, is handed a copy of each end state the verifier read (the evaluation harness judges the same states);
+    it changes no verdict and nothing of it is kept here.
 
     G84 (FU-2924): a run with the real sandbox maker (or require_signed) sends only requests the Owner signed: the
     signed record is verified against the pinned key before any sandbox is made (lab/signing.py)."""
@@ -388,6 +439,8 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
             state = drives.DRIVES[e["drive"]["name"]](arm, "0" * 32, 0, e)
             state.setdefault("expected_token", (e.get("initial_state") or {}).get("token"))
             v = verifiers.VERIFIERS[e["verifier"]["name"]](state)
+            if observe is not None:
+                observe(e["id"], copy.deepcopy(state))
             cases.append({"environment": e["id"], "outcome": "pass" if v["verdict"] == verifiers.PASS else "fail",
                           "why": v["why"]})
         except drives.NotRun as x:                          # Owner Sitting 1 (fault 1): not run, never fail

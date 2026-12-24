@@ -117,7 +117,7 @@ export const EntitySpecialists: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const field = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <div data-testid="entity-specialists" className="space-y-3">
-      <h4 className="text-xs font-semibold text-highlight">This entity's own specialists</h4>
+      <h4 className="text-xs font-semibold text-accent-2">This entity's own specialists</h4>
       {readError ? (
         <p data-testid="specialists-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read this entity's roster — {readError}
@@ -127,7 +127,7 @@ export const EntitySpecialists: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       ) : (
         <>
           <div className="space-y-1 border border-subtle rounded-lg p-3">
-            <p data-testid="specialists-recommendation" className={`text-xs leading-relaxed ${roster.recommendation.recommended ? 'text-highlight font-bold' : 'text-ink-muted'}`}>
+            <p data-testid="specialists-recommendation" className={`text-xs leading-relaxed ${roster.recommendation.recommended ? 'text-accent-2 font-bold' : 'text-ink-muted'}`}>
               {roster.recommendation.said}
             </p>
             <p data-testid="specialists-charge" className="text-xs text-ink-muted leading-relaxed">{roster.recommendation.charge}</p>

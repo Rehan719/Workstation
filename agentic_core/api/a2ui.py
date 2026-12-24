@@ -11,13 +11,18 @@ POST /api/v1/a2ui/action   {action}
     What a button does: the registry's page for an ordinary action, or a refusal (an action of a trusted kind, or one
     the registry does not map). NOTHING IS EXECUTED: the page where a person does the operation is opened, and its
     own controls do it.
-Both answer the person signed in (with sign-in off, the install's person); neither reaches a model but the first's
+GET  /api/v1/a2ui/arrivals/{task_id}         (G97, FU-2789) the view an A2A peer sent with a task, for the person that task
+    waits for: checked now by the same validator and guard, as inert HTML for a frame whose sandbox attribute is empty,
+    or its refusals (interop/a2ui/remote.py). Refused whole while A2A_LISTEN is off or the A2UI schema is not vendored.
+POST /api/v1/a2ui/arrivals/{task_id}/action  {action}   (G97, FU-2911) the one action that acts: the first press files a
+    person's approval, the next runs it through interop/admit.py's order (interop/a2ui/act.py).
+The first two answer the person signed in (with sign-in off, the install's person); neither reaches a model but the first's
 generation, through the gateway."""
 from __future__ import annotations
 
 from typing import Any, Dict
 
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Body, Depends, HTTPException
 
 from agentic_core.auth.core import get_current_user
 
@@ -40,3 +45,25 @@ async def a2ui_action(body: Dict[str, Any] = Body(default_factory=dict),
     """Where a button leads, or why it leads nowhere (see the module). Nothing is executed."""
     from agentic_core.interop.a2ui import trusted
     return trusted.resolve_action((body if isinstance(body, dict) else {}).get("action"))
+
+
+@router.get("/arrivals/{task_id}")
+async def a2ui_arrival(task_id: str, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """The view an A2A peer sent with a task, checked now, for the person the task waits for (see the module)."""
+    from agentic_core.interop.a2ui import act, remote
+    try:
+        task, _principal = act.task_for(task_id, user)
+    except act.Refused as r:
+        raise HTTPException(status_code=r.status, detail=str(r)) from None
+    return {"task_id": task["id"], "arrival": remote.from_a2a(task["message"])}
+
+
+@router.post("/arrivals/{task_id}/action")
+async def a2ui_arrival_action(task_id: str, body: Dict[str, Any] = Body(default_factory=dict),
+                              user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """Press the acting button of a view an A2A peer sent (see the module and interop/a2ui/act.py)."""
+    from agentic_core.interop.a2ui import act
+    try:
+        return await act.press(task_id, (body if isinstance(body, dict) else {}).get("action"), user)
+    except act.Refused as r:
+        raise HTTPException(status_code=r.status, detail=str(r)) from None

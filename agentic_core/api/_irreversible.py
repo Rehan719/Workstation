@@ -126,6 +126,9 @@ NOT_YET_ASKED = {
     "DELETE /api/v1/qep/children/challenge/{child}": "a challenge removed from a child is set again by the guardian",
     "DELETE /api/v1/qep/children/circle": "leaving a circle is undone by joining it again; the child's record is kept",
     "DELETE /api/v1/qep/circle/events/{event_id}/entry": "leaving an event is undone by entering it again",
+    "DELETE /api/v1/qep/circle/kept-results/{kept_id}": ("G81 (FU-2936) - the findings a learner kept for their teacher: "
+                                                         "scoring the take again gives them again to keep; taking a "
+                                                         "consent back is never slowed by a word to type"),
     "DELETE /api/v1/qep/circle/shares/{share_id}": "a share ended is shared again by its owner; nothing of theirs is lost",
     "DELETE /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}": "a placement cleared is placed again (ids only)",
     "DELETE /api/v1/wellbeing/entries/{entry_id}/share": "a share ended is shared again by its owner",

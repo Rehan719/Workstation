@@ -5,6 +5,7 @@
 // flags: a flagged case says so, and nothing here hides or removes anything. The counts are the platform's, of people
 // who gave permission, never fewer than the minimum group size ("too few to show"), never naming anyone.
 import React, { useCallback, useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { apiJson, errorMessage } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 
@@ -86,6 +87,7 @@ export const ModerationQueue: React.FC = () => {
   const m = summary.moderation;
   return (
     <section data-testid="moderation" className="space-y-3">
+      <HoldMark id="H58" />
       <h2 className="text-sm font-black text-ink uppercase tracking-wide">{t('moderation.title', 'Moderation queue')}</h2>
       <p className="text-xs text-ink-muted">
         Moderators: {m.moderators.filter(x => !x.ended_on).map(x => x.account).join(', ') || 'none rostered (the Owner rosters one on the machine)'}.

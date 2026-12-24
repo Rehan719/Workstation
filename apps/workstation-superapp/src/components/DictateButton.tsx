@@ -97,7 +97,7 @@ export const DictateButton: React.FC<DictateButtonProps> = ({ onTranscript, lang
         {...({ 'aria-pressed': listening ? 'true' : 'false' } as { 'aria-pressed': 'true' | 'false' })}
         aria-label={listening ? 'Stop dictation' : 'Dictate by voice'} title={listening ? 'Listening — click to stop' : 'Dictate by voice'}
         className={`text-xs font-semibold px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-all ${
-          listening ? 'bg-accent/15 border-aura/40 text-accent' : 'bg-surface border-subtle text-ink-muted hover:text-ink'
+          listening ? 'bg-accent/15 border-accent/40 text-accent' : 'bg-surface border-subtle text-ink-muted hover:text-ink'
         }`}>
         {listening ? <Loader2 size={11} className="animate-spin" /> : <Mic size={11} />} {listening ? 'Listening…' : 'Dictate'}
       </button>

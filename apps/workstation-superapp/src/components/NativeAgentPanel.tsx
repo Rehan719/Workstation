@@ -142,7 +142,7 @@ export const NativeAgentPanel: React.FC = () => {
             onChange={e => setTier(e.target.value)}
             disabled={loadingTiers}
             aria-label="Owned model resource"
-            className="flex-1 bg-surface border border-subtle rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink-secondary focus:outline-none focus:border-aura transition-colors disabled:opacity-50"
+            className="flex-1 bg-surface border border-subtle rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink-secondary focus:outline-none focus:border-accent transition-colors disabled:opacity-50"
           >
             {selectable.map(t => (
               <option key={t.id} value={t.id}>
@@ -171,7 +171,7 @@ export const NativeAgentPanel: React.FC = () => {
       </div>
 
       {notice && (
-        <div className="shrink-0 px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/20">
+        <div className="shrink-0 px-3 py-1.5 bg-warn/10 border-b border-warn/20">
           <p className="text-xs font-bold text-warn">{notice}</p>
         </div>
       )}
@@ -211,7 +211,7 @@ export const NativeAgentPanel: React.FC = () => {
             <div
               className={`max-w-[95%] rounded-2xl px-3 py-2 text-xs leading-relaxed font-medium whitespace-pre-wrap ${
                 m.role === 'user'
-                  ? 'bg-accent/10 border border-aura/20 text-ink rounded-tr-sm'
+                  ? 'bg-accent/10 border border-accent/20 text-ink rounded-tr-sm'
                   : 'bg-overlay border border-subtle text-ink-secondary rounded-tl-sm'
               }`}
             >
@@ -236,7 +236,7 @@ export const NativeAgentPanel: React.FC = () => {
         {sendError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2"
+            className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2"
           >
             <AlertTriangle size={11} className="text-danger shrink-0 mt-0.5" />
             <p className="text-xs font-bold text-danger leading-relaxed">{sendError}</p>
@@ -258,7 +258,7 @@ export const NativeAgentPanel: React.FC = () => {
           }}
           placeholder="Ask the in-house assistant… (Enter to send)"
           rows={2}
-          className="flex-1 resize-none bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura transition-colors leading-relaxed custom-scrollbar"
+          className="flex-1 resize-none bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent transition-colors leading-relaxed custom-scrollbar"
         />
         <button
           type="button"

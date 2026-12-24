@@ -47,7 +47,7 @@ export const BooksFiguresPanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const rec = books.reconciliation;
   return (
     <div data-testid="books-figures" className="space-y-3">
-      <h4 className="text-xs font-semibold text-highlight">Figures, each with its label</h4>
+      <h4 className="text-xs font-semibold text-accent-2">Figures, each with its label</h4>
       <p data-testid="books-said" className="text-xs text-ink-secondary">{books.said}</p>
       {ORDER.map(label => {
         const rows = books.figures.filter(f => f.label === label);

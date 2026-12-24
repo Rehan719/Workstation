@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useThemeIfProvided, type Appearance } from '../theme/ThemeContext';
 
@@ -61,6 +62,7 @@ export const AppearanceToggle: React.FC = () => {
 
   return (
     <div ref={wrap} className="relative" onKeyDown={open ? onMenuKey : undefined}>
+      <HoldMark id="H41" />
       <button ref={button} type="button" aria-haspopup="menu" aria-expanded={open} aria-controls="appearance-menu"
         aria-label="Appearance" title="Appearance: Light, Dark or Follow this device" data-testid="appearance-toggle"
         onClick={() => (open ? close() : openAt(current))} onKeyDown={onButtonKey}

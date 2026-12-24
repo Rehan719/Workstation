@@ -367,6 +367,12 @@ PROCESS_MEMORY = {
     "agentic_core/interop/agui/adapter.py:_LIVE": _pm(False, "per owner (W3313): each live run's id, its producing "
                                                              "task, its owner's log folder (a digest of the account "
                                                              "id) and how many readers it has; " + _COUNTS),
+    #  G86 (FU-2999) - a coding agent's turns a person delegated and no job has run yet: repository text, dropped when the
+    #  job runs or its delegation expires (an hour at most from ask(); at most 50 held)
+    "agentic_core/interop/acp_client/cascade.py:_PENDING": _pm(
+        True, "per scope (a scope: one person's single-use delegation, G86; no route reads it): one admitted turn's "
+              "prompt to a coding agent (repository text), its commission and delegation ids; ends when its job runs or "
+              "its delegation expires"),
     "agentic_core/api/agent_hub.py:_SSE_CLIENTS": _pm(False, "open stream connections per account (W1703); "
                                                              "no record"),
     "agentic_core/api/agent_hub.py:_HANDOFFS_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "

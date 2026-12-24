@@ -1,4 +1,4 @@
-import { apiJson } from '../lib/api';   // the app's one reader of an answer, imported as every page imports it (test_w927)
+import { ApiError, apiJson } from '../lib/api';   // the app's one reader of an answer, imported as every page imports it (test_w927)
 
 //  W1775 and W1776 (merged round M29; P5.17) - HOLD H27: the Quran platform's device features (hearing yourself, the
 //  offline copy, high contrast and a local reminder) are built and held from the public, ON for the Owner's review
@@ -14,6 +14,7 @@ export interface DeviceHold {
   hear_yourself_said?: string;       // the sentence shown beside the recorder, in the server's words
   offline_said?: string;             // what the offline copy keeps and where, in the server's words
   reminder_said?: string;            // that a reminder is the browser's own, in the server's words
+  unread?: boolean;                  // G81 (FU-2126) - the server could not be reached, so it did not answer at all
 }
 
 export const HELD: DeviceHold = { hold: 'H27', open: false, said: '' };
@@ -23,7 +24,8 @@ export async function readDeviceHold(): Promise<DeviceHold> {
   try {
     const d = await apiJson<DeviceHold>(DEVICE_FEATURES_ROUTE);
     return d && typeof d === 'object' && d.open === true ? d : { ...HELD, said: String((d as DeviceHold | null)?.said ?? '') };
-  } catch {
-    return HELD;                     // not read: held, as for everyone the server does not open it for
+  } catch (e) {
+    //  not read: held, as for everyone the server does not open it for (G81: and said to be unread, when no answer came)
+    return e instanceof ApiError ? HELD : { ...HELD, unread: true };
   }
 }

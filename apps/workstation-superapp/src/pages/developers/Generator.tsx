@@ -155,7 +155,7 @@ export const Generator: React.FC = () => {
                   const active = artefactType === t.id;
                   return (
                     <button key={t.id} type="button" onClick={() => pickType(t.id)}
-                      className={`flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-all ${active ? 'border-aura bg-accent/5 text-ink' : 'border-subtle bg-overlay/50 text-ink-muted hover:border-subtle'}`}>
+                      className={`flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-all ${active ? 'border-accent bg-accent/5 text-ink' : 'border-subtle bg-overlay/50 text-ink-muted hover:border-subtle'}`}>
                       <Icon size={16} className={active ? 'text-accent' : ''} />
                       <span className="text-xs font-black uppercase tracking-widest">{t.label}</span>
                     </button>
@@ -168,14 +168,14 @@ export const Generator: React.FC = () => {
               <div>
                 <label className="text-xs font-semibold text-ink-muted block mb-1">Format</label>
                 <select value={format} onChange={e => setFormat(e.target.value)} aria-label="Output format"
-                  className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura">
+                  className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent">
                   {FORMATS.map(f => <option key={f} value={f}>{f}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-xs font-semibold text-ink-muted block mb-1">Domain</label>
                 <select value={domain} onChange={e => setDomain(e.target.value)} aria-label="Domain"
-                  className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura">
+                  className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent">
                   {DOMAINS.map(d => <option key={d} value={d}>{d.charAt(0).toUpperCase() + d.slice(1)}</option>)}
                 </select>
               </div>
@@ -184,7 +184,7 @@ export const Generator: React.FC = () => {
             <div>
               <label className="text-xs font-semibold text-ink-muted block mb-1 flex items-center gap-1.5"><Cpu size={10} /> Owned Resource</label>
               <select value={model} onChange={e => setModel(e.target.value)} aria-label="Owned resource / model preference"
-                className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-aura">
+                className="w-full bg-surface border border-subtle rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent">
                 {MODELS.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
               </select>
             </div>
@@ -194,7 +194,7 @@ export const Generator: React.FC = () => {
               <textarea value={spec} onChange={e => setSpec(e.target.value)} rows={5}
                 placeholder="Describe the artefact to generate — e.g. 'a REST endpoint that validates and stores a user record'"
                 aria-label="Artefact specification"
-                className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-aura resize-none" />
+                className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-accent resize-none" />
             </div>
 
             <button type="button" onClick={handleRun} disabled={!spec.trim() || running}
@@ -220,11 +220,11 @@ export const Generator: React.FC = () => {
               {result?.output && (
                 <div className="flex gap-2">
                   <button type="button" onClick={handleCopy}
-                    className="flex items-center gap-1.5 px-3 py-1.5 border border-subtle text-ink-muted rounded-xl text-xs font-semibold hover:text-ink hover:border-aura/50 transition-colors">
+                    className="flex items-center gap-1.5 px-3 py-1.5 border border-subtle text-ink-muted rounded-xl text-xs font-semibold hover:text-ink hover:border-accent/50 transition-colors">
                     {copied ? <><Check size={10} className="text-ok" /> Copied</> : <><Copy size={10} /> {copyMsg ? 'Copy failed' : 'Copy'}</>}
                   </button>
                   <button type="button" onClick={handleExport}
-                    className="flex items-center gap-1.5 px-3 py-1.5 border border-subtle text-ink-muted rounded-xl text-xs font-semibold hover:text-ink hover:border-aura/50 transition-colors">
+                    className="flex items-center gap-1.5 px-3 py-1.5 border border-subtle text-ink-muted rounded-xl text-xs font-semibold hover:text-ink hover:border-accent/50 transition-colors">
                     <Download size={10} /> Export
                   </button>
                 </div>

@@ -106,7 +106,7 @@ const RequestAllocation: React.FC = () => {
       <input aria-label="Amount (WST)" value={amount} onChange={e => setAmount(e.target.value)} placeholder="amount in WST" inputMode="decimal" className={`${field} w-32`} />
       <input aria-label="Purpose" value={purpose} onChange={e => setPurpose(e.target.value)} placeholder="what it is for" className={`${field} w-64`} />
       <button type="button" onClick={ask} disabled={!ready}
-        className="text-xs font-black uppercase px-3 py-2 rounded-lg border border-aura/40 text-accent disabled:opacity-40">request the allocation</button>
+        className="text-xs font-black uppercase px-3 py-2 rounded-lg border border-accent/40 text-accent disabled:opacity-40">request the allocation</button>
       {said && <p data-testid="wallet-allocation-request-said" className="basis-full text-xs text-warn">{said}</p>}
     </div>
   );
@@ -194,18 +194,18 @@ export const Wallet: React.FC = () => {
         </div>
       </header>
       {statusErr && (
-        <p data-testid="wallet-status-unread" className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn">{statusErr}</p>
+        <p data-testid="wallet-status-unread" className="text-xs font-bold px-2 py-1 rounded bg-warn/20 text-warn">{statusErr}</p>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
         <BalanceCard label="Utilisation" value={fund ? `${fund.utilisation_pct}%` : '—'} icon={Activity} color="text-danger" />
         <BalanceCard label="Fund Health" value={health} icon={ShieldCheck} color={health === 'HEALTHY' ? 'text-accent' : 'text-warn'} />
-        <BalanceCard label="Allocations" value={fund ? String(fund.allocation_count ?? '—') : '—'} icon={CreditCard} color="text-highlight" />
+        <BalanceCard label="Allocations" value={fund ? String(fund.allocation_count ?? '—') : '—'} icon={CreditCard} color="text-accent-2" />
         {/* W981 (FU-399 part 14) - the pool as the fund states it: rounded to whole millions, 10,000 WST read "0M WST" */}
         <BalanceCard label="Total Pool" value={fund ? `${fund.total_capital.toLocaleString()} WST` : '—'} icon={Star} color="text-accent" />
       </div>
 
-      <div className="p-12 glass-card bg-accent/5 border-aura/20 flex items-center justify-between">
+      <div className="p-12 glass-card bg-accent/5 border-accent/20 flex items-center justify-between">
          <div className="flex items-center gap-6">
             <div className="p-4 bg-accent/20 rounded-2xl text-accent">
                <Landmark size={32} />
@@ -224,10 +224,10 @@ export const Wallet: React.FC = () => {
         <h3 className="text-xl font-bold mb-2">Allocation Requests</h3>
         <p className="text-xs text-ink-muted font-bold mb-6">A request moves nothing. It is held at Change Control until an explicit decision approves it, and it is applied when the same allocation is requested again.</p>
         {portfolioErr && (
-          <p data-testid="wallet-portfolio-error" className="text-xs font-bold px-2 py-1 rounded bg-rose-500/20 text-danger mb-3">{portfolioErr}</p>
+          <p data-testid="wallet-portfolio-error" className="text-xs font-bold px-2 py-1 rounded bg-danger/20 text-danger mb-3">{portfolioErr}</p>
         )}
         {requestsUnread !== null && (
-          <p data-testid="wallet-requests-unread" className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn mb-3">{requestsUnread}</p>
+          <p data-testid="wallet-requests-unread" className="text-xs font-bold px-2 py-1 rounded bg-warn/20 text-warn mb-3">{requestsUnread}</p>
         )}
         {!portfolioErr && listed !== null && (
           <p data-testid="wallet-requests-listed" className="text-xs text-ink-muted mb-3">Listed: {listed}</p>
@@ -253,7 +253,7 @@ export const Wallet: React.FC = () => {
           ))}
         </div>
         {reversals === null && (
-          <p data-testid="wallet-reversals-unread" className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn mt-3">{reversalsBasis}</p>
+          <p data-testid="wallet-reversals-unread" className="text-xs font-bold px-2 py-1 rounded bg-warn/20 text-warn mt-3">{reversalsBasis}</p>
         )}
         {reversals && reversals.length > 0 && (
           <div className="mt-6 space-y-2" data-testid="wallet-reversal-requests">
@@ -289,14 +289,14 @@ export const Wallet: React.FC = () => {
           <div className="space-y-4">
             {allocBasis !== null && (
               <p data-testid="wallet-allocations-incomplete" title={allocBasis || undefined}
-                 className="text-xs font-bold px-2 py-1 rounded bg-amber-500/20 text-warn">
+                 className="text-xs font-bold px-2 py-1 rounded bg-warn/20 text-warn">
                 allocations are missing from this portfolio — the fund store could not be read whole
               </p>
             )}
             {allocations.map((alloc) => (
               <div key={alloc.allocation_id} className="flex items-center justify-between p-6 rounded-2xl bg-surface-raised/30 border border-slate-700/50">
                  <div className="flex items-center gap-4">
-                   <div className="p-2 rounded-lg bg-vital/10 text-danger">
+                   <div className="p-2 rounded-lg bg-danger/10 text-danger">
                      <ArrowDownLeft size={20} />
                    </div>
                    <div>

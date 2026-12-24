@@ -273,9 +273,11 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
           </div>
         </Dialog>
         {/* review 1 of D03: the Output sheet is not modal - it sits above the footer, as it did, and the composer below
-            it stays usable while it is open (Escape inside it, or Output again, closes it) */}
+            it stays usable while it is open (Escape inside it, or Output again, closes it). G79 (FU-3029, P11.9): it is
+            still a dialog, so it holds Tab - focus moves in as it opens and Tab never leaves it while focus is inside;
+            a tap on the composer moves focus out */}
         <Dialog open={mobileOutputOpen} onClose={() => setMobileOutputOpen(false)} title="Output" hideTitle variant="sheet-bottom"
-          modal={false} frameClassName="inset-x-0 top-1/4 bottom-24 w-full h-auto"
+          modal={false} holdTab frameClassName="inset-x-0 top-1/4 bottom-24 w-full h-auto"
           data-testid="mobile-output-sheet"
           panelClassName="bg-sovereign border-t border-slate-800 rounded-t-2xl @container shadow-2xl">
           {sovereignOutput}

@@ -1,0 +1,89 @@
+{
+ "about": "HAND-WRITTEN STAND-INS, not recordings taken from any payment processor (G97, FU-2794, P17.27): requests and answers shaped to a processor's test API, with made-up ids, amounts in whole minor units and livemode false throughout. No key, person, card or address is in this file. FU-3059 replaces them with real test-mode recordings once the Owner has chosen a processor.",
+ "basis": "from memory; the export shape is unverified",
+ "verified": "not verified against the live service",
+ "exchanges": [
+  {
+   "operation": "checkout_session.create",
+   "request": {
+    "amount": 1250,
+    "currency": "gbp",
+    "reference": "order-0001"
+   },
+   "response": {
+    "id": "cs_test_standin0001",
+    "object": "checkout.session",
+    "livemode": false,
+    "amount": 1250,
+    "currency": "gbp",
+    "payment_status": "unpaid",
+    "payment_intent": "pi_standin0001",
+    "reference": "order-0001"
+   }
+  },
+  {
+   "operation": "payment_intent.create",
+   "request": {
+    "amount": 1250,
+    "currency": "gbp",
+    "reference": "order-0001"
+   },
+   "response": {
+    "id": "pi_standin0001",
+    "object": "payment_intent",
+    "livemode": false,
+    "amount": 1250,
+    "currency": "gbp",
+    "status": "requires_confirmation",
+    "reference": "order-0001"
+   }
+  },
+  {
+   "operation": "payment_intent.confirm",
+   "request": {
+    "payment_intent": "pi_standin0001"
+   },
+   "response": {
+    "id": "pi_standin0001",
+    "object": "payment_intent",
+    "livemode": false,
+    "amount": 1250,
+    "currency": "gbp",
+    "status": "succeeded"
+   }
+  },
+  {
+   "operation": "payment_intent.confirm",
+   "request": {
+    "payment_intent": "pi_standin_declined"
+   },
+   "response": {
+    "id": "pi_standin_declined",
+    "object": "payment_intent",
+    "livemode": false,
+    "amount": 1250,
+    "currency": "gbp",
+    "status": "requires_payment_method",
+    "last_payment_error": {
+     "code": "card_declined"
+    }
+   }
+  },
+  {
+   "operation": "refund.create",
+   "request": {
+    "payment_intent": "pi_standin0001",
+    "amount": 500
+   },
+   "response": {
+    "id": "re_standin0001",
+    "object": "refund",
+    "livemode": false,
+    "amount": 500,
+    "currency": "gbp",
+    "payment_intent": "pi_standin0001",
+    "status": "succeeded"
+   }
+  }
+ ]
+}

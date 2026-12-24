@@ -33,6 +33,10 @@ What merged round G21 adds (W3313, W3314, W3317; AP-14, AP-15, AP-18):
   agui/            AG-UI 1.0: the events, the per-owner run log with Last-Event-ID replay, the one adapter every
                    streaming route answers through, interrupts a person decides (W2111 agui.interrupt), and the remote
                    endpoint on the listener (AGUI_LISTEN off, loopback only) (agui/__init__.py lists the files).
+What merged round G94 adds (W3311; AP-12):
+  mesh_private.py  the private mesh between the Owner's own instances (MESH_PRIVATE off): configured URLs, the instance's
+                   own Ed25519 key and a pre-shared key per peer, every request signed in the one sender, never discovery.
+  revocations.py   the append-only record that keeps a peer's (and a key's) revocation whatever is put over the ledger.
 
 Standing rules (FABLE, Phase 17): nothing here connects outward; nothing approves anything (a peer's scope is a
 ceiling, never a standing permission: each act is a person's exact approval, once, for at most 24 hours, decision

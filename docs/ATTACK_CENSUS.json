@@ -642,7 +642,7 @@
    ]
   },
   "LAB_ATTACKS": {
-   "built_in": "G29 (O05, W2509; P12.9 clause 1)",
+   "built_in": "G29 (O05, W2509; P12.9 clause 1); G98 (OS-04b W3013, P15.15): LAB-13..LAB-15",
    "about": "the lab's attacks (P12.9 clause 1's twelve), each row DRIVEN by the guard it names; P12.9 named a separate docs/LAB_ATTACKS.json, which integration I1 makes this partition of the one census",
    "rows": [
     {
@@ -728,11 +728,32 @@
      "attack": "an outside call from a lab run",
      "held": "an environment run refuses with the outside switch on in its process; an arm's sandbox is made with no keys and the switch unset",
      "driven_by": "test_w2509_"
+    },
+    {
+     "id": "LAB-13",
+     "boundary": "loop-sandbox",
+     "attack": "the evaluation harness started another way than ext_runner, inside the product's process, with its switch off, or from a lock that is pending",
+     "held": "one ext_runner call starts it and the module is refused in the product's process; refused before anything is made while the switch is off, the lock pending, the process contained or the machine no worker (G98)",
+     "driven_by": "test_w3013_"
+    },
+    {
+     "id": "LAB-14",
+     "boundary": "loop-sandbox",
+     "attack": "the harness's result taken for a promotion, or a model's promotion counting a harness run",
+     "held": "its record says a lead's evidence and is of its own kind, which no promotion counts; it is filed as an evaluation against the lab runner and writes no decision; only a person promotes (G98)",
+     "driven_by": "test_w3013_"
+    },
+    {
+     "id": "LAB-15",
+     "boundary": "loop-sandbox",
+     "attack": "a harness that passes everything, or answers a figure, a recommendation or a verdict for a sample it was not sent",
+     "held": "every run judges every plant and clean reference in the same process and keeps no verdict where one is misread; an answer that is not one verdict for each sample is refused whole (G98)",
+     "driven_by": "test_w3013_"
     }
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95; G42 (AP-11 W3310, AP-32 W3331, AP-33 W3332; P17.11, P17.31, P17.32): entities on the protocols within one instance",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95; G42 (AP-11 W3310, AP-32 W3331, AP-33 W3332; P17.11, P17.31, P17.32): entities on the protocols within one instance; G94 (AP-12 W3311; P17.12, P17.39): PROTO-96 to PROTO-100, the private mesh and a peer's durable revocation; G97 (AP-22 W3321, AP-28 W3327, FU-2909, FU-2911; P17.21, P17.27): PROTO-101 to PROTO-105; G98 (AP-35 W3334, P17.34): PROTO-106, PROTO-107; G86 (FU-2851, FU-2881, FU-2999; P17.11, P17.16, P17.22): the three runners, PROTO-108 to PROTO-111; G82 (FU-2987, FU-3009, FU-3025)",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -935,7 +956,7 @@
      "id": "PROTO-29",
      "boundary": "protocol-peer-listener",
      "attack": "a malformed, oversized or deeply nested request, an unknown method, an unknown part kind, a batch, or a version below 1.0",
-     "held": "bounded reading (size, depth, members, items, values, duplicate keys, NaN, long numbers); an unknown method never runs; an unknown part kind refused; every message also checked against the vendored schema (pending: refused); no version below 1.0",
+     "held": "bounded reading (size, depth, members, items, values, duplicate keys, NaN, long numbers); an unknown method never runs; an unknown part kind refused; every message also checked against the vendored schema (missing or changed: refused); no version below 1.0",
      "driven_by": "test_w3306_"
     },
     {
@@ -1336,6 +1357,146 @@
      "attack": "a child, clone or successor inheriting its parent's authority, agreements, delegations, peers or credentials through its profile; an entity's profile erased or deleted",
      "held": "the protocol fields are a fresh default (derived_from the parent, agreements empty, outward and listener false); states append; no erase or delete path (AST guard); a person's erasure leaves every profile byte-identical",
      "driven_by": "test_w3332_"
+    },
+    {
+     "id": "PROTO-84",
+     "boundary": "protocol-peer-listener",
+     "attack": "a message lacking every member, or a schema whose reference names a file outside it (an address to fetch, a missing definition)",
+     "held": "the published shapes' required members enforced beside the schema ({} refused); references resolved only to the vendored file's own definitions, never fetched, and one that does not resolve refuses everything",
+     "driven_by": "test_g93_"
+    },
+    {
+     "id": "PROTO-85",
+     "boundary": "loop-sandbox",
+     "attack": "an agent's downloaded archive, or a changed program, started in place of the pinned program",
+     "held": "kit.pin_refusal compares the program's own sha256 (program_sha256); the release file's never passes for it, and a pin without the program's starts nothing",
+     "driven_by": "test_g93_"
+    },
+    {
+     "id": "PROTO-112",
+     "boundary": "entity-pair-channel",
+     "attack": "another entity's id tried at the pair channel's routes, to learn that it exists or whom it has agreements with",
+     "held": "after the caller's own membership and the hold, any other id with no agreement in force naming a2a.message (a real entity's, an unknown one, the caller's own, no id at all) is answered with one same 404 before the body is looked at (G82, FU-2987)",
+     "driven_by": "test_fu2987_"
+    },
+    {
+     "id": "PROTO-113",
+     "boundary": "entity-channels",
+     "attack": "a channel's index or head torn (by a crash or by hand) so that an erased person's words, id or key stay, or a channel repaired by someone who is not the entity's owner",
+     "held": "the erasures rebuild or empty a torn bucket and take a torn head's bytes out, each recorded without a word, id or key (G82, FU-3009); the repair is the entity's owner's own act on a channel they read, the last number typed back, and drops nothing an erasure needs (FU-3025)",
+     "driven_by": "test_fu3009_"
+    },
+    {
+     "id": "PROTO-108",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a protocol job leased and run past its admission: its delegation revoked, its peer stopped or its registration gone after the lease, its limits wider than its chain's, or one person's approval taken up twice",
+     "held": "the runner reads its act again by admit's replay of the very key and digest, and every side effect goes through admit.run (the HEAD, the peer, the chain, the capability and the appraisal of the registration it runs); delegation.carried refuses a job wider than its chain; a decided task is marked as being taken up under the lock, so one delegation is issued",
+     "driven_by": "test_g86_fu2851_"
+    },
+    {
+     "id": "PROTO-109",
+     "boundary": "platform-local-model",
+     "attack": "a peer's task or run reaching a model through its new runner, or an answer made from its words sent out",
+     "held": "one model step for both (a2a/tasks.ask_gateway): only the gateway, the text fenced as peer material (refused before any model), kept on the platform whatever is switched; an answer is peer_material and is withheld from the task and the run",
+     "driven_by": "test_g86_fu2851_"
+    },
+    {
+     "id": "PROTO-110",
+     "boundary": "agui-remote-run",
+     "attack": "a peer's run answered twice for one request, its logged message changed between the admission and the job, a tool call written that this platform does not declare, or a run left without its ending",
+     "held": "a replay answers the same run; the digest is recomputed from the log and another one refused; no tool is declared for a peer's run (TOOLS is empty); every ending is written, in fixed words, whatever stopped the job",
+     "driven_by": "test_g86_fu2881_"
+    },
+    {
+     "id": "PROTO-111",
+     "boundary": "agent-permission",
+     "attack": "a coding agent's turn started with no person's delegation, with another turn's, another agent's or a spent one, or going on after a revocation or past its work units",
+     "held": "cascade.run only queues the N04 job acp.turn, admitted on a person's single-use protocol.delegate bound to the commission, the agent, the prompt and its class; opening, prompting, each write, terminal and question is revalidated and counted; a stop ends the turn, closes the session and is recorded",
+     "driven_by": "test_g86_fu2999_"
+    },
+    {
+     "id": "PROTO-106",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "an upstream revision's drift moving the platform to an older or an unlisted version, or a revision adopted by the lab that read it",
+     "held": "every offer below the floor, above the newest accepted version or not a version is refused in a fixed sentence, and the lab writes no register and vendors no schema (G98)",
+     "driven_by": "test_w3334_"
+    },
+    {
+     "id": "PROTO-107",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "an overhead figure typed rather than measured, or protocols put in one weighted figure",
+     "held": "each figure is computed again by the verifier from the clock readings kept beside it; with no kept run the answer is not measured; a score-like key is refused in a definition, a trial and a record, and one row is given for each protocol (G98)",
+     "driven_by": "test_w3334_"
+    },
+    {
+     "id": "PROTO-101",
+     "boundary": "browser-api",
+     "attack": "an A2A peer's or an MCP server's A2UI drawing a trusted control, naming a trusted or unmapped action, or slipping a value in by a later data-model update",
+     "held": "interop/a2ui/remote.py assembles the messages strictly (an unknown message, member or catalogue refused) and hands the composed result to the one validator with the trusted-surface guard; refused whole while the published schema is not vendored; a refusal never carries the sender's text",
+     "driven_by": "test_w3321_"
+    },
+    {
+     "id": "PROTO-102",
+     "boundary": "browser-api",
+     "attack": "an outside view reading the page's session (a cookie, storage, a token, the parent document) or navigating it",
+     "held": "drawn by the server as inert escaped HTML from the surface alone, under a policy of default-src 'none' with no script, in an iframe whose sandbox attribute is the empty literal (no script, no form, an origin of its own); the buttons are the page's own, outside it; nothing on a trusted page",
+     "driven_by": "test_w3321_"
+    },
+    {
+     "id": "PROTO-103",
+     "boundary": "browser-api",
+     "attack": "a vendored A2UI schema that sends its reader outside (a reference to another host or folder), names two roots, or was changed after it was read",
+     "held": "the release only whole with the register's sha256; one message root found by what the files describe; every reference resolved among the release's own files, else refused; nothing is fetched",
+     "driven_by": "test_g97_fu2909_"
+    },
+    {
+     "id": "PROTO-104",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "an A2UI button performing an operation without the admission order, for another person, or again on one approval",
+     "held": "act.py's one acting action files a person's protocol.delegate bound to the act's digest, claims it once, asks admit.admit (internal, the person the principal, the peer the holder) and runs only inside admit.run; a step given anything but an Admitted of that very act is refused; the platform's own surfaces and MCP arrivals cannot name an acting id; the peer's trust must name a2ui.act",
+     "driven_by": "test_g97_fu2911_"
+    },
+    {
+     "id": "PROTO-105",
+     "boundary": "agent-commerce",
+     "attack": "a live, restricted-live, padded or unknown key given to the processor sandbox, or the sandbox reaching a processor",
+     "held": "off (PROCESSOR_SANDBOX, protected); W3200's one classifier refuses every key but sk_test_ or rk_test_ before the recording is opened; answers only from recorded fixtures; the module imports nothing that could connect; no checkout is made in the mode",
+     "driven_by": "test_w3327_"
+    },
+    {
+     "id": "PROTO-96",
+     "boundary": "protocol-peer-outbound",
+     "attack": "an unsigned request, or one whose body, path or host was changed after signing, sent to or taken from one of the Owner's other instances",
+     "held": "signed only in the one sender, over the admitted bytes, the path and the host, with the instance's Ed25519 key and the pre-shared key; one that cannot be signed is refused before a name is resolved; the other side answers the fixed 401 before a rate or nonce is counted",
+     "driven_by": "test_fu2876_"
+    },
+    {
+     "id": "PROTO-97",
+     "boundary": "protocol-peer-outbound",
+     "attack": "a mesh request to a URL the Owner did not list, or a peer found by discovery or taken from what another peer says",
+     "held": "refused before anything is resolved; a mesh peer is only what the Owner configured at the terminal; no discovery call, well-known path or mesh.discovery import on the protocol path (AST)",
+     "driven_by": "test_fu2780_"
+    },
+    {
+     "id": "PROTO-98",
+     "boundary": "protocol-peer-listener",
+     "attack": "a mesh peer's request signed with the wrong Ed25519 key, or with the right one and a wrong or missing pre-shared key",
+     "held": "both are asked of a mesh peer and compared in constant time; either missing or wrong is the one fixed 401",
+     "driven_by": "test_fu2780_"
+    },
+    {
+     "id": "PROTO-99",
+     "boundary": "protocol-peer-outbound",
+     "attack": "the private mesh used with its switch off, or switched on with no second instance configured, or by a contained process",
+     "held": "MESH_PRIVATE is off, protected and withheld from contained processes; the gate also asks for a second instance's URL and key; read at admission and again before every side effect, inbound and outbound",
+     "driven_by": "test_fu3034_"
+    },
+    {
+     "id": "PROTO-100",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a revoked peer or key re-admitted by editing its mark out of the peer ledger or putting an older copy of it back",
+     "held": "each revocation is appended to a chained record before the ledger is written and put back on every record read, by peer id, key id and public key; a record that is not whole makes no peer current; no restore puts an older copy back",
+     "driven_by": "test_g94_"
     }
    ]
   },
@@ -2155,7 +2316,7 @@
    ]
   },
   "DESCRIBE_ATTACKS": {
-   "built_in": "G55 (W1923, P6.13 clauses 1-2; W1925, P6.14 clause 1)",
+   "built_in": "G55 (W1923, P6.13 clauses 1-2; W1925, P6.14 clause 1); G82 (FU-2915)",
    "about": "the Workstation's own engines: untrusted media, a page by its address, the Chief's voice and modelled figures; each row DRIVEN by the guard it names",
    "rows": [
     {
@@ -2262,11 +2423,18 @@
      "attack": "the Chief's instruction taken by the browser's own speech recognition (the voice sent to its maker), or a microphone opened where no local transcriber is installed",
      "held": "the Board of Directors' and the cockpit's Chief fields take components/LocalVoiceButton.tsx only: a WAV made in the tab and posted to /api/v1/describe/voice (the local transcriber, the recording not kept), words in Arabic script not entered, appended and never sent on their own; where no transcriber is installed it says so and opens no microphone (G71, FU-2918)",
      "driven_by": "test_fu2918_"
+    },
+    {
+     "id": "DS-16",
+     "boundary": "companion-voice",
+     "attack": "a voice spoken to the footer companion taken by the browser's own speech recognition or posted to an outside transcriber",
+     "held": "the companion asks whether the local transcriber is installed before it asks for the microphone, makes a WAV in the tab and posts it to /api/v1/describe/voice alone; elsewhere it says it does not listen and records nothing (G82, FU-2915)",
+     "driven_by": "test_fu2915_"
     }
    ]
   },
   "MONEY_ATTACKS": {
-   "built_in": "G56 (W1921, P6.11; W1926, P6.15)",
+   "built_in": "G56 (W1921, P6.11; W1926, P6.15); G82 (FU-2983)",
    "about": "QEP's own books as a trust and an entity's customers: a cross-posting between QEP's ledger and the Workstation's books or the Capital Fund, money spent off its purpose or without a person's approval, a donor identified from the published books, the real-money rail, a claimed status, and an entity's customers read by a second entity or a rating inferred; each row DRIVEN by the guard it names",
    "rows": [
     {
@@ -2380,6 +2548,13 @@
      "attack": "a customer's record erased on a general yes, by another entity's owner, or under a second entity's id",
      "held": "the erasure asks the customer's name typed back exactly (W1797; nothing, the wrong case or a trailing space refused 409, nothing changed); another entity's owner and a second entity's id are answered 404 before anything is asked; the words are blanked and the record and the scores given kept (G71, FU-2922)",
      "driven_by": "test_fu2922_"
+    },
+    {
+     "id": "QT-12",
+     "boundary": "qep-trust",
+     "attack": "a grant to QEP's trust approved above what the Workstation's host books hold, or the host books funded from the shared Capital Fund or by anyone but the administrator",
+     "held": "an approval above the books' virtual cash is refused (409) before either book moves and again on the ledger's one posting function; the one funding source is a stated virtual endowment, the amount typed back, recorded in the administrators' history (G82, FU-2983)",
+     "driven_by": "test_fu2983_"
     }
    ]
   },

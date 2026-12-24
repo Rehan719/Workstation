@@ -125,7 +125,7 @@ export const PresentationPlayer: React.FC<{
 
          {/* Narration Sidebar */}
          <div className="w-96 flex flex-col gap-6">
-            <Card className="p-8 bg-accent/5 border-aura/20">
+            <Card className="p-8 bg-accent/5 border-accent/20">
                <div className="flex items-center gap-3 text-accent mb-6">
                   <Volume2 size={18} />
                   <span className="text-xs font-black uppercase tracking-[0.2em]">AI Narration Script</span>
@@ -143,7 +143,7 @@ export const PresentationPlayer: React.FC<{
                     <div
                       key={s.id}
                       onClick={() => { setCurrentIdx(i); setProgress(0); }}
-                      className={`p-4 rounded-xl border transition-all cursor-pointer ${i === currentIdx ? 'bg-accent/10 border-aura' : 'bg-surface border-subtle opacity-40 hover:opacity-100'}`}
+                      className={`p-4 rounded-xl border transition-all cursor-pointer ${i === currentIdx ? 'bg-accent/10 border-accent' : 'bg-surface border-subtle opacity-40 hover:opacity-100'}`}
                     >
                        <p className="text-xs font-semibold text-ink truncate">{i+1}. {s.title}</p>
                     </div>

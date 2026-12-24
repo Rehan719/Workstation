@@ -13,6 +13,7 @@
 // quiet: their microphone no longer reaches the main room and its audio no longer plays), and back in the session it is
 // heard again; the learner stays joined to the main room, as the server needs.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { ScreenShare } from '../live/ScreenShare';
 import { useLiveRoom } from '../live/useLiveRoom';
@@ -24,7 +25,7 @@ interface Joined { peer_id: string; peers: string[]; relay: string; you: string 
 interface Line { seq: number; kind: string; text: string; label: string }
 interface Material { seq: number; kind: string; ref: string; label: string }
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 const field = 'bg-transparent border border-strong rounded px-1 text-xs';
@@ -196,6 +197,7 @@ export const TeachingSession: React.FC<{ signedIn: boolean }> = ({ signedIn }) =
   };
   return (
     <section className="space-y-2" aria-label="Live teaching">
+      {!held && <HoldMark id="H15" />}
       <p className={head}>Live teaching</p>
       {held && <p className={small} data-testid="teaching-held">{held.said} Held ({held.hold}) until {held.opens_when}. {held.recording}</p>}
       {sessions.length === 0 && <p className={small}>No teaching session is scheduled for you.</p>}
