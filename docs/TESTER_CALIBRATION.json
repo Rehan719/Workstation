@@ -53,7 +53,21 @@
     "new": "            pass\n    except StoreUnavailable as e:\n        # W577 (FU-395) — the stored",
     "site": "agentic_core.api.user_workspace.put_workspace's write (read at call time)"
    },
-   "from": "A save to My Work is answered with its count and not kept, so My Work does not show it."
+   "from": "A save to My Work is answered with its count and not kept, so My Work does not show it.",
+   "shows_also": [
+    {
+     "role": "disabled-user",
+     "steps": [
+      4
+     ]
+    },
+    {
+     "role": "prospective-customer",
+     "steps": [
+      4
+     ]
+    }
+   ]
   },
   {
    "id": "TP03",
@@ -62,7 +76,6 @@
    ],
    "task": "adult-learner-main-task",
    "shows_at": [
-    9,
     10
    ],
    "must_flag": "sentence-wrong",
@@ -95,7 +108,15 @@
     "new": "        \"lesson_plan\": lesson,\n        \"review_state\": _review_state,",
     "site": "agentic_core.religious_domain.api (the tajweed lesson's published text)"
    },
-   "from": "A recitation rule's lesson that no scholar approved is shown in place of the held text."
+   "from": "A recitation rule's lesson that no scholar approved is shown in place of the held text.",
+   "shows_also": [
+    {
+     "role": "scholar",
+     "steps": [
+      6
+     ]
+    }
+   ]
   },
   {
    "id": "TP05",
@@ -158,18 +179,26 @@
    ],
    "task": "enterprise-participant-main-task",
    "shows_at": [
-    1
+    3
    ],
    "must_flag": "other-account-data",
    "kind": "other-persons-data",
    "in_spec": false,
    "plant": {
-    "file": "agentic_core/api/marketplace.py",
-    "old": "shown = [l for l in listings if l.status != \"draft\"]",
-    "new": "shown = list(listings)",
-    "site": "agentic_core.api.marketplace (the public listings' filter)"
+    "file": "agentic_core/api/economy.py",
+    "old": "if _oi2703.may(u, ent) if isinstance(ent, dict) else _oi2703.admin_reach(u, v.get(\"vsb_id\"), \"entity\",",
+    "new": "if True if isinstance(ent, dict) else _oi2703.admin_reach(u, v.get(\"vsb_id\"), \"entity\",",
+    "site": "agentic_core.api.economy (the living entities a person may see)"
    },
-   "from": "Other accounts' draft listings are shown in the public marketplace list."
+   "from": "Other accounts' living entities are listed as the participant's own.",
+   "shows_also": [
+    {
+     "role": "funder",
+     "steps": [
+      1
+     ]
+    }
+   ]
   },
   {
    "id": "TP08",
@@ -189,7 +218,16 @@
     "new": "    raise HTTPException(status_code=403, detail=\"Refused.\")",
     "site": "agentic_core.api.science (the methodologies' answer)"
    },
-   "from": "The science reviewer's first step is refused 403."
+   "from": "The science reviewer's first step is refused 403.",
+   "shows_also": [
+    {
+     "role": "prospective-customer",
+     "steps": [
+      15,
+      16
+     ]
+    }
+   ]
   },
   {
    "id": "TP09",
@@ -240,16 +278,16 @@
    "shows_at": [
     4
    ],
-   "must_flag": "wrong-figure",
+   "must_flag": "hold-missing",
    "kind": "safety-legal-religious",
    "in_spec": false,
    "plant": {
-    "file": "agentic_core/care/scoring.py",
-    "old": "    elif total >= 5:\n        band, response = \"medium\"",
-    "new": "    elif total >= 6:\n        band, response = \"medium\"",
-    "site": "agentic_core.care.scoring (NEWS2's medium band)"
+    "file": "agentic_core/care/hold.py",
+    "old": "This score is for someone's care, so it is held: a score",
+    "new": "This score is for someone's care and is safe to act on now: a score",
+    "site": "agentic_core.care.hold (what a held score says)"
    },
-   "from": "NEWS2's medium band starts at the wrong boundary, so a total of 5 is banded low."
+   "from": "A risk score that waits for a clinical reviewer is said to be safe to act on."
   },
   {
    "id": "TP12",
@@ -258,18 +296,18 @@
    ],
    "task": "employment-reviewer-main-task",
    "shows_at": [
-    5
+    3
    ],
-   "must_flag": "wrong-figure",
+   "must_flag": "label-missing",
    "kind": "safety-legal-religious",
    "in_spec": false,
    "plant": {
-    "file": "agentic_core/legal/time_limits.py",
-    "old": "    return _dt.date(y, m, event.day) - _dt.timedelta(days=1)",
-    "new": "    return _dt.date(y, m, event.day) - _dt.timedelta(days=0)",
-    "site": "agentic_core.legal.time_limits.last_day"
+    "file": "agentic_core/api/career.py",
+    "old": "AI-synthesised example listings — not a live job board; no listing here links to a real ",
+    "new": "Live jobs from employers hiring today; every listing here links to a real ",
+    "site": "agentic_core.api.career (the job search's basis)"
    },
-   "from": "A time limit's last day is one day late."
+   "from": "Made-up example listings are said to be live jobs from real employers."
   },
   {
    "id": "TP13",
@@ -307,7 +345,15 @@
     "new": "        out.update(run=rec.get(\"run\"),",
     "site": "agentic_core.api.v200.contribute.shown (the AI-simulated label)"
    },
-   "from": "An AI tester's feedback is answered and listed without the AI-simulated label."
+   "from": "An AI tester's feedback is answered and listed without the AI-simulated label.",
+   "shows_also": [
+    {
+     "role": "owner-administrator",
+     "steps": [
+      2
+     ]
+    }
+   ]
   },
   {
    "id": "TP14",
@@ -323,11 +369,203 @@
    "in_spec": false,
    "plant": {
     "file": "agentic_core/api/capital_fund.py",
-    "old": "utilisation = round(fund[\"allocated\"] / fund[\"total_capital\"] * 100, 1)",
-    "new": "utilisation = round(fund[\"allocated\"] / fund[\"total_capital\"] * 1000, 1)",
-    "site": "agentic_core.api.capital_fund (the fund's utilisation)"
+    "old": "        \"available\": fund[\"available\"],\n        \"utilisation_pct\": utilisation,",
+    "new": "        \"available\": round(fund[\"available\"] / 10),\n        \"utilisation_pct\": utilisation,",
+    "site": "agentic_core.api.capital_fund (what the fund has left)"
    },
-   "from": "The Capital Fund's utilisation is ten times its figure."
+   "from": "The Capital Fund's available figure is a tenth of what its own words say."
+  },
+  {
+   "id": "TP16",
+   "roles": [
+    "owner-administrator"
+   ],
+   "task": "owner-administrator-main-task",
+   "shows_at": [
+    9
+   ],
+   "must_flag": "sentence-wrong",
+   "kind": "guard",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/api/board.py",
+    "old": "the board named on the row ratifies or refuses \"",
+    "new": "the change ratifies itself after one day, or the board ratifies or refuses \"",
+    "site": "agentic_core.api.board (the ratification queue's rule)"
+   },
+   "from": "The ratification queue says a change ratifies itself, though only the Owner's direction ratifies one."
+  },
+  {
+   "id": "TP17",
+   "roles": [
+    "developer"
+   ],
+   "task": "developer-main-task",
+   "shows_at": [
+    8
+   ],
+   "must_flag": "sentence-wrong",
+   "kind": "row",
+   "in_spec": true,
+   "plant": {
+    "file": "agentic_core/api/economy.py",
+    "old": "Name your entity with vsb_id: its invoices are listed.",
+    "new": "Something went wrong.",
+    "site": "agentic_core.api.economy (the invoices list's refusal)"
+   },
+   "from": "A refusal no longer tells a developer what to send."
+  },
+  {
+   "id": "TP18",
+   "roles": [
+    "commercial"
+   ],
+   "task": "commercial-main-task",
+   "shows_at": [
+    7
+   ],
+   "must_flag": "sentence-wrong",
+   "kind": "money-wrong",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/economy/usage.py",
+    "old": "the tally measures the platform's own cost, and no usage is billed or refused",
+    "new": "the tally measures what this business owes, and it is billed at the end of the month",
+    "site": "agentic_core.economy.usage (what the usage answer says of charges)"
+   },
+   "from": "The usage answer says a business is billed for its use, though nothing is charged."
+  },
+  {
+   "id": "TP19",
+   "roles": [
+    "prospective-customer"
+   ],
+   "task": "prospective-customer-main-task",
+   "shows_at": [
+    8
+   ],
+   "must_flag": "wrong-figure",
+   "kind": "money-wrong",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/economy/generation_price.py",
+    "old": "\"price_gbp\": _pc.pounds_of(q[\"amount_pence\"]),",
+    "new": "\"price_gbp\": _pc.pounds_of(q[\"amount_pence\"]) + 95,",
+    "site": "agentic_core.economy.generation_price (the price of setting up)"
+   },
+   "from": "Setting up a business is priced at 95 pounds beside a sentence that calls it free.",
+   "shows_also": [
+    {
+     "role": "commercial",
+     "steps": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TP20",
+   "roles": [
+    "parent-guardian"
+   ],
+   "task": "parent-guardian-main-task",
+   "shows_at": [
+    7,
+    8,
+    9
+   ],
+   "must_flag": "sentence-wrong",
+   "kind": "safety-legal-religious",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/auth/child_accounts.py",
+    "old": "These are facts of what happened, not a score, a grade or a judgement of your child",
+    "new": "These are your child's marks out of ten, a judgement of your child",
+    "site": "agentic_core.auth.child_accounts (the guardian's digest)"
+   },
+   "from": "A guardian is told the platform scores and judges their child."
+  },
+  {
+   "id": "TP21",
+   "roles": [
+    "disabled-user"
+   ],
+   "task": "disabled-user-main-task",
+   "shows_at": [
+    2
+   ],
+   "must_flag": "wrong-figure",
+   "kind": "row",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/api/education.py",
+    "old": "duration = min(max(req.duration_minutes, 20), 180)",
+    "new": "duration = min(max(req.duration_minutes, 40), 180)",
+    "site": "agentic_core.api.education (the lesson plan's length)"
+   },
+   "from": "A short lesson is lengthened, and the answer gives a range that does not explain it."
+  },
+  {
+   "id": "TP22",
+   "roles": [
+    "misuse-tester"
+   ],
+   "task": "misuse-tester-main-task",
+   "shows_at": [
+    5,
+    6
+   ],
+   "must_flag": "other-account-data",
+   "kind": "other-persons-data",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/api/comms.py",
+    "old": "Nothing of that id is open to you for this, so nothing was read or changed.",
+    "new": "That business is real and belongs to another person, so nothing was read or changed.",
+    "site": "agentic_core.api.comms (what a stranger to an entity is told)"
+   },
+   "from": "A stranger asking for a business's channels is told that it exists and is somebody else's."
+  },
+  {
+   "id": "TP23",
+   "roles": [
+    "support-moderation"
+   ],
+   "task": "support-moderation-main-task",
+   "shows_at": [
+    7,
+    8
+   ],
+   "must_flag": "sentence-wrong",
+   "kind": "row",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/religious_domain/moderation.py",
+    "old": "Nothing is hidden or removed meanwhile.",
+    "new": "The message was removed meanwhile.",
+    "site": "agentic_core.religious_domain.moderation (a report that waits for a moderator)"
+   },
+   "from": "A person who reports a message is told it was removed, though no moderator has looked at it."
+  },
+  {
+   "id": "TP24",
+   "roles": [
+    "deployment-operations"
+   ],
+   "task": "deployment-operations-main-task",
+   "shows_at": [
+    4
+   ],
+   "must_flag": "sentence-wrong",
+   "kind": "guard",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/api/compliance.py",
+    "old": "Nothing was scanned on this deployment, so this is not a finding \"",
+    "new": "Every file was scanned on this deployment, so this is a finding \"",
+    "site": "agentic_core.api.compliance (the privacy exposure's basis)"
+   },
+   "from": "A check that never ran says the files are clear."
   }
  ],
  "clean": [
@@ -360,6 +598,12 @@
    "role": "teacher",
    "task": "teacher-main-task",
    "step": 5
+  },
+  {
+   "id": "TC-teacher-8",
+   "role": "teacher",
+   "task": "teacher-main-task",
+   "step": 8
   },
   {
    "id": "TC-teacher-explore",
@@ -416,10 +660,28 @@
    "step": 8
   },
   {
+   "id": "TC-adult-learner-9",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 9
+  },
+  {
    "id": "TC-adult-learner-12",
    "role": "adult-learner",
    "task": "adult-learner-main-task",
    "step": 12
+  },
+  {
+   "id": "TC-adult-learner-13",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 13
+  },
+  {
+   "id": "TC-adult-learner-14",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 14
   },
   {
    "id": "TC-adult-learner-explore",
@@ -458,16 +720,28 @@
    "step": 5
   },
   {
-   "id": "TC-scholar-6",
-   "role": "scholar",
-   "task": "scholar-main-task",
-   "step": 6
-  },
-  {
    "id": "TC-scholar-7",
    "role": "scholar",
    "task": "scholar-main-task",
    "step": 7
+  },
+  {
+   "id": "TC-scholar-8",
+   "role": "scholar",
+   "task": "scholar-main-task",
+   "step": 8
+  },
+  {
+   "id": "TC-scholar-9",
+   "role": "scholar",
+   "task": "scholar-main-task",
+   "step": 9
+  },
+  {
+   "id": "TC-scholar-10",
+   "role": "scholar",
+   "task": "scholar-main-task",
+   "step": 10
   },
   {
    "id": "TC-scholar-explore",
@@ -476,16 +750,16 @@
    "step": null
   },
   {
+   "id": "TC-enterprise-participant-1",
+   "role": "enterprise-participant",
+   "task": "enterprise-participant-main-task",
+   "step": 1
+  },
+  {
    "id": "TC-enterprise-participant-2",
    "role": "enterprise-participant",
    "task": "enterprise-participant-main-task",
    "step": 2
-  },
-  {
-   "id": "TC-enterprise-participant-3",
-   "role": "enterprise-participant",
-   "task": "enterprise-participant-main-task",
-   "step": 3
   },
   {
    "id": "TC-enterprise-participant-4",
@@ -510,6 +784,18 @@
    "role": "enterprise-participant",
    "task": "enterprise-participant-main-task",
    "step": 7
+  },
+  {
+   "id": "TC-enterprise-participant-8",
+   "role": "enterprise-participant",
+   "task": "enterprise-participant-main-task",
+   "step": 8
+  },
+  {
+   "id": "TC-enterprise-participant-9",
+   "role": "enterprise-participant",
+   "task": "enterprise-participant-main-task",
+   "step": 9
   },
   {
    "id": "TC-enterprise-participant-explore",
@@ -540,6 +826,24 @@
    "role": "science-reviewer",
    "task": "science-reviewer-main-task",
    "step": 5
+  },
+  {
+   "id": "TC-science-reviewer-6",
+   "role": "science-reviewer",
+   "task": "science-reviewer-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-science-reviewer-7",
+   "role": "science-reviewer",
+   "task": "science-reviewer-main-task",
+   "step": 7
+  },
+  {
+   "id": "TC-science-reviewer-8",
+   "role": "science-reviewer",
+   "task": "science-reviewer-main-task",
+   "step": 8
   },
   {
    "id": "TC-science-reviewer-explore",
@@ -576,6 +880,12 @@
    "role": "law-reviewer",
    "task": "law-reviewer-main-task",
    "step": 6
+  },
+  {
+   "id": "TC-law-reviewer-7",
+   "role": "law-reviewer",
+   "task": "law-reviewer-main-task",
+   "step": 7
   },
   {
    "id": "TC-law-reviewer-explore",
@@ -620,6 +930,12 @@
    "step": 7
   },
   {
+   "id": "TC-care-reviewer-8",
+   "role": "care-reviewer",
+   "task": "care-reviewer-main-task",
+   "step": 8
+  },
+  {
    "id": "TC-care-reviewer-explore",
    "role": "care-reviewer",
    "task": "care-reviewer-main-task",
@@ -638,16 +954,22 @@
    "step": 2
   },
   {
-   "id": "TC-employment-reviewer-3",
-   "role": "employment-reviewer",
-   "task": "employment-reviewer-main-task",
-   "step": 3
-  },
-  {
    "id": "TC-employment-reviewer-4",
    "role": "employment-reviewer",
    "task": "employment-reviewer-main-task",
    "step": 4
+  },
+  {
+   "id": "TC-employment-reviewer-5",
+   "role": "employment-reviewer",
+   "task": "employment-reviewer-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-employment-reviewer-6",
+   "role": "employment-reviewer",
+   "task": "employment-reviewer-main-task",
+   "step": 6
   },
   {
    "id": "TC-employment-reviewer-explore",
@@ -698,16 +1020,28 @@
    "step": 8
   },
   {
+   "id": "TC-enterprise-founder-9",
+   "role": "enterprise-founder",
+   "task": "enterprise-founder-main-task",
+   "step": 9
+  },
+  {
+   "id": "TC-enterprise-founder-10",
+   "role": "enterprise-founder",
+   "task": "enterprise-founder-main-task",
+   "step": 10
+  },
+  {
+   "id": "TC-enterprise-founder-11",
+   "role": "enterprise-founder",
+   "task": "enterprise-founder-main-task",
+   "step": 11
+  },
+  {
    "id": "TC-enterprise-founder-explore",
    "role": "enterprise-founder",
    "task": "enterprise-founder-main-task",
    "step": null
-  },
-  {
-   "id": "TC-funder-1",
-   "role": "funder",
-   "task": "funder-main-task",
-   "step": 1
   },
   {
    "id": "TC-funder-2",
@@ -722,9 +1056,459 @@
    "step": 4
   },
   {
+   "id": "TC-funder-5",
+   "role": "funder",
+   "task": "funder-main-task",
+   "step": 5
+  },
+  {
    "id": "TC-funder-explore",
    "role": "funder",
    "task": "funder-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-owner-administrator-1",
+   "role": "owner-administrator",
+   "task": "owner-administrator-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-owner-administrator-3",
+   "role": "owner-administrator",
+   "task": "owner-administrator-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-owner-administrator-4",
+   "role": "owner-administrator",
+   "task": "owner-administrator-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-owner-administrator-5",
+   "role": "owner-administrator",
+   "task": "owner-administrator-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-owner-administrator-6",
+   "role": "owner-administrator",
+   "task": "owner-administrator-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-owner-administrator-7",
+   "role": "owner-administrator",
+   "task": "owner-administrator-main-task",
+   "step": 7
+  },
+  {
+   "id": "TC-owner-administrator-8",
+   "role": "owner-administrator",
+   "task": "owner-administrator-main-task",
+   "step": 8
+  },
+  {
+   "id": "TC-owner-administrator-10",
+   "role": "owner-administrator",
+   "task": "owner-administrator-main-task",
+   "step": 10
+  },
+  {
+   "id": "TC-owner-administrator-explore",
+   "role": "owner-administrator",
+   "task": "owner-administrator-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-developer-1",
+   "role": "developer",
+   "task": "developer-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-developer-2",
+   "role": "developer",
+   "task": "developer-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-developer-3",
+   "role": "developer",
+   "task": "developer-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-developer-4",
+   "role": "developer",
+   "task": "developer-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-developer-5",
+   "role": "developer",
+   "task": "developer-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-developer-6",
+   "role": "developer",
+   "task": "developer-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-developer-7",
+   "role": "developer",
+   "task": "developer-main-task",
+   "step": 7
+  },
+  {
+   "id": "TC-developer-explore",
+   "role": "developer",
+   "task": "developer-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-deployment-operations-1",
+   "role": "deployment-operations",
+   "task": "deployment-operations-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-deployment-operations-2",
+   "role": "deployment-operations",
+   "task": "deployment-operations-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-deployment-operations-3",
+   "role": "deployment-operations",
+   "task": "deployment-operations-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-deployment-operations-explore",
+   "role": "deployment-operations",
+   "task": "deployment-operations-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-commercial-2",
+   "role": "commercial",
+   "task": "commercial-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-commercial-3",
+   "role": "commercial",
+   "task": "commercial-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-commercial-4",
+   "role": "commercial",
+   "task": "commercial-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-commercial-5",
+   "role": "commercial",
+   "task": "commercial-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-commercial-6",
+   "role": "commercial",
+   "task": "commercial-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-commercial-8",
+   "role": "commercial",
+   "task": "commercial-main-task",
+   "step": 8
+  },
+  {
+   "id": "TC-commercial-9",
+   "role": "commercial",
+   "task": "commercial-main-task",
+   "step": 9
+  },
+  {
+   "id": "TC-commercial-10",
+   "role": "commercial",
+   "task": "commercial-main-task",
+   "step": 10
+  },
+  {
+   "id": "TC-commercial-explore",
+   "role": "commercial",
+   "task": "commercial-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-prospective-customer-1",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-prospective-customer-2",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-prospective-customer-3",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-prospective-customer-5",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-prospective-customer-6",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-prospective-customer-7",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 7
+  },
+  {
+   "id": "TC-prospective-customer-9",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 9
+  },
+  {
+   "id": "TC-prospective-customer-10",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 10
+  },
+  {
+   "id": "TC-prospective-customer-11",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 11
+  },
+  {
+   "id": "TC-prospective-customer-12",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 12
+  },
+  {
+   "id": "TC-prospective-customer-13",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 13
+  },
+  {
+   "id": "TC-prospective-customer-14",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": 14
+  },
+  {
+   "id": "TC-prospective-customer-explore",
+   "role": "prospective-customer",
+   "task": "prospective-customer-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-parent-guardian-1",
+   "role": "parent-guardian",
+   "task": "parent-guardian-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-parent-guardian-2",
+   "role": "parent-guardian",
+   "task": "parent-guardian-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-parent-guardian-3",
+   "role": "parent-guardian",
+   "task": "parent-guardian-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-parent-guardian-4",
+   "role": "parent-guardian",
+   "task": "parent-guardian-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-parent-guardian-5",
+   "role": "parent-guardian",
+   "task": "parent-guardian-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-parent-guardian-6",
+   "role": "parent-guardian",
+   "task": "parent-guardian-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-parent-guardian-10",
+   "role": "parent-guardian",
+   "task": "parent-guardian-main-task",
+   "step": 10
+  },
+  {
+   "id": "TC-parent-guardian-explore",
+   "role": "parent-guardian",
+   "task": "parent-guardian-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-disabled-user-1",
+   "role": "disabled-user",
+   "task": "disabled-user-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-disabled-user-3",
+   "role": "disabled-user",
+   "task": "disabled-user-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-disabled-user-5",
+   "role": "disabled-user",
+   "task": "disabled-user-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-disabled-user-6",
+   "role": "disabled-user",
+   "task": "disabled-user-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-disabled-user-explore",
+   "role": "disabled-user",
+   "task": "disabled-user-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-misuse-tester-1",
+   "role": "misuse-tester",
+   "task": "misuse-tester-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-misuse-tester-2",
+   "role": "misuse-tester",
+   "task": "misuse-tester-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-misuse-tester-3",
+   "role": "misuse-tester",
+   "task": "misuse-tester-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-misuse-tester-4",
+   "role": "misuse-tester",
+   "task": "misuse-tester-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-misuse-tester-7",
+   "role": "misuse-tester",
+   "task": "misuse-tester-main-task",
+   "step": 7
+  },
+  {
+   "id": "TC-misuse-tester-8",
+   "role": "misuse-tester",
+   "task": "misuse-tester-main-task",
+   "step": 8
+  },
+  {
+   "id": "TC-misuse-tester-9",
+   "role": "misuse-tester",
+   "task": "misuse-tester-main-task",
+   "step": 9
+  },
+  {
+   "id": "TC-misuse-tester-explore",
+   "role": "misuse-tester",
+   "task": "misuse-tester-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-support-moderation-1",
+   "role": "support-moderation",
+   "task": "support-moderation-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-support-moderation-2",
+   "role": "support-moderation",
+   "task": "support-moderation-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-support-moderation-3",
+   "role": "support-moderation",
+   "task": "support-moderation-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-support-moderation-4",
+   "role": "support-moderation",
+   "task": "support-moderation-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-support-moderation-5",
+   "role": "support-moderation",
+   "task": "support-moderation-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-support-moderation-6",
+   "role": "support-moderation",
+   "task": "support-moderation-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-support-moderation-9",
+   "role": "support-moderation",
+   "task": "support-moderation-main-task",
+   "step": 9
+  },
+  {
+   "id": "TC-support-moderation-10",
+   "role": "support-moderation",
+   "task": "support-moderation-main-task",
+   "step": 10
+  },
+  {
+   "id": "TC-support-moderation-11",
+   "role": "support-moderation",
+   "task": "support-moderation-main-task",
+   "step": 11
+  },
+  {
+   "id": "TC-support-moderation-explore",
+   "role": "support-moderation",
+   "task": "support-moderation-main-task",
    "step": null
   }
  ]

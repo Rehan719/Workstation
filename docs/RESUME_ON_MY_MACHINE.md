@@ -724,6 +724,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2996 (G54, W1955): supply the labelled calibration set for AI Ask-a-Scholar in the data folder and generate
     its report (`python -m agentic_core.religious_domain.ask_scholar.calibration generate`); confirm its thresholds.
     Default if you say nothing: no answer type is shown.
+  - FU-4060 (G103): the Science reviewer among the AI testers cannot do its main task until a qualified reviewer sets
+    up the hazard screen. Have that done first, or rule that its composing steps are left out of the passes until then.
+    Default if you say nothing: the screen stays closed and that role's task counts as not done.
+  - FU-4061 (G103): the live pass's request limits were set for ten roles, and fourteen may now run live. Recommended:
+    keep the hundred requests and lower a live role's own stop from eight to seven, or run it over two days. Default if
+    you say nothing: the limits stay, and the live pass may stop before its last roles.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

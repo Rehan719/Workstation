@@ -1,5 +1,5 @@
 // Workstation IDBO — THE PERSONA VERIFY WORKFLOW (P4.2, the testers' row; W1676b, built in M20): one verifier per role
-// that has candidates, one deduplicator and one drafter (at most thirteen agents).
+// that has candidates, one deduplicator and one drafter (at most twenty-two agents).
 // A Claude Code *Workflow* script (see the Workflow tool / workflow-authoring reference), not a Node program.
 //
 // WHAT IT IS. The Owner ruled (2026-11-28, about 14:15) that a finding counts only if it reproduces on replay. THE
@@ -41,7 +41,9 @@ const SANDBOX = (A.sandbox && typeof A.sandbox === 'object') ? A.sandbox : null
 const LEDGER = (A.ledger && typeof A.ledger === 'object') ? A.ledger : { passes: [] }
 const OPEN_ROWS = Array.isArray(A.open_rows) ? A.open_rows : []
 const ROLE_IDS = ['teacher', 'adult-learner', 'child-learner', 'scholar', 'enterprise-participant',
-  'science-reviewer', 'law-reviewer', 'care-reviewer', 'employment-reviewer', 'enterprise-founder', 'funder']
+  'science-reviewer', 'law-reviewer', 'care-reviewer', 'employment-reviewer', 'enterprise-founder', 'funder',
+  'owner-administrator', 'developer', 'deployment-operations', 'commercial', 'prospective-customer',
+  'parent-guardian', 'disabled-user', 'misuse-tester', 'support-moderation']
 const SERIOUS_KINDS = { 1: 'a safety, legal or religious rule broken', 2: 'one person seeing or changing another\'s data',
   3: 'money wrong', 4: 'data lost', 5: 'a role unable to do its main task', 6: 'anything a guard says cannot happen' }
 const FURTHER_MOST = 2

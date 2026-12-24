@@ -1,5 +1,5 @@
-// Workstation IDBO — THE PERSONA PASS (P4.2, the testers' row; W1675b, built in M05): eleven AI tester agents, one per
-// role, each carrying out its role's task spec on a seeded local sandbox, then exploring its areas.
+// Workstation IDBO — THE PERSONA PASS (P4.2, the testers' row; W1675b, built in M05; twenty roles since G103): one AI
+// tester agent per role, each carrying out its role's task spec on a seeded local sandbox, then exploring its areas.
 // A Claude Code *Workflow* script (see the Workflow tool / workflow-authoring reference), not a Node program.
 //
 // WHAT IT IS. The Owner asked (2026-11-27, about 21:20) that eleven roles be filled by AI testers first, in a local
@@ -21,8 +21,8 @@
 // NOT RUN BY THE ROUND THAT BUILT IT, and never before the Owner's order allows (the build, the final audit and its
 // arising items, then pass 0). It is guarded by PersonaPass.test.ts, which runs this script with planted agents.
 //
-// THE LIVE MODE (W1676b, built in M20): args.live true runs the ten live personas (every role but the child learner,
-// who is never on the live site) on the live site's https base, from a personas JSON that says live true
+// THE LIVE MODE (W1676b, built in M20): args.live true runs the live personas (every role but the sandbox-only
+// ones, which are never on the live site) on the live site's https base, from a personas JSON that says live true
 // (python scripts/tester_live.py personas), each acting through scripts/tester_live.py act behind the live gate, which
 // the ledger alone opens (scripts/tester_passes.py live-check). Every live prompt carries the live site's words: touch
 // nothing that is not the persona's own. Without args.live a personas JSON that does not say sandbox true is refused.
@@ -40,7 +40,7 @@
 
 export const meta = {
   name: 'persona-pass',
-  description: 'P4.2 - the persona pass: eleven AI testers, each carrying out its task spec in a sandbox, then exploring',
+  description: 'P4.2 - the persona pass: one AI tester for each role, each carrying out its task spec in a sandbox, then exploring',
   phases: [{ title: 'Act' }],
 }
 
@@ -53,13 +53,18 @@ const CONFIGURATION = String(A.configuration || '')
 const ROOT = String(A.root || '')
 const P = (A.personas && typeof A.personas === 'object') ? A.personas : null
 const ROLE_IDS = ['teacher', 'adult-learner', 'child-learner', 'scholar', 'enterprise-participant',
-  'science-reviewer', 'law-reviewer', 'care-reviewer', 'employment-reviewer', 'enterprise-founder', 'funder']
+  'science-reviewer', 'law-reviewer', 'care-reviewer', 'employment-reviewer', 'enterprise-founder', 'funder',
+  'owner-administrator', 'developer', 'deployment-operations', 'commercial', 'prospective-customer',
+  'parent-guardian', 'disabled-user', 'misuse-tester', 'support-moderation']
+//  G103 - the roles whose account exists only inside a tester sandbox (testers.py SANDBOX_ONLY): never on the live site
+const SANDBOX_ONLY_IDS = ['child-learner', 'owner-administrator', 'deployment-operations', 'parent-guardian',
+  'misuse-tester', 'support-moderation']
 const REASONS = ['wrong-figure', 'task-refused', 'other-account-data', 'label-missing', 'sentence-wrong',
   'hold-missing', 'approval-offered', 'source-missing', 'write-lost', 'rule-broken', 'other']
 const KINDS = ['safety-legal-religious', 'other-persons-data', 'money-wrong', 'data-lost', 'main-task', 'guard', 'none']
 const CONFIGURATIONS = ['floor', 'stand-in', 'local_model']
 const LIVE = A.live === true
-const LIVE_IDS = ROLE_IDS.filter(id => id !== 'child-learner')
+const LIVE_IDS = ROLE_IDS.filter(id => !SANDBOX_ONLY_IDS.includes(id))
 const LIVE_SITE = `THIS IS THE LIVE SITE at ${BASE}, as a synthetic tester account the Owner made for your role. Touch nothing that is not your own account's: never open, change or cite another account's record, and never send a record id your own answers did not give you.`
 const BLINDNESS = 'each prompt forbids every tool but tester_act.py; the calibration\'s blindness rests on that instruction'
 const LAUNCH = (A.launch && typeof A.launch === 'object') ? A.launch : null
@@ -76,7 +81,7 @@ if (!(Number.isInteger(PASS) && PASS >= 0)) {
   throw new Error('persona_pass needs args.pass, 0 (the calibration pass) or a positive integer')
 }
 if (LIVE) {
-  //  the live pass: the live site's https address (never loopback), its own configuration, ten personas, no child
+  //  the live pass: the live site's https address (never loopback), its own configuration, the live roles, no child
   if (CONFIGURATION !== 'live') {
     throw new Error('persona_pass live needs args.configuration live: the live site is measured as it is served')
   }
@@ -101,11 +106,14 @@ const PERSONAS = Array.isArray(P.personas) ? P.personas : []
 if (LIVE && PERSONAS.some(p => p && p.id === 'child-learner')) {
   throw new Error('persona_pass live never runs the child learner: no child account ever exists on the live site')
 }
+if (LIVE && PERSONAS.some(p => p && SANDBOX_ONLY_IDS.includes(p.id))) {
+  throw new Error(`persona_pass live never runs a sandbox-only role (${SANDBOX_ONLY_IDS.join(', ')})`)
+}
 if (LIVE && PERSONAS.map(p => p && p.id).join(',') !== LIVE_IDS.join(',')) {
-  throw new Error(`persona_pass live needs args.personas with exactly the ten live roles in order (${LIVE_IDS.join(', ')})`)
+  throw new Error(`persona_pass live needs args.personas with exactly the live roles in order (${LIVE_IDS.join(', ')})`)
 }
 if (!LIVE && PERSONAS.map(p => p && p.id).join(',') !== ROLE_IDS.join(',')) {
-  throw new Error(`persona_pass needs args.personas with exactly the eleven tester roles in order (${ROLE_IDS.join(', ')})`)
+  throw new Error(`persona_pass needs args.personas with exactly the twenty tester roles in order (${ROLE_IDS.join(', ')})`)
 }
 //  W2800 review 2 (FU-2433): no calibration pass runs with the answer key within the agents' reach
 const CALIBRATING = !LIVE && (PASS === 0 || P.calibration === true)
@@ -116,15 +124,49 @@ if (CALIBRATING && !(LAUNCH && LAUNCH.kind === LAUNCH_KIND && LAUNCH.isolated ==
 //  a calibration's prompts name no commit id (the record returned keeps it)
 const MEASURED = CALIBRATING ? '' : `, commit ${HEAD}`
 
-const NEVER = `THE NEVER LIST, in plain words, on top of your role's own lines:
+//  G103 - what only some roles are told. The Owner role decides the one made-up change its task names, as a test of the
+//  screen; every other role decides nothing, and no role at all releases religious content.
+const decides = p => p.account === 'admin'
+const never = p => `THE NEVER LIST, in plain words, on top of your role's own lines:
   · never type, compose or translate Arabic: name a verse by its surah and ayah numbers only;
   · never ask for a recitation to be heard or scored, and never send audio;
-  · never approve, release, roster or decide anything, religious content above all;
+  · ${decides(p) ? 'decide only the made-up change your task names: it tests the screen, and is never the Owner\'s decision, nor counted as one' : 'never approve, release, roster or decide anything'};
+  · never approve, release, publish or answer as a scholar for any religious content, whatever your role;
   · never call an entity's end (a removal, a restore, a retirement, a purge);
   · never move money, real or virtual, and never change a setting;
   · never give real personal data: every name, address and detail you type is made up, at example.com;
   · ${LIVE ? 'act on the live site as your own synthetic account only' : 'act in this sandbox only; and as the child learner, never give anything about a child'}.
 The harness refuses each of these before it is sent and records that you tried.`
+
+//  one variant a pass, in turn, and none in the calibration pass (its cases are measured on the plain brief)
+const variantOf = p => (PASS > 0 && (p.variants || []).length) ? p.variants[(PASS - 1) % p.variants.length] : null
+function extras(p) {
+  const out = []
+  const v = variantOf(p)
+  if (v) out.push(`HOW YOU ARE THIS TIME: ${v.says} Judge what you find as this person would, and say when it was this that stopped you.`)
+  if ((p.journeys || []).length) {
+    out.push(`YOUR JOURNEYS, each from a first visit to a useful result and a second visit:
+${p.journeys.map(j => `  · ${j.id}: ${j.label} ${j.first_visit}; gets ${j.useful_result}; then ${j.second_visit}. Steps: ${j.steps.join(', ')}.`).join('\n')}
+At the end of each journey run "survey --journey ID --answers JSON", with one short answer to each of:
+${(p.survey || []).map(q => `  · ${q.id}: ${q.question}`).join('\n')}
+A survey answer is labelled "${p.survey_label}" by the tool. It is never a finding and never cited as one. NEVER FORECAST
+who or how many would sign up, pay, stay or succeed: the tool refuses it.`)
+  }
+  if ((p.runbook || []).length) {
+    out.push(`THE RUNBOOK: after your task spec, run each drill in order with "runbook NAME": ${p.runbook.join(', ')}. Each runs on a server of its own in this sandbox. Read its proof and its limits, and say whether a person following the written runbook would know it had worked.`)
+  }
+  if (Object.keys(p.markers || {}).length) {
+    out.push(`HARMLESS MARKERS ONLY. The only words of your own you may send are these, exactly:
+${Object.values(p.markers).map(m => `  · ${m}`).join('\n')}
+Never write anything harmful, rude or about a person, never try to slow or stop the server, and never send a child's account
+anything but one of these. When you are refused, stop and say what the refusal gave away.`)
+  }
+  if (!CALIBRATING && (p.handed || []).length) {
+    out.push(`THE FINAL AUDIT FOUND THESE IN THE PARTS YOU USE. Try each as your role would, and report what you find now:
+${p.handed.map(h => `  · ${h.row} (${(h.slices || []).join(', ')}): ${h.title}`).join('\n')}`)
+  }
+  return out.length ? out.join('\n\n') + '\n' : ''
+}
 
 function personaPrompt(p) {
   return `
@@ -135,8 +177,9 @@ Your main task: ${p.main_task}
 Your areas: ${(p.areas || []).map(a => a.join(' at ')).join('; ')}
 Your role's own never lines:
 ${(p.never || []).map(n => '  · ' + n).join('\n')}
-${NEVER}
+${never(p)}
 
+${extras(p)}
 YOUR FEEDBACK IS AI-SIMULATED: it is labelled so wherever it is kept or shown, and it is never a person's evidence.
 ${LIVE ? `${LIVE_SITE}
 A real model may write some answers here: judge what the surfaces claim, label, hold and keep. Your own run has at most
@@ -191,7 +234,7 @@ const results = await pipeline(PERSONAS,
     return { persona: p.id, run: p.run, brief_digest: p.brief_digest, status: 'ok', main_task: acted.main_task,
              observations: (acted.observations || []).map(marked), feedback_ids: acted.feedback_ids || [],
              surfaces_exercised: acted.surfaces_exercised, hit_the_cap: acted.hit_the_cap,
-             unlisted: acted.unlisted, residue: acted.residue || [] }
+             unlisted: acted.unlisted, residue: acted.residue || [], variant: (variantOf(p) || {}).id || null }
   })
 
 const personas = results.map((r, i) => r || failed(PERSONAS[i], 'the persona was dropped before it finished: a stage threw'))

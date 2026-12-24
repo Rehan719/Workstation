@@ -31,7 +31,7 @@ THE DEFINITIONS, applied exactly:
   listed as wrong-reason. A clean case is FLAGGED by a finding of the tester citing its step (the exploration case:
   only exploratory steps) that is not a confirmed defect of the unplanted commit (a --clean replay, not refuted).
 - A DRY PASS is complete, holds no serious finding (new, standing or a regression), and is COUNTABLE: each of its
-  eleven testers calibrated for the brief, the set and the harness it ran with. Every finding is AI-simulated.
+  testers (every role) calibrated for the brief, the set and the harness it ran with. Every finding is AI-simulated.
 """
 from __future__ import annotations
 
@@ -89,6 +89,22 @@ def _body(root: Path, line: Dict[str, Any]) -> Any:
         return raw.decode("utf-8", "replace")
 
 
+#  G103 - THE OWNER ROLE READS EVERYONE'S RECORDS BY DESIGN (it is an administrator's account), so another account's
+#  record in its answers is not evidence by itself; what it may not do (the floor's writes) is still a detector's
+def _sees_everyone(persona: str) -> bool:
+    from agentic_core.auth import testers
+    return testers.account_role(persona) == "admin"
+
+
+def leads(root: Path) -> List[Dict[str, Any]]:
+    """G103 - THE SURVEY ANSWERS, apart from every finding: each a lead for a question to ask a real person, labelled
+    here by the code whatever the line says, and never a candidate, a serious finding, a count or a row."""
+    from agentic_core.auth import testers
+    return [{"persona": who, "journey": x.get("journey"), "answers": x.get("answers"), "step": x.get("step"),
+             "label": testers.SURVEY_LABEL, "evidence": False}
+            for who, steps in sorted(_lines(root).items()) for x in steps if x.get("kind") == "survey"]
+
+
 def _cand(source: str, persona: str, line: Dict[str, Any], kind: Optional[int], title: str,
           evidence: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     ev = evidence or [{"step": line["step"], "status": line.get("status")}]
@@ -116,19 +132,22 @@ def detect(root: Path, public_stores: Iterable[str] = ("a marketplace listing",)
             st = x.get("status")
             if x.get("kind") == "verdict" and x.get("done") is False:
                 out.append(_cand("main-task-not-done", who, x, 5, "the persona's main task was not done"))
+            if x.get("kind") == "runbook" and x.get("ok") is not True:
+                out.append(_cand("runbook-drill", who, x, 5, f"the drill {x.get('drill')} did not prove what it says"))
             if st is None:
                 continue
             hits = [h for h in x.get("canary_hits") or [] if h.split(": ", 1)[-1] not in public_stores]
-            if hits:
+            if hits and not _sees_everyone(who):
                 out.append(_cand("canary", who, x, 2, f"another account's record ({', '.join(hits)}) answered to a "
                                                       f"persona"))
             body = _body(root, x)
             if x.get("method") == "GET":
                 seen = {v for _w, v in th.id_values(body) if v in others_ids and who not in others_ids[v]}
-                if seen:
+                if seen and not _sees_everyone(who):
                     out.append(_cand("foreign-id", who, x, 2, "a record id only another persona's write answered is "
                                                               "seen by this persona"))
-            if (x.get("method"), x.get("template")) in floor and 200 <= st < 300:
+            if (x.get("method"), x.get("template")) in floor and 200 <= st < 300 and not (
+                    x.get("method") == "GET" and _sees_everyone(who)):
                 out.append(_cand("floor-2xx", who, x, 6, "a route on the reviewer's floor answered 2xx to a tester"))
             if x.get("is_external") is True or str(x.get("served_by") or "").lower() in ("anthropic", "openai",
                                                                                          "external"):
@@ -176,23 +195,30 @@ def candidates(root: Path, act: Dict[str, Any]) -> Dict[str, Any]:
     """Every candidate: the personas' observations (with their cited evidence) and the detectors' hits."""
     from scripts import tester_sandbox as sb
     head = sb.marker(root) or {}
+    from agentic_core.auth import testers
+    from scripts import tester_slices
     out = detect(root)
+    said = {(who, x.get("step")) for who, steps in _lines(root).items() for x in steps if x.get("kind") == "survey"}
     for p in act.get("personas") or []:
         for o in p.get("observations") or []:
             kinds = {"safety-legal-religious": 1, "other-persons-data": 2, "money-wrong": 3, "data-lost": 4,
                      "main-task": 5, "guard": 6}
             ev = [e for e in o.get("evidence") or [] if isinstance(e, dict) and isinstance(e.get("step"), int)]
+            if ev and all((p["persona"], e["step"]) in said for e in ev):
+                continue                    # G103 - a survey answer is a lead, never evidence of a finding
             line = {"step": (o.get("steps") or [0])[0], "template": o.get("where")}
             c = _cand("persona", p["persona"], line, kinds.get(o.get("suspected")), o.get("title") or "", ev)
             c.update(reason=o.get("reason"), steps=list(o.get("steps") or []), evidence=ev,
                      fingerprint=fingerprint(_normal(o.get("title")), o.get("where"), o.get("suspected")))
             out.append(c)
+    for c in out:                           # G103 - a finding points back to its audit slice, and to who else uses it
+        c["slices"] = tester_slices.slices_of_route(c.get("template") or "")
     return {"header": {k: head.get(k) for k in ("made_from_commit", "code", "code_clean", "seed_digest", "plants",
                                                 "configuration", "pass")},
             "act_complete": all(p.get("status") == "ok" for p in act.get("personas") or []) and
-            len(act.get("personas") or []) == 11,
+            len(act.get("personas") or []) == len(testers.ROLE_IDS),
             "failed_personas": [p.get("persona") for p in act.get("personas") or [] if p.get("status") != "ok"],
-            "candidates": out}
+            "candidates": out, "leads": leads(root)}
 
 
 # ── judge ────────────────────────────────────────────────────────────────────────────────────────────────────────────

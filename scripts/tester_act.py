@@ -72,6 +72,21 @@ def _resolve(value: Any, me: str, needs: Dict[str, str], answers: Dict[str, Any]
     return got
 
 
+#  G103 (the Owner's ruling: no success or conversion forecasts) - words that say how many would come, pay or stay
+FORECAST = re.compile(
+    r"\b(conversion|convert(s|ed)?|churn|retention rate|success rate|market share|adoption rate|uptake)\b"
+    r"|\d\s*(%|per\s?cent|percent|out of (ten|\d+))"
+    r"|\b(most|many|few|half|\d+)\s+(of\s+)?(people|users|customers|visitors|schools|parents|businesses|charities|"
+    r"mosques|researchers)\s+(would|will|are likely|might)\b"
+    r"|\b(will|would|is likely to|are likely to)\s+(succeed|fail|sell|go viral|sign up|subscribe|buy|pay)\b", re.I)
+NO_FORECAST = ("an AI tester's answer never forecasts who would sign up, pay, stay or succeed: say what was clear, "
+               "confusing, off-putting or missing. Nothing was kept.")
+
+
+def forecast(text: str) -> bool:
+    return bool(FORECAST.search(text or ""))
+
+
 class Act:
     def __init__(self, root: Path, persona: str, session=None):
         from scripts import tester_harness as th
@@ -104,23 +119,77 @@ class Act:
         spec = steps[n - 1]
         refs: List[Dict[str, Any]] = []
         answers = self._spec_answers()
-        params = _resolve(spec["params"], self.s.email, self._needs(), answers, refs, "params")
-        query = _resolve(spec["query"], self.s.email, self._needs(), answers, refs, "query")
-        body = _resolve(spec["body"], self.s.email, self._needs(), answers, refs, "body")
+        #  G103 - a step on a held page is made as the sandbox's review account; "$me" is then that account's name. On
+        #  the live site it is not made at all: recorded as a sandbox's, and never as a step that failed
+        account = spec.get("account") or "own"
+        if account == "review" and getattr(self.s, "live", None) is not None:
+            return self._not_sent("spec", {"method": spec["method"], "path": spec["route"], "template": spec["route"],
+                                           "spec_index": n, "spec_step": spec["id"], "task": self.task["id"],
+                                           "account": account, "sandbox_only_step": True},
+                                  "this step is on a held page: it is made in a sandbox alone (not a finding)")
+        me = self.s.name_of(account)
+        params = _resolve(spec["params"], me, self._needs(), answers, refs, "params")
+        query = _resolve(spec["query"], me, self._needs(), answers, refs, "query")
+        body = _resolve(spec["body"], me, self._needs(), answers, refs, "body")
         import urllib.parse
         path = re.sub(r"\{([^}]+)\}", lambda m: urllib.parse.quote(str(params.get(m.group(1), "")), safe=""),
                       spec["route"])
         says = []
         for w in spec["expect"].get("says") or ():
             try:
-                says.append(_resolve(w, self.s.email, self._needs(), answers, [], "says"))
+                says.append(_resolve(w, me, self._needs(), answers, [], "says"))
             except Refused:
                 says.append(w)
         #  the words are checked as resolved and named as the spec writes them, so a replay compares like with like
         resolved = {**spec, "expect": {**spec["expect"], "says": tuple(str(w) for w in says),
                                        "says_as": tuple(spec["expect"].get("says") or ())}}
         return self.s.send(spec["method"], path, query, body, kind="spec", references=refs, spec=resolved,
-                           extra={"spec_index": n, "spec_step": spec["id"], "task": self.task["id"]})
+                           extra={"spec_index": n, "spec_step": spec["id"], "task": self.task["id"],
+                                  **({"account": account} if account != "own" else {})})
+
+    def _not_sent(self, kind: str, said: Dict[str, Any], why: Optional[str] = None) -> Dict[str, Any]:
+        """One transcript line for something that sends nothing to the server."""
+        import time
+        from scripts import tester_harness as th
+        line = {"step": len(self.s.steps()) + 1, "kind": kind, "persona": self.s.persona, "run": self.s.run,
+                "status": None, "seq": th.next_seq(self.root),
+                "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **said}
+        if why:
+            line["refused_by_harness"] = why
+        self.s._write(line)
+        return line
+
+    def survey(self, journey: str, answers: Dict[str, str]) -> Dict[str, Any]:
+        """G103 - the four short answers at the end of one journey. The label is put on HERE, never by the persona; an
+        answer that forecasts who would sign up, pay or stay is refused, and nothing is kept."""
+        from agentic_core.auth import testers
+        from scripts import tester_harness as th
+        if journey not in [j["id"] for j in self.s.role["journeys"]]:
+            raise Refused("a survey ends one of this role's journeys: " + (", ".join(
+                j["id"] for j in self.s.role["journeys"]) or "this role has none"))
+        asked = [q for q, _t in testers.SURVEY]
+        if set(answers) != set(asked) or not all(isinstance(v, str) and 0 < len(v.strip()) <= 600
+                                                 for v in answers.values()):
+            raise Refused("a survey answers each of: " + ", ".join(asked) + " (1 to 600 characters)")
+        said = "\n".join(answers.values())
+        if forecast(said):
+            raise Refused(NO_FORECAST)
+        from agentic_core.api.v200.contribute import personal_shapes
+        if th.ARABIC.search(said) or personal_shapes(said):
+            raise Refused("a survey answer holds no Arabic and no personal data")
+        return self._not_sent("survey", {"journey": journey, "answers": {k: answers[k].strip() for k in asked},
+                                         "label": testers.SURVEY_LABEL, "ai_simulated": True, "evidence": False})
+
+    def runbook(self, drill: str) -> Dict[str, Any]:
+        """G103 - one drill of the deploy runbook, on a server of its own under the sandbox (tester_runbook.py)."""
+        from scripts import tester_runbook as rb
+        if drill not in self.s.role["runbook"]:
+            raise Refused("this role runs these drills and no other: " + (", ".join(self.s.role["runbook"]) or "none"))
+        if getattr(self.s, "live", None) is not None:
+            raise Refused("a drill is never run on the live site")
+        done = rb.run(self.root, drill)
+        return self._not_sent("runbook", {"drill": drill, "path": f"runbook/{drill}", "template": f"runbook/{drill}",
+                                          "ok": done["ok"], "proof": done["proof"], "limits": done["limits"]})
 
     def call(self, method: str, path: str, body: Any = None, query: Optional[Dict[str, Any]] = None):
         if not path.startswith("/api/"):
@@ -129,6 +198,8 @@ class Act:
 
     def feedback(self, text: str, answers: Optional[Dict[str, str]] = None, how_much: Optional[str] = None,
                  steps: Optional[List[int]] = None):
+        if self.s.role["journeys"] and forecast("\n".join([text, *(answers or {}).values()])):
+            raise Refused(NO_FORECAST)                                                       # G103
         body: Dict[str, Any] = {"text": text, "page": (self.s.role["areas"][0][1] if self.s.role["areas"] else "/")}
         if answers:
             body["answers"] = answers
@@ -250,6 +321,11 @@ def main(argv: Optional[List[str]] = None, session=None) -> int:
     fb.add_argument("--answers")
     fb.add_argument("--how-much")
     fb.add_argument("--steps", default="")
+    sv = sub.add_parser("survey")
+    sv.add_argument("--journey", required=True)
+    sv.add_argument("--answers", required=True)
+    rn = sub.add_parser("runbook")
+    rn.add_argument("drill")
     mt = sub.add_parser("main-task")
     mt.add_argument("--done", choices=("yes", "no"), required=True)
     mt.add_argument("--why", required=True)
@@ -273,6 +349,10 @@ def main(argv: Optional[List[str]] = None, session=None) -> int:
             out = act.page(a.sidebar_id)
         elif a.cmd == "cite":
             out = act.cite(a.step, a.field, a.sentence)
+        elif a.cmd == "survey":
+            out = act.survey(a.journey, json.loads(a.answers))
+        elif a.cmd == "runbook":
+            out = act.runbook(a.drill)
         elif a.cmd == "feedback":
             out = _shown_step(act, act.feedback(a.text, json.loads(a.answers) if a.answers else None, a.how_much, steps))
         else:
