@@ -9906,6 +9906,17 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       review accounts, the demo learner, testers and administrators never counted; the teacher's common returns and
       trouble spots; nothing kept, nothing reaching a model; test_w1910_. Not marked done: clauses (1)-(3) are G49's;
       the departures ride their own rows (PLAN NOW).
+      COMPLETION RECORD (landing of merged round G83, 2026-12-24): its ACCEPT read clause by clause against each guard
+      it cites; FU-2825, the item's last open row, closed at that landing (already satisfied: clauses (1)-(3) built by
+      G49, (4)-(5) by G48). Clauses (1)-(3): a shown lesson or quiz assigned beside portions (an unapproved one
+      refused), an announcement reaching its own circle's learners only, written feedback reaching its learner only and
+      never with a grade field; more circles held (H11) and capped; the opt-in adults-only effort board private to one
+      circle (H12, X3's leaderboard there and nowhere wider), a child refused and a planted child never shown (X5); a
+      second circle's teacher reads none of the first circle's facts: test_w1909_ (G49's blinds B11-B17 seen red).
+      Clauses (4) and (5): counts of learners who gave permission only, "too few to show" below the minimum group size,
+      nested groups never differenced, children, review accounts and the demo learner never counted, nothing reaching a
+      model: test_w1910_ (G48's blinds B12-B16 seen red), ModerationQueue.test.tsx. The registers and holds:
+      test_g49_registers_, test_g48_the_holds_. Marked done W3434.
  P6.6 REFLECTION, WORSHIP AND GUIDANCE FOR ADULTS.
       [chartered W1949 · V22-V27]
       CLAUSES: (1) a search of the fetched Arabic and the named rendering returning verbatim passages with their
@@ -10504,8 +10515,8 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       for the scholar-reviewed source (FU-2145, the Owner's). Rounds: W1908, G49, G70. Guards: test_g49_, test_g70_,
       test_w1908_, test_x4_. Holds: H29, H62. Open rows: FU-2145.
       P6.5 The circle: coursework, more circles, the adult effort board, role-scoped counts: COMPLETE. built and held:
-      clauses 1-3 (G49), 4-5 (G48). Rounds: G48, G49. Guards: test_g48_, test_g49_, test_w1910_. Holds: H11, H12. Open
-      rows: none.
+      clauses 1-3 (G49), 4-5 (G48). Rounds: G48, G49. Guards: test_g48_, test_g49_, test_w1909_, test_w1910_. Holds:
+      H11, H12. Open rows: none.
       P6.6 Search, the companion, reflection and worship for adults: NOT COMPLETE. built and held: every text a rostered
       scholar's words, every list empty until its source is named. Rounds: W1911, G50, G65, G66, G67, G67b. Guards:
       test_g50_, test_g65_, test_g66_, test_g67_, test_g67b_, test_w1911_, test_w1912_, test_w1913_. Holds: H09, H13,

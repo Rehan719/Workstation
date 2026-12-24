@@ -143397,7 +143397,16 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  one clause built and held, its ACCEPT met, its rows closed or slotted OWNER); every other P6 item stays not done
     #  CHANGED ON PURPOSE (merged round G64 part 2, 2026-12-23): P6.1 (by W3412, its last row's round), P6.3 (W1907)
     #  and P6.19 (W1953) are marked on their completion records, each ACCEPT read against its guards, their rows closed
-    _W1949_DONE = {"P6.12": "W1922", "P6.1": "W3412", "P6.3": "W1907", "P6.19": "W1953"}
+    #  CHANGED ON PURPOSE (batch 2's landing and its review, 2026-12-24): P6.5 is marked done by W3434 (merged round G83,
+    #  whose plan closes it: FU-2825, its last row, closed already satisfied by G49 and G48), on its completion record
+    #  in the same form, its ACCEPT read clause by clause against its guards (test_w1909_, test_w1910_)
+    _W1949_DONE = {"P6.12": "W1922", "P6.1": "W3412", "P6.3": "W1907", "P6.19": "W1953", "P6.5": "W3434"}
+    #  each item marked since G64 part 2 (P6.12 was marked by W1922 before it) carries that completion record
+    _blocks_done = _fu._item_blocks(_fu.delivery_plan_body(fable))
+    for _s in set(_W1949_DONE) - {"P6.12"}:
+        _rec = flat(_blocks_done[_s]).split("COMPLETION RECORD (", 1)
+        assert len(_rec) == 2 and f"Marked done {_W1949_DONE[_s]}." in _rec[1] \
+            and "its ACCEPT read clause by clause against each guard" in _rec[1], (_s, "no completion record")
     for it, title in zip(p6, _W1949_TITLES):
         assert it["title"] == title, (it["slot"], it["title"])
         assert it["delivered_by"] == "build" and not it["malformed_done"], it
@@ -143483,8 +143492,9 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  W3400 (2026-12-11), ON PURPOSE: P6.21 (the Owner's local preview) makes the phase twenty-one items
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46 review 2): P6.12 done by W1922, so one of the twenty-one
     #  CHANGED ON PURPOSE (merged round G64 part 2): P6.1, P6.3 and P6.19 are marked too, so four of the twenty-one
+    #  CHANGED ON PURPOSE (batch 2's landing, 2026-12-24): P6.5 by W3434 (G83), so five of the twenty-one
     _n6 = f"P6 {len(_W1949_DONE)}/21"
-    assert _n6 == "P6 4/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    assert _n6 == "P6 5/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
