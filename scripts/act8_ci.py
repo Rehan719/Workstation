@@ -303,7 +303,8 @@ def summary(run: Run, code: int) -> None:
     if not path:
         return
     head = {0: "read whole", 1: "differs, or the live test failed", 2: "a step was refused"}[code]
-    with open(path, "a", encoding="utf-8") as f:
+    #  review 2 of G100: LF on every machine (test_w1189_: no text-mode write in scripts/ unless named there)
+    with open(path, "a", encoding="utf-8", newline="\n") as f:
         f.write(f"### Act 8 in CI: {run.service} ({head})\n\n```\n" + "\n".join(run.said) + "\n```\n\n")
 
 
