@@ -128,13 +128,14 @@ def action_refusal(action_id: Any) -> Optional[str]:
     return None
 
 
-def guard(payload: Dict[str, Any]) -> List[Dict[str, str]]:
-    """The trusted-surface guard's refusals for a surface already valid by the catalogue ([] when none)."""
+def guard(payload: Dict[str, Any], acts: Any = ()) -> List[Dict[str, str]]:
+    """The trusted-surface guard's refusals for a surface already valid by the catalogue ([] when none). `acts` (G97):
+    the acting ids an outside arrival may name (act.py's registry, none of a trusted kind); none for our own surfaces."""
     out: List[Dict[str, str]] = []
     nodes = payload.get("components")
     for node in nodes if isinstance(nodes, list) else []:
         if isinstance(node, dict) and node.get("component") == "Button":
-            why = action_refusal(node.get("action"))
+            why = None if node.get("action") in tuple(acts) else action_refusal(node.get("action"))
             if why:
                 out.append({"code": "action_trusted", "at": f"{node.get('id')}.action", "why": why})
     for at, text in composed_texts(payload):
@@ -149,7 +150,8 @@ def guard(payload: Dict[str, Any]) -> List[Dict[str, str]]:
 def resolve_action(action_id: Any) -> Dict[str, Any]:
     """What pressing a button does: the registry's page for an ordinary action ({ok, page, label, operation}), or a
     refusal. NOTHING IS EXECUTED: an A2UI action opens the page where a person does the operation, by the page's own
-    controls (an action that would act goes through interop/admit.py's order, FU-2911)."""
+    controls. The one action that acts (act.py, G97, FU-2911) is not in this registry: it is named only by an outside
+    surface, and runs only as admitted by interop/admit.py's order."""
     why = action_refusal(action_id)
     if why:
         return {"ok": False, "refusal": "refused: " + why}

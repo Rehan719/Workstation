@@ -988,6 +988,10 @@
    "why": "whether a signed inbound Agentic Commerce webhook is received at all (off; inbound only, nothing is ever sent; W3326, merged round G35)"
   },
   {
+   "name": "PROCESSOR_SANDBOX",
+   "why": "whether the processor sandbox, an adapter shaped to a payment processor's test API, answers at all (off; recorded fixtures only, never a processor, a network or real money; merged round G97, W3327, P17.27)"
+  },
+  {
    "name": "MCP_APPS",
    "why": "whether MCP Apps (interactive views of the two metadata classes only) are served on the read-only stdio surface (off; G23, W2913, P14.12; switched on only by the Owner)"
   },

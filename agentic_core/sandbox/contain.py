@@ -52,6 +52,8 @@ SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "A
             "ACP_AGENT",
             #  W3326 (AP-27; merged round G35): signed inbound commerce webhooks, off (inbound only)
             "COMMERCE_WEBHOOKS",
+            #  G97 (W3327, AP-28; P17.27): the payment processor's test API answered from recorded fixtures only, off
+            "PROCESSOR_SANDBOX",
             #  W2913 (MCP-D01; merged round G23): MCP Apps on the read-only stdio surface, off (agentic_core/mcp/apps.py)
             "MCP_APPS",
             #  merged round G27 (OS-03b W3010, OS-03c W3011, AP-23 W3322; P15.14): one switch per coding-agent adapter,

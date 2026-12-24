@@ -4182,9 +4182,10 @@
    "phase": "P17",
    "done_by": null,
    "guards": [
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3321_"
    ],
-   "open_rows": 3
+   "open_rows": 5
   },
   {
    "id": "P17.22",
@@ -4236,9 +4237,10 @@
    "done_by": null,
    "guards": [
     "test_w3200_",
-    "test_w3301_"
+    "test_w3301_",
+    "test_w3327_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P17.28",
@@ -4957,7 +4959,7 @@
   },
   {
    "id": "platform",
-   "routes": 52,
+   "routes": 54,
    "pages": 25
   },
   {
@@ -4997,7 +4999,7 @@
   }
  ],
  "census": {
-  "routes": 1258,
+  "routes": 1260,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5018,7 +5020,7 @@
    "provider": 3,
    "realm": 4,
    "resource": 85,
-   "route": 1258,
+   "route": 1260,
    "route_group": 147,
    "step": 29,
    "store": 277,
