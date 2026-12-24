@@ -568,7 +568,7 @@ def test_w2916_c5_the_default_apps_route_table_has_no_authorize_consent_token_or
 
 # ═══ clause 6 ════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-def test_w2916_c6_an_administrator_cannot_grant_another_persons_scope(far, monkeypatch):
+def test_w2916_c6_an_administrator_cannot_grant_another_persons_scope(far, monkeypatch, request):
     """(6) An administrator cannot grant another person's scope: signed in at the consent page with their own password
     they get no code (they hold no grant of their own), whatever else they hold; no field or scope names another
     person; another's name with the administrator's password is refused; with their own grant they read their own
@@ -604,7 +604,9 @@ def test_w2916_c6_an_administrator_cannot_grant_another_persons_scope(far, monke
     assert sorted(e["vsb_id"] for e in body(far.read(b))["entities"]) == [EB, EZ]
     assert far.read(a, f"workstation://entity/{EB}/overview").json()["error"] == unknown
     #  the second factor: required and absent, refused; enrolled, its code is needed, each code once
-    monkeypatch.setattr(SF, "REQUIRED_ENFORCED", True)
+    _sf_on = pytest.MonkeyPatch()                     # PR 498: undone before conftest restores the factor (no leak)
+    _sf_on.setattr(SF, "REQUIRED_ENFORCED", True)
+    request.addfinalizer(_sf_on.undo)
     monkeypatch.setattr(SF, "key_path", lambda: M["tmp"] / "g95_second_factor.key")      # never the worker's own root
     assert far.decide(far.ask(), "adm").status_code == 401
     acct = G.account_named(M["names"]["adm"])

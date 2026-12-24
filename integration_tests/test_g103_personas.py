@@ -621,7 +621,7 @@ def test_the_sandboxs_code_copy_holds_what_its_routes_read():
         assert any(p == need or need.startswith(p.rstrip("/") + "/") for p, _w in sb.CODE_PATHS) and (ROOT / need).is_file()
 
 
-def test_the_sandboxs_administrator_enrols_through_the_real_routes(tmp_path, monkeypatch):
+def test_the_sandboxs_administrator_enrols_through_the_real_routes(tmp_path, monkeypatch, request):
     from fastapi.testclient import TestClient
 
     from agentic_core.app_mvp import app
@@ -634,7 +634,9 @@ def test_the_sandboxs_administrator_enrols_through_the_real_routes(tmp_path, mon
     monkeypatch.setattr(core, "_USER_STORE", store)
     monkeypatch.setattr(core, "_ATTEMPTS", {})
     monkeypatch.setattr(core, "_SECRET_FILE", tmp_path / "jwt_secret.key")
-    monkeypatch.setattr(sf, "REQUIRED_ENFORCED", True)
+    _sf_on = pytest.MonkeyPatch()                     # PR 498: undone before conftest restores the factor (no leak)
+    _sf_on.setattr(sf, "REQUIRED_ENFORCED", True)
+    request.addfinalizer(_sf_on.undo)
     monkeypatch.setenv("AUTH_ENABLED", "true")
     root = tmp_path / "r"
     (root / "secrets").mkdir(parents=True)
