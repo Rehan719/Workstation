@@ -265,11 +265,24 @@
    "end": "2026-12-24T15:30Z",
    "cost": -32.6433,
    "note": "Console figure for dev-lane read 24 Dec ~15:30 UTC: $137.39 of $200 (promotional credit left $62.61). The seven cut-off runs cost $81.23 together; the x1.5 estimates overstated by $32.64."
+  },
+  {
+   "run": "g99-build",
+   "round": "G99",
+   "kind": "build",
+   "cap": 24.0,
+   "state": "done",
+   "start": "2026-12-24T16:47:24Z",
+   "end": "2026-12-24T18:35:41Z",
+   "cost": 15.7582,
+   "turns": 132,
+   "subtype": "success",
+   "nudges": 0
   }
  ],
- "total_since_2026_12_21": 137.39,
- "committed_incl_running_caps": 137.39,
- "updated": "2026-12-24T11:06:25Z",
+ "total_since_2026_12_21": 153.1482,
+ "committed_incl_running_caps": 153.1482,
+ "updated": "2026-12-24T18:35:41Z",
  "rule_no_result": "a run without an SDK result counts its token-based estimate x1.5, marked estimated",
  "stopped_at_previously": "2026-12-24T11:07Z",
  "restarted": "2026-12-24 on the Owner word relayed by the coordinator",
