@@ -45141,10 +45141,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3438",
       "note": "BUILT by G97 (merged round, 2026-12-24), to close at G97's landing under its round id: agentic_core/interop/a2ui/remote.py: an A2UI payload in an A2A task's message or an admitted MCP tool's answer is assembled strictly and read by the same validate.validate() with the trusted-surface guard, then by the vendored schema (refused while it is absent, FU-2909); drawn as inert HTML from the surface alone for an iframe whose sandbox attribute is empty (components/a2ui/OutsideView.tsx), with no access to the page's session; behind A2A_LISTEN and MCP_APPS, both off. GET /api/v1/a2ui/arrivals/{task_id}. Held by test_w3321_, blinds B1-B7. Left: FU-3058, FU-3060.",
-      "slot_source": "W3301 charters P17.21 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.21 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G97 (W3438, landed 2026-12-24): agentic_core/interop/a2ui/remote.py: an A2UI payload in an A2A task's message or an admitted MCP tool's answer is assembled strictly and read by the same validate.validate() with the trusted-surface guard, then by the vendored schema (refused while it is absent, FU-2909); drawn as inert HTML from the surface alone for an iframe whose sandbox attribute is empty (components/a2ui/OutsideView.tsx), with no access to the page's session; behind A2A_LISTEN and MCP_APPS, both off. GET /api/v1/a2ui/arrivals/{task_id}. Held by test_w3321_, blinds B1-B7. Left: FU-3058, FU-3060. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2790",
@@ -45237,10 +45242,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.27",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3438",
       "note": "BUILT by G97 (merged round, 2026-12-24), to close at G97's landing under its round id: agentic_core/adapters/processor_sandbox.py: any key W3200's key_class does not call test is refused before the recording is opened; answered from fixtures only, no network reachable from the module; PROCESSOR_SANDBOX off, protected, among contain.SWITCHES; no checkout is made in the mode. Held by test_w3327_, blinds B15-B19. The fixtures are hand-written stand-ins (FU-3059).",
-      "slot_source": "W3301 charters P17.27 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.27 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G97 (W3438, landed 2026-12-24): agentic_core/adapters/processor_sandbox.py: any key W3200's key_class does not call test is refused before the recording is opened; answered from fixtures only, no network reachable from the module; PROCESSOR_SANDBOX off, protected, among contain.SWITCHES; no checkout is made in the mode. Held by test_w3327_, blinds B15-B19. The fixtures are hand-written stand-ins (FU-3059). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2795",
@@ -47935,8 +47945,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3438",
       "note": "BUILT by G97 (merged round, 2026-12-24), to close at G97's landing under its round id: agentic_core/interop/a2ui/act.py: the one A2UI action that acts (peer.acknowledge, on a view an A2A peer sent) files a person's protocol.delegate bound to the act's digest, is admitted by admit.admit (ingress internal, the person as principal; the delegation is the operation's clearance, admit.CLEARANCE unchanged) and runs only inside admit.run; an unadmitted one is refused. POST /api/v1/a2ui/arrivals/{task_id}/action. Held by test_g97_fu2911_, blinds B11-B14.",
       "slot_source": "the first A2UI action that would act is a peer's delegated operation (AP-22, P17.21)",
       "tier": 3,
@@ -47945,7 +47955,12 @@
         "file": "agentic_core/interop/a2ui/trusted.py",
         "by": "W3318",
         "on": "2026-12-19"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G97 (W3438, landed 2026-12-24): agentic_core/interop/a2ui/act.py: the one A2UI action that acts (peer.acknowledge, on a view an A2A peer sent) files a person's protocol.delegate bound to the act's digest, is admitted by admit.admit (ingress internal, the person as principal; the delegation is the operation's clearance, admit.CLEARANCE unchanged) and runs only inside admit.run; an unadmitted one is refused. POST /api/v1/a2ui/arrivals/{task_id}/action. Held by test_g97_fu2911_, blinds B11-B14. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2912",
