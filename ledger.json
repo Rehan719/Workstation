@@ -3,9 +3,10 @@
  "credit_granted": "2026-12-21",
  "credit_expires": "2027-01-21",
  "gates": {
-  "start_no_new_run_at": 185.0,
-  "stop_all_at": 195.0,
-  "never_exceed": 198.0
+  "start_no_new_run_if_committed_plus_cap_over": 198.0,
+  "stop_all_at": 198.0,
+  "never_exceed": 198.0,
+  "set": "2026-12-24 ~22:55 UTC by the Owner in the lane session (Raise gate to 198), after the Owner's word to the coordinator 'use free credit to 199'"
  },
  "runs": [
   {
@@ -340,11 +341,21 @@
    "start": "2026-12-24T22:30:49Z",
    "end": null,
    "cost": null
+  },
+  {
+   "run": "g128-build",
+   "round": "G128",
+   "kind": "build",
+   "cap": 14.0,
+   "state": "running",
+   "start": "2026-12-24T22:32:38Z",
+   "end": null,
+   "cost": null
   }
  ],
  "total_since_2026_12_21": 169.416,
- "committed_incl_running_caps": 183.416,
- "updated": "2026-12-24T22:30:49Z",
+ "committed_incl_running_caps": 197.416,
+ "updated": "2026-12-24T22:32:38Z",
  "rule_no_result": "a run without an SDK result counts its token-based estimate x1.5, marked estimated",
  "stopped_at_previously": "2026-12-24T11:07Z",
  "restarted": "2026-12-24 on the Owner word relayed by the coordinator",
