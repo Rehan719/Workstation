@@ -10,6 +10,7 @@
 import React, { useEffect, useState } from 'react';
 
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
+import { HoldMark } from '../HoldMark';   // batch 3 landing: G81's hold marks (FU-2966) reach G83's panel, H69
 
 export const GMP_PANEL_URL = '/api/v1/science/gmp/panel';
 
@@ -50,7 +51,7 @@ export const ScienceGmp: React.FC = () => {
 
   if (read.state === 'reading' || read.state === 'nothing') return null;   // another account sees nothing
   if (read.state === 'held') {
-    return <p data-testid="science-gmp-held" className="text-xs text-warn border border-amber-500/30 rounded-lg p-3">The GMP panel is held: {read.said}.</p>;
+    return <p data-testid="science-gmp-held" className="text-xs text-warn border border-amber-500/30 rounded-lg p-3"><HoldMark id="H69" />The GMP panel is held: {read.said}.</p>;
   }
   if (read.state === 'refused') return <p data-testid="science-gmp-refused" className="text-xs text-warn">{read.said}</p>;
   const p = read.data;
@@ -67,6 +68,7 @@ export const ScienceGmp: React.FC = () => {
   };
   return (
     <section data-testid="science-gmp-panel" className="space-y-3">
+      <HoldMark id="H69" />
       <h4 className="text-xs font-semibold text-highlight">The GMP records and their signing</h4>
       <p data-testid="science-gmp-said" className="text-xs text-ink-muted">{p.said}</p>
       {!p.engaged && <p data-testid="science-gmp-none-engaged" className="text-xs text-warn">No QA signatory is on the roster, so no record is released.</p>}
