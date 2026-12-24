@@ -13,9 +13,9 @@ type Str = { key: string; english: string; approved: string | null };
 type Proposal = { id: string; key: string; text: string; by: string; on?: string; status: string; reviewed_by?: string | null; note?: string | null };
 type Work = { locale: string; as: string; strings: Str[]; proposals: Proposal[]; made_by: string };
 
-const head = 'text-[10px] font-black uppercase tracking-widest text-highlight';
-const small = 'text-[11px] text-ink-muted leading-relaxed';
-const act = 'text-[10px] font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
+const head = 'text-xs font-semibold text-highlight';
+const small = 'text-xs text-ink-muted leading-relaxed';
+const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 const field = 'bg-transparent border border-subtle rounded px-1 text-xs text-ink';
 
 const LocaleWork: React.FC<{ locale: string }> = ({ locale }) => {
@@ -45,13 +45,13 @@ const LocaleWork: React.FC<{ locale: string }> = ({ locale }) => {
       <p className={small}>{work.made_by}</p>
       {work.as === 'translator' && (
         <form className="flex flex-wrap gap-2 items-end" onSubmit={propose} aria-label="Propose a translation">
-          <label className="text-[11px] text-ink">String
+          <label className="text-xs text-ink">String
             <select aria-label="String" value={key} onChange={e => setKey(e.target.value)} className={`${field} block`}>
               <option value="">Choose a string</option>
               {work.strings.map(s => <option key={s.key} value={s.key}>{s.english}</option>)}
             </select>
           </label>
-          <label className="text-[11px] text-ink">Your translation
+          <label className="text-xs text-ink">Your translation
             <input aria-label="Your translation" value={text} maxLength={300} onChange={e => setText(e.target.value)} className={`${field} block`} />
           </label>
           <button type="submit" className={act} disabled={!key || !text.trim()}>Propose</button>
@@ -59,7 +59,7 @@ const LocaleWork: React.FC<{ locale: string }> = ({ locale }) => {
       )}
       <ul className="space-y-1">
         {work.proposals.map(p => (
-          <li key={p.id} className="text-[11px] text-ink" data-testid="translation-proposal">
+          <li key={p.id} className="text-xs text-ink" data-testid="translation-proposal">
             {p.key}: <bdi dir="auto">{p.text}</bdi> · by {p.by} · {p.status}{p.note ? ` · note: ${p.note}` : ''}
             {work.as === 'reviewer' && p.status === 'proposed' && (
               <span className="ms-2 inline-flex gap-2 items-center">

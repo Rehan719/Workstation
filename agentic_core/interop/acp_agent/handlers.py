@@ -148,9 +148,60 @@ RESULT_DEFS = {"initialize": "InitializeResponse", "authenticate": "Authenticate
 NOTE_DEFS = {"session/update": "SessionNotification"}
 
 
-def schema_refusal(defname: str, v: Any) -> Optional[str]:
+_COMPOSE = ("allOf", "anyOf", "oneOf")
+
+
+def _strict(defs: Dict[str, Any]) -> Dict[str, Any]:
+    """G77 (FU-3001): THE CHECKER'S STRICTNESS, the vendored file untouched. The vendored ACP version 1 schema names
+    each object's fields but leaves the rest open, so a peer's extra fields passed the check unread. ACP's own rule is
+    that extra data rides in _meta (named on every object) and nothing else is added at a type's root, so here, in a
+    copy, every object that names its fields and says nothing of the rest is closed (draft 2020-12's
+    unevaluatedProperties: false, which counts fields its allOf, anyOf and oneOf name). A branch of a composition whose
+    parent names fields of its own is left as vendored (closing it would refuse its parent's fields), as is any object
+    the schema itself leaves open (additionalProperties said)."""
+    import copy
+    defs = copy.deepcopy(defs)
+    branch_refs: set = set()
+    branch_ids: set = set()
+
+    def scan(n: Any) -> None:
+        if isinstance(n, dict):
+            if "properties" in n:
+                for k in _COMPOSE:
+                    for b in n.get(k) or []:
+                        if isinstance(b, dict):
+                            branch_ids.add(id(b))
+                            ref = b.get("$ref")
+                            if isinstance(ref, str) and ref.startswith("#/$defs/"):
+                                branch_refs.add(ref[len("#/$defs/"):])
+            for x in n.values():
+                scan(x)
+        elif isinstance(n, list):
+            for x in n:
+                scan(x)
+    scan(defs)
+
+    def close(n: Any, name: Optional[str] = None) -> None:
+        if isinstance(n, dict):
+            t = n.get("type")
+            obj = t == "object" or (isinstance(t, list) and "object" in t)
+            if (obj and "properties" in n and "additionalProperties" not in n and "unevaluatedProperties" not in n
+                    and id(n) not in branch_ids and (name is None or name not in branch_refs)):
+                n["unevaluatedProperties"] = False
+            for x in n.values():
+                close(x)
+        elif isinstance(n, list):
+            for x in n:
+                close(x)
+    for k, v in defs.items():
+        close(v, k)
+    return defs
+
+
+def schema_refusal(defname: str, v: Any, strict: bool = False) -> Optional[str]:
     """None when the vendored ACP version 1 schema holds `v` to be a `defname`; else a fixed sentence (never quoting
-    the input). A schema not vendored, unread or of another sha256 refuses."""
+    the input). A schema not vendored, unread or of another sha256 refuses. G77 (FU-3001): strict (a peer's request)
+    also refuses a field the vendored schema does not name (_strict)."""
     from agentic_core.interop import versions
     try:
         path = versions.schema(PROTOCOL)
@@ -165,7 +216,7 @@ def schema_refusal(defname: str, v: Any) -> Optional[str]:
     if not isinstance(defs, dict) or defname not in defs:
         return f"refused: the vendored ACP schema names no {defname}"
     import jsonschema
-    sub = {"$defs": defs, "$ref": f"#/$defs/{defname}"}
+    sub = {"$defs": _strict(defs) if strict else defs, "$ref": f"#/$defs/{defname}"}
     if "$schema" in sch:
         sub["$schema"] = sch["$schema"]
     try:
@@ -330,10 +381,10 @@ class Agent:
 
     # the methods ---------------------------------------------------------------------------------------------------
     def handle(self, f: wire.Frame, cancelled: Callable[[], bool]) -> Optional[Dict[str, Any]]:
-        """G73 (FU-2872): the request's params held to the vendored schema first (refused: invalid_params, nothing
-        run), the answer held to it before it is written (refused: the fixed internal error, nothing of it sent)."""
+        """G73 (FU-2872): the request's params held to the vendored schema first, strictly (G77, FU-3001: a field it
+        does not name is refused too; refused: invalid_params, nothing run), the answer held to it before it is written (refused: the fixed internal error, nothing of it sent)."""
         d = REQUEST_DEFS.get(f.method)
-        if d is not None and schema_refusal(d, f.params if f.params is not None else {}) is not None:
+        if d is not None and schema_refusal(d, f.params if f.params is not None else {}, strict=True) is not None:
             return wire.error(f.id, "invalid_params")
         out = self._handle(f, cancelled)
         rd = RESULT_DEFS.get(f.method)

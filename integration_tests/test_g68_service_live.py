@@ -573,7 +573,7 @@ def test_g68_compare_the_live_run_reports_read_whole_or_each_difference_and_neve
             for p in body["data"]["people"]:
                 p["jobRole"] = p.pop("jobTitle")
                 p["createdAt"] = 7          # G75: v2.74.0's person has no city (sitting D)
-                p["avatarUrl"] = None
+                p["madeUpOnlyLive"] = None  # G78 CHANGED ON PURPOSE: avatarUrl is recorded now (sitting E)
     srv, h, port = _serve(rec, rename=rename)
     try:
         err, out = _run_live_test(monkeypatch, capsys, "twenty", port, _key())
@@ -581,7 +581,7 @@ def test_g68_compare_the_live_run_reports_read_whole_or_each_difference_and_neve
         _stop(srv)
     assert err and "twenty: differs" in out
     for said in ("missing live: data.people[].jobTitle", "only live: data.people[].jobRole",
-                 "only live: data.people[].avatarUrl", "kinds differ: data.people[].createdAt recorded str, live int"):
+                 "only live: data.people[].madeUpOnlyLive", "kinds differ: data.people[].createdAt recorded str, live int"):
         assert said in out, (said, out)
     assert "GET /rest/companies: same" in out
     #  R3

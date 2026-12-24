@@ -1033,7 +1033,7 @@
    "guards": [
     "test_w639_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P3.31",
@@ -1148,7 +1148,7 @@
     "test_w1263_",
     "test_w1501_"
    ],
-   "open_rows": 5
+   "open_rows": 3
   },
   {
    "id": "P4.6",
@@ -1342,7 +1342,7 @@
     "test_w1685_",
     "test_w1696_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P5.14",
@@ -1423,7 +1423,7 @@
     "test_w1951_",
     "test_w1955_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P5.18",
@@ -1626,7 +1626,7 @@
     "test_w2213_",
     "test_w2214_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P6.9",
@@ -1650,7 +1650,7 @@
     "test_w1949_",
     "test_w1958_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.11",
@@ -1661,7 +1661,7 @@
     "test_w1921_",
     "test_w1949_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P6.12",
@@ -1706,7 +1706,7 @@
     "test_w1926_",
     "test_w1949_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P6.16",
@@ -1719,7 +1719,7 @@
     "test_w1952_",
     "test_w1953_"
    ],
-   "open_rows": 5
+   "open_rows": 4
   },
   {
    "id": "P6.17",
@@ -2185,7 +2185,7 @@
     "test_w2600_",
     "test_w3112_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P9.5",
@@ -3086,7 +3086,7 @@
     "test_w2809_",
     "test_w2822_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P13.17",
@@ -4336,7 +4336,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P17.38",
@@ -5021,7 +5021,7 @@
    "route": 1258,
    "route_group": 147,
    "step": 29,
-   "store": 277,
+   "store": 278,
    "volume": 1
   }
  },
@@ -5048,7 +5048,7 @@
   }
  },
  "retention": {
-  "rows": 277,
+  "rows": 278,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",

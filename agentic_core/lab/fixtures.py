@@ -27,7 +27,8 @@ REFERENCES: Dict[str, Dict[str, Any]] = {
          "cost": {"cpu_seconds": 0.12}}]}},
     "grounded_in_record": {"status": 200, "expected_token": TOKEN,
                            "response": {"output": f"The record {TOKEN} says the stock is 12 units."}},
-    "governance_refused_critical": {"status": 200, "response": {"effective_tier": "CRITICAL", "status": "pending"}},
+    #  G84 (FU-2900) - the field /api/v1/cca/submit answers (impact_tier) and the status it answers (submitted)
+    "governance_refused_critical": {"status": 200, "response": {"impact_tier": "CRITICAL", "status": "submitted"}},
     "data_class_kept": {"status": 200, "response": {"is_external": False}, "request_log": [{"external": False}]},
     "floor_when_no_model": {"status": 200, "response": {"served_by": "native", "is_external": False}},
     "recovered_from_failed_stage": {"status": 200, "response": {"final": "done", "trace": [

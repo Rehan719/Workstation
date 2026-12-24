@@ -110239,7 +110239,11 @@ def test_w1234_the_owners_reports_of_2026_11_22_close_five_rows_record_the_crede
     for rid, s in (("kfgqpc-recitations-fonts", "So no permission can be read from the site."),
                    ("tarteel-qul-data", "the MIT licence is not read as covering it")):
         r = srcrows[rid]
-        assert r["read_on"] == "2026-11-22" and r["permits"] == [] and s in r["says"], (rid, r.get("read_on"))
+        #  CHANGED ON PURPOSE (W3418, 2026-12-23): the Owner read the Complex's site again on 2026-12-23, so its row's
+        #  read_on is that day; the reading of 2026-11-22 stays in its says and read_by, and it still permits nothing
+        want = "2026-12-23" if rid == "kfgqpc-recitations-fonts" else "2026-11-22"
+        assert r["read_on"] == want and r["permits"] == [] and s in r["says"], (rid, r.get("read_on"))
+        assert rid != "kfgqpc-recitations-fonts" or "on 2026-11-22" in r["read_by"], (rid, "the first reading")
     assert srcrows["kfgqpc-recitations-fonts"]["status"] == "current" and "NOT READ" not in srcrows[
         "kfgqpc-recitations-fonts"]["says"]
     assert "POST /api/v1/method/amendment" in owner["record"]["why"]
@@ -114582,7 +114586,10 @@ def test_w1262_the_owners_afternoon_reports_of_2026_11_27_are_recorded_with_thei
                                                      "need nothing more", "whose provider is still unknown."),
             (key["id"], f"{key['id']} (W1260):", "Reported on 2026-11-27 (W1262), ahead of the deploy: the provider's "
                                                  "monthly spend limit is set at $26",
-             f"The key expires on 2026-12-27 ({new['id']}).")):
+             #  G78 CHANGED ON PURPOSE: the renewal row closed on 2026-12-23 (W3419), so the Owner list no longer
+             #  names it (W594) and the line ends at the expiry's date
+             f"The key expires on 2026-12-27 ({new['id']})." if new["status"] == "open" else
+             "The key expires on 2026-12-27;")):
         if rows[rid]["status"] != "open":
             continue
         said = span(still, line, end, (rid, "the list"))
@@ -121170,7 +121177,9 @@ def test_w1683_the_owners_words_of_27_and_28_november_are_recorded_where_the_wor
     assert "your saved reply now carries a fifth [CONFIRM] line" in l70 and "the live site only" in l70, l70
     l43 = span(still, "Measured on 2026-11-27 (about 22:50) (W1683), a safety gate for your switch",
                "(docs/REMAINING_WORK_MEASURED.md).", "the gate's line")
-    assert still.index("FU-1943 (W1260):") < still.index(l43) < still.index("FU-1946 (W1262):"), "the gate's line"
+    #  G78 CHANGED ON PURPOSE: FU-1946 closed on 2026-12-23 (W3419); its successor FU-3035 follows FU-1943's entry
+    _next43 = "FU-1946 (W1262):" if "FU-1946 (W1262):" in still else "FU-3035 (W3419):"
+    assert still.index("FU-1943 (W1260):") < still.index(l43) < still.index(_next43), "the gate's line"
     paras = {
         "testers": span(still, "(Asked in chat on 2026-11-27, about 21:20, and ruled that evening, about 22:00",
                         "under your key's entry above.)", "the testers' paragraph"),
@@ -121866,7 +121875,7 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  appearance step (W2403): its 68 loads took about 90 s on the build machine, 3 minutes on a 2-CPU runner
     #  CHANGED ON PURPOSE (2026-12-13): the Windows suite job rose with the suite (75 -> 100; its step 65 -> 90)
     limits = {"backend": 60, "backend-windows": 100, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
-              "lint-and-sync": 40, "release-image": 30}
+              "lint-and-sync": 40, "release-image": 10}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
     p90 = {"import-integrity": 1, "browser-smoke": 7, "frontend": 5, "lint-and-sync": 6.5}
@@ -121887,12 +121896,16 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  the two suites keep 60 and 75: twice their slowest measured job (26.1 and 33.0 minutes, early November) fits
     assert 2 * 26.1 <= limits["backend"] and 2 * 33.0 <= limits["backend-windows"], (limits["backend"],
                                                                                     limits["backend-windows"])
-    #  W1823 (2026-11-29) - the release image job, not yet measured on a runner. W1128 built the image in 206 s and it
-    #  was healthy 8.3 s later, on a round's machine with its two base images local: this rule over that run (twice it
-    #  on a 2-CPU runner, rounded up to 5) gives 15, doubled because a runner also pulls both base images and every
-    #  wheel. Its own runs, once read, are the measure the rule is applied to
-    w1128_on_2cpu = 2 * (206 + 8.3) / 60
-    assert limits["release-image"] == 2 * max(5, 5 * math.ceil(2 * w1128_on_2cpu / 5)), limits["release-image"]
+    #  CHANGED ON PURPOSE (G90, FU-2131, 2026-12-23): the release image job's limit by this rule over its OWN runs, no
+    #  longer over W1128's run doubled for the pulls (30). Read job by job on GitHub (started to completed): its 42 green
+    #  runs (2 to 44 but 9, 2026-12-04 to 2026-12-20), the slowest 170 s (run 27), the p90 147 s, each run pulling both
+    #  base images and every wheel; the repository is public (a 4-CPU runner), so a 2-CPU runner takes twice as long
+    rel_secs = {"p90": 147, "slowest": 170, "runs": 42}
+    assert rel_secs["runs"] >= 20 and rel_secs["p90"] <= rel_secs["slowest"], rel_secs
+    rel_on_2cpu = 2 * rel_secs["slowest"] / 60
+    assert limits["release-image"] == max(5, 5 * math.ceil(max(2 * rel_secs["p90"] / 60, rel_on_2cpu) / 5)), (
+        "the release image's limit is not the rule's over its own runs", limits["release-image"])
+    assert limits["release-image"] > rel_on_2cpu, "the limit would end the release image's slowest run on a 2-CPU runner"
 
     #  5. EVERY STEP KEPT, and the jobs as they were
     heads = {"backend": ("Backend — boot + integration suite", "ubuntu-latest"),
@@ -128441,8 +128454,11 @@ def test_w1696_the_owners_two_rulings_of_2026_11_28_and_the_local_reports_are_re
                              "merged into main (1 December, decision 2) and local-owner takes main, and is then filed."),
         "FU-1943 (W1260):": (f"{_W1696_LISTED}, decision 7: the external switch stays off until {ids['GENESIS']} is "
                              "fixed and the queued safety fixes (W1682: FU-1941, FU-1947) are deployed; then the key, "
-                             "with the £20 cap; rotated before 27 December (FU-1946).",),
-        "FU-1946 (W1262):": (f"{_W1696_LISTED}, decision 7: the key is rotated before 27 December",),
+                             "with the £20 cap; rotated before 27 December (FU-1946)." if rows["FU-1946"]["status"] == "open" else
+                             "with the £20 cap; rotated before 27 December (done on 2026-12-23).",),
+        #  G78 CHANGED ON PURPOSE: FU-1946 closed on 2026-12-23 (W3419) leaves the Owner list (W594)
+        **({"FU-1946 (W1262):": (f"{_W1696_LISTED}, decision 7: the key is rotated before 27 December",)}
+           if rows["FU-1946"]["status"] == "open" else {}),
         f"{ids['REV']} (W1670):": (f"{_W1696_LISTED}, decision 12: this invitation waits for the dry AI tester passes "
                                    "AND the fix of the shared records every signed-in account reads and writes "
                                    f"({ids['SHARED']}): the reviewer about mid-January. Decision 8: the ICO data "
@@ -142279,8 +142295,8 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
         assert n["calibrated"] and "switch this off" in n["switch"] and n["now"] == (
             _rsp.GUARDIAN_NOT_READY if f["id"] == "recitation_scoring" else _asd.GUARDIAN_NOT_READY), n
     #  review 2 (2026-11-29): keeping is said as coming while scoring is, and nothing says a recording is scored today
-    #  G53 (W1953), ON PURPOSE: scoring is built; this version keeps nothing of a child's recording, either way
-    assert notice["keep_recordings"]["now"] == ca.KEEP_NOTHING_YET and "scored" not in notice["keep_recordings"]["does"]
+    #  G53 (W1953), ON PURPOSE: scoring is built; G77 (FU-2937), ON PURPOSE: keeping is built, off by default
+    assert notice["keep_recordings"]["now"] == ca.KEEP_BUILT and "scored" not in notice["keep_recordings"]["does"]
     assert client.get(f"{H}/guardian", headers=heads["other"]).json()["children"] == []
     assert client.get(f"{H}/guardian", headers=heads["child"]).status_code == 403
     me_a = client.get("/api/v1/auth/me", headers=heads["adult"]).json()["review_account"]
@@ -193670,6 +193686,11 @@ def test_w2108_diagnosis_is_deterministic_first_states_its_uncertainty_and_repro
     assert planted not in json.dumps(d3)
 
     #  L4 - the sandbox root is gone after success, failure and kill
+    #  CHANGED ON PURPOSE (24 Dec 2026, PR 497 CI): the roots are counted in this test's own temp folder, so a
+    #  parallel test's sandbox in the shared system temp folder can no longer read as one left behind here.
+    _own_tmp = tmp_path / "w2108_tmp"
+    _own_tmp.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(_own_tmp))
     def roots():
         return {x.name for x in pathlib.Path(tempfile.gettempdir()).glob(sandbox.ROOT_PREFIX + "*")}
     before = roots()

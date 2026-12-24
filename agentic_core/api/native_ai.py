@@ -1809,6 +1809,12 @@ async def native_ensemble(req: EnsembleRequest):
 @_states_level("/complete")
 async def native_complete(req: CompleteRequest):
     _refuse_nothing_asked(req.prompt, "prompt")   # W1065 - before the gates: an empty ask is not a request
+    #  G84 (FU-2903, P12.6 clause 1) - A REQUEST FOR A FORECAST FIGURE IS REFUSED, by the one stated rule
+    #  (agentic_core/ai/forecast_rule.RULE), before any gate or model: refused true, its reason, and no figure
+    from agentic_core.ai import forecast_rule as _fr2903
+    _fc2903 = _fr2903.refusal(req.prompt)
+    if _fc2903:
+        return _fr2903.complete_answer(_fc2903)
     #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
     from agentic_core.legal import specialist as _sp1744
     _help1744 = _sp1744.reserved_help(("the prompt", req.prompt))

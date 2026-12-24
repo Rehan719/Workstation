@@ -5,6 +5,10 @@
     calibrate                   read every environment's verifier against its plants and its clean reference
     stop                        write the stop file: a running experiment ends at its next trial
     compare EXP                 the comparison of the latest kept run of EXP (reads records, runs nothing)
+    sign-digest                 G84 (FU-2924): the digest of the set version's requests, for the Owner to sign on
+                                their laptop (python -m agentic_core.owner_signing sign --digest HEX)
+    signature                   G84 (FU-2924): the signature typed back at the Owner's own terminal, verified against
+                                the pinned key before it is kept; refused in an AI agent's session and off a terminal
 
 Each refuses on the release machine and off a worker, and runs nothing outside the sandboxes it makes."""
 from __future__ import annotations
@@ -28,6 +32,8 @@ def main(argv=None) -> int:
     sub.add_parser("stop")
     c = sub.add_parser("compare")
     c.add_argument("experiment")
+    sub.add_parser("sign-digest")
+    sub.add_parser("signature")
     a = ap.parse_args(argv)
     from agentic_core.lab import fixtures, record, runner
     try:
@@ -44,14 +50,34 @@ def main(argv=None) -> int:
             said = {k: out[k] for k in ("calibrated", "plants", "plants_failed", "references_passed", "basis")}
         elif a.cmd == "stop":
             said = {"stop_file": str(runner.request_stop())}
+        elif a.cmd in ("sign-digest", "signature"):
+            said = _signature(a.cmd)
         else:
             defn = record.experiment(a.experiment)
             said = record.compare(defn, record.arms_of(record.runs_for(None, a.experiment)))
-    except record.Refused as x:
+    except (record.Refused, ValueError) as x:
         print(json.dumps({"refused": str(x)}))
         return 2
     print(json.dumps(said, indent=1))
     return 0
+
+
+def _signature(cmd: str) -> dict:
+    """G84 (FU-2924) - the Owner's signing of the lab's requests: the digest shown, or the signature typed back and
+    verified against the pinned key before it is kept. The signature is the Owner's act at their own terminal."""
+    from agentic_core import owner_signing, owners_terminal as ot
+    from agentic_core.lab import fixtures, signing
+    envs, version = fixtures.environments(), fixtures.set_version()["version"]
+    if cmd == "sign-digest":
+        return {"set_version": version, "environments": len(envs),
+                "digest": owner_signing.signing_digest(signing.subject(envs, version))}
+    if ot.in_an_ai_session():
+        raise signing.Refused(ot.IN_AN_AI_SESSION)
+    if not ot.typed_at_a_terminal():
+        raise signing.Refused("the signature is typed at the Owner's own terminal: stdin is not a terminal, so nothing "
+                              "was kept")
+    rec = signing.keep(envs, version, input("The signature `sign` printed: "))
+    return {"kept": True, "set_version": rec["set_version"], "environments": len(rec["requests"])}
 
 
 if __name__ == "__main__":

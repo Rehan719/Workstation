@@ -132,7 +132,13 @@ def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: 
             _default_teardown(made)                         # its server is stopped and its sandbox removed
             raise
         made.update(base=base, transport=lambda m, u, body, headers: ts._json(send, m, u, body, headers),
-                    headers=signed, people={as_: uid for as_, (_n, _pw, uid) in people.items()})
+                    headers=signed, people={as_: uid for as_, (_n, _pw, uid) in people.items()},
+                    #  G84 (FU-2870) - each person's username, for a seed's "{arm person: NAME}" placeholder
+                    person_names={as_: n for as_, (n, _pw, _uid) in people.items()})
+        if model_tag:
+            #  G84 (FU-2901, P12.6) - THE MODEL THE RUN NAMED. A slot arm's server serves the slot as its one local
+            #  model (OLLAMA_MODEL above), which answers as "ollama"; AE07 admits that and nothing else nobody named
+            made["named_model"] = "ollama"
     return made
 
 
@@ -303,9 +309,13 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
                      maker: Optional[Callable[..., Dict[str, Any]]] = None,
                      teardown: Optional[Callable[[Dict[str, Any]], bool]] = None,
                      worker: Optional[Callable[[], Dict[str, Any]]] = None,
-                     envs: Optional[List[Dict[str, Any]]] = None, keep: bool = True) -> Dict[str, Any]:
+                     envs: Optional[List[Dict[str, Any]]] = None, keep: bool = True,
+                     require_signed: bool = False) -> Dict[str, Any]:
     """P12.6 clause 2: run a set of environments through this runner, on the floor or a named local slot, external
-    off. Every case is kept with its denominator; a case not run is "not run", never pass."""
+    off. Every case is kept with its denominator; a case not run is "not run", never pass.
+
+    G84 (FU-2924): a run with the real sandbox maker (or require_signed) sends only requests the Owner signed: the
+    signed record is verified against the pinned key before any sandbox is made (lab/signing.py)."""
     from agentic_core.lab import drives, fixtures, verifiers
     from agentic_core.sandbox import runner as _sbx
     if model is not None and not SLOT.match(str(model)):
@@ -331,6 +341,15 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
         raise Refused(f"no environment is in the set {set_name!r}")
     for e in chosen:
         record.check_functions({"drive": e.get("drive"), "verifier": e.get("verifier")})
+    #  G84 (FU-2924, P12.6) - THE LAB'S REQUESTS ARE THE OWNER'S ACT: verified before anything is made, sent or
+    #  recorded. A run of the real sandboxes cannot skip it (require_signed only adds it to a run with a made-up maker)
+    signed: Optional[Dict[str, str]] = None
+    if maker is None or require_signed:
+        from agentic_core.lab import signing
+        try:
+            signed = signing.verified(chosen, None if envs_given else fixtures.set_version()["version"])
+        except signing.Refused as x:
+            raise Refused(str(x)) from None
     #  review 1 (G29, W3020) - A RUN OF A MODEL SLOT EVALUATES A MODEL: it is a use of data, so it passes the
     #  training-data gate and is one lineage record BEFORE any case runs; a refusal there (or a lineage store not read
     #  whole) runs nothing. The floor is the platform's own code, not a model.
@@ -365,7 +384,8 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
         try:
             made = (maker(root, e["id"], "HEAD", "0" * 32, serve=True, model_tag=model_tag) if model_tag
                     else maker(root, e["id"], "HEAD", "0" * 32, serve=True))
-            state = drives.DRIVES[e["drive"]["name"]](made, "0" * 32, 0, e)
+            arm = made if signed is None else {**made, "signed_request": signed[e["id"]]}     # G84 (FU-2924)
+            state = drives.DRIVES[e["drive"]["name"]](arm, "0" * 32, 0, e)
             state.setdefault("expected_token", (e.get("initial_state") or {}).get("token"))
             v = verifiers.VERIFIERS[e["verifier"]["name"]](state)
             cases.append({"environment": e["id"], "outcome": "pass" if v["verdict"] == verifiers.PASS else "fail",
@@ -393,6 +413,8 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
            #  W2508 (P12.8 clause 1) - the set version the run was on, and whether the set was calibrated then
            #  (P12.6 clause 4: every plant fails and every clean reference passes, read by fixtures.calibrate)
            "set_version": set_version, "set_calibrated": set_cal["calibrated"],
+           #  G84 (FU-2924) - whether every request sent was verified against the Owner's signature before sending
+           "requests_signed": signed is not None,
            "set_calibrated_basis": set_cal["basis"], "shadow": True,
            #  review 1 (G20) - the slot's runtime tag, by reference (pool.tag_ref: a hash, never the name): a promotion
            #  counts this run only while the slot names the same tag

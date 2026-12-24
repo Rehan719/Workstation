@@ -14,10 +14,10 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
   "pages": 288,
-  "rendered_test_files": 405,
-  "testids_declared": 2719,
-  "testids_exercised": 1943,
-  "testids_not_exercised": 776,
+  "rendered_test_files": 406,
+  "testids_declared": 2720,
+  "testids_exercised": 1945,
+  "testids_not_exercised": 775,
   "testid_templates": 151,
   "testid_templates_exercised": 93
  },
@@ -7388,9 +7388,9 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 0,
-   "rendered_tests": 2,
-   "testids": 7,
-   "testids_exercised": 5
+   "rendered_tests": 3,
+   "testids": 8,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/qep/TrackPage.tsx": {
    "tests": 1,
@@ -24728,7 +24728,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx"
+    "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
+    "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx"
    ]
   },
   "breakout-none": {
@@ -35164,6 +35165,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "main-room-muted": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TeachingSession.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx"
+   ]
+  },
   "matter-artefact": {
    "pages": [
     "apps/workstation-superapp/src/components/MatterAssemblyPanel.tsx"
@@ -44276,8 +44286,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/TeachingSession.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx"
+   ]
   },
   "technical-details-toggle": {
    "pages": [

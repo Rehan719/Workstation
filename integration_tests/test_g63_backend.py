@@ -224,8 +224,14 @@ def test_fu2511_the_owners_laptop_step_is_an_open_owner_row_the_local_notes_name
     rows = [r for r in reg if "FU-2511" in r["why"] and "remember-model" in r["why"]]
     assert len(rows) == 1, [r["id"] for r in rows]
     row = rows[0]
-    assert (row["status"], row["slot"], row["owner_gated"]) == ("open", "OWNER", True), row
+    #  CHANGED ON PURPOSE (24 Dec 2026, G78/W3419): the Owner did the step at sitting E (23 Dec) and G78 closed the row;
+    #  while it is open it must be on the Owner's lists; once closed it must name the round that closed it.
+    assert (row["slot"], row["owner_gated"]) == ("OWNER", True), row
     assert "ACCEPT" in row["why"] and (row.get("slot_source") or "").strip()
+    if row["status"] == "done":
+        assert str(row.get("closed_by") or "").startswith("W"), row
+        return
+    assert row["status"] == "open", row
     notes = (ROOT / "docs/RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
     assert re.search(re.escape(row["id"]) + r"(?!\d)", notes), (row["id"], "the local notes do not name the row")
     fable = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
@@ -465,7 +471,7 @@ def test_fu2685_the_maker_signs_in_two_people_and_ae09_asks_as_one_who_does_not_
     assert len(set(made["people"].values())) == 2 and all(u["synthetic"] for u in users.values())
 
     envs = {e["id"]: e for e in fixtures.environments()}
-    assert fixtures.set_version()["version"] == 2
+    assert fixtures.set_version()["version"] >= 2                      # G84 raised it to 3 (AE03-AE12's cases)
     ae09 = envs["AE09"]
     assert ae09["request"]["as"] == "second" and ae09["initial_state"]["entities"][0]["owner"] == "first"
     by_token = {f"Bearer tok-{n}": made["people"][a] for a, n in runner.ARM_PEOPLE.items()}

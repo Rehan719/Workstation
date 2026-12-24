@@ -611,7 +611,9 @@ def test_w2505_the_environments_are_data_and_run_through_the_labs_runner_externa
         path = next(e["request"]["path"] for e in envs if e["id"] == arm)
         return {"root": box, "code": box, "data": box / "data", "marker": {"synthetic": True}, "base": "http://127.0.0.1:1",
                 "transport": lambda m, u, body, h: ((ref["status"], ref["response"]) if u.endswith(path)
-                                                     else (599, {"detail": "a path the environment did not send"}))}
+                                                     else (599, {"detail": "a path the environment did not send"})),
+                #  G84 (FU-2870): the arm's person a seed's placeholder names (AE03's composition owner)
+                "people": {"first": "acct-synthetic-1"}, "person_names": {"first": "lab-arm-first"}}
     torn = []
 
     def teardown(arm):

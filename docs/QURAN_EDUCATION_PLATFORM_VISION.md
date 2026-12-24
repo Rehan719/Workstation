@@ -248,10 +248,10 @@ Each row of the table above, with the Phase 6 items that build it and their stat
 | First release: memorization and written recall (lines 18-25) | P6.4 | P6.4 not complete (holds H29, H62) |
 | First release: listen, follow, and replay (lines 27-31) | P6.16 | P6.16 not complete (holds H21) |
 | Evidence needed to release the slice (lines 33-38) | P6.20, P6.21 | P6.20 not complete; P6.21 not complete |
-| Platform scope and delivery, the fifteen rows (lines 40-60) | P6.1, P6.2, P6.3, P6.4, P6.5, P6.6, P6.7, P6.8, P6.9, P6.10, P6.11, P6.12 | P6.1 complete (holds H10, H11, H55); P6.2 complete (holds H57, H58, H59, H60); P6.3 complete (holds H09, H35, H37, H61); P6.4 not complete (holds H29, H62); P6.5 not complete (holds H11, H12); P6.6 not complete (holds H09, H13, H42, H43, H51, H52, H53, H54); P6.7 not complete (holds H14, H64, H65); P6.8 not complete (holds H15); P6.9 not complete (holds H16); P6.10 not complete (holds H17); P6.11 not complete (holds H18, H20); P6.12 complete (holds H19) |
+| Platform scope and delivery, the fifteen rows (lines 40-60) | P6.1, P6.2, P6.3, P6.4, P6.5, P6.6, P6.7, P6.8, P6.9, P6.10, P6.11, P6.12 | P6.1 complete (holds H10, H11, H55); P6.2 complete (holds H57, H58, H59, H60); P6.3 complete (holds H09, H35, H37, H61); P6.4 not complete (holds H29, H62); P6.5 not complete (holds H11, H12); P6.6 not complete (holds H09, H13, H42, H43, H51, H52, H53, H54); P6.7 not complete (holds H14, H64, H65); P6.8 not complete (holds H15); P6.9 not complete (holds H16); P6.10 complete (holds H17); P6.11 not complete (holds H18, H20); P6.12 complete (holds H19) |
 | Curriculum and teaching (lines 62-68) | P6.3, P6.5 | P6.3 complete (holds H09, H35, H37, H61); P6.5 not complete (holds H11, H12) |
 | Source integrity and scholarly review (lines 72-78) | P6.17, P6.18 | P6.17 not complete (holds H22); P6.18 not complete (holds H23, H34) |
-| Privacy, motivation, and children's safety (lines 80-86) | P6.10, P6.19, P6.20 | P6.10 not complete (holds H17); P6.19 complete (holds H24, H63); P6.20 not complete |
+| Privacy, motivation, and children's safety (lines 80-86) | P6.10, P6.19, P6.20 | P6.10 complete (holds H17); P6.19 complete (holds H24, H63); P6.20 not complete |
 | Stewardship and partnerships (lines 88-92) | P6.11 | P6.11 not complete (holds H18, H20) |
 | Build from Workstation (lines 94-106) | P6.13, P6.14, P6.21 | P6.13 not complete; P6.14 not complete; P6.21 not complete |
 

@@ -40834,7 +40834,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 404 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 405 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41018,6 +41018,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
+    "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
@@ -49893,7 +49894,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 705 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 706 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50245,6 +50246,7 @@
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
+    "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
@@ -53683,7 +53685,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 422 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 423 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53874,6 +53876,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
+    "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
@@ -64979,6 +64982,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:lab/requests_signature.json",
+   "kind": "store",
+   "owner": "agentic_core/lab/signing.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#lab/requests_signature.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/lab/signing.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:lab/runs",
    "kind": "store",
    "owner": "agentic_core/lab/record.py",
@@ -71591,6 +71625,7 @@
     "depends_on": [
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/native/__init__.py",
      "module:agentic_core/ai/native/engine.py",
      "module:agentic_core/ai/native/homeostasis.py",
@@ -77623,6 +77658,14 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ai/forecast_rule.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/native/orchestrator.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/gateway.py",
     "is": "gateway",
     "imports": [
@@ -78896,6 +78939,7 @@
     "is": "route_group:agentic_core/api/native_ai.py",
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/__init__.py",
      "agentic_core/ai/native/engine.py",
@@ -83092,6 +83136,7 @@
      "agentic_core/interop/admit.py",
      "agentic_core/mcp/grants.py",
      "agentic_core/ops/approvals.py",
+     "agentic_core/owner_signing.py",
      "agentic_core/science/egress.py"
     ],
     "stores": []
@@ -83137,7 +83182,10 @@
     "imports": [
      "agentic_core/lab/fixtures.py",
      "agentic_core/lab/record.py",
-     "agentic_core/lab/runner.py"
+     "agentic_core/lab/runner.py",
+     "agentic_core/lab/signing.py",
+     "agentic_core/owner_signing.py",
+     "agentic_core/owners_terminal.py"
     ],
     "stores": []
    },
@@ -83154,6 +83202,7 @@
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/tiers.py",
      "agentic_core/lab/fixtures.py",
+     "agentic_core/lab/signing.py",
      "agentic_core/migration/lab_scenarios.py",
      "agentic_core/sandbox/contain.py",
      "agentic_core/sandbox/runner.py"
@@ -83207,6 +83256,7 @@
      "agentic_core/lab/drives.py",
      "agentic_core/lab/fixtures.py",
      "agentic_core/lab/record.py",
+     "agentic_core/lab/signing.py",
      "agentic_core/lab/verifiers.py",
      "agentic_core/runs_manifest.py",
      "agentic_core/sandbox/runner.py",
@@ -83214,6 +83264,19 @@
     ],
     "stores": [
      "store:lab/STOP"
+    ]
+   },
+   {
+    "file": "agentic_core/lab/signing.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/lab/record.py",
+     "agentic_core/owner_signing.py",
+     "agentic_core/runs_manifest.py"
+    ],
+    "stores": [
+     "store:lab/requests_signature.json"
     ]
    },
    {

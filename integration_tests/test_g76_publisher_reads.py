@@ -76,7 +76,9 @@ def test_g76_r1_each_row_read_is_entered_with_its_date_reader_page_and_quoted_fi
         r = rows[rid]
         assert r["status"] == "current", (rid, r["status"])
         assert r["read_on"] == ON and r["read_by"] == BY, (rid, r["read_on"], r["read_by"])
-        assert r["page"].startswith("https://") and r["page_basis"].startswith("G76 (2026-12-22)"), rid
+        #  G78 CHANGED ON PURPOSE: sitting E (2026-12-23) reported each row's address, so page_basis is gone and the
+        #  row says it was read again (test_g78_sitting_e T3)
+        assert r["page"].startswith("https://") and "page_basis" not in r and r["read_again"]["on"] == "2026-12-23", rid
         assert str(r.get("not_read") or "").strip(), (rid, "says nothing of what the report did not carry")
         assert "NOT READ" not in r["says"], (rid, "a read row still says it was not read")
         for words in said:
@@ -202,8 +204,11 @@ def test_g76_r8_the_follow_ups_closed_carry_their_rest_and_those_read_in_part_st
     for fid in ("FU-1079", "FU-2039", "FU-2061", "FU-2062", "FU-2106", "FU-2754", "FU-2750", "FU-2846", "FU-2857",
                 "FU-2981", "FU-2982"):
         assert fus[fid]["status"] == "open" and "G76 (2026-12-22)" in fus[fid]["note"], fid
-    for fid in ("FU-3010", "FU-3011", "FU-3013", "FU-3014", "FU-3016", "FU-3017", "FU-3018"):
+    #  G78 CHANGED ON PURPOSE: sitting E (2026-12-23) closed FU-3014 (the crypto page) and FU-3018 (the addresses)
+    for fid in ("FU-3010", "FU-3011", "FU-3013", "FU-3016", "FU-3017"):
         assert fus[fid]["status"] == "open" and fus[fid]["slot"].startswith("P"), fid
+    for fid in ("FU-3014", "FU-3018"):
+        assert fus[fid]["status"] == "done" and fus[fid]["closed_by"] == "W3419", fid
 
 
 def test_g76_r9_cares_safeguarding_entry_reads_its_row_as_read_and_quotes_no_section():

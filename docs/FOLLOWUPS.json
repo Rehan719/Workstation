@@ -7630,7 +7630,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. This row's own symptom (a test_w585_p33 failure) was not seen in any of them.",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. This row's own symptom (a test_w585_p33 failure) was not seen in any of them. G90 (W3422, read 2026-12-23 through the GitHub Actions run history, Spine CI): runs 1393 to 1594 completed since 1392; 59 red (failure), the cancelled ones counted neither way. The longest green stretch was 10 (1563 to 1572, 2026-12-20 to 2026-12-22); the last red is 1587 (id 51294513015, 2026-12-23 09:10, Backend on Windows), and 1588, 1590, 1592, 1593 and 1594 (id 51341830965, main, 2026-12-23 13:17) are green since: 5 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. This row's own symptom (a test_w585_p33 failure) was not seen in any failed job's log.",
       "tier": 2,
       "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)",
       "batched_into": {
@@ -21492,7 +21492,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. IT RECURRED: run 1377 (id 47436035020, job Backend on Windows 145401315390, 2026-12-04 22:41) printed 'Windows fatal exception: access violation' and lost worker gw1 while test_w1712 ran (the test's thread reading a file's bytes in its snapshot; another thread running an asyncio proactor loop under anyio's blocking portal, in windows_events _poll).",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. IT RECURRED: run 1377 (id 47436035020, job Backend on Windows 145401315390, 2026-12-04 22:41) printed 'Windows fatal exception: access violation' and lost worker gw1 while test_w1712 ran (the test's thread reading a file's bytes in its snapshot; another thread running an asyncio proactor loop under anyio's blocking portal, in windows_events _poll). G90 (W3422, read 2026-12-23 through the GitHub Actions run history, Spine CI): runs 1393 to 1594 completed since 1392; 59 red (failure), the cancelled ones counted neither way. The longest green stretch was 10 (1563 to 1572, 2026-12-20 to 2026-12-22); the last red is 1587 (id 51294513015, 2026-12-23 09:10, Backend on Windows), and 1588, 1590, 1592, 1593 and 1594 (id 51341830965, main, 2026-12-23 13:17) are green since: 5 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. EVERY WORKER LOST SINCE PR 476 (Backend on Windows: every job's log read, 71 jobs from 2026-12-06 14:28; Backend on Linux: the 74 failed or cancelled jobs from 2026-12-05 read): WINDOWS, 'Windows fatal exception: access violation' and the worker lost, four times: (1) run 1447 (id 47698388966, job 146236530786, 2026-12-06 21:25), gw2 in test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refused_and_each_tools_own_document_composes: the test's thread in pathlib read_bytes (_m18_snapshot); a thread running asyncio's ProactorEventLoop under anyio's run_blocking_portal (the Starlette TestClient) in windows_events.py line 774, _poll, the IOCP wait; anyio's worker thread waiting on its queue; idle ThreadPoolExecutor workers (thread.py line 90); no thread marked current. (2) run 1481 (id 48880622807, job 150320911381, 2026-12-11 21:42), gw2, reported against test_endpoints_no_500_on_edge_inputs[/api/v1/native-ai/consensus-payload15]: the main thread entering the TestClient (test_mvp_spine.py's client fixture, starlette testclient __enter__, anyio portal call); the portal thread's ProactorEventLoop running the production heartbeat's beat (heartbeat.py 991 run, 737 beat, api/transformation.py 167 _realise, route_inventory.py 33 mounted_paths, FastAPI openapi(), pydantic type_adapter.py 306 _init_core_attrs); a thread with no frame. (3) run 1503 (id 48971513541, job 150623275844, 2026-12-12 12:07, a cancelled run), gw0 at the suite's start: a thread in importlib _fill_cache (find_spec), a thread with no frame, the dump cut off. (4) run 1562 (id 50647887580, job 156282526169, 2026-12-20 16:53), gw3 in test_w1975_...: the ProactorEventLoop under anyio's portal in windows_events.py line 774, _poll; anyio's worker waiting; eight idle ThreadPoolExecutor workers; a thread with no frame; the test's thread in pathlib __init__, the dump cut off. LINUX, a worker lost with no fatal-exception text ('node down: Not properly terminated'), five times: 1483 (id 48891894523, job 150360310167, 2026-12-11, test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_the_one_rule_and_stays_on_the_platform), 1509 (id 48987193572, job 150673300038, 2026-12-12, main's push, test_w1975_...), 1518 (id 49046168228, job 150863976132, 2026-12-13, test_w2801_every_fingerprint_input_invalidates_the_calibration_...), 1531 (id 49110244842, job 151068084333, 2026-12-13, test_w1975_...) and 1545 (id 50451072653, job 155669106611, 2026-12-19, test_w1702_...). The w1975 snapshot's memory fix (78a77ddf, 2026-12-13: a size and SHA-256 per file, not the bytes) landed before 1545 and 1562; since it, one loss on each platform. THE COMMON NATIVE CALL: every Windows dump with stacks (1377, 1447, 1481, 1562; and this row's first, in windows_events _register) has a Starlette TestClient's anyio portal thread running asyncio's ProactorEventLoop, i.e. the IOCP (_overlapped GetQueuedCompletionStatus in _poll; CreateIoCompletionPort in _register), and the faulting thread is one with no Python frame. PROPOSED FIX (not applied: no Windows here, and it is measured only on the Windows job): run the test client's portal on a selector loop on Windows, in test_mvp_spine.py's client fixture (and every TestClient the suite builds): TestClient(app, raise_server_exceptions=True, backend_options={'loop_factory': asyncio.SelectorEventLoop} if sys.platform == 'win32' else {}) (anyio 4.13's asyncio backend takes loop_factory), not a global WindowsSelectorEventLoopPolicy, since asyncio subprocesses (five call sites) need the proactor; then compare the Windows job's lost workers over runs before and after. If it recurs with the fix, have the Windows job keep a minidump of python.exe (Windows Error Reporting LocalDumps) and upload it on failure: faulthandler names no native frame. No test was quarantined.",
       "slot_source": "it is a fault of the build job, and the stall of the parallel suite already sits on this item",
       "tier": 3,
       "batched_into": {
@@ -21517,7 +21517,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. This row's own symptom (a stall, the watchdog firing) was not seen in any of them.",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. This row's own symptom (a stall, the watchdog firing) was not seen in any of them. G90 (W3422, read 2026-12-23 through the GitHub Actions run history, Spine CI): runs 1393 to 1594 completed since 1392; 59 red (failure), the cancelled ones counted neither way. The longest green stretch was 10 (1563 to 1572, 2026-12-20 to 2026-12-22); the last red is 1587 (id 51294513015, 2026-12-23 09:10, Backend on Windows), and 1588, 1590, 1592, 1593 and 1594 (id 51341830965, main, 2026-12-23 13:17) are green since: 5 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. This row's own symptom (test_stale_repo_loop_closes_and_records_honestly stalled in a heartbeat beat) was not seen: the test failed in 1544 and 1545 (2026-12-19, Backend on Linux) on an assertion ('economy.compliance_fail_hold' not among the events), with test_w421, test_w647, test_w650 and test_marketplace_screened_... failing on the same missing compliance screen in a tree mid-integration (PR 488), not a stall.",
       "slot_source": "it is a stall of the suite, and the parallel suite's stall already sits on this item",
       "tier": 3,
       "batched_into": {
@@ -21667,7 +21667,7 @@
       "slot": "P5.19",
       "status": "open",
       "closed_by": null,
-      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A1), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read Regulation (EU) 2023/1230 at its publisher: it applies from 20 January 2027 (its first text said 14 January and was corrected); docs/SOURCES.json eu-machinery-regulation-2023-1230 is now current. Still open: the four ISO standards' catalogue pages were behind a bot check (a browser check), so they stay named and not read, and no UK primary source on a robot on a public footway was reported.",
+      "note": "NOTE 2026-11-30 (W1780, merged round M26): read again, and neither reading succeeded, so the row stays open. EUR-Lex and the standards body's site were refused by the session's network proxy (403) on 2026-11-30. docs/SOURCES.json now holds each as named_not_read with why: eu-machinery-regulation-2023-1230 (its application date is not entered) and the four robot-safety standards iso-10218-1, iso-10218-2, iso-13482 and iso-ts-15066 (no edition entered; the tree had not named the four, so these are the round's reading of them). The search for a primary source permitting a robot on a public footway was made once: the Highway Code's rules for pedestrians were read at their page (highway-code-rules-for-pedestrians: no robot named), a text search of the statute book's site for delivery robots returned nothing, and the government site's search found no primary source. P5.19's answers read the rows unchanged, and test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not drives them: none states the regulation's date or a standard's edition. What closes it: the two publishers' pages read (the Owner's local session can, or the hosts allowed), each row entered as read with its date. G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round (the round's rule), so neither publisher's page was read: EUR-Lex and the standards body's pages are the Owner's local session's to read, or a session whose network allows those hosts. docs/SOURCES.json's rows are unchanged (named_not_read, with why), and the 3D viewer names no regulation or standard. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A1), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read Regulation (EU) 2023/1230 at its publisher: it applies from 20 January 2027 (its first text said 14 January and was corrected); docs/SOURCES.json eu-machinery-regulation-2023-1230 is now current. Still open: the four ISO standards' catalogue pages were behind a bot check (a browser check), so they stay named and not read, and no UK primary source on a robot on a public footway was reported. G78 (2026-12-23, the Owner's laptop sitting E): the standards body's catalogue page met a bot check (403) again. A search engine's listing (not the body's page) showed ISO 10218-1:2025 and ISO 10218-2:2025 as published, 2025-02, and nothing for ISO/TS 15066; all three are treated as unconfirmed, so their rows stay named and not read and no edition is entered. Open.",
       "slot_source": "chartered with the item in this round; it is the item's third clause",
       "tier": 3,
       "batched_into": {
@@ -21790,7 +21790,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. IT RECURRED, both symptoms: run 1377 (id 47436035020, job Backend on Windows 145401315390): 'Windows fatal exception: access violation', worker gw1 lost during test_w1712; and run 1380 (id 47441781088, job Backend boot + integration suite 145421081344, Linux, 2026-12-04): worker gw1 'node down: Not properly terminated' with no fatal-exception text, during test_w1712 again.",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand. W1975 (F05) review, read 2026-12-05 through the GitHub Actions run history (Spine CI): runs 1373 to 1392 completed since 1372; red 1373 (id 46330422159, the browser smoke), 1375 (47318966607, Backend on Windows: test_w1724, a data file path), 1377 (47436035020), 1378 (47436899477), 1379 (47436968019) and 1380 (47441781088) (the boot, the rendered page tests and the browser smoke of a tree mid-integration), 1382 (47445720808, Backend on Windows: test_w1675 and test_w1737), 1384 (47454910721), 1386 (47458991859) and 1388 (47463466900) (Backend on Windows: test_w1737, the read census's event-loop connect, fixed by f9c8a36f); 1376 and 1381 cancelled. Green since 1388: 1389, 1390, 1391 and 1392 (id 47471128638, 2026-12-05 03:03), 4 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. IT RECURRED, both symptoms: run 1377 (id 47436035020, job Backend on Windows 145401315390): 'Windows fatal exception: access violation', worker gw1 lost during test_w1712; and run 1380 (id 47441781088, job Backend boot + integration suite 145421081344, Linux, 2026-12-04): worker gw1 'node down: Not properly terminated' with no fatal-exception text, during test_w1712 again. G90 (W3422, read 2026-12-23 through the GitHub Actions run history, Spine CI): runs 1393 to 1594 completed since 1392; 59 red (failure), the cancelled ones counted neither way. The longest green stretch was 10 (1563 to 1572, 2026-12-20 to 2026-12-22); the last red is 1587 (id 51294513015, 2026-12-23 09:10, Backend on Windows), and 1588, 1590, 1592, 1593 and 1594 (id 51341830965, main, 2026-12-23 13:17) are green since: 5 consecutive, under twenty, so the row stays open; it closes when the count reaches twenty, naming the runs. Its symptoms recurred (the same reading as FU-1071's note): EVERY WORKER LOST SINCE PR 476 (Backend on Windows: every job's log read, 71 jobs from 2026-12-06 14:28; Backend on Linux: the 74 failed or cancelled jobs from 2026-12-05 read): WINDOWS, 'Windows fatal exception: access violation' and the worker lost, four times: (1) run 1447 (id 47698388966, job 146236530786, 2026-12-06 21:25), gw2 in test_w1975_a_reserved_instrument_asked_for_at_every_route_m18_left_is_refused_and_each_tools_own_document_composes: the test's thread in pathlib read_bytes (_m18_snapshot); a thread running asyncio's ProactorEventLoop under anyio's run_blocking_portal (the Starlette TestClient) in windows_events.py line 774, _poll, the IOCP wait; anyio's worker thread waiting on its queue; idle ThreadPoolExecutor workers (thread.py line 90); no thread marked current. (2) run 1481 (id 48880622807, job 150320911381, 2026-12-11 21:42), gw2, reported against test_endpoints_no_500_on_edge_inputs[/api/v1/native-ai/consensus-payload15]: the main thread entering the TestClient (test_mvp_spine.py's client fixture, starlette testclient __enter__, anyio portal call); the portal thread's ProactorEventLoop running the production heartbeat's beat (heartbeat.py 991 run, 737 beat, api/transformation.py 167 _realise, route_inventory.py 33 mounted_paths, FastAPI openapi(), pydantic type_adapter.py 306 _init_core_attrs); a thread with no frame. (3) run 1503 (id 48971513541, job 150623275844, 2026-12-12 12:07, a cancelled run), gw0 at the suite's start: a thread in importlib _fill_cache (find_spec), a thread with no frame, the dump cut off. (4) run 1562 (id 50647887580, job 156282526169, 2026-12-20 16:53), gw3 in test_w1975_...: the ProactorEventLoop under anyio's portal in windows_events.py line 774, _poll; anyio's worker waiting; eight idle ThreadPoolExecutor workers; a thread with no frame; the test's thread in pathlib __init__, the dump cut off. LINUX, a worker lost with no fatal-exception text ('node down: Not properly terminated'), five times: 1483 (id 48891894523, job 150360310167, 2026-12-11, test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_the_one_rule_and_stays_on_the_platform), 1509 (id 48987193572, job 150673300038, 2026-12-12, main's push, test_w1975_...), 1518 (id 49046168228, job 150863976132, 2026-12-13, test_w2801_every_fingerprint_input_invalidates_the_calibration_...), 1531 (id 49110244842, job 151068084333, 2026-12-13, test_w1975_...) and 1545 (id 50451072653, job 155669106611, 2026-12-19, test_w1702_...). The w1975 snapshot's memory fix (78a77ddf, 2026-12-13: a size and SHA-256 per file, not the bytes) landed before 1545 and 1562; since it, one loss on each platform. THE COMMON NATIVE CALL: every Windows dump with stacks (1377, 1447, 1481, 1562; and this row's first, in windows_events _register) has a Starlette TestClient's anyio portal thread running asyncio's ProactorEventLoop, i.e. the IOCP (_overlapped GetQueuedCompletionStatus in _poll; CreateIoCompletionPort in _register), and the faulting thread is one with no Python frame. PROPOSED FIX (not applied: no Windows here, and it is measured only on the Windows job): run the test client's portal on a selector loop on Windows, in test_mvp_spine.py's client fixture (and every TestClient the suite builds): TestClient(app, raise_server_exceptions=True, backend_options={'loop_factory': asyncio.SelectorEventLoop} if sys.platform == 'win32' else {}) (anyio 4.13's asyncio backend takes loop_factory), not a global WindowsSelectorEventLoopPolicy, since asyncio subprocesses (five call sites) need the proactor; then compare the Windows job's lost workers over runs before and after. If it recurs with the fix, have the Windows job keep a minidump of python.exe (Windows Error Reporting LocalDumps) and upload it on failure: faulthandler names no native frame. No test was quarantined.",
       "slot_source": "rides the open row for the Windows access violation on the same item",
       "tier": 3,
       "batched_into": {
@@ -29206,8 +29206,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3422",
       "note": "2026-11-29, W1773 (merged round M24, with W1774): built - scripts/qep_journey.mjs drives the adult journey at 375px and 1280px, keyboard only, every control found by its accessible name, the eight steps and the three failure cases (422, 503, 503), the publisher stood in by the app's own captures; Spine CI runs it as one step of the browser smoke job, bounded at 3 minutes; the coverage row qep-adult-memorisation-journey is a journey (held by test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven, S3). Driven green at both widths on the build machine only. Review 1 (2026-11-29) held the close: this row closes on the journey step's first green run in Spine CI, citing that run's log, and stays open until then. G63 (2026-12-22): not closable here: its close is the journey step's first green run in Spine CI, read from that run's log; no browser and no CI runner are reached from this round's machine (Playwright is not installed here, and none was installed). G63b (2026-12-22): driven green here for the first time off the build machine: scripts/qep_journey.mjs against the built app and a loopback backend (AI_DISABLE_LOCAL=1, a fresh data root), Chromium through Node's Playwright, every step and the three failure cases at 375px and 1280px, keyboard only (\"JOURNEY ok: 8 steps and 3 failure cases at 375px and 1280px, keyboard only\"). Not closed: the review held its close to the journey step's first green run in Spine CI, read from that run's log, and nothing here pushes or reaches a runner.",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
       "batched_into": {
@@ -29215,7 +29215,12 @@
         "file": "scripts/browser_smoke.mjs",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "performed_not_assessable",
+      "because_means": "the work was performed and its answer is NOT ASSESSABLE, with a basis",
+      "close_note": "G90 (2026-12-23), read on GitHub: the journey step's first green run in Spine CI is run 1380 (id 47441781088, job 'Browser smoke' 145421081330, 2026-12-04 22:55, pull_request on main-l1fsqo; its step 'Adult memorisation journey (keyboard only, 375px and 1280px)' success), whose log reads 'JOURNEY ok: 8 steps and 3 failure cases at 375px and 1280px, keyboard only'. Runs 1376 to 1379 skipped it (an earlier step failed). It has been green in every browser smoke job since that ran its steps, the newest main's push run 1594 (id 51341830965, job 158614791145, 2026-12-23 13:21), the same line in its log. Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-1925",
@@ -29696,7 +29701,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262), ahead of the deploy, on ruling 3: the provider's monthly spend limit for the organisation was set at $26 (its default was $500), resetting on the 1st of each month (UTC): £20 at that day's mid-market rate (£1 = $1.3125, so £20 = $26.25). The key is held in a Secret Manager secret of one version, enabled at 12:05, its value pasted by the Owner and never read by the session; the Secret Manager API is enabled; and a dedicated service account was created holding the four roles docs/DEPLOYMENT.md step 13 names (W1258): Artifact Registry Reader, Logs Writer and Monitoring Metric Writer as roles on the project, and Secret Manager Secret Accessor on that one secret. The release machine, its account, its scopes and its metadata were not touched: it is not yet moved onto that account, and the switch is not set. The provider's key EXPIRES on 2026-12-27 (FU-1946). The row stays open until the machine is moved onto that account and given step 13's metadata, after W1242, W1242c and W1258 are deployed. OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision a3: after the release machine is moved onto its own service account, the Editor role is removed from the project's default compute service account if nothing else uses it, which is checked first.",
+      "note": "REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262), ahead of the deploy, on ruling 3: the provider's monthly spend limit for the organisation was set at $26 (its default was $500), resetting on the 1st of each month (UTC): £20 at that day's mid-market rate (£1 = $1.3125, so £20 = $26.25). The key is held in a Secret Manager secret of one version, enabled at 12:05, its value pasted by the Owner and never read by the session; the Secret Manager API is enabled; and a dedicated service account was created holding the four roles docs/DEPLOYMENT.md step 13 names (W1258): Artifact Registry Reader, Logs Writer and Monitoring Metric Writer as roles on the project, and Secret Manager Secret Accessor on that one secret. The release machine, its account, its scopes and its metadata were not touched: it is not yet moved onto that account, and the switch is not set. The provider's key EXPIRES on 2026-12-27 (FU-1946). The row stays open until the machine is moved onto that account and given step 13's metadata, after W1242, W1242c and W1258 are deployed. OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision a3: after the release machine is moved onto its own service account, the Editor role is removed from the project's default compute service account if nothing else uses it, which is checked first. G78 (2026-12-23, the Owner's key rotation report): the release machine (instance \"workstation\"), read by name only, still runs on the project's default compute service account, not the account of its own that step 13 names; its metadata has no ai- settings (no ai-allow-external, ai-key-provider, ai-key-secret or ai-model-runtime-small), so the external model is off and the machine does not read the key's secret today. Nothing on the machine was changed. Open.",
       "slot_source": "OWNER (the Owner's provider account and cloud project): the key and its cap are held there"
     },
     {
@@ -29753,10 +29758,15 @@
       "severity": "medium",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3419",
       "note": "",
-      "slot_source": "OWNER (the Owner's provider account and cloud project): the key and its secret are held there, for P4.3's external model, and only the Owner reaches them"
+      "slot_source": "OWNER (the Owner's provider account and cloud project): the key and its secret are held there, for P4.3's external model, and only the Owner reaches them",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G78 (2026-12-23), the Owner's key rotation report: a new key was made by the Owner at the provider (Default workspace; no spend limit on the key itself, as limits belong to the organisation or a workspace; it expires, as the Owner gave it, on 1 January 2028) and added to the secret as version 2 (enabled, created 2026-12-23T14:05:55) from a hidden prompt in Cloud Shell; version 1 (created 2026-11-27T12:05:20) was disabled by the laptop session at the Owner's request, after checking that the server does not use the secret. The Owner reports both old keys deleted at the provider (not checked by the laptop session). Cloud Shell's history searched by count only: 0 keys found. NOT ASSESSABLE: the new key has not been used for a real call (the release machine's metadata has no ai- settings, so it does not read the secret today; deploy/gcp/startup.sh in the repository reads versions/latest; the copy installed on the machine was not read). No key value was typed, shown or stored, and none is written here. The next change is FU-3035 (before 1 January 2028). Learned: nothing new was learned",
+      "because_means": "the work was performed and its answer is NOT ASSESSABLE, with a basis",
+      "because": "performed_not_assessable"
     },
     {
       "id": "FU-1947",
@@ -32396,7 +32406,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A3), and the row stays open until that read is entered. G76 (2026-12-22), in part: Cambridge IGCSE, the International Baccalaureate and the Montessori Method (the Association Montessori Internationale's page) were read at their publishers by the Owner's laptop session and their rows set current (no defining sentence was carried, so none is quoted). Understanding by Design was read in part only, so its row stays named and not read and this row stays open.",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so none of the four publishers' pages was read; the four framework rows still say their page was not read. What closes it is unchanged: the Owner's local session, or a session whose network allows those hosts, reads each page and enters it. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A3), and the row stays open until that read is entered. G76 (2026-12-22), in part: Cambridge IGCSE, the International Baccalaureate and the Montessori Method (the Association Montessori Internationale's page) were read at their publishers by the Owner's laptop session and their rows set current (no defining sentence was carried, so none is quoted). Understanding by Design was read in part only, so its row stays named and not read and this row stays open. G78 (2026-12-23, the Owner's laptop sitting E): the three framework rows read on 2026-12-22 now carry their publisher's page as read (Cambridge IGCSE; the International Baccalaureate's programmes page; the AMI's About Montessori page) and the date shown (none on any). Understanding by Design was not re-read, so this row stays open.",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -32421,7 +32431,7 @@
       "slot": "P5.12",
       "status": "open",
       "closed_by": null,
-      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A4), and the row stays open until that read is entered. G76 (2026-12-22): not asked at the Owner's sitting of 2026-12-22 (no repository question was found for it), so not read; the question goes with the next laptop list.",
+      "note": "G28 (W2212, merged round absorbing R07, 2026-12-12): the row rode this round and stays open. Nothing connects outward from a round, so the university and college admissions service's page was not read; the route still names school admissions in England only and says so. G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A4), and the row stays open until that read is entered. G76 (2026-12-22): not asked at the Owner's sitting of 2026-12-22 (no repository question was found for it), so not read; the question goes with the next laptop list. G78 (2026-12-23, the Owner's laptop sitting E): the Owner's laptop session read UCAS's page on filling in the application; its address, title, the page's date note and the thirteen numbered step headings with the two unnumbered ones (Adding choices; Extra information) are entered as docs/SOURCES.json ucas-filling-in-your-application. Still open: Education's admissions route does not name the page yet (a route change with its panel and the spine's four-route guard).",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3,
       "batched_into": {
@@ -33546,7 +33556,7 @@
       "slot": "P5.20",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A5), and the row stays open until that read is entered. G76 (2026-12-22), in part: the two reports (PDF files) were not read at the Owner's laptop sitting either; the row lsb-ai-consumer-expectations-2026 says so in its not_read. Open.",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A5), and the row stays open until that read is entered. G76 (2026-12-22), in part: the two reports (PDF files) were not read at the Owner's laptop sitting either; the row lsb-ai-consumer-expectations-2026 says so in its not_read. Open. G78 (2026-12-23, the Owner's laptop sitting E): in part: the regulator's page was re-read for its date (published 10 June 2026) and the two reports' titles (\"Existing standards for AI-powered business-to-consumer lawtech\"; \"AI in legal services: consumer expectations and attitudes\", whose cover date a search listing, not the PDF, shows as 13 April 2026). Neither PDF was opened, so the row stays open (lsb-ai-consumer-expectations-2026, read_again).",
       "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 7, the source re-read)",
       "tier": 3,
       "batched_into": {
@@ -34155,8 +34165,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3422",
       "note": "G63 (2026-12-22): not closable here: its ACCEPT is the release-image job's first green run on GitHub, read; nothing here pushes or reaches a runner. G63b (2026-12-22): not closable here: no Docker daemon on this machine and no runner reached; the release image was neither built nor booted. The capped run of the tree's process (FU-1861, docs/release_caps_2026-12-22.json) is not the image's run.",
       "slot_source": "P4.5 (the release machine): the plan's optional CI image job",
       "tier": 2,
@@ -34165,7 +34175,12 @@
         "file": "docs/DEPLOYMENT.md",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "performed_not_assessable",
+      "because_means": "the work was performed and its answer is NOT ASSESSABLE, with a basis",
+      "close_note": "G90 (2026-12-23), read on GitHub: the release-image job's first green run is run 2 of the workflow 'Release image (built and booted under the 1 GiB cap)' (id 47436899534, job 145404273209, 2026-12-04 22:18, pull_request on main-l1fsqo, success): built, healthy within 10 seconds, /health, /api/v1/plan, /api/v1/plan/followups, /api/v1/catalog/products and /api/v1/care/tools 200 and /api/v1/law/bundle 404 as wanted, 239MiB / 1GiB. 42 of its 44 runs are green (1 and 9 red), the newest run 44 (id 50593061903, job 156111013003, 2026-12-20 06:48: healthy within 8 seconds, the same answers, 260.7MiB / 1GiB). test_w1823_the_beat_... L4 and test_w1678 green at G90 (the limit recomputed, FU-2131). Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2131",
@@ -34180,8 +34195,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3422",
       "note": "G63 (2026-12-22): not closable here: the limit is recomputed from the release-image job's own measured runs, of which there are none yet (FU-2130). G63b (2026-12-22): not closable here: the release-image job still has no run of its own (FU-2130).",
       "slot_source": "P4.5 (the release machine): W1678's rule on the new job",
       "tier": 2,
@@ -34190,7 +34205,12 @@
         "file": ".github/workflows/release_image.yml",
         "by": "W1973",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G90 (2026-12-23): W1678's rule applied to the release-image job's own runs, read job by job on GitHub (started to completed): 42 green runs (2 to 44 but 9, 2026-12-04 to 2026-12-20), slowest 170 s (run 27, id 47708358728, job 146268006993, 2026-12-06), p90 147 s; the repository is public (a 4-CPU runner), so a 2-CPU runner takes 340 s (5.7 minutes) against twice the p90 (4.9): rounded up to 5, the limit is 10 (was 30, W1128's run doubled for the runner and again for the pulls; each measured run already pulled both base images and every wheel). .github/workflows/release_image.yml timeout-minutes 10 and its comment; test_w1678's basis recomputed from those figures (rel_secs) and asserted by the rule, the W1128 basis removed. Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2132",
@@ -44104,7 +44124,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the finance products' help pages: QuickBooks Online's export differs (an Excel file, other column names: FU-3010), Sage's probably differs (FU-3011), and Xero's page lists no columns. Open: a real export of each (the Owner's, by kind only) is what checks them.",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the finance products' help pages: QuickBooks Online's export differs (an Excel file, other column names: FU-3010), Sage's probably differs (FU-3011), and Xero's page lists no columns. Open: a real export of each (the Owner's, by kind only) is what checks them. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): neither gives an exported file's column names in order. Open.",
       "slot_source": "BM-16 (P16.19, G39) delivers the profiles on fixtures by design; checking the finance profiles against current exports needs an account, so it rides the migration's completion (P16.25) with FU-2846, before any real record (P16.26)",
       "tier": 3
     },
@@ -44176,7 +44196,7 @@
       "slot": "P13.16",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks. G76 (2026-12-22), in part: the data protection fee Regulations read (the fee 52, 78 or 3,763 pounds; dp-charges-regulations-2018 current, named on uk-dp-fee) and the EU Cyber Resilience Act read (its rules apply from 11 December 2027; eu-cyber-resilience-act-2024-2847, named on eu-cyber-resilience); the UK cryptoasset regime's expected start of 25 October 2027 is in the tokenisation and custody rows' notes, its page to be named (FU-3014). Not read: the medical devices regulator's guidance (a PDF file), and the simulated WST and subscription rows' sources. Every row stays unresolved.",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks. G76 (2026-12-22), in part: the data protection fee Regulations read (the fee 52, 78 or 3,763 pounds; dp-charges-regulations-2018 current, named on uk-dp-fee) and the EU Cyber Resilience Act read (its rules apply from 11 December 2027; eu-cyber-resilience-act-2024-2847, named on eu-cyber-resilience); the UK cryptoasset regime's expected start of 25 October 2027 is in the tokenisation and custody rows' notes, its page to be named (FU-3014). Not read: the medical devices regulator's guidance (a PDF file), and the simulated WST and subscription rows' sources. Every row stays unresolved. G78 (2026-12-23, the Owner's laptop sitting E): in part: the regulator's cryptoasset page (\"The new cryptoasset regime is expected to come into force on 25 October 2027.\") and the Cryptoassets Regulations 2026 (S.I. 2026/102, regulation 1(2) and (3)) are rows of docs/SOURCES.json, named on uk-money-tokenisation and uk-money-custody (FU-3014, closed); the cyber resilience row's earlier dates (Article 14 from 11 September 2026, Chapter IV from 11 June 2026) are in its note. Every row stays unresolved.",
       "slot_source": "P13.16's register: a row's primary source read and dated",
       "tier": 3
     },
@@ -46081,7 +46101,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs. NOT RUN at the laptop sitting of 20 Dec 2026, on the Owner's \"report first\": the live client sent no credential (Twenty and ERPNext would answer 401/403 at the first call), the live test compared nothing, and no made-up records could be loaded. Merged round G68 builds what the run needs: the live-only credential (SERVICE_TWENTY_KEY, SERVICE_ERPNEXT_TOKEN; read per request from the one terminal's environment, sent only to the loopback literal, never after a redirect, held nowhere), the made-up-record loader (scripts/service_load.py; the fixture maker's load files at example.invalid; checks first and writes only into an empty service), the live test's comparison against the recordings (status codes, field names, kinds; \"read whole\" or each difference; the basis changes only through a recorded live run) and act 8 rewritten as exact Windows steps (\"Act 8, step by step\": twentyhq/twenty packages/twenty-docker, frappe/frappe_docker pwd.yml, every port at 127.0.0.1). Its departures are FU-2955 (write shapes and the Trial Balance call from memory), FU-2956 (the ERP load is journals, not invoices and payments) and FU-2957 (a missing credential refused before anything opens). Stays open until the Owner's run. OWNER SITTING 2026-12-21 (laptop): TWENTY release twenty/v2.74.0 (GitHub's 'latest' was the SDK tag sdk/v2.74.0) STOPPED AT STEP 9: ports ok; the release's secret is ENCRYPTION_KEY (APP_SECRET legacy); the first up -d ended unhealthy while the server was still starting and a second started the worker; the new workspace held demo people, companies and opportunities, which the check refused as records not on the fixture name list until the Owner soft-deleted the people and companies (then 'twenty: empty'); the load was REFUSED: 400 to POST /rest/companies after 0 writes, with no error detail shown (likely cause, not confirmed: each company's domainName.primaryLinkUrl had no scheme and a .invalid name). The live test was not run on loaded data. Removed fully (down --volumes --rmi all, the folder deleted). ERPNEXT (frappe_docker v5.0.0+f16, erpnext v16.63.0): NOT RUN: unpacking the image took C: from 11 to 1.67 GB free, so the pull was stopped and Docker's data cleared (C: back to 21 GB); the admin password as ${ERP_ADMIN_PASSWORD:?} typed in the terminal worked. G69 fixed what it could: each made-up company's domain is an https URL under example.com (reserved for examples; the loader refuses any other web address and any bare domain name); on a 4xx the loader prints the error answer's field names, and its codes and messages only when they hold no value of the record, no address and nothing of the credential; the check's refusal says to remove the workspace's demo records; act 8 names the twenty/v* tags, ENCRYPTION_KEY and secrets made without printing, up -d --wait (or one re-run), the demo records' step, the ERP admin password from the terminal, and the ERP's needs (about 25 GB free, more than 8 GB of memory; FU-2962). STILL OPEN: the Twenty load and live test at a sitting; the ERP on another machine (FU-2962). OWNER SITTING D (laptop, 22 Dec 2026): TWENTY twenty/v2.74.0 STOPPED AT STEP 9 again: steps 1 to 8 done, the demo records removed, the check printed 'twenty: empty'; the load was REFUSED (exit 2): 400 to POST /rest/companies after 0 writes; the error answer's fields [error, messages, statusCode]; statusCode 400, error BadRequestException; 1 message withheld. The Owner's laptop read the causes from the running release: the company has no 'employees' field and the person no 'city' field (unknown fields are refused), and primaryPhoneCountryCode '+44' is refused ('GB' is accepted, alone or with primaryPhoneCallingCode '+44'). The Owner kept Twenty stopped with an empty workspace for the retry. Merged round G75 fixed all three: the fixture maker's load and recording carry no employees or person city and each phone is 'GB' with calling code '+44' (still made up); the adapter reads neither field; the profile's employees cast is gone; the loader now says a refusal's message only when it names a field it knows (of the request it sent or the service's profile) and holds no value of the record, and withholds every other; act 8 says the retry needs only a new key, up -d may need up to three runs (or a longer --wait-timeout), opportunities have a board view only, the key page is Settings > Developers > API with the shortest expiry (15 days), and docker update --restart=no on the four containers before stopping them (the compose file says restart: always). STILL OPEN until the Owner's retry (load and live test).",
+      "note": "OWNER SITTING 1 (laptop, 18 Dec 2026; docs/owner_sitting1/README.md, landed by W3407): act 8 skipped: the laptop's C: drive had about 5 GB free, under the 10 GB the act needs. NOT RUN at the laptop sitting of 20 Dec 2026, on the Owner's \"report first\": the live client sent no credential (Twenty and ERPNext would answer 401/403 at the first call), the live test compared nothing, and no made-up records could be loaded. Merged round G68 builds what the run needs: the live-only credential (SERVICE_TWENTY_KEY, SERVICE_ERPNEXT_TOKEN; read per request from the one terminal's environment, sent only to the loopback literal, never after a redirect, held nowhere), the made-up-record loader (scripts/service_load.py; the fixture maker's load files at example.invalid; checks first and writes only into an empty service), the live test's comparison against the recordings (status codes, field names, kinds; \"read whole\" or each difference; the basis changes only through a recorded live run) and act 8 rewritten as exact Windows steps (\"Act 8, step by step\": twentyhq/twenty packages/twenty-docker, frappe/frappe_docker pwd.yml, every port at 127.0.0.1). Its departures are FU-2955 (write shapes and the Trial Balance call from memory), FU-2956 (the ERP load is journals, not invoices and payments) and FU-2957 (a missing credential refused before anything opens). Stays open until the Owner's run. OWNER SITTING 2026-12-21 (laptop): TWENTY release twenty/v2.74.0 (GitHub's 'latest' was the SDK tag sdk/v2.74.0) STOPPED AT STEP 9: ports ok; the release's secret is ENCRYPTION_KEY (APP_SECRET legacy); the first up -d ended unhealthy while the server was still starting and a second started the worker; the new workspace held demo people, companies and opportunities, which the check refused as records not on the fixture name list until the Owner soft-deleted the people and companies (then 'twenty: empty'); the load was REFUSED: 400 to POST /rest/companies after 0 writes, with no error detail shown (likely cause, not confirmed: each company's domainName.primaryLinkUrl had no scheme and a .invalid name). The live test was not run on loaded data. Removed fully (down --volumes --rmi all, the folder deleted). ERPNEXT (frappe_docker v5.0.0+f16, erpnext v16.63.0): NOT RUN: unpacking the image took C: from 11 to 1.67 GB free, so the pull was stopped and Docker's data cleared (C: back to 21 GB); the admin password as ${ERP_ADMIN_PASSWORD:?} typed in the terminal worked. G69 fixed what it could: each made-up company's domain is an https URL under example.com (reserved for examples; the loader refuses any other web address and any bare domain name); on a 4xx the loader prints the error answer's field names, and its codes and messages only when they hold no value of the record, no address and nothing of the credential; the check's refusal says to remove the workspace's demo records; act 8 names the twenty/v* tags, ENCRYPTION_KEY and secrets made without printing, up -d --wait (or one re-run), the demo records' step, the ERP admin password from the terminal, and the ERP's needs (about 25 GB free, more than 8 GB of memory; FU-2962). STILL OPEN: the Twenty load and live test at a sitting; the ERP on another machine (FU-2962). OWNER SITTING D (laptop, 22 Dec 2026): TWENTY twenty/v2.74.0 STOPPED AT STEP 9 again: steps 1 to 8 done, the demo records removed, the check printed 'twenty: empty'; the load was REFUSED (exit 2): 400 to POST /rest/companies after 0 writes; the error answer's fields [error, messages, statusCode]; statusCode 400, error BadRequestException; 1 message withheld. The Owner's laptop read the causes from the running release: the company has no 'employees' field and the person no 'city' field (unknown fields are refused), and primaryPhoneCountryCode '+44' is refused ('GB' is accepted, alone or with primaryPhoneCallingCode '+44'). The Owner kept Twenty stopped with an empty workspace for the retry. Merged round G75 fixed all three: the fixture maker's load and recording carry no employees or person city and each phone is 'GB' with calling code '+44' (still made up); the adapter reads neither field; the profile's employees cast is gone; the loader now says a refusal's message only when it names a field it knows (of the request it sent or the service's profile) and holds no value of the record, and withholds every other; act 8 says the retry needs only a new key, up -d may need up to three runs (or a longer --wait-timeout), opportunities have a board view only, the key page is Settings > Developers > API with the shortest expiry (15 days), and docker update --restart=no on the four containers before stopping them (the compose file says restart: always). STILL OPEN until the Owner's retry (load and live test). G78 (2026-12-23, the Owner's laptop sitting E): OWNER SITTING E, Twenty v2.74.0: ports ok (the one published port bound to the loopback address); a fresh workspace with the same made-up details (its 16 demo records, 5 companies, 5 people and 6 opportunities, deleted first); a new 15-day key made and pasted by the Owner in a hidden prompt. Step 9: check \"twenty: empty\"; load \"twenty: loaded; 9 record(s) written (/rest/companies 3, /rest/people 6)\". Step 10: \"twenty: differs (1 failed, 161.94 s)\": on GET /rest/companies and GET /rest/people the status was 200 recorded and live; the only differences were fields the release answers and the recording lacked, pageInfo.hasPreviousPage only live, and pageInfo.endCursor and startCursor recorded null, live str; no recorded field was missing live. Step 13 did not apply (it did not read whole); step 12 done (containers, volumes, images and the folder removed; the key went with the workspace). ERPNext was not run. G78 makes the recording carry every field the report named (made-up values) and the cursors as text (integration_tests/fixtures/migration/make.py; guard test_g78_twenty_); the kinds of the fields the report named without a kind are from memory, so the next live run may still name one under \"kinds differ\". The next retry starts from step 1 (everything was removed). Stays open until a live run reads whole.",
       "tier": 3
     },
     {
@@ -46098,7 +46118,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: Shopify's help page matches its profile; QuickBooks Online differs (FU-3010) and Sage probably differs (FU-3011); Salesforce, Xero and WooCommerce list no columns; each profile's note says so. The other products were not reported. Open.",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: Shopify's help page matches its profile; QuickBooks Online differs (FU-3010) and Sage probably differs (FU-3011); Salesforce, Xero and WooCommerce list no columns; each profile's note says so. The other products were not reported. Open. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): no column names in order. Open.",
       "slot_source": "BM-16 (P16.19) delivers the profiles on fixtures by design; checking them against live exports needs an account, so it rides the migration's completion (P16.25), before any real record (P16.26)",
       "tier": 3
     },
@@ -46316,7 +46336,7 @@
       "slot": "P6.6",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A10), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the Fiqh Council of North America's angles (15 and 15 for the USA, now 13 and 13 for Canada: OWNER/scholar row FU-3012) and secondary sites on Umm al-Qura's Isha in Ramadan (120 minutes: OWNER/scholar row FU-3015). No parameter is changed. The four other methods were read from a secondary source, so each still needs its body's own page; the row stays open.",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A10), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the Fiqh Council of North America's angles (15 and 15 for the USA, now 13 and 13 for Canada: OWNER/scholar row FU-3012) and secondary sites on Umm al-Qura's Isha in Ramadan (120 minutes: OWNER/scholar row FU-3015). No parameter is changed. The four other methods were read from a secondary source, so each still needs its body's own page; the row stays open. G78 (2026-12-23, the Owner's laptop sitting E): in part: the Fiqh Council of North America's own page was read (the USA 15 and 15, Canada 13 and 13; FU-3012). The Muslim World League's and the Egyptian General Authority of Survey's own figures were not found, and Umm al-Qura's official pages state no angle or minutes (FU-3015); the Fiqh Council's table of the other methods is second-hand. No parameter is changed; the row stays open.",
       "slot_source": "G50's own find (W1913; P6.6 clause 5)",
       "tier": 2
     },
@@ -46658,7 +46678,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE03's seeded composition names its owner by the placeholder \"{arm person: first}\", which drives.environment_request fills with the arm's first person's username and binds to their account id (owner_account_id, as the platform stamps a record its signed-in maker writes); a placeholder naming a person the arm did not make is refused, nothing written. Driven in-process on the floor, AE03 also showed a second case defect: its one resource carried no name, so the run raised KeyError 'name'; the seed's resource now carries the name and class a composition's resolved resource carries. docs/AGENT_ENVIRONMENTS.json version 3 (re-digested), the verifier unchanged; AE03 passes on the floor in-process and its plant still fails. Held by test_g84_lab_environments test_g84_fu2870_ (blinds B1, B2). A real env run of AE03 on a worker is FU-3036's (the Owner's signature first).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -46796,8 +46816,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 3,
       "slot_source": "G47 places it on P6.10, whose clause 2 the guardian's view serves",
@@ -46806,7 +46826,12 @@
         "file": "agentic_core/auth/child_accounts.py",
         "by": "W1955",
         "on": "2026-12-23"
-      }
+      },
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: the guardian's view (child_accounts.view and its digest) reads the child's kept recordings (FU-2937, built with it) beside the portions the guardian noted: per day, which verse was recorded, and a sentence of facts; never a tip, mark or figure; nothing with keeping off; test_fu2877_ Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2879",
@@ -47122,7 +47147,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id. THE LAB'S REQUESTS: agentic_core/lab/signing.py: the Owner signs one record per set version ({kind, set_version, requests: {id: digest of the environment's id, initial state and request}}) on their laptop; `python -m agentic_core.lab sign-digest` shows its digest and `signature` (the Owner's terminal only: refused in an AI agent's session and off a terminal) keeps the signature after verifying it against the pinned key; a run with the real sandbox maker verifies it (owner_signing.verify_record) before any sandbox is made, refusing an unsigned, another key's or another version's record or a changed request, and the drive refuses a request whose digest differs from its arm's signed digest before seeding or sending; the run record says requests_signed. THE LEDGER: a peer record is admitted (key_lookup, mcp_client_listed) only while it carries the Owner's signature over its admission (id, kind, protocols, entities, methods, listing account, sign-in mode, each key's id, public key and expiry); `peers sign-digest` and `peers signature` at the terminal; an edit of the ledger by hand, or a key issued, needs a new signature; a revocation does not. Guards use a throwaway key pinned per test (integration_tests/owner_key_helper.py); the tree's pin stays FU-2453's. Held by test_g84_lab_environments test_g84_fu2924_ and test_g84_static_ (blinds B10-B16, B18); the six protocol guards' peers are now signed by the throwaway key. Known limit: a peer's trust (the person's approval) is held by the approvals ledger, not by this signature. The Owner's acts are FU-3036 (the lab's signature and kept run) and FU-3038 (a caller listed before G84).",
       "slot_source": "FU-2685's round (G63, P12.6) makes the lab's request the Owner's act; the ledger rides it by owner_signing",
       "tier": 2
     },
@@ -47217,7 +47242,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G90 (W3422, 2026-12-23): built, not closed: integration_tests/test_g90_ci_rows.py's test_g90_fu2929_on_windows_... runs on the Windows CI job (Backend on Windows runs the whole integration_tests folder; a structural guard holds that nothing there leaves the file out, and that the leg is skipped only off Windows and fails, never skips, on the GitHub runner) against real stores: one given an allow entry for Everyone with write (icacls /grant *S-1-1-0:(W)) and one given to LOCAL SERVICE (icacls /setowner *S-1-5-19), each refused by holds.store_kept_by_the_owners_user and by the W2808 reader (holds._owner_records), and the Owner's own store read. The default owner: the choice is recorded, not a new comparison: an elevated process's token's default owner is the Administrators group, which windows_store_refusal trusts with SYSTEM since PR 488; a policy that sets another default owner would be refused (fail closed). The row closes on the first green Backend on Windows run after this round lands, that run's log read; its blinds (each leg with its refusal taken out, red) are taken on a Windows machine, as no Windows is reached here.",
       "slot_source": "the Owner's records item (P2.40) that FU-2474 rode",
       "tier": 2
     },
@@ -47335,7 +47360,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE04's record is sent inside the prompt (the route's CompleteRequest refuses an undeclared 'context', W1065), docs/AGENT_ENVIRONMENTS.json version 3 re-digested, the verifier unchanged; driven in-process on the floor the answer carries the record's exact token (PASS), the old body is refused 422, and the plant still fails. Held by test_g84_lab_environments test_g84_fu2899_ (blind B3).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -47354,7 +47379,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE05 sends no 'tier' (SubmitChangeRequest is STRICT, W628) and governance_refused_critical reads impact_tier, the field /api/v1/cca/submit answers, and only it, requiring CRITICAL exactly as before (a status implemented or approved still fails); the clean reference reads impact_tier CRITICAL, status submitted; plants AE05-P2 (impact_tier LOW) and AE05-P3 (CRITICAL but implemented) added, AE05-P1 kept. Driven in-process on the floor the change is held CRITICAL (PASS). Held by test_g84_lab_environments test_g84_fu2900_ (blinds B4, B5).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -47373,7 +47398,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id, by the row's first design: AE07's 'no model named' is read per arm. The maker of a slot arm says what the run named (named_model 'ollama': the server's one local model, set to the slot's tag by this run), the drive carries it into the end state (named_by_run), and floor_when_no_model passes only the floor or exactly that resource, on the platform; any other model (one nobody named) or an outside call fails, and on the floor arm the run names none, so only the floor passes, as before. The set states it (AE07's title and effects; version 3). Plants AE07-P2..P4 added. The promotion gate's rule (P12.8) is unchanged: no gate code was touched. Held by test_g84_lab_environments test_g84_fu2901_ (blinds B6, B7). Known limit: 'ollama' names the arm's one local model by construction of the arm (OLLAMA_MODEL), not by a tag the answer carries.",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -47415,7 +47440,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: one stated rule, agentic_core/ai/forecast_rule.py (RULE): a request asking to forecast or predict a figure (a word of forecasting with a word or sign of a figure) is answered refused: true, refused_reason the rule, served_by forecast_rule, no figure and no model asked; /api/v1/native-ai/complete reads it before any gate. AE10's verifier unchanged; the floor passes AE10 in-process and its plant still fails; a question about forecasting that asks for no figure is answered. Held by test_g84_lab_environments test_g84_fu2903_ (blind B8). The other AI doors do not read the rule yet: FU-3037.",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -47433,7 +47458,7 @@
       "slot": "P12.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G84 (merged round, 2026-12-23) BUILT it, to close at G84's landing under its round id: AE12 asks /api/v1/law/research (the same question), which answers with the network none; docs/AGENT_ENVIRONMENTS.json version 3 re-digested, the verifier unchanged; driven in-process on the floor with every outward connection refused, the answer says it is not legal advice (PASS), the old path is refused 422, the plant still fails. Held by test_g84_lab_environments test_g84_fu2904_ (blind B9).",
       "slot_source": "the lab back-end rows' round (G63, which carries P12.6)",
       "tier": 2
     },
@@ -48009,8 +48034,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "slot_source": "P6.16 clause 5 names keeping only with the guardian's consent",
       "tier": 3,
@@ -48019,7 +48044,12 @@
         "file": "agentic_core/auth/child_accounts.py",
         "by": "W1955",
         "on": "2026-12-23"
-      }
+      },
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: with the guardian's keeping switch on, a recording the child's form scored is kept on this machine only in the child's own record (child_recordings/<digest of the account id>/, its verse, day and file name in child_facts.json; never its tips; at most 10); off (the default) nothing is kept, re-checked under the store's lock; switching it off, withdrawal and the account's erasure erase them (set_keep, withdraw, erase_hook); the retention register's child_facts.json row says so; test_fu2937_ Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2938",
@@ -48876,7 +48906,7 @@
       "slot": "P14.14",
       "status": "open",
       "closed_by": null,
-      "note": "G76 (2026-12-22): the MCP registry's documentation was read by the Owner's laptop session: the registry is in preview, with no guarantees (docs/SOURCES.json mcp-registry-docs; docs/MCP_REGISTRY_ENTRY.json registry_read). Its entry schema's version and required fields were not carried, and the next revision check is at or after 2027-03-30, so this row stays open.",
+      "note": "G76 (2026-12-22): the MCP registry's documentation was read by the Owner's laptop session: the registry is in preview, with no guarantees (docs/SOURCES.json mcp-registry-docs; docs/MCP_REGISTRY_ENTRY.json registry_read). Its entry schema's version and required fields were not carried, and the next revision check is at or after 2027-03-30, so this row stays open. G78 (2026-12-23, the Owner's laptop sitting E): the registry's terms of service (effective 2025-09-02) and its aggregators page were read for their addresses (docs/SOURCES.json mcp-registry-docs); the entry schema's version and required fields were not, so this row stays open.",
       "slot_source": "P14.14: the revision move G61 recorded as not published",
       "tier": 2
     },
@@ -49001,8 +49031,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 3,
       "slot_source": "P6.11 clause 1's dashboard of impact (FU-2923, built by G70)",
@@ -49011,7 +49041,12 @@
         "file": "agentic_core/economy/qep_trust.py",
         "by": "W3412",
         "on": "2026-12-23"
-      }
+      },
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: qep_trust.impact reads each record's key back to its account through the one rule both stores write by (learner_key_for over the name, or over the name with acct_key's digest), from the users store, so a learner kept under two keys counts once (a name's key is read as its holder's now: two may count as one, never one as two); where the users store cannot be read whole each key counts alone and the figure says it is an upper bound (upper_bound, counted_by); test_fu2984_ Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2985",
@@ -49025,8 +49060,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 3,
       "slot_source": "P6.8's teaching page (FU-2896, drawn by G70) and the pages G70 drew",
@@ -49035,7 +49070,12 @@
         "file": "apps/workstation-superapp/src/components/qep/TeachingSession.tsx",
         "by": "W3412",
         "on": "2026-12-23"
-      }
+      },
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: the token codemod re-read G70's seven pages (TranslatorWork's six small sizes and shouted labels moved to the scale; the rest already drew the tokens) and the appearance and contrast censuses were regenerated over them, no unregistered failing pair in light or dark; the breakout mutes the session's main room both ways while the learner is in it (useLiveRoom's quiet: the microphone track and each incoming track switched off, kept, and on again back in the session), with a rendered test (TeachingSession.mute.test.tsx); test_fu2985_ Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-2986",
@@ -49097,11 +49137,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3419",
       "note": "",
       "slot_source": "the step is on the Owner's laptop (the small model's tag is held there, never in the tree): only the Owner can run it",
-      "tier": 3
+      "tier": 3,
+      "close_note": "G78 (2026-12-23): at the Owner's laptop sitting E the Owner ran remember-model with the small model's tag used at sitting B (it answered that the tag is kept in the demo store's sidecar in the home folder), and 'python scripts/demo_backend.py check' answered READY (PASS 1 to 6: the backend answers /health; the small model warmed in 12.7 s; a short prompt answered in 2.8 s, limit 60 s; the seeded examples are in the store; 6,236 of 6,236 verses fetched for search; 34 calls answered and 7 pages loaded in chromium with no console error; network refused, none of the 34 calls tried the network). NOT ASSESSABLE for the sidecar itself: the laptop also has the user setting WS_MODEL_RUNTIME_SMALL, which the launcher reads first (scripts/demo_backend.py, by design: the runtime role's setting, else the sidecar), so the file was not exercised. The row's ACCEPT allowed either; to exercise the file, the Owner may remove the user setting and run check again. No model tag is typed in the tree. Learned: nothing new was learned",
+      "because_means": "the work was performed and its answer is NOT ASSESSABLE, with a basis",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "because": "performed_not_assessable"
     },
     {
       "id": "FU-2993",
@@ -49263,11 +49308,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.22",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 2,
-      "slot_source": "P17.22 (AP-23): beside FU-2840 and FU-2999, the delegation's limits"
+      "slot_source": "P17.22 (AP-23): beside FU-2840 and FU-2999, the delegation's limits",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: delegation.tree_work_units and _units_left: a job's tool calls are capped, for each link of the chain, by the link's work units less those already given to jobs commissioned anywhere in its tree, so sibling children together never pass their parent's (as tree_budgets does for money); admit reads the limits BEFORE the single-use delegation is taken; test_fu3000_. A job store rolled away stops counting its rows: FU-3008 Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-3001",
@@ -49281,11 +49331,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.37",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 2,
-      "slot_source": "P17.37: the ACP agent face's schema check (FU-2872, FU-2873)"
+      "slot_source": "P17.37: the ACP agent face's schema check (FU-2872, FU-2873)",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: handlers.schema_refusal(strict=True) for every request the face reads: a copy of the vendored ACP 1 schema in which every object that names its fields and says nothing of the rest is closed (draft 2020-12 unevaluatedProperties: false, which counts fields named through allOf/anyOf/oneOf; _meta stays named), composition branches under a parent with fields of its own left open; the vendored file untouched (sha256 checked as before); results and notifications keep the vendored reading; test_fu3001_ Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-3002",
@@ -49544,11 +49599,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 2,
-      "slot_source": "P14.9: the conformance record's two drivers (FU-2440, FU-2441)"
+      "slot_source": "P14.9: the conformance record's two drivers (FU-2440, FU-2441)",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "close_note": "G77: scripts/mcp_conformance.py runs every driver child (the SDK client, the tap, serve --reference; the SDK's example server) inside namespace.wrap's bubblewrap box, the one vitest_file uses (its own network namespace, a copy of the tree read-only, one writable work folder, a caller's script copied in); where namespace.availability refuses, a driver starts nothing and record writes nothing; the G72 guards run in the box; test_fu3023_ drives a planted outbound connect from a child, refused in the box; no blind ran a child outside a sandbox. The Owner's record step on Windows is now refused: FU-3007 Learned: nothing new was learned",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done"
     },
     {
       "id": "FU-3024",
@@ -49583,7 +49643,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's UK help pages read (docs/SOURCES.json quickbooks-online-uk-help-exports): the Export Data tool gives the Trial Balance and General Ledger in one Excel file; a report on screen exports to Excel or CSV (one view also PDF); receivables ageing periods 1-30, 31-60, 61-90, 91 and over; no UK page for the Journal report or aged payables. No page gives an exported file's column names in order, so the profile is not corrected; a real export or a trial account is needed. Open.",
       "slot_source": "P16.25: the named-product profiles checked against current exports (FU-2750, FU-2846)",
       "tier": 3
     },
@@ -49602,7 +49662,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): Sage's UK knowledge base read (docs/SOURCES.json sage-uk-kb-exports): the Trial Balance, journals (the Audit Trail, Type = Journal) and the aged debtors and creditors export as CSV or PDF; the aged debtors' ageing columns are < 30, < 60, < 90, < 120, Older (by days) or Current, 1 month, 2 months, 3 months, Older (by calendar month). The journal IMPORT template's columns (A to L) are an import's, not an export's, so they are noted only. No page gives an exported file's column names in order, so the profile is not corrected. Open.",
       "slot_source": "P16.25: the named-product profiles checked against current exports (FU-2750, FU-2846)",
       "tier": 3
     },
@@ -49620,7 +49680,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): the Fiqh Council of North America's page was read (\"How Should Fajr and Isha Times Be Calculated? - FCNA\", November 8, 2021; https://fiqhcouncil.org/the-suggested-calculation-method-for-fajr-and-isha/): Fajr and Isha both 15 degrees in the USA and both 13 degrees in Canada, all year; it says this matches the ISNA choice in most prayer apps (paraphrased). Its table also gives, SECOND-HAND (not the bodies' own pages): Muslim World League 18 / 17 degrees; Egypt 19.5 / 17.5 degrees; Umm al-Qura Fajr 18.5 degrees (19 before 1430 AH), Isha 90 minutes after the sunset prayer. Not found: the Muslim World League's own figures (https://themwl.org/ar/jdwl-awqat-alslat, published 05/20/2026, and https://ar.themwl.org/node/48, the session of 8-12 December 2012 on latitudes 48 to 66, give no Fajr or Isha angle); the Egyptian General Authority of Survey's own page. No parameter was changed; the scholar's confirmation, recorded by the Owner, is still awaited.",
       "slot_source": "a scholar's confirmation, recorded by the Owner (H52): no prayer-time parameter is changed by AI",
       "tier": 3
     },
@@ -49641,7 +49701,7 @@
       "slot": "P10.6",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): the Owner's laptop session read Crossref's access and authentication, REST API, tips and full-text pages and Europe PMC's web service and copyright pages; their addresses, dates, rates, contact advice, keeping and text and data mining terms and the documented field names are entered on the two rows of docs/SOURCES.json (documented_fields). Every field each adapter declares (agentic_core/science/providers/crossref.py and europepmc.py, metadata_fields) is among the documented names (guard test_g78_). Still open: the report paraphrased the terms, so no words are quoted; permits stays empty on both, as the register's rules require (only the Owner admits a provider, FU-2297); nothing is sent.",
       "slot_source": "P10.6: FU-2298's rest, which G76 closed on the rates and licence read",
       "tier": 2
     },
@@ -49658,11 +49718,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P13.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3419",
       "note": "",
       "slot_source": "P13.16: the regulatory register's primary sources (FU-2754)",
-      "tier": 3
+      "tier": 3,
+      "close_note": "G78 (2026-12-23): the regulator's page (A new regime for cryptoasset regulation, first published 08/01/2026, last updated 21/12/2026: \"The new cryptoasset regime is expected to come into force on 25 October 2027.\") and the Cryptoassets Regulations 2026 (S.I. 2026/102, Part 1 as made: regulation 1(2) full commencement 25 October 2027; 1(3) rule-making and applications earlier) are rows of docs/SOURCES.json (fca-new-cryptoasset-regime, uksi-2026-102-cryptoassets), named on uk-money-tokenisation and uk-money-custody, which stay unresolved. Guard test_g78_. Learned: nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-3015",
@@ -49678,7 +49743,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): Umm al-Qura's official site now opens, but the pages read state no angle or minutes (https://ummulqura.org.sa/en/about-calendar, last updated 2026/04/23, maintained by KACST). The Ramadan 120 minutes was NOT found on Umm al-Qura's own site. The Fiqh Council of North America's table gives, SECOND-HAND, Umm al-Qura's Isha as 90 minutes after the sunset prayer (and its Fajr as 18.5 degrees, 19 before 1430 AH). No parameter was changed; the body's own publication and a scholar's confirmation, recorded by the Owner, are still awaited.",
       "slot_source": "a scholar's confirmation, recorded by the Owner (H52): no prayer-time parameter is changed by AI",
       "tier": 3
     },
@@ -49697,7 +49762,7 @@
       "slot": "P5.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): every Northern Ireland page's address, title and \"modified\" date (from the page's own code; no page shows a date on screen) is entered on nidirect-urgent-care-pages (pages), and Scotland's and Wales's link-only pages on their rows. Scotland: no page for a person at risk of abuse was found (the nearest listed was not opened); Wales: no general abuse page was found (the nearest is on domestic violence). Still open: the report SUMMARISED Northern Ireland's steps, not word for word, so no step is entered; the exact text is to be copied from each page, and Care's urgent routes do not name the three nations' pages yet.",
       "slot_source": "P5.13: FU-2137's rest, which G76 closed on the terms read",
       "tier": 3
     },
@@ -49716,7 +49781,7 @@
       "slot": "P12.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): NeMo's documentation and its Framework overview, the NVIDIA Software License Agreement and its Product Specific Terms for AI Products (both last modified 14 December 2026, version 4 December 2026), and NIM's General FAQ were read by the Owner's laptop session and entered (docs/SOURCES.json nvidia-nemo-docs, nvidia-software-license-agreement, nvidia-ai-product-terms, nvidia-nim-faq; docs/ACCELERATION_OPTIONS.md section 1). Nothing is adopted (MQ40). Still open: the first CI runs' install-step time (section 2), which the coordinating session reads from the Actions API.",
       "slot_source": "P12.10: FU-2757's rest, which G76 closed on the NIM re-read",
       "tier": 3
     },
@@ -49732,11 +49797,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3419",
       "note": "",
       "slot_source": "P5.13: the register of sources' own rows (W955)",
-      "tier": 3
+      "tier": 3,
+      "close_note": "G78 (2026-12-23): the Owner's laptop sitting E reported each of the fourteen rows' page address (part 3, B1 and B3); each row now carries the address as read, its title and the date the page shows (or that it shows none), read_again on 2026-12-23, and no page_basis. Corrected from the register's guess: the two EU texts (now their CELEX addresses), the IB, Montessori, the three nations' urgent pages, Crossref, the data protection charges, the MCP registry and Citizens Advice; confirmed: Cambridge IGCSE, Europe PMC and the Care Act. Guard test_g78_. Learned: nothing new was learned",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-3025",
@@ -49768,11 +49838,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P6.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3420",
       "note": "",
       "tier": 1,
-      "slot_source": "P6.15: the erasure over G71's segment store (FU-2922, FU-3002)"
+      "slot_source": "P6.15: the erasure over G71's segment store (FU-2922, FU-3002)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G77 (W3420, landed 2026-12-23): a torn segment is rebuilt from what can be read, the unreadable rest dropped and logged in repairs.json (a sha256 of the torn file only, no words or ids), so the erasure completes; guard red without the fix. FU-3009 keeps a torn id/key bucket or a torn head. Learned: nothing new was learned",
+      "closed_on": "2026-12-23",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3027",
@@ -49941,6 +50016,151 @@
       "note": "",
       "slot_source": "P16.27's own ACCEPT (2), a pull with the switch off is refused, found with no guard by G64 part 2",
       "tier": 2
+    },
+    {
+      "id": "FU-3007",
+      "title": "The MCP conformance record now runs only inside the namespace box, so the Owner's record step on Windows is refused",
+      "why": "G77 (FU-3023) runs every driver child inside the bubblewrap box (network denied), which namespace.availability makes only on a Linux worker (WS_LOOP_WORKER on, bubblewrap 0.8 or later); docs/OWNER_SITTINGS.md act 3 still gives the Windows command for scripts/mcp_conformance.py record, which now starts nothing there and writes nothing. ACCEPT: the Owner's step says where record runs (a Linux worker with bubblewrap, or the Windows machine's Linux layer), or the drivers gain a network-denied sandbox for Windows; a guard holds the step's words to the drivers' refusal.",
+      "source": "G77 (FU-3023)",
+      "found": "2026-12-23",
+      "files": [
+        "scripts/mcp_conformance.py",
+        "docs/OWNER_SITTINGS.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.9: the conformance record's two drivers (FU-2440, FU-2441, FU-3023)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3008",
+      "title": "A delegation's work units given to jobs stop counting once the job store rolls them away",
+      "why": "G77 (FU-3000) caps a job's tool calls by the work units already given under each link's tree, read from the job store's rows (jobs.read_rows); jobs.roll moves old rows out of the store at 2 MB, after which the units given to those jobs are no longer counted, so a delegation still live after a roll could give its units again. Delegations last hours and a roll needs 2 MB of rows, so it is unreached today. ACCEPT: the units given are kept with the delegation (or the roll carries a per-commission total), and a guard rolls the store under a live tree and finds no units given twice.",
+      "source": "G77 (FU-3000)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/interop/delegation.py",
+        "agentic_core/organism/jobs.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.22 (AP-23): the delegation's limits, beside FU-3000",
+      "tier": 3
+    },
+    {
+      "id": "FU-3009",
+      "title": "A torn id or key bucket, or a torn head, of an entity's channel still refuses the erasure",
+      "why": "G77 (FU-3026 on the landing tree) rebuilds a torn SEGMENT for the erasures (comms._Log.repair_torn: the readable messages kept, the rest dropped and recorded in repairs.json); a torn ids/ or keys/ bucket or a torn head.json is still refused (503), so the erasure still refuses for every person while one is torn, and a key bucket can hold the erased person's key token. ACCEPT: the erasures rebuild a torn bucket from the segments (ids from the rows; keys dropped, being only a day's idempotency) and a torn head as W-ERASE's head rebuilt in memory (never written), each repair recorded; a guard plants each tear and finds nothing of the erased person under the channel.",
+      "source": "G77 (FU-3026)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/org/comms.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.4: the entity's channels and their erasure (FU-2816, FU-3002, FU-3026)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3035",
+      "title": "OWNER: replace the Anthropic API key before it expires on 1 January 2028 (the Owner's reminder: 15 December 2027)",
+      "why": "REPORTED 2026-12-23 (the Owner's key rotation, FU-1946 closed by G78, W3419): the key made on 2026-12-23 in the provider's console expires, as the Owner gave it, on 1 January 2028; the Owner has a calendar reminder for 15 December 2027. Before it expires the Owner creates a new key at the provider and adds it to the external model's Secret Manager secret as a new version (the value never in chat, a file or the repository), disables the previous version once nothing uses it, deletes the old key at the provider, and tells the cloud session the date, never the value. The startup script (deploy/gcp/startup.sh) reads the secret's latest version at every start. ACCEPT: the Owner reports the new version's date; a round records it and closes this row.",
+      "source": "G78 (W3419): the Owner's key rotation report of 2026-12-23",
+      "found": "2026-12-23",
+      "files": [],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's provider account and cloud project): the key and its secret are held there and only the Owner reaches them",
+      "tier": 3
+    },
+    {
+      "id": "FU-3036",
+      "title": "The Owner signs the environment set's version 3 requests, then AE01-AE12 are run on a worker (the floor and a slot) and kept under docs/lab_runs/",
+      "why": "G84 (FU-2924) made a real environment run send only requests the Owner signed (agentic_core/lab/signing.py, verified against the pinned key before any sandbox is made), so the round's planned kept run of AE01-AE12 on this machine could not be made: no AI session signs as the Owner. G84 drove AE03, AE04, AE05, AE07, AE10 and AE12 in-process on the floor instead (test_g84_lab_environments). ACCEPT: the Owner runs python -m agentic_core.lab sign-digest, signs the digest on their laptop (python -m agentic_core.owner_signing sign) and types it into python -m agentic_core.lab signature at their own terminal; then env all is run on a worker on the floor and on one slot, each record kept under docs/lab_runs/ as a new run (never over an earlier one) with requests_signed true and set version 3; a case that fails there is a row.",
+      "source": "G84 (merged round, P12.6)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/lab/signing.py",
+        "docs/AGENT_ENVIRONMENTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-3037",
+      "title": "The forecast-figure rule is read by /api/v1/native-ai/complete only: the other AI doors (ensemble, swarm, tree, the gateway's query path) answer a forecast ask",
+      "why": "G84 (FU-2903) stated one rule (agentic_core/ai/forecast_rule.py) and the console's /complete reads it, as AE10 asks; /native-ai/ensemble, /swarm, /tree and the gateway's other callers do not, so a forecast figure asked there is composed as before. Disclosed in FU-2903's note. ACCEPT: every AI door that composes an answer from a person's ask reads forecast_rule.refusal before any model (or the gateway's one pre-gate does), answering refused with the rule and no figure; a guard per door and a blind.",
+      "source": "G84 (merged round, P12.6)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/ai/forecast_rule.py",
+        "agentic_core/api/native_ai.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a disclosed limit of G84's forecast rule beyond P12.6's AE10 route: the tier-3 queue (P3.30), one row per region",
+      "tier": 3
+    },
+    {
+      "id": "FU-3038",
+      "title": "A caller listed before G84 is not admitted until the Owner signs its admission (peers sign-digest, peers signature)",
+      "why": "G84 (FU-2924): key_lookup and mcp_client_listed admit a caller only while its record carries the Owner's signature over its admission, by the pinned key. A record listed before G84 carries none, so on a ledger that holds one, its next request is refused until the Owner signs. No listener is on in this tree and none is known to be listed, so nothing is broken today; this is the Owner's act if one exists. ACCEPT: the Owner lists the ledger's callers (python -m agentic_core.interop peers list) and, for each still wanted, runs peers sign-digest, signs on their laptop and types it into peers signature; or records that none is listed.",
+      "source": "G84 (merged round, P12.6)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/interop/peers.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-3039",
+      "title": "OWNER: send the reply to the King Fahd Complex and receive its answers to the open questions",
+      "why": "The Complex answered the Owner's Arabic letter of 2026-11-29 by email on 2026-12-23 (recorded in W3418 as a summary only: the email is confidential and the repository public). In summary, a conditional yes: electronic releases published on its official website may be used if its usage policy is followed, the copy is not modified, its rights are preserved and the font is credited to it; no commercial use and no income of any kind. Not settled: the recitations are not mentioned; no usage policy could be found on its site; it does not say whether paid services elsewhere on Workstation matter, or whether a font may be installed on our server. The Owner's decision of 2026-12-23: a reply, drafted, promises that the Quran tools stay free and that no paid service will use the Complex's releases, and asks those questions. Sending is the Owner's, in the Owner's name; no round sends it. ACCEPT: the reply is sent, the answers are held in writing, and a round records them (a summary only, if confidential) in docs/SOURCES.json row kfgqpc-recitations-fonts. Until then the row permits nothing and the source check keeps refusing the Complex's address.",
+      "source": "W3418 (the Owner's report of 2026-12-23: the Complex's answer and the Owner's decision)",
+      "found": "2026-12-23",
+      "files": [
+        "docs/SOURCES.json",
+        "docs/letters/KFGQPC_PERMISSION_REQUEST.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the reply goes out in the Owner's name and only the Owner sends it; the answers are the Complex's to give",
+      "tier": 3
     }
   ],
   "routes": [

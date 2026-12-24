@@ -504,6 +504,98 @@ class _Log:
         legacy.unlink()
         _log.info("org comms: a channel moved into segments (%s messages)", len(rows))
 
+    #  G77 (FU-3026, the landing tree's row) - A TORN SEGMENT NO LONGER REFUSES THE ERASURE. A segment file that is not
+    #  whole JSON (a write torn by a crash outside atomic_write_json, a disk fault) was refused (503) by every reader, so
+    #  the erasure, which walks every channel of every entity, refused for every person and the erased person's words,
+    #  id and key stayed. The erasures (erase_messages, erase_between, tombstone_imported) call repair_torn first, inside
+    #  the channel's lock: each torn segment is REBUILT from what can be read (every message object whole before the
+    #  tear, read in order), the unreadable rest DROPPED, never kept anywhere (it may hold the erased person's words), and
+    #  the act recorded in the channel's repairs.json (when, which segment, how many messages were kept, how many bytes
+    #  were lost and their sha256: never a word, an id or a key) and logged. The rebuilt segment is then walked as any
+    #  other, so the person's readable posts are blanked as G71 blanks them. Every other reader still refuses a torn
+    #  segment (503): only an erasure repairs. A torn id or key bucket, or a torn head, is not repaired here (FU-3009).
+    REPAIRS = "repairs.json"
+
+    @staticmethod
+    def _salvage(raw: bytes) -> Tuple[List[Dict[str, Any]], int]:
+        """The message objects readable whole, in order, from a torn segment's bytes, and how many bytes were lost."""
+        import json as _json
+        text = raw.decode("utf-8", errors="replace")
+        at = text.find('"messages"')
+        pos = text.find("[", at) if at >= 0 else -1
+        rows: List[Dict[str, Any]] = []
+        if pos < 0:
+            return rows, len(raw)
+        dec, pos, good = _json.JSONDecoder(), pos + 1, pos + 1
+        while pos < len(text):
+            while pos < len(text) and text[pos] in " \t\r\n,":
+                pos += 1
+            if pos >= len(text) or text[pos] == "]":
+                break
+            try:
+                obj, pos = dec.raw_decode(text, pos)
+            except ValueError:
+                break
+            if isinstance(obj, dict):
+                rows.append(obj)
+            good = pos
+        return rows, max(0, len(raw) - len(text[:good].encode("utf-8")))
+
+    def repair_torn(self) -> int:
+        """G77 (FU-3026) - for the erasures only, inside the lock: each torn segment rebuilt from what can be read, the
+        rest dropped and recorded (see above). How many segments were repaired."""
+        from agentic_core.config import StoreUnavailable, read_json_strict
+        seg = self.dir / "seg"
+        done = 0
+        for p in sorted(seg.glob("*.json")) if seg.is_dir() else []:
+            try:
+                doc = read_json_strict(p, {"messages": []}, expect=dict)
+                if isinstance(doc.get("messages"), list):
+                    continue
+            except StoreUnavailable:
+                pass
+            try:
+                raw = p.read_bytes()
+            except OSError as e:
+                raise Refused(503, f"{self.label} could not be read ({type(e).__name__}). Nothing was written.") from None
+            rows, lost = self._salvage(raw)
+            rec = {"at": _now(), "segment": p.name, "kept_messages": len(rows), "lost_bytes": lost,
+                   "lost_sha256": hashlib.sha256(raw).hexdigest(),
+                   "why": "a torn segment rebuilt for an erasure from what could be read; the rest dropped, not kept"}
+            log_path = self.dir / self.REPAIRS
+            got = _read(log_path, {"repairs": []})
+            past = got.get("repairs") if isinstance(got.get("repairs"), list) else []
+            #  the lost messages' id and key entries go too (their row is gone; a key token names its author)
+            size = SEG_SIZE
+            try:
+                hd = _read(self.head_path, _new_head) if self.head_path.exists() else {}
+                size = hd["seg_size"] if isinstance(hd.get("seg_size"), int) and hd["seg_size"] > 0 else SEG_SIZE
+            except (Refused, KeyError):
+                pass
+            k = int(p.stem) if p.stem.isdigit() else 0
+            kept_seqs = {m.get("seq") for m in rows}
+            lost_seqs = {q for q in range((k - 1) * size + 1, k * size + 1) if q not in kept_seqs} if k else set()
+            rec["index_entries_dropped"] = 0
+            _write(log_path, {"repairs": past + [rec]})      # the record first: a repair is never unrecorded
+            _write(p, {"messages": rows})
+            for kind in ("ids", "keys"):
+                folder = self.dir / kind
+                for b in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+                    bd = self._bucket_doc(b, kind)
+
+                    def gone(r: Any) -> bool:
+                        q = r.get("seq") if isinstance(r, dict) else r
+                        return q in lost_seqs
+                    kept_b = {t: r for t, r in bd[kind].items() if not gone(r)}
+                    if len(kept_b) != len(bd[kind]):
+                        rec["index_entries_dropped"] += len(bd[kind]) - len(kept_b)
+                        _write(b, {kind: kept_b})
+            if rec["index_entries_dropped"]:
+                _write(log_path, {"repairs": past + [rec]})
+            _log.warning("org comms: a torn segment rebuilt for an erasure (%s kept, %s bytes lost)", len(rows), lost)
+            done += 1
+        return done
+
 
 def _log_dir(vsb_id: str, channel_id: str) -> pathlib.Path:
     p = _messages_path(vsb_id, channel_id)
@@ -1195,6 +1287,7 @@ def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> 
     for cid in channel_ids_kept(vsb_id):                # FU-2816: every segment of every channel
         log = open_log(vsb_id, cid)
         with log.lock():
+            log.repair_torn()                           # G77 (FU-3026): a torn segment no longer refuses the erasure
             h = log.head()
             log.drop_uncommitted(h)                     # review 1 of G71: a cut-off batch's words are not left behind
             for seg in range(1, log.seg_of(h, h["seq"]) + 1 if h["seq"] else 1):
@@ -1400,6 +1493,7 @@ def erase_between(account_id: Optional[str]) -> int:
     for _name, log in _pair_logs():
         with log.lock():
             try:
+                log.repair_torn()                       # G77 (FU-3026): a torn segment no longer refuses the erasure
                 h = log.head()
                 n += log.drop_uncommitted(h)
                 erased: Set[int] = set()
@@ -1481,6 +1575,7 @@ def erase_messages(account_id: Optional[str]) -> int:
             log = open_log(ent.name, cid)
             with log.lock():
                 try:
+                    log.repair_torn()                   # G77 (FU-3026): a torn segment no longer refuses the erasure
                     h = log.head()
                     n += log.drop_uncommitted(h)    # review 1 of G71: a cut-off post's words are not left behind
                     erased: Set[int] = set()

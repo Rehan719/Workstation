@@ -10,6 +10,10 @@
   python -m agentic_core.interop listen --main-host H [--host H] [--port P] [--main-port P]
   python -m agentic_core.interop peers assess|review|suspend|retire PEER_ID      W3305 (G19): a person's trust move
   python -m agentic_core.interop peers endpoint PEER_ID https HOST PORT        the one endpoint a peer is reached at
+  python -m agentic_core.interop peers sign-digest PEER_ID                     G84 (FU-2924): the digest of its admission,
+                                                                           signed on the Owner's laptop
+  python -m agentic_core.interop peers signature PEER_ID                       the signature typed back, verified against
+                                                                           the pinned key before it is kept
   python -m agentic_core.interop stop all|peer:ID|protocol:NAME|entity:ID      W3304 (G19): the scoped stop
   python -m agentic_core.interop lift STOP_ID                                  the Owner lifts a stop
 
@@ -29,6 +33,7 @@ USAGE = ("usage: python -m agentic_core.interop peers add --label L --kind proto
          "[--entities E[,E]] [--methods M[,M]] [--account NAME] | peers list | peers revoke PEER_ID | key issue "
          "PEER_ID [--days N] [--rotate] | key revoke PEER_ID KEY_ID | listen --main-host H [--host H] [--port P] "
          "[--main-port P] | peers assess|review|suspend|retire PEER_ID | peers endpoint PEER_ID https HOST PORT | "
+         "peers sign-digest PEER_ID | peers signature PEER_ID | "
          "stop SCOPE | lift STOP_ID")
 REFUSE_CONTAINED = "interop: refused: the Owner's commands never run inside a contained process"
 REFUSE_PHRASE = "interop: refused: the confirmation phrase was not typed as shown; nothing was changed"
@@ -115,6 +120,26 @@ def _peers(args: List[str]) -> int:
             return 2
         print(f"{rec['id']} is {peers.state_of(rec)}; nothing was deleted")
         return 0
+    if sub == "sign-digest" and len(rest) == 1:              # G84 (FU-2924)
+        hit = [r for r in peers.rows() if r.get("id") == rest[0]]
+        if not hit:
+            print("interop: refused: no caller by that id", file=sys.stderr)
+            return 2
+        print(f"sign on your laptop: python -m agentic_core.owner_signing sign --key KEY --digest "
+              f"{peers.admission_digest(hit[0])}")
+        return 0
+    if sub == "signature" and len(rest) == 1:                # G84 (FU-2924)
+        try:
+            said = input("The signature `sign` printed: ")
+        except EOFError:
+            said = ""
+        try:
+            peers.set_owner_signature(rest[0], said)
+        except peers.Refused as r:
+            print("interop: " + str(r), file=sys.stderr)
+            return 2
+        print("signed: the caller is admitted while its admission stays as signed")
+        return 0
     if sub == "endpoint" and len(rest) == 4:
         if not _confirm(f"endpoint {rest[0]}"):
             print(REFUSE_PHRASE, file=sys.stderr)
@@ -184,7 +209,8 @@ def _key(args: List[str]) -> int:
             return 2
         print(f"key {key['key_id']} for {rest[0]}, expires {key['expires_at']}. The private key follows, ONCE: it "
               "is kept nowhere on this machine. Give it to the caller by your own means, never through an AI "
-              "session, and never commit it.")
+              "session, and never commit it. The caller is admitted only once you sign its admission again: "
+              f"peers sign-digest {rest[0]}, then peers signature {rest[0]} (G84, FU-2924).")
         sys.stdout.write(pem)
         sys.stdout.flush()
         del pem
