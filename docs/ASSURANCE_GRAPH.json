@@ -3244,7 +3244,7 @@
     "test_w2906_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P14.9",
@@ -3260,7 +3260,7 @@
     "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P14.10",
@@ -3301,7 +3301,7 @@
     "test_w2914_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P14.14",
@@ -3310,7 +3310,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 4
+   "open_rows": 2
   },
   {
    "id": "P14.15",
@@ -3492,7 +3492,7 @@
     "test_w3011_",
     "test_w3024_"
    ],
-   "open_rows": 5
+   "open_rows": 4
   },
   {
    "id": "P15.15",
@@ -4103,7 +4103,7 @@
     "test_w3301_",
     "test_w3312_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P17.14",
@@ -4327,7 +4327,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P17.37",
