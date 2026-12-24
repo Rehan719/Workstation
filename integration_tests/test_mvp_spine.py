@@ -71041,7 +71041,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/agui_census.py",
                     #  CHANGED ON PURPOSE (merged round G79, FU-3032): the Arabic line-height check refuses a tree with
                     #  no built SPA, and a run with fewer than five translated strings ("examined nothing", exit 1)
-                    "scripts/arabic_line_height_check.mjs"]
+                    "scripts/arabic_line_height_check.mjs",
+                    #  CHANGED ON PURPOSE (merged round G133, P18.21): the archive's classification refuses an index with no
+                    #  archived or no live file ("examined nothing", exit 2, nothing written)
+                    "scripts/archive_classify.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
