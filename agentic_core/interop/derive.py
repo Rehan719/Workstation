@@ -8,8 +8,9 @@ entry carries `derived_from`, which names the rule that made the stored file and
                            name shape (agentic_core/model_tag.py MODEL_ID; the rule is NOT loosened). The stored file is
                            the published one with exactly those example values removed: under an `examples` keyword each
                            item carrying a shape is dropped (and the keyword with it once empty); an `example` keyword
-                           carrying one is dropped; inside any other string, each `backtick` span carrying one becomes
-                           `[example removed]`. Nothing else changes; the result is written as JSON with four-space
+                           carrying one is dropped; inside a `description`, each `backtick` span carrying one becomes
+                           `[example removed]` (review 1: keys of properties/$defs are names, never keywords; no other
+                           string is touched). Nothing else changes; the result is written as JSON with four-space
                            indents and a final line end (each pointer names the value's place in the PUBLISHED file).
                            If ANY shape is left after the rule (in a key, in plain prose, in a default), nothing is
                            stored: refused. The entry records the published file's sha256 (upstream_sha256, pinned by
@@ -46,33 +47,52 @@ def _ptr(path: List[str]) -> str:
     return "".join("/" + str(p).replace("~", "~0").replace("/", "~1") for p in path)
 
 
-def _walk(node: Any, path: List[str], removed: List[str]) -> Any:
+#  review 1 of G85: the rule reads the schema's own structure. The keys of a map of names (properties, $defs ...) are
+#  names, never keywords: a property or definition called `example` is a definition, never dropped. A value an instance
+#  is held to (enum, const, default) and a kept example are copied unchanged, and a backtick span is replaced only in
+#  a `description`: a shape anywhere else ($comment, title, pattern, an enum, a const, a default) is left, so the
+#  whole file is refused.
+_NAME_MAPS = frozenset({"properties", "patternProperties", "$defs", "definitions", "dependentSchemas", "dependencies"})
+_VALUES = frozenset({"enum", "const", "default"})
+
+
+def _walk(node: Any, path: List[str], removed: List[str], names: bool = False) -> Any:
     if isinstance(node, dict):
         out = {}
         for k, v in node.items():
             here = path + [k]
+            if names:                                   # a map of names: each value is a schema
+                out[k] = _walk(v, here, removed)
+                continue
             if k == "examples" and isinstance(v, list):
                 kept = []
                 for i, item in enumerate(v):
                     if _shapes(json.dumps(item, ensure_ascii=False)):
                         removed.append(_ptr(here + [str(i)]))
                     else:
-                        kept.append(_walk(item, here + [str(i)], removed))
+                        kept.append(item)
                 if kept:
                     out[k] = kept
                 continue
-            if k == "example" and _shapes(json.dumps(v, ensure_ascii=False)):
-                removed.append(_ptr(here))
+            if k == "example":
+                if _shapes(json.dumps(v, ensure_ascii=False)):
+                    removed.append(_ptr(here))
+                else:
+                    out[k] = v
                 continue
-            out[k] = _walk(v, here, removed)
+            if k in _VALUES:
+                out[k] = v
+                continue
+            if k == "description" and isinstance(v, str):
+                new = _SPAN.sub(lambda m: "`" + REMOVED + "`" if _shapes(m.group(1)) else m.group(0), v)
+                if new != v:
+                    removed.append(_ptr(here))
+                out[k] = new
+                continue
+            out[k] = _walk(v, here, removed, names=k in _NAME_MAPS and isinstance(v, dict))
         return out
     if isinstance(node, list):
         return [_walk(v, path + [str(i)], removed) for i, v in enumerate(node)]
-    if isinstance(node, str):
-        new = _SPAN.sub(lambda m: "`" + REMOVED + "`" if _shapes(m.group(1)) else m.group(0), node)
-        if new != node:
-            removed.append(_ptr(path))
-        return new
     return node
 
 

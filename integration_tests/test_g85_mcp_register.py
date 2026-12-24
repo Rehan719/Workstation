@@ -660,3 +660,24 @@ def test_g85_fu3021_a_test_importing_a_workspace_package_resolves_in_the_box_to_
     monkeypatch.setattr(R, "box_packages", lambda *a, **k: [])
     got, res = said("g85-pkg-unbound")
     assert got == ["PKG UNRESOLVED"], got
+
+
+def test_g85_review1_the_examples_rule_touches_only_example_values_and_never_a_definition_or_a_value_held_to():
+    """Review 1 of G85 (FU-2866): the rule removes example values only. A property or definition NAMED `example` is a
+    definition and is kept; a backtick span is replaced only inside a `description`; a shape in an enum, a const, a
+    default, a pattern, a title or a $comment (spans included) is left, so the whole file is refused."""
+    from agentic_core.interop import derive
+    named = {"$defs": {"Hint": {"type": "object", "properties": {"example": {"type": "string",
+                                                                                   "description": f"`{SHAPE_A}`"}},
+                                "required": ["example"]}}}
+    body, removed = derive.remove_examples(json.dumps(named).encode())
+    made = json.loads(body)
+    assert made["$defs"]["Hint"]["properties"]["example"]["type"] == "string", made
+    assert made["$defs"]["Hint"]["required"] == ["example"]
+    assert removed == ["/$defs/Hint/properties/example/description"], removed
+    for key in ("enum", "const", "default", "pattern", "title", "$comment"):
+        val = [f"`{SHAPE_B}`"] if key == "enum" else f"`{SHAPE_B}`"
+        with pytest.raises(derive.DeriveRefused):
+            derive.remove_examples(json.dumps({"type": "string", key: val}).encode())
+    with pytest.raises(derive.DeriveRefused):
+        derive.remove_examples(json.dumps({"enum": [{"examples": [SHAPE_C]}]}).encode())
