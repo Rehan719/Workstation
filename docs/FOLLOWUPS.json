@@ -36909,7 +36909,7 @@
       "slot": "P11.7",
       "status": "open",
       "closed_by": null,
-      "note": "NOT BUILT 2026-12-23 (W3423, merged round G91, the lock round on the Owner's word of 23 Dec 2026 to change the lockfile): MQ32 names axe-core, and axe-core (4.14.1, the version npm serves) is licensed MPL-2.0. The repository's licence policy (agentic_core/capability_lifecycle.py, LICENCE_CLASSES and SPDX) classes MPL-2.0 weak_copyleft, whose screen is 'held': 'permissive' is the only class that passes a screen. So it was not added, and the lock carries no accessibility engine. Two ways on, each a person's word: (1) the Owner's word that axe-core's MPL-2.0 is accepted for a dev-only, unmodified, never-shipped engine (a recorded exception to the screen), then a lock round pins it exactly as a root devDependency and scripts/appearance_smoke.mjs injects axe.min.js into each load (Chromium is here), lists its violations as findings, and its leg goes red on a planted unlabelled control; or (2) the Owner's word to use a permissive engine in MQ32's place, e.g. IBM's accessibility-checker-engine (Apache-2.0, 4.0.36 on 23 Dec 2026), on the same plan. Either needs the lockfile opened again.",
+      "note": "BUILT 2026-12-24 (G105), on the Owner's word of 23 Dec 2026 in chat, \"yes approve axe-core for tests and allow the parse5 fix\": axe-core (MPL-2.0, weak_copyleft, held by V11's screen) is admitted for TESTS ONLY, recorded as the Owner's dated word (decided_by_kind person, the Owner; never a machine's decision) in docs/LICENCE_ADMISSIONS.json, which scripts/capability_census.py --check and --check-supply read: a held-class library row with no admission is a problem, and the admitted package in any shipped dependency set (a runtime lock row, a manifest's dependencies, a page or package source that is not a test file, a script the image copies, the built bundle) is a problem. axe-core 4.14.1 pinned exactly as a root devDependency (the lock's dev entry). The appearance step (scripts/appearance_smoke.mjs, check h. through scripts/a11y_axe.mjs) evaluates it unmodified in each load it already makes (WCAG 2.0/2.1 A and AA rules; colour contrast left to the step's own check), lists each violation as a finding (registered only with its rule id), runs it first on a planted unlabelled control (the run fails when it is not named), and says its seconds apart from the step's. The rendered suite runs it too (apps/workstation-superapp/src/a11y/axe.test.tsx: red on the planted control, clean on the shared decision, confirmation and appearance parts). Its first full run (24 Dec 2026, the built SPA on loopback, 68 loads, about 26 s of the step's 143 s) named five barriers on three deep routes, each listed as a finding and registered by rule id and route in FU-3053 (to be fixed there, never excused by a wildcard). Earlier: NOT BUILT 2026-12-23 by W3423 (G91) for the licence screen. To close at G105's landing under its round id.",
       "slot_source": "P11.7's MQ32 clause (the Owner's yes of 4 Dec); W2403 built the in-house checks only",
       "tier": 2
     },
@@ -50812,6 +50812,46 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P14.10's statement names this part and G95 did not build it, so its row rides the same item"
+    },
+    {
+      "id": "FU-3052",
+      "title": "The test suite's HTML parser parse5 8.0.1 (jsdom's) is in the range of a high advisory, GHSA-wp8c-jm64-5g84 (a denial of service through incorrect low-surrogate pairing; >=7.0.0 <8.1.1)",
+      "why": "Found by W3423's npm audit of 23 Dec 2026 (merged round G91), newer than the record of 18 Dec: parse5 8.0.1, jsdom's HTML parser, development only (vitest's rendered suite), was in the advisory's range; its fix, 8.1.1, is within jsdom's declared range, but the lockfile was frozen after G91 and the fix waited on the Owner's word (docs/DEPENDENCY_AUDIT.json). ACCEPT: one lock change limited to parse5 and what it strictly needs, the advisory's range and the fixed version shown, nothing else in the lock moved, the record rewritten by scripts/dependency_audit.py --write, and the lock re-frozen.",
+      "source": "W3423 (merged round G91, the npm audit of 23 Dec 2026), registered by G105",
+      "found": "2026-12-23",
+      "files": [
+        "package-lock.json",
+        "docs/DEPENDENCY_AUDIT.json"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT 2026-12-24 (G105, on the Owner's word of 23 Dec 2026 in chat, \"yes approve axe-core for tests and allow the parse5 fix\"): ONE lock change for it, `npm update parse5 --package-lock-only`: parse5 8.0.1 -> 8.1.1 (the lock's metadata: resolved parse5-8.1.1.tgz, its integrity; the advisory's range >=7.0.0 <8.1.1, so 8.1.1 is the first fixed version) and its one requirement entities 8.1.0 -> 9.0.0 (parse5 8.1.1 asks entities ^9.0.0; nothing else in the lock requires entities). Within jsdom 29.1.1's own range (parse5 ^8.0.1): no manifest line, no override, no jsdom bump. No other lock entry moved (integration_tests/test_g105_axe_parse5.py P1 pins the rest). npm audit (scripts/dependency_audit.py --write): parse5 fixed, 1 open (tsup's esbuild, low). The lock is re-frozen (test_g91_lock_round.py L4, re-pinned with a dated note). To close at G105's landing under its round id.",
+      "slot_source": "the Owner's word of 23 Dec 2026 to change the lockfile for this fix ('yes approve axe-core for tests and allow the parse5 fix'); the lock is what the release image's pages stage installs (npm ci), so the row rides P4.5's image, as FU-2289 did",
+      "tier": 2
+    },
+    {
+      "id": "FU-3053",
+      "title": "The accessibility rule engine (axe-core, in the appearance step) names five barriers on three deep routes: unlabelled number fields and an unnamed select on /economy, an unnamed select on /organism?tab=anatomy, and scrollable regions with no keyboard access on /genesis and /organism?tab=anatomy",
+      "why": "Found by G105's first full run of the appearance step with its rule engine (check h., axe-core 4.14.1, WCAG 2.0/2.1 A and AA rules; 24 Dec 2026, the built SPA on loopback, 68 loads, the other seven checks 68 of 68), in both themes at both widths: /economy (VSBEconomy's revenue and costs number fields have no label, rule label; its entity select has no accessible name, rule select-name), /organism?tab=anatomy (OrganismAnatomy's select has no accessible name; its max-h-36 scrolling lists cannot be reached by keyboard, rule scrollable-region-focusable) and /genesis (GenesisJourney's overflow-x-auto strip, the same rule). Findings, never a verdict on the pages. The step lists each with this row by its rule id and route only: `appearance smoke: axe /economy * * \"label\"` `appearance smoke: axe /economy * * \"select-name\"` `appearance smoke: axe /genesis * * \"scrollable-region-focusable\"` `appearance smoke: axe /organism?tab=anatomy * * \"scrollable-region-focusable\"` `appearance smoke: axe /organism?tab=anatomy * * \"select-name\"`. ACCEPT: each field and select given a label or an accessible name, each scrolling region reachable by keyboard (tabIndex with a name, or its content focusable), each key above removed from this row, and the appearance step green without them.",
+      "source": "G105 (merged round; its round id is given at landing): the appearance step's rule engine, FU-2241",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/appearance_smoke.mjs",
+        "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx",
+        "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx",
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P11.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P11.7's MQ32 clause (the rule engine's findings, FU-2241)",
+      "tier": 2
     }
   ],
   "routes": [

@@ -71136,7 +71136,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (merged round G80, FU-3005, 2026-12-23): a module the three browser checks import, not a
         #  census: the launch options of their own Chromium (its proxy a closed port here, its background services off)
         "scripts/check_browser_launch.mjs": "the launch options of the browser checks' own Chromium: its proxy a closed "
-                                            "port on this machine, its background services off"}
+                                            "port on this machine, its background services off",
+        #  CHANGED ON PURPOSE (G105, FU-2241, the Owner's word of 23 Dec 2026 admitting axe-core for tests): a module the
+        #  appearance step imports, not a census: it evaluates the installed rule engine in a page the step loaded; its
+        #  --planted leg exits 1 when the engine does not name a planted unlabelled control (finding nothing is no pass)
+        "scripts/a11y_axe.mjs": "evaluates the installed accessibility rule engine (axe-core, tests only) in a page the "
+                                "appearance step loaded (--planted exits 1 when it does not name the planted control)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -182122,8 +182127,10 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     assert any(f.startswith("axios: a critical or high RUNTIME advisory") for f in found), found
     bad = copy.deepcopy(record)
     #  CHANGED ON PURPOSE (W3423, G91): vitest's advisories are fixed by vitest 4.1.12; parse5 is the open development one
-    next(e for e in bad["entries"] if e["package"] == "parse5")["reason"] = " "
-    assert dep.problems(bad, pkgs, None) == ["parse5: an open advisory is neither fixed nor recorded with its reason "
+    #  CHANGED ON PURPOSE (G105, the Owner's word of 23 Dec 2026 "yes approve axe-core for tests and allow the parse5
+    #  fix"): parse5 is fixed (8.1.1); tsup's esbuild is the open development entry the plants use
+    next(e for e in bad["entries"] if e["package"] == "esbuild")["reason"] = " "
+    assert dep.problems(bad, pkgs, None) == ["esbuild: an open advisory is neither fixed nor recorded with its reason "
                                              "and its reachability"]
     back = copy.deepcopy(pkgs)
     back["node_modules/axios"] = dict(back["node_modules/axios"], version="1.16.1")
@@ -182133,10 +182140,12 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     assert any("the lock is not the one the record audited" in f for f in dep.problems(record, back, None))
     #  (review 1) a development package moved into dependencies keeps its path and version (the fingerprint holds),
     #  but the lock now calls it runtime; an open entry taken out of the record by hand
+    #  CHANGED ON PURPOSE (G105): parse5 is fixed; tsup's esbuild is the open development entry moved
     moved = copy.deepcopy(pkgs)
-    moved["node_modules/parse5"] = {k: v for k, v in moved["node_modules/parse5"].items() if k != "dev"}
+    es = "node_modules/tsup/node_modules/esbuild"
+    moved[es] = {k: v for k, v in moved[es].items() if k != "dev"}
     assert dep.fingerprint(moved) == record["lock_fingerprint"]
-    assert [f for f in dep.problems(record, moved, None) if f.startswith("parse5: the record says runtime=False")], \
+    assert [f for f in dep.problems(record, moved, None) if f.startswith("esbuild: the record says runtime=False")], \
         dep.problems(record, moved, None)
     cut = copy.deepcopy(record)
     cut["entries"] = [e for e in cut["entries"] if e["package"] not in ("vite", "vite-node")]

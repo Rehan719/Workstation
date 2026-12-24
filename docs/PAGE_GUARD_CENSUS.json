@@ -14,7 +14,7 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
   "pages": 292,
-  "rendered_test_files": 413,
+  "rendered_test_files": 414,
   "testids_declared": 2775,
   "testids_exercised": 1985,
   "testids_not_exercised": 790,
@@ -5858,7 +5858,7 @@
    "source": 0,
    "unclassified": 2,
    "driving_a_route": 2,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 2,
    "testids_exercised": 2
   },
@@ -5878,7 +5878,7 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 5,
    "testids_exercised": 5
   },
@@ -5998,7 +5998,7 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 0,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 1,
    "testids_exercised": 0
   },
@@ -8588,7 +8588,7 @@
    "source": 1,
    "unclassified": 1,
    "driving_a_route": 1,
-   "rendered_tests": 3,
+   "rendered_tests": 4,
    "testids": 0,
    "testids_exercised": 0
   }
@@ -14649,6 +14649,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
@@ -14912,6 +14913,7 @@
    "drives_route": false,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/theme/ThemeContext.test.tsx"
@@ -14928,6 +14930,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
@@ -22142,6 +22145,7 @@
    "drives_route": false,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/components/AskPerson.test.tsx",
     "apps/workstation-superapp/src/components/DecisionCard.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
@@ -22309,6 +22313,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/components/AskPerson.test.tsx",
     "apps/workstation-superapp/src/components/DecisionCard.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -23293,6 +23298,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx"
    ]
   },

@@ -41229,7 +41229,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 412 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 413 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41253,6 +41253,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
+    "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx",
     "apps/workstation-superapp/src/components/AppearanceToggle.test.tsx",
     "apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx",
@@ -44048,6 +44049,45 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
+   "id": "library:npm:axe-core",
+   "kind": "library",
+   "owner": "package-lock.json",
+   "what": "axe-core (npm), 4.14.1",
+   "sources": [
+    "package-lock.json#axe-core"
+   ],
+   "exists": true,
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "ecosystem": "npm",
+   "versions": [
+    "4.14.1"
+   ],
+   "declared": false,
+   "scope": "development",
+   "purl": [
+    "pkg:npm/axe-core@4.14.1"
+   ],
+   "hashes": [
+    "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ=="
+   ],
+   "licence_declared": "MPL-2.0",
+   "licence_basis": "as the package declares it, in the lock's license field",
+   "licence_class": "weak_copyleft",
+   "commercial_use": "permitted",
+   "advisories": [],
+   "imported_by": [
+    "apps/workstation-superapp/src/a11y/axe.test.tsx"
+   ],
+   "function": "not one of the 25 functions: a part the platform is built from",
+   "lifecycle": "not tracked",
+   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+  },
+  {
    "id": "library:npm:axios",
    "kind": "library",
    "owner": "package-lock.json",
@@ -46264,7 +46304,7 @@
    "id": "library:npm:entities",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "entities (npm), 8.1.0",
+   "what": "entities (npm), 9.0.0",
    "sources": [
     "package-lock.json#entities"
    ],
@@ -46277,15 +46317,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "8.1.0"
+    "9.0.0"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/entities@8.1.0"
+    "pkg:npm/entities@9.0.0"
    ],
    "hashes": [
-    "sha512-kxL7msIffSuh9aaFAMD7rxAIuTRMAHMeBtgHW2yUdWw732ZNh4MehkF2gdjvtdmikkaIP9bFDDJOPlsvm7avrA=="
+    "sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg=="
    ],
    "licence_declared": "BSD-2-Clause",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -49189,7 +49229,7 @@
    "id": "library:npm:parse5",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "parse5 (npm), 8.0.1",
+   "what": "parse5 (npm), 8.1.1",
    "sources": [
     "package-lock.json#parse5"
    ],
@@ -49202,23 +49242,21 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "8.0.1"
+    "8.1.1"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/parse5@8.0.1"
+    "pkg:npm/parse5@8.1.1"
    ],
    "hashes": [
-    "sha512-z1e/HMG90obSGeidlli3hj7cbocou0/wa5HacvI3ASx34PecNjNQeaHNo5WIZpWofN9kgkqV1q5YvXe3F0FoPw=="
+    "sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
    "licence_class": "permissive",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-wp8c-jm64-5g84"
-   ],
+   "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -49537,7 +49575,7 @@
     "package-lock.json#playwright"
    ],
    "exists": true,
-   "reached": "scripts/_button_sweep.mjs, scripts/_noop_retest.mjs, scripts/_w436_probe.mjs and 48 more",
+   "reached": "scripts/_button_sweep.mjs, scripts/_noop_retest.mjs, scripts/_w436_probe.mjs and 49 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -49609,6 +49647,7 @@
     "scripts/_w494_probe.mjs",
     "scripts/_w495_probe.mjs",
     "scripts/_w557_probe.mjs",
+    "scripts/a11y_axe.mjs",
     "scripts/appearance_smoke.mjs",
     "scripts/browser_smoke.mjs",
     "scripts/qep_journey.mjs"
@@ -50107,7 +50146,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 716 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 717 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50132,6 +50171,7 @@
    "advisories": [],
    "imported_by": [
     "apps/workstation-superapp/src/App.tsx",
+    "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx",
     "apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx",
     "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx",
@@ -53724,7 +53764,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 430 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 431 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53748,6 +53788,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
+    "apps/workstation-superapp/src/a11y/axe.test.tsx",
     "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts",
     "apps/workstation-superapp/src/audit/PersonaPass.test.ts",
     "apps/workstation-superapp/src/audit/PersonaVerify.test.ts",
@@ -76149,6 +76190,12 @@
     "at": "package.json:15"
    },
    {
+    "name": "axe-core",
+    "pin": "4.14.1",
+    "pinned": "exact",
+    "at": "package.json:18"
+   },
+   {
     "name": "@tanstack/react-query",
     "pin": "^5.45.0",
     "pinned": "range",
@@ -86913,17 +86960,18 @@
  "supply_chain": {
   "sbom": {
    "format": "CycloneDX 1.5, exported from these rows by --sbom (an export, not tracked)",
-   "components": 591,
+   "components": 592,
    "locks": {
     "poetry.lock": "84ad2ab41c614c0e7720fa2758602fe92776987f64f5b9ddc79e12318f593f44",
-    "package-lock.json": "38420db20a24f219a8e8580346300d7ec052f111d31bd7c27911ca2a619be014"
+    "package-lock.json": "87c5db50e0fa051d7745aee9e45d3105b3808fc56bf7fc2962119c11450e50e4"
    },
    "basis": "generated from the two lock files in-house: nothing is fetched and no scanner is added (the Owner's decision OD-V6: none added)"
   },
   "licences": {
    "counts": {
     "npm": {
-     "permissive": 432
+     "permissive": 432,
+     "weak_copyleft": 1
     },
     "pypi": {
      "unknown": 119
@@ -87024,7 +87072,20 @@
     }
    ],
    "model_files": "none named in a tracked file: a local model is the Owner's slot, its licence text read from the runtime at promotion (W1203) and kept by digest",
-   "basis": "unknown is never guessed: a class is V11's table's for the words as declared"
+   "admissions": [
+    {
+     "ecosystem": "npm",
+     "package": "axe-core",
+     "licence": "MPL-2.0",
+     "licence_class": "weak_copyleft",
+     "scope": "development",
+     "decided_by": "the Owner",
+     "on": "2026-12-23",
+     "said": "yes approve axe-core for tests and allow the parse5 fix",
+     "gap_ref": "FU-2241"
+    }
+   ],
+   "basis": "unknown is never guessed: a class is V11's table's for the words as declared; a held class is used only under the Owner's dated admission (docs/LICENCE_ADMISSIONS.json), for development only"
   },
   "findings": []
  },

@@ -17,7 +17,14 @@
  *                     own unfocused one;
  *   f. MOTION       - with reduced motion asked for, no running animation repeats forever except a spinner
  *                     (animate-spin: it marks real work);
- *   g. CONSOLE      - no console error.
+ *   g. CONSOLE      - no console error;
+ *   h. AXE          - G105 (FU-2241; P11.7's MQ32): the accessibility rule engine axe-core, evaluated unmodified in
+ *                     the same load (scripts/a11y_axe.mjs: WCAG 2.0/2.1 A and AA rules, colour contrast left to c.);
+ *                     each violation is a finding (its rule, impact and element), registered only with its rule id.
+ *                     Used on the Owner's word of 23 Dec 2026, for tests only (docs/LICENCE_ADMISSIONS.json):
+ *                     "yes approve axe-core for tests and allow the parse5 fix". Before any route, the engine is run on a
+ *                     planted unlabelled control: when it does not name that control, the run fails (an engine that
+ *                     finds nothing is not a pass). Its seconds are said apart from the step's.
  * It then prints which checks ran and how many passed. It says nothing more of the pages than that.
  *
  * THE HOLD IS STOOD IN PAGE-SIDE ONLY: GET /api/v1/appearance/hold is answered open by Playwright's route interception
@@ -42,6 +49,7 @@ const BASE = process.argv[2] || process.env.APPEARANCE_BASE_URL || 'http://local
 export const APPEARANCES = ['dark', 'light'];
 export const WIDTHS = [375, 1280];
 export const CHECKS = ['appearance', 'overflow', 'contrast', 'legibility', 'focus', 'motion', 'console'];
+export const ENGINE_CHECKS = ['axe'];      // h., counted beside the seven
 const SHOT_DIR = 'appearance-failures';
 const SHOT_CAP = 25 * 1024 * 1024;
 const HOLD_ROUTE = '**/api/v1/appearance/hold';
@@ -85,7 +93,8 @@ try {
   console.log(`  the register could not be read (${String(e).slice(0, 80)}): no finding is registered`);
 }
 function registeredBy(check, route, appearance, width, text) {
-  const k = keys.find((k) => k.check === check && (k.route === '*' || k.route === route)
+  const k = keys.find((k) => k.check === check && (check !== 'axe' || k.text !== undefined)
+    && (k.route === '*' || k.route === route)
     && (k.appearance === '*' || k.appearance === appearance) && (k.width === '*' || k.width === String(width))
     && (check === 'overflow' ? k.text !== undefined && /^\d+$/.test(k.text) && Number(text) <= Number(k.text)
       : (k.text === undefined ? !['contrast', 'legibility'].includes(check) : k.text === text)));
@@ -96,12 +105,33 @@ const known = [];
 const started = Date.now();
 const { chromium } = await import('playwright');
 const { standInQuranText } = await import('./qep_text_stood_in.mjs');
+const { axeFindings, axeSource, PLANTED } = await import('./a11y_axe.mjs');
+const AXE = axeSource();
+let axeMs = 0;
 //  G80 (FU-3005) - its own Chromium connects nowhere outside this machine (scripts/check_browser_launch.mjs)
 const { checkBrowserLaunch, keepPeersHere } = await import('./check_browser_launch.mjs');
 const browser = await chromium.launch(checkBrowserLaunch({ args: ['--disable-dev-shm-usage'] }));
 keepPeersHere(browser);           //  G80 review 1: a peer connection asks no STUN/TURN server (its UDP skips the proxy)
 const failures = [];
-const passed = Object.fromEntries(CHECKS.map((c) => [c, 0]));
+const passed = Object.fromEntries([...CHECKS, ...ENGINE_CHECKS].map((c) => [c, 0]));
+//  h. the engine's own leg first: a planted unlabelled control it must name, or the run fails
+{
+  const t0 = Date.now();
+  const page = await browser.newPage();
+  try {
+    await page.setContent(PLANTED);
+    const planted = await axeFindings(page, AXE);
+    if (!planted.some((f) => f.rule === 'label' && f.target === '#planted-unlabelled')) {
+      failures.push('planted: axe: the engine did not name the planted unlabelled control');
+    }
+  } catch (err) {
+    failures.push(`planted: axe: the engine could not run: ${String(err).slice(0, 160)}`);
+  } finally {
+    await page.close();
+  }
+  axeMs += Date.now() - t0;
+  console.log(`  ${'planted unlabelled control (axe)'.padEnd(36)} ${failures.length ? 'FAILED' : 'ok'}`);
+}
 const notMeasurable = { count: 0 };
 let shotBytes = 0;
 let shotsSkipped = 0;
@@ -268,12 +298,16 @@ for (const appearance of APPEARANCES) {
         for (const l of loops) find('motion', '', `an animation repeats forever under reduced motion: ${l}`);
         //  g. console
         for (const e of errors) find('console', '', e);
+        //  h. the rule engine, on the same load
+        const t0 = Date.now();
+        for (const f of await axeFindings(page, AXE)) find('axe', f.rule, `${f.rule} (${f.impact}) ${f.target}: ${f.help}`);
+        axeMs += Date.now() - t0;
       } catch (err) {
         find('measured', '', `the page could not be measured: ${String(err).slice(0, 160)}`);
       } finally {
         page.off('console', onConsole);
       }
-      for (const c of CHECKS) if (!failed.has(c) && !failed.has('measured')) passed[c]++;
+      for (const c of [...CHECKS, ...ENGINE_CHECKS]) if (!failed.has(c) && !failed.has('measured')) passed[c]++;
       if (failures.length > before) await shot(page, `${route.replace(/[^a-z0-9]+/gi, '_')}-${appearance}-${width}`);
       console.log(`  ${leg.padEnd(36)} ${failures.length > before ? 'FAILED' : 'ok'}`);
     }
@@ -284,7 +318,8 @@ await browser.close();
 
 const seconds = Math.round((Date.now() - started) / 1000);
 const lines = [`Appearance checks: ${ROUTES.length} route(s) x ${APPEARANCES.length} appearances x ${WIDTHS.length} widths = ${loads} load(s), ${seconds} s`,
-  ...CHECKS.map((c) => `  ${c}: passed on ${passed[c]} of ${loads} (a load passes a check with no finding a row does not name)`),
+  ...[...CHECKS, ...ENGINE_CHECKS].map((c) => `  ${c}: passed on ${passed[c]} of ${loads} (a load passes a check with no finding a row does not name)`),
+  `  axe (the rule engine, h.): ${Math.round(axeMs / 100) / 10} s of the ${seconds} s, the planted control's run included; its findings are findings, never a verdict on the pages`,
   `  registered findings (each named by an open row of docs/FOLLOWUPS.json): ${known.length}`,
   `  text not measurable (over a gradient or an image, or drawn transparent): ${notMeasurable.count} node(s), counted, never passed`];
 if (shotBytes || shotsSkipped) lines.push(`  screenshots of failing combinations: ${Math.round(shotBytes / 1024)} KB written to ${SHOT_DIR}/, ${shotsSkipped} skipped (the 25 MB cap)`);
