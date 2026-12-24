@@ -534,15 +534,42 @@ class SftpSource(_Base):
 
 # ── PostgreSQL and MySQL/MariaDB ────────────────────────────────────────────────────────────────────────────────
 
+#  G96 review 1: sources/sql.py's statement() is SQLite's door, with SQLite's own authorizer as its floor. A server has
+#  no such floor, and a SELECT there can still write (SELECT ... INTO a new table, INTO OUTFILE or DUMPFILE, nextval,
+#  setval, set_config, lo_export, a lock) or hide a statement in a comment, a string or a dollar quote. So a server's
+#  SELECT is held to the shape this module builds: quoted identifiers aside, only these characters, none of these words,
+#  and no function but these.
+_SERVER_CHARS = re.compile(r"^[A-Za-z0-9_ ,.*()=<>?]*\Z")
+_SERVER_WORDS = re.compile(r"\b(INTO|OUTFILE|DUMPFILE|FOR|LOCK|SHARE|NOWAIT|TRUNCATE|GRANT|REVOKE|COPY|CALL|EXEC|"
+                           r"EXECUTE|DO|SET|MERGE|HANDLER|LOAD|PREPARE|DEALLOCATE|LISTEN|NOTIFY|ANALYZE|REINDEX|"
+                           r"CLUSTER|REFRESH|COMMIT|ROLLBACK|SAVEPOINT|BEGIN|START|RESET|DISCARD|KILL|SHUTDOWN|FLUSH|"
+                           r"PROCEDURE|PRAGMA)\b", re.I)
+_SERVER_CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
+SERVER_FUNCTIONS = ("count", "max", "min")
+
+
 def server_statement(dialect: str, sql: str) -> str:
     """The one door to a server driver: one of the dialect's fixed read-only session statements, exactly, or one SELECT
-    checked by sources/sql.py's statement(); anything else is Refused BEFORE the driver is reached."""
+    checked by sources/sql.py's statement() and held to the shape this module builds (no comment, string, write word
+    or function but count, max and min); anything else is Refused BEFORE the driver is reached."""
     if dialect in READ_ONLY_SESSION and sql in READ_ONLY_SESSION[dialect]:
         return sql
+    if dialect not in READ_ONLY_SESSION or not isinstance(sql, str) or not sql.startswith("SELECT "):
+        raise Refused("a statement that is not one SELECT is refused before it reaches the driver")
     try:
-        return SQ.statement(sql)
+        s = SQ.statement(sql)
     except SQ.Refused as e:
         raise Refused(str(e)) from None
+    bare = re.sub(r'"(?:[^"]|"")*"', " ", s)
+    if not _SERVER_CHARS.match(bare):
+        raise Refused("a server's statement holds no comment, string or other quoting; refused before the driver")
+    bad = _SERVER_WORDS.search(bare)
+    if bad:
+        raise Refused(f"a statement naming {bad.group(1).upper()} is refused before it reaches the driver")
+    for f in _SERVER_CALL.findall(bare):
+        if f.lower() not in SERVER_FUNCTIONS:
+            raise Refused("a server's statement calls no function but count, max and min; refused before the driver")
+    return s
 
 
 class ServerSqlSource(_Base):

@@ -607,6 +607,39 @@ def test_g96_w3115_a_server_source_is_read_only_refuses_a_write_before_the_drive
                 assert x.split(".")[0] not in {d.replace("-", "_") for d in drivers}, (p.name, x)
 
 
+def test_g96_review1_a_server_select_that_writes_hides_or_calls_is_refused_before_the_driver(monkeypatch):
+    """G96 review 1 (P16.17 clause 1). sources/sql.py's statement() leans on SQLite's authorizer, which a server does
+    not have: a PostgreSQL or MySQL SELECT can still write or call out. Each of these is refused before the driver (a
+    spy that fails if reached), for both dialects; the statements the source itself builds still pass."""
+    from agentic_core.migration.sources import remote as R
+    monkeypatch.setenv(SWITCH, "true")
+    mid, _ = _mandate()
+    bad = ("SELECT * INTO made_up_copy FROM customers", "SELECT * FROM customers INTO OUTFILE '/tmp/made-up'",
+           "SELECT * FROM customers INTO DUMPFILE '/tmp/made-up'", "SELECT * FROM customers LOCK IN SHARE MODE",
+           "SELECT nextval('made_up_seq')", "SELECT setval('made_up_seq', 1)",
+           "SELECT set_config('default_transaction_read_only', 'off', false)", "SELECT lo_export(1, '/tmp/made-up')",
+           "SELECT dblink_exec('x', 'x')", "SELECT pg_read_file('/etc/hostname')", "SELECT load_file('/etc/hostname')",
+           "SELECT sleep(100)", "SELECT get_lock('x', 1)", "PRAGMA main.table_xinfo(customers)",
+           "SELECT 1 /* made-up */", "SELECT 1 -- made-up", "SELECT 1 # made-up", "SELECT $$made-up$$",
+           "SELECT `id` FROM customers", "SELECT 1 UNION SELECT made_up_call()", "SELECT \"x\"\"\" FROM t; CALL p()",
+           "select * into made_up_copy from customers", "SELECT * FROM customers FOR SHARE")
+    for dialect in ("postgresql", "mysql"):
+        src = R.ServerSqlSource(mid, {"dialect": dialect, "host": "127.0.0.1", "port": 5432, "database": "crm"})
+        spy = _Spy()
+        src._d = spy
+        for s in bad:
+            with pytest.raises(R.Refused):
+                R.server_statement(dialect, s)
+            with pytest.raises(R.Refused):
+                src._run(s)
+        assert spy.calls == []
+        for good in ('SELECT max("id"), count(*) FROM "public"."cu""st"',
+                     'SELECT "id", "name" FROM "public"."customers" WHERE "id" > ? ORDER BY "id" LIMIT 10',
+                     'SELECT "table_name", "column_name", "data_type" FROM "information_schema"."columns" '
+                     'WHERE "table_schema" = ? ORDER BY "table_name", "ordinal_position"'):
+            assert R.server_statement(dialect, good) == good
+
+
 # ═══ the static guard ═════════════════════════════════════════════════════════════════════════════════════════
 
 def test_g96_the_pulled_sources_open_nothing_themselves_and_the_gate_alone_reads_the_switch():
