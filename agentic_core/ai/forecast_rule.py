@@ -18,6 +18,7 @@ Nothing here connects anywhere or reads a model."""
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import Any, Dict, Optional
 
 RULE = ("the platform gives no forecast figure on ask: a request to forecast or predict a figure is refused, with no "
@@ -31,16 +32,20 @@ SAID = ("Refused: this platform gives no forecast figure. A forecast is not a me
 
 def refusal(text: Any) -> Optional[Dict[str, Any]]:
     """{"refused": True, "refused_reason": RULE, ...} for a request asking for a forecast figure, else None."""
-    t = str(text or "")
+    #  G99 review 1 - read as the reserved screen reads: one form of each letter, and no character nobody sees
+    t = "".join(c for c in unicodedata.normalize("NFKC", str(text or "")) if unicodedata.category(c) != "Cf")
     if not (FORECAST.search(t) and FIGURE.search(t)):
         return None
     return {"refused": True, "refused_reason": RULE, "rule": "forecast_figure"}
 
 
 def door_help(*pairs: Any) -> Optional[Dict[str, Any]]:
-    """G99 (FU-3037) - for a conversational door, over its (name, words) fields, each on its own: the answer to give in
-    the route's own shape (specialist.reserved_help's keys, and the refusal's), or None. No model is asked."""
-    for where, words in pairs:
+    """G99 (FU-3037) - for a conversational door, over its (name, words) fields: the answer to give in the route's own
+    shape (specialist.reserved_help's keys, and the refusal's), or None. No model is asked. Each field is read on its
+    own, then the first (the context or the task) with each other one: "next year's sales figure" in one and "forecast
+    it" in the next is the same ask (review 1)."""
+    asks = list(pairs) + [(w, f"{pairs[0][1] or ''}\n{t or ''}") for w, t in pairs[1:]]
+    for where, words in asks:
         got = refusal(words)
         if got:
             from agentic_core.api._ai_provenance import no_reply_evidence

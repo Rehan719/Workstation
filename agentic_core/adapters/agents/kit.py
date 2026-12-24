@@ -290,7 +290,10 @@ def bundle_refusal(agent: Agent, program: Any, pin: Dict[str, Any]) -> Optional[
         if pathlib.PurePosixPath(rel).name != pathlib.PurePosixPath(entry).name or rel not in files:
             return no + "the program is not the release's entry file; nothing was started"
         seen = set()
-        for at, dirs, names in os.walk(root):
+
+        def unread(e: OSError) -> None:                 # review 1: a folder not listed is never passed over
+            raise e
+        for at, dirs, names in os.walk(root, onerror=unread):
             for n in dirs + names:
                 p = pathlib.Path(at) / n
                 r = p.relative_to(root).as_posix()

@@ -166,16 +166,26 @@ _getaddrinfo = socket.getaddrinfo                #  the system's resolver (a tes
 #  where a cloud machine answers its own credentials: never a customer's system, whatever a source says. In IPv4 that is
 #  a link-local or a shared (carrier) address, refused below as a kind; in IPv6 it is this one block of private ones
 METADATA_V6 = ipaddress.ip_network((0xfd000ec2 << 96, 32))
+#  G99 review 1 - never a customer's system either, by their numbers: two other clouds' own IPv6 blocks (private in kind);
+#  the protocol assignments' /24, where one cloud answers its metadata; one cloud's host agent, on a public address; the
+#  old IPv6 site-local block and the benchmark, documentation and retired relay blocks, some of which Python calls public
+NEVER_OPENED = (METADATA_V6, *(ipaddress.ip_network(x) for x in (
+    (0xfd2000ce << 96, 32), (0xfd0000c1 << 96, 32), (0xc0000000, 24), (0xa83f8110, 32), (0xfec0 << 112, 10),
+    (0xc6120000, 15), (0xc0586300, 24), (0x20010db8 << 96, 32), (0x3fff << 112, 20))))
+#  what "the customer's own network" can mean: the three private IPv4 blocks and IPv6's unique local one, no other kind
+OWN_NETWORK = tuple(ipaddress.ip_network(x) for x in ((0x0a000000, 8), (0xac100000, 12), (0xc0a80000, 16),
+                                                      (0xfc << 120, 7)))
 
 
 def _address_allowed(a: Any, own: bool) -> bool:
     if a.is_loopback:
         return _loopback_only()                  # a test's or a contained process's own machine, and only there
-    if a.is_unspecified or a.is_multicast or a.is_link_local or a.is_reserved or a in METADATA_V6:
+    if a.is_unspecified or a.is_multicast or a.is_link_local or a.is_reserved \
+            or any(a in n for n in NEVER_OPENED):
         return False
     if a.version == 6 and (a.sixtofour or a.teredo):
         return False                             # an IPv4 address carried inside: its own kind would go unjudged
-    return a.is_global or (own and a.is_private)
+    return a.is_global or (own and any(a in n for n in OWN_NETWORK))
 
 
 def pinned_address(mandate_id: Any, host: str, port: Optional[int] = None) -> str:

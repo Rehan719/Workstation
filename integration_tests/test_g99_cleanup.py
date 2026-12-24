@@ -687,3 +687,135 @@ def test_fu3056_a_stop_stands_until_the_owner_lifts_it_whatever_the_file_says(le
     assert lifts == ["agentic_core/interop/stop.py"], lifts
     assert sorted(straight) == [("agentic_core/interop/stop.py", "atomic_write_json(p, led)"),
                                 ("agentic_core/interop/stop.py", "read_json_strict(p, list, expect=list)")], straight
+
+
+# ── review 1 (security and the round's rules) ───────────────────────────────────────────────────────────────────
+def test_g99_review1_no_special_address_is_opened_whatever_a_source_says(monkeypatch):
+    """A1 the old site-local block, two more clouds' own IPv6 blocks, a cloud's metadata inside the protocol
+    assignments and another's host agent on a public address are refused with own_network and without; A2 own_network
+    opens the three private IPv4 blocks and the unique local one, and no other kind a machine calls private; A3 a
+    public address is opened as before."""
+    from agentic_core.adapters import pull as G
+    monkeypatch.setattr(G, "_loopback_only", lambda: False)
+    of = ipaddress.ip_address
+    for n in ((0xfec0 << 112) + 1, (0xfd2000ce << 96) + 0x254, (0xfd0000c1 << 96) + 0xa9fea9fe, 0xc00000c0, 0xa83f8110,
+              5, 0xc6120001, 0xc0000201, (0x20010db8 << 96) + 1, (0x3fff << 112) + 1, (0x64ff9b << 96) + 0x7f000001):
+        a = ipaddress.IPv4Address(n) if n < 2 ** 32 else of(n)
+        assert not G._address_allowed(a, True) and not G._address_allowed(a, False), a
+    for n in (0x0a000005, 0xac100005, 0xc0a80005, (0xfd12 << 112) + 5):
+        assert G._address_allowed(of(n), True) and not G._address_allowed(of(n), False), of(n)
+    assert G._address_allowed(of(PUBLIC), False)
+
+
+def test_g99_review1_an_unread_folder_of_a_bundle_starts_nothing(monkeypatch, tmp_path):
+    """A folder inside the unpacked release that cannot be listed (its files could still be opened by name) refuses the
+    start; before, it was passed over and the bundle read as whole."""
+    import os
+    from agentic_core.adapters.agents import kit
+    archive, folder = tmp_path / "made-up.zip", tmp_path / "unpacked"
+    (folder / "extra").mkdir(parents=True)
+    (folder / "gemini.js").write_bytes(b"made up entry\n")
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("gemini.js", b"made up entry\n")
+    pin = dict(kit.read_pins()["gemini_cli"], release_file=archive.name, program="gemini.js",
+               release_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),
+               program_sha256=hashlib.sha256(b"made up entry\n").hexdigest())
+    asks = lambda: kit.pin_refusal(kit.AGENTS["gemini_cli"], folder / "gemini.js", {"gemini_cli": pin})  # noqa: E731
+    assert asks() is None
+    (folder / "extra" / "hidden.js").write_bytes(b"not the release's\n")
+    lists = os.scandir
+
+    def closed(at="."):
+        if str(at).endswith("extra"):
+            raise PermissionError(13, "made up: not listed")
+        return lists(at)
+    monkeypatch.setattr(os, "scandir", closed)
+    assert "could not be read whole" in (asks() or "it would have started")
+
+
+def test_g99_review1_an_emptied_record_grants_nothing_and_an_older_ledger_beside_it_neither(led):
+    """An ends record emptied to nothing is damage, not "no record": beside an older ledger it brings nothing back."""
+    from agentic_core.config import StoreUnavailable
+    LE, path = led["LE"], led["path"]
+    older = path.read_bytes()
+    rows = LE.load(path)
+    rows[0]["revoked_at"] = "2026-12-24T00:00:00Z"
+    LE.save(path, rows)
+    LE.path(path).write_bytes(b"")
+    path.write_bytes(older)
+    with pytest.raises(StoreUnavailable):
+        led["G"].read()
+    assert led["ST"].refusal() is not None
+
+
+def test_g99_review1_a_stop_made_while_the_record_is_damaged_does_all_a_stop_does(led, monkeypatch):
+    """With the record damaged, a stop of a peer still reaches its jobs now, and what it ended stays ended when the
+    record is repaired and the Owner lifts the stop: its delegation revoked, the peer suspended."""
+    D, LE, P, ST, path = led["D"], led["LE"], led["P"], led["ST"], led["path"]
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    did, pid = rows[1]["id"], rows[4]["id"]
+    rows[1]["holder"] = pid
+    path.write_text(json.dumps(rows), encoding="utf-8")
+    reached = []
+
+    def cancel(ids, why, also=None):
+        reached.append((list(ids), also({"commission_id": did, "kind": "acp.turn"}), also({"commission_id": "other"})))
+        return []
+    monkeypatch.setattr(D, "cancel_jobs", cancel)
+    LE.path(path).write_bytes(b"{damaged")
+    out = ST.stop("peer:" + pid, by="made up")
+    assert out["revoked"] == [did] and reached == [([did], True, False)], (out["revoked"], reached)
+    LE.path(path).unlink()                                  # the Owner's repair
+    ST.lift(out["stop"]["id"], by="the Owner", terminal_check=lambda: None)
+    assert led["row"](did)["revoked_at"] and P.stored_state(led["row"](pid)) == "suspended"
+    assert not led["row"](led["made"][0]["id"])["revoked_at"], "the stop ended more than its scope"
+    assert {(r["id"], r["act"]) for r in LE.lines(path)} >= {(did, "ended"), (pid, "held")}
+
+
+def test_g99_review1_no_restore_gives_a_delegation_its_units_or_its_budget_again():
+    """An older copy of the job store or of the spend ledger is never put back by a restore, whoever approves it."""
+    from agentic_core.ai import spend_ledger as SL
+    from agentic_core.ops import snapshots as SN
+    from agentic_core.organism import jobs as J
+    for p in (J.store_path(), SL.ledger_path()):
+        rel = "/".join(pathlib.Path(p).parts[-2:])
+        with pytest.raises(SN.Refused) as e:
+            SN._restorable(rel)
+        assert e.value.status == 409 and "no restore puts it back" in e.value.detail, rel
+
+
+def test_g99_review1_a_forecast_ask_split_over_two_fields_or_written_with_hidden_characters_is_refused():
+    """F1 the figure named in a door's first field and the forecast asked for in another; F2 a character nobody sees
+    inside the word, or its full-width letters; F3 words of two later fields are never read as one ask."""
+    from agentic_core.ai import forecast_rule as FR
+    from agentic_core.legal import specialist as SP
+    said = SP.reserved_help(("the context", "Next year's sales figure for a made-up bakery."), ("the goal", "Forecast it."))
+    assert said and said["kind"] == "forecast_figure" and said["where"] == "the goal"
+    for ask in ("fore\u200bcast the sales figure", "fore\u00adcast revenue",
+                "".join(chr(ord(c) + 0xfee0) for c in "forecast") + " revenue"):
+        assert FR.refusal(ask), ascii(ask)
+    assert SP.reserved_help(("the context", "A made-up bakery."), ("a stage", "List the costs."),
+                            ("a stage", "Say what a forecast field on a form is for.")) is None
+
+
+def test_g99_review1_the_retired_transcribing_door_is_shut_in_every_switch_state_and_to_everyone(monkeypatch):
+    """The switch on, off or unset, a key named or not, signed in or not, a form or not: 410, no call and no socket."""
+    import socket
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from agentic_core.ai import spend_ledger as SL
+    from agentic_core.avatars import api as AV
+    app = FastAPI()
+    app.include_router(AV.router)
+    path = next(r.path for r in app.routes if r.path.endswith("/transcribe"))
+    c, left = TestClient(app), []
+    monkeypatch.setattr(SL, "admit_call", lambda *a, **k: left.append("admitted"))
+    monkeypatch.setattr(socket, "create_connection", lambda *a, **k: left.append("opened"))
+    for switch in ("true", "false", None):
+        for key in ("made-up-for-this-test", None):
+            for name, v in (("AI_ALLOW_" + "EXTERNAL", switch), ("OPENAI_API_KEY", key)):
+                monkeypatch.setenv(name, v) if v else monkeypatch.delenv(name, raising=False)
+            for sent in ({"files": {"file": ("a.webm", b"made up", "audio/webm")}}, {"content": b"not a form"}):
+                r = c.post(path, **sent)
+                assert r.status_code == 410, (switch, bool(key), r.status_code, r.text[:200])
+    assert left == []

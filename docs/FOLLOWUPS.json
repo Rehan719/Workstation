@@ -50694,7 +50694,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: a roll of the job store keeps, on its roll row, the work units given to each delegation's jobs it moved out (jobs.rolled_units), and delegation._units_left counts them; a sum older than 48 hours is dropped, a delegation standing at most 24. Guard: integration_tests/test_g99_cleanup.py test_fu3008_ (blind red).",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: a roll of the job store keeps, on its roll row, the work units given to each delegation's jobs it moved out (jobs.rolled_units), and delegation._units_left counts them; a sum older than 48 hours is dropped, a delegation standing at most 24. Guard: integration_tests/test_g99_cleanup.py test_fu3008_ (blind red). Review 1: no snapshot restore puts an older job store back (ops/snapshots.NEVER_RESTORED_COUNTS; test_g99_review1_no_restore_).",
       "slot_source": "P17.22 (AP-23): the delegation's limits, beside FU-3000",
       "tier": 3
     },
@@ -50770,7 +50770,7 @@
       "slot": "P3.30",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: legal/specialist.reserved_help, which every conversational door reads before anything runs, ends in ai/forecast_rule.door_help, so each refuses a forecast figure by the one stated rule in its own shape. The routes that write a document a person asked for by name (a plan, a report) are not conversational doors and do not read it. Guard: integration_tests/test_g99_cleanup.py test_fu3037_ (blind red).",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: legal/specialist.reserved_help, which every conversational door reads before anything runs, ends in ai/forecast_rule.door_help, so each refuses a forecast figure by the one stated rule in its own shape. The routes that write a document a person asked for by name (a plan, a report) are not conversational doors and do not read it. Guard: integration_tests/test_g99_cleanup.py test_fu3037_ (blind red). Review 1: an ask split over a door's first field and another, or written with hidden or full-width characters, is refused too (test_g99_review1_a_forecast_ask_).",
       "slot_source": "a disclosed limit of G84's forecast rule beyond P12.6's AE10 route: the tier-3 queue (P3.30), one row per region",
       "tier": 3
     },
@@ -50881,7 +50881,7 @@
       "slot": "P16.27",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: a pull resolves a host once, checks every address it answers and opens the first of them (adapters/pull.pinned_address); a private one only where the source that lists the host says own_network true; loopback, link-local, metadata, multicast and reserved ones never. SFTP and SQL drivers are handed the checked address. Guard: integration_tests/test_g99_cleanup.py test_fu3043_ (blind red). Not covered: a public address that a NAT64 network maps to a private one.",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: a pull resolves a host once, checks every address it answers and opens the first of them (adapters/pull.pinned_address); a private one only where the source that lists the host says own_network true; loopback, link-local, metadata, multicast and reserved ones never. SFTP and SQL drivers are handed the checked address. Guard: integration_tests/test_g99_cleanup.py test_fu3043_ (blind red). Not covered: a public address that a NAT64 network maps to a private one. Review 1: own_network opens only the private IPv4 and unique local blocks; the old site-local block, two more clouds' metadata blocks, the protocol assignments and one cloud's host agent are never opened (test_g99_review1_no_special_address_).",
       "slot_source": "P16.27's activation (the switch on) needs it first; found by G96",
       "tier": 2
     },
@@ -51121,7 +51121,7 @@
       "slot": "P17.39",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: mcp/grants.ends.jsonl (agentic_core/interop/ledger_ends.py), appended to before the ledger is written and laid over it at every read and write: a grant's, a delegation's, an agreement's, an access grant's and a token's end, each stop with its scope, and a peer's suspended or degraded state. Only stop.lift ends a stop and only a person's move frees a peer. Guards: integration_tests/test_g99_cleanup.py test_fu3056_ (two; blind red). Not held: a hand that puts both files back together; a delegation's one use (used_at).",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: mcp/grants.ends.jsonl (agentic_core/interop/ledger_ends.py), appended to before the ledger is written and laid over it at every read and write: a grant's, a delegation's, an agreement's, an access grant's and a token's end, each stop with its scope, and a peer's suspended or degraded state. Only stop.lift ends a stop and only a person's move frees a peer. Guards: integration_tests/test_g99_cleanup.py test_fu3056_ (two; blind red). Not held: a hand that puts both files back together; a delegation's one use (used_at). Review 1: an emptied record is damage, and a stop made while the record is damaged revokes, suspends and cancels as any stop does (two test_g99_review1_ guards); both files put back together is FU-4101.",
       "slot_source": "found by G94 while making a peer's revocation durable; it rides P17.39 because the ledger's other marks matter most once another instance is let in",
       "tier": 2
     },
@@ -51321,7 +51321,7 @@
       "slot": "P17.38",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: the job runner marks every call made inside a job a protocol delegation commissioned (ai/spend_ledger.commissioned, organism/jobs.run), and admit_call names it to reserve(), so the call is held within that delegation's budget and the Owner's ceilings still bind. Guard: integration_tests/test_g99_cleanup.py test_fu3065_ (blind red).",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: the job runner marks every call made inside a job a protocol delegation commissioned (ai/spend_ledger.commissioned, organism/jobs.run), and admit_call names it to reserve(), so the call is held within that delegation's budget and the Owner's ceilings still bind. Guard: integration_tests/test_g99_cleanup.py test_fu3065_ (blind red). Review 1: no snapshot restore puts an older spend ledger back (ops/snapshots.NEVER_RESTORED_COUNTS; test_g99_review1_no_restore_).",
       "slot_source": "P17.38 is where an outside peer's work could first cost money; it must hold before that switch",
       "tier": 2
     },
@@ -51446,7 +51446,7 @@
       "slot": "P15.14",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: before Gemini CLI starts, kit.bundle_refusal compares the downloaded archive with the pin's checksum and every file of the unpacked folder with the archive's, none more, fewer or a link; the archive is kept beside the folder. Guard: integration_tests/test_g99_cleanup.py test_fu3055_ (blind red). At the landing the pin's own words in locks/worker/agents.json (\"nothing checks an unpacked folder\") are to be corrected: test_g93_sitting_g.py holds them while this row is open, and that file is the Owner's pin record.",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: before Gemini CLI starts, kit.bundle_refusal compares the downloaded archive with the pin's checksum and every file of the unpacked folder with the archive's, none more, fewer or a link; the archive is kept beside the folder. Guard: integration_tests/test_g99_cleanup.py test_fu3055_ (blind red). At the landing the pin's own words in locks/worker/agents.json (\"nothing checks an unpacked folder\") are to be corrected: test_g93_sitting_g.py holds them while this row is open, and that file is the Owner's pin record. Review 1: a folder that cannot be listed starts nothing (test_g99_review1_an_unread_folder_).",
       "slot_source": "the agent kit is P15.14's; the check is needed before P15.20 could switch a hosted agent on"
     },
     {
@@ -51496,6 +51496,44 @@
         "by": "W3016",
         "on": "2026-12-24"
       }
+    },
+    {
+      "id": "FU-4100",
+      "title": "A customer's own word (own_network) opens a private address on whatever network this server stands in",
+      "why": "G99 (FU-3043) opens a private address when the mandate's source says own_network true. That word is the representative's, and any signed-in person who makes a mandate is its representative. On a server only the customer uses, the private network is theirs; on a server many customers share it is the platform's own, so a customer could name a host that resolves to one of the platform's internal services and read its answer. Nothing is reachable today: the pull switch is off, no page sets the field and only synthetic sources are admitted. ACCEPT: before the switch is turned on, a private address also needs the Owner's own setting that this server stands on that customer's network (off by default, a protected setting), or own_network is refused on a shared server; a guard drives a mandate that says own_network true without the Owner's word and sees nothing opened.",
+      "source": "G99 review 1 (W3446)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/adapters/pull.py",
+        "agentic_core/migration/mandate.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.27",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.27's activation (the switch on) needs it first; found by G99's review 1 of FU-3043",
+      "tier": 2
+    },
+    {
+      "id": "FU-4101",
+      "title": "The ledger and its record of ends put back together, or both cut, bring an ended grant or a lifted-out stop back",
+      "why": "G99 (FU-3056) keeps every end, stop and held state of mcp/grants.json in mcp/grants.ends.jsonl, and G94 the peers' revocations likewise. Each record's chain has no secret and both files lie on the same disk, so a hand on the data disk that puts an older copy of both back, or cuts whole last lines off the record and puts an older ledger beside it, brings an ended grant or delegation back and drops a stop. No restore the platform offers does this; a restore of the whole disk does. Another file on the same disk would not close it. ACCEPT: the record's length and last hash are witnessed somewhere that hand does not reach (off the disk, or signed by a key it does not hold), read when the ledger is, and a shorter record than the witness's grants nothing until the Owner repairs it; a guard puts both files back and sees it refused.",
+      "source": "G99 review 1 (W3446)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/interop/ledger_ends.py",
+        "agentic_core/interop/revocations.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.39",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3056, whose disclosed limit it is; found by G94 and G99, judged by G99's review 1 to be too large for it",
+      "tier": 2
     }
   ],
   "routes": [

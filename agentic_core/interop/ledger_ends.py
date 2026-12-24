@@ -83,11 +83,13 @@ def lines(ledger: Any) -> List[Dict[str, Any]]:
         raw = p.read_bytes()
     except OSError:
         raise _broken("it could not be read") from None
-    if raw and not raw.endswith(b"\n"):
+    if not raw:                                      # review 1: it is only ever made with its first line in it
+        raise _broken("it is empty")
+    if not raw.endswith(b"\n"):
         raise _broken("its last line is unfinished")
     out: List[Dict[str, Any]] = []
     prev = FIRST
-    for i, line in enumerate(raw[:-1].split(b"\n") if raw else (), 1):
+    for i, line in enumerate(raw[:-1].split(b"\n"), 1):
         try:
             r = json.loads(line.decode("utf-8"))
         except ValueError:
