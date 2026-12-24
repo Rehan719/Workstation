@@ -30,6 +30,7 @@ import argparse
 import ast
 import collections
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -74,9 +75,11 @@ class Refused(Exception):
 
 
 def _git(root: pathlib.Path, *args: str, data: Optional[bytes] = None) -> bytes:
+    #  no transport is allowed: in a partial clone git would otherwise fetch a missing object from the remote by itself
+    env = {**os.environ, "GIT_ALLOW_PROTOCOL": "none"}
     try:
         r = subprocess.run(["git", "-c", "log.showSignature=false", "-c", "core.quotePath=false", *args], cwd=str(root),
-                           input=data, capture_output=True, timeout=SECONDS)
+                           input=data, capture_output=True, timeout=SECONDS, env=env)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise Refused(f"git could not be run ({type(e).__name__}): examined nothing") from None
     if r.returncode:
@@ -139,7 +142,8 @@ def _trailer_name(t: str) -> str:
 
 def forbidden_names(history: List[Dict[str, Any]]) -> Set[str]:
     """What no output may hold: every email of the history, and every person's name (an author, committer or
-    co-author that is not an AI assistant's or a local build's), whole and by its parts of four letters or more."""
+    co-author that is not an AI assistant's or a local build's) and the part of their address before the @, each
+    whole and by its parts of four letters or more."""
     out: Set[str] = set()
     for c in history:
         ids = [c["author"], c["committer"]]
@@ -150,7 +154,9 @@ def forbidden_names(history: List[Dict[str, Any]]) -> Set[str]:
             if "@" in email:
                 out.add(email.lower())
             if _kind((name, email)) is None and name.lower() != "github":     # the host's own web committer
-                out |= {p.strip().lower() for p in (name, *re.findall(r"[^\W\d_]+", name)) if len(p.strip()) >= 4}
+                at = email.split("@", 1)[0]                # an address can hold a surname that no name field does
+                out |= {p.strip().lower() for p in (name, at, *re.findall(r"[^\W\d_]+", f"{name} {at}"))
+                        if len(p.strip()) >= 4}
     return out
 
 
@@ -304,8 +310,9 @@ def boundary(root: pathlib.Path, rev: str, history: List[Dict[str, Any]],
                 "of_those_no_longer_at_that_path": sum(1 for p in a if p not in b),
                 "added_since": sum(1 for p in b if p not in a), "now": len(b)}
     return {
-        "fact": ("All rights reserved since the commit below. LICENSE says that versions published before the day it "
-                 "states were released under the Apache License 2.0 and remain under it for those who obtained them"),
+        "fact": ("LICENSE says all rights reserved from the commit below on. It also says that versions published before "
+                 "the day it states were released under the Apache License 2.0 and remain under it for those who obtained "
+                 "them"),
         "found_by": ("git: the one commit whose LICENSE says all rights reserved, whose parent's does not and gives the "
                      "Apache License"),
         "commit": at["id"], "date": at["day"], "day_stated_in_licence": ch["stated"],
