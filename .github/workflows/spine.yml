@@ -119,7 +119,10 @@ jobs:
     #  and the Windows run took 50 to 58 minutes, then hit the step's 65-minute limit with no failing test.
     #  W1678 - 75 KEPT for 2-CPU private runners: since 13 November this job took 12 to 22 minutes on the 4-CPU public
     #  runners (32 to 34 in early November). Twice the slowest of those is 44 (68 for early November), inside 75.
-    timeout-minutes: 100
+    #  RAISED 2026-12-24 (100 -> 130, the suite step 90 -> 120; PR 498): the suite has grown to about 2,750 tests; the
+    #  Windows runs of 24 December took 55, 59 and 77 minutes in the suite step, and the fourth reached 99% with no
+    #  failing test when the step's 90-minute limit ended it. The stall watchdog (300 s) still ends a real stall.
+    timeout-minutes: 130
     steps:
       #  W688 - THE FIRST RUN'S FOUR FAILURES WERE ONE CAUSE: a Windows runner checks files out with their line
       #  endings converted, and this tree's guards read bytes (the Owner's own machine has the conversion off, so
@@ -173,7 +176,7 @@ jobs:
         #  thread's stack into it. The suite step has its own limit, 65 minutes, below the job's 75, so a stalled
         #  suite ends here and the job still reaches the next step, which uploads that folder only when the suite failed:
         #  a green run uploads nothing and costs nothing more.
-        timeout-minutes: 90
+        timeout-minutes: 120
         env:
           WORKSTATION_STALL_DUMP: ${{ runner.temp }}/stall-dumps
       - name: Upload the stall watchdog's stacks (Windows, only when the suite failed)
