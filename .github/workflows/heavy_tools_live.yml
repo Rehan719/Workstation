@@ -12,10 +12,11 @@ name: Heavy tools live (three services and three add-on tools on the runner, mad
 #    the runner's own checkout (never committed), and its adapter run through agentic_core/lab/ext_runner.py under the
 #    sandbox block with the network none.
 #  Every dependency is pinned: images by digest, Python packages by version AND hash (.github/heavy/*.requirements.txt,
-#  pip --require-hashes --no-deps --only-binary :all:), Docling's layout files by commit and sha256. THE PRODUCT'S LOCK
-#  STAYS FROZEN: nothing here is installed from or written to poetry.lock, requirements.txt or pyproject.toml beyond the
-#  backend job's own floor. scripts/heavy_ci.py runs the repository's own modules against each and says only its lines
-#  (endpoints, status codes, field names, counts, yes or no; never a value). No repository secret, no outside account,
+#  pip --require-hashes --no-deps --only-binary :all:; the backend job's floor too, as .github/heavy/floor.requirements.txt
+#  by the lock's own hashes), Docling's layout files by commit and sha256, both actions by their full commit. THE
+#  PRODUCT'S LOCK STAYS FROZEN: nothing here is installed from or written to poetry.lock, requirements.txt or
+#  pyproject.toml beyond the backend job's own floor. scripts/heavy_ci.py runs the repository's own modules against
+#  each and says only its lines (endpoints, status codes, field names, counts, yes or no; never a value). No repository secret, no outside account,
 #  no artifact: the job's summary is all that leaves the runner. Everything is removed at the end.
 #  STARTED BY HAND ONLY (workflow_dispatch; never on a push or a pull request): Actions minutes are paid (W1678).
 #  test_g102_ holds every one of these rules on this file, the compose files and the requirement files.
@@ -38,14 +39,16 @@ jobs:
     #  not yet measured on a runner: the floor's install (about 10 minutes, as the backend job's), a 0.2 GB image
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
         with:
           python-version: '3.12'
-      - name: Install dependencies (the floor, as the backend job installs it)
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
         run: |
-          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
-          pip install --no-deps -r requirements-floor.txt
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
       #  NOTHING LEAVES THE RUNNER: once the image is pulled (by the runner's Docker daemon), no container may open a
       #  connection beyond the runner's own container networks; replies to the job's own loopback requests pass
       - name: Containers may not reach beyond the runner
@@ -80,14 +83,16 @@ jobs:
     #  not yet measured on a runner: the floor's install, three images (about 1.1 GB), Kafka Connect's first start
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
         with:
           python-version: '3.12'
-      - name: Install dependencies (the floor, as the backend job installs it)
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
         run: |
-          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
-          pip install --no-deps -r requirements-floor.txt
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
       - name: Containers may not reach beyond the runner
         id: egress
         run: |
@@ -160,14 +165,16 @@ jobs:
     #  not yet measured on a runner: the floor's install, then PM4Py's own (about 20 wheels)
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
         with:
           python-version: '3.12'
-      - name: Install dependencies (the floor, as the backend job installs it)
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
         run: |
-          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
-          pip install --no-deps -r requirements-floor.txt
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
       #  PM4Py's OWN environment: a virtual environment of its own, every package pinned by version and hash; never
       #  the product's, which never names PM4Py (AGPL: a separate service only)
       - name: PM4Py - its own environment (hash-pinned)
@@ -195,8 +202,11 @@ jobs:
     #  not yet measured on a runner: the floor's install, Docling's (about 6 GB with Torch), its layout files (0.2 GB)
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
         with:
           python-version: '3.12'
       - name: Free disk space and say the runner's disk and memory
@@ -205,10 +215,9 @@ jobs:
           free_gb=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
           mem_gb=$(awk '/MemTotal/ {printf "%d", $2 / 1048576}' /proc/meminfo)
           echo "docling: disk free ${free_gb} GB; memory ${mem_gb} GB" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Install dependencies (the floor, as the backend job installs it)
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
         run: |
-          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
-          pip install --no-deps -r requirements-floor.txt
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
           pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/pytest.requirements.txt
       - name: Docling - its own environment (hash-pinned) and its lock on this runner
         run: |
@@ -243,14 +252,16 @@ jobs:
     #  not yet measured on a runner: the floor's install, then the library's own (about 17 wheels)
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
         with:
           python-version: '3.12'
-      - name: Install dependencies (the floor, as the backend job installs it)
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
         run: |
-          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
-          pip install --no-deps -r requirements-floor.txt
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
       - name: The lineage library - its own environment (hash-pinned) and its lock on this runner
         run: |
           site="$RUNNER_TEMP/heavy/envs/openlineage/site"
@@ -273,14 +284,16 @@ jobs:
     #  not yet measured on a runner: the floor's install, then one wheel
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
         with:
           python-version: '3.12'
-      - name: Install dependencies (the floor, as the backend job installs it)
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
         run: |
-          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
-          pip install --no-deps -r requirements-floor.txt
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
       - name: DuckDB - its own environment (hash-pinned) and its lock on this runner
         run: |
           site="$RUNNER_TEMP/heavy/envs/duckdb/site"

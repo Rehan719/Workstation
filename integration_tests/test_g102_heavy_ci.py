@@ -54,19 +54,31 @@ sys.path.insert(0, str(ROOT / "scripts"))
 WF = ROOT / ".github/workflows/heavy_tools_live.yml"
 HEAVY = ROOT / ".github/heavy"
 COMPOSE = {"tika": HEAVY / "tika.compose.yml", "cdc": HEAVY / "cdc.compose.yml"}
-REQUIREMENTS = {n: HEAVY / f"{n}.requirements.txt" for n in ("docling", "duckdb", "openlineage", "pm4py", "pytest")}
+REQUIREMENTS = {n: HEAVY / f"{n}.requirements.txt" for n in ("docling", "duckdb", "floor", "openlineage", "pm4py",
+                                                              "pytest")}
 SERVICE_PY = HEAVY / "pm4py_service.py"
 LAYOUT = HEAVY / "docling.layout.sha256"
 JOBS = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb"}
 DOCKER_JOBS = {"heavy-tika": "tika", "heavy-cdc": "cdc"}
 WORKER_JOBS = {"heavy-docling": "docling", "heavy-openlineage": "openlineage", "heavy-duckdb": "duckdb"}
-USES_OK = {"actions/checkout@v4", "actions/setup-python@v5"}
+#  REVIEW G102r1: the two actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+#  (persist-credentials: false), so no library or service the jobs run can read one from .git/config
+CHECKOUT = "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"        # v4 (v4.4.0), git ls-remote 24 Dec 2026
+SETUP_PYTHON = "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"  # v5 (v5.6.0), git ls-remote 24 Dec 2026
+USES_OK = {CHECKOUT, SETUP_PYTHON}
+#  REVIEW G102r1: the only expressions the file may hold (the github context holds the job's token: no other read)
+EXPRESSIONS_OK = {"github.workflow", "github.ref", "github.event_name == 'pull_request'", "always()", "!cancelled()",
+                  "!cancelled() && steps.egress.outcome == 'success'"}
 LOOP = ("127.0.0.1", "::1")
 #  the projects' own images, by repository and tag
 IMAGES = {"tika": {"apache/tika:4.3.0"},
           "cdc": {"postgres:16", "apache/kafka:3.9.2", "debezium/connect:3.0.0.Final"}}
 PINNED = re.compile(r"^(?P<ref>[a-z0-9][a-z0-9._/-]*:[A-Za-z0-9._-]+)@sha256:[0-9a-f]{64}$")
 FLOOR = "grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt"
+#  REVIEW G102r1: the floor is installed hash-pinned too (.github/heavy/floor.requirements.txt, FLOOR's set with the
+#  hashes poetry.lock holds for each version; floor_requirements_text() makes it and the R guard holds the two equal)
+FLOOR_INSTALL = ("pip install --quiet --require-hashes --no-deps --only-binary :all: "
+                 "-r .github/heavy/floor.requirements.txt")
 HASHED = re.compile(r"pip install (?:--quiet )?(?:--target \"\$site\" )?--require-hashes --no-deps --only-binary :all: "
                     r"-r \.github/heavy/([a-z0-9]+)\.requirements\.txt$")
 LAYOUT_URL = re.compile(r"^https://huggingface\.co/docling-project/docling-layout-heron/resolve/[0-9a-f]{40}/\$f$")
@@ -99,9 +111,7 @@ def _pip_refusals(job: str, run: str) -> list:
     out = []
     for ln in run.splitlines():
         s = ln.strip()
-        if not re.search(r"\bpip\b[^\n]*\binstall\b", s):
-            continue
-        if s == "pip install --no-deps -r requirements-floor.txt":
+        if not re.search(r"\bpip[0-9.]*\b[^\n]*\binstall\b", s):
             continue
         m = HASHED.search(s)
         if m and m.group(1) in REQUIREMENTS and re.fullmatch(
@@ -130,6 +140,9 @@ def workflow_refusals(text: str) -> list:
     if re.search(r"\$\{\{[^}]*\b(secrets|vars)\b", text) or re.search(r"github\.token|GITHUB_TOKEN|ACTIONS_RUNTIME",
                                                                         text):
         out.append("H3 a repository secret, variable or token is named")
+    for e in re.findall(r"\$\{\{\s*(.*?)\s*\}\}", text):
+        if e not in EXPRESSIONS_OK:
+            out.append(f"H3 an expression beyond the file's own few (the github context holds the token): {e[:40]}")
     for jn, job in jobs.items():
         if "if" in job or type(job.get("timeout-minutes")) is not int or job.get("runs-on") != "ubuntu-latest":
             out.append(f"H1 {jn}: the job runs under a condition, without a limit or not on ubuntu-latest")
@@ -149,7 +162,33 @@ def workflow_refusals(text: str) -> list:
         #  H4
         uses = {str(s["uses"]) for s in steps if "uses" in s}
         if uses - USES_OK:
-            out.append(f"H4 {jn}: an action beyond checkout and setup-python (an upload, a cache or a post)")
+            out.append(f"H4 {jn}: an action beyond checkout and setup-python (an upload, a cache or a post), or one "
+                       f"not pinned by its full commit")
+        for s in steps:
+            w = s.get("with") or {}
+            if s.get("uses") == CHECKOUT and w != {"persist-credentials": False}:
+                out.append(f"H3 {jn}: the checkout keeps the job's token on the runner (persist-credentials)")
+            if s.get("uses") == SETUP_PYTHON and w != {"python-version": "3.12"}:
+                out.append(f"H5 {jn}: setup-python with a setting beyond its version")
+            if any(re.match(r"(PIP|UV)_", str(k)) for k in (s.get("env") or {})):
+                out.append(f"H5 {jn}: a step's environment steers the Python installer (an index or a source)")
+        if re.search(r"\b(PIP|UV)_[A-Z_]+=|--(extra-)?index-url|--find-links|\bpip[0-9.]* config\b|"
+                     r"\bpip[0-9.]* [^\n]*\s-[if]\s", allrun):
+            out.append(f"H5 {jn}: the Python installer is pointed at an index or a source beyond PyPI's pinned files")
+        if re.search(r"\bpython[0-9.]* -c\b|\bnode -e\b|\bperl -e\b|\bnc\b|/dev/tcp/", allrun):
+            out.append(f"H4 {jn}: a step runs inline code (a fetch the guard cannot read)")
+        for ln in allrun.splitlines():
+            if re.search(r"\bdocker\b", ln) and not re.match(
+                    r"\s*docker compose -f \.github/heavy/(tika|cdc)\.compose\.yml ", ln):
+                out.append(f"H5 {jn}: a docker command beyond the job's pinned compose file (a pull or a build)")
+            if re.search(r"\bgit\b", ln) and not re.fullmatch(r"\s*git checkout -- locks/worker/[a-z]+\.txt\s*", ln):
+                out.append(f"H6 {jn}: a git command beyond putting the runner's lock back (nothing is written back)")
+            if "GITHUB_STEP_SUMMARY" in ln and not (jn == "heavy-docling" and re.fullmatch(
+                    r'\s*echo "docling: disk free \$\{free_gb\} GB; memory \$\{mem_gb\} GB" \| tee -a '
+                    r'"\$GITHUB_STEP_SUMMARY"\s*', ln)):
+                out.append(f"H4 {jn}: a step writes the summary (only the driver says its lines there)")
+            if ".github/heavy/cdc/" in ln:
+                out.append(f"H4 {jn}: a step reads the made-up records' files (only the database's container does)")
         if re.search(r"upload-artifact|actions/cache|\bwget\b|\bgh\b |\bnc\b|docker (login|push)|\bscp\b|\brsync\b",
                      allrun):
             out.append(f"H4 {jn}: a step uploads, posts or reaches out")
@@ -250,6 +289,8 @@ def compose_refusals(service: str, text: str) -> list:
             images.add(m.group("ref"))
         if "build" in sv:
             out.append(f"H5 {name}: built here, not the project's image")
+        if "networks" in sv:
+            out.append(f"H2 {name}: a network beyond the file's own default (a host or an outside one)")
         mode = str(sv.get("network_mode") or "")
         if mode and not (mode.startswith("service:") and mode[8:] in svcs):
             out.append(f"H2 {name}: a network beyond the file's own namespace ({mode.split(':')[0]})")
@@ -283,6 +324,8 @@ def compose_refusals(service: str, text: str) -> list:
             where = f"hub.docker.com/v2/repositories/{repo if '/' in repo else 'library/' + repo}/tags/{tag}"
             if not re.search(rf"(?m)^#\s+{re.escape(m.group('ref'))} {m.group('dig')} \({re.escape(where)}\b", text):
                 out.append(f"H5 {m.group('ref')}: the digest is not recorded with its tag and where it was read")
+    if "networks" in doc:
+        out.append("H2 a network declared beyond the file's own default (a host or an outside one)")
     if images != IMAGES[service]:
         out.append(f"H5 the images are not the projects' ({sorted(images)})")
     if re.search(r"\$\{[A-Z_]+:-", text):
@@ -338,7 +381,7 @@ def test_g102_workflow_is_started_by_hand_loopback_only_secret_free_record_free_
     #  each job runs the driver on its own tool, and the floor the backend job installs (test_w1972_'s filter)
     for jn, tool in {**DOCKER_JOBS, "heavy-pm4py": "pm4py", **WORKER_JOBS}.items():
         assert f"python scripts/heavy_ci.py {tool}" in runs[jn], jn
-        assert FLOOR in runs[jn] and "pip install --no-deps -r requirements-floor.txt" in runs[jn], jn
+        assert FLOOR_INSTALL in runs[jn] and "requirements-floor.txt" not in runs[jn], jn
     assert FLOOR in (ROOT / ".github/workflows/spine.yml").read_text(encoding="utf-8")
     #  each tool in its own environment: a worker's site under its own folder, its lock written there (--site)
     for jn, lib in WORKER_JOBS.items():
@@ -359,6 +402,15 @@ def test_g102_workflow_is_started_by_hand_loopback_only_secret_free_record_free_
              "Change capture - the change log as Kafka holds it (counts and field names)",
              "Change capture - removal", "Remove this run's passwords"]
     assert [names.index(n) for n in order] == sorted(names.index(n) for n in order), names
+
+
+#  REVIEW G102r1: the tika driver's step, where a planted line is added
+TIKA_RUN = "        run: python scripts/heavy_ci.py tika\n"
+
+
+def _tika(line: str):
+    return lambda t: t.replace(TIKA_RUN, "        run: |\n          python scripts/heavy_ci.py tika\n"
+                                         "          " + line + "\n")
 
 
 @pytest.mark.parametrize("plant, refusal", [
@@ -406,14 +458,40 @@ def test_g102_workflow_is_started_by_hand_loopback_only_secret_free_record_free_
     (lambda t: t.replace("-r .github/heavy/duckdb.requirements.txt", "duckdb"), "H5 heavy-duckdb"),
     (lambda t: t.replace("--require-hashes --no-deps --only-binary :all: -r .github/heavy/pm4py.requirements.txt",
                          "-r .github/heavy/pm4py.requirements.txt"), "H5 heavy-pm4py"),
-    (lambda t: t.replace("          pip install --no-deps -r requirements-floor.txt\n",
-                         "          pip install --no-deps -r requirements-floor.txt\n          pip install pytest\n", 1),
-     "H5 heavy-tika"),
+    (lambda t: t.replace("          " + FLOOR_INSTALL + "\n", "          " + FLOOR_INSTALL + "\n          pip install pytest\n",
+                         1), "H5 heavy-tika"),
     (lambda t: t.replace("      - name: Tika - removal\n        if: ${{ always() }}", "      - name: Tika - removal"),
      "H6 heavy-tika"),
     (lambda t: t.replace("          git checkout -- locks/worker/duckdb.txt\n", ""), "H6 heavy-duckdb: the lock"),
     (lambda t: t.replace('          kill "$(cat "$RUNNER_TEMP/heavy/pm4py.pid" 2>/dev/null)" 2>/dev/null || true\n', ""),
      "H6 heavy-pm4py"),
+    #  REVIEW G102r1: each found green before the review, red after
+    (lambda t: t.replace(CHECKOUT, "actions/checkout@v4", 1), "H4 heavy-tika: an action beyond"),
+    (lambda t: t.replace(SETUP_PYTHON, "actions/setup-python@v5", 1), "H4 heavy-tika: an action beyond"),
+    (lambda t: t.replace("        with:\n          persist-credentials: false\n", "", 1),
+     "H3 heavy-tika: the checkout keeps"),
+    (lambda t: t.replace(FLOOR_INSTALL, FLOOR + " > requirements-floor.txt\n          pip install --no-deps -r "
+                         "requirements-floor.txt", 1), "H5 heavy-tika: a Python install"),
+    (_tika("pip3 install requests"), "H5 heavy-tika: a Python install"),
+    (_tika("echo ${{ github['token'] }}"), "H3 an expression beyond"),
+    (_tika("echo '${{ toJSON(github) }}' > /dev/null"),
+     "H3 an expression beyond"),
+    (_tika("docker pull alpine:latest"), "H5 heavy-tika: a docker command"),
+    (_tika("docker build -t x ."), "H5 heavy-tika: a docker command"),
+    (_tika("export PIP_EXTRA_INDEX_URL=https://example.invalid/simple"),
+     "H5 heavy-tika: the Python installer"),
+    (lambda t: t.replace(TIKA_RUN, TIKA_RUN + "        env:\n          PIP_INDEX_URL: https://example.invalid/simple\n"),
+     "H5 heavy-tika: a step's environment steers"),
+    (_tika("pip config set global.index-url https://example.invalid/s"),
+     "H5 heavy-tika: the Python installer"),
+    (_tika("python -c \"import urllib.request as u; u.urlopen('https://example.invalid/')\""),
+     "H4 heavy-tika: a step runs inline code"),
+    (_tika("cat .github/heavy/cdc/changes.sql"),
+     "H4 heavy-tika: a step reads the made-up"),
+    (_tika("ls >> \"$GITHUB_STEP_SUMMARY\""),
+     "H4 heavy-tika: a step writes the summary"),
+    (_tika("git push origin HEAD:main"), "H6 heavy-tika: a git command"),
+    (_tika("git commit -am x"), "H6 heavy-tika: a git command"),
 ])
 def test_g102_workflow_refusals_name_each_planted_defect(plant, refusal):
     text = WF.read_text(encoding="utf-8")
@@ -465,6 +543,10 @@ def test_g102_compose_files_are_the_projects_pinned_loopback_only_and_hold_no_pa
     ("cdc", lambda t: t.replace('"127.0.0.1:8083:8083"', '"0.0.0.0:8083:8083"'), "H2 postgres: a port published"),
     ("cdc", lambda t: t.replace('network_mode: "service:postgres"', "network_mode: host", 1), "H2 kafka: a network"),
     ("tika", lambda t: t.replace("tags/4.3.0,", "tags/latest,"), "H5 apache/tika:4.3.0: the digest is not"),
+    #  REVIEW G102r1: a host network by a networks key (found green before the review)
+    ("cdc", lambda t: t + "networks:\n  default:\n    name: host\n    external: true\n", "H2 a network declared"),
+    ("tika", lambda t: t.replace('    restart: "no"', '    networks: [outside]\n    restart: "no"'),
+     "H2 tika: a network beyond"),
     ("cdc", lambda t: re.sub(r"(image: apache/kafka:3\.9\.2)@sha256:[0-9a-f]{64}", r"\1", t), "H5 kafka: the image"),
     ("cdc", lambda t: t.replace("${HEAVY_PG_PASSWORD:?made in the job}", "postgres"), "C postgres: POSTGRES_PASSWORD"),
     ("cdc", lambda t: t.replace("${HEAVY_REF_PASSWORD:?made in the job}", "${HEAVY_REF_PASSWORD:-x}"), "C "),
@@ -478,6 +560,46 @@ def test_g102_compose_refusals_name_each_planted_defect(svc, plant, refusal):
     assert bad != text, "the plant did not apply"
     got = compose_refusals(svc, bad)
     assert any(r.startswith(refusal) for r in got), (refusal, got)
+
+
+def floor_requirements_text() -> str:
+    """REVIEW G102r1: the backend job's floor (requirements.txt through FLOOR's filter, its markers read for a CPython
+    3.12 Linux x86_64 runner), each package pinned by every sha256 poetry.lock holds for that version."""
+    import tomllib
+    from packaging.markers import Marker
+    env = {"python_version": "3.12", "python_full_version": "3.12.0", "platform_system": "Linux",
+           "sys_platform": "linux", "platform_python_implementation": "CPython", "implementation_name": "cpython",
+           "platform_machine": "x86_64", "os_name": "posix", "platform_release": "", "platform_version": "",
+           "implementation_version": "3.12.0", "extra": ""}
+    drop = re.compile(FLOOR.split("'")[1])
+    norm = lambda n: re.sub(r"[-_.]+", "-", n).lower()  # noqa: E731
+    lock = tomllib.loads((ROOT / "poetry.lock").read_text(encoding="utf-8"))
+    files = {(norm(p["name"]), p["version"]): p.get("files") or [] for p in lock["package"]}
+    out = ["#  G102, review 1 (2026-12-24): the backend job's floor for .github/workflows/heavy_tools_live.yml ONLY, "
+           "installed",
+           "#  with pip --require-hashes --no-deps --only-binary :all:. requirements.txt through the backend job's filter",
+           "#  (test_w1972_'s), its markers read for CPython 3.12 on Linux x86_64, each package pinned by every sha256",
+           "#  poetry.lock holds for that version. Made by test_g102_heavy_ci.floor_requirements_text(), which the R guard",
+           "#  holds this file equal to: the product's lock stays frozen and is only read."]
+    for raw in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines():
+        ln = raw.strip()
+        m = re.fullmatch(r"([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s;]+)\s*(?:;\s*(.*))?", ln)
+        if not m or drop.match(ln) or (m.group(3) and not Marker(m.group(3)).evaluate(env)):
+            continue
+        hashes = sorted({f["hash"].split(":", 1)[1] for f in files[(norm(m.group(1)), m.group(2))]
+                         if f["hash"].startswith("sha256:")})
+        assert hashes, m.group(1)
+        out.append(f"{m.group(1)}=={m.group(2)} \\")
+        out += [f"    --hash=sha256:{h} \\" for h in hashes[:-1]] + [f"    --hash=sha256:{hashes[-1]}"]
+    return "\n".join(out) + "\n"
+
+
+def test_g102_review1_the_floor_is_hash_pinned_from_the_frozen_lock():
+    """REVIEW G102r1: the floor each job installs is FLOOR's set exactly, each by the lock's hashes (no unhashed pip)."""
+    assert REQUIREMENTS["floor"].read_text(encoding="utf-8") == floor_requirements_text()
+    body = REQUIREMENTS["floor"].read_text(encoding="utf-8")
+    names = set(re.findall(r"(?m)^([A-Za-z0-9][A-Za-z0-9._-]*)==", body))
+    assert len(names) >= 80 and not {"torch", "triton", "torchsde"} & names, len(names)
 
 
 # ── R: the requirement files and the layout files; the product's lock frozen ─────────────────────────────────────
