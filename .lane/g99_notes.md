@@ -238,3 +238,55 @@ carry a person's own assumed figures. The coordinator may prefer to keep FU-3037
 - Up to four pytest runs at once, each in its own copy, against "one test command at a time": the harness asked for it.
 - Two batches of tests passed their time limit; what had not finished was run again in smaller parts.
 - The review commit was amended once, before any push, to add the README's figures.
+
+# Fix run (after the two reviews)
+
+Base: 77efe22a. Product commit: 0802563f. Both fixes were small; no new row (FU-4103 upward unused).
+
+1. G94's peer_revocations.jsonl (interop/revocations.py). Emptied, cut inside a line, unreadable, or in a folder that may
+   not be looked into (lexists answered "no" there) is damage: no peer is current until the repair. Nesting too deep to
+   parse is damage too. Meanwhile peers.revoke, revoke_key, a person's move to revoked or suspended, a stop's suspension
+   and an erasure are still made: marked in the ledger, the damaged record left as it is, appended at the ledger's next
+   write after the repair (review 1's way for a stop). Everything else is refused, nothing written.
+   The stop's suspension and the erasure are included because an EMPTY record stopped neither before; making it damage
+   alone would have made a stop skip the suspension silently and an erasure fail.
+2. ops/snapshots.py NEVER_RESTORED_COUNTS holds interop/admissions.json: 409 at the filing, the restore and the swap. Seen
+   first: with an older copy back, the same key of a used single-use delegation was given a second job.
+
+Recorded on the notes of FU-3056 (1) and FU-3008 (2).
+
+## Departure
+
+test_g94_the_record_is_append_only_written_first_and_fails_closed held that PE.revoke RAISES on a damaged record, the
+opposite of what the brief asks. CHANGED ON PURPOSE: it now holds that the revocation is made in the ledger, that a health
+record and a new key still raise with the ledger unchanged, and, as before, that nobody is admitted and the damaged record
+is not written over. The emptied record joins its list of damages.
+
+Commands ran up to four at once, in separate copies of the commit, against "one test command at a time": the harness
+asked for it.
+
+## Limits
+
+- A record cut at a whole line, or deleted, is not seen as damage: the chain has no witness (FU-4101). The ledger's own
+  marks still refuse.
+- A revocation made while the record is damaged is in the ledger alone until the repair and the next write: an older
+  ledger put back in between forgets it.
+- If mcp/grants.ends.jsonl is damaged too, no single peer or key can be revoked; a stop still can.
+- An older ledger AND older admissions put back by hand together is still possible; no restore does it.
+
+## Tests (python -m pytest -n 1)
+
+- The round's file, G94, G19, G13, G34, G95: 106 passed, 1 failed (G94 fu3034: the copy has no git; green in the worktree).
+- G32, G21, G26, G73, G77, G84, G86, G93, G98: 118 passed, 1 failed (G77 fu3023, a box in a box: red on a clean copy of
+  77efe22a too).
+- Snapshot neighbours G08, G16, G37, G24, G58, G18, G101: 64 passed, 1 skipped, 2 failed (G18, no git in the copy; green
+  in the worktree; red on the base's copy too).
+- Register files G04, G29, G83, G85, G64, G100, G87, G97: 102 passed, 1 skipped, 7 failed: six for the copy's missing git
+  (green in the worktree) and G85 fu3021 (a box in a box; review 2 found it red on 8c12326b).
+- Spine by name, 49 (snapshots, registers, censuses, retention, privacy, ledger): 48 passed, 1 failed: W2800's launcher,
+  in the worktree. Cause: it removes each environment variable naming the repository; the runner sets GIT_CONFIG_VALUE_0
+  and _1 with that path, their count stays, and git then fails ("missing config value"). Shown by removing them by hand.
+  Neither the test nor scripts/ changed in this run. Not worked round: run it where the runner does not set them.
+- followups render and check, census --check and --check-supply, page guard census, threat model, assurance graph, privacy
+  check (no private marker list here): ok.
+- Not run: the spine's quarters (the brief).

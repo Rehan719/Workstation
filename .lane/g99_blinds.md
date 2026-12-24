@@ -93,3 +93,19 @@ the round's file 27 passed; the spine's guards below green.
 | avatars/api.py: the kept code's switch, class and money checks off | the spine's round8_honesty, test_w1508_, test_w2003_, test_w3100_ |
 | appearance_smoke.mjs: a closed row still excuses (FU-3053 marked done) | test_g105_a3_ |
 | README.md: the operation count as the build left it (not planted, found) | test_w499_ |
+
+# The fix run's blinds
+
+How: a copy of the fix run's commit under the run's temp folder, one defect at a time, each file put back after. Run: the
+two test_g99_fix_ guards and G94's append_only guard. Unplanted 3 passed; restored 3 passed.
+
+| defect planted | guard seen red |
+|---|---|
+| revocations.py: an emptied record reads as none (the base's code) | test_g99_fix_a_damaged_ ("a peer was admitted on a damaged record"), and G94's append_only |
+| revocations.py: a folder that may not be looked into reads as none (the base's behaviour) | test_g99_fix_a_damaged_ |
+| revocations.py: nesting too deep to parse not caught (the base's code) | test_g99_fix_a_damaged_ (RecursionError) |
+| peers.py: no act is made over a damaged record (the base's behaviour) | test_g99_fix_a_damaged_, and G94's append_only (StoreUnavailable) |
+| peers.py: EVERY change is made over a damaged record | both (did not raise) |
+| stop.py: the stop's suspension not said to be narrowing | test_g99_fix_a_damaged_ ('approved' == 'suspended') |
+| grants.py: an erasure stops at a damaged record | test_g99_fix_a_damaged_ (StoreUnavailable) |
+| snapshots.py: interop/admissions.json restorable (the base's code) | test_g99_fix_no_restore_ (did not raise Refused) |
