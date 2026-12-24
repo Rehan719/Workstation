@@ -362,8 +362,10 @@ def test_fu2933_a_ruling_phrase_a_scholar_approved_is_read_from_its_versioned_ke
         bo._ruling("Is it halal?")
     body = f"{phrase}\nwould it be wrong"
     (tmp_path / "scholar_roster.json").write_text(json.dumps({"g70-s": {"name": "A made-up scholar"}}), "utf-8")
+    #  G81 (FU-2154), CHANGED ON PURPOSE: an approval carries the fingerprint of the text the scholar was shown, as
+    #  decide() now records it; one without it is withheld (APPROVED_UNSEEN)
     rec = {"state": sr.APPROVED, "body": body, "body_hash": sr.body_hash(body), "reviewer_id": "g70-s",
-           "reviewed_at": "2026-12-20T00:00:00Z"}
+           "reviewed_at": "2026-12-20T00:00:00Z", "seen_hash": sr.body_hash(body)}
     (tmp_path / "scholar_review.json").write_text(json.dumps({bo.RULING_LIST_KEY: rec}), "utf-8")
     assert bo.RULING_LIST_KEY == "board-ruling-phrases:v1"
     with pytest.raises(Refusal) as e:

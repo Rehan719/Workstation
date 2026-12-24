@@ -4904,7 +4904,7 @@
   },
   {
    "id": "domain-pages-and-review",
-   "routes": 12,
+   "routes": 14,
    "pages": 9
   },
   {
@@ -5525,10 +5525,7 @@
  "orphans": {
   "mandatory_clause_without_guard": [],
   "hold_without_release_condition": [],
-  "census_surface_without_slice": [
-   "a surface is in no slice: GET /api/v1/review-checklist (agentic_core.api.review_checklist)",
-   "a surface is in no slice: GET /api/v1/review-checklist/{item} (agentic_core.api.review_checklist)"
-  ],
+  "census_surface_without_slice": [],
   "person_keyed_store_without_retention_row": []
  },
  "claims_beyond_release": [
