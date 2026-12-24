@@ -158,10 +158,13 @@
    "round": "G95",
    "kind": "build-cont",
    "cap": 10.0,
-   "state": "running",
+   "state": "done",
    "start": "2026-12-24T05:33:52Z",
-   "end": null,
-   "cost": null
+   "end": "2026-12-24T06:01:11Z",
+   "cost": 1.578,
+   "turns": 25,
+   "subtype": "success",
+   "nudges": 0
   },
   {
    "run": "g93-build",
@@ -184,8 +187,8 @@
    "cost": null
   }
  ],
- "total_since_2026_12_21": 74.264,
- "committed_incl_running_caps": 132.264,
- "updated": "2026-12-24T05:51:58Z",
+ "total_since_2026_12_21": 75.842,
+ "committed_incl_running_caps": 123.842,
+ "updated": "2026-12-24T06:01:11Z",
  "rule_no_result": "a run without an SDK result counts its token-based estimate x1.5, marked estimated"
 }
