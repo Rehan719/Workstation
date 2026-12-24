@@ -28,6 +28,13 @@ export const PLANTED = '<!doctype html><html lang="en"><head><title>planted</tit
   + '<input id="planted-unlabelled" type="text">'
   + '<label for="labelled-twin">Your name</label><input id="labelled-twin" type="text"></main></body></html>';
 
+/** The text a finding is registered by (G105 review 1): its rule id AND the element axe names, so a row excuses the
+ *  barriers it lists and no other: a new unlabelled field on a listed route, or a new scrolling region, still fails.
+ *  A key's text cannot hold a double quote, so the element's double quotes are written as single ones. */
+export function axeKeyText(f) {
+  return `${f.rule} ${f.target}`.replace(/"/g, "'");
+}
+
 export function axeSource() {
   return readFileSync(require.resolve('axe-core/axe.min.js'), 'utf-8');
 }

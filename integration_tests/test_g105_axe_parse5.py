@@ -12,7 +12,8 @@ Held here (tracked files; the one browser leg runs only where node, the installe
       when the licence words change, and when any other held-class package has no admission;
   A3  THE ENGINE IN THE TESTS: axe-core pinned exactly as a root devDependency, used only by the rendered suite's test
       file and the appearance step's development script; the step runs it on every load and on a planted unlabelled
-      control first, registered findings only by rule id, its seconds said; and the planted leg is red in Chromium;
+      control first, registered findings only by rule id and element, its seconds said; and the planted leg is red in
+      Chromium;
   P1  THE PARSE5 FIX: parse5 8.1.1 (outside the advisory's range >=7.0.0 <8.1.1) and its requirement entities 9.0.0,
       within jsdom's own range (no override, no jsdom bump); no other lock entry moved; the record says fixed; and the
       lock is re-frozen (test_g91_lock_round.py L4's pin, re-pinned with its dated note).
@@ -215,37 +216,70 @@ def test_g105_a3_axe_core_is_a_pinned_dev_dependency_used_by_the_tests_and_the_a
         assert held in test, ("the rendered suite's leg does not hold", held)
     for held in ("readFileSync(require.resolve('axe-core/axe.min.js'), 'utf-8')", "await page.evaluate(source);",
                  "export const AXE_RULES_OFF = { 'color-contrast': { enabled: false } };",
-                 "f.rule === 'label' && f.target === '#planted-unlabelled'", "process.exit(1);", SAID):
+                 "f.rule === 'label' && f.target === '#planted-unlabelled'", "process.exit(1);", SAID,
+                 "return `${f.rule} ${f.target}`.replace(/\"/g, \"'\");"):
         assert held in engine, ("the engine's script does not hold", held)
-    #  the step: the seven checks kept, h. beside them, the planted leg first, every load, registered by rule id only
+    #  the step: the seven checks kept, h. beside them, the planted leg first, every load, registered by rule and element
     for held in ("export const CHECKS = ['appearance', 'overflow', 'contrast', 'legibility', 'focus', 'motion', 'console'];",
                  "export const ENGINE_CHECKS = ['axe'];",
                  "(check !== 'axe' || k.text !== undefined)",
                  "failures.push('planted: axe: the engine did not name the planted unlabelled control');",
-                 "for (const f of await axeFindings(page, AXE)) find('axe', f.rule,",
+                 "for (const f of await axeFindings(page, AXE)) find('axe', axeKeyText(f),",
                  "axe (the rule engine, h.): ${Math.round(axeMs / 100) / 10} s of the ${seconds} s", SAID):
         assert held in look, ("the appearance step does not hold", held)
     assert look.index("planted unlabelled control (axe)") < look.index("for (const appearance of APPEARANCES)")
     said = " ".join(re.findall(r"'[^'\n]*'|`[^`]*`|\"[^\"\n]*\"", look + engine)).lower()
     for word in ("compliant", "conformant", "accessible"):
         assert word not in said, ("the engine's words claim", word)
-    #  the engine's findings on the deep routes are findings: each registered by an open row, by its rule id and its
-    #  route (never a wildcard route, never a key with no rule id), so a new rule or a new route still fails the step
+    #  the engine's findings on the deep routes are findings: each registered by an open row, by its rule id, its route
+    #  and the element axe names (never a wildcard route, never a key with no rule id or no element), so a new barrier -
+    #  a new rule, a new route, or a new element under a listed rule on a listed route - still fails the step (G105
+    #  review 1: registered by rule and route alone, a second unlabelled field on /economy was excused)
     reg = {r["id"]: r for r in _json("docs/FOLLOWUPS.json")["items"]}
     r61 = reg["FU-3053"]
     assert r61["status"] == "open" and "scripts/appearance_smoke.mjs" in r61["files"], r61
     axe_keys = re.findall(r'`appearance smoke: axe (\S+) (dark|light|\*) (375|1280|\*)(?: "([^"`]*)")?`',
                           r61["title"] + " " + r61["why"])
-    assert sorted((k[0], k[3]) for k in axe_keys) == [
-        ("/economy", "label"), ("/economy", "select-name"), ("/genesis", "scrollable-region-focusable"),
-        ("/organism?tab=anatomy", "scrollable-region-focusable"), ("/organism?tab=anatomy", "select-name")], axe_keys
+    assert sorted((k[0], k[2], k[3]) for k in axe_keys) == [
+        ("/economy", "*", "label input[value='1000']"), ("/economy", "*", "label input[value='10000']"),
+        ("/economy", "*", "select-name .flex-wrap.gap-3.items-center > select"),
+        ("/genesis", "1280", "scrollable-region-focusable .overflow-x-auto"),
+        ("/genesis", "375", "scrollable-region-focusable .items-stretch"),
+        ("/organism?tab=anatomy", "*",
+         "scrollable-region-focusable div:nth-child(1) > .max-h-36.overflow-y-auto.space-y-0\\.5"),
+        ("/organism?tab=anatomy", "*", "select-name select")], axe_keys
     for r in reg.values():
         if r.get("status") == "open" and "scripts/appearance_smoke.mjs" in (r.get("files") or []):
             for k in re.findall(r'`appearance smoke: axe (\S+) \S+ \S+(?: "([^"`]*)")?`', r.get("title", "") + " "
                                 + r.get("why", "")):
                 assert k[0] != "*" and k[1], (r["id"], "an axe key excuses a whole rule or every route", k)
-    #  the planted leg in a real browser, where it can run
+                assert re.fullmatch(r"[a-z0-9-]+ \S.*", k[1]), (r["id"], "an axe key names no element", k)
+    #  the step's own matcher, run in node on the register as it is: every listed barrier is excused, a new one is not
     node = shutil.which("node")
+    if node:
+        probe = (
+            "import { readFileSync } from 'node:fs';\n"
+            "const W = process.argv[1];\n"
+            "const js = readFileSync(W + '/scripts/appearance_smoke.mjs', 'utf-8');\n"
+            "const body = js.slice(js.indexOf('const KEY = '), js.indexOf('const known = [];')).replace(\n"
+            "  \"new URL('../docs/FOLLOWUPS.json', import.meta.url)\", JSON.stringify(W + '/docs/FOLLOWUPS.json'));\n"
+            "const { axeKeyText } = await import(W + '/scripts/a11y_axe.mjs');\n"
+            "const by = new Function('readFileSync', body + '; return registeredBy;')(readFileSync);\n"
+            "const out = JSON.parse(process.argv[2]).map(([r, w, rule, target]) =>\n"
+            "  !!by('axe', r, 'dark', w, axeKeyText({ rule, target })));\n"
+            "console.log(JSON.stringify(out));\n")
+        cases = [  # listed (as the engine names them) ...
+                 ["/economy", 375, "label", 'input[value="1000"]'], ["/genesis", 1280, "scrollable-region-focusable",
+                 ".overflow-x-auto"], ["/organism?tab=anatomy", 375, "select-name", "select"],
+                 # ... and new barriers under a listed rule on a listed route
+                 ["/economy", 375, "label", 'input[value="5"]'], ["/genesis", 375, "scrollable-region-focusable",
+                 ".overflow-x-auto"], ["/organism?tab=anatomy", 1280, "select-name", "div > select:nth-child(2)"],
+                 ["/genesis", 1280, "scrollable-region-focusable", ".a-new-strip"], ["/economy", 1280, "label", "#x"]]
+        ran = subprocess.run([node, "--input-type=module", "-e", probe, str(ROOT), json.dumps(cases)], cwd=ROOT,
+                             capture_output=True, text=True, timeout=60)
+        assert ran.returncode == 0, ran.stderr[-600:]
+        assert json.loads(ran.stdout) == [True] * 3 + [False] * 5, ("a new barrier is excused", ran.stdout)
+    #  the planted leg in a real browser, where it can run
     if not node or not (ROOT / "node_modules/axe-core/axe.min.js").is_file() or \
             not (ROOT / "node_modules/playwright").is_dir():
         pytest.skip("node, the installed engine or Playwright is absent: the planted leg runs in the browser job")

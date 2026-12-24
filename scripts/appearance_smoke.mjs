@@ -20,7 +20,8 @@
  *   g. CONSOLE      - no console error;
  *   h. AXE          - G105 (FU-2241; P11.7's MQ32): the accessibility rule engine axe-core, evaluated unmodified in
  *                     the same load (scripts/a11y_axe.mjs: WCAG 2.0/2.1 A and AA rules, colour contrast left to c.);
- *                     each violation is a finding (its rule, impact and element), registered only with its rule id.
+ *                     each violation is a finding (its rule, impact and element), registered only with its rule id
+ *                     and its element.
  *                     Used on the Owner's word of 23 Dec 2026, for tests only (docs/LICENCE_ADMISSIONS.json):
  *                     "yes approve axe-core for tests and allow the parse5 fix". Before any route, the engine is run on a
  *                     planted unlabelled control: when it does not name that control, the run fails (an engine that
@@ -105,7 +106,7 @@ const known = [];
 const started = Date.now();
 const { chromium } = await import('playwright');
 const { standInQuranText } = await import('./qep_text_stood_in.mjs');
-const { axeFindings, axeSource, PLANTED } = await import('./a11y_axe.mjs');
+const { axeFindings, axeKeyText, axeSource, PLANTED } = await import('./a11y_axe.mjs');
 const AXE = axeSource();
 let axeMs = 0;
 //  G80 (FU-3005) - its own Chromium connects nowhere outside this machine (scripts/check_browser_launch.mjs)
@@ -300,7 +301,7 @@ for (const appearance of APPEARANCES) {
         for (const e of errors) find('console', '', e);
         //  h. the rule engine, on the same load
         const t0 = Date.now();
-        for (const f of await axeFindings(page, AXE)) find('axe', f.rule, `${f.rule} (${f.impact}) ${f.target}: ${f.help}`);
+        for (const f of await axeFindings(page, AXE)) find('axe', axeKeyText(f), `${f.rule} (${f.impact}) ${f.target}: ${f.help}`);
         axeMs += Date.now() - t0;
       } catch (err) {
         find('measured', '', `the page could not be measured: ${String(err).slice(0, 160)}`);
