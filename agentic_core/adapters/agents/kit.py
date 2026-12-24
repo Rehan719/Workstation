@@ -203,7 +203,11 @@ def pin_refusal(agent: Agent, program: Any, pins: Optional[Dict[str, Dict[str, A
     """Why this program is not the pinned one, or None: a pin pinned by the Owner's sitting, the program present as a
     regular file, and its sha256 the pin's program_sha256. G93: a pin records two checksums, the downloaded RELEASE
     file's (release_sha256: an archive or a wheel, never started) and the PROGRAM's inside it (program_sha256, the one
-    compared here). A pin without the program's starts nothing: the release's is never taken in its place."""
+    compared here). A pin without the program's starts nothing: the release's is never taken in its place, and a pin
+    whose program_sha256 IS its release_sha256 starts nothing either (G93 review 1): a release file is never started.
+    A WHEEL'S PROGRAM is no file inside it: it is the installed distribution, pinned by the environment's own lock
+    (locks/worker/<name>.txt, record-sha256 of the RECORD that lists every installed file's sha256), which
+    environment_refusal reads; so a wheel-installed agent's program_sha256 stays null until its program is named."""
     try:
         pins = pins if pins is not None else read_pins()
     except (OSError, ValueError, Refused):
@@ -216,6 +220,9 @@ def pin_refusal(agent: Agent, program: Any, pins: Optional[Dict[str, Dict[str, A
     if not isinstance(want, str) or not re.fullmatch(r"[0-9a-f]{64}", want):
         return (f"refused: {agent.product} is not installed here: its pin records the release file's sha256 and not its "
                 "program's, so no program can be checked; nothing was started")
+    if want == pin.get("release_sha256"):
+        return (f"refused: {agent.product}'s pin names the release file's sha256 as its program's: a release file (an "
+                "archive or a wheel) is never started, so no program can be checked; nothing was started")
     if not program or not os.path.isfile(str(program)) or os.path.islink(str(program)):
         return f"refused: {agent.product}'s program is not present here as a file; nothing was started"
     if sha256_file(program) != want:

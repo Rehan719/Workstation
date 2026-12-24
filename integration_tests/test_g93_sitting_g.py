@@ -366,3 +366,35 @@ def test_g93_vendored_the_three_protocols_files_are_byte_for_byte_the_owners():
     joined = "\n".join(f"{f['path'].rsplit('/', 1)[1]} {V.sha256_lf((ROOT / f['path']).read_bytes())}"
                        for f in sorted(a2ui, key=lambda f: f["path"]))
     assert hashlib.sha256(joined.encode()).hexdigest() == "d6e8f621a5aafcafa364822b1f1de0d8f544bd0d91222ffb8f559c5eb95c3050"
+
+
+def test_g93_review1_the_release_files_checksum_is_never_taken_as_the_programs(tmp_path):
+    """Review 1 (security), question (3): what is the program of a wheel? Not the wheel: a wheel is unpacked into an
+    environment and never started, so a wheel file's sha256 proves nothing of what runs. Its program is the installed
+    distribution, which the environment's own lock pins (locks/worker/<name>.txt, record-sha256: the RECORD that lists
+    every installed file's sha256) and environment_refusal reads. So a pin whose program_sha256 is its release_sha256
+    (the wheel's, or an archive's, copied across) starts nothing, whatever file is offered; and the openhands pin says
+    so. Red before review 1: that pin passed with the wheel itself offered as the program."""
+    from agentic_core.adapters.agents import kit
+    wheel = tmp_path / "made_up-1.0-py3-none-any.whl"
+    wheel.write_bytes(b"a made-up wheel\n")
+    w = hashlib.sha256(wheel.read_bytes()).hexdigest()
+    for name in ("openhands", "opencode"):
+        pin = {"status": "pinned", "release_file": wheel.name, "release_sha256": w, "program_sha256": w}
+        why = kit.pin_refusal(kit.AGENTS[name], wheel, {name: pin})
+        assert why is not None and "release file" in why and "nothing was started" in why, (name, why)
+    oh = kit.read_pins()["openhands"]
+    assert oh["release_file"].endswith(".whl") and oh["program"] is None and oh["program_sha256"] is None
+    assert "locks/worker/openhands.txt" in oh["why"] and "record-sha256" in oh["why"]
+
+
+def test_g93_review1_the_gemini_pin_says_its_bundle_is_not_checked_when_it_starts():
+    """FU-3055: only gemini.js is checked; nothing in the kit reads release_sha256, so no pin may say the bundle's other
+    files are checked by it. Red before review 1: the gemini pin said they were 'checked before it is unpacked'."""
+    from agentic_core.adapters.agents import kit
+    code = re.sub(r'"""[\s\S]*?"""', "", (ROOT / "agentic_core/adapters/agents/kit.py").read_text(encoding="utf-8"))
+    assert "release_sha256" not in code.replace('"release_sha256"', "")
+    for n, p in kit.read_pins().items():
+        assert not re.search(r"\bchecked\b", p["why"].split("release_sha256", 1)[-1]) or "not checked" in p["why"], n
+    g = kit.read_pins()["gemini_cli"]["why"]
+    assert "FU-3055" in g and "not checked" in g
