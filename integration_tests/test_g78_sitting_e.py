@@ -187,7 +187,8 @@ def test_g78_ucas_steps_and_the_nations_pages_entered_and_northern_irelands_summ
     assert u["steps_unnumbered"] == ["Adding choices", "Extra information"]
     ni = rows["nidirect-urgent-care-pages"]
     assert "steps" not in ni and len(ni["pages"]) == 5
-    mod = {p["page"].rsplit("/", 1)[1]: p["modified"] for p in ni["pages"]}
+    #  CHANGED ON PURPOSE (G92 landing): sitting F read the same four dates again with their times; the day is held
+    mod = {p["page"].rsplit("/", 1)[1]: (p["modified"] or "")[:10] or None for p in ni["pages"]}
     assert mod == {"urgent-and-emergency-care-services": "2026-11-30",
                    "mental-health-emergency-if-youre-crisis-or-despair": "2026-04-02",
                    "reporting-child-abuse-and-neglect": "2025-10-24",

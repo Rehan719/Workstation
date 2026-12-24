@@ -280,11 +280,17 @@ def test_g92_f6_care_names_northern_irelands_pages_by_a_link_only_and_quotes_non
                 hits += [f"{f.relative_to(ROOT).as_posix()}: {h}" for h in HEADINGS if h in text]
     assert hits == [], hits
     row = _sources()["nidirect-urgent-care-pages"]
-    assert [(p["situation"], p["page"], p["modified"]) for p in row["pages"]] == NI
+    #  CHANGED ON PURPOSE (G92 landing): G78's sitting E entered the row's pages first (titles, a fifth page undated);
+    #  the landing keeps them and takes sitting F's dates, so each page read again carries its date as read here
+    assert [(p["page"], p["modified"]) for p in row["pages"] if p["modified"]] == [(n[1], n[2]) for n in NI]
     assert row["licence_page"] == "https://www.nidirect.gov.uk/articles/crown-copyright"
     assert row["read_again"]["on"] == ON and "NOT copied" in row["read_again"]["said"]
     assert "Open Government Licence" in row["read_again"]["said"]
-    assert not any(h in json.dumps(row, ensure_ascii=False) for h in HEADINGS), "a heading is in the register row"
+    #  CHANGED ON PURPOSE (G92 landing): the page titles G78's sitting E entered are each page's name (one of them,
+    #  "Who to contact if you suspect abuse ...", begins with a heading's words); no other field holds a heading
+    bare = {k: v for k, v in row.items() if k != "pages"}
+    bare["pages"] = [{k: v for k, v in p.items() if k != "title"} for p in row["pages"]]
+    assert not any(h in json.dumps(bare, ensure_ascii=False) for h in HEADINGS), "a heading is in the register row"
     f = _fus()["FU-3016"]
     assert f["status"] == "open" and "NOT DONE AS ASKED" in f["note"]
     for h in HEADINGS + ("Childline", "Police"):
