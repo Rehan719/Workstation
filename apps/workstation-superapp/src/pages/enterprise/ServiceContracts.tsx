@@ -80,7 +80,7 @@ const STATUS_TONE: Record<string, string> = {
   declined:  'text-ink-muted',
   cancelled: 'text-ink-muted',
   offered:   'text-ink-muted',
-  accepted:  'text-highlight',
+  accepted:  'text-accent-2',
   delivered: 'text-accent',
   settled:   'text-ok',
 };
@@ -288,19 +288,19 @@ export const ServiceContracts: React.FC<{ entities: Entity[] }> = ({ entities })
       </div>
 
       {error && (
-        <div role="alert" data-testid="contract-action-error" className="flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
+        <div role="alert" data-testid="contract-action-error" className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2">
           <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
           <p className="text-xs font-bold text-danger leading-relaxed">{error}</p>
         </div>
       )}
       {loadErr && (
-        <div role="alert" data-testid="contracts-load-error" className="flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
+        <div role="alert" data-testid="contracts-load-error" className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2">
           <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
           <p className="text-xs font-bold text-danger leading-relaxed">{loadErr}</p>
         </div>
       )}
       {notice && (
-        <div role="status" className="rounded-xl border border-aura/30 bg-accent/10 px-3 py-2">
+        <div role="status" className="rounded-xl border border-accent/30 bg-accent/10 px-3 py-2">
           <p className="text-xs font-bold text-accent leading-relaxed">{notice}</p>
         </div>
       )}

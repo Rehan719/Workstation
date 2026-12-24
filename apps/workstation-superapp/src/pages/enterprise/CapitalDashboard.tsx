@@ -254,7 +254,7 @@ export const CapitalDashboard: React.FC = () => {
               {fund?.balances_are_incomplete && (
                 <span data-testid="fund-balances-incomplete"
                       title={fund.balances_basis ?? undefined}
-                      className="inline-block mt-1 text-xs font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-warn">
+                      className="inline-block mt-1 text-xs font-bold px-1.5 py-0.5 rounded bg-warn/20 text-warn">
                   may be OVERSTATED — the fund store could not be read whole
                 </span>
               )}
@@ -276,12 +276,12 @@ export const CapitalDashboard: React.FC = () => {
               {fund?.fund_health_is_incomplete && (
                 <span data-testid="fund-health-incomplete"
                       title={fund.fund_health_incomplete_basis ?? undefined}
-                      className="inline-block mt-1 text-xs font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-warn">
+                      className="inline-block mt-1 text-xs font-bold px-1.5 py-0.5 rounded bg-warn/20 text-warn">
                   this health reading is OPTIMISTIC — allocations are missing from it
                 </span>
               )}
             </Card>
-            <Card className="p-6 bg-accent/10 border-aura/20 flex items-center">
+            <Card className="p-6 bg-accent/10 border-accent/20 flex items-center">
               <p className="text-xs font-bold text-ink-muted leading-relaxed">
                 Figures are read from <code>/api/v1/fund/status</code>, in virtual WST. The pool is mostly
                 an Owner-set virtual endowment; what cycles contributed is shown apart, under Fund Capital.
@@ -380,7 +380,7 @@ export const CapitalDashboard: React.FC = () => {
                 that voting is not wired here. */}
             <div className="space-y-6">
                 {changesError && (
-                    <div className="p-4 rounded-2xl border border-red-500/30 bg-red-500/5 text-xs font-bold text-danger">
+                    <div className="p-4 rounded-2xl border border-danger/30 bg-danger/5 text-xs font-bold text-danger">
                         Could not load change requests — {changesError}
                     </div>
                 )}
@@ -405,10 +405,10 @@ export const CapitalDashboard: React.FC = () => {
                                 change.status === 'approved' && change.awaiting_board_ratification
                                     ? 'bg-orange-500/10 text-orange-300'
                                     : change.status === 'implemented' || change.status === 'approved'
-                                    ? 'bg-green-500/10 text-green-500'
+                                    ? 'bg-ok/10 text-green-500'
                                     : change.status === 'rejected'
-                                        ? 'bg-red-500/10 text-danger'
-                                        : 'bg-highlight/10 text-highlight'
+                                        ? 'bg-danger/10 text-danger'
+                                        : 'bg-accent-2/10 text-accent-2'
                             }>{change.status === 'approved' && change.awaiting_board_ratification
                                 ? 'APPROVED BY REVIEW — AWAITING BOARD'
                                 : change.status.replace(/_/g, ' ').toUpperCase()}</Badge>

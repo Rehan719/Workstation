@@ -24,7 +24,7 @@ interface Joined { peer_id: string; peers: string[]; relay: string; you: string 
 interface Line { seq: number; kind: string; text: string; label: string }
 interface Material { seq: number; kind: string; ref: string; label: string }
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 const field = 'bg-transparent border border-strong rounded px-1 text-xs';

@@ -155,7 +155,7 @@ function QMSPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) =>
         <Field label="Domain"><Select value={domain} onChange={setDomain} options={DOMAIN_OPTIONS} /></Field>
         <Field label="Size"><Select value={size} onChange={setSize} options={[{value:'micro',label:'Micro'},{value:'small',label:'Small'},{value:'medium',label:'Medium'},{value:'large',label:'Large'}]} /></Field>
       </div>
-      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 text-info border border-blue-500/30 font-semibold text-sm disabled:opacity-50">
+      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 text-info border border-info/30 font-semibold text-sm disabled:opacity-50">
         {loading ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
         Generate QMS Framework
       </button>
@@ -191,7 +191,7 @@ function BMSPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) =>
         <Field label="Domain"><Select value={domain} onChange={setDomain} options={DOMAIN_OPTIONS} /></Field>
         <Field label="Planning Horizon"><Select value={horizon} onChange={setHorizon} options={[{value:'quarterly',label:'Quarterly'},{value:'annual',label:'Annual'},{value:'3-year',label:'3 Year'}]} /></Field>
       </div>
-      <button onClick={generate} disabled={loading || !org.trim() || !mission.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-green-600/30 hover:bg-green-600/50 text-ok border border-green-500/30 font-semibold text-sm disabled:opacity-50">
+      <button onClick={generate} disabled={loading || !org.trim() || !mission.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-green-600/30 hover:bg-green-600/50 text-ok border border-ok/30 font-semibold text-sm disabled:opacity-50">
         {loading ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
         Generate BMS / OKRs
       </button>
@@ -257,7 +257,7 @@ function EMSPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) =>
         <Field label="Domain"><Select value={domain} onChange={setDomain} options={DOMAIN_OPTIONS} /></Field>
         <Field label="Sector"><Select value={sector} onChange={setSector} options={[{value:'services',label:'Services'},{value:'technology',label:'Technology'},{value:'manufacturing',label:'Manufacturing'},{value:'healthcare',label:'Healthcare'}]} /></Field>
       </div>
-      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 text-ok border border-emerald-500/30 font-semibold text-sm disabled:opacity-50">
+      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 text-ok border border-ok/30 font-semibold text-sm disabled:opacity-50">
         {loading ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
         Generate EMS Framework
       </button>
@@ -289,7 +289,7 @@ function AuditPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) 
         <Field label="Organisation Name"><Input value={org} onChange={setOrg} placeholder="Acme Ltd" /></Field>
         <Field label="Standard"><Select value={standard} onChange={setStandard} options={[{value:'ISO 9001',label:'ISO 9001'},{value:'ISO 14001',label:'ISO 14001'},{value:'ISO 27001',label:'ISO 27001'},{value:'ISO 45001',label:'ISO 45001'}]} /></Field>
       </div>
-      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-yellow-600/30 hover:bg-yellow-600/50 text-yellow-300 border border-yellow-500/30 font-semibold text-sm disabled:opacity-50">
+      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-yellow-600/30 hover:bg-yellow-600/50 text-yellow-300 border border-warn/30 font-semibold text-sm disabled:opacity-50">
         {loading ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
         Generate Audit Schedule
       </button>
@@ -325,7 +325,7 @@ function RiskPanel({ onResult, onFailed }: { onResult: (r: string, prov?: any) =
         <Field label="Context (optional)"><Input value={context} onChange={setContext} placeholder="Key business context..." /></Field>
         <Field label="Number of Risks"><Select value={numRisks} onChange={setNumRisks} options={['5','8','10','15','20'].map(v=>({value:v,label:`${v} risks`}))} /></Field>
       </div>
-      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600/30 hover:bg-red-600/50 text-danger border border-red-500/30 font-semibold text-sm disabled:opacity-50">
+      <button onClick={generate} disabled={loading || !org.trim()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600/30 hover:bg-red-600/50 text-danger border border-danger/30 font-semibold text-sm disabled:opacity-50">
         {loading ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
         Generate Risk Register
       </button>

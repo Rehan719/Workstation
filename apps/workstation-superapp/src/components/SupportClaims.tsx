@@ -84,7 +84,7 @@ export const SupportClaims: React.FC = () => {
   const field = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <section data-testid="support-claims" className="space-y-3">
-      <h2 className="text-xs font-semibold text-highlight">Claims that an output is wrong</h2>
+      <h2 className="text-xs font-semibold text-accent-2">Claims that an output is wrong</h2>
       {readError ? (
         <p data-testid="claims-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read the claims — {readError}

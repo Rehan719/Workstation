@@ -126,8 +126,8 @@ export const HorizonGuardrails: React.FC = () => {
             data-testid="horizon-distress-routes"
             data-route-state={g.distress_routes_state}
             className={`rounded-2xl p-6 border-2 ${g.distress_routes_state === 'SUPPLIED_FRESH'
-              ? 'border-emerald-500/40 bg-emerald-500/5'
-              : 'border-amber-500/60 bg-amber-500/10'}`}
+              ? 'border-ok/40 bg-ok/5'
+              : 'border-warn/60 bg-warn/10'}`}
           >
             <h2 className="text-sm font-semibold text-warn mb-3">
               Human distress route
@@ -236,7 +236,7 @@ export const HorizonGuardrails: React.FC = () => {
           DIFFERENT request succeeds is not an unconditional statement. */}
       <section
         data-testid="horizon-seam"
-        className="rounded-2xl p-6 border-2 border-sky-500/40 bg-sky-500/5 space-y-3"
+        className="rounded-2xl p-6 border-2 border-info/40 bg-info/5 space-y-3"
       >
         <h2 className="text-sm font-semibold text-info">
           The seam in front of the domain routes
@@ -255,11 +255,11 @@ export const HorizonGuardrails: React.FC = () => {
             {/* The backend's own sentences, both of them. No second wording of a claim this
                 load-bearing. */}
             <p className="text-ink-secondary font-bold leading-relaxed">{s.gating_basis}</p>
-            <p className="text-ink-muted text-sm font-bold leading-relaxed border-t border-sky-500/20 pt-3">
+            <p className="text-ink-muted text-sm font-bold leading-relaxed border-t border-info/20 pt-3">
               {s.decision_is_constant}
             </p>
             <p className="text-ink-muted text-sm font-bold leading-relaxed">{s.body_basis}</p>
-            <dl className="grid gap-3 @[640px]:grid-cols-3 pt-3 border-t border-sky-500/20">
+            <dl className="grid gap-3 @[640px]:grid-cols-3 pt-3 border-t border-info/20">
               <div>
                 <dt className="text-xs font-semibold text-ink-muted">
                   Observed this process
@@ -280,7 +280,7 @@ export const HorizonGuardrails: React.FC = () => {
               </div>
             </dl>
             <p className="text-ink-muted text-xs font-bold leading-relaxed">{s.basis}</p>
-            <h3 className="text-xs font-semibold text-ink-muted pt-3 border-t border-sky-500/20">
+            <h3 className="text-xs font-semibold text-ink-muted pt-3 border-t border-info/20">
               Deliberately not observed
             </h3>
             <ul className="space-y-1">

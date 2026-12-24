@@ -24,8 +24,8 @@ export type ChartBasis = 'simulated' | 'measured' | 'entered';
 
 const BASIS: Record<ChartBasis, { label: string; cls: string }> = {
   simulated: { label: 'Simulated', cls: 'text-simulated border-violet-400/40' },
-  measured: { label: 'Measured', cls: 'text-ok border-emerald-400/40' },
-  entered: { label: 'Entered by you', cls: 'text-info border-sky-300/40' },
+  measured: { label: 'Measured', cls: 'text-ok border-ok/40' },
+  entered: { label: 'Entered by you', cls: 'text-info border-info/40' },
 };
 
 interface ChartFrameProps {

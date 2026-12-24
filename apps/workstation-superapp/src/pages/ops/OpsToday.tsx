@@ -35,7 +35,7 @@ const Line: React.FC<{ line: BriefLine }> = ({ line }) => {
   return (
     <li data-testid="ops-today-line" data-record={`${line.record_kind}:${line.record_id}`} className="text-xs text-ink">
       {line.link
-        ? <a href={line.link} className="underline decoration-slate-600 hover:text-highlight">{line.text}</a>
+        ? <a href={line.link} className="underline decoration-slate-600 hover:text-accent-2">{line.text}</a>
         : <span>{line.text} <span className="text-xs text-ink-muted">({line.record_kind} {line.record_id})</span></span>}
     </li>
   );

@@ -88,15 +88,15 @@ const fetchSpecs = () => apiJson<SpecList>('/api/v1/resources/specifications');
 const OUTCOMES = ['produced', 'read', 'assessed', 'specified', 'narrated'];
 const VERDICT_WORD: Record<string, string> = { met: 'met', unmet: 'NOT met', not_assessed: 'not assessed' };
 const VERDICT_STYLE: Record<string, string> = {
-  met: 'border-emerald-500/30 text-ok',
-  unmet: 'border-rose-500/40 text-danger',
+  met: 'border-ok/30 text-ok',
+  unmet: 'border-danger/40 text-danger',
   not_assessed: 'border-strong text-ink-muted',
 };
 const asText = (v: unknown): string => (typeof v === 'string' ? v : JSON.stringify(v));
 
 const STATE_STYLE: Record<string, string> = {
-  available: 'border-emerald-500/30 text-ok',
-  prompt_stage_only: 'border-amber-500/40 text-warn',
+  available: 'border-ok/30 text-ok',
+  prompt_stage_only: 'border-warn/40 text-warn',
   not_checked: 'border-strong text-ink-muted',
 };
 const STATE_WORD: Record<string, string> = {
@@ -300,7 +300,7 @@ export function InstrumentCellPanel() {
           {(avail.resources ?? []).filter(r => r.needs_state === 'unmet').length > 0 && (
             <ul data-testid="cell-needs-unmet" className="space-y-1">
               {avail.resources.filter(r => r.needs_state === 'unmet').map(r => (
-                <li key={r.id} className="text-xs px-2 py-1 rounded-lg border border-rose-500/40 text-danger">
+                <li key={r.id} className="text-xs px-2 py-1 rounded-lg border border-danger/40 text-danger">
                   <span className="font-bold">{r.name}</span> — unavailable. {r.needs_basis}
                 </li>
               ))}
@@ -318,7 +318,7 @@ export function InstrumentCellPanel() {
           {avail.declaration_defects.length > 0 && (
             <ul data-testid="cell-declaration-defects" className="space-y-1">
               {avail.declaration_defects.map(d => (
-                <li key={d.id} className="text-xs px-2 py-1 rounded-lg border border-rose-500/40 text-danger">
+                <li key={d.id} className="text-xs px-2 py-1 rounded-lg border border-danger/40 text-danger">
                   <span className="font-bold">{d.id}</span> — {d.basis}
                 </li>
               ))}
@@ -349,7 +349,7 @@ export function InstrumentCellPanel() {
         <input value={reqs} onChange={e => setReqs(e.target.value)} placeholder="Required capabilities, comma-separated (leave empty for suggestions)"
           aria-label="Required capabilities" className="w-full px-3 py-2 rounded-lg bg-surface border border-subtle text-[12px] text-ink" />
         <button type="button" disabled={busy || !objective.trim()} onClick={() => propose(stated)}
-          className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-info text-xs font-bold disabled:opacity-40">
+          className="px-3 py-1.5 rounded-lg border border-info/40 text-info text-xs font-bold disabled:opacity-40">
           {busy ? 'Working…' : stated.length ? 'Propose a set' : 'Suggest requirements'}
         </button>
         {proposeErr && <p role="alert" data-testid="cell-propose-error" className="text-xs text-danger">{proposeErr}</p>}
@@ -384,7 +384,7 @@ export function InstrumentCellPanel() {
               )}
               <ul className="space-y-1">
                 {proposal.selection.selected.map(s => (
-                  <li key={s.id} className="text-xs px-2 py-1 rounded-lg border border-emerald-500/30 text-ink-secondary">
+                  <li key={s.id} className="text-xs px-2 py-1 rounded-lg border border-ok/30 text-ink-secondary">
                     <span className="font-bold">{s.name}</span> — covers {s.covers.join(', ')}. {s.contract.when_run}.
                     <span className="block text-xs text-ink-muted">What it persists: {s.contract.persists_basis}</span>
                     {s.availability.needs_state === 'not_declared' && (
@@ -459,7 +459,7 @@ export function InstrumentCellPanel() {
                 className="w-full px-3 py-2 rounded-lg bg-surface border border-subtle text-[12px] text-ink" />
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={specBusy} onClick={() => keepSpec(null)}
-                  className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-info text-xs font-bold disabled:opacity-40">
+                  className="px-3 py-1.5 rounded-lg border border-info/40 text-info text-xs font-bold disabled:opacity-40">
                   {specBusy ? 'Working...' : 'Keep as a new specification'}
                 </button>
                 {specDetail && specDetail.is_latest && (
@@ -506,7 +506,7 @@ export function InstrumentCellPanel() {
             <ul className="space-y-1">
               {(specDetail.availability_now ?? []).map(a => (
                 <li key={a.id} data-testid="cell-spec-now"
-                  className={`text-xs px-2 py-1 rounded-lg border ${a.available ? 'border-emerald-500/30 text-ink-secondary' : 'border-rose-500/40 text-danger'}`}>
+                  className={`text-xs px-2 py-1 rounded-lg border ${a.available ? 'border-ok/30 text-ink-secondary' : 'border-danger/40 text-danger'}`}>
                   <span className="font-mono">{a.id}</span>: {a.available ? 'available now' : 'NOT available now'}. {a.because}
                   {a.registration_changed ? ' Its registration is not the one that was proposed.' : ''}
                   {!a.available && (a.equivalents ?? []).length > 0 ? ` Declared equivalent: ${(a.equivalents ?? []).join(', ')}.` : ''}
@@ -514,7 +514,7 @@ export function InstrumentCellPanel() {
               ))}
             </ul>
             <p className="text-xs text-ink-muted">{specDetail.replay?.basis}</p>
-            {specDetail.replay?.is_reproduction === false && <p data-testid="spec-replay-not-reproduction" className="text-xs text-highlight font-bold">Not a reproduction: {specDetail.replay.reproduction_basis}</p>}
+            {specDetail.replay?.is_reproduction === false && <p data-testid="spec-replay-not-reproduction" className="text-xs text-accent-2 font-bold">Not a reproduction: {specDetail.replay.reproduction_basis}</p>}
             <select value={specComp} aria-label="Composition to run this specification through"
               onChange={e => { setSpecComp(e.target.value); setReplay(null); }}
               className="w-full px-3 py-2 rounded-lg bg-surface border border-subtle text-[12px] text-ink">
@@ -526,7 +526,7 @@ export function InstrumentCellPanel() {
               ))}
             </select>
             <button type="button" disabled={specBusy || !specComp} onClick={runSpec}
-              className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-info text-xs font-bold disabled:opacity-40">
+              className="px-3 py-1.5 rounded-lg border border-info/40 text-info text-xs font-bold disabled:opacity-40">
               {specBusy ? 'Working...' : 'Run it again from this specification'}
             </button>
             {replay && (
@@ -582,7 +582,7 @@ export function InstrumentCellPanel() {
               placeholder="Other criteria, one per line. Nothing here can read a run against a sentence, so each is recorded as not assessed."
               className="w-full px-3 py-2 rounded-lg bg-surface border border-subtle text-[12px] text-ink" />
             <button type="button" disabled={vBusy || !runId} onClick={verify}
-              className="px-3 py-1.5 rounded-lg border border-sky-500/40 text-info text-xs font-bold disabled:opacity-40">
+              className="px-3 py-1.5 rounded-lg border border-info/40 text-info text-xs font-bold disabled:opacity-40">
               {vBusy ? 'Working…' : 'Check the run'}
             </button>
           </>

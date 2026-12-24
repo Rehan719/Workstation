@@ -21,7 +21,7 @@ type Fitrah = { aspects: Aspect[]; said: string; empty: boolean; never: string; 
   yours: (Mine & { aspect_id: string })[]; by_aspect: Record<string, Mine[]>; drafts?: Draft[]; kept_here: boolean;
   sign_in: string | null; delivered?: string };
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const field = 'w-full bg-surface border border-strong rounded px-2 py-1 text-xs text-ink';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';

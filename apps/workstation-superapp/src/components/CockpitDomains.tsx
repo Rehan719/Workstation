@@ -72,7 +72,7 @@ const ObjectiveCell: React.FC<{ objective: string; index: number; usageArea?: st
     <div data-testid={`domains-objective-${index}`} className="space-y-1 border-t border-subtle pt-2">
       <p className="text-xs text-ink-secondary">{objective}</p>
       <button type="button" data-testid={`domains-cell-ask-${index}`} disabled={busy} onClick={ask}
-        className="text-xs px-3 py-1 rounded-lg bg-surface-raised text-highlight font-bold">What would deliver this?</button>
+        className="text-xs px-3 py-1 rounded-lg bg-surface-raised text-accent-2 font-bold">What would deliver this?</button>
       {proposal && (
         <div data-testid={`domains-cell-proposal-${index}`} className="text-xs text-ink-muted space-y-1">
           <p>{proposal.what_this_is}</p>
@@ -119,7 +119,7 @@ export const CockpitDomains: React.FC<{ vsbId: string; objectives?: string[]; do
       <div className="grid md:grid-cols-2 gap-3">
         {answer.domains.map(d => (
           <div key={d.domain} data-testid={`cockpit-domain-${d.domain}`} className="p-3 rounded-xl border border-subtle space-y-1">
-            <a href={d.page} className="text-sm font-bold text-highlight underline">{d.label}</a>
+            <a href={d.page} className="text-sm font-bold text-accent-2 underline">{d.label}</a>
             {d.price_said && <p className="text-xs text-ink-muted">{d.price_said}</p>}
             <ul className="space-y-0.5">
               {d.tools.map(t => (
@@ -131,7 +131,7 @@ export const CockpitDomains: React.FC<{ vsbId: string; objectives?: string[]; do
           </div>
         ))}
         <div data-testid="cockpit-domain-qep" className="p-3 rounded-xl border border-subtle space-y-1">
-          <a href={answer.qep.page} className="text-sm font-bold text-highlight underline">{answer.qep.label || answer.qep.name}</a>
+          <a href={answer.qep.page} className="text-sm font-bold text-accent-2 underline">{answer.qep.label || answer.qep.name}</a>
           {answer.qep.price_said && <p className="text-xs text-ink-muted">{answer.qep.price_said}</p>}
         </div>
       </div>

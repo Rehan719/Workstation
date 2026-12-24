@@ -119,7 +119,7 @@ export const KnowledgeHub: React.FC = () => {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search CoE knowledge base…"
-          className="w-full bg-surface/50 border border-subtle rounded-2xl py-5 pl-14 pr-8 text-xl focus:outline-none focus:border-aura transition-all shadow-2xl backdrop-blur-xl font-bold"
+          className="w-full bg-surface/50 border border-subtle rounded-2xl py-5 pl-14 pr-8 text-xl focus:outline-none focus:border-accent transition-all shadow-2xl backdrop-blur-xl font-bold"
         />
       </div>
 
@@ -208,7 +208,7 @@ export const KnowledgeHub: React.FC = () => {
         </div>
         {data?.insights?.length ? (
           data.insights.map((insight, i) => (
-            <div key={i} className="flex items-center justify-between p-6 rounded-2xl bg-surface/40 border border-subtle group hover:border-aura/30 transition-all">
+            <div key={i} className="flex items-center justify-between p-6 rounded-2xl bg-surface/40 border border-subtle group hover:border-accent/30 transition-all">
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 <FileText className="text-accent flex-shrink-0" size={18} />
                 <div className="min-w-0">

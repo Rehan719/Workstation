@@ -38,7 +38,7 @@ export const ScienceVerify: React.FC = () => {
       <label className="text-xs text-ink-muted flex flex-col gap-1">A reference list or a text
         <textarea value={text} onChange={e => setText(e.target.value)} rows={5} className="bg-surface border border-subtle rounded-lg p-2 text-sm text-ink" />
       </label>
-      <button type="button" onClick={check} disabled={!text.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-surface-raised text-highlight">Check the references</button>
+      <button type="button" onClick={check} disabled={!text.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-surface-raised text-accent-2">Check the references</button>
       {said && <p data-testid="science-verify-said" className="text-xs text-warn">{said}</p>}
       {got && (
         <div className="space-y-3">

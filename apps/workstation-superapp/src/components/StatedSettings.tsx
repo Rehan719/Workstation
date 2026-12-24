@@ -56,14 +56,14 @@ export const StatedSettings: React.FC<{ prefs: UserPrefs; update: (patch: Partia
         ))}
       </div>
       <button type="button" data-testid="stated-work" disabled={!all} onClick={() => void work()}
-        className="text-xs font-black uppercase px-2 py-1 rounded border border-aura/40 text-accent">Work out my settings</button>
+        className="text-xs font-black uppercase px-2 py-1 rounded border border-accent/40 text-accent">Work out my settings</button>
       {worked && (
         <div data-testid="stated-worked" className="space-y-1">
           {Object.entries(worked.settings).map(([k, v]) => (
             <p key={k} className="text-xs text-ink-secondary"><span className="font-bold">{k}: {v.value}</span> (from {v.from})</p>
           ))}
           <button type="button" data-testid="stated-use" onClick={() => update(prefsFrom(worked.settings))}
-            className="text-xs font-black uppercase px-2 py-1 rounded border border-aura/40 text-accent">Use these settings</button>
+            className="text-xs font-black uppercase px-2 py-1 rounded border border-accent/40 text-accent">Use these settings</button>
         </div>
       )}
       <p data-testid="stated-said" className="text-xs text-ink-muted">{opts.said}</p>

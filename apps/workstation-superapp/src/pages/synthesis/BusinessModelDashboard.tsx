@@ -63,7 +63,7 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
          {/* W1019 — a "Market Size" card read data.market_size, a field the route never asks the model for and no
              writer of a simulation emits, so it said "—" over every one. Removed, as the alignment card was. */}
-         <StatCard label="ROI Efficiency" value={fmtPct(sim?.aro_efficiency?.resource_optimization_gain)} icon={Zap} color="text-highlight" />
+         <StatCard label="ROI Efficiency" value={fmtPct(sim?.aro_efficiency?.resource_optimization_gain)} icon={Zap} color="text-accent-2" />
          <StatCard label="Swarm Multiplier" value={fmtNum(sim?.bto_roadmap?.implementation_speed_multiplier, "x")} icon={Users} color="text-danger" />
          {/* W460 (P1.12) — a green "GaaS Alignment" card showed a number the MODEL invented in its JSON; the
              constitutional gate never scored this plan. Removed rather than relabelled. */}
@@ -107,7 +107,7 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
             )}
          </Card>
 
-         <Card className="@[440px]:col-span-4 p-8 bg-accent/5 border-aura/20 flex flex-col justify-between">
+         <Card className="@[440px]:col-span-4 p-8 bg-accent/5 border-accent/20 flex flex-col justify-between">
             <div>
                {/* W489 (sweep S5.13, C3) — these were JSX LITERALS: a hard-coded attrition-reduction
                    figure, a constant adoption verdict and a three-quarters-full meter, all rendered
@@ -153,7 +153,7 @@ export const BusinessModelDashboard: React.FC<{ data: any; servedBy?: string | n
           as this run's. */}
       <Card className="p-8 border-subtle bg-overlay/20">
          <h3 className="text-sm font-semibold text-ink mb-6 flex items-center gap-3">
-            <PieChart size={18} className="text-highlight" />
+            <PieChart size={18} className="text-accent-2" />
             Simulation Parameters
          </h3>
          {/* (refutation) The first cut read a parameters array on sim_results that no writer emits, so this

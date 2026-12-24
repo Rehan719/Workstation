@@ -20,7 +20,7 @@ type Slot = { slot: string; role: string; licence_named: string; installed: bool
               latest_environment_run: Latest | null; latest_environment_run_basis: string };
 type Pool = { slots: Slot[]; basis: string; download: string; held: string };
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 
 function installedWords(s: Slot): string {

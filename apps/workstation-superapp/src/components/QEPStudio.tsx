@@ -66,7 +66,7 @@ interface Recall { comparable: boolean; reason?: string; text_similarity?: numbe
 const LOCAL_UID = 'local';
 
 function Chip({ tone, children, title }: { tone: 'ok' | 'warn' | 'dim'; children: React.ReactNode; title?: string }) {
-  const cls = tone === 'ok' ? 'bg-emerald-500/15 text-ok' : tone === 'warn' ? 'bg-amber-500/20 text-warn' : 'bg-surface-raised text-ink-muted';
+  const cls = tone === 'ok' ? 'bg-ok/15 text-ok' : tone === 'warn' ? 'bg-warn/20 text-warn' : 'bg-surface-raised text-ink-muted';
   return <span title={title} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${cls}`}>{children}</span>;
 }
 
@@ -390,7 +390,7 @@ export const QEPStudio: React.FC = () => {
           <div className="flex flex-wrap gap-1.5">
             {Object.entries(qepStatus.components || {}).map(([k, v]) => (
               <span key={k} title={String(v)}
-                className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${/only|no |never|unavailable/i.test(String(v)) ? 'bg-surface-raised text-ink-muted' : 'bg-emerald-500/15 text-ok'}`}>
+                className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${/only|no |never|unavailable/i.test(String(v)) ? 'bg-surface-raised text-ink-muted' : 'bg-ok/15 text-ok'}`}>
                 {k}
               </span>
             ))}
@@ -499,7 +499,7 @@ export const QEPStudio: React.FC = () => {
                       <span className="flex gap-1.5">
                         {!consent.opted_in && consent.may_opt_in && (
                           <button type="button" data-testid="qep-consent-opt-in" onClick={() => void consentAct('opt-in')}
-                            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-accent hover:bg-accent/10">I agree: keep my practice</button>
+                            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-accent/40 text-accent hover:bg-accent/10">I agree: keep my practice</button>
                         )}
                         {consent.opted_in && (
                           <button type="button" data-testid="qep-consent-withdraw" onClick={() => void consentAct('withdraw')}
@@ -512,7 +512,7 @@ export const QEPStudio: React.FC = () => {
                   <button type="button" data-testid="hifz-export" onClick={exportRecord}
                     className="text-xs font-black uppercase px-2 py-0.5 rounded border border-subtle text-ink-secondary hover:text-ink">download my record</button>
                   <button type="button" data-testid="hifz-delete" onClick={() => setAskingDelete(true)}
-                    className="text-xs font-black uppercase px-2 py-0.5 rounded border border-vital/40 text-danger hover:bg-vital/10">delete my record</button>
+                    className="text-xs font-black uppercase px-2 py-0.5 rounded border border-danger/40 text-danger hover:bg-danger/10">delete my record</button>
                   {recordMsg && <span data-testid="hifz-record-message" className="text-xs text-ink-muted">{recordMsg}</span>}
                   {askingDelete && (
                     <AskPerson question="Delete your whole memorisation and award record?" kind="confirmation"
@@ -532,7 +532,7 @@ export const QEPStudio: React.FC = () => {
           <div className="flex flex-wrap gap-1.5 mb-3">
             {(progress?.due_refs ?? []).map(ref => (
               <button key={ref} type="button" onClick={() => openReview(ref)}
-                className={`text-xs font-mono px-2 py-1 rounded-lg border transition-colors ${reviewRef === ref ? 'border-aura/40 text-accent bg-accent/5' : 'border-subtle text-ink-muted hover:text-ink'}`}>{ref}</button>
+                className={`text-xs font-mono px-2 py-1 rounded-lg border transition-colors ${reviewRef === ref ? 'border-accent/40 text-accent bg-accent/5' : 'border-subtle text-ink-muted hover:text-ink'}`}>{ref}</button>
             ))}
             {progress && progress.due_refs.length === 0 && <p className="text-xs text-ink-muted italic">nothing due — schedule ayaat on the left</p>}
             {progress && progress.due_today > progress.due_refs.length && (
@@ -575,7 +575,7 @@ export const QEPStudio: React.FC = () => {
                 </button>
               )}
               {meaning && (
-                <div data-testid="ayah-translation" className="mb-2 p-2 rounded-lg border border-sky-500/20 bg-sky-500/5">
+                <div data-testid="ayah-translation" className="mb-2 p-2 rounded-lg border border-info/20 bg-info/5">
                   <p className="text-xs text-ink-secondary leading-relaxed">{meaning.translation_text}</p>
                   <p className="text-xs text-ink-muted mt-1">
                     {meaning.translator}, {meaning.work} ({meaning.first_published}) · {meaning.source} · edition {meaning.edition}
@@ -588,7 +588,7 @@ export const QEPStudio: React.FC = () => {
               <div className="flex gap-1.5 mb-2">
                 {[0, 1, 2, 3, 4, 5].map(q => (
                   <button key={q} type="button" onClick={() => submitReview(q)} disabled={busy === 'review'}
-                    className={`w-8 h-8 rounded-lg text-xs font-black border transition-colors ${q >= 3 ? 'border-emerald-500/30 text-ok hover:bg-emerald-500/10' : 'border-amber-500/30 text-warn hover:bg-amber-500/10'}`}>{q}</button>
+                    className={`w-8 h-8 rounded-lg text-xs font-black border transition-colors ${q >= 3 ? 'border-ok/30 text-ok hover:bg-ok/10' : 'border-warn/30 text-warn hover:bg-warn/10'}`}>{q}</button>
                 ))}
               </div>
               {reviewResult && (

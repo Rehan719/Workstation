@@ -34,7 +34,7 @@ interface PageAnswer { channel_id: string; messages: MessageRow[]; last_seq: num
 export const NOT_ENCRYPTED =
   "Messages are stored on the platform's server and are readable by it; they are not end-to-end encrypted.";
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const pane = 'rounded-xl border border-subtle bg-overlay p-3 min-h-[12rem]';
 const small = 'text-xs text-ink-muted leading-relaxed';
 
@@ -158,9 +158,9 @@ export const Messages: React.FC = () => {
         : <p className="text-[12px] text-ink-secondary whitespace-pre-wrap">{m.body}</p>}
       {m.links.map((l, i) => <p key={i} className="text-xs text-ink-muted">{l.opens ? `${l.kind}: ${l.title}` : l.title}</p>)}
       <div className="flex gap-2">
-        {!m.reply_to && <button type="button" className="text-xs text-highlight" onClick={() => setThread(m.message_id)}>Thread</button>}
+        {!m.reply_to && <button type="button" className="text-xs text-accent-2" onClick={() => setThread(m.message_id)}>Thread</button>}
         {m.needs_ack && !m.yours && !m.acknowledged_by_you && !m.removed &&
-          <button type="button" className="text-xs text-highlight" onClick={() => act(m, 'ack')}>Acknowledge</button>}
+          <button type="button" className="text-xs text-accent-2" onClick={() => act(m, 'ack')}>Acknowledge</button>}
         {m.yours && !m.removed && <button type="button" className="text-xs text-warn"
           onClick={() => setRemoving({ id: m.message_id, typed: '' })}>Remove…</button>}
       </div>
@@ -215,7 +215,7 @@ export const Messages: React.FC = () => {
             {channel?.meeting && (
               <p data-testid="messages-channel-meeting" className={small}>
                 This is the chat of the meeting {channel.meeting.title}, starting {channel.meeting.starts_at} ({channel.meeting.state}).{' '}
-                <Link data-testid="messages-open-meeting" className="underline text-highlight"
+                <Link data-testid="messages-open-meeting" className="underline text-accent-2"
                   to={`/vsb-cockpit?vsb=${encodeURIComponent(vsb)}&tab=org&meeting=${encodeURIComponent(channel.meeting.meeting_id)}`}>
                   Open the meeting
                 </Link>
@@ -231,7 +231,7 @@ export const Messages: React.FC = () => {
                 <textarea data-testid="messages-draft" aria-label="Write a message" maxLength={4000}
                   className="flex-1 rounded bg-surface text-ink-secondary p-2 text-[12px]" value={draft}
                   onChange={e => setDraft(e.target.value)} />
-                <button type="button" data-testid="messages-send" className="text-xs text-highlight" onClick={send}>Send</button>
+                <button type="button" data-testid="messages-send" className="text-xs text-accent-2" onClick={send}>Send</button>
               </div>
             )}
             {channel && <AiDrafter vsbId={vsb} channelId={channel.channel_id} messageIds={top.filter(m => !m.removed).map(m => m.message_id)} />}

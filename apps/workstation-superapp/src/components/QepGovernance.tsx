@@ -27,7 +27,7 @@ export const QepGovernance: React.FC = () => {
       <ul className="space-y-1">
         {g.bodies.map(b => (
           <li key={b.body_id} data-testid="qep-governance-body" className="border-t border-subtle pt-1">
-            <span className="font-bold">{b.name}</span> · {b.role} · <span className="text-highlight">{b.status}</span>
+            <span className="font-bold">{b.name}</span> · {b.role} · <span className="text-accent-2">{b.status}</span>
             {b.established_on ? ` (${b.established_on})` : ''}
           </li>
         ))}

@@ -45,7 +45,7 @@ export const AskPerson: React.FC<AskPersonProps> = ({ question, kind, options, t
   const waiting = (o: AskOption) => !!typeBack && typeBack.optionId === o.id && typed !== typeBack.text;
   return (
     <div role="dialog" aria-label={question} data-testid="ask-person"
-      className="p-4 rounded-xl border border-amber-500/40 bg-overlay space-y-3">
+      className="p-4 rounded-xl border border-warn/40 bg-overlay space-y-3">
       <p data-testid="ask-question" className="text-sm font-black text-ink">{question}</p>
       <p data-testid="ask-kind" className="text-xs text-ink-muted">{KIND_SAID[kind]}</p>
       {noneRecommended && (

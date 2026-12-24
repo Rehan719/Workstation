@@ -75,7 +75,7 @@ def test_w2409_page_waves_two_and_three_draw_the_semantic_tokens_and_keep_their_
     L1 THE WAVES: scripts/token_codemod.py's WAVE_2 holds every page the item names (VSBCockpit, NativeAI, GenesisJourney,
        ResourceFabric, Settings, the governance, support, marketplace and operations pages) and the AG-UI pages themed in
        the same pass (I18); WAVE_3 the pages later rounds wrote; none of them in SKIPPED, which keeps only the shell,
-       packages/ui, App.tsx, the two pages a brief keeps whole and lib/api.ts;
+       packages/ui, App.tsx and the two pages a brief keeps whole (G79: the class maps run with the waves);
     L2 THE CODEMOD: its dry run over every wave changes nothing (idempotent, and applied); a class a rendered test reads
        through getAttribute('class') is skipped (Scene.test.tsx's), and the table's new danger, warn and info names
        map to semantic names with the text role;
@@ -96,12 +96,14 @@ def test_w2409_page_waves_two_and_three_draw_the_semantic_tokens_and_keep_their_
     assert set(cm.SKIPPED) == {
         "App.tsx", "components/PreviewBanner.tsx", "components/ReviewBand.tsx", "components/TechnicalDetails.tsx",
         "components/layout/CommandPalette.tsx", "components/layout/Dock.tsx", "components/layout/FourthColumn.tsx",
-        "components/layout/Header.tsx", "components/layout/Shell.tsx", "components/layout/Sidebar.tsx", "lib/api.ts",
+        "components/layout/Header.tsx", "components/layout/Shell.tsx", "components/layout/Sidebar.tsx",
         "packages/ui/src/index.tsx", "packages/ui/src/states.tsx", "packages/ui/src/toaster.tsx"}, sorted(cm.SKIPPED)
+    #  CHANGED ON PURPOSE (G79, FU-2975): the class maps' file left SKIPPED and is run with the waves (cm.MAPS; held
+    #  by test_g79_design4.py)
     assert all(cm._path(f).is_file() for f in waves)
 
     out = _codemod_check()
-    assert f"in {len(cm.WAVE_1) + len(waves)} files" in out, out[-200:]
+    assert f"in {len(cm.WAVE_1) + len(waves) + len(cm.MAPS)} files" in out, out[-200:]   # G79: + MAPS, on purpose
     reads = cm.tested_classes()
     assert "text-amber-300" in reads.get("apps/workstation-superapp/src/components/immersive/Scene.tsx", set())
     tok = json.loads(_read("docs/DESIGN_TOKENS.json"))

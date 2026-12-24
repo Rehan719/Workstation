@@ -24,9 +24,9 @@ import { DOMAINS as CANON_DOMAINS, DOMAIN_LABELS } from '../../lib/taxonomy';   
 
 const Chip: React.FC<{ tone: 'ok' | 'warn' | 'bad' | 'dim'; children: React.ReactNode; title?: string }> = ({ tone, children, title }) => (
   <span title={title} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${
-    tone === 'ok' ? 'bg-emerald-500/15 text-ok'
-    : tone === 'warn' ? 'bg-amber-500/20 text-warn'
-    : tone === 'bad' ? 'bg-vital/15 text-danger' : 'bg-surface-raised text-ink-muted'}`}>{children}</span>
+    tone === 'ok' ? 'bg-ok/15 text-ok'
+    : tone === 'warn' ? 'bg-warn/20 text-warn'
+    : tone === 'bad' ? 'bg-danger/15 text-danger' : 'bg-surface-raised text-ink-muted'}`}>{children}</span>
 );
 
 const QEPIntelligence: React.FC = () => {
@@ -115,7 +115,7 @@ const QEPIntelligence: React.FC = () => {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-1">QEP · Intelligence layer</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-1">QEP · Intelligence layer</p>
         <h2 className="text-2xl font-black tracking-tight text-ink uppercase italic">Explainability · Adaptation · Compliance</h2>
         {loadErr && <p role="alert" className="text-xs font-bold text-danger mt-2">{loadErr} — showing nothing rather than stale figures</p>}
       </header>
@@ -131,7 +131,7 @@ const QEPIntelligence: React.FC = () => {
               <input type="number" step={k === 'ease_factor' ? 0.1 : 1} value={(xaiIn as any)[k]}
                 onChange={e => setXaiIn({ ...xaiIn, [k]: Number(e.target.value) })}
                 aria-label={k}
-                className="w-24 bg-surface border border-subtle rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-highlight/50" />
+                className="w-24 bg-surface border border-subtle rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-accent-2/50" />
             </div>
           ))}
           <Button onClick={explain} disabled={busy === 'xai'} className="flex items-center gap-1.5 bg-highlight text-accent-ink text-xs">
@@ -182,7 +182,7 @@ const QEPIntelligence: React.FC = () => {
               <input type="number" step={0.05} min={0} max={1} value={(weights as any)[k]}
                 onChange={e => setWeights({ ...weights, [k]: Number(e.target.value) })}
                 aria-label={k}
-                className="w-24 bg-surface border border-subtle rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-highlight/50" />
+                className="w-24 bg-surface border border-subtle rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-accent-2/50" />
             </div>
           ))}
           <span className={`text-xs font-semibold ${Math.abs(wSum - 1.0) < 0.05 ? 'text-ok' : 'text-warn'}`}>sum {wSum.toFixed(2)}</span>
@@ -218,14 +218,14 @@ const QEPIntelligence: React.FC = () => {
             <label className="text-xs font-semibold text-ink-muted block mb-1">pattern to adapt</label>
             <input value={adapt.pattern} onChange={e => setAdapt({ ...adapt, pattern: e.target.value })}
               aria-label="adaptation pattern" placeholder="e.g. spaced repetition with mastery gates"
-              className="w-full bg-surface border border-subtle rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-highlight/50" />
+              className="w-full bg-surface border border-subtle rounded-lg p-2 text-xs text-ink focus:outline-none focus:border-accent-2/50" />
           </div>
           {(['source_domain', 'target_domain'] as const).map(k => (
             <div key={k}>
               <label className="text-xs font-semibold text-ink-muted block mb-1">{k.replace('_', ' ')}</label>
               <select value={(adapt as any)[k]} onChange={e => setAdapt({ ...adapt, [k]: e.target.value })}
                 aria-label={k}
-                className="text-xs bg-surface border border-subtle rounded-lg px-2 py-2 text-ink focus:outline-none focus:border-highlight/50">
+                className="text-xs bg-surface border border-subtle rounded-lg px-2 py-2 text-ink focus:outline-none focus:border-accent-2/50">
                 {/* W758 (FU-969) — the six canonical domains (§17.1), not a page's own list with 'enterprise' and no Employment */}
                 {CANON_DOMAINS.map(d => <option key={d} value={d}>{DOMAIN_LABELS[d] ?? d}</option>)}
               </select>
@@ -259,9 +259,9 @@ const QEPIntelligence: React.FC = () => {
           <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><ShieldCheck size={13} /> Compliance audit</h3>
           {audit && (
             <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${
-              audit.compliant === true ? 'bg-emerald-500/15 text-ok'
-              : audit.compliant === false ? 'bg-vital/15 text-danger'
-              : 'bg-amber-500/20 text-warn'}`}>
+              audit.compliant === true ? 'bg-ok/15 text-ok'
+              : audit.compliant === false ? 'bg-danger/15 text-danger'
+              : 'bg-warn/20 text-warn'}`}>
               {audit.compliant === true ? 'compliant' : audit.compliant === false ? 'NOT compliant' : 'NOT ESTABLISHED — controls could not run'}
             </span>
           )}

@@ -587,7 +587,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
             const around = (<>
           {renderExtra && renderExtra(result)}
           {(complianceOf(result) === 'fail' || complianceOf(result) === 'review') && (
-            <p data-testid="domain-compliance-chip" className={`text-xs font-semibold rounded-lg p-2 border ${complianceOf(result) === 'fail' ? 'text-danger border-vital/40 bg-vital/10' : 'text-warn border-amber-500/30'}`}>
+            <p data-testid="domain-compliance-chip" className={`text-xs font-semibold rounded-lg p-2 border ${complianceOf(result) === 'fail' ? 'text-danger border-danger/40 bg-danger/10' : 'text-warn border-warn/30'}`}>
               §11 compliance {String(complianceOf(result)).toUpperCase()} — {complianceOf(result) === 'fail' ? 'this output did not pass the constitutional screen' : 'the screen could not clear this output'}
               {/* W643 (FU-620) — when the only match was the person's own words repeated by the floor, the
                   server says so and the reason is printed with the verdict, not left behind it */}
@@ -616,7 +616,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           )}
           {/* W627 (FU-536) — floor output says what was NOT done, where the output is, not only in a badge */}
           {(effectiveProv as any)?.floor_note && !result.floor_note && (
-            <p data-testid="domain-floor-note" className="text-xs text-warn leading-relaxed border border-amber-500/30 rounded-lg p-2">
+            <p data-testid="domain-floor-note" className="text-xs text-warn leading-relaxed border border-warn/30 rounded-lg p-2">
               {(effectiveProv as any).floor_note}
             </p>
           )}
@@ -625,7 +625,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
             <p data-testid="domain-external-ai" className="text-xs text-ink-muted leading-relaxed border border-subtle rounded-lg p-2">{result.external_ai.said}</p>
           )}
           {(effectiveProv as any)?.profile_state === 'not_usable_by_floor' && (
-            <p data-testid="domain-profile-not-usable" className="text-xs text-warn leading-relaxed border border-amber-500/30 rounded-lg p-2">
+            <p data-testid="domain-profile-not-usable" className="text-xs text-warn leading-relaxed border border-warn/30 rounded-lg p-2">
               profile: {(effectiveProv as any).profile_basis || 'the structured floor served this and does not read a saved profile'}
             </p>
           )}
@@ -704,7 +704,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           {primary && (form[primary] || '').trim() && !endpoint.startsWith(ADVICE_SURFACE) && !keepsNothing(endpoint) && (
             <div className="pt-3 border-t border-slate-800/60 flex items-center justify-between gap-3 flex-wrap">
               <p className="text-xs text-ink-muted leading-relaxed max-w-sm">
-                Want to take this further? Commercialise it end-to-end into your own <span className="text-highlight font-bold">VSB IDBO enterprise</span>, run by the heartbeat levers you turn on.
+                Want to take this further? Commercialise it end-to-end into your own <span className="text-accent-2 font-bold">VSB IDBO enterprise</span>, run by the heartbeat levers you turn on.
               </p>
               <Button type="button"
                 onClick={() => { const sid = `seed_${Date.now().toString(36)}`; try { sessionStorage.setItem(`ws_genesis_${sid}`, JSON.stringify({ title, domain: domainSeed, input: primary ? form[primary] : '', output: String(result?.[resultKey] ?? result?.deliverable ?? ''), output_withheld: (!String(result?.[resultKey] ?? result?.deliverable ?? '').trim() && typeof result?.review_note === 'string' && result.review_note ? result.review_note : '') })); } catch { silenceIsRight('the seed handed to the Genesis journey is browser storage is a per-browser convenience that nothing else depends on')(); } navigate(`/genesis?seed=${sid}${domainSeed ? `&domain=${encodeURIComponent(domainSeed)}` : ''}`); }}

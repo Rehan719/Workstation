@@ -51,7 +51,7 @@ export const NotificationPreferencesForm: React.FC = () => {
         Every kind of notice is off until you switch it on{kinds.some(([, k]) => k.fixed) ? ', except one that is always on and cannot be turned off' : ''}. {prefs.in_app_only}
       </p>
       <fieldset className="space-y-2">
-        <legend className="text-xs font-semibold text-highlight">Kinds</legend>
+        <legend className="text-xs font-semibold text-accent-2">Kinds</legend>
         {kinds.map(([id, k]) => (
           <div key={id} className="flex items-start gap-2 text-xs text-ink-secondary">
             <label className="flex items-start gap-2">
@@ -78,7 +78,7 @@ export const NotificationPreferencesForm: React.FC = () => {
         ))}
       </fieldset>
       <fieldset className="space-y-2">
-        <legend className="text-xs font-semibold text-highlight">Quiet period</legend>
+        <legend className="text-xs font-semibold text-accent-2">Quiet period</legend>
         <p className={small}>
           {prefs.quiet ? `Notices made from ${prefs.quiet.from} to ${prefs.quiet.to} (${prefs.quiet.timezone}) are held until ${prefs.quiet.to}.`
             : 'No quiet period is set.'}
@@ -100,7 +100,7 @@ export const NotificationPreferencesForm: React.FC = () => {
         </div>
       </fieldset>
       <fieldset className="space-y-2">
-        <legend className="text-xs font-semibold text-highlight">Daily digest</legend>
+        <legend className="text-xs font-semibold text-accent-2">Daily digest</legend>
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-1 text-xs text-ink-secondary">
             <input type="checkbox" checked={!!prefs.digest?.on}

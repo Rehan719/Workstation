@@ -27,7 +27,7 @@ export const TabState: React.FC<{ tab: string; read: Read<unknown> }> = ({ tab, 
   }
   if (read.state === 'held') {
     return (
-      <p data-testid={`science-held-${tab}`} className="text-xs text-warn border border-amber-500/30 rounded-lg p-3">
+      <p data-testid={`science-held-${tab}`} className="text-xs text-warn border border-warn/30 rounded-lg p-3">
         This tab is held: {read.said}.
       </p>
     );

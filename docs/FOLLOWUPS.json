@@ -36813,7 +36813,7 @@
       "slot": "P11.15",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there. G62b (merged round, 2026-12-22): not built, measured. scripts/contrast_census.py now lists 21 pairs under their floor in dark and 18 in light (0 unregistered), each still named here, over class lists read across a template's branches; the appearance smoke, run in Chromium against the built SPA (17 deep routes, both themes, 375px and 1280px), finds no text under its floor on what it is drawn over on those routes (they do not reach every page named here). Each pair needs its page's class list changed and the census re-written; it stays open for G57's re-run of the token and contrast census.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there. G62b (merged round, 2026-12-22): not built, measured. scripts/contrast_census.py now lists 21 pairs under their floor in dark and 18 in light (0 unregistered), each still named here, over class lists read across a template's branches; the appearance smoke, run in Chromium against the built SPA (17 deep routes, both themes, 375px and 1280px), finds no text under its floor on what it is drawn over on those routes (they do not reach every page named here). Each pair needs its page's class list changed and the census re-written; it stays open for G57's re-run of the token and contrast census. BUILT by G79 (wave 3, Design 4; 2026-12-23), to close at G79's landing under its round id. 18 of the census's 23 failing keys were a template's branches read together (a chip's 'bg-accent text-accent-ink' branch beside its 'text-ink-muted' one): scripts/appearance_census.py now reads each branch apart (drawn_lists: the static text with one string of each ${...}; a joined interpolation is read whole, as before, so no pair is missed). The five real pairs, the body ink on a solid red, green, sky or violet fill (CreatorStudio, DigitalReactor, Factory, CareHub, GovernanceHub, HeartbeatMonitor, ChildMode, SolutionsPlatform), now draw the accent's ink (5.35-7.95 dark, 5.48-7.1 light; HeartbeatMonitor's fill emerald-500, ChildMode's info, SolutionsPlatform's violet-400). docs/CONTRAST_CENSUS.json: 0 pairs under their floor in either theme. Not re-run here: the appearance smoke over the 17 routes (the Arabic check and the census were). test_fu2237_. With the branches read apart the census pairs fewer tints with each name, so the lift and alpha-floor rules (contrast_census.py --propose, held by test_w2402_) were re-run to their fixed point and the token file takes their values: dark slate-600 text #707e93 to #6b7a8e; light slate-500 #4d5f6c to #5e707d, slate-600 #5e6f7b to #62727e, slate-700 to #62727e; light alpha floors aura 1.0 to 0.9, vital 0.8 to 0.85, highlight's dropped; light text emerald-400 #1a673b to #1a6a3b, vital #a9261f to #ae261f (each still at 4.5 or more on every pair the census sees; the appearance smoke re-run after).",
       "slot_source": "page wave 1 (P11.15) moves the pages that draw these pairs to semantic tokens",
       "tier": 2
     },
@@ -43364,7 +43364,7 @@
       "slot": "P11.17",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there. G62b (merged round, 2026-12-22): not built, measured. The codemod's dry run over wave 1 (scripts/token_codemod.py --wave 1) changes 0 literals in 140 files and lists 87 skips: 49 pinned by the appearance census, 20 a rendered test reads a class of by name, 17 an integration test reads, 1 an Arabic node. Each of the 86 non-Arabic skips needs its guard or rendered test changed on purpose to read the page's words or a data-testid; it stays open for a round that takes them file by file.",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. Its ACCEPT is the appearance smoke green without its keys (a built SPA driven in a browser at 375px and 1280px in both themes) or the token codemod's dry run after the rendered tests are changed; the build machine had no browser free for the smoke while G31 (page waves 2-4, the same class strings) was reviewed and not landed, and G57 re-runs the token and contrast census after both. It stays with the shell's design rows for the next round that runs the smoke. Review 2 of G62 (2026-12-22): a browser is free on the build machine now (Node Playwright with Chromium), so scripts/appearance_smoke.mjs can be run and these rows built in a follow-up round there. G62b (merged round, 2026-12-22): not built, measured. The codemod's dry run over wave 1 (scripts/token_codemod.py --wave 1) changes 0 literals in 140 files and lists 87 skips: 49 pinned by the appearance census, 20 a rendered test reads a class of by name, 17 an integration test reads, 1 an Arabic node. Each of the 86 non-Arabic skips needs its guard or rendered test changed on purpose to read the page's words or a data-testid; it stays open for a round that takes them file by file. G79 (wave 3, 2026-12-23): progressed, left open. Not built: each remaining guard must be changed on purpose to read what the page says or a data-testid. The codemod's dry run over wave 1 after G79 (its new fill and border roles applied): 0 changes, 91 skips - 49 appearance-census pins, 21 integration-test strings, 20 rendered-test class reads, 1 Arabic. Too many guards for the round beside its other six rows.",
       "slot_source": "page waves 2-3 (P11.17) run the same codemod over the pages that keep these reads",
       "tier": 3
     },
@@ -48906,7 +48906,7 @@
       "slot": "P6.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT by G79 (wave 3, Design 4; 2026-12-23), to close at G79's landing under its round id. scripts/contrast_census.py's p6 leg (P6_FILES: the 43 component and page files the Phase 6 rounds G46-G57 wrote, read from git at G79) measures every pair drawn in them in both themes: 85 pairs a theme, none under its floor after G79's mends (ChildMode's send button was one), so no row is needed. P6.14 stays open on FU-2964. test_fu2965_.",
       "slot_source": "the 13 Dec ruling (b): G57 re-runs G31's census on the P6 pages",
       "tier": 3,
       "batched_into": {
@@ -49203,7 +49203,7 @@
       "slot": "P11.17",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G79 (wave 3, 2026-12-23): progressed, left open. BUILT: lib/api.ts's provenance, compliance and gate maps draw the semantic names (22 literals; the file left SKIPPED and is run with the waves as token_codemod.MAPS; test_w460_ and test_t1_r10_ changed on purpose to read the semantic names: ok only for a pass, the gate's pass never ok; test_fu2975_). Not built: the guard rewrites for waves 2-4. The dry run after G79: wave 2 50 skips (46 pins, 2 integration strings, 2 rendered reads), wave 3 none, wave 4 80 (37 pins, 18 rendered reads, 4 integration strings, 4 built by a guard, 17 Arabic nodes, which stay).",
       "slot_source": "page waves 2-3 (P11.17): the same codemod, run again once the reads move",
       "tier": 3
     },
@@ -49223,7 +49223,7 @@
       "slot": "P11.17",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT by G79 (wave 3, Design 4; 2026-12-23), to close at G79's landing under its round id. docs/DESIGN_TOKENS.json: ok, warn, danger and info take the bg role (a tint only, roles.tint_only, at 20% or less: at 30% the light theme's own text on its fill falls under 4.5), accent-2 (highlight) text and bg, and border-ok, border-warn, border-danger, border-info, border-accent and border-accent-2 (a border keeps the page's opacity); the table maps the status and brand names. The contrast census measures each fill's own text on it at 5%, 10% and 20% (4.61-12.34, every one at its floor in both themes). The codemod was run again over every wave (922 literals): WAVE_2 2953 to 172 (94.2%), WAVE_3 243 to 3, WAVE_4 1202 to 148, page wave 1 6413 to 577 (recorded in roles.measured and measured_g31). test_fu2976_. High contrast (index.css) names the new fills and edges (bg-ok ... bg-info, border-ok ... border-accent), as test_w2400_ L8 asks of every semantic utility.",
       "slot_source": "page waves 2-3 (P11.17): the table the codemod reads",
       "tier": 3
     },
@@ -50328,7 +50328,7 @@
       "slot": "P11.9",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT by G79 (wave 3, Design 4; 2026-12-23), to close at G79's landing under its round id. The Output sheet stays non-modal (review 1 of D03: the composer below it usable, nothing inert) and now holds Tab, as a dialog: the Dialog's holdTab moves focus in as the panel opens and cycles Tab and Shift+Tab inside it while focus is inside (a tap on the composer moves focus out; from there Tab walks the page). Shell.overlays.w2405.test.tsx drives it (focus in, six Tabs and three Shift+Tabs stay in, the composer still takes focus, Escape returns focus to Output); test_fu3029_. P11.9 is then marked done citing test_w2405_ and the three keyboard tests.",
       "slot_source": "P11.9's own ACCEPT (tab never leaves an open dialog), found unmet by G64's review",
       "tier": 2
     },
@@ -50392,7 +50392,7 @@
       "slot": "P11.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT by G79 (wave 3, Design 4; 2026-12-23), to close at G79's landing under its round id. G79's first browser render found most translated strings drawn at their size's own line height (1.35-1.65): index.css's :lang rule set only the body's. index.css now raises the type scale's line heights in Arabic and Urdu too, except a text with a lang of its own (QEP's Qur'anic text), font-arabic and an element stating its own leading-* (the W2405 L3 digest unchanged). scripts/arabic_line_height_check.mjs serves the built SPA on 127.0.0.1 and reads it in Chromium (en: 102 strings, none at 1.8, body 1.5; ar and ur: 16 translated strings with no leading of their own, all at 1.8, dir=rtl); test_fu3032_ runs it where a built SPA and a browser exist. FU-3054 asks for its step in the spine's browser job. P11.10 is then marked done citing test_w2405_, test_w1826_ and test_fu3032_.",
       "slot_source": "P11.10's own ACCEPT (a rendered Arabic interface string carries the larger line height), found undriven by G64's review 2",
       "tier": 2
     },
@@ -50861,6 +50861,25 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P11.7's MQ32 clause (the rule engine's findings, FU-2241)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3054",
+      "title": "The Arabic and Urdu line-height check runs where a built SPA and a browser are, not in the spine's browser job",
+      "why": "G79 (FU-3032, P11.10): scripts/arabic_line_height_check.mjs serves the built SPA on 127.0.0.1 and reads, in Chromium, that every translated Arabic and Urdu interface string with no leading of its own is drawn at 1.8 and English at the type scale's line heights; test_fu3032_ runs it where apps/workstation-superapp/dist and a Playwright browser exist and skips that leg otherwise, so the backend CI job (no node modules, no build) never runs it, and spine.yml's browser-smoke job (which builds the SPA and has Chromium) has no step for it (its steps after the journey are pinned by test_w2403_). ACCEPT: a step in the browser-smoke job runs the check on every Spine run (placed so test_w2403_'s step order still holds, or that guard changed on purpose), bounded in time, never retried or advisory.",
+      "source": "G79 (wave 3, Design 4)",
+      "found": "2026-12-23",
+      "files": [
+        "scripts/arabic_line_height_check.mjs",
+        ".github/workflows/spine.yml"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P11.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P11.7 (the appearance is checked in CI): the Arabic line-height check G79 built for P11.10 belongs in the same browser job",
       "tier": 2
     }
   ],

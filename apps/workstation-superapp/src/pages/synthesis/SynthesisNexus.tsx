@@ -158,7 +158,7 @@ export const SynthesisNexus: React.FC = () => {
     <div className="space-y-10 pb-24">
       {/* Header */}
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">
           Intelligence Engine · Nexus
         </p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">
@@ -192,15 +192,15 @@ export const SynthesisNexus: React.FC = () => {
                 key={key}
                 className={`p-4 rounded-2xl border transition-all ${
                   done
-                    ? 'bg-highlight/10 border-highlight/20'
+                    ? 'bg-accent-2/10 border-accent-2/20'
                     : active
-                    ? 'bg-accent/10 border-aura/30 animate-pulse'
+                    ? 'bg-accent/10 border-accent/30 animate-pulse'
                     : 'bg-surface border-subtle'
                 }`}
               >
                 <div className="flex items-center gap-2 mb-2">
                   <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                    done ? 'bg-highlight/20' : active ? 'bg-accent/20' : 'bg-surface-raised'
+                    done ? 'bg-accent-2/20' : active ? 'bg-accent/20' : 'bg-surface-raised'
                   }`}>
                     {done
                       ? (outcome === 'partial'
@@ -211,7 +211,7 @@ export const SynthesisNexus: React.FC = () => {
                       : <Icon size={12} className="text-ink-muted" />}
                   </div>
                   <span className={`text-xs font-semibold ${
-                    done ? 'text-highlight' : active ? 'text-accent' : 'text-ink-muted'
+                    done ? 'text-accent-2' : active ? 'text-accent' : 'text-ink-muted'
                   }`}>
                     Layer {i + 1}
                   </span>
@@ -251,7 +251,7 @@ export const SynthesisNexus: React.FC = () => {
             onChange={e => setChallenge(e.target.value)}
             placeholder="Describe what you want to synthesise, design, research, or build. Pick an activity, or leave Auto: a model picks the engine when one is available, otherwise BDP runs by default and the page says so..."
             rows={4}
-            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50 resize-none"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 resize-none"
           />
         </div>
 
@@ -268,13 +268,13 @@ export const SynthesisNexus: React.FC = () => {
                 onClick={() => setActivity(id)}
                 className={`p-3 rounded-xl border text-left transition-all ${
                   activity === id
-                    ? 'bg-highlight/15 border-highlight/40'
+                    ? 'bg-accent-2/15 border-accent-2/40'
                     : 'bg-surface border-subtle hover:border-subtle'
                 }`}
               >
-                <Icon size={14} className={activity === id ? 'text-highlight mb-1.5' : 'text-ink-muted mb-1.5'} />
+                <Icon size={14} className={activity === id ? 'text-accent-2 mb-1.5' : 'text-ink-muted mb-1.5'} />
                 <p className={`text-xs font-semibold ${
-                  activity === id ? 'text-highlight' : 'text-ink-muted'
+                  activity === id ? 'text-accent-2' : 'text-ink-muted'
                 }`}>
                   {label}
                 </p>
@@ -297,7 +297,7 @@ export const SynthesisNexus: React.FC = () => {
                 onClick={() => setDomain(d)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   domain === d
-                    ? 'bg-highlight/20 text-highlight border border-highlight/40'
+                    ? 'bg-accent-2/20 text-accent-2 border border-accent-2/40'
                     : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                 }`}
               >
@@ -345,8 +345,8 @@ export const SynthesisNexus: React.FC = () => {
                 className="w-full flex items-center justify-between p-5 text-left hover:bg-surface-raised/30 transition-all"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-highlight/10 flex items-center justify-center shrink-0">
-                    <Brain size={14} className="text-highlight" />
+                  <div className="w-8 h-8 rounded-xl bg-accent-2/10 flex items-center justify-center shrink-0">
+                    <Brain size={14} className="text-accent-2" />
                   </div>
                   <div>
                     <p className="font-black text-ink text-sm">Cognitive Lenses</p>
@@ -368,7 +368,7 @@ export const SynthesisNexus: React.FC = () => {
                   )}
                   <div className="flex flex-wrap gap-1.5 my-3">
                     {(stageOutcome(cognitiveEvent.data as StageData) === 'failed' ? [] : (cognitiveEvent.data?.engines ?? [])).map(eng => (
-                      <span key={eng} className="px-2 py-0.5 rounded-md bg-highlight/10 text-highlight text-xs font-black uppercase tracking-wider">
+                      <span key={eng} className="px-2 py-0.5 rounded-md bg-accent-2/10 text-accent-2 text-xs font-black uppercase tracking-wider">
                         {eng}
                       </span>
                     ))}
@@ -429,7 +429,7 @@ export const SynthesisNexus: React.FC = () => {
           {/* Engine selection banner */}
           {engineSelectedEvent && (
             <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-surface border border-subtle">
-              {React.createElement(engineIcon(selectedEngine), { size: 12, className: 'text-highlight shrink-0' })}
+              {React.createElement(engineIcon(selectedEngine), { size: 12, className: 'text-accent-2 shrink-0' })}
               {decision?.decided === false ? (
                 //  W1041 - the words are spaced by spaces, not by margins: the text read "defaulted toBDPbecause"
                 <p data-testid="nexus-engine-not-selected" className="text-xs font-semibold text-warn">
@@ -499,18 +499,18 @@ export const SynthesisNexus: React.FC = () => {
 
           {/* Layer 4: Nexus Synthesis */}
           {nexusCompleteEvent && (
-            <Card className="p-0 overflow-hidden border-highlight/30 bg-highlight/5">
+            <Card className="p-0 overflow-hidden border-accent-2/30 bg-accent-2/5">
               <button
                 type="button"
                 onClick={() => setExpanded(expanded === 'nexus' ? null : 'nexus')}
-                className="w-full flex items-center justify-between p-5 text-left hover:bg-highlight/5 transition-all"
+                className="w-full flex items-center justify-between p-5 text-left hover:bg-accent-2/5 transition-all"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-highlight/20 flex items-center justify-center shrink-0">
-                    <Layers size={14} className="text-highlight" />
+                  <div className="w-8 h-8 rounded-xl bg-accent-2/20 flex items-center justify-center shrink-0">
+                    <Layers size={14} className="text-accent-2" />
                   </div>
                   <div>
-                    <p className="font-black text-highlight text-sm uppercase tracking-wide">Nexus Synthesis</p>
+                    <p className="font-black text-accent-2 text-sm uppercase tracking-wide">Nexus Synthesis</p>
                     <p className="text-xs font-bold uppercase text-ink-muted mt-0.5 flex items-center gap-2">
                       Layer 4 · one prompt ·{' '}
                       {nexusCompleteEvent.data?.layers_completed ?? '—'} of {nexusCompleteEvent.data?.layers_total ?? 4} layers ran ·{' '}
@@ -525,7 +525,7 @@ export const SynthesisNexus: React.FC = () => {
                   : <ChevronDown size={14} className="text-ink-muted shrink-0" />}
               </button>
               {expanded === 'nexus' && (
-                <div className="px-5 pb-6 border-t border-highlight/20">
+                <div className="px-5 pb-6 border-t border-accent-2/20">
                   {stageOutcome(nexusCompleteEvent.data as StageData) === 'floor' && (
                     <p className="text-xs font-bold text-warn mt-4">{FLOOR_STAGE_NOTE}</p>
                   )}

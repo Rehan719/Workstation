@@ -65,7 +65,7 @@ export const EntityProfilePanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const input = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <div data-testid="entity-profile" className="space-y-3">
-      <h4 className="text-xs font-semibold text-highlight">Financial profile</h4>
+      <h4 className="text-xs font-semibold text-accent-2">Financial profile</h4>
       {readError ? (
         <p data-testid="entity-profile-unread" role="alert" className="text-xs font-bold text-warn">
           Could not read this entity's profile — {readError}

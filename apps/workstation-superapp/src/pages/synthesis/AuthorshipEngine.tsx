@@ -182,7 +182,7 @@ export const AuthorshipEngine: React.FC = () => {
             onChange={e => setTopic(e.target.value)}
             placeholder="State your scholarly topic, thesis, or central research question in detail..."
             rows={4}
-            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura/50 resize-none"
+            className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent/50 resize-none"
           />
         </div>
 
@@ -200,7 +200,7 @@ export const AuthorshipEngine: React.FC = () => {
                   onClick={() => setGenre(g)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     genre === g
-                      ? 'bg-accent/20 text-accent border border-aura/40'
+                      ? 'bg-accent/20 text-accent border border-accent/40'
                       : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
@@ -223,7 +223,7 @@ export const AuthorshipEngine: React.FC = () => {
                   onClick={() => setCitationStyle(cs)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     citationStyle === cs
-                      ? 'bg-accent/20 text-accent border border-aura/40'
+                      ? 'bg-accent/20 text-accent border border-accent/40'
                       : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
@@ -240,7 +240,7 @@ export const AuthorshipEngine: React.FC = () => {
               {(['standard', 'rigorous', 'exhaustive'] as const).map(r => (
                 <button key={r} type="button" onClick={() => setRigor(r)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    rigor === r ? 'bg-accent/20 text-accent border border-aura/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
+                    rigor === r ? 'bg-accent/20 text-accent border border-accent/40' : 'bg-surface text-ink-muted border border-subtle hover:text-ink'}`}>
                   {r}
                 </button>
               ))}
@@ -262,7 +262,7 @@ export const AuthorshipEngine: React.FC = () => {
                   onClick={() => setDomain(d)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                     domain === d
-                      ? 'bg-accent/20 text-accent border border-aura/40'
+                      ? 'bg-accent/20 text-accent border border-accent/40'
                       : 'bg-surface text-ink-muted border border-subtle hover:text-ink'
                   }`}
                 >
@@ -280,7 +280,7 @@ export const AuthorshipEngine: React.FC = () => {
               value={audience}
               onChange={e => setAudience(e.target.value)}
               placeholder="e.g. academic peers, policymakers..."
-              className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura/50"
+              className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent/50"
             />
           </div>
 
@@ -292,7 +292,7 @@ export const AuthorshipEngine: React.FC = () => {
               value={wordCount}
               onChange={e => setWordCount(e.target.value)}
               placeholder="e.g. 8000"
-              className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-aura/50"
+              className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent/50"
             />
           </div>
         </div>
@@ -385,7 +385,7 @@ export const AuthorshipEngine: React.FC = () => {
 
           {/* Complete banner */}
           {completeEvent && (
-            <Card className="p-6 border-aura/30 bg-accent/5">
+            <Card className="p-6 border-accent/30 bg-accent/5">
               <div className="flex items-center gap-3 mb-3">
                 <Zap size={18} className="text-accent" />
                 <h3 className="font-black text-accent uppercase tracking-widest text-sm">

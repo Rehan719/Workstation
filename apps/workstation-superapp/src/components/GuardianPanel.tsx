@@ -152,7 +152,7 @@ export function GuardianPanel() {
           <p className="font-bold">{c.display_name} (a made-up child, age band {c.age_band})</p>
           <p data-testid="guardian-consent">Consent recorded by {c.who} on {String(c.when).slice(0, 10)}; verified by {c.how_verified}. For: {c.what_for.join('; ')}.</p>
           {c.notice.map(n => (
-            <div key={n.feature} data-testid="guardian-feature" className="pl-2 border-l border-amber-500/40">
+            <div key={n.feature} data-testid="guardian-feature" className="pl-2 border-l border-warn/40">
               <p className="font-semibold">{n.name}: {n.on ? 'on' : 'off'} for this child</p>
               <p>{n.does}</p>
               {n.ai && <p data-testid="guardian-feature-ai">{n.ai}</p>}

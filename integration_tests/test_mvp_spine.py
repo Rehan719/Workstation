@@ -11592,7 +11592,8 @@ def test_w460_compliance_badges_are_evaluated_or_absent(client):
 
     # POSITIVE — the badges that ARE evaluated still render, conditionally on the verdict
     api_ts = (S / "lib/api.ts").read_text(encoding="utf-8")
-    assert "overall === 'pass' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-500'" in api_ts
+    #  CHANGED ON PURPOSE (G79, FU-2975): lib/api.ts's maps draw the semantic names - green (ok) only for a pass
+    assert "overall === 'pass' ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted'" in api_ts
     rfab = (S / "pages/synthesis/ResourceFabric.tsx").read_text(encoding="utf-8")
     assert "gov (intent only): {runResult.org_cascade.governance}" in rfab                 # a constant verdict is never green
     assert "runResult.org_cascade.governance === 'allowed' ? 'bg-emerald" not in rfab
@@ -60862,8 +60863,10 @@ def test_t1_r10_the_gate_reports_what_it_measured_and_marks_nothing_met_from_hea
     assert "return { verdict: 'fail' as const, label: `${prefix} structure fail${cov}${doc}`" in _chip
     #    the pass line itself carries the neutral class, and the colour of a good result is on no line of the chip
     _pass_line = [l for l in _chip.splitlines() if l.lstrip().startswith("if (v) return")]
-    assert len(_pass_line) == 1 and "cls: 'bg-slate-700/40 text-slate-200'" in _pass_line[0], _pass_line
-    assert "emerald" not in _chip, "a structure pass is still drawn as a good result"
+    #  CHANGED ON PURPOSE (G79, FU-2975): lib/api.ts's maps draw the semantic names; the colour of a good result is ok
+    assert len(_pass_line) == 1 and "cls: 'bg-slate-700/40 text-ink-secondary'" in _pass_line[0], _pass_line
+    assert "emerald" not in _chip and not any(c in _chip for c in ("bg-ok", "text-ok", "border-ok")), (
+        "a structure pass is still drawn as a good result")
     assert "`${prefix} pass${cov}" not in _chip and "`${prefix} fail${cov}" not in _chip, "a bare pass or fail is still a label"
     assert "the content was not read" in _api[_api.index("export const QMS_GATE_MEASURES"):_api.index("export const qmsChip")]
     assert "q.qms_basis.includes('content was not read')" in _chip and "${QMS_GATE_MEASURES}" in _chip
@@ -70986,7 +70989,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/reviewer_money_census.py",
                     #  CHANGED ON PURPOSE (merged round G31, review 2, 2026-12-22): the AG-UI census refuses a walk that
                     #  read no file or missed a named reader ("examined nothing", exit 2, nothing written)
-                    "scripts/agui_census.py"]
+                    "scripts/agui_census.py",
+                    #  CHANGED ON PURPOSE (merged round G79, FU-3032): the Arabic line-height check refuses a tree with
+                    #  no built SPA, and a run with fewer than five translated strings ("examined nothing", exit 1)
+                    "scripts/arabic_line_height_check.mjs"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool

@@ -112,7 +112,7 @@ export const DigitalTwins: React.FC = () => {
     <div className="space-y-8 pb-24">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">IDBO · Digital Resources</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">IDBO · Digital Resources</p>
         <h1 className="text-4xl @[640px]:text-5xl font-black tracking-tight text-ink uppercase italic">Digital Twins</h1>
         <p className="text-ink-muted font-bold mt-2 max-w-2xl leading-relaxed">
           Living digital-twin models generated across the organism — including the VSB organisational
@@ -168,7 +168,7 @@ export const DigitalTwins: React.FC = () => {
               {models.map(m => (
                 <div key={m.model_id} onClick={() => open(m)}
                   className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
-                    selected?.model_id === m.model_id ? 'bg-highlight/10 border-highlight/30' : 'bg-overlay/60 border-subtle hover:border-highlight/20'
+                    selected?.model_id === m.model_id ? 'bg-accent-2/10 border-accent-2/30' : 'bg-overlay/60 border-subtle hover:border-accent-2/20'
                   }`}>
                   <div className="min-w-0">
                     <p className="text-xs font-black text-ink truncate">{m.system_name}</p>
@@ -189,7 +189,7 @@ export const DigitalTwins: React.FC = () => {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-black text-ink">{selected.system_name}</h3>
-                {loadingDetail && <Loader2 size={13} className="animate-spin text-highlight" />}
+                {loadingDetail && <Loader2 size={13} className="animate-spin text-accent-2" />}
               </div>
               {(selected as any)._load_error && (
                 <p className="text-xs text-warn font-bold mb-3 leading-relaxed" data-testid="twin-load-error">

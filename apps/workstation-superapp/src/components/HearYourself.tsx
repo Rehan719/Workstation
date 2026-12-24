@@ -160,7 +160,7 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
       <div className="flex flex-wrap gap-1.5 items-center">
         {phase !== 'recording' && (
           <button type="button" data-testid="hear-yourself-start" onClick={() => void start()} disabled={phase === 'asking'}
-            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-accent hover:bg-accent/10">Start recording myself</button>
+            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-accent/40 text-accent hover:bg-accent/10">Start recording myself</button>
         )}
         {phase === 'recording' && (
           <button type="button" data-testid="hear-yourself-stop" onClick={stop}
@@ -174,16 +174,16 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
         )}
         {offerNext && words.length > 0 && cue < words.length - 1 && (
           <button type="button" data-testid="hear-yourself-next-word" onClick={nextWord}
-            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-sky-500/40 text-info">Show the next word</button>
+            className="text-xs font-black uppercase px-2 py-0.5 rounded border border-info/40 text-info">Show the next word</button>
         )}
         {take && (
           <>
             <audio data-testid="hear-yourself-replay" controls src={take} className="h-7" aria-label="Your own recording, played from this tab" />
             <button type="button" data-testid="hear-yourself-discard" onClick={discard}
-              className="text-xs font-black uppercase px-2 py-0.5 rounded border border-vital/40 text-danger">Discard</button>
+              className="text-xs font-black uppercase px-2 py-0.5 rounded border border-danger/40 text-danger">Discard</button>
             {onShare && (
               <button type="button" data-testid="hear-yourself-share" onClick={() => void shareIt()} disabled={sharing}
-                className="text-xs font-black uppercase px-2 py-0.5 rounded border border-sky-500/40 text-info">Share this recording with my educator</button>
+                className="text-xs font-black uppercase px-2 py-0.5 rounded border border-info/40 text-info">Share this recording with my educator</button>
             )}
           </>
         )}

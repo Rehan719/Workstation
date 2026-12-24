@@ -295,14 +295,14 @@ export const LivingMarketplace: React.FC = () => {
                     const isPremium = product.tier === 'Enterprise+';
                     return (
                       <motion.div key={product.slug} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}>
-                        <Card className={`relative h-full flex flex-col group transition-all p-6 ${isPremium ? 'border-highlight/40 hover:border-highlight/70 shadow-lg shadow-highlight/5' : 'hover:border-aura/50'}`}>
+                        <Card className={`relative h-full flex flex-col group transition-all p-6 ${isPremium ? 'border-accent-2/40 hover:border-accent-2/70 shadow-lg shadow-highlight/5' : 'hover:border-accent/50'}`}>
                           {isPremium && (
                             <div className="absolute -top-3 right-6 flex items-center gap-1 px-2.5 py-1 rounded-full bg-highlight text-accent-ink text-xs font-semibold shadow-lg">
                               <Crown size={9} /> Premium
                             </div>
                           )}
                           <div className="flex justify-between items-start mb-5">
-                            <div className={`p-3 rounded-2xl transition-transform group-hover:scale-110 ${isPremium ? 'bg-highlight/10 text-highlight' : 'bg-surface-raised/50 text-accent'}`}>
+                            <div className={`p-3 rounded-2xl transition-transform group-hover:scale-110 ${isPremium ? 'bg-accent-2/10 text-accent-2' : 'bg-surface-raised/50 text-accent'}`}>
                               <PIcon size={22} />
                             </div>
                             <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-overlay text-ink-muted border border-subtle text-right max-w-[110px] leading-tight">
@@ -335,7 +335,7 @@ export const LivingMarketplace: React.FC = () => {
                             ))}
                           </div>
                           <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-800/50">
-                            <Badge variant="outline" className={`font-black text-xs ${isPremium ? 'border-highlight/40 text-highlight' : 'border-subtle text-ink-muted'}`}>
+                            <Badge variant="outline" className={`font-black text-xs ${isPremium ? 'border-accent-2/40 text-accent-2' : 'border-subtle text-ink-muted'}`}>
                               {product.tier}
                             </Badge>
                             {product.live && product.route && (
@@ -377,19 +377,19 @@ export const LivingMarketplace: React.FC = () => {
         </p>
 
         {listingsUnread && (
-          <div role="alert" data-testid="listings-unread" className="mt-4 flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
+          <div role="alert" data-testid="listings-unread" className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2">
             <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
             <p className="text-xs font-bold text-danger leading-relaxed">{listingsUnread}</p>
           </div>
         )}
         {listingsError && (
-          <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
+          <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2">
             <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
             <p className="text-xs font-bold text-danger leading-relaxed">{listingsError}</p>
           </div>
         )}
         {receipt && (
-          <div role="status" className="mt-4 rounded-xl border border-aura/30 bg-accent/10 px-3 py-2">
+          <div role="status" className="mt-4 rounded-xl border border-accent/30 bg-accent/10 px-3 py-2">
             <p className="text-xs font-bold text-accent leading-relaxed">{receipt}</p>
           </div>
         )}
@@ -547,13 +547,13 @@ const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
           <button type="button" onClick={onClose} className="text-ink-muted hover:text-ink text-xs font-black uppercase">close</button>
         </div>
         {dErr && (
-          <div role="alert" className="flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
+          <div role="alert" className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2">
             <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
             <p className="text-xs font-bold text-danger leading-relaxed">{dErr}</p>
           </div>
         )}
         {held && (
-          <div role="alert" className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2">
+          <div role="alert" className="rounded-xl border border-warn/40 bg-warn/10 px-3 py-2">
             {/* W492 (refutation) - a listing held because the screen RAISED did not FAIL a screen; no
                 screen completed. The two reasons are different and the owner acts on them differently. */}
             <p className="text-xs font-bold text-warn leading-relaxed" data-testid="held-reason">
@@ -633,7 +633,7 @@ const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
                 </button>
                 {detail.origin === 'user' && (
                   <button type="button" onClick={() => setAskingRemove(true)} disabled={busy === 'del'}
-                    className="px-3 py-2 bg-vital/20 text-danger font-semibold rounded-xl text-xs disabled:opacity-40">
+                    className="px-3 py-2 bg-danger/20 text-danger font-semibold rounded-xl text-xs disabled:opacity-40">
                     Delete listing
                   </button>
                 )}

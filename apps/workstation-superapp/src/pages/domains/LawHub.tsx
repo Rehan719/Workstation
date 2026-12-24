@@ -317,7 +317,7 @@ export const LawHub: React.FC = () => {
                   {Array.isArray(r?.routed_to_people) && r.routed_to_people.length > 0 ? (
                   /* W874 (FU-1082), W1167 - a question about the person's own case, or on a subject that is
                      regulated advice, is routed to people: who they are */
-                  <div data-testid="law-routed-to-people" className="p-3 rounded-xl bg-overlay border border-amber-500/30 space-y-1">
+                  <div data-testid="law-routed-to-people" className="p-3 rounded-xl bg-overlay border border-warn/30 space-y-1">
                     <HelpFromAPerson places={r.routed_to_people} heading="Help from a person" tone="text-warn" />
                   </div>
                 ) : null}

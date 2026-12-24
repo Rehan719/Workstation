@@ -31,7 +31,7 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
   };
   const sec = (ms: number) => (ms / 1000).toFixed(2);
   return (
-    <section data-testid="recitation-scoring" aria-label="Recitation scoring, held from the public" className="mt-2 p-2 rounded-lg border border-amber-500/30 bg-overlay/60">
+    <section data-testid="recitation-scoring" aria-label="Recitation scoring, held from the public" className="mt-2 p-2 rounded-lg border border-warn/30 bg-overlay/60">
       <p data-testid="recitation-scoring-band" className="text-xs font-semibold text-warn">{hold.said}</p>
       {aiLabelOf(hold) && <AiLabel block={aiLabelOf(hold)} />}
       {/* review 1 (G53) - the scope answer is drawn only under its label too: without the block it draws no scope */}
@@ -47,7 +47,7 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
       <p data-testid="recitation-scoring-teacher" className="mt-1 text-xs text-ink-secondary">{hold.teacher_said}</p>
       <p className="text-xs text-ink-muted">{hold.calibration_said} {hold.kept_said} {hold.human_recitation_said}</p>
       <button type="button" data-testid="recitation-send" onClick={() => void send()} disabled={!take || busy}
-        className="mt-1 text-xs font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-accent disabled:opacity-40">
+        className="mt-1 text-xs font-black uppercase px-2 py-0.5 rounded border border-accent/40 text-accent disabled:opacity-40">
         {busy ? 'Sending...' : 'Send this take for scoring'}
       </button>
       {!take && <p data-testid="recitation-no-take" className="text-xs text-ink-muted">Record yourself above first; nothing is sent until you press Send.</p>}

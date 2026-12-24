@@ -59,7 +59,7 @@ export function TellSomeone({ home, page }: { home: Home; page: string }) {
           <textarea data-testid="tell-someone-text" value={text} onChange={e => setText(e.target.value)} rows={3}
             className="w-full rounded-xl p-2 text-slate-900" aria-label="What would you like to tell someone?" />
           <button type="button" data-testid="tell-someone-send" disabled={!text.trim()} onClick={() => { void send(); }}
-            className="px-4 py-2 rounded-xl bg-sky-600 text-ink font-bold">Send</button>
+            className="px-4 py-2 rounded-xl bg-info text-accent-ink font-bold">Send</button>
         </div>
       )}
       {said && <p data-testid="tell-someone-said" role="status" className="text-sm text-ink">{said}</p>}

@@ -32,7 +32,7 @@ type Duas = { topics: Topic[]; ayat: { reference: string; ref: string }[]; said:
 type Guidance = { topics: string[]; texts: { guidance_id: string; text: string; approved?: string }[]; said: string;
   drafts?: { text: string; band: string; withheld_because: string }[] };
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const field = 'bg-surface border border-strong rounded px-2 py-1 text-xs text-ink';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';

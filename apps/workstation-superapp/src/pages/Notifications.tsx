@@ -14,7 +14,7 @@ export interface NoticeRow {
 }
 interface ListAnswer { notices: NoticeRow[]; in_app_only: string }
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 
 export const Notifications: React.FC = () => {

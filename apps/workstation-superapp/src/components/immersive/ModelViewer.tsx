@@ -89,7 +89,7 @@ export const ModelViewer: React.FC<{ modelId: string; annotations: Annotation[] 
   const row = verdict.row;
   return (
     <section data-testid="model-viewer" aria-label="Equipment and procedures" className="space-y-2">
-      <p data-testid="model-simulated" className="text-xs font-bold text-highlight">This scene is {SIMULATED}.</p>
+      <p data-testid="model-simulated" className="text-xs font-bold text-accent-2">This scene is {SIMULATED}.</p>
       {xr && (
         <button type="button" data-testid="model-enter-vr" className="text-xs font-bold text-accent underline"
           onClick={() => setXrSaid(VR_SAID)}>Enter VR ({SIMULATED})</button>

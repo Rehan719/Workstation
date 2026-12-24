@@ -484,7 +484,7 @@ export const SynthesisStudio: React.FC = () => {
           onChoose={id => { const f = asking; setAsking(null); if (id === 'delete') void deleteAsked(f.file_id); }} />
       )}
       {errorMsg && (
-        <div role="alert" className="flex items-center justify-between gap-4 px-5 py-3 rounded-2xl bg-vital/10 border border-vital/30 text-danger text-xs font-black uppercase tracking-widest">
+        <div role="alert" className="flex items-center justify-between gap-4 px-5 py-3 rounded-2xl bg-danger/10 border border-danger/30 text-danger text-xs font-black uppercase tracking-widest">
           <span>{errorMsg}</span>
           <button type="button" onClick={() => setErrorMsg(null)} aria-label="Dismiss error" title="Dismiss" className="shrink-0 hover:text-ink transition-colors">✕</button>
         </div>
@@ -562,7 +562,7 @@ export const SynthesisStudio: React.FC = () => {
         {generating && (
           <div className="flex-1 overflow-y-auto custom-scrollbar space-y-4">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-6 h-6 rounded-full border-2 border-aura animate-spin border-t-transparent shrink-0" />
+              <div className="w-6 h-6 rounded-full border-2 border-accent animate-spin border-t-transparent shrink-0" />
               <p className="text-accent font-black uppercase tracking-[0.3em] text-xs">Synthesising…</p>
             </div>
             {outputTypes.map(type => {
@@ -598,7 +598,7 @@ export const SynthesisStudio: React.FC = () => {
             {/* W1975 (F05) - every output floor-served: said first, in plain words, before anything the fallback produced */}
             {floorCalls > 0 && <div className="mb-6"><NoModelNotice calls={floorCalls} what="this synthesis" /></div>}
             <div className="flex items-center gap-4 mb-8">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-ok flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-ok/10 text-ok flex items-center justify-center shrink-0">
                 <CheckCircle2 size={20} />
               </div>
               <div>
@@ -826,7 +826,7 @@ export const SynthesisStudio: React.FC = () => {
                                   <p className="text-sm text-ink-secondary leading-relaxed">{spec.description}</p>
                                 )}
                                 {spec.value_proposition && (
-                                  <div className="p-3 rounded-xl bg-accent/5 border border-aura/20">
+                                  <div className="p-3 rounded-xl bg-accent/5 border border-accent/20">
                                     <p className="text-xs font-semibold text-accent mb-1">Value Proposition</p>
                                     <p className="text-xs text-ink-secondary">{spec.value_proposition}</p>
                                   </div>
@@ -944,7 +944,7 @@ export const SynthesisStudio: React.FC = () => {
                         : (f.extraction_basis || 'this file has not been read by the platform')}`}
                     className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
                       active
-                        ? 'bg-accent/10 border-aura text-ink'
+                        ? 'bg-accent/10 border-accent text-ink'
                         : 'bg-surface-raised border-subtle text-ink-muted hover:border-strong hover:text-ink-secondary'
                     }`}
                   >
@@ -954,7 +954,7 @@ export const SynthesisStudio: React.FC = () => {
                         living in a hover title is itself the defect. A file the platform has not read
                         contributes nothing to any output, and the chip says so on its face. */}
                     {f.in_knowledge_base === false && (
-                      <span className="text-xs font-black uppercase px-1 rounded bg-amber-500/15 text-warn shrink-0"
+                      <span className="text-xs font-black uppercase px-1 rounded bg-warn/15 text-warn shrink-0"
                             data-testid={`ingest-unread-${f.file_id}`}>not read</span>
                     )}
                     {active && <CheckSquare size={9} className="text-accent shrink-0" />}
@@ -1095,7 +1095,7 @@ export const SynthesisStudio: React.FC = () => {
                   {...pressedAttrs}
                   className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl border text-center transition-all ${
                     active
-                      ? 'bg-accent text-accent-ink border-aura shadow-lg shadow-aura/10'
+                      ? 'bg-accent text-accent-ink border-accent shadow-lg shadow-aura/10'
                       : 'bg-surface-raised border-subtle text-ink-muted hover:border-strong hover:text-ink-secondary'
                   }`}
                 >
@@ -1117,7 +1117,7 @@ export const SynthesisStudio: React.FC = () => {
             <input type="file" className="hidden" onChange={handleFileUpload} disabled={ingesting} />
             <span className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-black uppercase tracking-wider transition-all select-none ${
               ingesting
-                ? 'bg-accent/10 border-aura text-accent cursor-wait'
+                ? 'bg-accent/10 border-accent text-accent cursor-wait'
                 : 'bg-surface-raised border-subtle text-ink-muted hover:text-ink hover:border-strong cursor-pointer'
             }`}>
               {ingesting ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
@@ -1131,7 +1131,7 @@ export const SynthesisStudio: React.FC = () => {
             onClick={() => setShowUrlBar(v => !v)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-black uppercase tracking-wider transition-all ${
               showUrlBar
-                ? 'bg-accent/10 border-aura text-accent'
+                ? 'bg-accent/10 border-accent text-accent'
                 : 'bg-surface-raised border-subtle text-ink-muted hover:text-ink hover:border-strong'
             }`}
           >
@@ -1145,7 +1145,7 @@ export const SynthesisStudio: React.FC = () => {
             onClick={() => setShowPaste(v => !v)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-black uppercase tracking-wider transition-all ${
               showPaste
-                ? 'bg-accent/10 border-aura text-accent'
+                ? 'bg-accent/10 border-accent text-accent'
                 : 'bg-surface-raised border-subtle text-ink-muted hover:text-ink hover:border-strong'
             }`}
           >
@@ -1159,7 +1159,7 @@ export const SynthesisStudio: React.FC = () => {
             onClick={() => setShowHistory(v => !v)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-black uppercase tracking-wider transition-all ${
               showHistory
-                ? 'bg-accent/10 border-aura text-accent'
+                ? 'bg-accent/10 border-accent text-accent'
                 : 'bg-surface-raised border-subtle text-ink-muted hover:text-ink hover:border-strong'
             }`}
           >

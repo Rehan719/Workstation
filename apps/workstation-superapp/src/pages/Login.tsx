@@ -143,13 +143,13 @@ export const Login: React.FC = () => {
   return (
     <div className="max-w-lg mx-auto space-y-8 pb-24 pt-10">
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-2">Workstation IDBO · Access</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">Workstation IDBO · Access</p>
         <h1 className="text-4xl font-black tracking-tight text-ink uppercase italic">Sign in</h1>
       </header>
 
       {/* W1253 - a session that ended says so, in plain words, and what happens once the person signs in again */}
       {ended && who?.mode !== 'authenticated' && (
-        <Card className="p-5 border-sky-500/30 bg-sky-500/5">
+        <Card className="p-5 border-info/30 bg-info/5">
           <div role="status" data-testid="session-ended" className="space-y-1">
             <p className="text-sm text-info font-bold">{endedWhy ?? 'Your session ended. Sign in again to carry on.'}</p>
             {back !== '/' && (
@@ -163,7 +163,7 @@ export const Login: React.FC = () => {
       )}
 
       {who?.mode === 'auth-off' && (
-        <Card className="p-5 border-amber-500/30 bg-amber-500/5">
+        <Card className="p-5 border-warn/30 bg-warn/5">
           <p className="text-xs text-warn font-bold flex items-center gap-2"><ShieldCheck size={14} />
             Single-user mode — authentication is currently OFF (AUTH_ENABLED=false), so the whole
             platform is open without a sign-in. Multi-user isolation activates when the Owner enables auth.</p>
@@ -185,7 +185,7 @@ export const Login: React.FC = () => {
           <input data-testid="second-factor-code" value={code} onChange={e => setCode(e.target.value)}
             placeholder={useRecovery ? 'Recovery code' : '6-digit code'} autoComplete="one-time-code"
             inputMode={useRecovery ? 'text' : 'numeric'} onKeyDown={e => e.key === 'Enter' && verify()}
-            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
+            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50" />
           <div className="flex items-center gap-3">
             <Button onClick={verify} disabled={busy || !code.trim()} data-testid="second-factor-verify" className="flex items-center gap-2 bg-highlight text-accent-ink text-sm">
               {busy ? <Loader2 size={15} className="animate-spin" /> : <KeyRound size={15} />} Verify
@@ -205,16 +205,16 @@ export const Login: React.FC = () => {
 
       {who?.mode === 'authenticated' ? (
         <Card className="p-6 space-y-3">
-          <p className="text-sm text-ink font-black">Signed in as {who.username} <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-highlight/15 text-highlight ml-1">{who.role}</span></p>
+          <p className="text-sm text-ink font-black">Signed in as {who.username} <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-accent-2/15 text-accent-2 ml-1">{who.role}</span></p>
           <Button onClick={logout} className="bg-surface-raised text-ink text-xs">Sign out</Button>
         </Card>
       ) : step ? null : (
         <Card className="p-6 space-y-4">
           <input value={username} onChange={e => setUsername(e.target.value)} placeholder="Username" autoComplete="username"
-            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
+            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50" />
           <input value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" type="password" autoComplete="current-password"
             onKeyDown={e => e.key === 'Enter' && login()}
-            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-highlight/50" />
+            className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50" />
           <div className="flex items-center gap-3">
             <Button onClick={login} disabled={busy || !username.trim() || !password} className="flex items-center gap-2 bg-highlight text-accent-ink text-sm">
               {busy ? <Loader2 size={15} className="animate-spin" /> : <LogIn size={15} />} Sign in
@@ -237,7 +237,7 @@ export const Login: React.FC = () => {
 
       {/* W297 — self-serve signup: rendered ONLY when the Owner's flag is genuinely on */}
       {who?.mode !== 'authenticated' && cfg?.self_serve_signup_enabled && (
-        <Card className="p-6 space-y-3 border-emerald-500/30">
+        <Card className="p-6 space-y-3 border-ok/30">
           <p className="text-xs font-semibold text-ok flex items-center gap-2"><UserPlus size={13} /> Create an account (Owner-enabled self-serve)</p>
           <div className="grid grid-cols-1 @[480px]:grid-cols-2 gap-2">
             <input value={su.username} onChange={e => setSu({ ...su, username: e.target.value })} placeholder="Username (≥3 chars)"
@@ -246,14 +246,14 @@ export const Login: React.FC = () => {
               className="bg-surface border border-subtle rounded-lg p-2.5 text-sm text-ink" />
           </div>
           <div className="flex items-center gap-3">
-            <Button onClick={signup} className="bg-emerald-500/20 text-ok text-xs">Create account</Button>
+            <Button onClick={signup} className="bg-ok/20 text-ok text-xs">Create account</Button>
             {suMsg && <p className="text-xs text-ink-muted">{suMsg}</p>}
           </div>
         </Card>
       )}
 
       {who?.mode === 'authenticated' && who.role === 'admin' && (
-        <Card className="p-6 space-y-3 border-sky-500/30">
+        <Card className="p-6 space-y-3 border-info/30">
           <p className="text-xs font-semibold text-info flex items-center gap-2"><UserPlus size={13} /> Add a user (Owner-curated registration)</p>
           <div className="grid grid-cols-1 @[480px]:grid-cols-3 gap-2">
             <input value={nu.username} onChange={e => setNu({ ...nu, username: e.target.value })} placeholder="Username"
@@ -266,7 +266,7 @@ export const Login: React.FC = () => {
             </select>
           </div>
           <div className="flex items-center gap-3">
-            <Button onClick={addUser} className="bg-sky-500/20 text-info text-xs">Create user</Button>
+            <Button onClick={addUser} className="bg-info/20 text-info text-xs">Create user</Button>
             {nuMsg && <p className="text-xs text-ink-muted">{nuMsg}</p>}
           </div>
         </Card>

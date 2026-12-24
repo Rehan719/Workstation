@@ -24,8 +24,10 @@ THE PARSE RULES (each is a way this instrument could report a count it does not 
   - UNRESOLVED: a class built at run time (ROLE-${...}, ROLE-PALETTE-${...}, 'ROLE-' + x) cannot be counted; each such
     site is listed by line as UNRESOLVED, never skipped.
   - PAIRS (for scripts/contrast_census.py): a class list is one quoted string or one template literal; every text
-    colour and background colour written in it without a variant prefix is a pair. A template's branches are read
-    together, so a pair may be listed that one branch alone never draws: the census over-reports rather than misses.
+    colour and background colour written in it without a variant prefix is a pair. G79 (FU-2237): a template's
+    branches are told apart (drawn_lists: its static text with one string of each ${...}, or none), so a pair one
+    branch alone never draws is not listed; an interpolation that joins strings is read whole with the static text,
+    as before: the census over-reports rather than misses.
   - PINNED: a line of integration_tests/*.py where a one-line string literal holding a colour class or a small size
     is followed by ` in ` (a positive membership assert), inside a test that names the file; listed under the file
     whose text holds that literal (exactly, or with white space collapsed), with the test's name and the line.
@@ -194,6 +196,45 @@ def file_set(root: pathlib.Path, app_source: pathlib.Path | None = None, overrid
     return pages, files, head
 
 
+_QUOTED = re.compile(r"'[^'\n]*'|\"[^\"\n]*\"")
+_BRANCHES_CAP = 64
+
+
+def drawn_lists(lit: str) -> list[str]:
+    """G79 (FU-2237) - the class lists one literal can draw. A quoted string is one list. A template literal is its
+    static text with, from each ${...}, one of the strings quoted in it (or none): the branches of a ternary or an
+    `&&` are told apart, so a pair one branch alone never draws is not listed. An interpolation that joins strings
+    (+, a comma, an array, a nested template) is read whole, with the static text, as before; so is a template with
+    more than 64 combinations. Every class list a branch can draw is still read: the census never misses a pair."""
+    if not lit.startswith("`"):
+        return [lit]
+    body, static, alts, i = lit[1:-1], [], [], 0
+    while i < len(body):
+        j = body.find("${", i)
+        if j < 0:
+            static.append(body[i:])
+            break
+        static.append(body[i:j])
+        depth, k = 1, j + 2
+        while k < len(body) and depth:
+            depth += {"{": 1, "}": -1}.get(body[k], 0)
+            k += 1
+        expr = body[j + 2:k - 1]
+        blank = _QUOTED.sub("''", expr)
+        if re.search(r"[+,\[\]`]", blank):
+            static.append(" " + expr + " ")
+        else:
+            alts.append([q.group(0)[1:-1] for q in _QUOTED.finditer(expr)] + [""])
+        i = k
+    combos = 1
+    for a in alts:
+        combos *= len(a)
+    if combos > _BRANCHES_CAP:
+        return [lit]
+    base = " ".join(static)
+    return [base + " " + " ".join(choice) for choice in itertools.product(*alts)] if alts else [base]
+
+
 def measure_file(text: str, tokens: dict, rx=None) -> dict:
     colour, semantic, sem = rx or _rx(tokens)
     names: dict[str, collections.Counter] = {}
@@ -212,27 +253,30 @@ def measure_file(text: str, tokens: dict, rx=None) -> dict:
                 text_colours[sem[cls] + (f"/{_norm_alpha(m.group('alpha'))}" if m.group("alpha") else "")] += 1
     pairs = collections.Counter()
     for lit in LITERAL.finditer(text):
-        chunk = lit.group(0)
-        if "text-" not in chunk or "bg-" not in chunk:
+        whole = lit.group(0)
+        if "text-" not in whole or "bg-" not in whole:
             continue
-        fg, bg = set(), set()
-        for m in colour.finditer(chunk):
-            if m.group("var"):
-                continue
-            key = m.group("name") + (f"/{_norm_alpha(m.group('alpha'))}" if m.group("alpha") else "")
-            if m.group("role") == "text":
-                fg.add(key)
-            elif m.group("role") == "bg":
-                bg.add(key)
-        if semantic is not None:
-            for m in semantic.finditer(chunk):
+        found: set = set()
+        for chunk in drawn_lists(whole):
+            fg, bg = set(), set()
+            for m in colour.finditer(chunk):
                 if m.group("var"):
                     continue
-                key = sem[m.group("cls")] + (f"/{_norm_alpha(m.group('alpha'))}" if m.group("alpha") else "")
-                (fg if m.group("cls").startswith("text-") else bg if m.group("cls").startswith("bg-") else set()).add(key)
-        large = bool(LARGE.search(chunk) or (LARGE_BOLD.search(chunk) and BOLD.search(chunk)))
-        for f, b in itertools.product(sorted(fg), sorted(bg)):
-            pairs[(f, b, large)] += 1
+                key = m.group("name") + (f"/{_norm_alpha(m.group('alpha'))}" if m.group("alpha") else "")
+                if m.group("role") == "text":
+                    fg.add(key)
+                elif m.group("role") == "bg":
+                    bg.add(key)
+            if semantic is not None:
+                for m in semantic.finditer(chunk):
+                    if m.group("var"):
+                        continue
+                    key = sem[m.group("cls")] + (f"/{_norm_alpha(m.group('alpha'))}" if m.group("alpha") else "")
+                    (fg if m.group("cls").startswith("text-") else bg if m.group("cls").startswith("bg-") else set()).add(key)
+            large = bool(LARGE.search(chunk) or (LARGE_BOLD.search(chunk) and BOLD.search(chunk)))
+            found |= {(f, b, large) for f, b in itertools.product(sorted(fg), sorted(bg))}
+        for key in sorted(found):
+            pairs[key] += 1
     small = [float(n) for n in SMALL.findall(text)]
     return {
         "names": {n: dict(sorted(c.items())) for n, c in sorted(names.items())},

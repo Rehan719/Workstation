@@ -107,9 +107,9 @@ const AROUSAL_COLOR: Record<string, string> = {
 };
 
 const SIGNAL_COLOR: Record<string, string> = {
-  sensory:   'bg-blue-500/20 text-info border-blue-500/30',
-  motor:     'bg-green-500/20 text-ok border-green-500/30',
-  reflex:    'bg-red-500/20 text-danger border-red-500/30',
+  sensory:   'bg-info/20 text-info border-info/30',
+  motor:     'bg-ok/20 text-ok border-ok/30',
+  reflex:    'bg-danger/20 text-danger border-danger/30',
   cognitive: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
 };
 
@@ -294,9 +294,9 @@ export const OrganismDashboard: React.FC = () => {
               <Cpu size={14} /> Cognition control · native AI fabric (§6)
             </span>
             <span className={`text-xs font-black uppercase px-2 py-1 rounded ${
-              cognition.posture === 'full' ? 'bg-green-500/20 text-ok'
-              : cognition.posture === 'reduced' ? 'bg-amber-500/20 text-warn'
-              : 'bg-red-500/20 text-danger'}`}>{cognition.posture}</span>
+              cognition.posture === 'full' ? 'bg-ok/20 text-ok'
+              : cognition.posture === 'reduced' ? 'bg-warn/20 text-warn'
+              : 'bg-danger/20 text-danger'}`}>{cognition.posture}</span>
           </div>
           <p className="text-xs text-ink leading-relaxed">
             {/* W633 (FU-570) — said from the model's own flags: on the current model ATP cannot fall */}
@@ -375,7 +375,7 @@ export const OrganismDashboard: React.FC = () => {
 
         {/* Recommended behaviour chips */}
         <div className="flex gap-2 mt-3 flex-wrap">
-          <span className={`px-2 py-0.5 rounded text-xs font-mono border ${recommended.should_throttle ? 'bg-red-500/15 text-danger border-red-500/30' : 'bg-green-500/15 text-ok border-green-500/30'}`}>
+          <span className={`px-2 py-0.5 rounded text-xs font-mono border ${recommended.should_throttle ? 'bg-danger/15 text-danger border-danger/30' : 'bg-ok/15 text-ok border-ok/30'}`}>
             {recommended.should_throttle ? 'THROTTLE' : 'FULL THROUGHPUT'}
           </span>
           <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-ink border border-subtle">
@@ -413,7 +413,7 @@ export const OrganismDashboard: React.FC = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
 
           {/* Immune */}
-          <SystemCard icon={Shield} title="Immune" accent={systems.immune.health < 0.5 ? 'border-red-500/30' : 'border-subtle'}>
+          <SystemCard icon={Shield} title="Immune" accent={systems.immune.health < 0.5 ? 'border-danger/30' : 'border-subtle'}>
             {/* W658 - with no call observed the figure is the absence of failures, not a reading: say so, draw no bar */}
             <div data-testid="dash-immune-reading" className="text-2xl font-black text-ink" title={systems.immune.observed_basis ?? undefined}>{immuneReading(systems.immune)}</div>
             {systems.immune.observations_in_window !== 0 && <HealthBar value={systems.immune.health} />}
@@ -444,7 +444,7 @@ export const OrganismDashboard: React.FC = () => {
           </SystemCard>
 
           {/* Self-Healing */}
-          <SystemCard icon={Heart} title="Self-Healing" accent={systems.self_healing.open_circuits > 0 ? 'border-yellow-500/30' : 'border-subtle'}>
+          <SystemCard icon={Heart} title="Self-Healing" accent={systems.self_healing.open_circuits > 0 ? 'border-warn/30' : 'border-subtle'}>
             {systems.self_healing.overall_health === null ? (
               <div className="text-lg font-black text-ink">no data yet</div>
             ) : (<>
@@ -584,7 +584,7 @@ export const OrganismDashboard: React.FC = () => {
                 return (
                   <React.Fragment key={stage}>
                     {i > 0 && <ChevronRight size={12} className="text-ink flex-shrink-0" />}
-                    <div className={`flex-1 text-center p-2 rounded-lg ${count > 0 ? 'bg-blue-500/20 border border-blue-500/30' : 'bg-white/3 border border-white/5'}`}>
+                    <div className={`flex-1 text-center p-2 rounded-lg ${count > 0 ? 'bg-info/20 border border-info/30' : 'bg-white/3 border border-white/5'}`}>
                       <div className="text-lg font-black text-ink">{count}</div>
                       <div className="text-xs text-ink capitalize">{stage}</div>
                     </div>
@@ -620,7 +620,7 @@ export const OrganismDashboard: React.FC = () => {
             {operations.vsb.domains.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {operations.vsb.domains.slice(0, 6).map(d => (
-                  <span key={d} className="px-2 py-0.5 rounded text-xs bg-blue-500/15 text-info border border-blue-500/20 font-mono">
+                  <span key={d} className="px-2 py-0.5 rounded text-xs bg-info/15 text-info border border-info/20 font-mono">
                     {d}
                   </span>
                 ))}
@@ -648,7 +648,7 @@ export const OrganismDashboard: React.FC = () => {
               ))}
             </div>
             {operations.change_control.pending > 0 && (
-              <div className="mt-3 flex items-center gap-2 text-xs text-yellow-300 font-mono bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-2">
+              <div className="mt-3 flex items-center gap-2 text-xs text-yellow-300 font-mono bg-warn/10 border border-warn/20 rounded-lg p-2">
                 <AlertTriangle size={12} />
                 {operations.change_control.pending} change{operations.change_control.pending !== 1 ? 's' : ''} awaiting review
               </div>

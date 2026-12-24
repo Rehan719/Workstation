@@ -32,7 +32,7 @@ export const URGENT_MISSING = 'This answer carried no urgent routes. If you are 
 export default function UrgentRoutes({ routes, basis }: { routes?: UrgentRoute[] | null; basis?: string }) {
   return (
     <section data-testid="urgent-routes" aria-label="If it is urgent"
-      className="rounded-xl border border-rose-500/40 bg-rose-500/5 p-4 space-y-3">
+      className="rounded-xl border border-danger/40 bg-danger/5 p-4 space-y-3">
       <h3 className="text-xs font-semibold text-danger">If it is urgent</h3>
       {Array.isArray(routes) && routes.length > 0 ? routes.map(r => (
         <div key={r.id} data-testid="urgent-route" className="space-y-1">

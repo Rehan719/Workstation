@@ -92,7 +92,7 @@ export const ReligionHub: React.FC = () => {
 
       <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-10">
          <div className="@[440px]:col-span-8 space-y-10 min-w-0">
-            <Card className="h-[500px] flex flex-col justify-center items-center relative overflow-hidden bg-accent/5 border-aura/10 group">
+            <Card className="h-[500px] flex flex-col justify-center items-center relative overflow-hidden bg-accent/5 border-accent/10 group">
                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(100,255,218,0.03)_0%,transparent_70%)]"></div>
                <div className="absolute top-10 left-10 z-10 space-y-2">
                   <h3 className="text-3xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
@@ -159,7 +159,7 @@ export const ReligionHub: React.FC = () => {
 
                        <div className="pt-12 border-t border-white/5">
                           <h3 className="text-3xl font-black text-ink flex items-center gap-4 uppercase tracking-tighter mb-10">
-                             <GraduationCap size={28} className="text-highlight" />
+                             <GraduationCap size={28} className="text-accent-2" />
                              Learn-Teach Ecosystem
                           </h3>
                           <LearnTeachModule />
@@ -359,7 +359,7 @@ export const ReligionHub: React.FC = () => {
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.05 }}
-                      className="p-8 rounded-[2.5rem] bg-overlay border border-subtle flex items-center justify-between group hover:border-aura/30 transition-all cursor-pointer"
+                      className="p-8 rounded-[2.5rem] bg-overlay border border-subtle flex items-center justify-between group hover:border-accent/30 transition-all cursor-pointer"
                     >
                        <div className="flex items-center gap-8">
                           <div className="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-aura group-hover:bg-aura group-hover:text-sovereign transition-all">
@@ -391,7 +391,7 @@ export const ReligionHub: React.FC = () => {
          </div>
 
          <div className="@[440px]:col-span-4 space-y-10">
-            <Card className="p-10 space-y-10 bg-accent/5 border-aura/20">
+            <Card className="p-10 space-y-10 bg-accent/5 border-accent/20">
                <div className="w-16 h-16 rounded-2xl bg-accent flex items-center justify-center text-accent-ink shadow-xl shadow-aura/20">
                   <ShieldCheck size={32} />
                </div>

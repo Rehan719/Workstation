@@ -16,7 +16,7 @@ interface Joined { peer_id: string; peers: string[]; mesh_cap: number; relay: st
 interface Signal { from: string; kind: string; payload: string }
 interface RecordItem { item_id: string; kind: string; participant_label: string | null; yours: boolean; text: string | null; label: string; removed: string | null; your_consent: string | null; expiry: { policy: string } }
 
-const head = 'text-xs font-semibold text-highlight';
+const head = 'text-xs font-semibold text-accent-2';
 const small = 'text-xs text-ink-muted leading-relaxed';
 const act = 'text-xs font-bold text-accent underline disabled:text-ink-muted disabled:no-underline';
 

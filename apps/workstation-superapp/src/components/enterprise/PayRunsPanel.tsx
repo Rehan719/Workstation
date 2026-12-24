@@ -67,7 +67,7 @@ export const PayRunsPanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const field = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <div data-testid="entity-pay-runs" className="space-y-3">
-      <h4 className="text-xs font-semibold text-highlight">Virtual pay runs</h4>
+      <h4 className="text-xs font-semibold text-accent-2">Virtual pay runs</h4>
       {readError ? (
         <p data-testid="pay-runs-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read this entity's pay runs — {readError}

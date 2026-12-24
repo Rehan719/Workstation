@@ -166,7 +166,7 @@ const AgentHubPanel: React.FC = () => {
     <div className="space-y-6">
       <ReadFailures failures={readFailures} />
       <header>
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-highlight mb-1">Respiratory layer · Agent Hub</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-1">Respiratory layer · Agent Hub</p>
         <h2 className="text-2xl font-black tracking-tight text-ink uppercase italic">Agent Collaboration Hub</h2>
         <p className="text-ink-muted text-xs font-bold mt-1 max-w-3xl leading-relaxed">
           A real file-backed message bus with a live SSE stream — shown exactly as occupied as it is.
@@ -216,7 +216,7 @@ const AgentHubPanel: React.FC = () => {
           {/* W1257 - the feed said in plain words; how it is carried (a live stream, or a read every 10 seconds
               when the stream cannot be opened, as with sign-in on) is a technical label */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span data-testid="hub-feed-plain" className={`text-xs font-bold px-2 py-0.5 rounded ${feedMode === 'sse' ? 'bg-emerald-500/15 text-ok' : feedMode === 'polling' ? 'bg-surface-raised text-ink-secondary' : 'bg-surface-raised text-ink-muted'}`}>
+            <span data-testid="hub-feed-plain" className={`text-xs font-bold px-2 py-0.5 rounded ${feedMode === 'sse' ? 'bg-ok/15 text-ok' : feedMode === 'polling' ? 'bg-surface-raised text-ink-secondary' : 'bg-surface-raised text-ink-muted'}`}>
               {feedMode === 'sse' ? 'Live: new messages appear as they arrive.'
                 : feedMode === 'polling' ? 'Updates every 10 seconds.'
                 : 'Connecting…'}
@@ -234,7 +234,7 @@ const AgentHubPanel: React.FC = () => {
           <div className="flex-1">
             <input value={draft} onChange={e => setDraft(e.target.value)} aria-label="hub message"
               placeholder="post to the general channel as USER…"
-              className="w-full bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink focus:outline-none focus:border-highlight/50" />
+              className="w-full bg-surface border border-subtle rounded-xl p-2.5 text-xs text-ink focus:outline-none focus:border-accent-2/50" />
           </div>
           <Button onClick={post} disabled={busy || !draft.trim()} className="flex items-center gap-1.5 bg-highlight text-accent-ink text-xs">
             {busy ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} Post
@@ -282,8 +282,8 @@ const AgentHubPanel: React.FC = () => {
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <p className="text-sm font-black text-ink truncate">{h.task_title}</p>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${h.priority === 'critical' ? 'bg-vital/15 text-danger' : h.priority === 'high' ? 'bg-amber-500/15 text-warn' : 'bg-surface-raised text-ink-muted'}`}>{h.priority}</span>
-                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${h.status === 'done' ? 'bg-emerald-500/15 text-ok' : h.status === 'in_progress' ? 'bg-accent/15 text-accent' : 'bg-surface-raised text-ink-muted'}`}>{h.status}</span>
+                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${h.priority === 'critical' ? 'bg-danger/15 text-danger' : h.priority === 'high' ? 'bg-warn/15 text-warn' : 'bg-surface-raised text-ink-muted'}`}>{h.priority}</span>
+                  <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${h.status === 'done' ? 'bg-ok/15 text-ok' : h.status === 'in_progress' ? 'bg-accent/15 text-accent' : 'bg-surface-raised text-ink-muted'}`}>{h.status}</span>
                 </div>
               </div>
               <p className="text-xs text-ink-muted mt-1 line-clamp-2">{h.task_description}</p>

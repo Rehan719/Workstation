@@ -81,7 +81,7 @@ export const ObligationsPanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   );
   return (
     <div data-testid="obligations" className="space-y-3">
-      <h4 className="text-xs font-semibold text-highlight">What is owed, and when</h4>
+      <h4 className="text-xs font-semibold text-accent-2">What is owed, and when</h4>
       {readError ? (
         <p data-testid="obligations-unread" role="alert" className="text-xs font-bold text-warn">
           Could not read this entity's calendar — {readError}</p>

@@ -36,7 +36,7 @@ export const EducationRoutesOut: React.FC = () => {
         <div key={r.id} data-testid="education-route-out" className="text-sm space-y-1">
           <p className="font-bold text-ink">{r.subject}</p>
           {r.page
-            ? <p><a href={r.page} target="_blank" rel="noopener noreferrer" className="text-highlight underline">{r.what_the_page_is}</a> · for {nations(r.nation)}</p>
+            ? <p><a href={r.page} target="_blank" rel="noopener noreferrer" className="text-accent-2 underline">{r.what_the_page_is}</a> · for {nations(r.nation)}</p>
             : <p className="text-warn">No page is named: {r.status_said}</p>}
           {r.page && <p data-testid="education-route-out-read" className={r.recently_checked === false ? 'text-warn' : 'text-ink-muted'}>{r.recently_checked === false ? 'Not recently checked: ' : 'Read: '}{r.status_said}.</p>}
           {r.not_read && <p className="text-ink-muted">Not read here: {r.not_read}.</p>}

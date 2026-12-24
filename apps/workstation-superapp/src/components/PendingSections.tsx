@@ -84,7 +84,7 @@ export const PendingSections: React.FC<{
           <div className="flex flex-wrap items-center gap-2">
             {s.offers.includes('compose') && (
               <button type="button" data-testid={`pending-compose-${s.section}`} disabled={!!busy}
-                onClick={() => compose(s.section)} className="text-xs px-3 py-1 rounded-lg bg-surface-raised text-highlight font-bold">
+                onClick={() => compose(s.section)} className="text-xs px-3 py-1 rounded-lg bg-surface-raised text-accent-2 font-bold">
                 {busy === s.section ? 'Composing…' : 'Compose with the model'}
               </button>
             )}

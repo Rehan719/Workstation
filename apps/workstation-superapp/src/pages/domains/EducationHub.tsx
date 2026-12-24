@@ -113,7 +113,7 @@ export const EducationHub: React.FC = () => {
         <div>
           <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-ink tracking-tighter italic break-words">Aula of Enlightenment</h1>
           <div className="flex items-center gap-4">
-             <p className="text-highlight font-black uppercase text-xs tracking-[0.3em]">Education Hub • the tools are in the tabs below</p>
+             <p className="text-accent-2 font-black uppercase text-xs tracking-[0.3em]">Education Hub • the tools are in the tabs below</p>
              {/* W493 (FU-154, sweep S10.5, C4) - these read "GUIDED MODE" / "ENCOURAGING TONE" as
                  though the hub adapted to them. Nothing does: only this badge reads the values.
                  No affordance is gated on the mode and no request carries the tone. They are
@@ -136,14 +136,14 @@ export const EducationHub: React.FC = () => {
       <Card className="p-10 space-y-10">
          <div className="flex justify-between items-center border-b border-white/5 pb-8">
             <h3 className="text-2xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
-               <Layers size={24} className="text-highlight" />
+               <Layers size={24} className="text-accent-2" />
                Pedagogical Engines
             </h3>
             <div className="flex gap-4 p-1 rounded-2xl bg-surface border border-subtle">
-               <button type="button" onClick={() => setActiveTab('lessons')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'lessons' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Lessons</button>
-               <button type="button" onClick={() => setActiveTab('curriculum')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'curriculum' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Curriculum</button>
-               <button type="button" onClick={() => setActiveTab('assessment')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'assessment' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Assessment</button>
-               <button type="button" onClick={() => setActiveTab('feedback')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'feedback' ? 'bg-surface-raised text-highlight shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Marking</button>
+               <button type="button" onClick={() => setActiveTab('lessons')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'lessons' ? 'bg-surface-raised text-accent-2 shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Lessons</button>
+               <button type="button" onClick={() => setActiveTab('curriculum')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'curriculum' ? 'bg-surface-raised text-accent-2 shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Curriculum</button>
+               <button type="button" onClick={() => setActiveTab('assessment')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'assessment' ? 'bg-surface-raised text-accent-2 shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Assessment</button>
+               <button type="button" onClick={() => setActiveTab('feedback')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'feedback' ? 'bg-surface-raised text-accent-2 shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Marking</button>
             </div>
          </div>
 

@@ -220,7 +220,7 @@ export const DashboardNew: React.FC = () => {
           {JOURNEYS.map((j, i) => (
             <motion.div key={j.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
               <Card
-                className="p-8 group cursor-pointer hover:border-aura/50 transition-all bg-overlay/40 border-subtle flex flex-col h-full"
+                className="p-8 group cursor-pointer hover:border-accent/50 transition-all bg-overlay/40 border-subtle flex flex-col h-full"
                 onClick={() => { setCurrentTab(j.id); navigate(j.id === 'genesis' ? genesisRoute : j.route); }}
               >
                 <div className="flex items-center justify-between mb-6">
@@ -265,7 +265,7 @@ export const DashboardNew: React.FC = () => {
           <div className="grid grid-cols-1 @[560px]:grid-cols-2 @[900px]:grid-cols-5 gap-3">
             {IDENTITIES.map(it => (
               <button key={it.n} type="button" onClick={() => navigate(it.route)}
-                className="group text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-aura/50 transition-all">
+                className="group text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-accent/50 transition-all">
                 <div className="w-7 h-7 rounded-lg bg-aura/10 text-aura flex items-center justify-center font-black text-xs mb-2">{it.n}</div>
                 <p className="font-black text-ink text-xs leading-tight">{it.what}</p>
                 <p className="text-xs text-ink-muted leading-snug mt-1">{it.desc}</p>
@@ -284,7 +284,7 @@ export const DashboardNew: React.FC = () => {
             <div className="grid grid-cols-1 @[560px]:grid-cols-3 gap-3">
               {recent.map(r => (
                 <button key={r.id} type="button" onClick={() => navigate('/my-work')}
-                  className="text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-aura/50 transition-all">
+                  className="text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-accent/50 transition-all">
                   <p className="font-black text-ink text-xs truncate">{r.title}</p>
                   <p className="text-xs font-semibold text-ink-muted mt-1 truncate">
                     {new Date(r.ts).toLocaleDateString()}{r.domain ? ` · ${r.domain}` : ''}
@@ -302,7 +302,7 @@ export const DashboardNew: React.FC = () => {
           <div className="grid grid-cols-2 @[560px]:grid-cols-3 @[900px]:grid-cols-6 gap-3">
             {PILLARS.map(p => (
               <button key={p.route} type="button" onClick={() => navigate(p.route)}
-                className="group text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-aura/50 transition-all">
+                className="group text-left p-4 rounded-2xl bg-surface border border-subtle hover:border-accent/50 transition-all">
                 <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center mb-3"><p.icon size={15} className="text-aura" /></div>
                 <p className="font-black text-ink text-xs leading-tight">{p.name}</p>
                 <p className="text-xs text-ink-muted leading-snug mt-1">{p.desc}</p>
@@ -317,13 +317,13 @@ export const DashboardNew: React.FC = () => {
             <Card className="p-10 border-subtle bg-overlay/20">
               <div className="flex justify-between items-center mb-8">
                 <h3 className="text-2xl font-black text-ink uppercase tracking-tight flex items-center gap-4">
-                  <Clock size={24} className="text-highlight" /> Recent Activity
+                  <Clock size={24} className="text-accent-2" /> Recent Activity
                 </h3>
                 <button type="button" onClick={() => navigate('/projects')} className="text-xs font-semibold text-ink-muted hover:text-ink">All projects &rarr;</button>
               </div>
               <div className="space-y-4">
                 {displayActivity.map(act => (
-                  <div key={act.id} className="p-6 rounded-2xl bg-surface/50 border border-subtle flex items-center justify-between gap-4 group hover:border-aura/20 transition-all">
+                  <div key={act.id} className="p-6 rounded-2xl bg-surface/50 border border-subtle flex items-center justify-between gap-4 group hover:border-accent/20 transition-all">
                     <div className="flex items-center gap-6 min-w-0">
                       <div className="w-2 h-2 rounded-full bg-accent shrink-0" />
                       <div className="min-w-0">
@@ -342,7 +342,7 @@ export const DashboardNew: React.FC = () => {
           </div>
 
           <div className="@[720px]:col-span-4 space-y-10">
-            <Card className="p-10 bg-accent/5 border-aura/20 space-y-8">
+            <Card className="p-10 bg-accent/5 border-accent/20 space-y-8">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-2xl bg-accent flex items-center justify-center text-accent-ink shadow-xl shadow-aura/20"><Activity size={24} /></div>
                 <div>
@@ -365,7 +365,7 @@ export const DashboardNew: React.FC = () => {
                        : 'reading vitals…'}</p>
                 </div>
               </div>
-              <div className="space-y-6 pt-6 border-t border-aura/10">
+              <div className="space-y-6 pt-6 border-t border-accent/10">
                 <Vital label="Measured Health"
                        value={!health ? '—' : health.measuredOnly === null ? 'not measured'
                               : `${Math.round(health.measuredOnly * 100)}%`}
@@ -405,7 +405,7 @@ export const DashboardNew: React.FC = () => {
 const Vital: React.FC<{ label: string; value: string; pct: number | null; tone: 'aura' | 'highlight' }> = ({ label, value, pct, tone }) => (
   <div className="space-y-2">
     <div className="flex justify-between items-center text-xs font-black uppercase text-ink-muted tracking-widest">
-      <span>{label}</span><span className={tone === 'aura' ? 'text-aura' : 'text-highlight'}>{value}</span>
+      <span>{label}</span><span className={tone === 'aura' ? 'text-aura' : 'text-accent-2'}>{value}</span>
     </div>
     {pct !== null && (
       <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">

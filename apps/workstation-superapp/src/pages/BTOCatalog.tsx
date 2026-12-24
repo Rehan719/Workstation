@@ -163,8 +163,8 @@ export const BTOCatalog: React.FC = () => {
         {building && (
           <div className="flex-1 flex flex-col items-center justify-center text-center gap-8">
             <div className="relative w-20 h-20">
-              <div className="absolute inset-0 rounded-full border-2 border-aura/20 animate-ping" />
-              <div className="w-20 h-20 rounded-full border-2 border-aura animate-spin border-t-transparent" />
+              <div className="absolute inset-0 rounded-full border-2 border-accent/20 animate-ping" />
+              <div className="w-20 h-20 rounded-full border-2 border-accent animate-spin border-t-transparent" />
             </div>
             <div>
               {/* W488 (sweep S5.7, C5) — this spinner claimed the infrastructure was being provisioned
@@ -182,7 +182,7 @@ export const BTOCatalog: React.FC = () => {
           <div className="flex-1 animate-in fade-in slide-in-from-bottom-4 duration-500">
             {/* Blueprint header */}
             <div className="flex items-start gap-4 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-ok flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-ok/10 text-ok flex items-center justify-center shrink-0">
                 <Cpu size={18} />
               </div>
               <div className="flex-1 min-w-0">
@@ -261,7 +261,7 @@ export const BTOCatalog: React.FC = () => {
 
             {/* §13 Build-to-Order — turn the catalog products in this blueprint into REAL deliverables */}
             {blueprint.components?.products && (
-              <div className="mt-6 border border-aura/30 bg-accent/5 rounded-2xl p-4">
+              <div className="mt-6 border border-accent/30 bg-accent/5 rounded-2xl p-4">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-accent flex items-center gap-1.5"><Package size={12} /> Build-to-Order · real §13 delivery</p>
@@ -319,9 +319,9 @@ export const BTOCatalog: React.FC = () => {
                       <div key={i} className="flex items-center gap-2 p-2.5 rounded-lg bg-overlay border border-subtle">
                         {/* a composed-but-unassessed product is neither a pass nor a failure: neutral */}
                         <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${
-                          b.status === 'BUILT' ? 'bg-emerald-500/15 text-ok'
+                          b.status === 'BUILT' ? 'bg-ok/15 text-ok'
                           : b.status === 'COMPOSED_NOT_ASSESSED' ? 'bg-surface-raised text-ink-muted'
-                          : 'bg-vital/15 text-danger'}`} title={b.status_basis}
+                          : 'bg-danger/15 text-danger'}`} title={b.status_basis}
                               data-testid={`bto-status-${b.slug ?? i}`}>{String(b.status).replace(/_/g, ' ').toLowerCase()}</span>
                         {/* P2.2 (W511) — per-entry provenance, from the deliverable's own ai_provenance.
                             An entry that raised carries served_by null and the helper says so rather than
@@ -364,7 +364,7 @@ export const BTOCatalog: React.FC = () => {
 
       {/* Error banner */}
       {errorMsg && (
-        <div role="alert" className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-danger">
+        <div role="alert" className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-danger/10 border border-danger/30 text-danger">
           <span className="text-xs font-bold flex-1">{errorMsg}</span>
           <button type="button" onClick={() => setErrorMsg(null)} aria-label="Dismiss error" title="Dismiss" className="text-danger hover:text-danger transition-colors shrink-0">✕</button>
         </div>
@@ -419,7 +419,7 @@ export const BTOCatalog: React.FC = () => {
                   {...({ 'aria-pressed': active ? 'true' : 'false' } as { 'aria-pressed': 'true' | 'false' })}
                   className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl border text-center transition-all ${
                     active
-                      ? 'bg-accent text-accent-ink border-aura shadow-lg shadow-aura/10'
+                      ? 'bg-accent text-accent-ink border-accent shadow-lg shadow-aura/10'
                       : 'bg-surface-raised border-subtle text-ink-muted hover:border-strong hover:text-ink-secondary'
                   }`}
                 >

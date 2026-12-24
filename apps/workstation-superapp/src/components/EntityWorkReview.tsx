@@ -94,7 +94,7 @@ export const EntityWorkReview: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const works = answer ? Object.entries(answer.deliverables) : [];
   return (
     <div data-testid="entity-work-review" className="space-y-3">
-      <h4 className="text-xs font-semibold text-highlight">The review this entity's work has reached</h4>
+      <h4 className="text-xs font-semibold text-accent-2">The review this entity's work has reached</h4>
       {readError ? (
         <p data-testid="work-review-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read the review of this entity's work — {readError}

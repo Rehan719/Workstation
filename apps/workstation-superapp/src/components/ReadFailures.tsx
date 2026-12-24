@@ -39,7 +39,7 @@ export const ReadFailures: React.FC<{ failures: Record<string, string> }> = ({ f
   const items = Object.entries(failures);
   if (!items.length) return null;
   return (
-    <div role="alert" data-testid="read-failures" className="space-y-1 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+    <div role="alert" data-testid="read-failures" className="space-y-1 rounded-xl border border-warn/30 bg-warn/5 p-3">
       {items.map(([what, why]) => (
         <p key={what} data-testid="read-failure" className="text-xs font-bold text-warn leading-relaxed">
           Could not read {what} — {why}

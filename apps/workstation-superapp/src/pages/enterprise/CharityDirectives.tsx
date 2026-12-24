@@ -186,19 +186,19 @@ export const CharityDirectives: React.FC = () => {
       </label>
 
       {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-xl border border-vital/30 bg-vital/10 px-3 py-2">
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2">
           <AlertTriangle size={12} className="text-danger shrink-0 mt-0.5" />
           <p className="text-xs font-bold text-danger leading-relaxed" data-testid="directives-save-error">{error}</p>
         </div>
       )}
       {notice && (
-        <div role="status" className="rounded-xl border border-aura/30 bg-accent/10 px-3 py-2">
+        <div role="status" className="rounded-xl border border-accent/30 bg-accent/10 px-3 py-2">
           <p className="text-xs font-bold text-accent leading-relaxed">{notice}</p>
         </div>
       )}
 
       {unmatched.length > 0 && (
-        <div role="alert" className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2">
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-warn/30 bg-warn/10 px-3 py-2">
           <AlertTriangle size={12} className="text-warn shrink-0 mt-0.5" />
           <p className="text-xs font-bold text-warn leading-relaxed">
             {unmatched.join(', ')} match{unmatched.length === 1 ? 'es' : ''} no cause in the pool below — a
@@ -234,7 +234,7 @@ export const CharityDirectives: React.FC = () => {
                 <span className="text-ink-secondary font-bold truncate">{c.cause}</span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className={`px-1.5 py-0.5 rounded font-black uppercase text-xs ${String(c.weights_source || '').startsWith('owner_signal') ? 'bg-amber-500/15 text-warn' : 'bg-surface-raised text-ink-muted'}`}
+                <span className={`px-1.5 py-0.5 rounded font-black uppercase text-xs ${String(c.weights_source || '').startsWith('owner_signal') ? 'bg-warn/15 text-warn' : 'bg-surface-raised text-ink-muted'}`}
                   title={c.weights_source}>
                   {String(c.weights_source || 'curated').startsWith('owner_signal') ? 'ingested (caller-asserted)' : 'curated'}
                 </span>

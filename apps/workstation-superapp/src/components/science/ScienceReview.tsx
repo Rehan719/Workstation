@@ -80,7 +80,7 @@ export const ScienceReview: React.FC = () => {
             {(d.methodologies || []).map(m => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
-        <button type="button" onClick={make} disabled={!question.trim() || !terms.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-surface-raised text-highlight">Make the review run</button>
+        <button type="button" onClick={make} disabled={!question.trim() || !terms.trim()} className="px-4 py-2 rounded-xl text-xs font-black bg-surface-raised text-accent-2">Make the review run</button>
       </div>
       {said && <p data-testid="science-review-said" className="text-xs text-warn">{said}</p>}
       <ul data-testid="science-review-list" className="space-y-2">

@@ -77,7 +77,7 @@ export const SeatsPanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const field = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <div data-testid="entity-seats" className="space-y-3">
-      <h4 className="text-xs font-semibold text-highlight">This entity's seats</h4>
+      <h4 className="text-xs font-semibold text-accent-2">This entity's seats</h4>
       {readError ? (
         <p data-testid="seats-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">
           Could not read this entity's seats — {readError}

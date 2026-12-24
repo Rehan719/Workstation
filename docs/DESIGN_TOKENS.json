@@ -104,7 +104,7 @@
     "light": "#176958",
     "alpha_floor": {
      "dark": 0.55,
-     "light": 1.0
+     "light": 0.9
     }
    },
    "roles": [
@@ -186,7 +186,7 @@
    "light": "#1b7a3e",
    "text": {
     "dark": null,
-    "light": "#1a673b",
+    "light": "#1a6a3b",
     "alpha_floor": {
      "dark": null,
      "light": null
@@ -309,7 +309,7 @@
     "light": "#7f5504",
     "alpha_floor": {
      "dark": null,
-     "light": 0.9
+     "light": null
     }
    },
    "roles": [
@@ -593,7 +593,7 @@
    "light": "#768893",
    "text": {
     "dark": "#8191a6",
-    "light": "#4d5f6c"
+    "light": "#5e707d"
    },
    "roles": [
     "bg",
@@ -606,8 +606,8 @@
    "dark": "#475569",
    "light": "#a9b6bd",
    "text": {
-    "dark": "#707e93",
-    "light": "#5e6f7b"
+    "dark": "#6b7a8e",
+    "light": "#62727e"
    },
    "roles": [
     "bg",
@@ -708,10 +708,10 @@
    "light": "#b3261e",
    "text": {
     "dark": null,
-    "light": "#a9261f",
+    "light": "#ae261f",
     "alpha_floor": {
      "dark": 0.85,
-     "light": 0.8
+     "light": 0.85
     }
    },
    "roles": [
@@ -878,33 +878,37 @@
    "dark": "emerald-400",
    "light": "emerald-400",
    "roles": [
-    "text"
+    "text",
+    "bg"
    ],
-   "use": "a passing or done state"
+   "use": "a passing or done state; G79 (FU-2976): as bg, its tint (a fill at 20% or less) behind a status line"
   },
   "warn": {
    "dark": "amber-400",
    "light": "amber-400",
    "roles": [
-    "text"
+    "text",
+    "bg"
    ],
-   "use": "a state to look at"
+   "use": "a state to look at; G79 (FU-2976): as bg, its tint (a fill at 20% or less) behind a status line"
   },
   "danger": {
    "dark": "vital",
    "light": "vital",
    "roles": [
-    "text"
+    "text",
+    "bg"
    ],
-   "use": "a failure or a refusal"
+   "use": "a failure or a refusal; G79 (FU-2976): as bg, its tint (a fill at 20% or less) behind a status line"
   },
   "info": {
    "dark": "sky-300",
    "light": "sky-300",
    "roles": [
-    "text"
+    "text",
+    "bg"
    ],
-   "use": "information and links"
+   "use": "information and links; G79 (FU-2976): as bg, its tint (a fill at 20% or less) behind a status line"
   },
   "unavailable": {
    "dark": "slate-400",
@@ -921,6 +925,63 @@
     "text"
    ],
    "use": "a simulated or made-up value, said as such"
+  },
+  "accent-2": {
+   "dark": "highlight",
+   "light": "highlight",
+   "roles": [
+    "text",
+    "bg"
+   ],
+   "use": "G79 (FU-2976): the second brand colour (highlight), as text and as a tint behind it"
+  },
+  "border-ok": {
+   "dark": "emerald-400",
+   "light": "emerald-400",
+   "roles": [
+    "border"
+   ],
+   "use": "G79 (FU-2976): the edge of a passing or done state's box, at the opacity the page writes (a decorative edge beside its text, not a control's edge: border-strong is that)"
+  },
+  "border-warn": {
+   "dark": "amber-400",
+   "light": "amber-400",
+   "roles": [
+    "border"
+   ],
+   "use": "G79 (FU-2976): the edge of a state to look at's box, at the opacity the page writes (a decorative edge beside its text, not a control's edge: border-strong is that)"
+  },
+  "border-danger": {
+   "dark": "vital",
+   "light": "vital",
+   "roles": [
+    "border"
+   ],
+   "use": "G79 (FU-2976): the edge of a failure or a refusal's box, at the opacity the page writes (a decorative edge beside its text, not a control's edge: border-strong is that)"
+  },
+  "border-info": {
+   "dark": "sky-300",
+   "light": "sky-300",
+   "roles": [
+    "border"
+   ],
+   "use": "G79 (FU-2976): the edge of information's box, at the opacity the page writes (a decorative edge beside its text, not a control's edge: border-strong is that)"
+  },
+  "border-accent": {
+   "dark": "aura",
+   "light": "aura",
+   "roles": [
+    "border"
+   ],
+   "use": "G79 (FU-2976): the edge of the accent's box, at the opacity the page writes (a decorative edge beside its text, not a control's edge: border-strong is that)"
+  },
+  "border-accent-2": {
+   "dark": "highlight",
+   "light": "highlight",
+   "roles": [
+    "border"
+   ],
+   "use": "G79 (FU-2976): the edge of the second brand colour's box, at the opacity the page writes (a decorative edge beside its text, not a control's edge: border-strong is that)"
   }
  },
  "type": {
@@ -985,7 +1046,7 @@
  },
  "motion": {},
  "roles": {
-  "about": "W2408 (merged round G12, D06; P11.15 clause 1) - the table scripts/token_codemod.py reads: each palette name a page draws, by role, mapped to the semantic token that says what it is for. A name not in a role's table is left as written (a status fill, a gradient, a brand colour with no semantic role). Text keeps no opacity modifier once mapped (a semantic text token is drawn whole, never under the legibility floor); a background keeps its opacity; a border is mapped only where it carries none or the hairline's own (/10).",
+  "about": "W2408 (merged round G12, D06; P11.15 clause 1) - the table scripts/token_codemod.py reads: each palette name a page draws, by role, mapped to the semantic token that says what it is for. A name not in a role's table is left as written (a status fill, a gradient, a brand colour with no semantic role). Text keeps no opacity modifier once mapped (a semantic text token is drawn whole, never under the legibility floor); a background keeps its opacity; a border is mapped only where it carries none or the hairline's own (/10). G79 (FU-2976): the status names (ok, warn, danger, info) and the second brand colour (accent-2, highlight) gain a fill role (a tint only: roles.tint_only) and a border role (border-ok ... border-accent-2, with the accent's own border-accent), each border keeping the opacity the page writes.",
   "text": {
    "white": "ink",
    "slate-100": "ink-secondary",
@@ -1017,14 +1078,29 @@
    "sky-400": "info",
    "blue-300": "info",
    "blue-400": "info",
-   "sovereign": "accent-ink"
+   "sovereign": "accent-ink",
+   "highlight": "accent-2"
   },
   "bg": {
    "sovereign": "canvas",
    "slate-900": "surface",
    "slate-800": "surface-raised",
    "slate-950": "overlay",
-   "aura": "accent"
+   "aura": "accent",
+   "emerald-400": "ok",
+   "emerald-500": "ok",
+   "green-400": "ok",
+   "green-500": "ok",
+   "amber-400": "warn",
+   "amber-500": "warn",
+   "yellow-500": "warn",
+   "vital": "danger",
+   "red-500": "danger",
+   "rose-500": "danger",
+   "sky-400": "info",
+   "sky-500": "info",
+   "blue-500": "info",
+   "highlight": "accent-2"
   },
   "border": {
    "slate-700": "subtle",
@@ -1032,7 +1108,24 @@
    "slate-900": "subtle",
    "white": "subtle",
    "slate-500": "strong",
-   "slate-600": "strong"
+   "slate-600": "strong",
+   "emerald-400": "ok",
+   "emerald-500": "ok",
+   "green-400": "ok",
+   "green-500": "ok",
+   "amber-400": "warn",
+   "amber-500": "warn",
+   "yellow-500": "warn",
+   "vital": "danger",
+   "red-400": "danger",
+   "red-500": "danger",
+   "rose-500": "danger",
+   "sky-300": "info",
+   "sky-400": "info",
+   "sky-500": "info",
+   "blue-500": "info",
+   "aura": "accent",
+   "highlight": "accent-2"
   },
   "sizes": {
    "text-[8px]": "text-xs",
@@ -1055,28 +1148,39 @@
    "base": "origin/int-base 69d89d39 (12 Dec 2026), the same at 16871eca after G07 and G10",
    "files": 140,
    "base_uses": 6413,
-   "after_uses": 1239,
-   "after_note": "1274 at G12; 1238 since merged round G31 (2026-12-21) added red-300, red-400 and red-500 (danger), amber-200 (warn) and sky-200 (info) to the text table and the codemod was run again over WAVE_1; 1240 since merged round G62 (landed 2026-12-23) added the transfer gate's refusal box on EconomyOperations.tsx, a vital fill and border (2 uses: no semantic name has the bg or border role for danger); 1239 since merged round G62b, re-landed 2026-12-23, moved one more page-wave-one literal to its token"
+   "after_uses": 577,
+   "after_note": "1274 at G12; 1238 since merged round G31 (2026-12-21) added red-300, red-400 and red-500 (danger), amber-200 (warn) and sky-200 (info) to the text table and the codemod was run again over WAVE_1; 1240 since merged round G62 (landed 2026-12-23) added the transfer gate's refusal box on EconomyOperations.tsx, a vital fill and border (2 uses: no semantic name has the bg or border role for danger); 1239 since merged round G62b, re-landed 2026-12-23, moved one more page-wave-one literal to its token; 577 since merged round G79 (FU-2976) gave the status names and the second brand colour fill (a tint) and border roles and the codemod was run again over every wave"
   },
   "measured_g31": {
-   "about": "merged round G31 (D07 W2409, P11.17; D08 W2410, P11.18): the same count over each new wave's files, by scripts/appearance_census.py, before (the census at the base, origin/int-base 9ca37a13) and after the codemod. D07's ACCEPT is read over its pages, WAVE_2 and WAVE_3 together (80.1%); WAVE_2 alone fell 79.6%",
+   "about": "merged round G31 (D07 W2409, P11.17; D08 W2410, P11.18): the same count over each new wave's files, by scripts/appearance_census.py, before (the census at the base, origin/int-base 9ca37a13) and after the codemod. D07's ACCEPT is read over its pages, WAVE_2 and WAVE_3 together (80.1%); WAVE_2 alone fell 79.6%. G79 (FU-2976, P11.17): after the status and second-brand fill and border roles the codemod was run again over every wave: WAVE_2 2953 to 172 (94.2%), WAVE_3 243 to 3, WAVE_4 1202 to 148; page wave 1 6413 to 577",
    "waves": {
     "2": {
      "files": 21,
      "base_uses": 2953,
-     "after_uses": 602
+     "after_uses": 172
     },
     "3": {
      "files": 26,
      "base_uses": 243,
-     "after_uses": 34
+     "after_uses": 3
     },
     "4": {
      "files": 51,
      "base_uses": 1202,
-     "after_uses": 211
+     "after_uses": 148
     }
    }
+  },
+  "tint_only": {
+   "about": "G79 (FU-2976): a status or second-brand fill is mapped to its semantic name only as a tint (an opacity of 20% or less): a fuller fill has text drawn on it whose pair the semantic value was not measured for, so it is left as written",
+   "names": [
+    "accent-2",
+    "danger",
+    "info",
+    "ok",
+    "warn"
+   ],
+   "max_alpha": 20
   }
  },
  "charts": {

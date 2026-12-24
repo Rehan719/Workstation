@@ -57,7 +57,7 @@ export const OfflinePackOffer: React.FC<{
       <p data-testid="qep-offline-said" className="text-xs text-ink-muted mb-2">{said}</p>
       {!kept ? (
         <button type="button" data-testid="qep-offline-keep" onClick={() => void keep()}
-          className="text-xs font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-accent hover:bg-accent/10">Keep the text for offline use</button>
+          className="text-xs font-black uppercase px-2 py-0.5 rounded border border-accent/40 text-accent hover:bg-accent/10">Keep the text for offline use</button>
       ) : (
         <button type="button" data-testid="qep-offline-remove" onClick={() => void remove()}
           className="text-xs font-black uppercase px-2 py-0.5 rounded border border-subtle text-ink-secondary">Remove the offline copy</button>

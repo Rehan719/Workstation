@@ -61,13 +61,13 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
       composer={<>
       {pendingImage && (
         <div className="shrink-0 mt-2 flex items-center gap-2">
-          <img src={pendingImage} alt="Pending attachment" className="h-9 w-9 rounded-lg object-cover border border-aura/30" />
+          <img src={pendingImage} alt="Pending attachment" className="h-9 w-9 rounded-lg object-cover border border-accent/30" />
           <button type="button" onClick={() => setPendingImage(null)} className="text-xs font-black uppercase text-ink-muted hover:text-danger">Remove</button>
         </div>
       )}
 
       <div className="shrink-0 mt-2 flex items-end gap-2">
-        <div className="flex-1 flex items-end gap-2 bg-surface/90 border rounded-3xl px-4 py-2.5 shadow-2xl backdrop-blur-md transition-all duration-200 border-slate-700/40 focus-within:border-aura/40 min-w-0">
+        <div className="flex-1 flex items-end gap-2 bg-surface/90 border rounded-3xl px-4 py-2.5 shadow-2xl backdrop-blur-md transition-all duration-200 border-slate-700/40 focus-within:border-accent/40 min-w-0">
           <input ref={fileInputRef} type="file" accept="image/*" className="hidden" aria-label={t('avatar.attachImage', 'Attach image')} onChange={handleImagePick} />
           <button type="button" onClick={() => fileInputRef.current?.click()} aria-label={t('avatar.attachImage', 'Attach image')} title="Attach image" className="shrink-0 p-1.5 rounded-xl text-ink-muted hover:text-accent transition-colors">
             <ImagePlus size={15} />
@@ -105,7 +105,7 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
           <ArrowUp size={15} />
         </button>
         {messages.length > 0 && (
-          <ClearConversationButton onClear={clearConversation} label="Clear chat history" className="flex-shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center bg-surface-raised text-ink-muted hover:text-danger hover:bg-red-500/10 transition-all">
+          <ClearConversationButton onClear={clearConversation} label="Clear chat history" className="flex-shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center bg-surface-raised text-ink-muted hover:text-danger hover:bg-danger/10 transition-all">
             <Trash2 size={14} />
           </ClearConversationButton>
         )}

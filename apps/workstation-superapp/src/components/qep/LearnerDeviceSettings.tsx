@@ -48,7 +48,7 @@ export const LearnerDeviceSettings: React.FC<{ prefs: UserPrefs; update: (patch:
             ))}
             {permission !== 'granted' && permission !== 'unsupported' && (
               <button type="button" data-testid="pref-reminder-allow" onClick={() => void allow()}
-                className="text-xs font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-accent">Allow notifications</button>
+                className="text-xs font-black uppercase px-2 py-0.5 rounded border border-accent/40 text-accent">Allow notifications</button>
             )}
             <span data-testid="pref-reminder-permission" className="text-xs text-ink-muted">notifications: {permission}</span>
           </div>

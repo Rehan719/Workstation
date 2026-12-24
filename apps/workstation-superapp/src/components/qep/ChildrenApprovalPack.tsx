@@ -75,7 +75,7 @@ export const ChildrenApprovalPack: React.FC<{ roster: [string, { name: string }]
   };
 
   return (
-    <Card className="p-6 border-aura/30 bg-accent/5" data-testid="children-approval-pack">
+    <Card className="p-6 border-accent/30 bg-accent/5" data-testid="children-approval-pack">
       <h4 className="text-xs font-semibold text-accent mb-2">The children's tools — one approval pack</h4>
       {err && <p role="alert" className="text-xs text-danger font-semibold mb-2">{err}</p>}
       {pack && (<>

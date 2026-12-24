@@ -303,7 +303,7 @@ export const HorizonCompanion: React.FC = () => {
           {/* WHAT THE RUN CONSUMED (P2.15). Every figure carries what measured it, or says nothing
               did — and an unmeasured field is never a zero. */}
           <div data-testid="companion-consumption"
-               className="rounded-xl p-4 border border-amber-500/30 bg-amber-500/5 space-y-2">
+               className="rounded-xl p-4 border border-warn/30 bg-warn/5 space-y-2">
             <h3 className="text-xs font-semibold text-warn flex items-center gap-2">
               <HelpCircle className="w-3 h-3" /> What this run consumed
             </h3>
@@ -326,7 +326,7 @@ export const HorizonCompanion: React.FC = () => {
                   ))}
                 </dl>
                 {/* THE OWNER'S OWN FIELDS, unfilled, rendered as unfilled — the item's clause (2). */}
-                <div className="pt-2 border-t border-amber-500/20 space-y-2">
+                <div className="pt-2 border-t border-warn/20 space-y-2">
                   {Object.entries(consumption[r.intent_id].owner).map(([f, o]) => (
                     <div key={f} data-testid="consumption-owner-field">
                       <dt className="text-xs font-semibold text-ink-muted">

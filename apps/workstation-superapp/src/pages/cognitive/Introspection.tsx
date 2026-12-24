@@ -160,9 +160,9 @@ export const Introspection: React.FC = () => {
 };
 
 const RESONANCE_COLORS: Record<string, { border: string; bg: string; text: string; solid: string }> = {
-  '#64ffda': { border: 'border-aura',      bg: 'bg-accent/10',      text: 'text-accent',      solid: 'bg-accent' },
-  '#ffd740': { border: 'border-highlight', bg: 'bg-highlight/10', text: 'text-highlight', solid: 'bg-highlight' },
-  '#ff5252': { border: 'border-vital',     bg: 'bg-vital/10',     text: 'text-danger',     solid: 'bg-vital' },
+  '#64ffda': { border: 'border-accent',      bg: 'bg-accent/10',      text: 'text-accent',      solid: 'bg-accent' },
+  '#ffd740': { border: 'border-accent-2', bg: 'bg-accent-2/10', text: 'text-accent-2', solid: 'bg-highlight' },
+  '#ff5252': { border: 'border-danger',     bg: 'bg-danger/10',     text: 'text-danger',     solid: 'bg-vital' },
 };
 
 const ResonanceBall = ({ label, value, color, icon: Icon }: any) => {
