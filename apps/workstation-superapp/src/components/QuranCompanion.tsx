@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../lib/api';
 import { AvatarFace } from './avatar/AvatarFace';
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';
@@ -157,6 +158,7 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
   if (!signedIn) return null;
   return (
     <section data-testid="quran-companion" aria-label="Quran companion" className="space-y-2 p-2 rounded border border-subtle">
+      <HoldMark id="H42 H43" />
       <div className="flex items-center gap-2">
         <AvatarFace size={CALM.size} state={CALM.state} amplitude={CALM.amplitude} />
         <h3 className="text-xs font-bold text-ink-secondary">Companion</h3>

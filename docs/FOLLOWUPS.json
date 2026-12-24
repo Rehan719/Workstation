@@ -34071,7 +34071,7 @@
       "slot": "P5.17",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G81 (merged round, 2026-12-24) BUILT it, to close at G81's landing under its round id: a review or a trouble spot marked offline is kept encrypted (lib/offlinePack.ts) and sent once online under the sign-in it was made in, through the learner's own routes, which check again; under another sign-in it is refused in words and removed, never sent; signed out it waits; the server's answer to each is listed on the studio. The uid, the opt-in and hold H27's last open answer are sealed with the record: a failed whoami no longer removes the record, and the kept answer draws the offer offline for that sign-in only and lapses after a day. Held by test_g81_fu2126_ (blind B10), and the rendered tests in OfflinePack.test.tsx with a stand-in network that goes away and comes back (not run in the build's sandbox: no node_modules; the module was driven in node with the same stand-ins).",
       "slot_source": "the Quran platform's item (P5.17): found while building its restart round R6 and later item e in merged round M29",
       "tier": 3,
       "batched_into": {
@@ -34795,7 +34795,7 @@
       "slot": "P5.17",
       "status": "open",
       "closed_by": null,
-      "note": "G54 (2026-12-22, W1955): the part for AI Ask-a-Scholar's answers is built: a scholar's review carries the fingerprint of the version shown and is refused (409, nothing written) when it is missing or is not the latest version's; and components/qep/ScholarReviewPanel.tsx now sends the fingerprint the queue lists for every item, of every key. Open: /decide does not yet REQUIRE a fingerprint for every key (only a tajwid rule's, a lesson's or explanation's, the attestation's sentence and Ask a Scholar by people's), and published_body does not yet ask that an approval's fingerprint is its text's; the spine's decisions without one must send it first.",
+      "note": "G54 (2026-12-22, W1955): the part for AI Ask-a-Scholar's answers is built: a scholar's review carries the fingerprint of the version shown and is refused (409, nothing written) when it is missing or is not the latest version's; and components/qep/ScholarReviewPanel.tsx now sends the fingerprint the queue lists for every item, of every key. Open: /decide does not yet REQUIRE a fingerprint for every key (only a tajwid rule's, a lesson's or explanation's, the attestation's sentence and Ask a Scholar by people's), and published_body does not yet ask that an approval's fingerprint is its text's; the spine's decisions without one must send it first. G81 (merged round, 2026-12-24) BUILT it, to close at G81's landing under its round id: scholar_review.decide refuses every key's decision, an approval or a rejection, that carries no fingerprint (NOT_SEEN) or another text's; lessons.decide the same against the record's own fingerprint; published_body and the children's prompts show a text only where the approval's fingerprint is its text's (APPROVED_UNSEEN, withheld until decided again: an approval recorded before this rule is withheld); the panel sends the fingerprint for every item, the lesson row included. The spine's decisions send it, on purpose. Held by integration_tests/test_g81_qep3.py test_g81_fu2154_ (ten kinds of key and a lesson record, each edited between the reading and the decision; blinds B1, B2, B3).",
       "slot_source": "P5.17's canon: no religious text reaches a learner unless a scholar approved that exact text",
       "batched_into": {
         "round": "W1955",
@@ -47536,7 +47536,7 @@
       "slot": "P4.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G81 (merged round, 2026-12-24) BUILT it, to close at G81's landing under its round id: the learner's own delete is one row of SELF_DELETE_HOOKS (\"qep_learner\"): learner_delete journals it, and a restore's replay takes out each part as it was at or before the delete (the memorisation and award records, the imported plan, copies set aside, the circle's records, the children's record, requests, completions, the palace) and nothing made since; the circle's shared file keeps which deletes it has had by a random word, no person and no time. Held by test_g81_fu2926_ (a made-up learner's delete survives a snapshot restore; blinds B11, B12).",
       "slot_source": "FU-2859 rode the isolation and erasure item (P4.1) with the self-service journal; P8.13 (the replay) is done",
       "tier": 2
     },
@@ -48407,7 +48407,7 @@
       "slot": "P6.16",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G81 (merged round, 2026-12-24) BUILT it, to close at G81's landing under its round id: after scoring, the learner is handed the findings sealed to their account; only by their own consent are they kept for their circle's teacher (circle_extras/spot_checks.py: the verse, the day and the findings, never the recording, never a mark, at most ten); the teacher may write one look (agrees, differs, unsure, in their words), shown to the learner with the teacher's name and the day, and nothing waits for it; the learner removes it, and the leave, the opt-in withdrawn, their own delete, the export and the erasure cover it. Pages: components/qep/SpotChecks.tsx. Behind holds H28, the circle extras' and H21, all still held. Held by test_g81_fu2936_ (blinds B7, B8).",
       "slot_source": "P6.16 clause 4 names the optional spot-check",
       "tier": 2
     },
@@ -48478,7 +48478,7 @@
       "slot": "P6.16",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G81 (merged round, 2026-12-24) BUILT it, to close at G81's landing under its round id: the entrant's event row records and sends a practice take under the one label (components/qep/PracticeTake.tsx), answered \"nothing was assessed\" until FU-2163's model exists; POST /api/v1/qep/circle/events/{event_id}/award records, by the organiser only, the entrant the named judges awarded the prize: no mark is read or compared, another entrant is told only that one was recorded, and it goes with the entrant who leaves or is erased. Held by test_g81_fu2939_ (blind B9).",
       "slot_source": "P6.16 clause 6, X2",
       "tier": 2
     },
@@ -49026,7 +49026,7 @@
       "slot": "P6.21",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G81 (merged round, 2026-12-24) BUILT it, to close at G81's landing under its round id: components/HoldMark.tsx: every hold the checklist places on a page draws a hidden mark naming it (data-hold), and scripts/demo_autopilot.py's walk reads the marks on each page it opens and reports them, saying which shown holds were not marked as the page opened (behind a tab or a click). docs/PREVIEW_CHECKLIST.json's H22, which said \"not built yet\", names its page. Held by test_g81_fu2966_ (blind B14).",
       "slot_source": "P6.21's preview walk",
       "tier": 3,
       "batched_into": {
@@ -49111,7 +49111,7 @@
       "slot": "P6.20",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G81 (merged round, 2026-12-24) BUILT it, to close at G81's landing under its round id: GET /api/v1/review-checklist and /{item} (agentic_core/api/review_checklist.py) answer the checklist to an adult review account the Owner's command made, whose access stands, and to nobody else (404, as an address that is not there); reading it is never counted as a use of a hold; the review band draws it (components/ReviewChecklist.tsx). Held by test_g81_fu2967_ (blind B13).",
       "slot_source": "P6.14 clause 4's checklist pages, for reviewers (P6.20)",
       "tier": 3,
       "batched_into": {
@@ -49726,7 +49726,7 @@
       "slot": "P6.17",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G81 (merged round, 2026-12-24) BUILT it, to close at G81's landing under its round id: GET /api/v1/qep/ask-scholar-ai/answers says whether it is the scholar's list (as_scholar), and components/qep/AIAnswersForReview.tsx, on the scholar review panel, lists every kept answer to a scholar on the roster, shows one whole, and sends a review (agrees, corrected with the scholar's typed sentences, does not agree) with the fingerprint shown; who asked is not shown. Held by test_g81_fu2997_ (blind B4) and the rendered test AIAnswersForReview.test.tsx (not run in the build's sandbox: no node_modules).",
       "slot_source": "P6.17 clause 4, the scholar's later review",
       "tier": 2
     },
@@ -50002,7 +50002,7 @@
       "slot": "P6.17",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G81 (merged round, 2026-12-24) BUILT it, to close at G81's landing under its round id: subject_screen.named_references flags a hadith collection with a reference (six collections, the common spellings, \"Sahih\" Bukhari or Muslim with or without a number) and a surah by its name, its spellings folded; screen_religious_content reads it, so why_kept and between_post do; a person's name, a title, a count and a year are not read as one, and the screen still never clears. Left out on purpose, and registered as FU-3070: a surah named as a person is (Yusuf, Maryam), without \"surah\", its article or its own number. Held by test_g81_fu3004_ (blinds B5, B6).",
       "slot_source": "consider in G54 (P6.17, AI Ask-a-Scholar: the licensed corpus and its references), as G42c's brief asks",
       "tier": 2
     },
@@ -51334,6 +51334,24 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P6.13: no voice leaves the platform (FU-2915)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3070",
+      "title": "A surah named as a person is (\"Yusuf\", \"Maryam\", \"Ibrahim\") is not flagged when it stands alone, and the curriculum screen does not read the bare references",
+      "why": "G81 (FU-3004) flags a surah by its name in screen_religious_content, but FU-3004 also asks that no person's name is flagged, so a surah whose name is a given name or a surname (Yusuf, Maryam, Ibrahim, Muhammad, Luqman, Yunus, Hud, Nuh, Taha, Yasin; and one like \"Al-Nasr\" after another name) is read only with \"surah\", its article or its own number (\"Maryam 19:16\"). The names and spellings are this round's, from no published list, and no scholar has reviewed them. And screen_subject, the curriculum screen (which decides whether a school subject is religious teaching), was left as it was: it does not read a bare hadith reference or a surah's name. ACCEPT: a scholar or the Owner says whether a given name standing alone should be kept on the platform (more calls kept in, some of them about people) or stay as it is; the spellings are read by somebody who knows them; and screen_subject reads named_references, with a guard of ordinary lesson titles that must not be flagged.",
+      "source": "G81 (FU-3004)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/religious_domain/subject_screen.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.17: what is kept on the platform as religious content",
       "tier": 2
     }
   ],

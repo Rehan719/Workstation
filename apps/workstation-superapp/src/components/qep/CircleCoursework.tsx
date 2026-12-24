@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { bodyWithCircle, withCircle } from './circleFound';   // G51 (FU-2906, FU-2907) - the circle being viewed
 
@@ -94,6 +95,7 @@ export const CircleCoursework: React.FC<{ learners: string[]; shares: { id: stri
       <div data-testid="qep-board" className="space-y-1">
         <p className="text-[9px] font-black uppercase tracking-widest text-ink-muted">the circle's board</p>
         {boardHeld && <p data-testid="qep-board-held" className="text-[10px] text-ink-muted">{boardHeld}</p>}
+        {board && <HoldMark id="H12" />}
         {board && <p data-testid="qep-board-said" className="text-[10px] text-ink-muted">{board.said}</p>}
         {board?.board && (
           <ol data-testid="qep-board-rows">

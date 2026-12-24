@@ -540,7 +540,7 @@ def _load_hifz(uid: str) -> dict:
     import uuid as _uuid
     preserved = False
     try:
-        p.rename(p.with_name(f"{p.stem}.corrupt-{_uuid.uuid4().hex[:8]}.json"))
+        p.rename(p.with_name(f"{p.stem}.corrupt-{_set_aside_at()}-{_uuid.uuid4().hex[:8]}.json"))
         preserved = True
     except OSError:
         pass
@@ -552,6 +552,11 @@ def _load_hifz(uid: str) -> dict:
                             "(rename failed) — a fresh record was started; the original may be "
                             "overwritten on the next save"))
     return fresh
+
+
+def _set_aside_at() -> str:
+    """G81 (FU-2926) - when a copy was set aside, as its file's name carries it (digits, T and Z only)."""
+    return time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
 
 
 def _save_hifz(uid: str, data: dict) -> None:
@@ -584,7 +589,7 @@ def _load_gami(uid: str) -> dict:
             # round 2: unique target name — a same-second rename collision is an OSError too)
             import uuid as _uuid
             try:
-                p.rename(p.with_name(f"{p.stem}.corrupt-{_uuid.uuid4().hex[:8]}.json"))
+                p.rename(p.with_name(f"{p.stem}.corrupt-{_set_aside_at()}-{_uuid.uuid4().hex[:8]}.json"))
             except OSError:
                 pass
     return {**({"demo": True} if _is_demo(uid) else {}),        # W1772 - the demo learner's record is marked
@@ -1300,31 +1305,49 @@ class HifzReviewRequest(BaseModel):
 #  religious-data opt-in (W1729), the role tables (RoledRoute) and the holds the review sits behind. A change refused is
 #  answered with its reason and dropped on the device, which tells the learner. Nothing else is taken: another kind,
 #  another field, or a fact dated in the future is refused (422) and nothing is written.
-OFFLINE_KINDS = ("hifz_review",)
-OFFLINE_REFUSED = ("Only your own progress facts made offline are sent here (a review of an ayah); this change was not "
-                   "applied, and nothing was written.")
+#  CHANGED ON PURPOSE (round G81, FU-2126): a trouble spot the learner marked (one to TROUBLE_SPOT_MOST ayaat), applied
+#  only through the scheduler's own route after the same checks; each kind takes its own fields and no other's.
+OFFLINE_KINDS = ("hifz_review", "trouble_spot")
+OFFLINE_FIELDS = {"hifz_review": ("ayah_ref", "quality"), "trouble_spot": ("surah_number", "ayaat_range")}
+OFFLINE_REFUSED = ("Only your own progress facts made offline are sent here (a review of an ayah, or a trouble spot you "
+                   "marked); this change was not applied, and nothing was written.")
 
 
 class OfflineChange(BaseModel):
     model_config = {"extra": "forbid"}
     kind: str = Field(max_length=40)
     uid: str = Field(max_length=200)
-    ayah_ref: str = Field(max_length=16)
-    quality: int
+    ayah_ref: Optional[str] = Field(default=None, max_length=16)
+    quality: Optional[int] = None
+    surah_number: Optional[int] = None
+    ayaat_range: Optional[list[int]] = Field(default=None, max_length=2)
     made_at: str = Field(max_length=40)
 
 
 @router.post("/offline/replay", dependencies=_ASKS)
 async def offline_replay(req: OfflineChange, user: dict | None = Depends(get_current_user)):
     """G58 (FU-2879) - one queued change of the learner's own progress, applied only after every check runs again."""
-    if req.kind not in OFFLINE_KINDS:
+    if req.kind not in OFFLINE_KINDS or any((getattr(req, f) is not None) != (f in OFFLINE_FIELDS[req.kind])
+                                            for fs in OFFLINE_FIELDS.values() for f in fs):
         raise HTTPException(status_code=422, detail=OFFLINE_REFUSED)
     if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z", req.made_at) or \
             req.made_at > time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + "~":
         raise HTTPException(status_code=422, detail="The change's time is a past UTC instant; nothing was written.")
+    if req.kind == "trouble_spot":
+        out = await hifz_schedule(HifzScheduleRequest(uid=req.uid, surah_number=req.surah_number,
+                                                      ayaat_range=req.ayaat_range), user)
+        return {"applied": True, "kind": req.kind, "made_at": req.made_at, "schedule": out,
+                "said": (f"The trouble spot you marked offline was checked again and has its {out['ayaat_scheduled']} "
+                         "card(s); a card you already had keeps its own next day.")}
     out = await hifz_review(HifzReviewRequest(uid=req.uid, ayah_ref=req.ayah_ref, quality=req.quality), user)
-    return {"applied": True, "kind": req.kind, "made_at": req.made_at, "review": out,
-            "said": "Your review made offline was checked again and recorded."}
+    #  G81 - the schedule may have moved since: the review is recorded now, after what came before it, and says so
+    since = [x for x in _load_hifz(_learner_key(req.uid, user))["sessions"][:-1]
+             if x.get("ayah_ref") == req.ayah_ref and str(x.get("reviewed_at") or "") > req.made_at]
+    moved = (" You reviewed this ayah again after making this one, so this one was recorded after it and the next day was "
+             "worked out from your card as it stands now.") if since else ""
+    return {"applied": True, "kind": req.kind, "made_at": req.made_at, "review": out, "moved_since": bool(since),
+            "said": ("Your review made offline was checked again and recorded as of today; the ayah comes back on "
+                     f"{out['next_review_date']}." + moved)}
 
 
 @router.post("/hifz/review", dependencies=_ASKS)
@@ -1474,6 +1497,10 @@ async def learner_delete(uid: str, user: dict | None = Depends(get_current_user)
     key = _learner_key(uid, user)
     from agentic_core.api._irreversible import RECORD_WORDS, typed_back as _tb1797
     _tb1797(confirm, RECORD_WORDS, f"'{RECORD_WORDS}'")
+    #  G81 (FU-2926) - this delete's random word: in the journal's line, and in the circle's one shared file, so a replay
+    #  knows whether the file it finds has had the delete
+    import secrets as _s2926
+    token = _s2926.token_hex(8)
     removed = []
     for part, path in (("memorisation record", _hifz_path(key)), ("award record", _gami_path(key)),
                        ("imported portion plan", _extras.plans.path_for(key))):          # W1908
@@ -1483,15 +1510,55 @@ async def learner_delete(uid: str, user: dict | None = Depends(get_current_user)
                     p.unlink()
                     removed.append(part if p == path else f"{part} (a copy set aside after a corrupt read)")
     #  W1778's review 2 (M33) - their own circle records (pinned notes, assignments, shares and recordings' bytes)
-    removed += _circle_do(_circle.delete_own, user if isinstance(user, dict) else None)
+    removed += _circle_do(_circle.delete_own, user if isinstance(user, dict) else None, token)
     #  review 2 of M36 - and the children's record this adult keeps (their export carries it)
     removed += _children_delete(user if isinstance(user, dict) else None)
     removed += _m1905.delete_parts(key)                                  # W1905 - their explanation requests
     removed += _m1918.palace.delete_own(key)                             # W1918 - their memory palace
-    return {"uid": uid, "deleted": bool(removed), "removed": removed,
+    #  G81 (FU-2926) - journalled, so a restore of a snapshot taken before it deletes them again before serving
+    from agentic_core.auth import erase_person as _ep2926
+    name = str((user or {}).get("username") or "")
+    journal = _ep2926.journal_self_deleted("qep_learner", name, (user or {}).get("user_id"),
+                                           f"{'name' if key == learner_key_for(name) else 'account'}:{token}")
+    return {"uid": uid, "deleted": bool(removed), "removed": removed, "journal": journal,
             "basis": ("removed at the learner's own request; nothing of it is kept on this platform's stores"
                       if removed else "there was no record for this learner to remove"),
             **_identity(uid, user)}
+
+
+def replay_self_delete(name: str, user_id: str, at: str, part: str = "") -> int:
+    """G81 (FU-2926) - the one erasure journal's self-service row "qep_learner": the learner's own delete
+    (DELETE /learner/{uid}) run again on what a restore brought back, part by part as learner_delete takes them. Each
+    file says when it began (created_at, imported_at, asked_at, finished_at, made_at, began_at; a copy set aside, by
+    its name), and the circle's shared file which deletes it has had: what was kept at or before AT goes, and nothing
+    made after it. PART is whose key it was (the name's, or the account's own: own_learner_key) and the delete's word.
+    A name another account holds now is not touched. A file that cannot be read raises: the replay stops and holds.
+    Returns how many records it took out."""
+    from agentic_core.auth import owner_ids as _oi
+    from agentic_core.config import read_json_strict
+    if _oi._users().get(name, {}).get("user_id") != user_id:
+        return 0
+    which, _, token = str(part).partition(":")
+    key = learner_key_for(name if which == "name" else name + _oi.acct_key(user_id))
+    who = {"username": name, "user_id": user_id}
+    day = at.replace("-", "").replace(":", "")                 # as _set_aside_at writes it
+    n = 0
+    for path, stamp in ((_hifz_path(key), "created_at"), (_gami_path(key), "created_at"),
+                        (_extras.plans.path_for(key), "imported_at")):
+        with store_lock(path):
+            gone = [p for p in path.parent.glob(f"{path.stem}.corrupt-*.json")
+                    if not re.search(r"\.corrupt-(\d{8}T\d{6}Z)-", p.name)
+                    or re.search(r"\.corrupt-(\d{8}T\d{6}Z)-", p.name).group(1) <= day]
+            if path.exists() and str(read_json_strict(path, {}, expect=dict).get(stamp) or "") <= at:
+                gone.append(path)
+            for p in gone:
+                p.unlink()
+            n += len(gone)
+    n += _circle.replay_self_delete(who, at, token)
+    from agentic_core.api import qep_children as _qc2926
+    n += _qc2926.replay_self_delete(who, at)
+    n += _m1905.replay_self_delete(key, at)
+    return n + _m1918.palace.replay_self_delete(key, at)
 
 
 def learner_key_for(name: str) -> str:
@@ -1819,8 +1886,10 @@ HEAR_YOURSELF_SAID = "Your recording stays in this browser tab and is never sent
 OFFLINE_SAID = ("Keep the text for offline use: the Arabic text you read is kept on this device as the server gave it, "
                 "with its credit to the Tanzil Project and its copyright notice, unchanged (its register row permits "
                 "verbatim copies on those conditions); no translation and no audio is kept. Once your opt-in stands, "
-                "your own schedule and cards are kept too, encrypted on this device, for reading only. Remove the "
-                "offline copy deletes all of it. Nothing is sent to anyone.")
+                "your own schedule and cards are kept too, encrypted on this device, for reading only. A review or a "
+                "trouble spot you mark while offline is kept the same way and sent to this platform once, when you are "
+                "back online under the sign-in you made it in. Remove the offline copy deletes all of it, and anything "
+                "still waiting to be sent. Nothing is sent to anyone else.")
 #  G47 (W1903, P6.2 clause 6) - THE OFFLINE SHELL AND BACKGROUND SYNC, ONLY ASSETS WHOSE ROW ALLOWS DEVICE STORAGE.
 #  An edition may be kept on a device only when every register row named for it (_EDITION_ROWS) is current and one of
 #  them lists DEVICE_STORAGE_PERMIT among what it permits (as tanzil-text-licence does). public/sw.js keeps exactly

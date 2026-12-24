@@ -5,6 +5,7 @@
 // edited in place). Beside it, the second providers' state: each answers only from the Owner's recorded held copy,
 // with the licence the Owner recorded; nothing is fetched. A held route (423) draws only the hold's sentence.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 
 import { apiJson, errorMessage } from '../../lib/api';
 import { Read, TabState, readTab } from './scienceRead';
@@ -93,6 +94,7 @@ export const ScienceObservatory: React.FC = () => {
   };
   return (
     <section data-testid="science-observatory" className="space-y-4">
+      <HoldMark id="H49" />
       <h4 className="text-sm font-semibold text-ink">Observatory: your saved topics</h4>
       {read.state !== 'ok' ? <TabState tab="observatory" read={read} /> : (
         <div className="space-y-3">

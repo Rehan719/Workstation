@@ -4,6 +4,7 @@
 // view: every row is one drawn edge, made_by and date shown). Co-citation is drawn only when asked, each such edge
 // labelled "computed: co-citation, not a stated relation" and dashed. Edges the server refused are listed with why.
 import React, { useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 
 import { Read, TabState, readTab } from './scienceRead';
 
@@ -54,6 +55,7 @@ export const ScienceAtlas: React.FC = () => {
   const draw = () => { setRead({ state: 'reading' }); readTab<Atlas>(ATLAS_URL(scope, id.trim(), co)).then(setRead); };
   return (
     <section data-testid="science-atlas-panel" className="space-y-3">
+      <HoldMark id="H50" />
       <h4 className="text-sm font-black text-ink">The evidence atlas</h4>
       <div className="flex flex-wrap gap-2 items-center">
         <select aria-label="Atlas scope" value={scope} onChange={e => setScope(e.target.value)} className={box}>

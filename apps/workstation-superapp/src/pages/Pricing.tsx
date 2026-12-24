@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../components/HoldMark';   // G81 - this section names its hold
 import { apiJson, errorMessage } from '../lib/api';
 
 // W1785 (merged round M34, P5.2; FU-1976) - THE COMMERCIAL TERMS, STATED FROM THE BACKEND. Every amount, every term and
@@ -82,6 +83,7 @@ export const Pricing: React.FC = () => {
 
   return (
     <div data-testid="pricing-page" className="p-6 space-y-4 max-w-3xl">
+      <HoldMark id="H36" />
       <h1 className="text-xl font-black text-ink">Pricing</h1>
       {termsError && <p data-testid="pricing-terms-error" className="text-xs text-warn">{termsError}</p>}
       {terms && (

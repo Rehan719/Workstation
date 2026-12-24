@@ -8,6 +8,7 @@
 // server's own "no synthesis on this machine" and the abstracts' own words. The evidence browser opens one of the
 // caller's claims with its links and spans (GET /api/v1/science/claims/{id}).
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 
 import { apiJson, errorMessage } from '../../lib/api';
 import { LevelWords, Read, TabState, readTab } from './scienceRead';
@@ -109,6 +110,7 @@ export const ScienceDiscover: React.FC = () => {
 
   return (
     <div data-testid="science-discover" className="space-y-6">
+      <HoldMark id="H46" />
       <table data-testid="science-modes-table" className="text-xs text-ink-secondary w-full">
         <caption className="text-left text-xs text-ink-muted pb-1">Each mode's limits, as the server declares them</caption>
         <tbody>

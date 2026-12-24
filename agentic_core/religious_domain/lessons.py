@@ -278,11 +278,18 @@ def put_record(record: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], List[s
     return rec, []
 
 
+NOT_SEEN = ("A lesson is decided on the record the scholar was shown: send that record's fingerprint (seen_hash, the "
+            "body_hash the queue lists beside the lesson). Nothing was recorded.")
+TEXT_CHANGED = ("The lesson was changed after it was shown: the fingerprint sent is not the record's now, so nothing "
+                "was recorded. Read the lesson again and decide on it.")
+
+
 def decide(lesson_id: str, scholar_id: str, approve: bool, note: str = "", entered_by: Optional[str] = None,
-           attestation: Optional[str] = None) -> Dict[str, Any]:
+           attestation: Optional[str] = None, seen_hash: Optional[str] = None) -> Dict[str, Any]:
     """A rostered scholar's decision on a lesson record's current version, in scholar_review.decide's shape. Refused
     (ok False, nothing written) when no scholar is engaged, the id is not on the roster, the lesson is not recorded or
-    does not keep the schema, or the scholar is not rostered for the lesson's track."""
+    does not keep the schema, or the scholar is not rostered for the lesson's track. G81 (FU-2154): or the decision
+    carries no fingerprint of the record shown (SEEN_HASH, record_hash as the queue lists it), or another record's."""
     def no(reason, detail):
         return {"ok": False, "record": None, "reason": reason, "detail": detail}
     r = _roster()
@@ -308,6 +315,10 @@ def decide(lesson_id: str, scholar_id: str, approve: bool, note: str = "", enter
     if problems:
         return no("not_a_lesson_record", "This lesson record does not keep the schema, so it is not decided on: "
                   + "; ".join(problems))
+    if not seen_hash:
+        return no("text_not_seen", NOT_SEEN)
+    if seen_hash != record_hash(rec):
+        return no("text_changed", TEXT_CHANGED)
     d = {"version": rec.get("version"), "record_hash": record_hash(rec), "scholar_id": scholar_id,
          "track": rec.get("track"), "spell": _spell_of(on, rec.get("track")),          # review 2 - the roster spell
          "decision": "approved" if approve else "rejected",

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { getPrefs } from '../../lib/userPrefs';
 import { LessonPlayer } from './LessonPlayer';
@@ -46,6 +47,7 @@ export const TrackPage: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   if (!signedIn) return null;
   return (
     <section data-testid="track-page" aria-label="Tracks" className="space-y-2">
+      {!held && <HoldMark id="H37" />}
       {held && <p data-testid="track-page-held" className="text-xs text-ink-muted">{held}</p>}
       {tracks?.delivered && <p data-testid="track-page-delivered" className="text-[10px] text-amber-300">{tracks.delivered}</p>}
       {next && (

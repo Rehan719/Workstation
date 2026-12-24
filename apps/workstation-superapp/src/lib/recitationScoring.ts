@@ -1,4 +1,5 @@
 import { apiJson } from '../lib/api';   // the app's one reader of an answer, imported as every page imports it (test_w927)
+import type { ForYourTeacher } from '../components/qep/SpotChecks';   // G81
 import type { AiLabelBlock } from '../components/qep/AiLabel';   // W1953 - the one AI-generated label's block
 
 //  W1951 (P6.16 clauses 1-2) - RECITATION SCORING'S HOLD AND ITS ONE SEND. Recitation scoring is built and held from
@@ -42,6 +43,7 @@ export interface ScoringResult {
   verse: string; band: string; rules: RuleLine[]; findings: Finding[]; not_assessed_said: string;
   calibration_said: string; teacher_said: string; kept_said: string; human_recitation_said: string;
   ai_label?: AiLabelBlock;             // W1953 - a result without it draws no finding (the page fails closed)
+  for_your_teacher?: ForYourTeacher | null;   // G81 - the findings sealed to this account, to keep if they choose
 }
 
 export const SCORING_HELD: ScoringHold = { hold: '', open: false, said: '' };
@@ -97,4 +99,13 @@ export async function takeAsWav(take: Blob): Promise<Uint8Array> {
 export async function sendTake(verseRef: string, take: Blob): Promise<ScoringResult> {
   const wav = await takeAsWav(take);
   return apiJson<ScoringResult>(scoreRoute(verseRef), { method: 'POST', body: { take_wav_base64: base64(wav) } });
+}
+
+/** G81 - an entrant's own practice take in one event, sent once at their choice through the event's own route
+ *  (its gates, then recitation scoring's hold); the findings, shown to them only, or the server's sentence thrown. */
+export async function sendPracticeTake(eventId: string, verseRef: string, take: Blob): Promise<ScoringResult> {
+  const [s, a] = verseRef.split(':').map(Number);
+  const wav = await takeAsWav(take);
+  return apiJson<ScoringResult>(`/api/v1/qep/circle/events/${encodeURIComponent(eventId)}/practice/${s}/${a}`,
+    { method: 'POST', body: { take_wav_base64: base64(wav) } });
 }

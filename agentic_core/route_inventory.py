@@ -584,6 +584,13 @@ KINDS["movement_id"] = (DRIVEN, "a grant or charge between QEP's trust and the W
 #  G54 (W1955, P6.17 clause 4) - an AI Ask-a-Scholar answer kept for its asker and a scholar's later review (hold H22)
 KINDS["answer_id"] = (DRIVEN, "an AI Ask-a-Scholar answer (G54, W1955): read by its asker and a scholar on the roster (not "
                               "the administrator); anyone else is answered as for no answer, and only a scholar reviews it")
+#  G81 (FU-2936) - a scoring result a learner kept for their circle's teacher; and (FU-2967) the review checklist's page
+KINDS["kept_id"] = (DRIVEN, "a scoring result a learner kept for their teacher (G81, FU-2936): its learner removes it and "
+                            "their circle's educator writes one look on it; anyone else is answered as for an id that "
+                            "names none")
+ROUTE_CLASS[("GET", "/api/v1/review-checklist/{item}")] = (
+    CATALOGUE, "a feature's page of the review checklist (G81, FU-2967): the tree's own file, the same for every review "
+               "account, and an address that is not there for anyone else", "item")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 

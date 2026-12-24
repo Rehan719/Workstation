@@ -1734,7 +1734,7 @@
     "test_w1955_",
     "test_w1956_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P6.18",
@@ -4989,7 +4989,7 @@
   },
   {
    "id": "religion",
-   "routes": 214,
+   "routes": 219,
    "pages": 0
   },
   {
@@ -5014,7 +5014,7 @@
   }
  ],
  "census": {
-  "routes": 1291,
+  "routes": 1298,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5035,8 +5035,8 @@
    "provider": 3,
    "realm": 4,
    "resource": 88,
-   "route": 1291,
-   "route_group": 148,
+   "route": 1298,
+   "route_group": 149,
    "step": 29,
    "store": 280,
    "volume": 1
@@ -5525,7 +5525,10 @@
  "orphans": {
   "mandatory_clause_without_guard": [],
   "hold_without_release_condition": [],
-  "census_surface_without_slice": [],
+  "census_surface_without_slice": [
+   "a surface is in no slice: GET /api/v1/review-checklist (agentic_core.api.review_checklist)",
+   "a surface is in no slice: GET /api/v1/review-checklist/{item} (agentic_core.api.review_checklist)"
+  ],
   "person_keyed_store_without_retention_row": []
  },
  "claims_beyond_release": [

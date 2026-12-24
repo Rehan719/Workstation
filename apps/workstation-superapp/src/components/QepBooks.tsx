@@ -6,6 +6,7 @@
 // below, the person's own gifts. Virtual WST only. A held answer (423) draws its sentence only. Semantic tokens only:
 // reads in light and dark.
 import React, { useCallback, useEffect, useState } from 'react';
+import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../lib/api';
 
 type Cell = { amount_wst?: number; count?: number; withheld?: boolean };
@@ -63,6 +64,7 @@ export const QepBooks: React.FC = () => {
   if (!books) return <p className={small}>Reading QEP's books…</p>;
   return (
     <section data-testid="qep-books" className="space-y-2 text-xs text-ink">
+      <HoldMark id="H18" />
       <h3 className="text-sm font-bold text-ink">QEP's own books</h3>
       <p className={small} data-testid="qep-books-said">{books.said}</p>
       <p className={small} data-testid="qep-books-status">{books.status_said}</p>

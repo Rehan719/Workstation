@@ -144,6 +144,26 @@ def client():
 # ── Health ───────────────────────────────────────────────────────────────────
 
 
+def _shown_hash2154(key):
+    """G81 (FU-2154) - the fingerprint of the text the scholar is shown now under this key (the body_hash the queue lists,
+    or a lesson record's own), "" when nothing is held there: every decision at /decide, and decide(), carries it."""
+    from agentic_core.api import scholar_review as _s
+    from agentic_core.religious_domain import lessons as _l
+    if str(key).startswith(_l.KEY_PREFIX):
+        rec = _l._load().get(str(key)[len(_l.KEY_PREFIX):])
+        return _l.record_hash(rec) if isinstance(rec, dict) else ""
+    return str((_s._load(_s._review_path()).get(key) or {}).get("body_hash") or "")
+
+
+def _g81_kept(name):
+    """G81 (FU-2936) - a made-up scoring result kept for their teacher by this learner of a circle; its id."""
+    from agentic_core.auth import core as _c
+    from agentic_core.religious_domain.circle_extras import spot_checks as _sc
+    who = _c._load_users()[name]
+    got = _sc.for_the_teacher({"verse": "2:7", "scope_version": 1, "findings": []}, who)
+    return _sc.keep(who, got, True)["id"]
+
+
 def _as_meta(fn):
     """W506 — wrap a text-returning gateway stub into the `query_meta` shape.
 
@@ -10697,7 +10717,7 @@ def test_w456_tafsir_tab_completes_section_11_both_ways(client, monkeypatch):
     assert len(_item_rel) == 1 and _item_rel[0]["body"] == "## Exegesis\nnotes", ("the queue does not hold the text awaiting review", _item_rel)
     #  state 2 - a scholar is added and approves that exact text: it is shown, and the sacred sections still are not
     assert client.post("/api/v1/scholar-review/roster", json={"scholar_id": "rel-w456", "name": "Shaykh Rel W456", "credential": "stated"}).status_code == 200
-    assert client.post("/api/v1/scholar-review/decide", json={"content_key": _key_rel, "scholar_id": "rel-w456", "approve": True}).status_code == 200
+    assert client.post("/api/v1/scholar-review/decide", json={"content_key": _key_rel, "scholar_id": "rel-w456", "approve": True, "seen_hash": _shown_hash2154(_key_rel)}).status_code == 200
     tf3 = client.post("/api/v1/religion/quran-tafsir", json={"surah": 1, "ayah_start": 1}).json()
     assert tf3["tafsir"] == "## Exegesis\nnotes" and tf3["sections_withheld"] == ["Transliteration", "Translation"], tf3
     assert "In the name of God" not in str(tf3) and "bismillah" not in str(tf3), "an approval released a sacred section"
@@ -43101,7 +43121,7 @@ def test_w594_r7_a_named_scholar_approves_before_a_learner_sees_it(client):
         assert _b594.get("disclaimer") and _b594.get("served_by"), _b594
 
         # ── (2) A TRUST SCORE THE CALLER ASSERTS APPROVES NOTHING ────────────────────────────────
-        _d1 = _sr594.decide(_KEY, "whoever", approve=True)
+        _d1 = _sr594.decide(_KEY, "whoever", approve=True, seen_hash=_shown_hash2154(_KEY))
         assert _d1["ok"] is False and _d1["reason"] == "no_scholar_engaged", (
             "an approval succeeded with no scholar on the roster", _d1)
         assert "not a lookup failure" in _d1["detail"], (
@@ -43110,12 +43130,12 @@ def test_w594_r7_a_named_scholar_approves_before_a_learner_sees_it(client):
 
         # ── (3) A REVIEWER OFF THE ROSTER IS REFUSED, AND DISTINCTLY ─────────────────────────────
         _sr594.add_scholar("w594-shaykh", "A Named Scholar", "ijazah", "pytest-owner")
-        _d2 = _sr594.decide(_KEY, "someone-else", approve=True)
+        _d2 = _sr594.decide(_KEY, "someone-else", approve=True, seen_hash=_shown_hash2154(_KEY))
         assert _d2["ok"] is False and _d2["reason"] == "reviewer_not_on_roster", (
             "any id can approve, so `approved_by` records a name nobody verified", _d2)
 
         # ── (4) A ROSTERED REVIEWER APPROVES WITH NO SCORE AT ALL, AND THE BODY IS SERVED ────────
-        _d3 = _sr594.decide(_KEY, "w594-shaykh", approve=True, note="checked")
+        _d3 = _sr594.decide(_KEY, "w594-shaykh", approve=True, note="checked", seen_hash=_shown_hash2154(_KEY))
         assert _d3["ok"] is True and _d3["record"]["state"] == "approved", _d3
         _r2 = client.post("/api/v1/qep/tajweed/lesson",
                           json={"rule_name": "W594Idgham", "level": "beginner"}).json()
@@ -43138,7 +43158,7 @@ def test_w594_r7_a_named_scholar_approves_before_a_learner_sees_it(client):
             "they never read", _st, _why)
 
         # ── (7) A REJECTION IS NEVER RENDERED ───────────────────────────────────────────────────
-        _sr594.decide(_KEY, "w594-shaykh", approve=False, note="not sound")
+        _sr594.decide(_KEY, "w594-shaykh", approve=False, note="not sound", seen_hash=_shown_hash2154(_KEY))
         _r4 = client.post("/api/v1/qep/tajweed/lesson",
                           json={"rule_name": "W594Idgham", "level": "beginner"}).json()
         assert _r4["lesson_plan"] is None and "rejected" in _r4["review_note"].lower(), (
@@ -44100,7 +44120,7 @@ def test_w597_p310_no_curriculum_without_a_named_scholar(client):
         # ── (3) AN APPROVED MODULE NAMES THE REVIEW THAT CLEARED IT ──────────────────────────────
         _sr310.add_scholar("w597-shaykha", "A Named Scholar", "ijazah in qira'at", "pytest-owner")
         _key310 = "qep_curriculum:W597 Quran Studies:Intermediate:6"
-        _d310 = _sr310.decide(_key310, "w597-shaykha", approve=True, note="sound for this level")
+        _d310 = _sr310.decide(_key310, "w597-shaykha", approve=True, note="sound for this level", seen_hash=_shown_hash2154(_key310))
         assert _d310["ok"] is True, ("the approval was refused, so clause (3) cannot be driven", _d310)
         _c2 = client.post("/api/v1/qep/curriculum",
                           json={"subject": "W597 Quran Studies", "level": "Intermediate",
@@ -53696,7 +53716,7 @@ def test_w669_a_scholar_can_be_added_and_a_decision_says_who_entered_it(client, 
         _q = client.get("/api/v1/scholar-review/queue").json()
         assert _q["total"] == 1 and _q["items"][0]["state"] == "in_review" and _q["items"][0]["body"] == _body, _q
         #     the designed state is kept: with nobody on the roster nothing can be approved
-        _no = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "anyone", "approve": True})
+        _no = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "anyone", "approve": True, "seen_hash": _shown_hash2154("w669:lesson")})
         assert _no.status_code == 409 and "No scholar is on the roster" in _no.text, (_no.status_code, _no.text[:200])
         assert _sr.published_body("w669:lesson", _body)[0] is None
         #     a scholar is a named person with a stated credential - none may be blank
@@ -53705,9 +53725,9 @@ def test_w669_a_scholar_can_be_added_and_a_decision_says_who_entered_it(client, 
         assert _add.status_code == 200 and "not verified" in _add.json()["credential_basis"], _add.text[:200]
         assert _add.json()["added_by"] == "the Owner (single-user mode)", _add.json()
         #     a reviewer who is not on the roster is still refused
-        _bad = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s2", "approve": True})
+        _bad = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s2", "approve": True, "seen_hash": _shown_hash2154("w669:lesson")})
         assert _bad.status_code == 409 and "not on the scholar roster" in _bad.text
-        _ok = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s1", "approve": True, "note": "reviewed"})
+        _ok = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s1", "approve": True, "note": "reviewed", "seen_hash": _shown_hash2154("w669:lesson")})
         assert _ok.status_code == 200, _ok.text[:200]
         _rec = _ok.json()["record"]
         assert _rec["state"] == "approved" and _rec["entered_by"] == "the Owner (single-user mode)", _rec
@@ -53721,7 +53741,7 @@ def test_w669_a_scholar_can_be_added_and_a_decision_says_who_entered_it(client, 
         monkeypatch.setattr(_sr, "auth_enabled", lambda: True)
         _a = client.post("/api/v1/scholar-review/roster", json={"scholar_id": "s3", "name": "N", "credential": "c"})
         assert _a.status_code in (401, 403), ("a scholar was added without an administrator", _a.status_code)
-        _d = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s1", "approve": False})
+        _d = client.post("/api/v1/scholar-review/decide", json={"content_key": "w669:lesson", "scholar_id": "s1", "approve": False, "seen_hash": _shown_hash2154("w669:lesson")})
         assert _d.status_code in (401, 403), ("a decision was entered on a scholar's behalf with authentication on", _d.status_code)
         assert _sr._load(_sr._review_path())["w669:lesson"]["state"] == "approved", "the refused decision was recorded"
         assert "s3" not in _sr.roster()
@@ -54101,7 +54121,7 @@ def test_w671_sacred_text_is_never_composed_and_a_page_shows_what_the_server_ret
             _sid, _name = approve_as
             _add = client.post("/api/v1/scholar-review/roster", json={"scholar_id": _sid, "name": _name, "credential": "stated"})
             _dec = client.post("/api/v1/scholar-review/decide", json={
-                "content_key": _r.json()["scholar_review"]["content_key"], "scholar_id": _sid, "approve": True})
+                "content_key": _r.json()["scholar_review"]["content_key"], "scholar_id": _sid, "approve": True, "seen_hash": _shown_hash2154(_r.json()["scholar_review"]["content_key"])})
             assert _add.status_code == 200 and _dec.status_code == 200, (_add.text[:200], _dec.text[:200])
             _r = client.post("/api/v1/religion/quran-tafsir", json={"surah": 1, "ayah_start": 1})
         monkeypatch.undo()
@@ -56164,7 +56184,7 @@ def test_rel_a_model_composed_religious_answer_is_withheld_until_a_named_scholar
             _body = _items[0]["body"]
             assert all(m in _body for m in _m - _t["never"]) and not any(m in _body for m in _t["never"]), (
                 _t["tool"], "the text queued for review is not the text a scholar may approve", _body)
-            _no = client.post("/api/v1/scholar-review/decide", json={"content_key": _key, "scholar_id": _SID, "approve": True})
+            _no = client.post("/api/v1/scholar-review/decide", json={"content_key": _key, "scholar_id": _SID, "approve": True, "seen_hash": _shown_hash2154(_key)})
             assert _no.status_code == 409, (_t["tool"], "an approval was recorded with nobody on the roster", _no.status_code)
             _keys[_t["tool"]] = _key
         assert client.get(_Q).json()["total"] == len(_TOOLS)
@@ -56184,7 +56204,7 @@ def test_rel_a_model_composed_religious_answer_is_withheld_until_a_named_scholar
         # -- 3. THAT EXACT TEXT IS APPROVED THROUGH THE ROUTE: shown whole, and the basis names who and how ------
         for _t in _TOOLS:
             _m = _marks(_t["text"])
-            _ok = client.post("/api/v1/scholar-review/decide", json={"content_key": _keys[_t["tool"]], "scholar_id": _SID, "approve": True})
+            _ok = client.post("/api/v1/scholar-review/decide", json={"content_key": _keys[_t["tool"]], "scholar_id": _SID, "approve": True, "seen_hash": _shown_hash2154(_keys[_t["tool"]])})
             assert _ok.status_code == 200 and _ok.json()["record"]["attestation"] == _sr.ATTESTED, (_t["tool"], _ok.text[:300])
             _r, _j = _ask(_t, _t["text"])
             assert _j[_t["key"]] == _queued(_keys[_t["tool"]])[0]["body"], (_t["tool"], "what is shown is not the text that was approved")
@@ -56219,7 +56239,7 @@ def test_rel_a_model_composed_religious_answer_is_withheld_until_a_named_scholar
 
         # -- 5. A REJECTED TEXT STAYS WITHHELD, and is not said to be awaiting review ----------------------------
         _t = _TOOLS[0]
-        _rej = client.post("/api/v1/scholar-review/decide", json={"content_key": _t["edited_key"], "scholar_id": _SID, "approve": False, "note": "guard"})
+        _rej = client.post("/api/v1/scholar-review/decide", json={"content_key": _t["edited_key"], "scholar_id": _SID, "approve": False, "note": "guard", "seen_hash": _shown_hash2154(_t["edited_key"])})
         assert _rej.status_code == 200, _rej.text[:200]
         _r, _j = _ask(_t, _t["edited"])
         assert [m for m in sorted(_marks(_t["edited"])) if m in _r.text] == [], "a rejected text is shown"
@@ -56314,7 +56334,7 @@ def test_rel_refine_a_rewrite_of_religious_content_follows_the_scholar_rule(clie
                                                               "credential": "stated"}).status_code == 200
     _key = next(i["content_key"] for i in _q if i["body"] == _rewrite)
     assert client.post("/api/v1/scholar-review/decide", json={"content_key": _key, "scholar_id": "r1",
-                                                              "approve": True}).status_code == 200
+                                                              "approve": True, "seen_hash": _shown_hash2154(_key)}).status_code == 200
     _c = _post(source_endpoint="/api/v1/religion/quran-tafsir")
     assert _c["refine_withheld"] is False and _c["refined"] == _rewrite, _c
     assert "Shaykha Reviewer" in _c["scholar_review"]["basis"] and "attested, not verified" in _c["scholar_review"]["basis"], _c["scholar_review"]
@@ -56394,7 +56414,7 @@ def test_rel_refine_the_gate_reads_the_rewrite_and_a_withheld_rewrite_is_not_sav
     assert _d["refine_withheld"] is True
     client.post("/api/v1/scholar-review/roster", json={"scholar_id": "g2", "name": "Reviewer Two", "credential": "stated"})
     _key = _d["scholar_review"]["content_key"]
-    assert client.post("/api/v1/scholar-review/decide", json={"content_key": _key, "scholar_id": "g2", "approve": True}).status_code == 200
+    assert client.post("/api/v1/scholar-review/decide", json={"content_key": _key, "scholar_id": "g2", "approve": True, "seen_hash": _shown_hash2154(_key)}).status_code == 200
     _e = client.post("/api/v1/refine", json={"previous": _plain, "instruction": "x", "source_endpoint": "/api/v1/religion/quran-tafsir"}).json()
     _approved = _sr._load(_sr._review_path())[_key]["body"]
     assert _e["refine_withheld"] is False and _e["refined"] == _approved, ("the route returned its own copy, not the approved text", _e["refined"])
@@ -57621,7 +57641,7 @@ def test_t2b_eight_statements_say_what_the_code_beside_them_does(client, monkeyp
         assert not _sr.roster_is_empty()
         assert "roster yet" not in _sr.published_body("t2b:absent", "x")[2], "the empty-roster sentence is given with a scholar on the roster"
         assert client.post("/api/v1/scholar-review/decide", json={"content_key": _mw["scholar_review"]["content_key"],
-                                                                  "scholar_id": "t2b-r1", "approve": True}).status_code == 200
+                                                                  "scholar_id": "t2b-r1", "approve": True, "seen_hash": _shown_hash2154(_mw["scholar_review"]["content_key"])}).status_code == 200
         _ma = _hadith(_body)
         assert "ZZ-T2B-BODY one" in _ma["study"] and _ma["scholar_review"]["state"] == "approved", _ma
         assert "Shaykha T2B" in _ma["scholar_review"]["basis"] and "review_note" not in _ma, _ma["scholar_review"]
@@ -72432,7 +72452,7 @@ def test_w796_fu980_r1_3_a_scholar_can_be_retired_and_a_queued_item_says_what_co
         assert r.status_code == 200, r.text[:300]
         assert sid not in _sr.roster() and _sr.retired()[sid][-1]["reason"] == "stopped reviewing"
         assert _sr.retired()[sid][-1]["name"] == "W796 Probe", "the retired record lost who it was"
-        assert _sr.decide("any-key", sid, approve=True)["ok"] is False, "a retired scholar can still approve"
+        assert _sr.decide("any-key", sid, approve=True, seen_hash=_shown_hash2154("any-key"))["ok"] is False, "a retired scholar can still approve"
         assert client.post(f"/api/v1/scholar-review/roster/{sid}/retire", json={"reason": "again"}).status_code == 404
         #  a floor-served lesson is queued saying the floor composed it
         rule = f"w796rule{uuid.uuid4().hex[:4]}"
@@ -73589,7 +73609,7 @@ def test_w817_a_scholars_approval_of_a_rewrite_is_of_that_rewrite_of_that_draft(
     assert client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w817", "name": "Shaykh W817",
                                                               "credential": "stated"}).status_code == 200
     assert client.post("/api/v1/scholar-review/decide", json={"content_key": key_a, "scholar_id": "w817",
-                                                              "approve": True}).status_code == 200
+                                                              "approve": True, "seen_hash": _shown_hash2154(key_a)}).status_code == 200
     a2 = _refine(draft_a)
     assert a2["refine_withheld"] is False and a2["refined"] == rewrite, ("the approved rewrite was not released", a2)
 
@@ -75422,7 +75442,9 @@ def test_w852_with_sign_in_on_a_learner_exports_and_deletes_their_own_record_and
 
     page = _code_only((_pl852.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src"
                        / "components" / "QEPStudio.tsx").read_bytes().decode("utf-8"))
-    assert "whoami()" in page and "setUid(mine ? String(w.username) : LOCAL_UID)" in page, (
+    #  CHANGED ON PURPOSE (round G81, FU-2126): when who is signed in could not be read, the uid the sealed offline record
+    #  was kept for under this same sign-in, else the local one as before
+    assert "whoami()" in page and "setUid(mine ? String(w.username) : (kept?.uid ?? LOCAL_UID))" in page, (
         "the studio does not use the signed-in learner's own id")
     assert "uid: UID" not in page and "${UID}" not in page, "the studio still sends a fixed id"
     assert 'data-testid="hifz-export"' in page and 'data-testid="hifz-delete"' in page, (
@@ -81978,7 +82000,7 @@ def test_w946_p521_a_reflection_prompt_is_a_persons_words_a_scholar_approved_and
     assert client.post("/api/v1/scholar-review/roster",
                        json={"scholar_id": sid, "name": "W946 Test Scholar", "credential": "stated"}).status_code == 200
     ok = client.post("/api/v1/scholar-review/decide",
-                     json={"content_key": one.json()["content_key"], "scholar_id": sid, "approve": True})
+                     json={"content_key": one.json()["content_key"], "scholar_id": sid, "approve": True, "seen_hash": _shown_hash2154(one.json()["content_key"])})
     assert ok.status_code == 200 and ok.json()["record"]["state"] == "approved", ok.text[:200]
 
     #  sign-in on, the current pack approved with the scholar's own account: the real gate opens
@@ -132531,7 +132553,7 @@ def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_sav
             assert client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1708-s1", "name": "W1708 Made-Up "
                                "Reviewer", "credential": "stated"}).status_code == 200
             assert client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1708-s1",
-                                                                      "approve": True}).status_code == 200
+                                                                      "approve": True, "seen_hash": _shown_hash2154(key)}).status_code == 200
             ok_ = client.post(R, json=note).json()
             assert ok_["refined"] == rewrite and _rf._W671_APPROVED1708 in ok_["checks"][2]["said"], ok_["checks"]
             arec = {"refine_id": ok_["refine_id"], "review": ok_["ai_provenance"]["review"], "checks": ok_["checks"]}
@@ -133882,7 +133904,7 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
         key2 = f"tajweed_lesson:{rule2}:beginner"
         before = client.post("/api/v1/qep/tajweed/lesson", json={"rule_name": rule2}).json()
         assert before["lesson_plan"] is None and before["example_passages"] == [], before["example_passages"]
-        assert _sr.decide(key2, "w1723-scholar", True)["ok"]
+        assert _sr.decide(key2, "w1723-scholar", True, seen_hash=_shown_hash2154(key2))["ok"]
         after = client.post("/api/v1/qep/tajweed/lesson", json={"rule_name": rule2}).json()
         assert after["review_state"] == "approved" and after["lesson_plan"], after["review_note"]
         assert not _ct.ARABIC_SCRIPT_RE.search(after["lesson_plan"]), "model-written Arabic was published"
@@ -133894,7 +133916,7 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
         sourced = {m for p in shown for m in _ct.ARABIC_SCRIPT_RE.findall(p["text_arabic"])}
         assert set(_ct.ARABIC_SCRIPT_RE.findall(json.dumps(after, ensure_ascii=False))) <= sourced, (
             "Arabic in the approved answer that is not the edition's")
-        assert _sr.decide(key2, "w1723-scholar", False)["ok"]
+        assert _sr.decide(key2, "w1723-scholar", False, seen_hash=_shown_hash2154(key2))["ok"]
         rejected = client.post("/api/v1/qep/tajweed/lesson", json={"rule_name": rule2}).json()
         assert rejected["lesson_plan"] is None and rejected["example_passages"] == [], rejected["example_passages"]
     finally:
@@ -137987,7 +138009,7 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "scholar_id": PLAIN, "name": "A Made-up Name", "credential": "a made-up credential"},
         headers=admin).status_code == 200
     ok = client.post("/api/v1/scholar-review/decide", json={"content_key": "w1673-a-made-up-lesson",
-                                                           "scholar_id": PLAIN, "approve": False}, headers=rev)
+                                                           "scholar_id": PLAIN, "approve": False, "seen_hash": _shown_hash2154("w1673-a-made-up-lesson")}, headers=rev)
     assert ok.status_code == 200 and ok.json()["record"]["state"] != "approved", ok.text[:200]
 
 
@@ -144748,7 +144770,7 @@ def test_w1772_quran_answers_carry_their_role_the_demo_learner_counts_nowhere_an
     assert cur["content_role"] == "ai_assisted" and cur["content_roles"]["curriculum"] == "ai_assisted"
     _sr.add_scholar("w1772-made-up-scholar", "w1772 made-up roster entry", "made-up credential", added_by="w1772")
     key = f"qep_curriculum:{ask['subject']}:{ask['level']}:4"
-    assert _sr.decide(key, "w1772-made-up-scholar", True)["ok"] is True
+    assert _sr.decide(key, "w1772-made-up-scholar", True, seen_hash=_shown_hash2154(key))["ok"] is True
     cur = client.post("/api/v1/qep/curriculum", json=ask).json()
     lab = cur["approved_label"]
     assert cur["review_state"] == "approved" and lab["ai_assisted"] is True and lab["reviewer"] == (
@@ -148222,6 +148244,8 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "note_id": (lambda: (j(client.post("/api/v1/qep/notes", headers=H["a"], json={
             "passage": "quran-uthmani/hafs/1:2", "note": f"w1719 a made-up note {can}"})).get("note") or {}).get("id"),
             lambda i: f"/api/v1/qep/notes/{i}", circle_rec),
+        #  CHANGED ON PURPOSE (round G81, FU-2936): a scoring result the learner kept for their teacher
+        "kept_id": (lambda: _g81_kept(full["a"]), None, circle_rec),
         #  CHANGED ON PURPOSE (W1905, P6.3, round 1905, 2026-12-04): a named author's draft, a request
         "qep_lesson_id": (lambda: (j(client.post("/api/v1/qep/authoring/lessons", headers=H["a"], json={
             "track": "w1773-track-a", "objective": f"w1719 made up {can}", "passages": ["2:255"],
@@ -151507,10 +151531,10 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
     before = store_file.read_bytes()
     key = ls.KEY_PREFIX + rec["lesson_id"]
     wrong = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-b",
-                                                               "approve": True})
+                                                               "approve": True, "seen_hash": _shown_hash2154(key)})
     assert wrong.status_code == 409 and "not rostered for this lesson's track" in wrong.json()["detail"], wrong.text
     nobody = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-not-rostered",
-                                                                "approve": True})
+                                                                "approve": True, "seen_hash": _shown_hash2154(key)})
     assert nobody.status_code == 409 and store_file.read_bytes() == before, nobody.text
     assert json.loads(before)[rec["lesson_id"]]["decisions"] == [], "L2: a refused decision was recorded"
     #  review 2 - a roster entry carrying the track but no spell on it (an entry not made by add_scholar) decides nothing
@@ -151518,11 +151542,11 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
     roster_file.write_text(json.dumps({**_r, "w1773-made-up-scholar-old": {"name": "Made Up Old", "credential": "made up",
                                        "added_by": "made up", "added_at": "made up", "tracks": ["w1773-track-a"]}}))
     old = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-old",
-                                                             "approve": True})
+                                                             "approve": True, "seen_hash": _shown_hash2154(key)})
     assert old.status_code == 409 and "no current spell" in old.json()["detail"] and store_file.read_bytes() == before, old.text
     roster_file.write_text(json.dumps(_r))
     ok = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
-                                                            "approve": True, "note": "made up"})
+                                                            "approve": True, "note": "made up", "seen_hash": _shown_hash2154(key)})
     assert ok.status_code == 200, ok.text
     body = ok.json()
     d = body["record"]["decisions"][-1]
@@ -151551,7 +151575,7 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
     #  a scholar taken off the track no longer makes their decision count
     stored, _ = ls.put_record({**rec, "version": 3, "state": "in_review"})
     assert client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
-                                                              "approve": True}).status_code == 200
+                                                              "approve": True, "seen_hash": _shown_hash2154(key)}).status_code == 200
     assert len(client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"]) == 1
     client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1773-made-up-scholar-a", "name": "Made Up A",
                                                        "credential": "made up", "tracks": ["w1773-track-b"]})
@@ -151567,7 +151591,7 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
 
     def _again():
         r = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
-                                                               "approve": True})
+                                                               "approve": True, "seen_hash": _shown_hash2154(key)})
         assert r.status_code == 200, r.text
         return len(client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"])
     assert _again() == 1
@@ -151592,7 +151616,7 @@ def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and
     _ps.register_rows()["w1773-made-up-row-a"]["status"] = "replaced"
     assert client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"] == [], "a shut track's lesson listed"
     shut = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
-                                                              "approve": True})
+                                                              "approve": True, "seen_hash": _shown_hash2154(key)})
     assert shut.status_code == 409 and "is not open" in shut.json()["detail"], shut.text
     _ps.register_rows()["w1773-made-up-row-a"]["status"] = "current"
     client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1773-made-up-scholar-a", "name": "Made Up A",
@@ -153405,14 +153429,19 @@ def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens
             #  recorder still sends nothing (H1 above): the take goes at the learner's click, through the page
             "onShare={shareTake ?? undefined} />}") in studio, ("H1: not beside the player")
     assert studio.count("<HearYourself") == 1 and "useState<DeviceHold>(HELD)" in studio
-    assert "void readDeviceHold().then(setDevice);" in studio
+    #  CHANGED ON PURPOSE (round G81, FU-2126): the same read, and with no answer at all the open answer kept for this sign-in
+    assert "void readDeviceHold().then(async d => { setDevice(d);" in studio
     users = sorted(k for k, p in _m29_page_files().items() if "HearYourself" in _code_only(p.read_text(encoding="utf-8"))
                    and k != "components/HearYourself.tsx")
     #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): the tajwid companion's page draws
     #  the same recorder beside a rule, held by the children's gate and hold H02 (test_w1814_ holds it: on the device)
-    assert users == ["components/QEPStudio.tsx", "pages/children/TajwidCompanion.tsx"], users
+    #  CHANGED ON PURPOSE (round G81, FU-2939): an entrant's own practice take in an event, recorded by the same recorder
+    #  (no other file listens) and sent once, at their choice, through the event's own route
+    assert users == ["components/QEPStudio.tsx", "components/qep/PracticeTake.tsx", "pages/children/TajwidCompanion.tsx"], users
     hold_lib = _m29_flat("lib/deviceHold.ts")
-    assert "d.open === true ? d :" in hold_lib and "return HELD;" in hold_lib and "open: false" in hold_lib
+    #  CHANGED ON PURPOSE (round G81, FU-2126): not read is still held; with no answer at all it says it was unread
+    assert "d.open === true ? d :" in hold_lib and "open: false" in hold_lib
+    assert "return e instanceof ApiError ? HELD : { ...HELD, unread: true };" in hold_lib
 
     #  H2 - THE BAN NARROWED: every listening API by file, across the app
     found = {k: set() for k in _M29_LISTENERS}
@@ -153575,11 +153604,14 @@ def test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own
     assert users == ["components/QEPStudio.tsx", "components/qep/OfflinePackOffer.tsx"], users
     offer = _m29_flat("components/qep/OfflinePackOffer.tsx")
     assert re.findall(r"\bkeepForOffline\(\)", offer) == ["keepForOffline()"] and "onClick={() => void keep()}" in offer
-    assert "if (optedIn === true && progress && !copyAt) keepOwnRecord(uid, progress)" in offer
+    #  CHANGED ON PURPOSE (round G81, FU-2126): with the record goes H27's answer when it was read open just now
+    assert "if (optedIn === true && progress && !copyAt) keepOwnRecord(uid, progress, open ?? undefined)" in offer
     assert "if (optedIn === false) { void forgetOwnRecord(); return; }" in offer
     studio = _m29_flat("components/QEPStudio.tsx")
-    assert studio.count("<OfflinePackOffer") == 1 and "{device.open && ( <OfflinePackOffer uid={uid}" in studio
-    assert "optedIn={consent ? consent.opted_in : (signedIn ? null : false)}" in studio
+    assert studio.count("<OfflinePackOffer") == 1 and "{(device.open || keptOpen) && ( <OfflinePackOffer uid={uid}" in studio
+    #  G81 (FU-2126), ON PURPOSE: with the server out of reach the offer is drawn from the open answer kept for this same
+    #  sign-in (under a day old), and a sign-in that could not be read is not read as an opt-in withdrawn
+    assert "optedIn={consent ? consent.opted_in : (signedIn || whoUnread ? null : false)}" in studio
     offers = sorted(k for k, p in files.items() if "<OfflinePackOffer" in p.read_text(encoding="utf-8"))
     assert offers == ["components/QEPStudio.tsx"], offers
     #     the learner's own record: encrypted, its key not exportable, read back for the same uid and account only
@@ -153587,15 +153619,18 @@ def test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own
     #  generic: readOwnRecord<T = unknown>), so the offline queue's own write later in the module is not read as this one's
     keep = pack.split("export async function keepOwnRecord(", 1)[1].split("export async function readOwnRecord<", 1)[0]
     assert "crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain)" in keep
-    assert "s.put({ uid, account, iv, sealed }, 'record')" in keep and keep.count(".put(") == 1
+    #  G81 (FU-2126), ON PURPOSE: the uid and the opt-in are sealed with the record, never on the row in the clear
+    assert "s.put({ account, iv, sealed }, 'record')" in keep and keep.count("'record'))") == 1 and keep.count(".put(") == 1
     assert "if (account === null) throw new Error(" in keep
     assert "crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])" in pack
-    read = pack.split("export async function readOwnRecord", 1)[1].split("export function forgetOwnRecord", 1)[0]
-    assert "if (now === null || kept.uid !== uid || kept.account !== now) { await forgetOwnRecord();" in read
+    read = pack.split("export async function readOwnRecord", 1)[1].split("async function dropRecord", 1)[0]
+    #  G81, ON PURPOSE: dropRecord removes the record, and the whole store with its key when no change waits to be sent
+    assert "if (now === null || kept.account !== now) { await dropRecord();" in read and "(got.uid ?? kept.uid) === uid" in read
+    assert "else await forgetOwnRecord(); }" in pack.split("async function dropRecord", 1)[1].split("export function", 1)[0]
     #     review 2: a record whose key the browser no longer holds (or that does not open under it) is removed, never
     #     shown in part, and no key is made to read it
     assert "deviceKey(" not in read and "const key = await idb<CryptoKey | undefined>('readonly', s => s.get('key'));" in read
-    assert "if (opened === null) await forgetOwnRecord(); return opened;" in read and read.count("return ") == 3, read
+    assert "if (opened === null) await dropRecord(); return opened;" in read and read.count("return ") == 3, read
     remove = pack.split("export async function removeOfflineCopy(", 1)[1].split("//  ── the learner's own record", 1)[0]
     for step in ("caches.delete(OFFLINE_PACK_CACHE)", "await forgetOwnRecord()", "reg.unregister()"):
         assert step in remove, step
@@ -154093,16 +154128,16 @@ def test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_wit
     shown, _w, review, _note = gate()
     assert shown == "" and review["state"] == "withheld" and _sr.roster_is_empty(), ("L2: religious text shown with no "
                                                                                      "scholar", review)
-    assert _sr.decide(review["content_key"], "w1823-not-a-scholar", True)["reason"] == "no_scholar_engaged"
+    assert _sr.decide(review["content_key"], "w1823-not-a-scholar", True, seen_hash=_shown_hash2154(review["content_key"]))["reason"] == "no_scholar_engaged"
     _sr.add_scholar("w1823-scholar", "A Made-up Scholar", "a made-up credential", added_by=N["adm"])
-    assert _sr.decide(review["content_key"], "w1823-not-on-the-roster", True)["reason"] == "reviewer_not_on_roster"
+    assert _sr.decide(review["content_key"], "w1823-not-on-the-roster", True, seen_hash=_shown_hash2154(review["content_key"]))["reason"] == "reviewer_not_on_roster"
     shown, _w, review, _note = gate()
     assert shown == "" and review["state"] == "in_review", ("L2: religious text shown before a scholar approved", review)
     refused["religious content: a named scholar approves model-written text"] = review["state"]
     #  review 1 (M21): with sign-in on, the route takes a decision only from the scholar's own account; the
     #  administrator naming the rostered scholar is refused and the text stays in review
     r = client.post("/api/v1/scholar-review/decide", headers=H["adm"],
-                    json={"content_key": review["content_key"], "scholar_id": "w1823-scholar", "approve": True})
+                    json={"content_key": review["content_key"], "scholar_id": "w1823-scholar", "approve": True, "seen_hash": _shown_hash2154(review["content_key"])})
     assert r.status_code == 403 and gate()[2]["state"] == "in_review", ("L2: an account not the scholar's approved "
                                                                         "religious text", r.status_code)
     #  review 2 (M21): nor does the administrator who puts its own name on the roster approve under that name
@@ -154110,7 +154145,7 @@ def test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_wit
                     json={"scholar_id": N["adm"], "name": "A Made-up Administrator", "credential": "none stated"})
     assert r.status_code == 200, r.status_code
     r = client.post("/api/v1/scholar-review/decide", headers=H["adm"],
-                    json={"content_key": review["content_key"], "scholar_id": N["adm"], "approve": True})
+                    json={"content_key": review["content_key"], "scholar_id": N["adm"], "approve": True, "seen_hash": _shown_hash2154(review["content_key"])})
     assert r.status_code == 403 and gate()[2]["state"] == "in_review" and gate()[0] == "", (
         "L2: the administrator rostered itself and approved religious text", r.status_code)
     r = client.post("/api/v1/scholar-review/pack/decide", headers=H["adm"],
@@ -154121,7 +154156,7 @@ def test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_wit
     #  accounts above, not every account)
     _sr.add_scholar(N["two"], "A Made-up Scholar Two", "a made-up credential", added_by=N["adm"])
     r = client.post("/api/v1/scholar-review/decide", headers=H["two"],
-                    json={"content_key": review["content_key"], "scholar_id": N["two"], "approve": True})
+                    json={"content_key": review["content_key"], "scholar_id": N["two"], "approve": True, "seen_hash": _shown_hash2154(review["content_key"])})
     assert r.status_code == 200 and r.json().get("ok") is True, ("L2: a rostered scholar's own account was refused",
                                                                  r.status_code, r.text[:200])
     shown, _w, review, _note = gate()
@@ -156314,7 +156349,8 @@ def test_w1778_a_learner_shares_only_what_they_choose_their_pinned_note_is_their
         "notes": [], "assignments": [], "shares": [], "word_notes": [], "attestations": [], "challenge": None,
         #  CHANGED ON PURPOSE (2026-12-19, merged round G49, W1909): and G49's parts (lessons and quizzes assigned,
         #  the written feedback to the learner, their place on the circle's board)
-        "judged_events": [], "lesson_assignments": [], "feedback": [], "board": []}, (
+        #  CHANGED ON PURPOSE (round G81, FU-2936): and the results kept for their teacher
+        "judged_events": [], "lesson_assignments": [], "feedback": [], "board": [], "kept_for_your_teacher": []}, (
         "L5: the export after the learner's own delete")
 
     #  THE REGISTERS
@@ -156404,7 +156440,8 @@ def test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_pe
     assert "method tips" in reg["H09"]["what"] and "W1908" in reg["H09"]["built_part"], reg["H09"]
     api_src = (root / "agentic_core/religious_domain/api.py").read_text(encoding="utf-8")
     assert api_src.count("from agentic_core.religious_domain import memorisation_extras as _extras;") == 1
-    assert api_src.count("_extras.") == 3, "the mount line, and one line each in the learner's export and delete"
+    #  CHANGED ON PURPOSE (round G81, FU-2926): and one line in the delete's replay after a restore
+    assert api_src.count("_extras.") == 4, "the mount line, and one line each in the learner's export, delete and replay"
     tag = uuid.uuid4().hex[:8]
     A, B, P = f"w1908-a-{tag}", f"w1908-b-{tag}", f"w1908-p-{tag}"
     opened = {A, B}
@@ -156613,7 +156650,7 @@ def test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_pe
         sr.add_scholar(f"s-{tag}", "A Made-up Scholar", "a made-up credential", "the Owner")
         key = f"tip:w1908t{tag}:v1"
         sr.submit(key, "memorisation-method-tip", text)
-        sr.decide(key, f"s-{tag}", True, note="made-up", entered_by="the Owner")
+        sr.decide(key, f"s-{tag}", True, note="made-up", entered_by="the Owner", seen_hash=_shown_hash2154(key))
         shown = client.get(f"{X}/tips")
         assert [x["text"] for x in shown.json()["tips"]] == [text] and "A Made-up Scholar" in shown.json()["tips"][0]["approved"]
         #  review 1: the method row read outside the register's review period shows no tip, approved or not
@@ -157717,7 +157754,7 @@ def test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_schola
     for k, word in (("adult", scr.NEVER_DECIDES), ("ai", sr.TESTER_DECIDES_NOT), ("tester", sr.TESTER_DECIDES_NOT)):
         for approve in (True, False):
             d = client.post("/api/v1/scholar-review/decide", headers=heads[k],
-                            json={"content_key": "w1809:clean", "scholar_id": N[k], "approve": approve})
+                            json={"content_key": "w1809:clean", "scholar_id": N[k], "approve": approve, "seen_hash": _shown_hash2154("w1809:clean")})
             assert (d.status_code, d.json()) == (403, {"detail": word}), (k, d.status_code, d.text[:300])
         p = client.post("/api/v1/scholar-review/pack/decide", headers=heads[k],
                         json={"scholar_id": N[k], "decision": "approve", "seen_hash": seen, "notes": "w1809"})
@@ -158139,10 +158176,10 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
                             ({"Authorization": f"Bearer {tok.json()['access_token']}"}, ra, _scr1814.NEVER_DECIDES)):
         sr.add_scholar(name, "W1814 made-up rostered name", "stated for the guard", added_by="test_w1814")
         rr = client.post("/api/v1/scholar-review/decide", headers=hdr, json={
-            "content_key": key, "scholar_id": name, "approve": True, "note": "w1814"})
+            "content_key": key, "scholar_id": name, "approve": True, "note": "w1814", "seen_hash": _shown_hash2154(key)})
         assert (rr.status_code, rr.json().get("detail")) == (403, word), (name, rr.text[:200])
     assert review.read_bytes() == held and companion()["rules"] == [], "L1: a rostered non-scholar's approval"
-    assert sr.decide(key, N["sch"], True, "w1814 from code")["ok"] is True
+    assert sr.decide(key, N["sch"], True, "w1814 from code", seen_hash=_shown_hash2154(key))["ok"] is True
     assert companion()["rules"] == [], "L1: an approval recorded from code, not at /decide, was shown"
     assert decide(key).status_code == 200
     c1 = companion()
@@ -158277,7 +158314,8 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
     files = store()
     assert len(files) == 1 and N["adult"] not in files[0].name
     kept = json.loads(files[0].read_text(encoding="utf-8"))
-    assert set(kept) == {"children", "feedback"} and list(kept["feedback"]) == ["1"] and \
+    #  CHANGED ON PURPOSE (round G81, FU-2926): a record says when it was begun (the replay of a delete reads it)
+    assert set(kept) == {"children", "feedback", "began_at"} and list(kept["feedback"]) == ["1"] and \
         [sorted(f) for f in kept["feedback"]["1"]] == [["on", "rule", "text"]], kept
     assert N["adult"] not in json.dumps(kept)
     #     review 1 of M36: the adult's export carries the children's record whole, another's carries none of it, and
@@ -159247,7 +159285,14 @@ def test_w1828_an_educators_note_is_pinned_to_a_word_and_the_attestation_is_held
     assert _pn.main(["submit-wording"]) == 0
     #  review 2 (M44): an approval with no fingerprint of the text shown, or recorded from code with no footing (not at
     #  /decide), opens nothing
-    assert _sr.decide(_pn.WORDING_KEY, sch, True, attestation=_sr.ATTESTED)["ok"] is True
+    #  CHANGED ON PURPOSE (G81, FU-2154): a decision with no fingerprint is refused and writes nothing; one an earlier
+    #  round kept (planted: approved, on a real footing, its fingerprint taken out) still opens nothing
+    assert _sr.decide(_pn.WORDING_KEY, sch, True, attestation=_sr.ATTESTED)["reason"] == "text_not_seen"
+    assert _sr.decide(_pn.WORDING_KEY, sch, True, attestation=_sr.ATTESTED,
+                      seen_hash=_sr.body_hash(_pn.WORDING))["ok"] is True
+    _recs81 = _sr._load(_sr._review_path())
+    _recs81[_pn.WORDING_KEY].pop("seen_hash")
+    _sr._save(_sr._review_path(), _recs81)
     assert client.get("/api/v1/qep/circle/teaching", headers=H[A]).json()["attestations"] == [], (
         "L2: an approval with no fingerprint of the text shown opened the wording")
     assert _sr.decide(_pn.WORDING_KEY, sch, True, seen_hash=_sr.body_hash(_pn.WORDING))["ok"] is True
@@ -161247,8 +161292,8 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
     #  THE GATE KEEPS EVERY DECISION: a submit after a decision, and a second decision, keep the earlier ones
     tk = f"tip:w1905-made-up-{N['sch']}:v1"
     sr.submit(tk, "w1905", "w1905 a made-up text")
-    sr.decide(tk, N["sch"], True, "first")
-    sr.decide(tk, N["sch"], False, "second")
+    sr.decide(tk, N["sch"], True, "first", seen_hash=_shown_hash2154(tk))
+    sr.decide(tk, N["sch"], False, "second", seen_hash=_shown_hash2154(tk))
     sr.submit(tk, "w1905", "w1905 a made-up text, changed")
     assert [(d["decision"], d["note"]) for d in sr.decisions_of(tk)] == [("approved", "first"), ("rejected", "second")]
     assert json.loads(sr._review_path().read_text(encoding="utf-8"))[tk]["state"] == sr.IN_REVIEW
@@ -161264,7 +161309,8 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
         time.sleep(0.25)
         return got_
     monkeypatch.setattr(sr, "_load", slow_load)
-    both = [threading.Thread(target=sr.decide, args=(tr, N["sch"], True, "race")),
+    both = [threading.Thread(target=sr.decide, args=(tr, N["sch"], True, "race"),
+                             kwargs={"seen_hash": _shown_hash2154(tr)}),
             threading.Thread(target=sr.submit, args=(tq, "w1905", "w1905 a made-up text submitted"))]
     for th in both:
         th.start()
@@ -168709,7 +168755,7 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
         key = art.review_key(ba)
         assert key == "articulation:ba:v1"
         approved_body = art.review_body(ba, doc)
-        assert sr.decide(key, f"s-{tag}", True, note="made-up", entered_by="the Owner", attestation=sr.ATTESTED)["ok"]
+        assert sr.decide(key, f"s-{tag}", True, note="made-up", entered_by="the Owner", attestation=sr.ATTESTED, seen_hash=_shown_hash2154(key))["ok"]
         as_(L)
         lr2 = client.get(f"{Y}/ba")
         answers.append(lr2.json())
@@ -168869,7 +168915,8 @@ def test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or
     assert "articulation texts" in reg["H09"]["what"] and "W1918" in reg["H09"]["built_part"]
     api_src = (root / "agentic_core/religious_domain/api.py").read_text(encoding="utf-8")
     assert api_src.count("from agentic_core.religious_domain import immersive as _m1918;") == 1
-    assert api_src.count("_m1918.") == 3, "the mount line, and one line each in the learner's export and delete"
+    #  CHANGED ON PURPOSE (round G81, FU-2926): and one line in the delete's replay after a restore
+    assert api_src.count("_m1918.") == 4, "the mount line, and one line each in the learner's export, delete and replay"
     ret = {e["store"]: e for e in _rt.load_register()["stores"]}["immersive/palaces.json"]
     assert ret["reached"] is False and ret["erasure"]["method"].startswith("agentic_core.retention.erase") and (
         ret["writer"] == ["agentic_core/religious_domain/immersive/palace.py:_path"])
@@ -185367,6 +185414,10 @@ W3101R2_NAME_COMPARES_JUDGED = {
     #  reads by the account id)
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "m.get('learner') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('account') != name"): (1, _W3101R2_ERASE),
+    #  round G81 (FU-2936, FU-2939) - a teacher's look on a kept result, and a prize recorded for the person erased
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "(x.get('looked') or {}).get('by') == name"):
+        (1, _W3101R2_ERASE),
+    ("agentic_core/religious_domain/circle_extras/store.py", "erase", "a.get('learner') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('educator') != name"):
         (2, _W3101R2_ERASE),
     ("agentic_core/religious_domain/circle_extras/store.py", "erase", "x.get('learner') != name"): (3, _W3101R2_ERASE),

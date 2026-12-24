@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../../components/HoldMark';   // G81 - this section names its hold
 import { useSearchParams } from 'react-router-dom';
 import { Card } from '@workstation/ui';
 import { apiJson, errorMessage } from '../../lib/api';
@@ -237,6 +238,7 @@ function MandateStatus({ id }: { id: string }) {
   if (!s) return <p className="text-xs text-ink-muted">Reading the mandate.</p>;
   return (
     <div data-testid="centre-status" className="space-y-4">
+      <HoldMark id="H66" />
       <p className="text-xs text-ink-secondary">Mandate {s.mandate_id}: {s.entry.word}; {s.mandate.state};
         {' '}{s.mandate.versions.length} version(s){s.mandate.entity ? `; entity ${s.mandate.entity}` : ''}</p>
       {s.restricted && <p data-testid="centre-restricted" className="text-xs text-ink-secondary">{s.restricted}</p>}
@@ -380,6 +382,7 @@ function McpTab() {
   if (p.held) return <p data-testid="centre-mcp-held" className="text-xs text-ink-muted">{p.said}</p>;
   return (
     <div data-testid="centre-mcp" className="space-y-3 text-xs text-ink-secondary">
+      <HoldMark id="H68" />
       <section><h4 className="font-semibold text-ink-muted">Servers</h4>
         <ul>{(p.rows || []).map(r => <li key={r.id}>{r.id}: {r.lifecycle}, {r.tools} tool(s), {r.admitted}</li>)}</ul></section>
       <section><h4 className="font-semibold text-ink-muted">Grants</h4>

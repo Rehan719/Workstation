@@ -9,6 +9,7 @@
 // the seat's history; the holder (whose answer carries their own fill's facts and no past) leaves by their own act.
 // Ending keeps the fill as history: nothing is removed.
 import React, { useEffect, useRef, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { apiJson, errorMessage } from '../../lib/api';
 
 export interface SeatFill {
@@ -77,6 +78,7 @@ export const SeatsPanel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   const field = 'bg-overlay border border-subtle rounded-lg p-2 text-xs text-ink';
   return (
     <div data-testid="entity-seats" className="space-y-3">
+      <HoldMark id="H26" />
       <h4 className="text-xs font-semibold text-accent-2">This entity's seats</h4>
       {readError ? (
         <p data-testid="seats-unread" role="alert" className="text-xs font-bold text-warn leading-relaxed">

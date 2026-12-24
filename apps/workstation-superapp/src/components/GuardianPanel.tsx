@@ -18,6 +18,7 @@
 // What the guardian was told at sign-up now says, for recitation scoring, whether it can act on this machine yet (not
 // installed, or no rule calibrated). The hand-over says first that the guardian signs in again to take the device back.
 import React, { useCallback, useEffect, useState } from 'react';
+import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { apiJson, errorMessage } from '../lib/api';
 import { setRefreshToken, setToken } from '../lib/auth';
 
@@ -146,6 +147,7 @@ export function GuardianPanel() {
   };
   return (
     <div data-testid="guardian-panel" className="mt-3 space-y-4 text-ink-secondary">
+      <HoldMark id="H17" />
       <GuardianDigest />
       {page.children.map(c => (
         <section key={c.child} data-testid="guardian-child" className="p-3 rounded-lg border border-subtle space-y-2">

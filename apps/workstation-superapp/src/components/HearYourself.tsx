@@ -155,6 +155,7 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
 
   return (
     <div data-testid="hear-yourself" className="mt-2 p-2 rounded-lg border border-subtle bg-overlay/60">
+      <span hidden data-hold="H27" />{/* G81 - HoldMark written out: this file imports nothing of the app */}
       <p className="text-xs font-semibold text-ink-muted mb-1">Hear yourself</p>
       <p data-testid="hear-yourself-said" className="text-xs text-ink-muted mb-2">{said}</p>
       <div className="flex flex-wrap gap-1.5 items-center">

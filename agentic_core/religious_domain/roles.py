@@ -159,6 +159,12 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"POST {_Q}/circle/events/{{event_id}}/entry": "learner_record",
     f"DELETE {_Q}/circle/events/{{event_id}}/entry": "learner_record",
     f"POST {_Q}/circle/events/{{event_id}}/marks": "platform",
+    #  G81 (FU-2939, FU-2936): the prize as people awarded it; the results a learner kept and the teacher's own words
+    f"POST {_Q}/circle/events/{{event_id}}/award": ("platform", {"prize": "educator_words"}),
+    f"GET {_Q}/circle/kept-results": ("learner_record", {"spot_check": "educator_words"}),
+    f"POST {_Q}/circle/kept-results": "learner_record",
+    f"DELETE {_Q}/circle/kept-results/{{kept_id}}": "learner_record",
+    f"POST {_Q}/circle/kept-results/{{kept_id}}/spot-check": ("learner_record", {"spot_check": "educator_words"}),
     #  G49 (W1909, P6.5 clauses 1 and 3): lessons and quizzes assigned, announcements, written feedback; the board
     f"GET {_Q}/circle/coursework": ("learner_record", {"announcements": "educator_words", "feedback": "educator_words",
                                                        "lesson_assignments": "learner_record"}),

@@ -3,6 +3,7 @@
 // nothing here claims a legal status. A held answer (423) draws its sentence only. Semantic tokens only: reads in light
 // and dark.
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../lib/api';
 
 type Body = { body_id: string; kind: string; name: string; role: string; status: string; established_on: string | null };
@@ -22,6 +23,7 @@ export const QepGovernance: React.FC = () => {
   if (!g) return <p className={small}>Reading QEP's governance records…</p>;
   return (
     <section data-testid="qep-governance" className="space-y-1 text-xs text-ink">
+      <HoldMark id="H20" />
       <h3 className="text-sm font-bold text-ink">QEP's governance, as proposed</h3>
       <p className={small} data-testid="qep-governance-said">{g.said} {g.status_said}</p>
       <ul className="space-y-1">

@@ -6,7 +6,9 @@ educator's attestation, kept under the educator's name, its wording held until a
 W1829 (competitions.py): the personal challenge against one's own past; the circle's shared total for adults; the
 judged event, held until the Owner records that a real marking scheme was read. W1953 (merged round G53): X2's adult
 practice competitions - an entrant's own take checked by recitation scoring, labelled, never kept or ranked, prizes
-judged by people (the practice route, below). Nobody is ranked by the platform, no
+judged by people (the practice route, below). G81 (FU-2936, FU-2939; spot_checks.py): the results a learner chose to
+keep for their teacher and the teacher's optional spot-check, and the prize the organiser records as the judges awarded
+it. Nobody is ranked by the platform, no
 recitation is scored, no memorisation is a public figure, and no child takes part.
 
 HOLDS. Built, held from the public, ON for the Owner's review accounts (gate.py: the hold gate.HOLD, written by the
@@ -294,3 +296,56 @@ async def qep_circle_event_practice(event_id: str, surah_number: str, ayah_numbe
     out = await _rs.score_verse(int(surah_number), int(ayah_number), request)
     return {**out, "event": event_id, "yours_only": True, "practice_said": _comp.PRACTICE_SAID,
             "prizes_said": _comp.PRIZES_SAID}
+
+
+#  ── G81 (FU-2939): the prize, recorded as the judges awarded it ─────────────────────────────────────────────────────
+@router.post("/circle/events/{event_id}/award", dependencies=_ASKS)
+async def qep_circle_event_award(event_id: str, request: Request, user: dict | None = Depends(get_current_user)):
+    """FU-2939 - the organiser records the entrant the judges awarded the prize, and which judges: a person's decision."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    b = await _body(request, ("learner", "judges"))
+    return {"award": _do(_comp.record_award, who, event_id, b.get("learner"), b.get("judges")),
+            "basis": _comp.AWARD_SAID, "prizes_said": _comp.PRIZES_SAID}
+
+
+#  ── G81 (FU-2936): a scoring result kept by the learner for their teacher, and the teacher's optional spot-check ─────
+def _scoring_who(user) -> dict:
+    """The circle's gate, then recitation scoring's own hold: what is kept here is a scoring result."""
+    from agentic_core.religious_domain import recitation_scoring as _rs
+    who = _circle_who(user)
+    _rs._held(who)
+    return who
+
+
+@router.get("/circle/kept-results", dependencies=_ASKS)
+async def qep_circle_kept_results(circle_id: str | None = None, user: dict | None = Depends(get_current_user)):
+    """FU-2936 - the learner's own kept results, or those kept for the educator, each with its spot-check if any."""
+    from agentic_core.religious_domain.circle_extras import spot_checks as _sc
+    return _do(_sc.view, _scoring_who(user), circle_id)
+
+
+@router.post("/circle/kept-results", dependencies=_ASKS)
+async def qep_circle_keep_result(request: Request, user: dict | None = Depends(get_current_user)):
+    """FU-2936 - the learner keeps one result's findings for their teacher, by their own consent; never the take."""
+    from agentic_core.religious_domain.circle_extras import spot_checks as _sc
+    who = _scoring_who(user)
+    b = await _body(request, ("result", "consent"))
+    return {"kept_result": _do(_sc.keep, who, b.get("result"), b.get("consent")), "basis": _sc.NOT_A_GATE}
+
+
+@router.delete("/circle/kept-results/{kept_id}", dependencies=_ASKS)
+async def qep_circle_remove_result(kept_id: str, user: dict | None = Depends(get_current_user)):
+    """FU-2936 - the learner removes a result they kept, with anything a teacher wrote on it. The circle's gate only: a
+    learner takes their own back even where scoring is closed to them."""
+    from agentic_core.religious_domain.circle_extras import spot_checks as _sc
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {**_do(_sc.remove, who, kept_id), "basis": "removed, with anything your teacher wrote on it"}
+
+
+@router.post("/circle/kept-results/{kept_id}/spot-check", dependencies=_ASKS)
+async def qep_circle_spot_check(kept_id: str, request: Request, user: dict | None = Depends(get_current_user)):
+    """FU-2936 - the educator's optional look at a result a learner of theirs kept: their name, the day, their words."""
+    from agentic_core.religious_domain.circle_extras import spot_checks as _sc
+    who = _scoring_who(user)
+    b = await _body(request, ("says", "words"))
+    return {"kept_result": _do(_sc.spot_check, who, kept_id, b.get("says"), b.get("words")), "basis": _sc.NOT_A_GATE}

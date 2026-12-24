@@ -10,6 +10,7 @@
 // channel fetched in turn), never the channel's last number; a catch-up starts after the last message drawn; the live
 // region does not announce the reader's own message; a stream the server refuses is said.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { HoldMark } from '../components/HoldMark';   // G81 - this section names its hold
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiJson, errorMessage } from '../lib/api';
 import { aguiFeed, NO_STREAM } from '../lib/agui';   // W3315 (AP-16) - the one AG-UI client reads the live feed
@@ -182,6 +183,7 @@ export const Messages: React.FC = () => {
 
   return (
     <div data-testid="messages-page" className="p-4 space-y-3 motion-reduce:transition-none">
+      <HoldMark id="H44" />
       <h2 className={head}>Messages</h2>
       <p data-testid="messages-not-encrypted" className={small}>{NOT_ENCRYPTED}</p>
       {answer && <p data-testid="messages-who-reads" className={small}>{answer.who_reads}</p>}
