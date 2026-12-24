@@ -67,9 +67,41 @@
    "cost": 0.061,
    "turns": 2,
    "subtype": "success"
+  },
+  {
+   "run": "g94-build",
+   "round": "G94",
+   "kind": "build",
+   "cap": 24.0,
+   "state": "running",
+   "start": "2026-12-24T01:32:23Z",
+   "end": null,
+   "cost": null
+  },
+  {
+   "run": "g95-build",
+   "round": "G95",
+   "kind": "build",
+   "cap": 24.0,
+   "state": "running",
+   "start": "2026-12-24T01:32:46Z",
+   "end": null,
+   "cost": null
+  },
+  {
+   "run": "g97-build",
+   "round": "G97",
+   "kind": "build",
+   "cap": 24.0,
+   "state": "done",
+   "start": "2026-12-24T01:33:06Z",
+   "end": "2026-12-24T02:20:05Z",
+   "cost": 6.8995,
+   "turns": 94,
+   "subtype": "success"
   }
  ],
- "total_since_2026_12_21": 0.3036,
- "committed_incl_running_caps": 0.3036,
- "updated": "2026-12-24T01:15:12Z"
+ "total_since_2026_12_21": 7.2031,
+ "committed_incl_running_caps": 55.2031,
+ "updated": "2026-12-24T02:20:05Z"
 }
