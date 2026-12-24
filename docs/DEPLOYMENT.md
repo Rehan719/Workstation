@@ -1264,6 +1264,24 @@ memory.swap.max 0, cpu.max "25000 100000"), write the launching shell's process 
 uvicorn from that shell, and run the script with `--cgroup` and `--cpu-cgroup` naming the two groups. The release
 machine itself is still the Owner's run (the production brief's part 7 done line).
 
+## The Owner's acts at the first deploy of the finished build (G101)
+
+Each is the Owner's own dated act on the release machine at the first deploy of the finished build; no round, script or
+AI takes it, and nothing here sets a switch.
+
+1. THE CHOSEN DUAS' TEXTS, FETCHED BY THE SERVER ITSELF (FU-2992; the Owner's ruling of 23 Dec 2026: all as
+   recommended, decision sheet A18). The 150 references the Owner chose (`docs/HISN_SELECTION.json`, sitting D of
+   2026-12-22) are in the tree; their texts are on the Owner's laptop only. At the first deploy, on the server: the
+   Owner's key for the source in the server's secret store as SUNNAH_API_KEY (never the tree, a file or chat); the
+   Owner's dated admission typed at the server's own terminal,
+   `python scripts/source_admission.py admit retrieval_sunnah_hisn` (the laptop's admission commit, a43fb700 on the
+   branch owner-duas-dec, stays there until this deploy and is not merged before it); SOURCE_FETCH=true for that one
+   run only; then `python -m agentic_core.religious_domain.worship.hisn_fetch --as <the Owner's account>`, which
+   fetches only the chosen entries, by reference, into the server's data store (never the repository). Afterwards
+   SOURCE_FETCH is unset again. The result is recorded on FU-2992 by count only (no text), with the date. Review
+   accounts then see each entry labelled "awaiting scholar approval"; THE PUBLIC SEES NOTHING until a scholar on the
+   roster confirms the selection and approves each entry's exact text (FU-2991, H09, unchanged).
+
 ## The Owner's local preview (W3400, P6.21): a command on the laptop, never a setting
 
 `python -m agentic_core.preview on` shows the Owner, on their own laptop only, every built feature held from the public
@@ -1326,6 +1344,25 @@ Each switch is a protected setting, among `contain.SWITCHES` (never handed to a 
 - `WORKER_DUCKDB` (P16.38): the fast-profiling library's own environment (`locks/worker/duckdb.txt`, pending),
   started only on a copy of a staged file, and only once a person has promoted its lead; it never writes a zone.
 
+## Migration pulls (G96): one switch, off until the Owner's word
+
+A pull reads a customer's records where they live: a paged REST API, an SFTP folder, or a PostgreSQL or MySQL/MariaDB
+database (`agentic_core/migration/sources/remote.py`). Every pull leaves through one gate,
+`agentic_core/adapters/pull.py`, and nothing else under `agentic_core/migration/` opens a connection (P16.17, P16.18,
+P16.27).
+
+- `MIGRATION_PULL_ENABLED`: left unset by the image and by `startup.sh`, so it is off, and every pull is refused before
+  anything is opened, the loopback included. It is a protected setting, among `contain.SWITCHES`, read as exactly
+  `true` and nothing else. Switching it on is the Owner's word (P16.27), never a round's.
+- The hosts a pull may open are the mandate's own: the `hosts` each source of the mandate names, written by its
+  representative. A redirect or a next page to a host off that list is refused. In a test, and in a contained process,
+  only `127.0.0.1` or `::1` is opened.
+- A source names its credential only (`credential_ref`, of the form `MIGRATION_SECRET_<NAME>`); the value lives in the
+  machine's secret store, is read at the call, is sent to the first host only, and is never kept or logged.
+- The SFTP client and the PostgreSQL and MySQL/MariaDB drivers are not in the product's image, venv or lock: each
+  would run in its own environment behind the worker runner, installed at a Sitting (FU-3042). Until then those pulls
+  are refused after admission, saying so.
+
 ## Payments & money safety (READ BEFORE LAUNCH)
 
 The payments rails (`agentic_core/api/v310/payments.py`) operate in modes
@@ -1370,6 +1407,28 @@ standing as the Owner's other terminal records. **Owners other than the Owner** 
 needs the platform machine's terminal and the entity's ownership. Nothing about a person, and no children's, care,
 religious, legal or money material, is ever answered: those forms and resources are excluded, and every answer is
 screened before it is written.
+
+## Remote access to the read-only MCP server: built and OFF (G95, P14.10)
+
+`python -m agentic_core.mcp serve-remote [--port N] [--resource ADDRESS]` serves the same read-only surface over HTTP
+to an MCP client a signed-in person allows, for that person's own records only. It is a process of its own on a
+loopback port of its own (8712 unless told otherwise); the platform's own app has none of its paths. It refuses to
+start, binding nothing, unless all three hold: the switch MCP_HTTP is on, sign-in is on, and docs/PERMITTED_USE.json's
+row `mcp_remote_host` carries the Owner's dated decision. None holds today, and each is the Owner's alone. The three are
+read again at every request: the moment one ends, the next request gets 503, every session closes and every token is
+revoked.
+
+What the Owner does once it is allowed: list the client at the terminal with the exact address it is sent back to and
+the origin it calls from (`python -m agentic_core.interop peers add --label L --kind mcp_client --protocols MCP
+--redirects R --origins O`), and put a TLS proxy in front, naming its public address with `--resource`. Each person
+first makes their own grant at the platform machine's terminal (`grant --scope person`), then signs in at the consent
+page with their own password and second factor. A token lasts an hour at most and is not renewed. To end access: revoke
+the grant, revoke the client, sign out everywhere, or stop MCP (`python -m agentic_core.interop stop protocol:MCP`).
+
+**Honest limits:** behind a proxy every caller has the proxy's address, so the count of failed sign-ins per address is
+shared by all of them (the count per name is not). What a client reads leaves the platform for that client's own model.
+Its transport has not been read against the published revision nor driven by the official client (FU-3051): do both
+before the switch is ever turned on.
 
 ## Watching the deploy: an outage is alerted, route failures are recorded
 
@@ -1433,7 +1492,10 @@ from the job times measured on the public runners in November; once the reposito
 the first runs' job times against them. `documentation_sync.yml` runs weekly, on Sundays, and when started by hand,
 and on no push. `release_image.yml` (W1823, integrated in M21) runs on no push: only on a pull request to `main`
 that touches the image or what deploys it, and when started by hand, since a build and boot of the image costs
-Actions minutes.
+Actions minutes. `act8_live.yml` (G100, on the Owner's word of 2026-12-23, "act 8 in CI ok") runs only when started
+by hand, never on a push or a pull request: it runs act 8 of `docs/OWNER_SITTINGS.md` (the two separate services,
+Twenty and ERPNext, from their releases' pinned images at 127.0.0.1 only, with made-up records) and says only the
+loader's and the live test's lines in its summary; once it is on `main`, `gh workflow run act8_live.yml --ref main`.
 
 Read on 2026-11-28 by the Owner's local session, on GitHub's own documentation pages, and cited here (W1696): a run
 started by hand is offered only once the workflow's `workflow_dispatch` trigger is on the default branch (`gh` can

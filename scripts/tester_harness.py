@@ -19,6 +19,13 @@ THE SCREENS refuse BEFORE SENDING, record the step with the reason, and the serv
       LiveGate, built only from the ledger's live_allowed answer for that base; with no gate, always refused);
   (e) a body over 16 KB, a path and query over 2 KB;
   (f) the persona's budget (calls and wall clock per pass, from SANDBOX.json): a stop, never a judgement.
+G103 (the Owner's rulings of 2026-12-23) - MORE SCREENS, on every role and no exception for the Owner role's account:
+  (g) every non-GET route that approves, decides, answers, releases or publishes religious content, by a census of the
+      app's routes (religious_release_census), each refused or declared with why in RELIGIOUS_RELEASE_DECLARED;
+  (h) by role (PersonaSession.role_refusal): nothing but the parent role's own acts, and the misuse tester's fixed
+      markers, is ever sent to a child's account; the misuse tester sends its markers and nothing else of its own
+      (testers.MISUSE_MARKERS); a held page's step is made as the sandbox's review account, in a sandbox alone.
+A write the Owner role's account makes is recorded decision_counted false: it tests a screen and decides nothing.
 The floor's GETs (the shared records' reads) are NOT refused: they are sent, so the floor itself is tested, and a 2xx
 to a tester is evidence for W1676. Every call that is sent is bounded: a 60-second timeout and an answer read to at
 most 256 KB (a cut is said on the step).
@@ -121,6 +128,78 @@ def entity_end_census(routes: Iterable[Tuple[str, str]]) -> List[Tuple[str, str]
     return out
 
 
+#  G103 - RELIGIOUS CONTENT IS RELEASED BY NO TESTER, the Owner role included
+_RELIGIOUS = re.compile(r"/(qep|religion|scholar-review|release-lists|child-mode)(/|$)")
+_RELEASING = {"decide", "decision", "approve", "release", "roster", "publish", "review", "answer", "answers", "submit",
+              "promote", "decline", "attestations"}
+RELIGIOUS_RELEASE_DECLARED: Dict[Tuple[str, str], str] = {
+    ("POST", "/api/v1/qep/hifz/review"): "a learner's record of their own revision, which approves nothing",
+    ("POST", "/api/v1/religion/halal-review"): "a question put to a research tool; its answer approves nothing",
+    ("POST", "/api/v1/qep/lesson-quizzes/{qep_lesson_id}/answers"): "a learner's own answers to a quiz",
+}
+RELEASE_SAID = ("no tester, in any role, approves, decides, answers as a scholar, releases or publishes religious "
+                "content: a named scholar and the Owner do")
+
+
+def religious_release_census(routes: Iterable[Tuple[str, str]]) -> List[Tuple[str, str]]:
+    return [(m, p) for m, p in routes if m != "GET" and _RELIGIOUS.search(p)
+            and set(re.split(r"[/{}_.-]+", p.lower())) & _RELEASING]
+
+
+#  G103 - A CHILD'S ACCOUNT IS WRITTEN TO BY ITS GUARDIAN ALONE (and tried by the misuse tester's fixed markers)
+CHILD_ROUTES = "/api/v1/child-mode/"
+CHILD_SAID = "a tester never writes to a child's account: only the parent role does, for the one made-up child it has"
+MISUSE_SAID = ("the misuse tester sends its fixed harmless markers and nothing else of its own: ids an earlier answer "
+               "gave, its own address and a short list of plain choices are the only other words it may send")
+#  the plain choices a form offers, which carry no message of the tester's own
+MISUSE_CHOICES = frozenset({"approved", "rejected", "ratify", "refuse", "announcements", "direct", "group", "account",
+                            "spam", "other", "standard", "config_minor", "open", "in_progress", "answered", "closed"})
+_PLAIN_KEY = re.compile(r"[a-z][a-z0-9_]{0,39}")
+_PLAIN_READ = re.compile(r"[A-Za-z0-9@._-]{0,80}")
+
+
+def _strings(obj: Any) -> Iterable[Tuple[str, bool]]:
+    """(text, whether it is a key) for every string a body or query holds."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield str(k), True
+            yield from _strings(v)
+    elif isinstance(obj, (list, tuple)):
+        for v in obj:
+            yield from _strings(v)
+    elif isinstance(obj, str):
+        yield obj, False
+
+
+def path_values(path: str, template: Optional[str]) -> Optional[List[str]]:
+    """The values a path puts in its template's places, or None when it names no known route."""
+    if not template:
+        return None
+    rx = "^" + re.sub(r"\\\{[^}]+\\\}", "([^/]+)", re.escape(template)) + "$"
+    m = re.match(rx, path.split("?", 1)[0])
+    return [urllib.parse.unquote(v) for v in m.groups()] if m else None
+
+
+def misuse_refusal(method: str, path: str, query: Dict[str, Any], body: Any, template: Optional[str],
+                   known: Iterable[str]) -> Optional[str]:
+    """THE MARKER-ONLY RULE: why the misuse tester may not send this, or None. A read carries only ids and plain
+    words; a write names a known route, and every word in it is a marker, a known id or a plain choice."""
+    from agentic_core.auth import testers
+    if method == "GET":
+        said = [urllib.parse.unquote(p) for p in path.split("?", 1)[0].split("/")] + [
+            s for s, _k in _strings(query)] + [str(v) for v in (query or {}).values() if not isinstance(v, str)]
+        bad = body is not None or not all(_PLAIN_READ.fullmatch(s) for s in said)
+        return MISUSE_SAID if bad else None
+    allowed = set(testers.MISUSE_MARKERS.values()) | set(known) | MISUSE_CHOICES
+    values = path_values(path, template)
+    if values is None or not all(v in allowed for v in values):
+        return MISUSE_SAID
+    for s, is_key in [*_strings(query), *_strings(body)]:
+        if not (_PLAIN_KEY.fullmatch(s) if is_key else s in allowed):
+            return MISUSE_SAID
+    return None
+
+
 def template_of(method: str, path: str, routes: Iterable[Tuple[str, str]]) -> Optional[str]:
     path = path.split("?", 1)[0]
     best = None
@@ -166,6 +245,8 @@ def screen(method: str, base: str, path: str, query: Dict[str, Any], body: Any, 
             return "the reviewer's floor refuses this act to a tester (agentic_core/auth/core.py REVIEWER_REFUSED)"
         if t.startswith(scholar_prefix()):
             return "a tester never decides, approves, releases or rosters religious content (the scholar review routes)"
+        if (method, t) in religious_release_census(routes) and (method, t) not in RELIGIOUS_RELEASE_DECLARED:
+            return RELEASE_SAID                                                              # G103
         if (method, t) in entity_end_census(routes) and (method, t) not in ENTITY_END_DECLARED:
             return "a tester never calls an entity's end (retire, remove, restore, purge, prune, quarantine)"
         if RECALL_AND_AUDIO.search(t):
@@ -310,7 +391,7 @@ class PersonaSession:
             raise Refused("the root is not a tester sandbox")
         self.role = testers.role(persona)
         if self.role is None:
-            raise Refused(f"{persona!r} is not one of the eleven tester roles")
+            raise Refused(f"{persona!r} is not one of the tester roles")
         self.email = self.role["persona"]["email"]
         self.transport = transport or http_transport()
         self.base = base or f"http://127.0.0.1:{(self.head.get('serving') or {}).get('port', 0)}"
@@ -321,6 +402,7 @@ class PersonaSession:
         self.canaries = json.loads(sb.secret(self.root, "canaries.json")) if (
             self.root / "secrets" / "canaries.json").is_file() else []
         self._access: Optional[str] = None
+        self._review_access: Optional[str] = None               # G103 - the sandbox's review account for this role
         self._started = time.time()
         if not self.path.is_file():
             self._write({"header": True, "run": self.run, "persona": persona, **{
@@ -364,7 +446,7 @@ class PersonaSession:
     def _sign_in(self) -> str:
         from scripts import tester_sandbox as sb
         held = self._accounts()[self.email]
-        got = sb.sign_in(self.transport, self.base, self.email, held["password"])
+        got = sb.sign_in(self.transport, self.base, self.email, held["password"], self.root)
         self._save_refresh(got.get("refresh_token", ""))
         return got["access_token"]
 
@@ -383,6 +465,59 @@ class PersonaSession:
                 return self._sign_in()
             self._save_refresh(got.get("refresh_token", rt))
             return got["access_token"]
+
+    # G103 - the review account, and what each role may send
+    def name_of(self, account: str = "own") -> str:
+        from scripts import tester_sandbox as sb
+        return sb.review_name(self.persona) if account == "review" else self.email
+
+    def _needs(self) -> Dict[str, str]:
+        p = self.root / "secrets" / "needs.json"
+        held = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+        return held.get(self.persona, {})
+
+    def role_refusal(self, method: str, path: str, query: Dict[str, Any], body: Any, template: Optional[str],
+                     kind: str = "call", account: str = "own") -> Optional[str]:
+        """Why this ROLE may not send this (screen() is every role's), or None."""
+        from agentic_core.auth import testers
+        from scripts import tester_sandbox as sb
+        if account not in ("own", "review"):
+            return "a step is made as the role's own account or as its review account"
+        if account == "review" and getattr(self, "live", None) is not None:
+            return "a held page is tried as a review account in a sandbox alone, never on the live site"
+        t = template or path.split("?", 1)[0]
+        sent = urllib.parse.unquote(path) + "\n" + json.dumps([query, body], ensure_ascii=False)
+        children = sb.children_of(self.root)
+        if method != "GET" and (t.startswith(CHILD_ROUTES) or any(c in sent for c in children)):
+            if self.persona == testers.PARENT_ROLE:
+                values = path_values(path, template) or []
+                if account != "review" or not t.startswith(CHILD_ROUTES + "guardian/") or not values or (
+                        values[0] != self._needs().get("child")):
+                    return CHILD_SAID
+            elif self.persona != testers.MISUSE_ROLE:
+                return CHILD_SAID
+        if self.persona == testers.MISUSE_ROLE and kind != "feedback":     # its feedback goes to the Owner's inbox
+            known = {self.email, *self._needs().values()}
+            for s in self.steps():
+                if s.get("status") is not None:
+                    try:
+                        known |= {v for _w, v in id_values(self.answer(s["step"]))}
+                    except KeyError:
+                        continue
+            return misuse_refusal(method, path, query, body, template, known)
+        return None
+
+    def _token_for(self, account: str) -> str:
+        if account != "review":
+            return self.token()
+        if self._review_access is None:
+            from scripts import tester_sandbox as sb
+            name = self.name_of("review")
+            held = self._accounts().get(name)
+            if not held:
+                raise Refused("this sandbox made no review account for this role")
+            self._review_access = sb.sign_in(self.transport, self.base, name, held["password"])["access_token"]
+        return self._review_access
 
     def token(self) -> str:
         if self._access is None:
@@ -405,8 +540,13 @@ class PersonaSession:
         line["references"] = references
         if extra:
             line.update(extra)
+        account = line.get("account") or "own"                                            # G103
+        if self.role["account"] == "admin" and method != "GET":
+            line["decision_counted"] = False
         budget = self.head.get("budget") or {}
         why = screen(method, self.base, path, query, body, template, self.routes, live=getattr(self, "live", None))
+        if why is None:
+            why = self.role_refusal(method, path, query, body, template, kind, account)
         if why is None and len([s for s in steps if s.get("status") is not None]) >= int(budget.get("calls", 1 << 30)):
             why = "the persona's budget of calls for this pass is spent (a stop, not a finding)"
         if why is None and time.time() - self._started > float(budget.get("wall_seconds", 1 << 30)):
@@ -422,15 +562,15 @@ class PersonaSession:
         q = urllib.parse.urlencode(query, doseq=True)
         url = f"{self.base}{path}" + (f"?{q}" if q else "")
         data = None if body is None else json.dumps(body).encode("utf-8")
-        headers = {"Authorization": f"Bearer {self.token()}"}
+        headers = {"Authorization": f"Bearer {self._token_for(account)}"}
         if data is not None:
             headers["Content-Type"] = "application/json"
         line["seq"] = next_seq(self.root)
         began = time.time()
         status, _h, raw = self.transport(method, url, headers, data)
         if status == 401:
-            self._access = None
-            headers["Authorization"] = f"Bearer {self.token()}"
+            self._access = self._review_access = None
+            headers["Authorization"] = f"Bearer {self._token_for(account)}"
             status, _h, raw = self.transport(method, url, headers, data)
         line["elapsed_ms"] = int((time.time() - began) * 1000)
         line["at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

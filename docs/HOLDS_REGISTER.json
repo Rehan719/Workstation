@@ -1126,13 +1126,13 @@
    "site": {
     "file": "agentic_core/api/migrations.py",
     "check": "holds.is_open(\"H66\", user)",
-    "asked_by": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), read by pages/centre/Centre.tsx"
+    "asked_by": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), and from merged round G88 agentic_core/api/centre_acts.py (the stop, the peer moves, the card and the lifecycle under /api/v1/interop/centre), agentic_core/api/change_control.py (/api/v1/cca/immune-day) and agentic_core/api/ops.py (the acts under /api/v1/ops/recover), read by pages/centre/Centre.tsx, pages/enterprise/ImmuneDayList.tsx and pages/support/RecoveryActions.tsx"
    },
    "how": "gate",
    "opens_to_the_public_when": "the page reviewed in both themes, the representative's acts on it built (their rows of docs/FOLLOWUPS.json), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "read-only: ids, counts and three-valued words with their basis, never a percentage, a progress bar or a single score; a mandate is read only by its representative (or an administrator under a current grant, logged)",
+   "review_note": "ids, counts and three-valued words with their basis, never a percentage, a progress bar or a single score; a mandate is read only by its representative (or an administrator under a current grant, logged); from merged round G88 a person's acts (a scoped stop with its scope typed back, an administrator's peer moves, the Owner's one act for the day's held immune defences, a typed recovery action queued, a lever's rollback and its verification by another person) each a verified person's, never a review account's or a machine's, refused across entities; the review accounts read the Agent Card and the capability lifecycle's states and bases, never the evidence",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
@@ -1168,6 +1168,23 @@
    "opens_for_review_accounts": false,
    "review_note": "never opened by a review account: no outside MCP server is reached by anyone until the Owner's dated release; reference rows (synthetic, in-tree) are not held by it",
    "held_text": "built or to be built, held from the public and from review accounts"
+  },
+  {
+   "id": "H69",
+   "what": "The GMP panel (HS-7): the QA roster, the GMP records and their signing, on the Science hub, for the administrator and the signatories bound on the roster",
+   "built_by": "P10.25 clause 1 (FU-2820; P10.2 clause 5 names the panel P10.25's); merged round G83",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/science.py",
+    "check": "holds.is_open(\"H69\", u)",
+    "asked_by": "GET /api/v1/science/gmp/panel, after its readers are decided (the administrator and an account bound to a QA signatory id; anyone else 404), read by components/science/ScienceGmp.tsx in the Science hub's Manage tab; the signing is the existing POST /api/v1/science/gmp/records/{record_id}/sign, which its own four refusals hold"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "never to the public: only the administrator and the accounts bound on the QA roster read it; it opens for them on the Owner's engagement of a QA signatory and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account that is not the administrator and is bound to no signatory id reads nothing (a reviewer's account is never bound, review 2 of SC01); the panel shows no record's body and makes no regulatory claim about any record",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

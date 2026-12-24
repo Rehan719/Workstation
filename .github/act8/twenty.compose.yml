@@ -1,0 +1,95 @@
+#  G100 (FU-2845, act 8 in CI; the Owner's word of 23 Dec 2026, "act 8 in CI ok"). Twenty's own release compose file,
+#  packages/twenty-docker/docker-compose.yml at the tag twenty/v2.74.0 (the release sittings D and E ran), trimmed to
+#  what act 8 sets, for .github/workflows/act8_live.yml only. Nothing here is part of the product: no product build
+#  file, lock or image names it (test_w3016_'s L1). Changed from the release's file, and held by test_g100_:
+#  - every image is the release's own, pinned by its digest (the tag is kept for the reader);
+#  - the one published port is bound to 127.0.0.1 only (act 8 step 3);
+#  - every secret comes from the job's environment, made random in the job, with no default (":?"): the release's
+#    "postgres" password default is gone; the file holds no value;
+#  - SERVER_URL is the loopback address; telemetry is off; no restart policy ("no"), so nothing outlives the job.
+#  - DIGESTS: each tag's index digest as Docker Hub's tag API gave it on 23 Dec 2026 (read again by G100's review 1
+#    the same day, the same), the tag it was read for, and where:
+#    twentycrm/twenty:v2.74.0 sha256:b31a8ac3a15595c615ba304750915e8750f1566abd13e7361c5e6fa2066ba170 (hub.docker.com/v2/repositories/twentycrm/twenty/tags/v2.74.0, its "digest")
+#    postgres:16 sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084 (hub.docker.com/v2/repositories/library/postgres/tags/16, its "digest")
+#    redis:8 sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71 (hub.docker.com/v2/repositories/library/redis/tags/8, its "digest")
+name: act8-twenty
+
+services:
+  server:
+    image: twentycrm/twenty:v2.74.0@sha256:b31a8ac3a15595c615ba304750915e8750f1566abd13e7361c5e6fa2066ba170
+    stop_grace_period: 30s
+    volumes:
+      - server-local-data:/app/packages/twenty-server/.local-storage
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_PORT: 3000
+      PG_DATABASE_URL: postgres://postgres:${ACT8_TWENTY_PG_PASSWORD:?made in the job}@db:5432/default
+      SERVER_URL: http://127.0.0.1:3000
+      REDIS_URL: redis://redis:6379
+      STORAGE_TYPE: local
+      ENCRYPTION_KEY: ${ACT8_TWENTY_ENCRYPTION_KEY:?made in the job}
+      APP_SECRET: ${ACT8_TWENTY_APP_SECRET:?made in the job}
+      TELEMETRY_ENABLED: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: curl --fail http://localhost:3000/healthz
+      interval: 5s
+      timeout: 5s
+      retries: 240
+    restart: "no"
+
+  worker:
+    image: twentycrm/twenty:v2.74.0@sha256:b31a8ac3a15595c615ba304750915e8750f1566abd13e7361c5e6fa2066ba170
+    volumes:
+      - server-local-data:/app/packages/twenty-server/.local-storage
+    command: ["yarn", "worker:prod"]
+    environment:
+      PG_DATABASE_URL: postgres://postgres:${ACT8_TWENTY_PG_PASSWORD:?made in the job}@db:5432/default
+      SERVER_URL: http://127.0.0.1:3000
+      REDIS_URL: redis://redis:6379
+      DISABLE_DB_MIGRATIONS: "true"
+      DISABLE_CRON_JOBS_REGISTRATION: "true"
+      STORAGE_TYPE: local
+      ENCRYPTION_KEY: ${ACT8_TWENTY_ENCRYPTION_KEY:?made in the job}
+      APP_SECRET: ${ACT8_TWENTY_APP_SECRET:?made in the job}
+      TELEMETRY_ENABLED: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      server:
+        condition: service_healthy
+    restart: "no"
+
+  db:
+    image: postgres:16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: default
+      POSTGRES_PASSWORD: ${ACT8_TWENTY_PG_PASSWORD:?made in the job}
+      POSTGRES_USER: postgres
+    healthcheck:
+      test: pg_isready -U postgres -h localhost -d postgres
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: "no"
+
+  redis:
+    image: redis:8@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
+    restart: "no"
+    command: ["--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
+  server-local-data:

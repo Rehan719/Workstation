@@ -174,5 +174,6 @@
     "digest": "sha256:4dae6d76f74f8f3fdd1280bbe5d8db51550cb81669669143262c350b8a2b1a8b"
    }
   }
- ]
+ ],
+ "note": "G92 (2026-12-23): not exported at the Owner's laptop sitting F (the Owner is a member, not an admin, and the export is admin-only), so this profile stays unverified (FU-2846)"
 }

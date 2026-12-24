@@ -821,7 +821,10 @@ def test_g34_one_ledger_the_switch_protected_and_off_no_listener_no_token_and_th
         row["our_modules"])
     fu = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     assert fu["FU-2326"]["status"] == "done" and fu["FU-2791"]["status"] == "done"
-    assert fu["FU-2331"]["status"] == "open" and fu["FU-2325"]["status"] == "open"
+    #  CHANGED ON PURPOSE (batch-2 landing): FU-2331 (P14.16, the governance panel) was closed by G83 under W3434 and
+    #  FU-2325 (P14.10, remote access built and off) by G95 under W3436; each must be closed by exactly that round.
+    assert (fu["FU-2331"]["status"], fu["FU-2331"].get("closed_by")) == ("done", "W3434"), fu["FU-2331"]["status"]
+    assert (fu["FU-2325"]["status"], fu["FU-2325"].get("closed_by")) == ("done", "W3436"), fu["FU-2325"]["status"]
     from agentic_core import plan_followups as pf
     assert pf.AUDIT_GATE_ITEMS["P14"] == tuple(f"P14.{n}" for n in (*range(1, 15), 16))
     assert pf.AUDIT_GATE_PARTS["P14.10"] == ("W2917",) and pf.AFTER_LAUNCH_BRIEFS["P14.10"] == (

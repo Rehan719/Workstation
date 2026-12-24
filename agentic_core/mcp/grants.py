@@ -14,8 +14,9 @@ A GRANT (KIND_MCP) is made only at the platform machine's own terminal:
   * A PERSON SCOPE (W2917) needs sign-in on, and the person's own proof at the terminal: prove_person(name, password)
     checks the account's own password (the users store's hash, one verification whatever the name) and hands back a
     single-use proof for five minutes that make() takes and spends. An administrator's account, name or password never
-    makes another person's scope (P14.10 clause 6): only that person's own password does. No token is issued (MCP-B03
-    is after launch); the grant is the same terminal-made record, served over stdio only;
+    makes another person's scope (P14.10 clause 6): only that person's own password does. The grant is the same
+    terminal-made record. G95 (MCP-B03): while remote access is on, that person may let a listed client read under it:
+    a token (KIND_TOKEN, remote_auth.py) names this grant, never makes, widens or outlives one, and ends with it;
   * N is 1 to MAX_DAYS (30);
   * an ENTITY scope only when owner_ids.is_owner(the granting account, the entity): an administrator is refused another
     account's entity (B3). Never may(), which lets an administrator through;
@@ -75,8 +76,13 @@ KIND_EPOCH = "protocol_epoch"
 #  another, depth one, never transitive, each side's owner's own decision (a person), made and revoked by
 #  agentic_core/mcp/federation.py (its own fields; its ids "agr-..."). Never deleted: revoking stamps it
 KIND_AGREEMENT = "mcp_agreement"
+#  G95 (FU-2325, P14.10; MCP-B03) - A REMOTE CLIENT'S TOKEN: its sha256 only, bound to one person, that person's own
+#  grant, one listed client and one resource, made and checked by agentic_core/mcp/remote_auth.py (its own fields; its
+#  ids "mtok-..."). Never deleted: revoking stamps it, and so does the person's erasure
+KIND_TOKEN = "mcp_token"
 #  I6 - the ledger's kinds; a later round adds its kind here, with its own fields, and no other ledger
-KINDS = (KIND_MCP, KIND_CUSTOMER_ACCESS, KIND_PEER, KIND_DELEGATION, KIND_STOP, KIND_EPOCH, KIND_AGREEMENT)
+KINDS = (KIND_MCP, KIND_CUSTOMER_ACCESS, KIND_PEER, KIND_DELEGATION, KIND_STOP, KIND_EPOCH, KIND_TOKEN,
+         KIND_AGREEMENT)
 LEDGER = ("mcp", "grants.json")
 MAX_DAYS = 30
 PLATFORM = "platform"

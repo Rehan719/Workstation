@@ -5,8 +5,9 @@ and W1955 clauses 4-6, built as merged round G54; the Owner's rulings of 28 Nov 
    explanations (W1905: a text a rostered scholar approved in its exact words, with the scholar's name and date), the
    named English rendering (row pickthall-translation, read only from this machine's cache: nothing is fetched here)
    and the verified Arabic dataset by reference only (row tanzil-text-licence, verbatim: the renderer inserts its
-   bytes, never the model's). A tafsir only with its licence row: none is read today (quran-foundation-tafsir-terms is
-   named, not read), and a row without a stated licence for this use (QUL's data, EveryAyah's audio) is never a source.
+   bytes, never the model's). A tafsir only with its licence row: none is admitted (quran-foundation-tafsir-terms was
+   read on 2026-12-23, G92, and states no licence for any commentary; only the Owner admits one), and a row
+   without a stated licence for this use (QUL's data, EveryAyah's audio) is never a source.
 2. THE DRAFT (draft.py): the platform's own model (nothing is sent outside; by_rule keeps a religious call in) is given
    the retrieved spans and drafts; every sentence must carry a citation to a span and be supported by it, checked
    automatically and deterministically (support_check.py, adopting evidence/support.py, seam 27); one uncited or

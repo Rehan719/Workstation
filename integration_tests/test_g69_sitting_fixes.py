@@ -311,6 +311,9 @@ def test_g69_census_act_8_follows_the_owners_sitting_and_the_rows_record_it():
     assert set(hosts) <= {"127.0.0.1"}, hosts
     fu = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     for i in ("FU-2884", "FU-2845"):
-        assert fu[i]["status"] == "open" and "2026-12-21" in fu[i]["note"] and "G69" in fu[i]["note"], i
+        #  CHANGED ON PURPOSE (G101, W3426): FU-2884 closed on the Owner's ruling of 23 Dec 2026 (sheet A18): its run
+        #  is done; its note keeps the sitting's record
+        shut = (i, fu[i]["status"], fu[i].get("closed_by")) == ("FU-2884", "done", "W3426")
+        assert (fu[i]["status"] == "open" or shut) and "2026-12-21" in fu[i]["note"] and "G69" in fu[i]["note"], i
     assert "2000000" in fu["FU-2884"]["note"] and "example.com" in fu["FU-2845"]["note"]
     assert fu["FU-2962"]["status"] == "open" and fu["FU-2962"]["owner_gated"] is True and fu["FU-2962"]["slot"] == "OWNER"

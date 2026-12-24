@@ -859,16 +859,33 @@ def test_w3114_intercompany_non_zero_raises_and_no_payment_payroll_filing_or_ban
     forbidden = re.compile(r"(^|_)(pay|payment|payments|payout|payroll|payrun|pay_run|file_return|file_tax|filing|"
                            r"tax_return|submit|submit_return|instruct|instruction|bank_instruction|transfer_funds|"
                            r"send_money|initiate_payment)(_|$)")
+    #  CHANGED ON PURPOSE (batch-2 landing): G89 (Migration 3) added field_words.pay_or_performance, the one reader
+    #  that names a field's kind ("pay", "performance" or None) so the products and imported people REFUSE pay and
+    #  performance fields. It pays nothing: it is named here, by file and name, and held to a pure name reader (its
+    #  module imports only re, unicodedata and typing; it returns "pay" for a salary field). Any other name still fails.
+    named_readers = {("field_words.py", "pay_or_performance")}
+    from agentic_core.migration import field_words as FW
+    fw_tree = ast.parse((ROOT / "agentic_core/migration/field_words.py").read_text(encoding="utf-8"))
+    fw_imports = {a.name for n in ast.walk(fw_tree) if isinstance(n, ast.Import) for a in n.names} | {
+        n.module for n in ast.walk(fw_tree) if isinstance(n, ast.ImportFrom)}
+    assert fw_imports <= {"__future__", "re", "unicodedata", "typing"}, fw_imports
+    assert FW.pay_or_performance("base_salary") == "pay" and FW.pay_or_performance("customer_name") is None
+    seen = set()
     for p in sorted((ROOT / "agentic_core" / "migration").rglob("*.py")):
         tree = ast.parse(p.read_text(encoding="utf-8"))
         for n in ast.walk(tree):
             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                assert not forbidden.search(n.name.lower()), (p.name, n.name)
+                if (p.name, n.name) in named_readers and p.parent.name == "migration":
+                    seen.add((p.name, n.name))
+                else:
+                    assert not forbidden.search(n.name.lower()), (p.name, n.name)
                 for dec in n.decorator_list:
                     src = ast.unparse(dec)
                     assert not re.search(r"\b(router|app)\.(get|post|put|patch|delete|api_route)\b", src), (p.name, src)
             if isinstance(n, ast.Name):
                 assert n.id not in ("APIRouter", "FastAPI"), (p.name, n.id)
+    assert seen == named_readers, ("a named reader is gone: drop it from the list", named_readers - seen)
+    assert forbidden.search("pay_or_performance") and forbidden.search("pay_supplier"), "the pattern still bites"
     api = (ROOT / "agentic_core" / "api" / "migrations.py").read_text(encoding="utf-8")
     for path in re.findall(r"@router\.\w+\(\s*[\"']([^\"']+)", api):
         assert not re.search(r"pay|payroll|tax|filing|submit|bank|instruct", path, re.I), path

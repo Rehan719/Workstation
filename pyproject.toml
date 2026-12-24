@@ -10,7 +10,6 @@ readme = "README.md"
 
 [tool.poetry.dependencies]
 python = ">=3.11,<3.13"
-autogen = "^0.9.10"
 pydantic = "^2.12.5"
 pyyaml = "^6.0.3"
 fastapi = "^0.129.0"
@@ -23,11 +22,11 @@ numpy = ">=1.26.4"
 matplotlib = "^3.9.0"
 scipy = "^1.13.0"
 networkx = "3.5"
-camel-tools = "^1.5.2"
 cryptography = "^42.0.0"
 mesa = "3.0.1"
 # W907 (FU-604) - the 19 dependencies FU-283 found removable are removed, by the Owner's ruling of 2026-10-07b.
-# scikit-learn, sympy and transformers stay in the lock because packages kept here require them
+# scikit-learn, sympy and transformers stay in the lock because packages kept here require them (scikit-learn and
+# transformers left it with camel-tools, W3423; sympy stays, torch requires it)
 # W906 (FU-607) - imported or loaded by live code and installed by requirements.txt, but never declared here, so the
 # lock held none of them and requirements.txt carried them by hand. fpdf2 and pypdf are held at the versions CI
 # installs: their newer releases (2.9.0 and 6.21.4 when this was locked) are a change of their own
@@ -46,6 +45,16 @@ torchsde = "^0.2.6"
 # is read by scripts/mcp_conformance.py and test_w2902_
 websockets = "13.1"
 jsonschema = "4.26.0"
+# W3423 (G91; FU-2500, FU-2501, OD-O7) - autogen and camel-tools removed on the Owner's word of 2026-12-23 to change
+# the lockfile for this one round: nothing in the tree imports or loads either (agentic_core, scripts, products, tests,
+# Dockerfile, CI). The lock was made again by `poetry lock` (every kept version unchanged) and requirements.txt exported
+# Three packages only they brought in are used by the platform itself, so they are declared here at the versions the
+# lock already held (nothing upgraded): python-dotenv (agentic_core/app_mvp.py loads the .env; preview/guard.py and
+# scripts/demo_backend.py read it), regex (agentic_core/science/hazard.py's timed matcher) and charset-normalizer
+# (agentic_core/migration/sources/files.py reads an upload's encoding)
+python-dotenv = "1.2.2"
+regex = "2026.2.28"
+charset-normalizer = "3.4.6"
 # Payment rails are OPTIONAL and deliberately NOT declared here. Real charges are off in code (W1696):
 # REAL_MONEY_ENABLED is False in agentic_core/economy/owner_payments.py, and no setting turns them on, so a
 # live key, `pip install stripe` and STRIPE_LIVE_ENABLED together still take no real charge; whether real

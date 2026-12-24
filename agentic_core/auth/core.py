@@ -358,6 +358,9 @@ def _sign_in_ended(payload: dict, user: dict) -> str | None:
     _why1950 = guardian_refusal(user)                # W1950 - review 2: a child's tokens end with its guardian's access
     if _why1950:
         return _why1950
+    _why103 = owner_tester_refusal(user)             # review 1 of G103 - the Owner role's tokens end outside a sandbox
+    if _why103:
+        return _why103
     gen = payload.get("gen")
     if not isinstance(payload.get("chain"), str) or not isinstance(gen, int) or isinstance(gen, bool) or (
             payload.get("type") == "refresh" and not isinstance(payload.get("jti"), str)):
@@ -808,6 +811,10 @@ def reviewer_mark(record):
             if _testers.is_synthetic(acct):
                 record[_testers.AI_SIMULATED] = True
                 record[_testers.TESTER_ROLE_FIELD] = _testers.tester_role_of(acct)
+        elif isinstance(acct, dict) and acct.get("synthetic"):         # G103 - the Owner role's made-up administrator
+            from agentic_core.auth import testers as _testers
+            record[_testers.AI_SIMULATED] = True
+            record[_testers.TESTER_ROLE_FIELD] = _testers.tester_role_of(acct)
     return review_mark(record)                      # W1950 - a review account's record is marked as one too
 
 
@@ -1148,7 +1155,14 @@ def sign_in_refusal(held: dict, get=None) -> str | None:
         return suspended_said(held)
     if reviewer_access_refusal(held):                  # G58 (FU-2666) - a reviewer's access past its expiry
         return REVIEWER_EXPIRED
-    return guardian_refusal(held, get)
+    return owner_tester_refusal(held) or guardian_refusal(held, get)
+
+
+def owner_tester_refusal(held) -> str | None:
+    """G103 - why the Owner role's made-up administrator is not signed in: always, outside a tester sandbox (this
+    process's data roots and its users store read now), so a sandbox's store copied elsewhere admits none."""
+    from agentic_core.auth import testers as _testers
+    return _testers.owner_tester_refusal(held, _USER_STORE)
 
 
 #  W1900 (P6.1 clause 1, A3) - AN ACCOUNT THAT MUST HAVE A SECOND FACTOR AND HAS NONE reaches only its enrolment, its
@@ -1235,7 +1249,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
         if not user:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="API key not recognised.",
                                 headers={"WWW-Authenticate": "Bearer"})
-        _why1950 = guardian_refusal(user)               # W1950 - review 2: a child's keys end with its guardian's access
+        _why1950 = owner_tester_refusal(user) or guardian_refusal(user)   # review 1 of G103; W1950 - review 2: a child's keys end with its guardian's access
         if _why1950:
             raise _ended(_why1950)
         if is_child_account(user):                      # G47 (FU-2838) - a child never signs in with a key of its own
@@ -1468,7 +1482,7 @@ async def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
             held[REVIEWER_ACCESS] = reviewer_access_record(by=LEGACY_REVIEWER_GRANT)
         if reviewer_access_refusal(held):             # G58 (FU-2666) - nor a reviewer past its access's expiry
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=REVIEWER_EXPIRED)
-        _why1950 = guardian_refusal(held, users.get)  # W1950 - review 2: nor a child whose guardian's access ended
+        _why1950 = owner_tester_refusal(held) or guardian_refusal(held, users.get)  # G103; W1950 - review 2: nor a child whose guardian's access ended
         if _why1950:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_why1950)
         if is_child_account(held):                    # G47 (FU-2838) - nor any child: never a password of its own

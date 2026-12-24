@@ -94,8 +94,11 @@ def test_fu2113_a_row_named_and_not_read_says_why():
             assert str(r.get("not_read") or "").strip() or str(r.get("read_by") or "").strip(), r["id"]
     by_id = {r["id"]: r for r in d["rows"]}
     #  G76 CHANGED ON PURPOSE: the Care Act and the Citizens Advice terms were read (2026-12-22); one is still not
+    #  CHANGED ON PURPOSE (G92, W3424): the commentary terms were read at the Owner's laptop sitting F (2026-12-23); the
+    #  row is current, permits nothing, and says what it did not find
     for i in ("quran-foundation-tafsir-terms",):
-        assert by_id[i]["status"] == "named_not_read" and "FU-2981" in by_id[i]["not_read"], i
+        assert by_id[i]["status"] == "current" and by_id[i]["read_on"] == "2026-12-23" and by_id[i]["permits"] == [], i
+        assert "NONE FOUND" in by_id[i]["not_read"], i
     for i in ("care-act-2014", "citizens-advice-terms"):
         assert by_id[i]["status"] == "current" and by_id[i]["read_on"] == "2026-12-22", i
     d2 = json.loads(json.dumps(d))

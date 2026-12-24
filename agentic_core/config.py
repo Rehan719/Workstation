@@ -67,7 +67,7 @@ class Settings:
     @property
     def default_model(self) -> str:
         """W2002 (P7.2) - the runtime role's model as the Owner's setting names it now (WS_MODEL_RUNTIME_SMALL; DEFAULT_MODEL
-        and CLAUDE_MODEL are read for one release as its aliases), or "" when none is named. There is no default."""
+        and CLAUDE_MODEL, its aliases for one release, are refused since G83, FU-2231), or "" when none is named. There is no default."""
         from agentic_core.ai.model_roles import model_for
         return model_for("runtime_small") or ""
 

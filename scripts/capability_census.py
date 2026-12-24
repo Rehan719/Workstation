@@ -902,7 +902,7 @@ PY_WALK = ("agentic_core",)
 JS_WALK = ("apps/workstation-superapp/src", "packages", "scripts")
 #  a declared distribution whose import name is not its own name (the distribution's top-level module)
 IMPORT_NAMES = {"pyyaml": "yaml", "python-jose": "jose", "python-docx": "docx", "python-pptx": "pptx",
-                "python-multipart": "multipart", "fpdf2": "fpdf", "camel-tools": "camel_tools"}
+                "python-multipart": "multipart", "fpdf2": "fpdf", "camel-tools": "camel_tools", "python-dotenv": "dotenv"}
 #  a declared distribution loaded rather than imported: its loader's site, checked to name it (never taken on trust)
 LOADED_BY = {"uvicorn": ("Dockerfile", "uvicorn agentic_core.app_mvp:app"),
              "python-multipart": ("agentic_core/ingestion/api.py", "UploadFile"),
@@ -1333,6 +1333,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     a = ap.parse_args(argv)
     if a.check_supply or a.sbom:
         return _supply_main(a)
+    if a.check:
+        #  G83 (FU-3031, P8.3 "no score") - a census copy whose service rows carry a score is refused before anything is
+        #  generated: what it differs by is said by name, whatever its sources hold
+        #  the module read by its file, nothing of the application imported (it uses the standard library only)
+        _spec = importlib.util.spec_from_file_location("_g83_inventory", ROOT / "agentic_core" / "ops" / "inventory.py")
+        _inv = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_inv)
+        target = pathlib.Path(a.against)
+        target = target if target.is_absolute() else ROOT / target
+        try:
+            scored = _inv.census_score_fields(json.loads(target.read_bytes().decode("utf-8")))
+        except (OSError, UnicodeDecodeError, ValueError, AttributeError):
+            scored = []                                # said below, as the comparison reads it
+        if scored:
+            print("FAIL - " + _inv.no_score(scored))
+            return 1
     try:
         census = build()
     except Refused as r:

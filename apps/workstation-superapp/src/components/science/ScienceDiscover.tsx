@@ -17,6 +17,22 @@ export const ENQUIRY_URL = '/api/v1/science/enquiry';
 
 interface Modes { modes: Record<string, { said: string; records: number }>; routed: Record<string, string>; stages: string[] }
 
+//  G83 (FU-3027, P10.4) - WHO MADE A LINK, where a model made it: "automated" and the maker's kind beside the link, in
+//  the server's own words where it gives them (automated_said); a person's link (and a named check's) draws nothing
+//  here. The words are the theme's warning ink, which reads in light and dark.
+export const AutomatedMark: React.FC<{ link: any }> = ({ link }) => {
+  const kind = link?.made_by?.kind;
+  if (!(link?.automated === true || kind === 'model')) return null;
+  const by = typeof link?.made_by?.served_by === 'string' && link.made_by.served_by ? ` (${link.made_by.served_by})` : '';
+  return (
+    <span data-testid="science-evidence-automated" className="ml-2 text-xs font-semibold text-warn">
+      {' '}automated: made by a {String(kind ?? 'model')}{by}
+      {typeof link?.automated_said === 'string' && link.automated_said
+        ? <span className="block font-normal text-ink-muted">{link.automated_said}</span> : null}
+    </span>
+  );
+};
+
 export const EvidenceBrowser: React.FC = () => {
   const [id, setId] = useState('');
   const [claim, setClaim] = useState<any>(null);
@@ -31,6 +47,9 @@ export const EvidenceBrowser: React.FC = () => {
     }
   };
   const c = claim?.claim ?? claim;
+  //  G83 (FU-3027, P10.4) - the route answers the links beside the claim ({claim, links}); a claim that carries its own
+  //  links is read as before
+  const links: any[] = Array.isArray(claim?.links) ? claim.links : (Array.isArray(c?.links) ? c.links : []);
   return (
     <section data-testid="science-evidence-browser" className="space-y-2">
       <h4 className="text-xs font-semibold text-highlight">Evidence browser</h4>
@@ -43,10 +62,11 @@ export const EvidenceBrowser: React.FC = () => {
         <div data-testid="science-evidence-claim" className="space-y-1 text-xs text-ink-secondary">
           <p>{String(c.text ?? '')}</p>
           <ul className="list-disc pl-4">
-            {(Array.isArray(c.links) ? c.links : []).map((l: any, i: number) => (
+            {links.map((l: any, i: number) => (
               <li key={i} data-testid="science-evidence-link">
                 {String(l?.relation ?? '')}: {l?.span?.text != null ? String(l.span.text)
                   : `the span's text is not kept here (${String(l?.span?.length ?? '?')} characters)`}
+                <AutomatedMark link={l} />
               </li>
             ))}
           </ul>

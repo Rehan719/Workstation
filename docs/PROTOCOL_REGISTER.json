@@ -26,6 +26,20 @@
           "source_path": null,
           "commit": null,
           "sha256": null,
+          "read_on": null,
+          "derived_from": {
+            "rule": "proto_to_json_schema/1",
+            "from": "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
+            "generator": "agentic_core/interop/proto_schema.py",
+            "generator_sha256": "281af1080f5e7fbe33d93827b64db42edc727a4b8f34127abb6bff93e5f8ec96"
+          }
+        },
+        {
+          "path": "agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
+          "source_repo": "a2aproject/A2A",
+          "source_path": null,
+          "commit": null,
+          "sha256": null,
           "read_on": null
         }
       ],
@@ -151,7 +165,13 @@
           "source_path": null,
           "commit": null,
           "sha256": null,
-          "read_on": null
+          "read_on": null,
+          "derived_from": {
+            "rule": "examples_removed/1",
+            "upstream_sha256": "ef70b61f99b6d2e5e3b46863822eab08dff6a45bedc7a08914e0e5b133f40203",
+            "removed": null,
+            "ruling": "the Owner's ruling of 23 Dec 2026 (decision sheet A4; FU-2768, FU-2866): the published 2026-07-28 schema (tag 2026-07-28, commit 5f5440bb26a62e2cf3440b92da5a667efa03b267, schema/2026-07-28/schema.json) is stored with its example values that carry model-name shapes removed; the model-name rule is not loosened (merged round G85)"
+          }
         }
       ],
       "licence": "MIT",
@@ -233,16 +253,13 @@
         "2026-04-17"
       ],
       "floor": "2026-04-17",
-      "schema_files": [
-        {
-          "path": "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json",
-          "source_repo": "agentic-commerce-protocol/agentic-commerce-protocol",
-          "source_path": null,
-          "commit": null,
-          "sha256": null,
-          "read_on": null
-        }
-      ],
+      "schema_files": [],
+      "schema_release": {
+        "folder": "agentic_core/interop/schemas/acp_commerce/2026-04-17/",
+        "source_repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+        "files_expected": 7,
+        "note": "G85 (FU-2869): the 2026-04-17 release publishes its schema as seven JSON files (found at Owner Sitting 1, act 6), so the register declares the release in the several-files form G22 built (FU-2868) and names no file before it is read: at the Owner's terminal each file is vendored by `python scripts/protocol_register.py vendor ACP_COMMERCE FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH` (NAME its name in this folder, one subfolder at most), all seven from one commit; the release is handed out only whole"
+      },
       "licence": "Apache-2.0 (the specification)",
       "sdk": null,
       "refused_packages": [

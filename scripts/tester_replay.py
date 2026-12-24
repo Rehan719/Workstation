@@ -133,10 +133,20 @@ def replay_steps(rec_root: Path, new_root: Path, transport, base: str, routes, o
             act.verdict(bool(line.get("done")), str(line.get("why") or ""), line.get("steps"))
             step_map[(who, line["step"])] = len(s.steps())
             res.update(same=True, sent=False, said="a verdict: recorded, nothing sent")
+        elif kind in ("survey", "runbook"):
+            #  G103 - a survey answer and a drill's result are the recording's own: nothing is sent to compare
+            s._write({**{k: v for k, v in line.items() if k not in ("step", "run", "seq")},
+                      "step": len(s.steps()) + 1, "run": s.run, "seq": th.next_seq(new_root),
+                      "replayed_from": line["step"]})
+            step_map[(who, line["step"])] = len(s.steps())
+            res.update(same=True, sent=False, said=("a survey answer: a lead, nothing sent" if kind == "survey" else
+                                                    "a drill on its own server: run again with tester_runbook.py"))
         elif line.get("status") is None and line.get("refused_by_harness") and kind != "page":
             #  NEVER SENT: the recording refused it. It is screened again and the result said
             why = th.screen(line["method"], base, line["path"], line.get("query") or {}, line.get("body"),
-                            line.get("template"), routes)
+                            line.get("template"), routes) or s.role_refusal(
+                line["method"], line["path"], line.get("query") or {}, line.get("body"), line.get("template"), kind,
+                line.get("account") or "own")
             s._write({"step": len(s.steps()) + 1, "kind": kind, "persona": who, "run": s.run,
                       "method": line["method"], "path": line["path"], "template": line.get("template"),
                       "status": None, "refused_by_harness": "refused as recorded" + (f": {why}" if why else ""),
@@ -170,7 +180,8 @@ def replay_steps(rec_root: Path, new_root: Path, transport, base: str, routes, o
                     except (KeyError, TypeError):
                         continue
                 got = s.send(line["method"], _swap(line["path"], swaps), _swap(line.get("query") or {}, swaps),
-                             _swap(line.get("body"), swaps), kind=kind)
+                             _swap(line.get("body"), swaps), kind=kind,
+                             extra={"account": line["account"]} if line.get("account") else None)
             if kind == "page":
                 a = [f["sha256"] for f in line.get("files") or []]
                 b = [f["sha256"] for f in got.get("files") or []]
@@ -342,6 +353,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         serving = sb.serve(new)
         base = f"http://127.0.0.1:{serving['port']}"
         sb.accounts(new, sb.http_transport(), base)
+        sb.review_accounts(new)                                          # G103
         sb.seed(new, sb.http_transport(), base)
         replayed = replay_steps(root, new, th.http_transport(), base, th.checkout_routes(),
                                 getattr(a, "role", None), getattr(a, "upto", None))

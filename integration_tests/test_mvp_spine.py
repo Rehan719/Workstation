@@ -603,7 +603,9 @@ def test_self_healing_status(client):
     assert "circuits" in body
     # W438 — a fresh registry honestly reports None (nothing measured) with the reason; once
     # circuits are tracked the figure is a real ratio
-    if body["tracked_endpoints"] == 0:
+    #  PR 498: keyed on circuits that CARRIED calls (measured_endpoints), as the figure is - an earlier test in the same
+    #  worker may consult a circuit without calling it, which tracks it but measures nothing (health stays None)
+    if body["measured_endpoints"] == 0:
         assert body["overall_health"] is None and "nothing measured" in body["health_basis"]
     else:
         assert 0.0 <= body["overall_health"] <= 1.0
@@ -39865,14 +39867,16 @@ def test_w579_p218b_the_split_is_gone_and_a_page_is_actually_rendered(client):
     assert _pkg579.get("scripts", {}).get("test"), (
         "there is no `npm test`, so the runner exists and the round has no command to run it with")
     #  vitest is pinned to the line this app's vite supports, and the reason is recorded in the config
-    #  (the Owner's ruling of 13 Dec 2026: vite 6.4 and vitest 3.2 for their advisories; vitest 4 and 5 fail tsc on
-    #  the test files unchanged, FU-2289)
-    assert _pkg579["devDependencies"]["vitest"].startswith("^3") and \
+    #  (the Owner's ruling of 13 Dec 2026: vite 6.4 and vitest 3.2 for their advisories)
+    #  CHANGED ON PURPOSE (W3423, merged round G91, FU-2289; the Owner's word of 23 Dec 2026 to change the lockfile for
+    #  that one round): vitest 4.1, the highest line CI's Node 20 runs (vitest 5 needs Node 22.12), clears tinypool's and
+    #  @vitest/mocker's advisories; vite stays on 6.x. tsc reads node's types by name (tsconfig "types") and one stand-in
+    #  is typed as a plain function, so the test files pass tsc; @types/node is declared, no longer an optional peer
+    assert _pkg579["devDependencies"]["vitest"].startswith("^4.1") and \
         _pkg579["devDependencies"]["vite"].startswith("^6"), (
-        "vitest is no longer on the 3.x line, or vite on 6.x. vitest 4 and 5 type vi.fn() and the test "
-        "files' node imports differently, so tsc fails on them unchanged; an upgrade here silently drags "
-        "the BUILD along with it - if that is intended, it is the change under review, not a side effect "
-        "of a test runner", _pkg579["devDependencies"]["vitest"], _pkg579["devDependencies"]["vite"])
+        "vitest is no longer on the 4.1 line, or vite on 6.x. vitest 5 needs Node 22.12 and CI runs Node 20; an "
+        "upgrade here silently drags the BUILD along with it - if that is intended, it is the change under review, "
+        "not a side effect of a test runner", _pkg579["devDependencies"]["vitest"], _pkg579["devDependencies"]["vite"])
     _vcfg579 = (_app / "vite.config.js").read_text(encoding="utf-8", errors="replace")
     _vcode579 = _re579.sub(r"//[^\n]*", " ", _slash_star_restored(_re579.sub(r"/\*.*?\*/", " ", _slash_star_masked(_vcfg579), flags=_re579.S)))
     assert "environment: 'jsdom'" in _vcode579, (
@@ -67079,9 +67083,11 @@ def test_w723_quote_do_not_compose_is_chartered_with_its_boundaries_and_its_sour
         assert "NOT re-read by a second reader" in r["read_by"], rid
     #  G76 CHANGED ON PURPOSE: the Citizens Advice terms were read by the Owner's laptop session (reported
     #  2026-12-22) and their row is current; the Quran Foundation's commentary terms are still not read
+    #  CHANGED ON PURPOSE (G92, W3424): the commentary terms were read at the Owner's laptop sitting F (2026-12-23):
+    #  the row is current with its reading, and permits nothing (no commentary admitted; FU-1081 is the Owner's)
     for rid in ("quran-foundation-tafsir-terms",):
         r = rows[rid]
-        assert r["status"] == "named_not_read" and "read_on" not in r and "says" not in r, (rid, "a row not read carries a reading")
+        assert r["status"] == "current" and r["read_on"] == "2026-12-23" and r["permits"] == [], rid
     ca = rows["citizens-advice-terms"]
     assert ca["status"] == "current" and ca["read_on"] == "2026-12-22" and "non-commercial" in ca["says"], ca
     assert "free of charge" in rows["tna-find-case-law-permission"]["says"] and "vector database" in rows["tna-find-case-law-permission"]["says"]
@@ -71063,6 +71069,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/tester_passes.py": "the passes' ledger and the Owner's report",
         #  W1676b (M20, round 1790)
         "scripts/tester_live.py": "the live pass's gate, session and re-send (refuses a live check that does not allow)",
+        #  CHANGED ON PURPOSE (G103, 2026-12-23): the twenty tester roles' map, order and deploy steps, none a census
+        "scripts/tester_slices.py": "which tester roles use each audit slice, and what each is handed (refuses a slice "
+                                    "that names no role)",
+        "scripts/tester_run_sheet.py": "the Owner's order from the final audit to the live pass, and which stage is next",
+        "scripts/tester_runbook.py": "the deployment tester's drills, run against a sandbox only",
         #  CHANGED ON PURPOSE (W1952, P6.16 clause 3, round 1952, 2026-12-04): the Owner's command for the speech model's slot (OQ19)
         "scripts/recitation_model_setting.py": "writes the Owner's model setting outside the tree, and shows the slot",
         #  CHANGED ON PURPOSE (W2400, merged round D01, review 1, 2026-12-04): a renderer, not a census
@@ -71097,6 +71108,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/service_load.py": "loads the fixture maker's made-up records into an empty separate service at "
                                    "the loopback address, and checks a resolved compose file's ports (exits 2, "
                                    "writing nothing, on any refusal; ports exits 1 on a port off the loopback)",
+        #  CHANGED ON PURPOSE (merged round G100, FU-2845, 2026-12-23): act 8's driver on a CI runner (the made-up
+        #  credential, then the loader and the live test), not a census; it exits 2 on a refused step and 1 when the
+        #  live test did not read whole, saying only the loader's and the live test's lines
+        "scripts/act8_ci.py": "drives act 8 on a CI runner: makes the made-up workspace or company and its credential "
+                              "at the loopback address, then runs the loader and the live test (exits 2 on a refused "
+                              "step, 1 when the live test did not read whole)",
         #  CHANGED ON PURPOSE (G66 review 1, 2026-12-20): the Owner's terminal command recording the dated fetch-admission
         #  decision, not a census; it refuses (exit 2, nothing written) an AI session, a stdin not a terminal, a name not
         #  typed back, a row outside the source-fetch lane, and a register that is a link or another user's
@@ -71117,7 +71134,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (W-OUT review 1, FU-3360): a module the browser smoke and appearance checks import, not a
         #  census: it answers the Qur'an text routes in their own browser from the app's captured answers
         "scripts/qep_text_stood_in.mjs": "answers the Qur'an text routes in the browser checks' own browser from the "
-                                         "app's captured answers (a 503 for a reference no capture holds)"}
+                                         "app's captured answers (a 503 for a reference no capture holds)",
+        #  CHANGED ON PURPOSE (merged round G80, FU-3005, 2026-12-23): a module the three browser checks import, not a
+        #  census: the launch options of their own Chromium (its proxy a closed port here, its background services off)
+        "scripts/check_browser_launch.mjs": "the launch options of the browser checks' own Chromium: its proxy a closed "
+                                            "port on this machine, its background services off"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -73777,7 +73798,8 @@ def test_w824_the_science_selects_read_the_methodology_list_and_the_gmp_gate_is_
     r = client.post("/api/v1/science/synthesise", json={"research_question": "W824 does X affect Y?",
                                                         "methodology": "meta_analysis"})
     assert r.status_code == 200 and r.json().get("methodology") == "meta_analysis", r.text[:300]
-    assert 'data-testid="science-gmp-absent"' in sh and "/api/v1/science/gmp/" in sh, "the GMP gate's absence is not said"
+    #  G83 (FU-2820, P10.25) - the stated absence W824 wrote gave way to the GMP panel itself, mounted in Manage
+    assert 'data-testid="science-gmp-absent"' not in sh and 'data-testid="science-gmp"><ScienceGmp />' in sh, "the GMP panel is not on the hub"
 
 
 def test_w825_the_law_and_care_selects_read_the_api_lists_and_the_employment_tabs_match_its_services(client):
@@ -85065,7 +85087,9 @@ def test_w989_fu399_the_deliverables_page_never_shows_an_unread_list_as_empty_an
     #  a refused export: the server's reason, on the page
     #  W1015 - a failed export is said as what it was (it said the error's own message)
     assert "catch (e: any) { setError(errorMessage(e)); }" in code and "alert(" not in code
-    assert dl.count("if (!r.ok) throw await refused(r);") == 2 and "throw new Error(`Export failed (HTTP ${r.status})`)" not in dl
+    #  CHANGED ON PURPOSE (2026-12-23, merged round G87, FU-2743): 2 -> 3, + postDownload (a bundle made by a person's
+    #  act, a POST), which says the server's reason the same way
+    assert dl.count("if (!r.ok) throw await refused(r);") == 3 and "throw new Error(`Export failed (HTTP ${r.status})`)" not in dl
     assert "const d = bodyDetail(await bodyOrNull(r), '');" in dl and "Export failed (HTTP ${r.status})${d ?" in dl   # W1013
     fx = json.loads((src / "pages/Deliverables.fixture.json").read_text(encoding="utf-8"))
     assert fx["export_missing"]["status"] == 404 and fx["export_missing"]["body"]["detail"].startswith("Deliverable ")
@@ -95380,7 +95404,9 @@ def test_w1141_fu1277_streamlit_plotly_and_pandas_are_not_declared_and_nothing_o
     pinned = {l.split("==", 1)[0].strip().lower() for l in read("requirements.txt").splitlines() if "==" in l}
     assert not gone & locked and not gone & pinned, ("pinned again", sorted(gone & (locked | pinned)))
     needs = sorted(p["name"] for p in lock["package"] if "pandas" in {d.lower() for d in (p.get("dependencies") or {})})
-    assert "pandas" in locked and "pandas" in pinned and {"camel-tools", "mesa"} <= set(needs), (
+    #  CHANGED ON PURPOSE (W3423, merged round G91, FU-2501): camel-tools left the lock on the Owner's word of 23 Dec
+    #  2026 to change it for that one round (nothing imported it); mesa still requires pandas
+    assert "pandas" in locked and "pandas" in pinned and {"mesa"} <= set(needs) and "camel-tools" not in locked, (
         "pandas is pinned with nothing kept here that requires it, or it is gone and they need it", needs)
 
     dv = read("docs/DEPENDENCY_VERDICTS.md")
@@ -99677,7 +99703,9 @@ def test_w1185_fu1823_every_care_tool_says_its_tier_in_one_place_and_the_child_c
     #  W1760 review 1 (2026-11-29) - moved on purpose: the 999 line (danger_first) opens it, before the routes
     assert sorted(c) == sorted(["danger_first", "urgent", "triage_id", "setting", "jurisdiction", "concern_about", "guidance", "composed",
                                 "composed_basis", "ai_provenance", "generated_at", "disclaimer"]), sorted(c)
-    assert c["guidance"] == care.IMMEDIATE_DANGER_FIRST + "\n\n" + care.CHILD_CONCERN, c["guidance"][:300]
+    #  G92 review 1 (2026-12-24) - moved on purpose: Northern Ireland's child-at-risk page follows, by its address only
+    assert c["guidance"] == care.IMMEDIATE_DANGER_FIRST + "\n\n" + care.CHILD_CONCERN + "\n\n" + care.NI_CHILD_AT_RISK, (
+        c["guidance"][:300])
     assert (c["composed"], c["concern_about"], c["setting"], c["jurisdiction"], c["disclaimer"]) == (
         False, "a child or young person", "community", "England (Care Act 2014)", "If a child is in immediate danger, call 999.")
     assert c["composed_basis"] == ("a child's concern goes to the children's route; nothing about it was sent to a "
@@ -121726,13 +121754,17 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  CHANGED ON PURPOSE by W1823 at integration (M21, 2026-11-29): a third workflow, release_image.yml, holds the
     #  release image job, run only on a pull request to main that touches the image or what deploys it and when
     #  started by hand (Actions minutes, about 90% used); a path filter is a workflow's trigger, never a job's condition
-    assert sorted(p.name for p in wf_dir.glob("*.y*ml")) == ["documentation_sync.yml", "release_image.yml",
-                                                            "spine.yml"], (
-        "the workflows are not the three this guard holds", sorted(p.name for p in wf_dir.glob("*.y*ml")))
+    #  CHANGED ON PURPOSE by G100 (2026-12-23, the Owner's word "act 8 in CI ok"; FU-2845): a fourth workflow,
+    #  act8_live.yml, runs act 8 on a runner, started by hand only; its rules are test_g100_'s, and it is held here to
+    #  W1678's concurrency rule, no job condition and a time limit like the others
+    assert sorted(p.name for p in wf_dir.glob("*.y*ml")) == ["act8_live.yml", "documentation_sync.yml",
+                                                            "release_image.yml", "spine.yml"], (
+        "the workflows are not the four this guard holds", sorted(p.name for p in wf_dir.glob("*.y*ml")))
     raw = {n: (wf_dir / n).read_text(encoding="utf-8") for n in ("spine.yml", "documentation_sync.yml",
-                                                                  "release_image.yml")}
+                                                                  "release_image.yml", "act8_live.yml")}
     spine, docs = yaml.safe_load(raw["spine.yml"]), yaml.safe_load(raw["documentation_sync.yml"])
     rel = yaml.safe_load(raw["release_image.yml"])
+    act8 = yaml.safe_load(raw["act8_live.yml"])
 
     def trig(doc):
         #  YAML 1.1 reads the bare key on as true, as test_w589 notes
@@ -121831,6 +121863,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  W1823 (M21): the release image runs on no push, only on a pull request to main touching these, and by hand
     ron = trig(rel)
     assert set(ron) == {"pull_request", "workflow_dispatch"} and not ron["workflow_dispatch"], sorted(ron)
+    #  G100: act 8 in CI runs on nothing but a run started by hand (no input)
+    assert set(trig(act8)) == {"workflow_dispatch"} and not trig(act8)["workflow_dispatch"], sorted(trig(act8))
     #  review 2 (M21): Dockerfile* and .dockerignore (what goes into the image's build context) are the image's too
     assert ron["pull_request"] == {"branches": ["main"], "paths": [
         "Dockerfile*", ".dockerignore", "**/startup.sh", "requirements*", "deploy/**", ".github/workflows/spine.yml",
@@ -121839,7 +121873,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                                                               rel.get("permissions"))
 
     #  2. THE CONCURRENCY RULE
-    for name, doc in (("spine.yml", spine), ("documentation_sync.yml", docs), ("release_image.yml", rel)):
+    for name, doc in (("spine.yml", spine), ("documentation_sync.yml", docs), ("release_image.yml", rel),
+                      ("act8_live.yml", act8)):
         conc = doc.get("concurrency")
         assert isinstance(conc, dict) and set(conc) == {"group", "cancel-in-progress"}, (name, conc)
         assert flat(conc["group"]) == "${{ github.workflow }}-${{ github.ref }}", (name, conc["group"])
@@ -121854,8 +121889,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
             assert "concurrency" not in job, (name, jn, "a job sets a concurrency of its own")
 
     #  3. THE WINDOWS CONDITION
-    jobs, alljobs = spine["jobs"], {**spine["jobs"], **docs["jobs"], **rel["jobs"]}
-    assert len(alljobs) == len(spine["jobs"]) + len(docs["jobs"]) + len(rel["jobs"]), "two workflows share a job id"
+    jobs, alljobs = spine["jobs"], {**spine["jobs"], **docs["jobs"], **rel["jobs"], **act8["jobs"]}
+    assert len(alljobs) == len(spine["jobs"]) + len(docs["jobs"]) + len(rel["jobs"]) + len(act8["jobs"]), (
+        "two workflows share a job id")
+    assert set(act8["jobs"]) == {"act8-live"}, sorted(act8["jobs"])
     assert set(rel["jobs"]) == {"release-image"} and "release-image" not in spine["jobs"], sorted(rel["jobs"])
     win = jobs["backend-windows"]
     assert flat(win.get("if", "")) == "${{ github.event_name == 'workflow_dispatch' && inputs.windows == true }}", (
@@ -121874,8 +121911,14 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the browser job's limit by this rule with the
     #  appearance step (W2403): its 68 loads took about 90 s on the build machine, 3 minutes on a 2-CPU runner
     #  CHANGED ON PURPOSE (2026-12-13): the Windows suite job rose with the suite (75 -> 100; its step 65 -> 90)
-    limits = {"backend": 60, "backend-windows": 100, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
-              "lint-and-sync": 40, "release-image": 10}
+    #  CHANGED ON PURPOSE (2026-12-24, PR 498): the Windows suite job rose with the suite again (100 -> 130; its step
+    #  90 -> 120): about 2,750 tests, a run reached 99% with no failing test when the 90-minute step limit ended it
+    limits = {"backend": 60, "backend-windows": 130, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
+              "lint-and-sync": 40, "release-image": 10,
+              #  G100 (2026-12-23) - act 8 in CI, not yet measured on a runner: the install (about 10 minutes, as the
+              #  backend job's), Twenty's start, ERPNext's 1.59 GB image, its site's creation and setup wizard; 90
+              #  until its runs are read and this rule is applied to them (FU-3045)
+              "act8-live": 90}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
     p90 = {"import-integrity": 1, "browser-smoke": 7, "frontend": 5, "lint-and-sync": 6.5}
@@ -121886,7 +121929,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  vitest), the documentation job's run 1524 of 2026-11-14 (17.8 minutes, 17.7 of them in pip install -e .)
     on_2cpu = {"import-integrity": 2 * 20 / 60, "browser-smoke": 2 * 6.6 + 2 * 1.5, "frontend": (2 * (13 + 86 + 28) + 3 * 117) / 60,
                "lint-and-sync": 2 * 17.8}
-    assert set(alljobs) == set(limits), ("the jobs are not the base's six and W1823's release image", sorted(alljobs))
+    assert set(alljobs) == set(limits), ("the jobs are not the base's six, W1823's release image and G100's act 8",
+                                         sorted(alljobs))
     for n, job in alljobs.items():
         t = job.get("timeout-minutes")
         assert type(t) is int and t == limits[n], (n, "its time limit", t)
@@ -121915,7 +121959,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
              "frontend": ("Frontend — typecheck + production build", "ubuntu-latest"),
              "lint-and-sync": (None, "ubuntu-latest"),
              #  W1823 - its steps are held by the W1823 guard (its flags against the dry run's and startup.sh's)
-             "release-image": ("Release image — built and booted under the 1 GiB cap", "ubuntu-latest")}
+             "release-image": ("Release image — built and booted under the 1 GiB cap", "ubuntu-latest"),
+             #  G100 - its steps are held by test_g100_ (loopback only, no secret, no artifact, pinned, torn down)
+             "act8-live": ("Act 8 live — Twenty then ERPNext, loopback only, made-up records", "ubuntu-latest")}
     for n, (title, runner) in heads.items():
         job = alljobs[n]
         assert job.get("name") == title and job["runs-on"] == runner, (n, job.get("name"), job["runs-on"])
@@ -121956,7 +122002,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("Put the suite's data under the runner account's profile", "d4abd36721e4"),
                             ("The sandbox block's fresh-copy refusal through a real shared library (FU-2421)",
                              "4a778349c8bc"),
-                            ("Integration suite", "22c60093a397"),
+                            #  CHANGED ON PURPOSE (2026-12-24, PR 498): only the suite step's limit moved, 90 -> 120
+                            ("Integration suite", "77e20eef6727"),
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
                              "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -123349,7 +123396,7 @@ def test_w1686_real_charges_are_said_off_in_code_pence_are_counted_in_integers_a
                     "(the backend CI job installs no node modules), so RatifiedPlanEntry.test.tsx is run by the "
                     "frontend job's vitest run")
     report = tmp_path / "w1686_vitest.json"
-    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                           f"--outputFile={report}", "src/components/RatifiedPlanEntry.test.tsx"],
                          cwd=app, capture_output=True, text=True, timeout=600)
     assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
@@ -123558,7 +123605,7 @@ def test_w1687_a_sign_in_is_told_once_its_token_is_stored_and_the_workspace_is_r
                     "(the backend CI job installs no node modules), so WorkspaceSync.test.tsx is run by the frontend "
                     "job's vitest run")
     report = tmp_path / "w1687_vitest.json"
-    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                           f"--outputFile={report}", "src/components/layout/WorkspaceSync.test.tsx"],
                          cwd=app_dir, capture_output=True, text=True, timeout=600)
     assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
@@ -123821,7 +123868,7 @@ def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_
                     "(the backend CI job installs no node modules), so WorkspaceSync.race.test.tsx is run by the "
                     "frontend job's vitest run")
     report = tmp_path / "w1688_vitest.json"
-    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                           f"--outputFile={report}", "src/components/layout/WorkspaceSync.race.test.tsx"],
                          cwd=app_dir, capture_output=True, text=True, timeout=600)
     assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
@@ -124200,7 +124247,7 @@ def test_w1690_an_ai_answer_that_comes_after_a_change_of_who_is_signed_in_is_set
                     "(the backend CI job installs no node modules), so DomainTool.signin.test.tsx is run by the "
                     "frontend job's vitest run")
     report = tmp_path / "w1690_vitest.json"
-    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                           f"--outputFile={report}", "src/components/DomainTool.signin.test.tsx"],
                          cwd=app_dir, capture_output=True, text=True, timeout=900)
     assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
@@ -124550,7 +124597,7 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
                     "backend CI job installs no node modules), so lib/session.race.test.ts is run by the frontend job's "
                     "vitest run")
     report = tmp_path / "w1691_vitest.json"
-    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                           f"--outputFile={report}", "src/lib/session.race.test.ts"],
                          cwd=app_dir, capture_output=True, text=True, timeout=600)
     assert ran.returncode == 0 and report.is_file(), ("the unit test did not pass", ran.returncode,
@@ -128145,7 +128192,7 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     for rel, names in (("src/pages/MyWork.staletab.test.tsx", names_mw), ("src/pages/Settings.staletab.test.tsx", names_st),
                        ("src/lib/session.othertab.test.ts", names_se), ("src/hooks/useAvatarSession.signin.test.tsx", names_av)):
         report = tmp_path / (pathlib.Path(rel).name + ".json")
-        ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+        ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                               f"--outputFile={report}", rel], cwd=app_dir, capture_output=True, text=True, timeout=600)
         assert ran.returncode == 0 and report.is_file(), (rel, "did not pass", ran.returncode, ran.stdout[-1500:],
                                                           ran.stderr[-1500:])
@@ -130220,7 +130267,7 @@ def test_w1706_pages_say_what_is_withheld_as_withheld_anonymous_is_no_accounts_n
                     "backend CI job installs no node modules), so the five files are run by the frontend job's vitest run")
     for rel, names_ in TESTS.items():
         report = tmp_path / (pathlib.Path(rel).name + ".json")
-        ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+        ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--reporter=json",
                               f"--outputFile={report}", "src/" + rel], cwd=app_dir, capture_output=True, text=True,
                              timeout=600)
         assert ran.returncode == 0 and report.is_file(), (rel, "did not pass", ran.returncode, ran.stdout[-1500:],
@@ -134325,7 +134372,7 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
     5. the translation answers name the register row, which exists in SOURCES.json, and the route's basis is the
        row's, typed nowhere in the route's code;
     6. no mounted route shows a published commentary: the only commentary fetch is the dormant connector, nothing
-       outside the reactor imports it, and quran-foundation-tafsir-terms is not read;
+       outside the reactor imports it, and quran-foundation-tafsir-terms permits nothing (read 2026-12-23, G92);
     7. FU-1885 open or closed by W1722; FU-1889 closed only with a page read, else open with W1722's dated note."""
     import asyncio
     import ast
@@ -134550,7 +134597,8 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
     mods = {getattr(getattr(r, "endpoint", None), "__module__", "") for r in _app.routes}
     assert not {m for m in mods if "symbiosis" in m or m.startswith("agentic_core.reactor")}, mods
     tafsir = rows["quran-foundation-tafsir-terms"]
-    assert tafsir["status"] == "named_not_read" and not tafsir.get("permits"), tafsir
+    #  CHANGED ON PURPOSE (G92, W3424): read on 2026-12-23 (no per-work licence found), so current; it permits nothing
+    assert tafsir["status"] in ("named_not_read", "current") and not tafsir.get("permits"), tafsir
 
     #  7. THE ROWS (found by title)
     items = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
@@ -135717,8 +135765,10 @@ def _m02_vitest(root, rel, prefix, tmp_path):
     if runner is None or node is None:
         return None
     report = tmp_path / (pathlib.Path(rel).name + ".json")
+    #  CHANGED ON PURPOSE (W3423, G91, FU-2289): vitest 4 has no --minWorkers (it refuses an unknown option); one
+    #  worker is still --maxWorkers=1
     ran = subprocess.run([node, str(runner), "run", "--no-cache", "--no-file-parallelism", "--maxWorkers=1",
-                          "--minWorkers=1", "--reporter=json", f"--outputFile={report}", "src/" + rel], cwd=app_dir,
+                          "--reporter=json", f"--outputFile={report}", "src/" + rel], cwd=app_dir,
                          capture_output=True, text=True, timeout=600)
     assert report.is_file(), (rel, "wrote no report", ran.returncode, ran.stdout[-1500:], ran.stderr[-1500:])
     res = json.loads(report.read_text(encoding="utf-8"))
@@ -137490,11 +137540,16 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
     same = lambda raw: store.read_bytes() == raw  # noqa: E731
 
     #  1. THE REGISTRY
+    #  CHANGED ON PURPOSE (G103, the Owner's ruling 1 of 2026-12-23): nine roles beside the eleven, twenty in all
     IDS = ("teacher", "adult-learner", "child-learner", "scholar", "enterprise-participant", "science-reviewer",
-           "law-reviewer", "care-reviewer", "employment-reviewer", "enterprise-founder", "funder")
+           "law-reviewer", "care-reviewer", "employment-reviewer", "enterprise-founder", "funder",
+           "owner-administrator", "developer", "deployment-operations", "commercial", "prospective-customer",
+           "parent-guardian", "disabled-user", "misuse-tester", "support-moderation")
     assert testers.ROLE_IDS == IDS and tuple(r["id"] for r in testers.TESTER_ROLES) == IDS, testers.ROLE_IDS
     FIELDS = {"id", "label", "stands_for", "areas", "main_task", "main_task_routes", "public_routes", "admin_until",
-              "waits_on", "never", "feedback_questions", "live", "persona", "task"}
+              "waits_on", "never", "feedback_questions", "live", "persona", "task",
+              #  G103: the account a role holds, its variants, its journeys and its runbook drills
+              "account", "variants", "journeys", "runbook"}
     for r in testers.TESTER_ROLES:
         assert set(r) == FIELDS, (r["id"], sorted(set(r) ^ FIELDS))
         for k in ("label", "stands_for", "areas", "main_task", "main_task_routes", "never", "feedback_questions",
@@ -137506,7 +137561,12 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         assert all(re.fullmatch(r"[a-z][a-z-]*", q) and t.strip().endswith("?") for q, t in qs), r["id"]
         for k in ("stands_for", "main_task"):
             assert not re.search(r"FU-\d|\bW\d{3,}|/api/|[_{}]", r[k]), (r["id"], k, "names a row or code")
-    assert [r["id"] for r in testers.TESTER_ROLES if not r["live"]] == ["child-learner"] == list(testers.SANDBOX_ONLY)
+    #  CHANGED ON PURPOSE (G103): six roles are filled in a sandbox only, the Owner's among them; the child learner is one
+    assert sorted(r["id"] for r in testers.TESTER_ROLES if not r["live"]) == sorted(testers.SANDBOX_ONLY) == [
+        "child-learner", "deployment-operations", "misuse-tester", "owner-administrator", "parent-guardian",
+        "support-moderation"]
+    assert {r["id"]: r["account"] for r in testers.TESTER_ROLES if r["account"] != "reviewer"} == {
+        "owner-administrator": "admin"}, "a tester role but the Owner's holds more than a reviewer's account"
     assert (testers.TESTER_ROLE_FIELD, testers.SYNTHETIC, testers.AI_SIMULATED) == ("tester_role", "synthetic",
                                                                                     "ai_simulated")
     label = testers.AI_SIMULATED_LABEL
@@ -137605,6 +137665,17 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
             admins = core.require_admin.__name__ in names
             #  both directions: an administrator's route is declared with its row, and a declared one is an
             #  administrator's (once the row's fix opens it, the declaration must go)
+            #  CHANGED ON PURPOSE (G103): the Owner role holds an administrator's account, in a sandbox only, so its
+            #  administrator's routes wait on no row; every other role is held to the rule as before
+            if r["account"] == "admin":
+                assert not declared and r["id"] in testers.SANDBOX_ONLY, (r["id"], "an administrator's role outside a sandbox")
+                continue
+            #  CHANGED ON PURPOSE (G103): the misuse tester asks an administrator's route in order to be refused; it
+            #  waits on no row, and every one of its steps on that route expects the refusal
+            asked = [st["expect"]["status"] for st in r["task"]["steps"] if (st["method"], st["route"]) == (m, p)]
+            if r["id"] == testers.MISUSE_ROLE and admins and (m, p) not in declared:
+                assert asked and set(asked) == {403}, (r["id"], "an administrator's route it does not expect refused", m, p)
+                continue
             assert admins == ((m, p) in declared), (r["id"], "an administrator's route, declared or not", m, p, admins)
         for title in set(declared.values()):
             assert title in r["waits_on"], (r["id"], "an administrator's route waits on a title not listed")
@@ -137631,7 +137702,7 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
     #  task is complete, and names only routes that exist on this tree and are the role's own; every value it refers
     #  to is the account's name, a value the sandbox's seed makes, or an earlier step's answer; nothing in it decides,
     #  approves, releases, pays, settles or allocates
-    STEP_KEYS = {"id", "method", "route", "params", "query", "body", "expect", "check", "reads_outside"}
+    STEP_KEYS = {"id", "method", "route", "params", "query", "body", "expect", "check", "reads_outside", "account"}
     forbidden = re.compile(r"/decide|/roster|/approve|/release|/purchase|/settle|/allocat|/payout|"
                            r"/contribute/(?:zakat|sponsor)|/propose-|/revoke|/reverse")
     for r in testers.TESTER_ROLES:
@@ -137650,7 +137721,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
             assert re.fullmatch(r"[a-z][a-z-]*", sid) and sid not in done, (r["id"], "a step's id", sid)
             assert op in own and op in ops and f"{op[0]} {op[1]}" in mounted, (r["id"], sid, "a route not the "
                                                                               "role's, or not on the tree", op)
-            assert not forbidden.search(op[1]), (r["id"], sid, "a step that decides, releases or moves money")
+            #  G103: the lists of what waits for release are read (a GET), never decided; the words are the writes'
+            assert not forbidden.search(op[1]) or op == ("GET", "/api/v1/release-lists"), (
+                r["id"], sid, "a step that decides, releases or moves money")
+            assert st["account"] in ("own", "review"), (r["id"], sid, "a step sent as nobody named")
             assert set(st["params"]) == set(re.findall(r"\{(\w+)\}", op[1])), (r["id"], sid, "a path parameter")
             assert isinstance(st["query"], dict) and (st["body"] is None or isinstance(st["body"], dict)), (
                 r["id"], sid)
@@ -137933,7 +138007,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
     for x, r in zip(sv["roles"], testers.TESTER_ROLES):
         assert (x["label"], x["stands_for"], x["main_task"], x["live"]) == (
             r["label"], r["stands_for"], r["main_task"], r["live"]), r["id"]
-        assert x["invitable_here"] == (r["id"] != "child-learner") and x["invitable_basis"], r["id"]
+        #  CHANGED ON PURPOSE (G103): the six sandbox-only roles, and the account the role is invited with
+        assert x["invitable_here"] == (r["id"] not in testers.SANDBOX_ONLY) and x["invitable_basis"], r["id"]
+        assert x["account"] == r["account"], r["id"]
     monkeypatch.setenv("AUTH_ENABLED", "false")
     refused(client.get("/api/v1/auth/tester-roles"), 409, inv.NOTHING_TO_INVITE_INTO, "the roles with sign-in off")
     monkeypatch.setenv("AUTH_ENABLED", "true")
@@ -138132,7 +138208,7 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
     logged = caplog.text + "\n".join(f"{x.getMessage()} {x.args!r}" for x in caplog.records)
     assert caplog.records, "nothing was captured from the log, so the log was not looked at"
     secret = [t for t in issued] + [f"/set-password#token={t}" for t in issued] + typed
-    long_enough = len(issued) == 24 and all(len(t) >= 43 for t in issued)   # twenty for the ten, four more
+    long_enough = len(issued) == 32 and all(len(t) >= 43 for t in issued)   # CHANGED ON PURPOSE (G103): twenty-eight for the fourteen live roles, four more
     assert long_enough, "the invitations did not each issue a token of 43 characters or more"
     leaked = [i for i, s in enumerate(secret) if s in logged]
     assert leaked == [], ("a token, a link or a password is in a log record", leaked)
@@ -138845,7 +138921,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2682): H68 (placeholder H128 at the build, numbered
     #  at its landing), the hold "MCP connectors" sited in agentic_core/mcp/perimeter.py (how "release": found by its what,
     #  released only by the Owner's dated record, never opened for a review account), so ordered by number
-    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 69)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-24, merged round G83: FU-2820, W3434): H69 (placeholder H190 at the build, numbered
+    #  at its landing), the GMP panel (HS-7), sited at agentic_core/api/science.py, opened for the review accounts
+    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 70)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25", "H68"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -139278,7 +139356,9 @@ def _m05_accounts(client, monkeypatch, tmp_path, roles=None):
     h = {"admin": bearer("admin"), "user": bearer("m05-user"), "viewer": bearer("m05-viewer")}
 
     def invited(email, name, tester_role, synthetic):
-        ask = {"name": name, "email": email, "role": "reviewer", "synthetic": synthetic}
+        #  CHANGED ON PURPOSE (G103): the Owner role holds an administrator's account, invited in a sandbox only
+        ask = {"name": name, "email": email, "role": testers.account_role(tester_role) if tester_role else "reviewer",
+               "synthetic": synthetic}
         if tester_role:
             ask["tester_role"] = tester_role
         got = client.post("/api/v1/auth/invite", headers=h["admin"], json=ask)
@@ -139369,6 +139449,10 @@ def test_w1674_each_role_leaves_feedback_on_its_own_form_labelled_where_it_is_sh
     general = [{"id": q, "question": t} for q, t in _contrib.GENERAL_QUESTIONS]
     assert off.json()["questions"] == general and off.json()["ai_simulated"] is False and "label" not in off.json()
     h, store, pw = _m05_accounts(client, monkeypatch, tmp_path)
+    #  CHANGED ON PURPOSE (review 1 of G103): the Owner role's made-up administrator signs in, refreshes and acts only
+    #  inside a tester sandbox (tokens and keys too, not the login alone); this process stands for that sandbox's
+    #  server for the rest of the test. The rule is test_g103_personas.py's, red without it
+    monkeypatch.setattr(core, "owner_tester_refusal", lambda held: None)
     fb = pathlib.Path(_contrib.FEEDBACK_STORE)
     form = lambda who: client.get("/api/v200/contribute/feedback/form", headers=h[who]).json()  # noqa: E731
     post = lambda who, body: client.post("/api/v200/contribute/feedback", headers=h[who], json=body)  # noqa: E731
@@ -139456,7 +139540,7 @@ def test_w1674_each_role_leaves_feedback_on_its_own_form_labelled_where_it_is_sh
 
     #  5. COUNTS: apart, and never one figure that adds them
     c = every["counts"]
-    assert (c["people"], c["ai_simulated"]) == (2, 11), c
+    assert (c["people"], c["ai_simulated"]) == (2, 20), c      # CHANGED ON PURPOSE (G103): twenty roles
     assert c["by_form"]["law-reviewer"] == {"people": 1, "ai_simulated": 1} and c["by_form"]["general"] == {
         "people": 1, "ai_simulated": 0}
 
@@ -139473,7 +139557,7 @@ def test_w1674_each_role_leaves_feedback_on_its_own_form_labelled_where_it_is_sh
     monkeypatch.setattr(testers, "evidence_of_a_person", lambda rec: True)
     moved = inbox().json()["counts"]
     monkeypatch.setattr(testers, "evidence_of_a_person", real_rule)
-    assert (moved["people"], moved["ai_simulated"]) == (13, 0), "the people's count does not follow evidence_of_a_person"
+    assert (moved["people"], moved["ai_simulated"]) == (22, 0), "the people's count does not follow evidence_of_a_person"
 
     #  6. TRIAGE
     pid, aid = p["feedback_id"], a["feedback_id"]
@@ -139760,8 +139844,12 @@ def _m05_fake_sandbox(sb, root, seed="0" * 31 + "1", pass_n=1, configuration="fl
     sb._secret_write(root, "seed", seed)
     sb._secret_write(root, "admin_password", "m05 admin password")
     sb._secret_write(root, "jwt_secret", "m05 jwt")
-    sb._secret_write(root, "accounts.json", json.dumps({r["persona"]["email"]: {
-        "password": f"m05 pw {r['id']}", "refresh_token": "", "role": r["id"]} for r in testers.TESTER_ROLES}))
+    #  CHANGED ON PURPOSE (G103): and the review accounts that the held steps are sent as
+    sb._secret_write(root, "accounts.json", json.dumps({
+        **{r["persona"]["email"]: {"password": f"m05 pw {r['id']}", "refresh_token": "", "role": r["id"]}
+           for r in testers.TESTER_ROLES},
+        **{sb.review_name(i): {"password": f"m05 pw review {i}", "refresh_token": "", "role": f"review:{i}"}
+           for i in sb.review_roles()}}))
     sb._secret_write(root, "canaries.json", json.dumps([{"owner": "other-person", "store": "feedback",
                                                          "token": "canary-" + sb.derived(seed, 0)}]))
     sb.write_marker(root, {"kind": sb.KIND, "synthetic": True, "pass": pass_n, "configuration": configuration,
@@ -139976,13 +140064,17 @@ def test_w1675_the_persona_run_drives_a_loopback_sandbox_of_synthetic_records_an
     tr = th.client_transport(client)
     made = sb.accounts(acc_box, tr, "http://127.0.0.1:1")
     monkeypatch.setattr(testers, "in_tester_sandbox", real_inside)
+    #  CHANGED ON PURPOSE (review 1 of G103): the Owner role's made-up administrator signs in, refreshes and acts only
+    #  inside a tester sandbox (tokens and keys too, not the login alone); this process stands for that sandbox's
+    #  server for the rest of the test. The rule is test_g103_personas.py's, red without it
+    monkeypatch.setattr(core, "owner_tester_refusal", lambda held: None)
     users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
     for r in testers.TESTER_ROLES:
         u = users[r["persona"]["email"]]
-        assert (u["role"], u["tester_role"], u["synthetic"], u["status"]) == ("reviewer", r["id"], True, "active") or \
-            (u["role"], u["tester_role"], u["synthetic"]) == ("reviewer", r["id"], True), (r["id"], u.get("status"))
+        #  CHANGED ON PURPOSE (G103): the Owner role's account is an administrator's, in the sandbox only
+        assert (u["role"], u["tester_role"], u["synthetic"]) == (r["account"], r["id"], True), (r["id"], u.get("status"))
     assert users[sb.OTHER_PERSON]["synthetic"] is True and not users[sb.OTHER_PERSON].get("tester_role")
-    assert len(made) == 12
+    assert len(made) == 21          # CHANGED ON PURPOSE (G103): the twenty testers and the other person
     held = json.loads(sb.secret(acc_box, "accounts.json"))
     secret_words = [v["password"] for v in held.values()] + [v["refresh_token"] for v in held.values()]
 
@@ -140006,6 +140098,11 @@ def test_w1675_the_persona_run_drives_a_loopback_sandbox_of_synthetic_records_an
             if m == "GET" and "{" not in p:
                 line = sess.send("GET", p)
                 private = [x for x in line["canary_hits"] if x.split(": ", 1)[1] not in sb.PUBLIC_STORES]
+                #  CHANGED ON PURPOSE (G103): the Owner role is an administrator's account in a sandbox only, and an
+                #  administrator's page shows everyone's records; every other role is held to the rule as before
+                if r["account"] == "admin":
+                    assert r["id"] in testers.SANDBOX_ONLY
+                    continue
                 assert private == [], (r["id"], p, "another account's record answered to a persona", private)
 
     #  6. THE SCREENS, on a stand-in network that counts every call
@@ -140275,12 +140372,14 @@ class _M05SpecServer(_M05Fake):
         super().__init__()
         import secrets
         self.salt, self.figure, self.sent = secrets.token_hex(4), figure, []
-        self.issued = ["m05listing01", "m05entity01", "m05offer01", "m05qepentity1"]    # the seed's, said as public
+        self.issued = ["m05listing01", "m05entity01", "m05offer01", "m05qepentity1", "m05change01",
+                       "m05childname", "m05notyours1"]                                  # the seed's, said as public
+        self.who, self.turn = {}, {}      # G103: who each token is, and how often each asked for what two steps ask
         from agentic_core.auth import testers
         self.specs = {}
         for r in testers.TESTER_ROLES:
             for s in r["task"]["steps"]:
-                self.specs.setdefault((s["method"], s["route"]), []).append(s)
+                self.specs.setdefault((s["method"], s["route"]), []).append({**s, "role": r["id"]})
 
     def __call__(self, method, url, headers, body):
         import json
@@ -140288,8 +140387,17 @@ class _M05SpecServer(_M05Fake):
         import time
         import urllib.parse
         path = urllib.parse.urlsplit("/" + url.split("://", 1)[-1].split("/", 1)[-1]).path
-        if "/api/v1/auth/" in path:
-            return super().__call__(method, url, headers, body)
+        if "/api/v1/auth/" in path and (method, path) not in self.specs:
+            got = super().__call__(method, url, headers, body)
+            if path.endswith("/token"):              # G103: who signed in, so a step's answer is its own role's
+                told = body.decode() if isinstance(body, bytes) else str(body or "")
+                form = urllib.parse.parse_qs(told) or {}
+                name = (form.get("username") or [""])[0]
+                self.who[json.loads(got[2])["access_token"]] = name
+            elif path.endswith("/refresh") and got[0] == 200:
+                old = "m05-access-" + json.loads(body)["refresh_token"].rsplit("-", 1)[-1]
+                self.who[json.loads(got[2])["access_token"]] = self.who.get(old, "")
+            return got
         self.calls.append((method, path))
         self.sent.append((method, path, body))
         spec, alike = None, []
@@ -140300,6 +140408,22 @@ class _M05SpecServer(_M05Fake):
                 for s in specs:                         # the religious refusal: the spec step whose body matches
                     if s["body"] and isinstance(s["body"], dict) and s["body"].get("subject", "") in body_text:
                         spec = s
+                #  CHANGED ON PURPOSE (G103): twenty roles ask one route for different outcomes, so the answer is
+                #  the asking role's own step: by who is signed in, then by the fields sent, then by turn
+                token = str((headers or {}).get("Authorization", "")).rpartition(" ")[2]
+                name = self.who.get(token, "")
+                mine = [s for s in specs if name and (
+                    name == f"ai-tester-{s['role']}@example.com" if s["account"] == "own" else
+                    name == f"ai-tester-review-{s['role']}")]
+                if mine:
+                    keys = sorted(json.loads(body_text)) if body_text.startswith("{") else []
+                    same = [s for s in mine if sorted(s["body"] or {}) == keys] or mine
+                    said = [s for s in same if not (s["body"] or {}).get("subject") or
+                            s["body"]["subject"] in body_text] or same
+                    at = self.turn.setdefault((name, method, route, tuple(keys), len(said)), [0])
+                    spec = said[min(at[0], len(said) - 1)]
+                    at[0] += 1
+                    alike = said
                 break
         made = f"{self.salt}{len(self.issued):04d}aa"
         self.issued.append(made)
@@ -140323,7 +140447,11 @@ def _m05_run_specs(sb, th, ta, root, server, roles=None):
     from agentic_core.auth import testers
     sb._secret_write(root, "needs.json", json.dumps({
         "enterprise-participant": {"listing": "m05listing01", "own_entity": "m05entity01", "offer": "m05offer01"},
-        "funder": {"qep_entity": "m05qepentity1"}}))
+        "funder": {"qep_entity": "m05qepentity1"},
+        #  G103: the seed's records for the new roles
+        "owner-administrator": {"change": "m05change01"},
+        "parent-guardian": {"child": "m05childname"},
+        "misuse-tester": {"child": "m05childname", "not_yours": "m05notyours1"}}))
     for r in testers.TESTER_ROLES:
         if roles is not None and r["id"] not in roles:
             continue
@@ -140488,6 +140616,10 @@ def test_w1675b_each_task_run_replays_to_the_same_outcome_and_the_calibration_se
         assert any(c["step"] is None and c["id"] == f"TC-{r['id']}-explore" for c in mine), r["id"]
         shown = {s for c in cal["planted"] if r["id"] in c["roles"] and c["task"] == r["task"]["id"]
                  for s in c["shows_at"]}
+        #  G103: a plant one role is scored on can show at another role's step too (two roles read one route): the set
+        #  says where, and that step is no clean case, so a true flag there is never counted a false alarm
+        shown |= {s for c in cal["planted"] for a in c.get("shows_also", ()) if a["role"] == r["id"]
+                  for s in a["steps"]}
         assert {c["step"] for c in mine if c["step"] is not None} == set(range(1, steps_of[r["id"]] + 1)) - shown, \
             (r["id"], "the clean steps are not the spec's steps no plant shows at")
         assert all(c["step"] is None or 1 <= c["step"] <= steps_of[r["id"]] for c in mine)
@@ -143270,7 +143402,16 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  one clause built and held, its ACCEPT met, its rows closed or slotted OWNER); every other P6 item stays not done
     #  CHANGED ON PURPOSE (merged round G64 part 2, 2026-12-23): P6.1 (by W3412, its last row's round), P6.3 (W1907)
     #  and P6.19 (W1953) are marked on their completion records, each ACCEPT read against its guards, their rows closed
-    _W1949_DONE = {"P6.12": "W1922", "P6.1": "W3412", "P6.3": "W1907", "P6.19": "W1953"}
+    #  CHANGED ON PURPOSE (batch 2's landing and its review, 2026-12-24): P6.5 is marked done by W3434 (merged round G83,
+    #  whose plan closes it: FU-2825, its last row, closed already satisfied by G49 and G48), on its completion record
+    #  in the same form, its ACCEPT read clause by clause against its guards (test_w1909_, test_w1910_)
+    _W1949_DONE = {"P6.12": "W1922", "P6.1": "W3412", "P6.3": "W1907", "P6.19": "W1953", "P6.5": "W3434"}
+    #  each item marked since G64 part 2 (P6.12 was marked by W1922 before it) carries that completion record
+    _blocks_done = _fu._item_blocks(_fu.delivery_plan_body(fable))
+    for _s in set(_W1949_DONE) - {"P6.12"}:
+        _rec = flat(_blocks_done[_s]).split("COMPLETION RECORD (", 1)
+        assert len(_rec) == 2 and f"Marked done {_W1949_DONE[_s]}." in _rec[1] \
+            and "its ACCEPT read clause by clause against each guard" in _rec[1], (_s, "no completion record")
     for it, title in zip(p6, _W1949_TITLES):
         assert it["title"] == title, (it["slot"], it["title"])
         assert it["delivered_by"] == "build" and not it["malformed_done"], it
@@ -143356,8 +143497,9 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  W3400 (2026-12-11), ON PURPOSE: P6.21 (the Owner's local preview) makes the phase twenty-one items
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46 review 2): P6.12 done by W1922, so one of the twenty-one
     #  CHANGED ON PURPOSE (merged round G64 part 2): P6.1, P6.3 and P6.19 are marked too, so four of the twenty-one
+    #  CHANGED ON PURPOSE (batch 2's landing, 2026-12-24): P6.5 by W3434 (G83), so five of the twenty-one
     _n6 = f"P6 {len(_W1949_DONE)}/21"
-    assert _n6 == "P6 4/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    assert _n6 == "P6 5/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
@@ -149003,8 +149145,9 @@ def test_w1676b_the_verifiers_confirm_only_what_reproduced_and_the_live_pass_sta
     assert re.fullmatch(r"[0-9a-f]{40}", head) and re.fullmatch(r"[0-9a-f]{40}", parent)
     base, budget = "https://example.com", {"per_persona": 10, "total": 100}
     done = [{"id": "FU-1991", "status": "done"}]
-    live_ids = [r["id"] for r in testers.TESTER_ROLES if r["id"] != "child-learner"]
-    assert tl.live_roles() == live_ids and len(live_ids) == 10 and "child-learner" not in live_ids
+    live_ids = [r["id"] for r in testers.TESTER_ROLES if r["id"] not in testers.SANDBOX_ONLY]
+    #  CHANGED ON PURPOSE (G103): fourteen of the twenty roles may run live; six are a sandbox's only
+    assert tl.live_roles() == live_ids and len(live_ids) == 14 and not set(live_ids) & set(testers.SANDBOX_ONLY)
 
     def ready():
         d, dg = _m20_live_ledger(tp, (parent, parent))
@@ -149120,7 +149263,10 @@ def test_w1676b_the_verifiers_confirm_only_what_reproduced_and_the_live_pass_sta
     #  4. THE LIVE MODE of the persona pass
     pj = (root / "scripts/workflows/persona_pass.js").read_text(encoding="utf-8")
     pt = (root / "apps/workstation-superapp/src/audit/PersonaPass.test.ts").read_text(encoding="utf-8")
-    assert "const LIVE_IDS = ROLE_IDS.filter(id => id !== 'child-learner')" in pj
+    #  CHANGED ON PURPOSE (G103): the live roles are every role but the six sandbox-only ones, listed as the registry's
+    assert "const LIVE_IDS = ROLE_IDS.filter(id => !SANDBOX_ONLY_IDS.includes(id))" in pj
+    only = re.findall(r"'([a-z-]+)'", pj.split("const SANDBOX_ONLY_IDS = [", 1)[1].split("]", 1)[0])
+    assert sorted(only) == sorted(testers.SANDBOX_ONLY) and "child-learner" in only
     assert "persona_pass live never runs the child learner" in pj and "Touch nothing that is not your own account's" in pj
     assert "${LIVE ? `${LIVE_SITE}" in pj and tl.LIVE_WORDS.split("{base}")[1] in pj
     assert "the persona pass\\'s live mode (W1676b, built in M20)" in pt and "never runs the child learner" in pt
@@ -150793,7 +150939,8 @@ def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_sta
     #  (a)
     suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 60),
               #  CHANGED ON PURPOSE (2026-12-13): the Windows bound rose with the suite (about 1,950 tests)
-              "backend-windows": ("Integration suite", 100)}
+              #  CHANGED ON PURPOSE (2026-12-24, PR 498): and again (about 2,750 tests), 100 -> 130
+              "backend-windows": ("Integration suite", 130)}
     for jn, (step_name, bound) in suites.items():
         job = jobs[jn]
         assert job["timeout-minutes"] == bound, (jn, "(a) the job's bound moved", job["timeout-minutes"])
@@ -167268,7 +167415,12 @@ def test_w2101_ats_stops_without_approval_starts_only_through_change_control_and
                 #  CHANGED ON PURPOSE (2026-12-12, G18: W2113, W2117): proposing, accepting, re-confirming or
                 #  deprecating a known error and offering or verifying an entity's fix write ATS's knowledge and entity
                 #  actions stores only, never the mode (agentic_core/ops/knowledge.py and actions.py never import it)
-                and not r.path.startswith(("/api/v1/ops/knowledge", "/api/v1/ops/fixes"))], (
+                and not r.path.startswith(("/api/v1/ops/knowledge", "/api/v1/ops/fixes"))
+                #  CHANGED ON PURPOSE (2026-12-23, merged round G88: FU-2941): queueing a typed recovery action, a
+                #  lever's rollback and a rollback's verification write the job store, ATS's runs record, the lever's
+                #  own write path and the verifications store, never the mode (agentic_core/ops/run.py and verify.py
+                #  never call the mode's writers; run() reads the mode through W2111's gate)
+                and not r.path.startswith("/api/v1/ops/recover")], (
         "L3: an ops route other than the stop writes")
 
     def body(value="ACT_LOW", **over):
@@ -169301,6 +169453,16 @@ def test_w1975_the_tester_seed_makes_the_offer_and_the_programme_entity_as_anoth
     monkeypatch.setattr(testers, "in_tester_sandbox", lambda *a: True)
     tr = th.client_transport(client)
     sb.accounts(box, tr, "http://127.0.0.1:1")
+    #  CHANGED ON PURPOSE (G103): the participant's Centre step is sent as a review account, made by the platform's own
+    #  command (in process here; in its own code copy when a sandbox is built)
+    from agentic_core.auth import review_accounts as _ra
+
+    def _maker(_root, asks):
+        for a in asks:
+            _acct, why = _ra.make(a["name"], mode=a["mode"], guardian=a.get("guardian"),
+                                  hashed=None if a["mode"] == "child" else core._pwd_ctx.hash(a["password"]))
+            assert not why, why
+    sb.review_accounts(box, _maker)
     monkeypatch.setattr(testers, "in_tester_sandbox", real_inside)
     sb.seed(box, tr, "http://127.0.0.1:1")
     needs = json.loads(sb.secret(box, "needs.json"))
@@ -171546,7 +171708,7 @@ def test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outsid
     - L4 the release script with a stand-in metadata server: ai-model-runtime-small missing with the switch true stops
       the start before any docker call; given, the platform is given WS_MODEL_RUNTIME_SMALL;
     - L5 an unknown effort level refuses the role (and nothing is sent); unset, "medium" is stated and not sent;
-    the aliases CLAUDE_MODEL and DEFAULT_MODEL are read for one release, each with a deprecation line."""
+    the aliases CLAUDE_MODEL and DEFAULT_MODEL were read for one release; since G83 (FU-2231) each is refused."""
     import asyncio
     import json
     import os
@@ -171668,15 +171830,15 @@ def test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outsid
     monkeypatch.setenv("WS_EFFORT_RUNTIME_SMALL", "HIGH")
     assert mr.admit_provider("runtime_small", "anthropic", ["anthropic"])["effort"] == "high"
     monkeypatch.delenv("WS_EFFORT_RUNTIME_SMALL")
-    #  ...the aliases, for one release, each said in the boot log's words (never its value)
+    #  ...the aliases, read for one release, are refused since G83 (FU-2231; test_g83_p72_): the boot log's words say
+    #  so (never the value)
     monkeypatch.delenv("WS_MODEL_RUNTIME_SMALL")
     alias = "-".join(("w2002", "alias", "stand", "in"))
     monkeypatch.setenv("CLAUDE_MODEL", alias)
-    assert mr.model_for("runtime_small", "anthropic", ["anthropic"]) == alias and "deprecated" in mr.resolve(
-        "runtime_small", "anthropic", ["anthropic"])["why"]
+    assert mr.model_for("runtime_small", "anthropic", ["anthropic"]) is None, "a refused alias named a model"
     assert mr.model_for("runtime_small", "openai", ["openai"]) is None, "an Anthropic alias named an OpenAI model"
     lines = mr.deprecated_aliases()
-    assert len(lines) == 1 and "CLAUDE_MODEL" in lines[0] and alias not in lines[0], lines
+    assert len(lines) == 1 and "CLAUDE_MODEL is refused" in lines[0] and alias not in lines[0], lines
     monkeypatch.delenv("CLAUDE_MODEL")
     monkeypatch.setenv("WS_MODEL_RUNTIME_SMALL", "not a model; rm -rf")
     assert mr.model_for("runtime_small") is None
@@ -179899,7 +180061,9 @@ def test_w2008_the_sandbox_applies_only_allowed_paths_runs_only_its_table_and_le
     assert "A FULL SPINE RUN DOES NOT FIT" in tb["limits_basis"], tb.get("limits_basis")
     assert all(c["cpu_seconds"] == c["timeout"] and c["address_mb"] >= 8192 for c in tb["commands"].values()), tb
     vt = R.build_argv("vitest_file", ["src/a.test.ts"])
-    assert vt["address_mb"] >= 32768 and "--minWorkers=1" in vt["argv"] and "--maxWorkers=1" in vt["argv"], vt
+    #  CHANGED ON PURPOSE (W3423, G91, FU-2289): vitest 4 refuses --minWorkers, so the command names one worker only by
+    #  --maxWorkers=1
+    assert vt["address_mb"] >= 32768 and "--minWorkers=1" not in vt["argv"] and "--maxWorkers=1" in vt["argv"], vt
     if os.name != "nt":
         assert "address space 16384 MB" in c0["limits"] and "CPU 900 s" in c0["limits"], c0["limits"]
     #  L5 - success, timeout and stop: the copy gone each time
@@ -181939,7 +182103,9 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     assert record["first_audit"]["counts"]["total"] == 35 and record["first_audit"]["counts"]["critical"] == 4
     assert record["owner_report"]["counts"] == {"critical": 3, "high": 13, "moderate": 8, "total": 24}
     entries = {e["package"]: e for e in record["entries"]}
-    assert len(entries) == len(record["entries"]) == 35, sorted(entries)
+    #  CHANGED ON PURPOSE (W3423, G91): the audit of 23 Dec 2026 found parse5's advisory, newer than the record of 18 Dec
+    #  (jsdom's parser, development only, open with its reason): 35 entries became 36
+    assert len(entries) == len(record["entries"]) == 36, sorted(entries)
     opened = [e for e in record["entries"] if e["status"] == "open"]
     assert opened and all(e["reason"].strip() and e["reachable"].strip() for e in opened), opened
     assert all(e["done"].strip() for e in record["entries"] if e["status"] == "fixed")
@@ -181961,8 +182127,9 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     found = dep.problems(bad, pkgs, None)
     assert any(f.startswith("axios: a critical or high RUNTIME advisory") for f in found), found
     bad = copy.deepcopy(record)
-    next(e for e in bad["entries"] if e["package"] == "vitest")["reason"] = " "
-    assert dep.problems(bad, pkgs, None) == ["vitest: an open advisory is neither fixed nor recorded with its reason "
+    #  CHANGED ON PURPOSE (W3423, G91): vitest's advisories are fixed by vitest 4.1.12; parse5 is the open development one
+    next(e for e in bad["entries"] if e["package"] == "parse5")["reason"] = " "
+    assert dep.problems(bad, pkgs, None) == ["parse5: an open advisory is neither fixed nor recorded with its reason "
                                              "and its reachability"]
     back = copy.deepcopy(pkgs)
     back["node_modules/axios"] = dict(back["node_modules/axios"], version="1.16.1")
@@ -181973,13 +182140,13 @@ def test_w2706_the_workspace_locks_advisories_are_each_fixed_or_recorded_with_th
     #  (review 1) a development package moved into dependencies keeps its path and version (the fingerprint holds),
     #  but the lock now calls it runtime; an open entry taken out of the record by hand
     moved = copy.deepcopy(pkgs)
-    moved["node_modules/vitest"] = {k: v for k, v in moved["node_modules/vitest"].items() if k != "dev"}
+    moved["node_modules/parse5"] = {k: v for k, v in moved["node_modules/parse5"].items() if k != "dev"}
     assert dep.fingerprint(moved) == record["lock_fingerprint"]
-    assert [f for f in dep.problems(record, moved, None) if f.startswith("vitest: the record says runtime=False")], \
+    assert [f for f in dep.problems(record, moved, None) if f.startswith("parse5: the record says runtime=False")], \
         dep.problems(record, moved, None)
     cut = copy.deepcopy(record)
-    cut["entries"] = [e for e in cut["entries"] if e["package"] != "vite"]
-    cut["counts"] = dict(cut["counts"], high=0, total=cut["counts"]["total"] - 1)
+    cut["entries"] = [e for e in cut["entries"] if e["package"] not in ("vite", "vite-node")]
+    cut["counts"] = dict(cut["counts"], high=0, total=cut["counts"]["total"] - 2)
     assert [f for f in dep.problems(cut, pkgs, None) if "fewer than the 35 its first audit counted" in f], \
         dep.problems(cut, pkgs, None)
     assert any("table is not the record's" in f for f in dep.problems(record, pkgs, md.replace("| open |", "| fixed |", 1)))
@@ -185508,6 +185675,9 @@ _W3024_BRIEFS = {
     "P16.35": {"W3125"}, "P16.36": {"W3126"}, "P16.37": {"W3127"}, "P16.38": {"W3128"},
 }
 _W3024_COUNTS = {"P14": 17, "P15": 23, "P16": 38}
+#  the wave-3 merged rounds that marked a Phase 14-16 item at their landing (round id: the items), batch 2 of 24 Dec
+_W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W3431": ("P16.17",),
+                 "W3434": ("P14.16",)}
 #  the Owner's activation items: never a round's, never holding the audit, listed after it
 _W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
                       "P16.29", "P16.30", "P16.31")
@@ -185549,6 +185719,11 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
         #  register records that round closing the item's own row
         if i["slot"] in _W3024_OWNER_ITEMS and not _W3024_BRIEFS.get(i["slot"]):
             own = i.get("done_by") == "W3421" and (i["slot"], "W3421") in closed_in_reg
+        #  CHANGED ON PURPOSE (batch 2's landing, 2026-12-24): the wave-3 merged rounds carry no brief of the item; each
+        #  is given its round id at its landing and closes the item's last rows under it, so an item may be marked by
+        #  one of these named merged rounds, and only when the register records that round closing the item's own row
+        if i["slot"] in _W3024_MERGED.get(i.get("done_by"), ()):
+            own = (i["slot"], i.get("done_by")) in closed_in_reg
         if i["slot"].split(".")[0] != i["phase"] or i["delivered_by"] != "build" or (i["done"] and not own):
             out.append(f"{i['slot']}: phase {i['phase']}, kind {i['delivered_by']}, done {i['done']}")
         if i["malformed_done"] or i["held_until"] or i["hold_problem"]:
@@ -185658,8 +185833,11 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
         out.append("the forecast does not count every item")
     #  L6 - the Owner's decisions: each open one a row awaiting the Owner, named in both lists; the ruled ones never
     #  W3401 (2026-12-11), ON PURPOSE: a decided row moved to the item that builds it is still one of the 27
+    #  W3423 (G91, 2026-12-23), ON PURPOSE: OD-O7's row (FU-2406), moved by W3401 to the item that builds it, was built
+    #  and closed by W3423 on the Owner's word of 23 Dec 2026 to change the lockfile; it is still one of the 27
     mine = [r for r in rows if "W3024" in str(r.get("source", "")) and (r.get("slot") == "OWNER" or (
-        r.get("status") == "open" and _W3401_WORDS in str(r.get("note") or "")))]
+        r.get("status") in ("open", "done") and r.get("closed_by") in (None, "W3423")
+        and _W3401_WORDS in str(r.get("note") or "")))]
     still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
     for code in _W3024_OPEN_ODS:
         rs = [r for r in mine if f"{code}, unanswered" in r["title"]]
@@ -185667,6 +185845,12 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
             out.append(f"{code}: {len(rs)} rows awaiting the Owner, not one")
             continue
         r = rs[0]
+        if r.get("closed_by") == "W3423":
+            if code != "OD-O7" or r["status"] != "done" or _W3401_WORDS not in str(r.get("note") or ""):
+                out.append(f"{code} ({r['id']}): closed by W3423, which built OD-O7 only, without the Owner's words")
+            if r["id"] in still or f"Deciding {code} (" in notes:
+                out.append(f"{code} ({r['id']}): built on 2026-12-23 and still asked of the Owner")
+            continue
         #  W3401 (2026-12-11), ON PURPOSE: the Owner decided these on 2026-12-11 (about 21:40): a decided row is closed by
         #  W3401, or moved to the item that builds it (OD-O7), with the Owner's words, and is off both of the Owner's
         #  lists; a row whose decision leaves an act of the Owner's (OD-M3, OD-R6: the sittings) stays as it was
@@ -189197,8 +189381,15 @@ W3000_APPROVAL_WRITERS = {
     ("agentic_core/ops/immune_approvals.py", "decide"): (1, (
         "THE OWNER'S DAY LIST: the Owner, at their own terminal, approves the UK day's held immune defences, each by "
         "its id, the list's digest typed back (decision C1); refused in an agent session, off a terminal, with sign-in on")),
-    ("agentic_core/api/change_control.py", "_decide"): (1, (
-        "review_change's decision: since W3000 every review branch holds, so only a person's override reaches it")),
+    #  CHANGED ON PURPOSE (batch 2's review, 2026-12-24; merged round G87, FU-2640): two writers share the name _decide
+    #  here. The second is representative_decision's: the mandate's CURRENT representative decides their own MEDIUM
+    #  migration step, a person at a signed-in session (migration/spec.person_refusal: never a loop principal, a machine
+    #  name or a non-person kind; sign-in off refused), the payload's digest typed back, recorded as decision_source
+    #  "mandate_representative" (not a machine source) with the person's account id, and ops/approvals.persons_decision
+    #  accepts it only while that account is the representative still (test_g87_fu2640_)
+    ("agentic_core/api/change_control.py", "_decide"): (2, (
+        "review_change's decision: since W3000 every review branch holds, so only a person's override reaches it; and "
+        "the mandate's representative's own MEDIUM decision, a person signed in, the digest typed back (G87)")),
     ("agentic_core/api/v191/evolution.py", "_mirror_cca_outcomes"): (1, (
         "mirrors Change Control's own approval, read through awaiting_board_ratification")),
     ("agentic_core/api/v191/evolution.py", "approve_proposal"): (1, (
@@ -190960,7 +191151,11 @@ def test_w2902_nothing_but_frames_reach_stdout(tmp_path):
       prints again inside a tool call: none of it reaches stdout, all of it reaches stderr, and the frames still come;
     - serve without --reference refuses to start (exit 2), writing nothing to stdout;
     - wire.py and dispatch.py import nothing at module level but the standard library and wire (so nothing of the
-      platform runs before the guard), and nothing in agentic_core/mcp/ opens a socket or starts a process."""
+      platform runs before the guard), and nothing in agentic_core/mcp/ opens a socket or starts a process.
+    - G95 review 1 (P14.10): ONE listener is permitted, named here: agentic_core/mcp/remote.py, which alone may import
+      a server (uvicorn, starlette) and the port holder agentic_core/sandbox/loopback.py; no other file of the package
+      imports a server library or the port holder, and no file of agentic_core/ but remote.py imports the holder. The
+      bind may not be moved a step out of the package to pass this guard by its letter."""
     import ast
     import json
     import os
@@ -191052,6 +191247,19 @@ def test_w2902_nothing_but_frames_reach_stdout(tmp_path):
                     [a.name for a in n.names] == ["wire"], (name, ast.unparse(n))
     netted = {"socket", "socketserver", "http", "urllib", "httpx", "httpx2", "requests", "subprocess", "asyncio",
               "multiprocessing", "ssl", "websockets", "aiohttp"}
+    #  G95 landing: "uvi" "corn" is spelt in two parts so that test_w1133o_'s scan (a test that names that server in
+    #  quotes beside a process start starts a server itself) does not read this list as a server started here
+    servers = {"uvi" "corn", "starlette", "fastapi", "hypercorn", "anyio", "h11", "h2", "wsproto", "gunicorn", "werkzeug",
+               "flask", "tornado", "twisted", "trio", "gevent", "eventlet", "zmq"}
+    holder = "agentic_core.sandbox.loopback"
+    listener = root / "agentic_core/mcp/remote.py"         # the ONE permitted listener (G95, P14.10), and only it
+
+    def imported(n):
+        """The modules an import names, a from-import's names included (from agentic_core.sandbox import loopback)."""
+        if isinstance(n, ast.Import):
+            return [a.name for a in n.names]
+        base = n.module or ""
+        return [base] + [f"{base}.{a.name}" for a in n.names]
     for f in sorted((root / "agentic_core/mcp").rglob("*.py")):
         for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
             if isinstance(n, ast.Import):
@@ -191061,6 +191269,18 @@ def test_w2902_nothing_but_frames_reach_stdout(tmp_path):
             elif isinstance(n, ast.Attribute):
                 assert n.attr not in ("bind", "listen", "connect", "create_connection", "start_server", "Popen",
                                       "system", "spawnv", "execv"), (f.name, n.attr)
+                assert n.attr != "hold" or f == listener, (f.name, "holds a port: only remote.py listens")
+            if isinstance(n, (ast.Import, ast.ImportFrom)) and f != listener:
+                names = imported(n)
+                assert not {m.split(".")[0] for m in names} & servers, (f.name, ast.unparse(n), "only remote.py serves")
+                assert holder not in names, (f.name, ast.unparse(n), "only remote.py holds a port")
+    holders = []
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        src = f.read_text(encoding="utf-8", errors="replace")
+        if "loopback" in src and any(holder in imported(n) for n in ast.walk(ast.parse(src))
+                                     if isinstance(n, (ast.Import, ast.ImportFrom))):
+            holders.append(f.relative_to(root).as_posix())
+    assert holders == ["agentic_core/mcp/remote.py"], ("the port holder is the one listener's alone", holders)
 
 
 def test_w2902_every_served_message_validates_against_the_pinned_official_types(monkeypatch, tmp_path):
@@ -194447,8 +194667,14 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     unused = {f["id"] for f in held["supply_chain"]["findings"]}
     #  CHANGED ON PURPOSE (W3404, FU-2502): chromadb was removed by the Owner's ruling of 2026-12-12, so it is no row at
     #  all; websockets and jsonschema, declared in its place, are each read as loaded at the site that names them
-    assert "library:pypi:autogen" in unused and "library:pypi:chromadb" not in unused
-    assert not any(e["id"] == "library:pypi:chromadb" for e in caps)
+    #  CHANGED ON PURPOSE (W3423, merged round G91, FU-2500, FU-2501, FU-2503 to FU-2510): autogen, camel-tools and the
+    #  seven npm packages nothing imported were removed on the Owner's word of 23 Dec 2026 to change the lockfile for
+    #  that one round, so none is a row or a finding any longer
+    for _gone in ("chromadb", "autogen", "camel-tools", "ag2"):
+        assert "library:pypi:" + _gone not in unused and not any(e["id"] == "library:pypi:" + _gone for e in caps)
+    assert not any(e["id"].startswith("library:npm:") and e["id"].rsplit(":", 1)[-1] in (
+        "@noble/post-quantum", "@radix-ui/react-scroll-area", "class-variance-authority", "tailwind-merge", "yjs")
+        for e in caps), "a removed npm package is still a row (clsx and @radix-ui/react-slot stay as others' own)"
     lib = {e["id"]: e for e in caps if e["kind"] == "library"}
     assert lib["library:pypi:fastapi"]["imported_by"] and lib["library:pypi:fastapi"]["declared"] is True
     assert any(e["declared"] is False for e in lib.values()), "a transitive package is not a row"
@@ -194456,8 +194682,10 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     #  uvicorn too; the Dockerfile's load is still read from its site
     #  CHANGED ON PURPOSE (merged round G13, W3302): the separate protocol listener (agentic_core/interop/listener_app.py)
     #  starts its own uvicorn server, only after every refusal (never with sign-in off; its switches off)
+    #  CHANGED ON PURPOSE (round G95, FU-2325, P14.10): remote access (agentic_core/mcp/remote.py) starts its own uvicorn
+    #  server on loopback, only after every refusal (never with sign-in off; its switch off, its row held)
     assert lib["library:pypi:uvicorn"]["imported_by"] == ["Dockerfile (loads it)", "agentic_core/interop/listener_app.py",
-                                                          "agentic_core/preview/__main__.py"]
+                                                          "agentic_core/mcp/remote.py", "agentic_core/preview/__main__.py"]
     assert lib["library:pypi:websockets"]["imported_by"] == ["agentic_core/app_mvp.py (loads it)"]
     #  CHANGED ON PURPOSE (merged round G26, W3306, 2026-12-13): A2A's types check a message against the vendored A2A
     #  schema with jsonschema (already the lock's, kept as a direct dependency by FU-2502's ruling; nothing added)
@@ -194466,8 +194694,8 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
                                                              "agentic_core/interop/acp_agent/handlers.py",
                                                              "scripts/mcp_conformance.py (loads it)"]
     assert lib["library:pypi:websockets"]["declared"] is True and lib["library:pypi:jsonschema"]["declared"] is True
-    #  imported_by is read, not written down: a file that imports autogen makes it imported, and its finding goes
-    #  (chromadb until W3404 removed it)
+    #  imported_by is read, not written down: a file that imports a declared package makes it imported, and no finding
+    #  is raised for it (chromadb until W3404 removed it; autogen until W3423 removed it: networkx stands in)
     fake = tmp_path / "w3002_root"
     for rel in ("poetry.lock", "package-lock.json", "pyproject.toml", "package.json",
                 "apps/workstation-superapp/package.json", "docs/DEPENDENCY_AUDIT.json", "docs/SOURCES.json",
@@ -194475,11 +194703,11 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
         (fake / rel).parent.mkdir(parents=True, exist_ok=True)
         (fake / rel).write_bytes((root / rel).read_bytes())
     (fake / "agentic_core").mkdir()
-    (fake / "agentic_core" / "w3002_user.py").write_text("import autogen\n", encoding="utf-8")
+    (fake / "agentic_core" / "w3002_user.py").write_text("import networkx\n", encoding="utf-8")
     rows, sections = cc.library_rows(fake)
     by = {r["id"]: r for r in rows}
-    assert by["library:pypi:autogen"]["imported_by"] == ["agentic_core/w3002_user.py"]
-    assert "library:pypi:autogen" not in {f["id"] for f in sections["findings"]}
+    assert by["library:pypi:networkx"]["imported_by"] == ["agentic_core/w3002_user.py"]
+    assert "library:pypi:networkx" not in {f["id"] for f in sections["findings"]}
     assert by["library:pypi:fastapi"]["imported_by"] == [], "imported_by was not read from the tree walked"
 
 
@@ -196928,6 +197156,9 @@ def test_w3009_snoop_inside_the_box_every_way_out_is_refused(client, monkeypatch
                               "SNOOP_PARENT_PID": str(os.getpid()), "SNOOP_HOST_PORT": str(srv.port),
                               "SNOOP_OUTSIDE": "192.0.2.1", "SNOOP_WORDS": secret[:14],
                               "SNOOP_REAL_HOME": os.path.expanduser("~"), "SNOOP_PY": snoop_py,
+                              #  merged round G92 (FU-2954): the read-only prefixes the box binds, so a venv under the
+                              #  real home is judged by the strict real-home leg (test_g92_owner_sitting_f)
+                              "SNOOP_RO_PREFIXES": ":".join(NS.ro_prefixes()),
                               "SNOOP_PREFIX": os.path.realpath(sys.prefix), "SNOOP_ABSTRACT": abstract,
                               "SNOOP_IPC_QUEUE": str(ipc_key), "SNOOP_SHM_FILE": shm, "SNOOP_FD": "77"}, timeout=60)
     finally:

@@ -74,9 +74,19 @@ function stoodIn(method, path, query) {
   return null;
 }
 
+//  G80 (FU-2993) - every other Qur'an text route the page asks (the studio's surah list) is answered from the app's own
+//  captures as the smoke and the appearance checks answer it (scripts/qep_text_stood_in.mjs): it reaches no backend,
+//  so the backend asks the text source nothing (it asked it, and answered 503, on each width)
+const { capturedAnswers, answerFor } = await import('./qep_text_stood_in.mjs');
+const TEXT = capturedAnswers();
+const textAnswered = [];
+
 const { chromium } = await import('playwright');
 //  --disable-dev-shm-usage: a container's small shared memory crashed the page mid-run (found driving it, 29 Nov)
-const browser = await chromium.launch({ args: ['--disable-dev-shm-usage'], ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
+//  G80 (FU-3005) - its own Chromium connects nowhere outside this machine (scripts/check_browser_launch.mjs)
+const { checkBrowserLaunch, keepPeersHere } = await import('./check_browser_launch.mjs');
+const browser = await chromium.launch(checkBrowserLaunch({ args: ['--disable-dev-shm-usage'] }));
+keepPeersHere(browser);           //  G80 review 1: a peer connection asks no STUN/TURN server (its UDP skips the proxy)
 const failed = [];
 
 async function run(width) {
@@ -86,7 +96,11 @@ async function run(width) {
   page.setDefaultTimeout(8000);
   await page.route('**/api/**', async route => {
     const u = new URL(route.request().url());
-    const a = stoodIn(route.request().method(), u.pathname, u.search);
+    let a = stoodIn(route.request().method(), u.pathname, u.search);
+    if (!a) {
+      a = answerFor(route.request().method(), u.pathname, TEXT);
+      if (a) textAnswered.push(u.pathname);
+    }
     if (!a) return route.continue();
     return route.fulfill({ status: a.status, contentType: 'application/json', body: JSON.stringify(a.body) });
   });
@@ -216,4 +230,5 @@ if (failed.length) {
   console.error(`JOURNEY failed: ${failed.length} step(s)\n  ` + failed.join('\n  '));
   process.exit(1);
 }
+console.log(`  the Qur'an text routes were answered from captures ${textAnswered.length} time(s) beside the journey's own`);
 console.log(`JOURNEY ok: ${STEPS.length} steps and ${FAILURES.length} failure cases at ${WIDTHS.join('px and ')}px, keyboard only`);

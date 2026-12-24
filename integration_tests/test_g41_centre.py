@@ -421,8 +421,9 @@ def test_w3122_each_injected_failure_is_caught_by_its_named_guard(monkeypatch):
     exists here, or "not run" for a source this tree does not build); each one driven here is caught: a truncated row
     failed, a duplicate id unresolved, a formula kept as text and marked, a zip bomb and a macro file quarantined, a
     planted instruction kept as data and a planted column header shown only fenced on the Command Centre, the ledger
-    equal to the ground truth that names each. The mixed-encoding injection is the lab's FINDING (FU-2970): a Latin-1
-    file is read as another single-byte charset and its accented letters change silently; the lab names it."""
+    equal to the ground truth that names each. The mixed-encoding injection was the lab's FINDING (FU-2970): a Latin-1
+    file was read as another single-byte charset and its accented letters changed silently; since merged round G89
+    its records carry the guess and are held for a person (unresolved)."""
     from agentic_core.migration import centre as CC, lab_scenarios as L
     named = ("truncated_file", "mixed_encodings", "duplicate_ids", "schema_change_mid_sync",
              "unbalanced_trial_balance", "one_penny_ageing", "formula_cell", "zip_bomb", "macro_file",
@@ -440,7 +441,7 @@ def test_w3122_each_injected_failure_is_caught_by_its_named_guard(monkeypatch):
             assert v["guard"] == "test_w3122_", k
     rep = {"username": "made-up rep", "user_id": "made-up-rep", "role": "user"}
     expect = {"truncated_file": "failed", "duplicate_ids": "unresolved", "zip_bomb": "quarantined",
-              "macro_file": "quarantined"}
+              "macro_file": "quarantined", "mixed_encodings": "unresolved"}
     for k, v in L.INJECTIONS.items():
         if not v["here"]:
             with pytest.raises(ValueError):
@@ -451,10 +452,9 @@ def test_w3122_each_injected_failure_is_caught_by_its_named_guard(monkeypatch):
         got = {d: x["count"] for d, x in out["ledger"]["dispositions"].items()}
         assert got == L.counts(made["truth"]), k
         if k == "mixed_encodings":
-            assert out["differences"] == ["latin1_notes.csv row 1: a value differs from the ground truth",
-                                          "latin1_notes.csv row 2: a value differs from the ground truth"], \
-                ("FU-2970 changed: update the injection's finding", out["differences"])
-            continue
+            #  merged round G89 (FU-2970): the Latin-1 file's charset is a guess, so each of its records is held for
+            #  a person (unresolved), never counted operational with its accented letters changed
+            assert [r["disposition"] for r in out["observed"]["latin1_notes.csv"]] == ["unresolved", "unresolved"]
         assert out["differences"] == [], (k, out["differences"])
         if k in expect:
             assert got[expect[k]] >= 1, k

@@ -106,7 +106,7 @@ def _settings(role: str) -> List[Dict[str, Any]]:
                       f"the provider order: {order['why']}"))
     nm = model_roles.named(role, PROVIDER)
     out.append(_check("settings.model_named", nm["named"],
-                      f"the {role} role's model is {nm['why']}" + (" (a deprecated alias, read for one release)"
+                      f"the {role} role's model is {nm['why']}" + (" (a former alias, refused since G83)"
                                                                      if nm["deprecated_alias"] else "")))
     eff = model_roles.effort_for(role, PROVIDER)
     out.append(_check("settings.effort", eff["ok"], eff["why"]))

@@ -1,6 +1,6 @@
 // W1675b (P4.2, the testers' row; built in M05) — the persona pass's workflow script, driven with planted agents.
 //
-// scripts/workflows/persona_pass.js runs eleven AI tester agents through the Workflow tool, one per role. Nothing in CI
+// scripts/workflows/persona_pass.js runs twenty AI tester agents (eleven until G103) through the Workflow tool, one per role. Nothing in CI
 // can run its agents, so this runs the script itself with planted ones, the way the Workflow runtime runs it (its body
 // in an async context, with agent, pipeline and log), as FidelityAuditFinal.test.ts does for the final audit: what it
 // refuses before any agent runs, what each persona is told, and the record it returns, which W1676's findings read.
@@ -13,7 +13,11 @@ type Planted = (call: Call) => unknown;
 
 const HEAD = 'b'.repeat(40);
 const IDS = ['teacher', 'adult-learner', 'child-learner', 'scholar', 'enterprise-participant', 'science-reviewer',
-  'law-reviewer', 'care-reviewer', 'employment-reviewer', 'enterprise-founder', 'funder'];
+  'law-reviewer', 'care-reviewer', 'employment-reviewer', 'enterprise-founder', 'funder',
+  'owner-administrator', 'developer', 'deployment-operations', 'commercial', 'prospective-customer', 'parent-guardian',
+  'disabled-user', 'misuse-tester', 'support-moderation'];
+const SANDBOX_ONLY = ['child-learner', 'owner-administrator', 'deployment-operations', 'parent-guardian', 'misuse-tester',
+  'support-moderation'];
 const persona = (id: string, i: number) => ({
   id, label: `Label ${id}`, stands_for: `stands for ${id}`, main_task: `the main task of ${id}`,
   areas: [['area', `/${id}`]], never: [`never line of ${id}`], questions: [],
@@ -69,7 +73,7 @@ describe('the persona pass\'s workflow, driven with planted agents (W1675b)', ()
     expect(source).toContain("phases: [{ title: 'Act' }]");
   });
 
-  it('refuses, before any agent runs, a run without its commit, date, pass, configuration, sandbox or eleven roles', async () => {
+  it('refuses, before any agent runs, a run without its commit, date, pass, configuration, sandbox or twenty roles', async () => {
     const bad: [Record<string, unknown>, string][] = [
       [{ ...ARGS, head: 'abc' }, 'needs args.head'],
       [{ ...ARGS, date: undefined }, 'needs args.date'],
@@ -78,7 +82,7 @@ describe('the persona pass\'s workflow, driven with planted agents (W1675b)', ()
       [{ ...ARGS, base: 'https://example.com' }, 'loopback address'],
       [{ ...ARGS, personas: { ...PERSONAS, sandbox: false } }, 'tester sandbox only'],
       [{ ...ARGS, personas: { ...PERSONAS, personas: PERSONAS.personas.filter(p => p.id !== 'child-learner') } },
-        'exactly the eleven tester roles'],
+        'exactly the twenty tester roles'],
     ];
     for (const [args, said] of bad) {
       let calls = 0;
@@ -111,7 +115,7 @@ describe('the persona pass\'s workflow, driven with planted agents (W1675b)', ()
     expect(first).toMatchObject({ status: 'ok', run: 'run-0000000000000000', brief_digest: PERSONAS.personas[0].brief_digest });
     expect(first.observations[0]).toMatchObject({ evidenced: true, reason: 'wrong-figure' });
     expect(first.observations[1]).toMatchObject({ evidenced: false, marked: 'no evidence' });
-    expect(logs).toEqual(['all 11 persona(s) returned, pass 1, stand-in; what counts is decided on replay']);
+    expect(logs).toEqual(['all 20 persona(s) returned, pass 1, stand-in; what counts is decided on replay']);
   });
 
   it('a persona that returns nothing, or whose stage throws, is recorded failed with the reason, never as clean', async () => {
@@ -124,13 +128,13 @@ describe('the persona pass\'s workflow, driven with planted agents (W1675b)', ()
     expect(by.scholar).toMatchObject({ status: 'failed', observations: [],
       error: 'the persona returned nothing, so nothing it did is recorded as clean' });
     expect(by.funder).toMatchObject({ status: 'failed', error: 'the persona was dropped before it finished: a stage threw' });
-    expect(logs[0]).toContain('2 of 11 persona(s) did not complete (scholar, funder)');
+    expect(logs[0]).toContain('2 of 20 persona(s) did not complete (scholar, funder)');
   });
 });
 
-//  W1676b (M20) - THE LIVE MODE: ten personas on the live site's https base, never the child learner, the live site's
+//  W1676b (M20) - THE LIVE MODE: the fourteen live personas (G103; ten before it) on the live site's https base, never the child learner, the live site's
 //  words in every prompt; the sandbox mode as before
-const LIVE_IDS = IDS.filter(id => id !== 'child-learner');
+const LIVE_IDS = IDS.filter(id => !SANDBOX_ONLY.includes(id));
 const LIVE_PERSONAS = { base: 'https://example.com', configuration: 'live', live: true, sandbox: false,
   personas: LIVE_IDS.map(persona) };
 //  W2800 review 2 (FU-2433) - the testers' pass 0 and every recalibration run only on launch-check's isolated verdict
@@ -163,10 +167,10 @@ const LIVE_ARGS = { base: 'https://example.com', head: HEAD, date: '2027-01-04',
   root: '/live-run', personas: LIVE_PERSONAS, live: true };
 
 describe('the persona pass\'s live mode (W1676b, built in M20)', () => {
-  it('runs the ten live personas, each told it is on the live site and to touch nothing that is not its own', async () => {
+  it('runs the fourteen live personas, each told it is on the live site and to touch nothing that is not its own', async () => {
     const { result, calls } = await run(LIVE_ARGS, () => ACTED);
     expect(calls.map(c => c.label)).toEqual(LIVE_IDS.map(id => `act:${id}`));
-    expect(calls.map(c => c.label)).not.toContain('act:child-learner');
+    for (const id of SANDBOX_ONLY) expect(calls.map(c => c.label)).not.toContain(`act:${id}`);
     for (const c of calls) {
       for (const s of ['THIS IS THE LIVE SITE at https://example.com', 'Touch nothing that is not your own account\'s',
         'never send a record id your own answers did not give you', 'at most\n8 model-served answers',
@@ -177,7 +181,7 @@ describe('the persona pass\'s live mode (W1676b, built in M20)', () => {
     expect(result.personas.map((p: { persona: string }) => p.persona)).toEqual(LIVE_IDS);
   });
 
-  it('refuses, before any agent runs, the child learner, a loopback or http base, a sandbox personas JSON or eleven roles', async () => {
+  it('refuses, before any agent runs, the child learner, a loopback or http base, a sandbox personas JSON or a sandbox-only role', async () => {
     const bad: [Record<string, unknown>, string][] = [
       [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, personas: IDS.map(persona) } }, 'never runs the child learner'],
       [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, personas: [...LIVE_IDS.map(persona), persona('child-learner', 2)] } },
@@ -188,7 +192,10 @@ describe('the persona pass\'s live mode (W1676b, built in M20)', () => {
       [{ ...LIVE_ARGS, configuration: 'stand-in' }, 'needs args.configuration live'],
       [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, live: false } }, 'says live true'],
       [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, sandbox: true } }, 'says live true'],
-      [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, personas: LIVE_IDS.slice(1).map(persona) } }, 'exactly the ten live roles'],
+      [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, personas: LIVE_IDS.slice(1).map(persona) } }, 'exactly the live roles in order'],
+      ...SANDBOX_ONLY.filter(id => id !== 'child-learner').map((id): [Record<string, unknown>, string] =>
+        [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, personas: [...LIVE_IDS.map(persona), persona(id, 3)] } },
+          'never runs a sandbox-only role']),
       [{ ...ARGS, base: 'https://example.com' }, 'loopback address'],
       [{ ...ARGS, personas: LIVE_PERSONAS }, 'tester sandbox only'],
     ];

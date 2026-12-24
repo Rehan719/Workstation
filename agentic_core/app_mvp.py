@@ -600,7 +600,7 @@ app.include_router(use_register_api.router, dependencies=[_Depends(_require_admi
 # W2003 (P7.3) - the money ledger's period and figures, served to an administrator; no route writes the record or ledger
 from agentic_core.ai import spend_ledger as spend_ledger_api
 app.include_router(spend_ledger_api.router, dependencies=[_Depends(_require_admin)])
-# W2002 (P7.2) - the boot log says, once, each deprecated alias of a model setting that is set (never its value)
+# W2002 (P7.2), G83 (FU-2231) - the boot log refuses, once, each former alias of a model setting that is set (never its value)
 from agentic_core.ai import model_roles as _model_roles2002
 _model_roles2002.log_deprecated_aliases()
 
@@ -869,6 +869,11 @@ app.include_router(agent_card_api.router, dependencies=[_Depends(_get_current_us
 #  protocols' computed states, the peers, delegations, stops, the coverage matrix and the MCP grants tab
 from agentic_core.api import collaboration as collaboration_api
 app.include_router(collaboration_api.router, dependencies=[_Depends(_get_current_user)])
+#  merged round G88 (FU-2841, FU-2854, FU-2971, FU-2974; P17.33) - a person's acts on the Collaboration Centre (a
+#  scoped stop with the scope typed back, an administrator's peer moves; no lift) and its two reviewer-safe reads (the
+#  Agent Card, the lifecycle's states and bases): held with the one Centre page (H66)
+from agentic_core.api import centre_acts as centre_acts_api
+app.include_router(centre_acts_api.router, dependencies=[_Depends(_get_current_user)])
 #  W3313 (merged round G21; P17.14) - a person's own AG-UI runs: read again from Last-Event-ID, stopped, re-checked
 #  after an interrupt (a person's decision only). Each route answers the caller's own run log only; the remote AG-UI
 #  endpoint is the separate listener's, never mounted here

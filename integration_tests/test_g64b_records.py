@@ -58,7 +58,9 @@ OWNER_GATES = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.
 #  the gates left open, each with the open rows that say why (FU-3033 and FU-3034 are placeholders the landing renumbers)
 #  (P16.27's gate waits for P16.18's readers and switch, FU-2373; P17.37's for G77's FU-3001; FU-2875 is the Owner's)
 #  CHANGED ON PURPOSE (24 Dec 2026): G77 (W3420) closed FU-3001, so P17.37's gate is held open by FU-2804 alone.
-G64B_OPEN = {"P16.27": ("FU-2382", "FU-3033"), "P17.37": ("FU-2804",),
+#  CHANGED ON PURPOSE (24 Dec 2026, G96's landing, W3431): G96 built P16.18's readers and switch and closed FU-3033;
+#  P16.27's gate is held open by FU-2382 (the Owner's) and FU-3043 (a named host is resolved once and pinned).
+G64B_OPEN = {"P16.27": ("FU-2382", "FU-3043"), "P17.37": ("FU-2804",),
              "P17.38": ("FU-2805", "FU-2844", "FU-2875"), "P17.39": ("FU-2806", "FU-3034")}
 
 
@@ -116,7 +118,8 @@ def test_g64b_records_every_cited_guard_is_held_each_recorded_item_is_marked_and
         for fid in ids:
             row = next(r for r in rows if r["id"] == fid)
             assert row["status"] == "open" and row["slot"] == slot, row
-    assert next(r for r in rows if r["id"] == "FU-2373")["status"] == "open"
+    #  CHANGED ON PURPOSE (24 Dec 2026, G96's landing, W3431): G96 built P16.18's readers (FU-2373 closed as built)
+    assert next(r for r in rows if r["id"] == "FU-2373")["closed_by"] == "W3431"
     assert set(G64B_OPEN) | {s for s in G64B_MARKED if s in OWNER_GATES} == set(OWNER_GATES)
 
 
@@ -233,7 +236,10 @@ _DECLARED = {
     "packages/ui/package.json": {"@workstation/shared"},
     "packages/auth/package.json": set(),
 }
-_PROMOTED: dict = {}          # name -> the person's promotion record id (none yet)
+#  CHANGED ON PURPOSE (24 Dec 2026, G91's landing, W3423): the lock round, on the Owner's word of 23 Dec 2026 to change
+#  the lockfile for that one round, removed autogen and camel-tools and declared three packages the lock already held
+#  (only those two had brought them in; the platform imports each; no version changed). The Owner's word is the record.
+_PROMOTED: dict = {"python-dotenv": "W3423", "regex": "W3423", "charset-normalizer": "W3423"}
 
 
 def _declared(root: pathlib.Path) -> dict:

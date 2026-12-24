@@ -51,6 +51,17 @@ G64_MARKED = {"P7.1": "W2000", "P7.4": "W2001", "P7.5": "W2004", "P7.7": "W2006"
 #  string's line height) unmarked, no guard driving the clause: FU-3030, FU-3031, FU-3032, placeholders as above
 G64_UNMET = {"P10.4": "FU-3027", "P5.14": "FU-3028", "P11.9": "FU-3029", "P7.3": "FU-3030", "P8.3": "FU-3031",
              "P11.10": "FU-3032"}
+#  CHANGED ON PURPOSE (batch 2's landing and its review, 2026-12-24): rows G64 found unmet that a later merged round
+#  closed at its landing, the item then marked by that round's id with a COMPLETION RECORD citing the guard it built
+#  (slot: (row, round, the guard the record must cite)). Any other item G64 left unmarked stays as G64 left it. The
+#  record names the merged round, not its W id: a W id in an item's last paragraph would read as one of its ROUNDS.
+G64_LANDED = {"P10.4": ("FU-3027", "W3434", "test_g83_p104_"), "P7.3": ("FU-3030", "W3434", "test_g83_p73_"),
+              "P8.3": ("FU-3031", "W3434", "test_g83_p83_"), "P7.2": ("FU-2231", "W3434", "test_g83_p72_"),
+              "P7.6": ("FU-2942", "W3429", "test_fu2942_"), "P8.9": ("FU-2941", "W3429", "test_fu2941_")}
+#  rows G64 found that a landing closed while their item stays open on other rows (P5.14: G83 closed FU-3028 and
+#  registered FU-3046 and FU-3047 on it)
+G64_ROW_CLOSED = {"FU-3028": "W3434"}
+_LANDED_BY = {"W3434": "G83", "W3429": "G88"}       # the round ids those merged rounds were given at their landings
 #  review of G64: a clause a record had cited no driven guard for, and the guards that drive it
 G64_REVIEW_CITES = {"P7.5": ("test_w1716_", "test_w1737_"), "P12.3": ("test_w2509_", "test_g64_p12_"),
                     "P12.4": ("test_w2509_", "test_g64_p12_"), "P12.5": ("test_w2509_", "test_g64_p12_"),
@@ -128,9 +139,27 @@ def test_g64_records_every_cited_guard_is_held_each_recorded_item_is_marked_and_
     assert "no dependency added: test_w2500_" not in _flat(blocks["P12.4"]), "a name grep cited as the census"
     #  L3
     for slot, fid in G64_UNMET.items():
-        assert not items[slot]["done"] and G64_HEAD not in blocks[slot], slot
         row = next(r for r in rows if r["id"] == fid)
-        assert row["status"] == "open" and row["slot"] == slot and "G64" in row["source"], row
+        assert G64_HEAD not in blocks[slot] and row["slot"] == slot and "G64" in row["source"], (slot, row)
+        if slot in G64_LANDED:
+            continue                                  # held below, with the other items a landing marked
+        assert not items[slot]["done"], slot
+        if fid in G64_ROW_CLOSED:
+            assert row["status"] == "done" and row["closed_by"] == G64_ROW_CLOSED[fid], row
+            assert [r["id"] for r in rows if r.get("slot") == slot and r.get("status") == "open"], (slot, "no open row")
+        else:
+            assert row["status"] == "open", row
+    for slot, (fid, by, guard) in G64_LANDED.items():
+        row = next(r for r in rows if r["id"] == fid)
+        assert row["slot"] == slot and row["status"] == "done" and row["closed_by"] == by, row
+        assert items[slot]["done"] and items[slot]["done_by"] == by, (slot, items[slot]["done_by"])
+        assert not [r["id"] for r in rows if r.get("slot") == slot and r.get("status") == "open"], slot
+        rec = _flat(blocks[slot]).split("COMPLETION RECORD (landing of merged round ", 1)
+        name = _LANDED_BY[by]
+        assert len(rec) == 2 and rec[1].startswith(f"{name}, 2026-12-24): {fid}, ") and \
+            f"Marked done at {name}'s landing." in rec[1], slot
+        tests, _files = _cited(rec[1])
+        assert guard in tests and all(any(d.startswith(g) for d in defined) for g in tests), (slot, tests)
     #  L4
     for ph, n, unmarked in (("P7", 15, {"P7.2": "FU-2231", "P7.3": "FU-3030", "P7.6": "FU-2942"}),
                             ("P8", 17, {"P8.3": "FU-3031", "P8.9": "FU-2941"})):
@@ -138,11 +167,15 @@ def test_g64_records_every_cited_guard_is_held_each_recorded_item_is_marked_and_
         for k in range(1, n + 1):
             assert re.search(rf"\b{ph}\.{k} test_", t), (ph, k, "the phase record names no guard for it")
         for slot, fid in unmarked.items():
-            assert not items[slot]["done"] and fid in t, (slot, fid)
+            assert fid in t, (slot, fid)
+            if slot in G64_LANDED:                    # marked at a landing: the phase record says by which round
+                assert f"{slot} ({fid} closed, {G64_LANDED[slot][2]})" in t and _LANDED_BY[G64_LANDED[slot][1]] in t, slot
+                continue
+            assert not items[slot]["done"], (slot, fid)
             assert next(r for r in rows if r["id"] == fid)["status"] == "open", fid
         for k in range(1, n + 1):
             s = f"{ph}.{k}"
-            assert items[s]["done"] is (s not in unmarked), s
+            assert items[s]["done"] is (s not in unmarked or s in G64_LANDED), s
 
 
 # ── the legs a record found missing ──────────────────────────────────────────────────────────────────────────────────
@@ -416,7 +449,10 @@ def test_g64_fu2604_a_planted_copy_for_a_public_seed_boots_and_serves_each_touch
         assert (m.get("route") and (int(m["status"]) < 500 or m["module"] in unserved)) or (
             m.get("route") is None and m["imported"]), m
         assert m.get("route") is None or m["module"] in unserved or int(m["unplanted_status"]) < 500, m
-    assert any(m.get("route") and m["module"] not in unserved for m in said["modules"]), "no touched module was smoked"
+    #  PR 498: the selection is keyed on the commit, so some commits select only modules with no GET the unplanted copy
+    #  answers under 500 (all listed not smoked, honestly). The smoke is still shown not to be vacuous: either this
+    #  commit's selection served a module, or the economy plant below (always served) is served and judged
+    smoked_here = any(m.get("route") and m["module"] not in unserved for m in said["modules"])
     #  economy's first GET (by the smoke's order) answers 500 in the planted copy only
     sig = ('async def board_pack(vsb_id: str = "workstation-idbo", entity_type: str | None = None,\n'
            '                     user: dict | None = Depends(get_current_user)):\n')
@@ -424,6 +460,9 @@ def test_g64_fu2604_a_planted_copy_for_a_public_seed_boots_and_serves_each_touch
             "new": sig + '    raise __import__("fastapi").HTTPException(status_code=500, detail="g64 a planted 500")\n'}
     hurt = am.boot_smoke(tmp_path / "g64-smoke-500", repo=ROOT, also=[five])
     assert hurt["booted"] and hurt["ok"] is False, hurt["failures"]
+    eco = [m for m in hurt["modules"] if m["module"] == "agentic_core.api.economy"]
+    assert smoked_here or (eco and eco[0].get("route") and int(eco[0]["unplanted_status"]) < 500), (
+        "no touched module was smoked", said["modules"], eco)
     assert [f for f in hurt["failures"] if f.startswith("agentic_core.api.economy: GET /api/v1/economy/board-pack "
                                                          "answered 500 (the unplanted copy 200)")], hurt["failures"]
     breaks = {"id": "g64-stop", "file": "agentic_core/api/economy.py",

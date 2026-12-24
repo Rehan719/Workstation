@@ -339,6 +339,8 @@ export async function whoami(): Promise<WhoAmI> {
   let held: string | null = null;
   try { held = getToken(); } catch { held = null; }
   if (_whoOut && _whoOut.token === held) return _whoOut.answer;
+  const kept = _probeAnswerFor(held);
+  if (kept) return kept.who;
   const seen: { ok: boolean; body: any } = { ok: false, body: null };   // G62b - for sessionBody's readers
   const answer = (async (): Promise<WhoAmI> => {
     let r: Response;
@@ -358,13 +360,47 @@ export async function whoami(): Promise<WhoAmI> {
     if (u?.username) return { mode: 'authenticated', username: u.username, role: u.role, ...(d?.review_account ? { review: true as const } : {}) };
     if (d?.auth_enabled === false) return { mode: 'auth-off' };
     return { mode: 'unknown', basis: 'the session answer named no user and did not say sign-in is off' };
-  })();
+  })().then(w => { _seenOf.set(w, seen); return w; });   // G80 - the body this answer was read from, for the probe
   const out = { token: held, answer, seen };
   _whoOut = out;
   try { return await answer; } finally { if (_whoOut === out) _whoOut = null; }
 }
 
 let _whoOut: { token: string | null; answer: Promise<WhoAmI>; seen: { ok: boolean; body: any } } | null = null;
+
+/** G80 (FU-2256, P2.40) - THE BOOT PROBE'S ANSWER IS HANDED TO THE READERS THAT MOUNT AFTER IT. G62 shared a read still
+ *  out and kept nothing once it was in; at 375px the probe (sendSignedOutToLogin, run at module load) was answered
+ *  before the shell's identity hook mounted, so /auth/me was asked twice on the first screen. The probe's settled
+ *  answer is now kept for the token it asked about, and a reader of that same token is given it, until any of these:
+ *  the token changes (a sign-in, a sign-out or a renewal, here or in another tab), 'ws:identity' is dispatched,
+ *  another tab changes the stored token, or PROBE_KEPT_MS pass (the first screen; after it every reader asks again,
+ *  as before). Only an answer the server gave is kept ('anonymous', 'authenticated', 'auth-off'): 'unknown' (a
+ *  refusal or an unreachable server) is asked again by the next reader. Only the probe's answer is kept, never any
+ *  other reader's. */
+export const PROBE_KEPT_MS = 15_000;
+const _seenOf = new WeakMap<WhoAmI, { ok: boolean; body: any }>();
+let _probeKept: { token: string | null; who: WhoAmI; seen: { ok: boolean; body: any }; at: number } | null = null;
+let _probeListening = false;
+
+function _probeAnswerFor(held: string | null): { who: WhoAmI; seen: { ok: boolean; body: any } } | null {
+  const k = _probeKept;
+  if (!k) return null;
+  if (k.token !== held || Date.now() - k.at > PROBE_KEPT_MS) { _probeKept = null; return null; }
+  return k;
+}
+
+/** Forget the probe's kept answer (a change of who is signed in does this itself). */
+export function forgetProbeAnswer(): void { _probeKept = null; }
+
+function _keepProbeAnswer(token: string | null, who: WhoAmI, seen: { ok: boolean; body: any }): void {
+  if (who.mode === 'unknown') return;
+  _probeKept = { token, who, seen, at: Date.now() };
+  if (!_probeListening && typeof window !== 'undefined') {
+    _probeListening = true;
+    window.addEventListener('ws:identity', forgetProbeAnswer);
+    window.addEventListener('storage', forgetProbeAnswer);
+  }
+}
 
 /** G62b (FU-2256, P2.40) - THE SESSION ANSWER'S BODY, FROM WHOAMI'S ONE READ. The child-mode gate and the review band
  *  read /auth/me's review_account, which whoami does not keep; each asked GET /auth/me itself, two reads beside
@@ -375,6 +411,8 @@ let _whoOut: { token: string | null; answer: Promise<WhoAmI>; seen: { ok: boolea
 export async function sessionBody(): Promise<any> {
   let held: string | null = null;
   try { held = getToken(); } catch { held = null; }
+  const kept = _probeAnswerFor(held);
+  if (kept) return kept.seen.ok ? kept.seen.body : null;
   const shared = _whoOut && _whoOut.token === held ? _whoOut : null;
   const asked = shared ? shared.answer : whoami();
   const mine = shared ?? _whoOut;           // whoami() sets its read before its first wait
@@ -394,6 +432,9 @@ export async function sendSignedOutToLogin(): Promise<void> {
   let asked: string | null;
   try { asked = getToken(); } catch { return; }
   const who = await whoami();
+  //  G80 (FU-2256) - the answer is kept for the readers that mount after it, for the token it was asked about only
+  const seen = _seenOf.get(who);
+  if (seen && getToken() === asked) _keepProbeAnswer(asked, who, seen);
   //  W1691 - asked again once the answer is in. A sign-in made while the probe was out (in another tab, which shares
   //  this storage) is not the session the answer was about: it was cleared, and the page sent to sign in. Now it is
   //  left as it is, and the page stays. With nobody signed in now the answer holds for now as well, so the page goes to

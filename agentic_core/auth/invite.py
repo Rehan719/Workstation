@@ -59,7 +59,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
 from agentic_core.auth import core
-from agentic_core.auth import testers                 # W1673 - the eleven tester roles
+from agentic_core.auth import testers                 # W1673 - the tester roles
 from agentic_core.auth.set_password import MIN_LENGTH
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -105,6 +105,10 @@ SIGNED_IN_NOTHING = ("Your password is set. Sign in with your email address and 
 #  W1673 - the tester roles' refusals, each made before anything is written
 TESTER_IS_A_REVIEWER = ("A tester's invitation, and a synthetic AI tester's, is a reviewer's: every tester is a reviewer "
                         "account, and its tester role grants nothing. Nothing was created.")
+OWNER_TESTER_IS_AN_ADMIN = ("The Owner role's tester is a made-up administrator, invited as one (admin) and only inside a "
+                            "tester sandbox. Nothing was created.")
+OWNER_TESTER_IS_SYNTHETIC = ("The Owner role is an AI tester's alone, never a person's: its account is synthetic. Nothing "
+                             "was created.")
 NOT_A_TESTER_ROLE = "An invitation's tester role is one of: " + ", ".join(testers.ROLE_IDS) + ". Nothing was created."
 SYNTHETIC_AT_EXAMPLE = ("A synthetic AI tester's address is a made-up one, at " + ", ".join(testers.EXAMPLE_DOMAINS[:-1])
                         + " or " + testers.EXAMPLE_DOMAINS[-1] + ": nothing was created.")
@@ -116,6 +120,10 @@ CHILD_LEARNER_HERE = ("This machine runs inside a tester sandbox, so a child lea
                       "it, as a reviewer's.")
 CHILD_LEARNER_NOT_HERE = ("A child learner's account exists only inside a tester sandbox, and this machine is not one, "
                           "so it cannot be invited here.")
+#  G103 - the other sandbox-only roles, said the same way
+SANDBOX_ROLE_HERE = "This machine runs inside a tester sandbox, so this role's account can be made here, inside it."
+SANDBOX_ROLE_NOT_HERE = ("This role's account exists only inside a tester sandbox, and this machine is not one, so it "
+                         "cannot be invited here.")
 _EMAIL = re.compile(r"[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}")
 
 
@@ -219,17 +227,22 @@ async def invite(req: InviteRequest, admin: dict = Depends(core.require_admin)):
     tester_role = None if req.tester_role is None else req.tester_role.strip()
     synthetic = req.synthetic is True
     marked = tester_role is not None or synthetic
-    if marked and role != core.REVIEWER_ROLE:
-        raise _refused(422, TESTER_IS_A_REVIEWER)
+    #  G103 - the one exception is the Owner role: a made-up administrator, synthetic always, in a sandbox alone. An
+    #  administrator's account in any other tester role, and the Owner role under any other account role, are refused
+    owner_tester = tester_role == testers.OWNER_ROLE
+    if marked and role != (testers.account_role(tester_role) if owner_tester else core.REVIEWER_ROLE):
+        raise _refused(422, OWNER_TESTER_IS_AN_ADMIN if owner_tester else TESTER_IS_A_REVIEWER)
     if tester_role is not None and tester_role not in testers.ROLE_IDS:
         raise _refused(422, NOT_A_TESTER_ROLE)
+    if owner_tester and not synthetic:
+        raise _refused(422, OWNER_TESTER_IS_SYNTHETIC)
     if synthetic and not testers.example_address(email):
         raise _refused(422, SYNTHETIC_AT_EXAMPLE)
     #  the child learner's account only inside a tester sandbox, whatever ENVIRONMENT says: the sandbox's marker, its
     #  data roots and the users store this invitation would write to are read now
     if tester_role in testers.SANDBOX_ONLY and not testers.in_tester_sandbox(core._USER_STORE):
-        raise _refused(409, testers.CHILD_LEARNER_SANDBOX_ONLY)
-    if role not in INVITE_ROLES:
+        raise _refused(409, testers.sandbox_only_said(tester_role))
+    if role not in INVITE_ROLES and not owner_tester:
         raise _refused(422, f"An invitation's role is one of: {', '.join(INVITE_ROLES)}. Nothing was created.")
     why = core._reserved_name_refusal(email, admin_register=False)
     if why:
@@ -345,11 +358,19 @@ async def set_password_from_link(request: Request):
                                                     "signed_in": False, "said": SIGNED_IN_NOTHING})
 
 
+def _basis(role_id: str, can: bool) -> str:
+    if role_id == "child-learner":
+        return CHILD_LEARNER_HERE if can else CHILD_LEARNER_NOT_HERE
+    if role_id in testers.SANDBOX_ONLY:
+        return SANDBOX_ROLE_HERE if can else SANDBOX_ROLE_NOT_HERE
+    return INVITABLE_HERE
+
+
 @router.get("/tester-roles")
 async def list_tester_roles(_admin: dict = Depends(core.require_admin)):
-    """W1673 - THE ELEVEN TESTER ROLES, for the invite page (administrators only): each role's label, who it stands
-    for, its main task, whether it may run on the live site, and whether it can be invited on this machine (the child
-    learner's only inside a tester sandbox, read now). With sign-in off there is no account to invite a person into."""
+    """W1673 - THE TESTER ROLES (twenty since G103), for the invite page (administrators only): each role's label, who it stands
+    for, its main task, whether it may run on the live site, and whether it can be invited on this machine (a sandbox-only
+    role's only inside a tester sandbox, read now). With sign-in off there is no account to invite a person into."""
     if not core.auth_enabled():
         raise _refused(409, NOTHING_TO_INVITE_INTO)
     here = testers.in_tester_sandbox(core._USER_STORE)
@@ -358,7 +379,6 @@ async def list_tester_roles(_admin: dict = Depends(core.require_admin)):
         can = testers.invitable_here(r["id"], here)
         roles.append({"id": r["id"], "label": r["label"], "stands_for": r["stands_for"], "main_task": r["main_task"],
                       "live": r["live"], "invitable_here": can,
-                      "invitable_basis": (CHILD_LEARNER_HERE if can else CHILD_LEARNER_NOT_HERE)
-                      if r["id"] in testers.SANDBOX_ONLY else INVITABLE_HERE})
+                      "account": r["account"], "invitable_basis": _basis(r["id"], can)})
     return {"roles": roles, "in_a_tester_sandbox": here, "invite_role": core.REVIEWER_ROLE,
             "ai_simulated_label": testers.AI_SIMULATED_LABEL, "basis": TESTERS_ARE_REVIEWERS}

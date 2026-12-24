@@ -92,6 +92,7 @@ reflex, the VSB evolution apply, the economy cycle) name the mechanism instead. 
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from contextlib import contextmanager
@@ -100,12 +101,13 @@ from agentic_core.config import data_path
 from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from agentic_core.api._strict_models import STRICT
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.auth.core import auth_enabled, get_current_user, request_owner_id, require_admin
+from agentic_core.auth.testers import AI_SIMULATED, DECISION_COUNTED, NOT_A_DECISION, decision_mark    # G103
 from agentic_core.organism.biobus import biobus
 
 router = APIRouter(prefix="/api/v1/cca", tags=["change-control-agency"])
@@ -2167,6 +2169,66 @@ async def immune_reconfigure_revert(cca_id: str, user: dict = Depends(require_ad
     return revert_immune_defence(cca_id, reason=f"requested by {_actor(user)}")
 
 
+#  ── merged round G88 (FU-2942; P7.6): THE OWNER'S ONE ACT FOR THE DAY'S HELD IMMUNE DEFENCES, WITH SIGN-IN ON ─────────
+#  GET  /api/v1/cca/immune-day?day=YYYY-MM-DD   the UK day's held list (ids, threat, lever, value, tier, filed) and its
+#                                               digest: an administrator's read, held with the one Centre page (H66)
+#  POST /api/v1/cca/immune-day/approve          {day, ids, digest}: the Owner's own signed-in account approves exactly
+#                                               the shown list, the digest typed back (ops/immune_approvals.py
+#                                               approve_day_signed_in); any other caller is refused and nothing changes
+_DAY_G88 = re.compile(r"^\d{4}-\d\d-\d\d\Z")
+
+
+def _held_g88(user: Any) -> None:
+    """A person first, then the one Centre page's hold (H66): the Collaboration Centre's own gate, read there."""
+    from agentic_core.api import collaboration
+    collaboration._gate(user)
+
+
+def _day_g88(day: str | None) -> str:
+    if day is None:
+        return _uk_day_now()
+    if not _DAY_G88.match(str(day)):
+        raise HTTPException(status_code=422, detail="a day is YYYY-MM-DD")
+    return str(day)
+
+
+@router.get("/immune-day")
+async def immune_day_list(day: str | None = None, user: dict = Depends(require_admin)):
+    """FU-2942: the day's held immune defences and the list's digest, for the Owner's one act. Reads."""
+    _held_g88(user)
+    from agentic_core.ops import immune_approvals as IA
+    d = _day_g88(day)
+    rows = IA.held(d)
+    return {"day": d, "digest": IA.list_digest(rows) if rows else None,
+            "held": [{"cca_id": c.get("cca_id"), "threat": c.get("immune_threat_at_submit"),
+                      "lever": f"{(c.get('reconfiguration') or {}).get('section')}."
+                               f"{(c.get('reconfiguration') or {}).get('key')}",
+                      "value": (c.get("reconfiguration") or {}).get("value"), "tier": c.get("impact_tier"),
+                      "filed": c.get("submitted_at")} for c in rows],
+            "said": ("the Owner's own signed-in account approves this list in one act, the digest typed back; another "
+                     "administrator decides each held defence on its own")}
+
+
+class ImmuneDayApproval(BaseModel):
+    model_config = STRICT
+    day: str = Field(..., max_length=10)
+    ids: list[str] = Field(..., min_length=1, max_length=200)
+    digest: str = Field(..., max_length=80)
+
+
+@router.post("/immune-day/approve")
+async def immune_day_approve(req: ImmuneDayApproval, user: dict = Depends(require_admin)):
+    """FU-2942: the Owner's one act over the shown day list (each by its id, the digest typed back)."""
+    _held_g88(user)
+    from agentic_core.ops import immune_approvals as IA
+    try:
+        return IA.approve_day_signed_in(_day_g88(req.day), req.digest, shown=list(req.ids), user=user)
+    except IA.Refused as r:
+        code = 403 if r.reason.startswith("refused: with sign-in") or r.reason == IA.NO_OWNER_NAMED \
+            or r.reason.startswith("refused: this is a person's act") else 409
+        raise HTTPException(status_code=code, detail=r.reason) from None
+
+
 @router.get("/ledger-gaps")
 async def ledger_gaps(user: dict | None = Depends(get_current_user)):
     """W505 (FU-031) — decisions whose constitutional node is missing or unproven, so a reconciliation has
@@ -2850,13 +2912,16 @@ async def review_change(cca_id: str, req: ReviewDecision,
         fresh.pop("recommendation", None)   # superseded by the decision; the held audit entry keeps it
         fresh["status"] = decision
         fresh["decision"] = decision
+        for _k103 in (AI_SIMULATED, DECISION_COUNTED, "decision_said"):
+            fresh.pop(_k103, None)
+        fresh.update(decision_mark(user))               # G103 - a tester's decision is marked, and never counted
         stamp_decision_digest(fresh)                    # W1763 - the body this decision read
         #  P3.30 r5 - written AFTER the decision, from it; a change the method gate never withheld gets none
         _acct_r5 = _decision_account(fresh, decision, decision_source, _review_why_r5)
         if _acct_r5:
             fresh["decision_account"] = _acct_r5
         trail.append({"event": decision, "ts": now, "by": principal, "by_verified": _verified(user),
-                      **_decider_and_submitter(fresh, principal, _verified(user)),
+                      **_decider_and_submitter(fresh, principal, _verified(user)), **decision_mark(user),
                       "via": "admin_override" if req.override_decision else "review_request",
                       "decided_by": ("admin_override" if decision_source == "admin_override"
                                      else "cca_ai_model_marker" if decision_source == "model_decision_marker"
@@ -2887,7 +2952,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
                        else "organism_health_threshold_rule")
         _common = {**_decision_fields(c), "decision_source": decision_source, "decided_by": _decided_by,
                    "via": "admin_override" if req.override_decision else "review_request",
-                   "by": principal, "by_verified": _verified(user),
+                   "by": principal, "by_verified": _verified(user), **decision_mark(user),
                    **({"follows_rejection": c["follows_rejection"].get("cca_id")}
                       if isinstance(c.get("follows_rejection"), dict) else {}),
                    **({"notes": req.reviewer_notes[:200]} if req.override_decision and req.reviewer_notes else {})}
@@ -2919,6 +2984,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
         "awaiting_board_ratification": awaiting,
         **({"decision_body_sha256": c[DECISION_DIGEST_KEY]} if c.get(DECISION_DIGEST_KEY) and not held else {}),  # W1763
         **({"decision_account": c["decision_account"]} if c.get("decision_account") else {}),   # P3.30 r5
+        **(decision_mark(user) if not held else {}),                                             # G103
         **({"ueg_logged": ueg_logged} if ueg_logged is not None else {}),
     }
 
@@ -2976,6 +3042,9 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
     c = _load_change(cca_id)
     if not c:
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
+    if c.get(DECISION_COUNTED) is not None and c.get(DECISION_COUNTED) is not True:
+        #  G103 - an approval or a ratification an AI tester's account made is no decision: nothing acts on it
+        raise HTTPException(status_code=409, detail=f"Not implemented: {NOT_A_DECISION}")
     if c["status"] != "approved":
         raise HTTPException(status_code=400, detail=f"Change must be approved before implementation. Status: {c['status']}")
     if awaiting_board_ratification(c):
@@ -3230,7 +3299,8 @@ def pending_ratifications() -> list[dict]:
     return rows
 
 
-def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verified: bool) -> dict:
+def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verified: bool,
+                  made_by: dict | None = None) -> dict:
     """W464 (FU-012) — record the Board's ratification decision on a change awaiting it: the Owner's direction, recorded
     by the Board (no model decides it — the Chief has no twin model). Compare-and-set under the record's lock: the
     change must still be approved, by a review, and not already ratified — so a ratification can never race an
@@ -3241,6 +3311,7 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
         raise HTTPException(status_code=422, detail="decision must be 'ratify' or 'refuse'.")
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     seen: dict = {}
+    mark103 = decision_mark(made_by)
 
     def _ratify(fresh: dict) -> None:
         if not awaiting_board_ratification(fresh):
@@ -3263,21 +3334,23 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
             **_decider_and_submitter(fresh, principal, verified),
             "approval_decision_source": approval_source(fresh),
             "body_sha256": body_digest(fresh)}                  # W1763 - the body the Board ratified or refused
+        fresh["board_ratification"].update(mark103)
+        fresh.update(mark103)                                  # G103 - a tester's ratification is never counted as one
         trail = fresh.setdefault("audit_trail", [])
         if decision == "ratify":
-            trail.append({"event": "board_ratified", "ts": now, "by": principal, "by_verified": verified,
+            trail.append({**mark103, "event": "board_ratified", "ts": now, "by": principal, "by_verified": verified,
                           "on_owner_direction": True})
         else:
             fresh["status"] = "rejected"
             fresh["decision"] = "rejected"
             fresh["decision_source"] = "board_refusal"
             fresh["reviewed_at"] = now
-            trail.append({"event": "board_ratification_refused", "ts": now, "by": principal, "by_verified": verified,
+            trail.append({**mark103, "event": "board_ratification_refused", "ts": now, "by": principal, "by_verified": verified,
                           "on_owner_direction": True, "approval_decision_source": seen["approval_decision_source"]})
 
     c = _update_change(cca_id, _ratify)
     _event = {**_decision_fields(c), "approval_decision_source": seen.get("approval_decision_source"),
-              "by": principal, "by_verified": verified, "on_owner_direction": True,
+              "by": principal, "by_verified": verified, "on_owner_direction": True, **mark103,
               **({"notes": notes[:200]} if notes else {}), "status_after": c.get("status")}
     if decision == "ratify":
         ueg_logged = _log_decision_on(cca_id, {"type": "board.change_ratified", **_event,
@@ -3291,7 +3364,7 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
     except Exception:
         pass
     return {"cca_id": cca_id, "decision": "ratified" if decision == "ratify" else "refused",
-            "status": c.get("status"), "by": principal, "by_verified": verified, "ueg_logged": ueg_logged,
+            "status": c.get("status"), "by": principal, "by_verified": verified, "ueg_logged": ueg_logged, **mark103,
             "decision_body": seen.get("decision_body"),           # W1763
             "note": ("Ratified — the approval stands; the change may now be implemented (a HIGH change still needs a "
                      "recorded §17.5 pre-validation PASS)." if decision == "ratify" else
@@ -3306,6 +3379,106 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
 IMPACT_KEY = "impact_assessment_stored"
 IMPACT_NONE = ("No impact assessment has been composed for this change: a GET composes nothing. POST "
                "/api/v1/cca/{cca_id}/impact composes one and stores it on the change.")
+
+
+# ── G87 (FU-2640, P16.23): a mandate's representative decides their own MEDIUM migration step ────────────────────────
+#  Change Control's decisions are an administrator's override; a customer's representative holds an ordinary account.
+#  This is the one other door, and it is narrow: a record THIS mandate's step filed (its payload's action a MEDIUM
+#  migration kind filed as migration_step, its one target the mandate), still waiting, its effective tier MEDIUM, decided
+#  by the mandate's CURRENT representative at a signed-in session, with the payload's digest typed back. It is recorded
+#  on the Change Control record itself (no second approval store), as decision_source "mandate_representative", and
+#  ops/approvals.persons_decision accepts it only for such a record whose decider is the representative still. A HIGH
+#  kind stays the Board's; a model, a loop principal, the biobus or a key never decides (the caller is a person).
+REPRESENTATIVE_SOURCE = "mandate_representative"
+
+
+def representative_decision(cca_id: str, decision: str, typed_digest: Any, user: Any, mandate_id: str) -> dict:
+    """The representative's decision on one of their mandate's MEDIUM migration records. Raises HTTPException: 404 for a
+    record that is not this mandate's waiting MEDIUM step (exactly as an unknown id), 403 for a caller who is not a
+    person at a signed-in session or not the representative, 409 for a digest not typed back or a record decided since."""
+    from agentic_core.migration import execute as _X, mandate as _M, spec as _S
+    from agentic_core.ops import approvals as _A
+    if decision not in ("approved", "rejected"):
+        raise HTTPException(status_code=422, detail="the decision is approved or rejected")
+    why = _S.person_refusal(user)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    if not (auth_enabled() and _principal(user)):
+        raise HTTPException(status_code=403, detail=(
+            "a representative decides at a signed-in session; with sign-in off the Owner decides at the console"))
+    unknown = HTTPException(status_code=404, detail="No such approval for this mandate.")
+    if not _valid_cca_id(cca_id):
+        raise unknown
+    rec = _M.current(mandate_id)
+    if rec is None or not _M.is_representative(user, rec):
+        raise HTTPException(status_code=403, detail="only the mandate's current representative decides its steps")
+
+    def _theirs(c: dict | None) -> dict:
+        if not c or c.get("change_type") != "migration_step" or c.get("status") not in ("submitted", "under_review"):
+            raise unknown
+        p, _w = _A.payload_of(c)
+        if (p is None or p.get("action_id") not in _X.KINDS or p.get("action_id") in _X.HIGH_KINDS
+                or p.get("targets") != [mandate_id] or p.get("filed_as") != "migration_step"):
+            raise unknown
+        if effective_tier(c) != "MEDIUM":
+            raise HTTPException(status_code=409, detail=(
+                f"change {cca_id} is {effective_tier(c)} now: a representative decides a MEDIUM step only"))
+        if not isinstance(typed_digest, str) or typed_digest != _A.digest(p):
+            raise HTTPException(status_code=409, detail=(
+                "the payload's digest was not typed back: read the step's payload and type its digest to decide it"))
+        #  review 1 of G87: a revoked or expired mandate (or an exited business) decides nothing, read again NOW
+        gone = _M.lapsed(_M.current(mandate_id))
+        if gone:
+            raise HTTPException(status_code=409, detail=f"{gone}: its representative decides nothing for it")
+        return p
+
+    _theirs(_load_change(cca_id))
+    principal = _actor(user)
+    from agentic_core.auth import owner_ids as _oi
+    uid = _oi.account_id_of(user)
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+    def _decide(fresh: dict) -> None:
+        _theirs(fresh)
+        _stamp_effective_tier(fresh)
+        fresh["status"] = decision
+        fresh["decision"] = decision
+        fresh["decision_source"] = REPRESENTATIVE_SOURCE
+        fresh["reviewed_at"] = now
+        fresh["review_result"] = "Decided by the mandate's representative (a person, signed in)."
+        stamp_decision_digest(fresh)
+        fresh.setdefault("audit_trail", []).append(
+            {"event": decision, "ts": now, "by": principal, "by_verified": True, "user_id": uid,
+             "mandate_id": mandate_id, "typed_digest": typed_digest,
+             "via": REPRESENTATIVE_SOURCE, "decided_by": REPRESENTATIVE_SOURCE})
+
+    c = _update_change(cca_id, _decide)
+    logged = _log_decision_on(cca_id, {"type": f"cca.change_{decision}", **_decision_fields(c),
+                                       "decision_source": REPRESENTATIVE_SOURCE, "decided_by": REPRESENTATIVE_SOURCE,
+                                       "via": REPRESENTATIVE_SOURCE, "by": principal, "by_verified": True,
+                                       "decision": decision})
+    return {"cca_id": cca_id, "decision": decision, "decision_source": REPRESENTATIVE_SOURCE, "status": c["status"],
+            "impact_tier": effective_tier(c), DECISION_DIGEST_KEY: c.get(DECISION_DIGEST_KEY), "ueg_logged": logged}
+
+
+def migration_pending(mandate_id: str) -> list[dict]:
+    """G87 (FU-2973): each Change Control migration approval bound to this mandate and not yet decided, read through
+    the existing listing (_list_changes): its id, its kind, its tier and its payload's digest."""
+    from agentic_core.migration import execute as _X
+    from agentic_core.ops import approvals as _A
+    out = []
+    for row in _list_changes():
+        if row.get("change_type") not in ("migration_step", "migration_consequential"):
+            continue
+        if row.get("status") not in ("submitted", "under_review"):
+            continue
+        c = _load_change(row["cca_id"])
+        p, _w = _A.payload_of(c or {})
+        if p is None or p.get("action_id") not in _X.KINDS or p.get("targets") != [mandate_id]:
+            continue
+        out.append({"cca_id": row["cca_id"], "kind": p["action_id"], "tier": str(row.get("impact_tier")).lower(),
+                    "payload_sha256": _A.digest(p), "args": p.get("args")})
+    return sorted(out, key=lambda r: r["cca_id"])
 
 
 @router.get("/impact/{cca_id}")

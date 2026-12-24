@@ -2008,6 +2008,24 @@
     "W724"
    ],
    "how": "Not captured: a made-up provision in the legislation publisher's shape, written by hand for the statute reader's guard (W724; its own first comment says so); nothing to capture again."
+  },
+  "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.fixture.json": {
+   "written_by": [
+    "G83"
+   ],
+   "how": "integration_tests/test_g83_records.py::test_g83_p104_ (G83, FU-3027) captures GET /api/v1/science/claims/{id} on a made-up claim with one link a person made and one a model made, sign-in off, a fresh data root, its ids and instants put to fixed words, and compares the fixture with the route on every run (G83_CAPTURE=1 writes it again)."
+  },
+  "apps/workstation-superapp/src/components/science/ScienceGmp.g83.fixture.json": {
+   "written_by": [
+    "G83"
+   ],
+   "how": "integration_tests/test_g83_records.py::test_g83_p1025_ (G83, FU-2820) captures GET /api/v1/science/gmp/panel's answers with sign-in on by monkeypatch, made-up accounts and stores in the test's folder, its instants fixed, and compares the fixture with them on every run (G83_CAPTURE=1 writes it again)."
+  },
+  "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.fixture.json": {
+   "written_by": [
+    "G83"
+   ],
+   "how": "integration_tests/test_g83_records.py::test_g83_p514_a16_ (G83, FU-3028, A16) captures the currency block of GET /api/v1/method/learning with the history unreadable, and compares the fixture with it on every run (G83_CAPTURE=1 writes it again)."
   }
  },
  "not_kept": {

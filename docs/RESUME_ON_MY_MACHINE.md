@@ -349,6 +349,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - At the first deploy, restoring the data disk once from its snapshot, watching (FU-1288).
     As you ruled on 2026-11-27, it is made after W1235 (the graceful shutdown) is deployed, at a quiet hour.
     As you ruled on 2026-11-28 (decision 14, W1696): a small item, at the first deploy.
+  - At the first deploy, the server fetching the 150 chosen duas' texts itself, for review accounts only (FU-2992;
+    your ruling of 23 Dec 2026: all as recommended, decision sheet A18): the steps are in docs/DEPLOYMENT.md, "The
+    Owner's acts at the first deploy of the finished build". The public sees nothing until a scholar approves each
+    entry (FU-2991).
   - At the first deploy, filing the record of the 27 lessons you ratified on 2026-11-22 on the server's store, which
     holds Change Control (FU-1907; your ruling of 2026-12-18, item 3). The request is already built and passes the
     route's own checks.
@@ -366,6 +370,13 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     stands, before 2027-01-10. W1732 built that ruling: the reviewer is not shown the chart, since the college's
     terms allow it only unmodified and in colour, and the cases that rely on it say they measure its recall. The
     run's step is in step 5 of the prompt.
+    Tried at your laptop sitting F on 2026-12-23 and stopped there: the laptop has 8 GB of memory and no model of
+    seven to eight billion parameters, so no run was made. It needs a machine with about 16 GB, before 2027-01-10
+    (G92).
+  - Whether to admit a published commentary (tafsir) of the Quran Foundation's (FU-1081): read on 2026-12-23, no
+    licence for any particular commentary was found; nothing is shown until you admit one (G92).
+  - Real customers after launch (FU-2922): ruled on 2026-12-23, "yes to all four (on the recommendation)"; until
+    sign-in is on, an entity's customers stay made-up only (G92).
   - What no round takes (ruling of 2026-11-19): the deploy on your Google Cloud project, the external-model key,
     and real money, which stays off until a compliance and KYC review by qualified people. On the evening of
     2026-11-20 you recorded outside models and real money as dated boundaries (P4.3, P4.6), so P4 completes
@@ -664,6 +675,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2979 (G60, W3128): at a sitting, if you choose, pin DuckDB's own environment (`scripts/worker_lock.py`); a round
     then runs its adapter once on a made-up staged file. Default if you say nothing: the lock stays pending and nothing
     is profiled.
+  - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
+    and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
+    behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.
   - FU-3012 and FU-3015 (G76, the reads of 22 Dec 2026): prayer-time differences for a scholar, never changed by AI:
     Canada 13 and 13 (the Fiqh Council of North America; the platform has 15 and 15), and Umm al-Qura's Isha in
     Ramadan 120 minutes (secondary sites; the platform has 90). Default if you say nothing: no parameter changes.
@@ -738,6 +752,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3038 (G84, FU-2924): a caller on the approved-callers list is admitted only while you have signed its
     admission; for any caller listed before G84, `python -m agentic_core.interop peers sign-digest PEER_ID`, sign it
     and type it into `peers signature PEER_ID`, or say none is listed. Default if you do nothing: it is refused.
+  - FU-3048 (G103): the Science reviewer among the AI testers cannot do its main task until a qualified reviewer sets
+    up the hazard screen. Have that done first, or rule that its composing steps are left out of the passes until then.
+    Default if you say nothing: the screen stays closed and that role's task counts as not done.
+  - FU-3049 (G103): the live pass's request limits were set for ten roles, and fourteen may now run live. Recommended:
+    keep the hundred requests and lower a live role's own stop from eight to seven, or run it over two days. Default if
+    you say nothing: the limits stay, and the live pass may stop before its last roles.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

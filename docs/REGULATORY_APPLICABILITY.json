@@ -155,7 +155,7 @@
     "money:subscription"
    ],
    "touches": "H25: real-money operation, off at launch (decision D1)",
-   "note": "No primary source is read in the tree yet; the provider's identity checks and terms come before any real charge. Not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754).",
+   "note": "No primary source is read in the tree yet; the provider's identity checks and terms come before any real charge. Not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754). Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (real money (H25) stays off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-money-subscription resolved by a professional's answer"
   },
   {
@@ -188,7 +188,7 @@
     "money:custody"
    ],
    "touches": "H25: never at launch",
-   "note": "Until 2026-12-23 no primary source was read in the tree; nothing holds real money for anyone. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved.",
+   "note": "Until 2026-12-23 no primary source was read in the tree; nothing holds real money for anyone. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (nothing holds real money for anyone at launch (H25)). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-money-custody resolved by a professional's answer"
   },
   {
@@ -223,7 +223,7 @@
     "money:tokenisation"
    ],
    "touches": "H25: never at launch",
-   "note": "Until 2026-12-23 no primary source was read in the tree. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved.",
+   "note": "Until 2026-12-23 no primary source was read in the tree. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (real money (H25) stays off at launch, and nothing is tokenised). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-money-tokenisation resolved by a professional's answer"
   },
   {
@@ -238,7 +238,7 @@
     "money:swf"
    ],
    "touches": "H25: never at launch",
-   "note": "No primary source is read in the tree yet; nothing of the fund is built.",
+   "note": "No primary source is read in the tree yet; nothing of the fund is built. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (nothing of the fund is built, and real money (H25) stays off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-money-swf resolved by a professional's answer"
   },
   {
@@ -255,7 +255,7 @@
     "incorporation"
    ],
    "touches": "H25 and every paid feature",
-   "note": "Read so far: the business names chapter (sole trader); incorporation itself is not read.",
+   "note": "Read so far: the business names chapter (sole trader); incorporation itself is not read. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (the sole-trader pack, every paid feature and forming a company stay switched off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-incorporation-trigger-1 resolved by a professional's answer"
   },
   {
@@ -272,7 +272,7 @@
     "eu:ai-act"
    ],
    "touches": "every hold, for an EU audience only",
-   "note": "Read so far: the Commission's announcement of the AI Omnibus; the Act's text is not read.",
+   "note": "Read so far: the Commission's announcement of the AI Omnibus; the Act's text is not read. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (no EU audience is admitted at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "trigger": "review before any EU audience",
    "release_item": "the applicability row eu-ai-act resolved by a professional's answer"
   },
@@ -290,7 +290,7 @@
     "eu:cyber-resilience"
    ],
    "touches": "every hold, for an EU audience only",
-   "note": "The Regulation was read by the Owner's laptop session (reported 2026-12-22): its rules apply from 11 December 2027 (docs/SOURCES.json, eu-cyber-resilience-act-2024-2847). The row stays unresolved. Read again on 2026-12-23 (the Owner's laptop session): Article 71 applies it from 11 December 2027, Article 14 from 11 September 2026 and Chapter IV from 11 June 2026 (paraphrased). Which of them reaches this platform is the professional's answer.",
+   "note": "The Regulation was read by the Owner's laptop session (reported 2026-12-22): its rules apply from 11 December 2027 (docs/SOURCES.json, eu-cyber-resilience-act-2024-2847). The row stays unresolved. Read again on 2026-12-23 (the Owner's laptop session): Article 71 applies it from 11 December 2027, Article 14 from 11 September 2026 and Chapter IV from 11 June 2026 (paraphrased). Which of them reaches this platform is the professional's answer. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (no EU audience is admitted at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "trigger": "review before any EU audience",
    "release_item": "the applicability row eu-cyber-resilience resolved by a professional's answer"
   }

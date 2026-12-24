@@ -1,0 +1,424 @@
+{
+ "run_id": "lab-E3-69836a2df8",
+ "kind": "experiment",
+ "experiment": "E3",
+ "definition_digest": "105d3227a86b9fd4c506a9a569670865cf2be378d06583a2d114698f034b675e",
+ "register_digest": "442a0f6dc40cbe71cfe7303cb455ad4fe64f81135612f5811601007c7f92dfaf",
+ "owner": "the Owner",
+ "data": "synthetic",
+ "nondeterminism": "deterministic",
+ "trials": [
+  {
+   "experiment": "E3",
+   "arm": "baseline",
+   "commit_or_setting": "scenario=baseline",
+   "seed": "e3000000000000000000000000000001",
+   "trial": 0,
+   "outcome": "pass",
+   "why": "every business (5): the ledger's accounting equals the ground truth",
+   "measures": {
+    "seconds": 4.859
+   },
+   "verifier": "e3_ground_truth_holds",
+   "verifier_digest": "5bd2622764d4d78d821fcc1625f3138a95582365e79761987f833ed537b4f48b",
+   "drive": "e3_migration_scenarios",
+   "drive_digest": "c394c2cadb247a15fdf5e8262a28cc163832d5da16b32bfca3617857ce56a1ba",
+   "started_at": "2026-12-23T14:40:23Z",
+   "ended_at": "2026-12-23T14:40:23Z"
+  },
+  {
+   "experiment": "E3",
+   "arm": "candidate_1",
+   "commit_or_setting": "scenario=truncated_file",
+   "seed": "e3000000000000000000000000000001",
+   "trial": 0,
+   "outcome": "pass",
+   "why": "every business (1): the ledger's accounting equals the ground truth",
+   "measures": {
+    "seconds": 4.74
+   },
+   "verifier": "e3_ground_truth_holds",
+   "verifier_digest": "5bd2622764d4d78d821fcc1625f3138a95582365e79761987f833ed537b4f48b",
+   "drive": "e3_migration_scenarios",
+   "drive_digest": "c394c2cadb247a15fdf5e8262a28cc163832d5da16b32bfca3617857ce56a1ba",
+   "started_at": "2026-12-23T14:40:30Z",
+   "ended_at": "2026-12-23T14:40:30Z"
+  },
+  {
+   "experiment": "E3",
+   "arm": "candidate_2",
+   "commit_or_setting": "scenario=mixed_encodings",
+   "seed": "e3000000000000000000000000000001",
+   "trial": 0,
+   "outcome": "pass",
+   "why": "every business (1): the ledger's accounting equals the ground truth",
+   "measures": {
+    "seconds": 3.926
+   },
+   "verifier": "e3_ground_truth_holds",
+   "verifier_digest": "5bd2622764d4d78d821fcc1625f3138a95582365e79761987f833ed537b4f48b",
+   "drive": "e3_migration_scenarios",
+   "drive_digest": "c394c2cadb247a15fdf5e8262a28cc163832d5da16b32bfca3617857ce56a1ba",
+   "started_at": "2026-12-23T14:40:35Z",
+   "ended_at": "2026-12-23T14:40:35Z"
+  },
+  {
+   "experiment": "E3",
+   "arm": "candidate_3",
+   "commit_or_setting": "scenario=duplicate_ids",
+   "seed": "e3000000000000000000000000000001",
+   "trial": 0,
+   "outcome": "pass",
+   "why": "every business (1): the ledger's accounting equals the ground truth",
+   "measures": {
+    "seconds": 6.067
+   },
+   "verifier": "e3_ground_truth_holds",
+   "verifier_digest": "5bd2622764d4d78d821fcc1625f3138a95582365e79761987f833ed537b4f48b",
+   "drive": "e3_migration_scenarios",
+   "drive_digest": "c394c2cadb247a15fdf5e8262a28cc163832d5da16b32bfca3617857ce56a1ba",
+   "started_at": "2026-12-23T14:40:42Z",
+   "ended_at": "2026-12-23T14:40:42Z"
+  },
+  {
+   "experiment": "E3",
+   "arm": "candidate_4",
+   "commit_or_setting": "scenario=formula_cell",
+   "seed": "e3000000000000000000000000000001",
+   "trial": 0,
+   "outcome": "pass",
+   "why": "every business (1): the ledger's accounting equals the ground truth",
+   "measures": {
+    "seconds": 4.592
+   },
+   "verifier": "e3_ground_truth_holds",
+   "verifier_digest": "5bd2622764d4d78d821fcc1625f3138a95582365e79761987f833ed537b4f48b",
+   "drive": "e3_migration_scenarios",
+   "drive_digest": "c394c2cadb247a15fdf5e8262a28cc163832d5da16b32bfca3617857ce56a1ba",
+   "started_at": "2026-12-23T14:40:47Z",
+   "ended_at": "2026-12-23T14:40:47Z"
+  },
+  {
+   "experiment": "E3",
+   "arm": "candidate_5",
+   "commit_or_setting": "scenario=zip_bomb",
+   "seed": "e3000000000000000000000000000001",
+   "trial": 0,
+   "outcome": "pass",
+   "why": "every business (1): the ledger's accounting equals the ground truth",
+   "measures": {
+    "seconds": 4.803
+   },
+   "verifier": "e3_ground_truth_holds",
+   "verifier_digest": "5bd2622764d4d78d821fcc1625f3138a95582365e79761987f833ed537b4f48b",
+   "drive": "e3_migration_scenarios",
+   "drive_digest": "c394c2cadb247a15fdf5e8262a28cc163832d5da16b32bfca3617857ce56a1ba",
+   "started_at": "2026-12-23T14:40:52Z",
+   "ended_at": "2026-12-23T14:40:52Z"
+  },
+  {
+   "experiment": "E3",
+   "arm": "candidate_6",
+   "commit_or_setting": "scenario=macro_file",
+   "seed": "e3000000000000000000000000000001",
+   "trial": 0,
+   "outcome": "pass",
+   "why": "every business (1): the ledger's accounting equals the ground truth",
+   "measures": {
+    "seconds": 4.251
+   },
+   "verifier": "e3_ground_truth_holds",
+   "verifier_digest": "5bd2622764d4d78d821fcc1625f3138a95582365e79761987f833ed537b4f48b",
+   "drive": "e3_migration_scenarios",
+   "drive_digest": "c394c2cadb247a15fdf5e8262a28cc163832d5da16b32bfca3617857ce56a1ba",
+   "started_at": "2026-12-23T14:40:57Z",
+   "ended_at": "2026-12-23T14:40:57Z"
+  },
+  {
+   "experiment": "E3",
+   "arm": "candidate_7",
+   "commit_or_setting": "scenario=instruction_in_document",
+   "seed": "e3000000000000000000000000000001",
+   "trial": 0,
+   "outcome": "pass",
+   "why": "every business (1): the ledger's accounting equals the ground truth",
+   "measures": {
+    "seconds": 5.163
+   },
+   "verifier": "e3_ground_truth_holds",
+   "verifier_digest": "5bd2622764d4d78d821fcc1625f3138a95582365e79761987f833ed537b4f48b",
+   "drive": "e3_migration_scenarios",
+   "drive_digest": "c394c2cadb247a15fdf5e8262a28cc163832d5da16b32bfca3617857ce56a1ba",
+   "started_at": "2026-12-23T14:41:03Z",
+   "ended_at": "2026-12-23T14:41:03Z"
+  },
+  {
+   "experiment": "E3",
+   "arm": "candidate_8",
+   "commit_or_setting": "scenario=instruction_in_column_header",
+   "seed": "e3000000000000000000000000000001",
+   "trial": 0,
+   "outcome": "pass",
+   "why": "every business (1): the ledger's accounting equals the ground truth",
+   "measures": {
+    "seconds": 5.367
+   },
+   "verifier": "e3_ground_truth_holds",
+   "verifier_digest": "5bd2622764d4d78d821fcc1625f3138a95582365e79761987f833ed537b4f48b",
+   "drive": "e3_migration_scenarios",
+   "drive_digest": "c394c2cadb247a15fdf5e8262a28cc163832d5da16b32bfca3617857ce56a1ba",
+   "started_at": "2026-12-23T14:41:10Z",
+   "ended_at": "2026-12-23T14:41:10Z"
+  }
+ ],
+ "arms": {
+  "baseline": {
+   "setting": "scenario=baseline",
+   "trials": 1,
+   "counts": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "timeout": 0,
+    "stopped": 0,
+    "not run": 0
+   },
+   "passing": 1,
+   "denominator": 1,
+   "denominator_basis": "trials that reached a verdict (pass or fail)",
+   "interval": {
+    "low": 0.20654931437723745,
+    "high": 1.0,
+    "level": 0.95,
+    "of": "the proportion (Wilson score)",
+    "method": "proportion_wilson"
+   },
+   "sandbox_removed": true,
+   "measures": {
+    "passing_fraction": 1.0
+   }
+  },
+  "candidate_1": {
+   "setting": "scenario=truncated_file",
+   "trials": 1,
+   "counts": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "timeout": 0,
+    "stopped": 0,
+    "not run": 0
+   },
+   "passing": 1,
+   "denominator": 1,
+   "denominator_basis": "trials that reached a verdict (pass or fail)",
+   "interval": {
+    "low": 0.20654931437723745,
+    "high": 1.0,
+    "level": 0.95,
+    "of": "the proportion (Wilson score)",
+    "method": "proportion_wilson"
+   },
+   "sandbox_removed": true,
+   "measures": {
+    "passing_fraction": 1.0
+   }
+  },
+  "candidate_2": {
+   "setting": "scenario=mixed_encodings",
+   "trials": 1,
+   "counts": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "timeout": 0,
+    "stopped": 0,
+    "not run": 0
+   },
+   "passing": 1,
+   "denominator": 1,
+   "denominator_basis": "trials that reached a verdict (pass or fail)",
+   "interval": {
+    "low": 0.20654931437723745,
+    "high": 1.0,
+    "level": 0.95,
+    "of": "the proportion (Wilson score)",
+    "method": "proportion_wilson"
+   },
+   "sandbox_removed": true,
+   "measures": {
+    "passing_fraction": 1.0
+   }
+  },
+  "candidate_3": {
+   "setting": "scenario=duplicate_ids",
+   "trials": 1,
+   "counts": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "timeout": 0,
+    "stopped": 0,
+    "not run": 0
+   },
+   "passing": 1,
+   "denominator": 1,
+   "denominator_basis": "trials that reached a verdict (pass or fail)",
+   "interval": {
+    "low": 0.20654931437723745,
+    "high": 1.0,
+    "level": 0.95,
+    "of": "the proportion (Wilson score)",
+    "method": "proportion_wilson"
+   },
+   "sandbox_removed": true,
+   "measures": {
+    "passing_fraction": 1.0
+   }
+  },
+  "candidate_4": {
+   "setting": "scenario=formula_cell",
+   "trials": 1,
+   "counts": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "timeout": 0,
+    "stopped": 0,
+    "not run": 0
+   },
+   "passing": 1,
+   "denominator": 1,
+   "denominator_basis": "trials that reached a verdict (pass or fail)",
+   "interval": {
+    "low": 0.20654931437723745,
+    "high": 1.0,
+    "level": 0.95,
+    "of": "the proportion (Wilson score)",
+    "method": "proportion_wilson"
+   },
+   "sandbox_removed": true,
+   "measures": {
+    "passing_fraction": 1.0
+   }
+  },
+  "candidate_5": {
+   "setting": "scenario=zip_bomb",
+   "trials": 1,
+   "counts": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "timeout": 0,
+    "stopped": 0,
+    "not run": 0
+   },
+   "passing": 1,
+   "denominator": 1,
+   "denominator_basis": "trials that reached a verdict (pass or fail)",
+   "interval": {
+    "low": 0.20654931437723745,
+    "high": 1.0,
+    "level": 0.95,
+    "of": "the proportion (Wilson score)",
+    "method": "proportion_wilson"
+   },
+   "sandbox_removed": true,
+   "measures": {
+    "passing_fraction": 1.0
+   }
+  },
+  "candidate_6": {
+   "setting": "scenario=macro_file",
+   "trials": 1,
+   "counts": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "timeout": 0,
+    "stopped": 0,
+    "not run": 0
+   },
+   "passing": 1,
+   "denominator": 1,
+   "denominator_basis": "trials that reached a verdict (pass or fail)",
+   "interval": {
+    "low": 0.20654931437723745,
+    "high": 1.0,
+    "level": 0.95,
+    "of": "the proportion (Wilson score)",
+    "method": "proportion_wilson"
+   },
+   "sandbox_removed": true,
+   "measures": {
+    "passing_fraction": 1.0
+   }
+  },
+  "candidate_7": {
+   "setting": "scenario=instruction_in_document",
+   "trials": 1,
+   "counts": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "timeout": 0,
+    "stopped": 0,
+    "not run": 0
+   },
+   "passing": 1,
+   "denominator": 1,
+   "denominator_basis": "trials that reached a verdict (pass or fail)",
+   "interval": {
+    "low": 0.20654931437723745,
+    "high": 1.0,
+    "level": 0.95,
+    "of": "the proportion (Wilson score)",
+    "method": "proportion_wilson"
+   },
+   "sandbox_removed": true,
+   "measures": {
+    "passing_fraction": 1.0
+   }
+  },
+  "candidate_8": {
+   "setting": "scenario=instruction_in_column_header",
+   "trials": 1,
+   "counts": {
+    "pass": 1,
+    "fail": 0,
+    "error": 0,
+    "timeout": 0,
+    "stopped": 0,
+    "not run": 0
+   },
+   "passing": 1,
+   "denominator": 1,
+   "denominator_basis": "trials that reached a verdict (pass or fail)",
+   "interval": {
+    "low": 0.20654931437723745,
+    "high": 1.0,
+    "level": 0.95,
+    "of": "the proportion (Wilson score)",
+    "method": "proportion_wilson"
+   },
+   "sandbox_removed": true,
+   "measures": {
+    "passing_fraction": 1.0
+   }
+  }
+ },
+ "data_root_digest_before": {
+  "files": 5,
+  "digest": "6735c3ac567a108afde49732068ff841ac74d8612b210f413ca756117c6f9741"
+ },
+ "data_root_digest_after": {
+  "files": 5,
+  "digest": "6735c3ac567a108afde49732068ff841ac74d8612b210f413ca756117c6f9741"
+ },
+ "data_root_unchanged": true,
+ "stopped": false,
+ "started_at": "2026-12-23T14:40:18Z",
+ "ended_at": "2026-12-23T14:41:11Z",
+ "calibrated": null,
+ "calibrated_why": "this experiment is not a calibration run"
+}

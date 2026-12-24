@@ -340,6 +340,11 @@
    "page": "/centre",
    "view": "owner",
    "try": "open the Centre page's MCP grants: no outside MCP connector is admitted; each waits on its PERMITTED_USE row and your dated decision, after the final audit"
+  },
+  "H69": {
+   "page": "/science",
+   "view": "owner",
+   "try": "open Science's Manage tab and read the GMP panel: the made-up QA roster and records with who signed each, never a record's text; no word says GMP-compliant, certified or QA-approved"
   }
  },
  "features": {

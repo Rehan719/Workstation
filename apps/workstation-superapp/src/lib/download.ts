@@ -27,6 +27,25 @@ export async function downloadExport(url: string, fallbackName: string): Promise
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+//  Merged round G87 (FU-2743) - a file MADE by a person's act (a POST: a migration bundle, an exit), handed to the
+//  browser the same way; the answer's headers are returned so the page can say what the server said beside the file
+//  (a bundle's statement and its omissions). A refusal says the server's reason, as above.
+export async function postDownload(url: string, fallbackName: string): Promise<{ get(name: string): string | null }> {
+  const r = await fetch(url, { method: 'POST' });
+  if (!r.ok) throw await refused(r);
+  const blob = await r.blob();
+  if (typeof URL.createObjectURL === 'function') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fallbackName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  return r.headers;
+}
+
 // Open an exported document in a new tab (HTML/slides) — same bearer-carrying path.
 export async function openExport(url: string): Promise<void> {
   const r = await fetch(url);

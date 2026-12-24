@@ -38,7 +38,10 @@ KINDS = (
               "a model never writes it")},
 )
 REFUSED = (
-    ("quran-foundation-tafsir-terms", "a tafsir is a source only with its licence row: these terms are named, not read"),
+    #  merged round G92 (FU-2981): the publisher's pages were read on 2026-12-23 and state no licence for any particular
+    #  commentary; the row permits nothing and only the Owner admits a work (FU-1081), so a tafsir is still no source
+    ("quran-foundation-tafsir-terms", "a tafsir is a source only with its licence row: the publisher's pages were read "
+                                      "and state no licence for any commentary, and none is admitted"),
     ("tarteel-qul-data", "no terms for the data are stated: not to be used until written permission is held"),
     ("everyayah-audio", "no licence, terms or statement of source was found: not to be used"),
 )

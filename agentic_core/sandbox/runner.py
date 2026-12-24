@@ -591,6 +591,37 @@ def box_reads(name: str, tree: pathlib.Path) -> List[str]:
     return sorted(set(_modules(tree)) | {pre})
 
 
+#  merged round G85 (FU-3021, P15.14) - THE WORKSPACE PACKAGES IN THE BOX. node_modules/@workstation/<name> is a link
+#  into the tree's packages/<name>; the box binds the live node_modules read-only but never the live tree, so a test
+#  importing a workspace package did not resolve. box_packages shows the COPY's packages/<name> (the candidate's own,
+#  never the live tree's) read-only at each link's target (namespace.wrap copy_at). A link that leads anywhere but the
+#  tree's own packages/ folder, or to a package the copy does not hold, is shown nothing (it stays unresolved).
+WORKSPACE_SCOPE = "@workstation"
+
+
+def box_packages(name: str, tree: pathlib.Path, copy: pathlib.Path) -> List[tuple]:
+    """FU-3021 - for a Node command, [(the copy's packages/<name>, the link's target)] for each workspace package link
+    of the tree's node_modules; for every other command, nothing."""
+    if name not in NODE_COMMANDS:
+        return []
+    base, packages = _real(tree), os.path.join(_real(tree), "packages")
+    out = set()
+    for m in _modules(tree):
+        scope = pathlib.Path(m) / WORKSPACE_SCOPE
+        if not scope.is_dir():
+            continue
+        for link in sorted(scope.iterdir()):
+            if not link.is_symlink():
+                continue
+            target = os.path.realpath(str(link))
+            if os.path.dirname(target) != packages:
+                continue                                 # only the tree's own packages/<name>, one level down
+            mine = pathlib.Path(copy) / os.path.relpath(target, base)
+            if mine.is_dir() and not mine.is_symlink() and _real(mine).startswith(_real(copy) + os.sep):
+                out.add((str(mine), target))
+    return sorted(out)
+
+
 VITE_TEMP = ".vite-temp"
 
 
@@ -797,6 +828,7 @@ def run(spec: Any, *, job_id: str, tree: Optional[pathlib.Path] = None, stop: Op
                 argv = _ns3009.wrap(c["argv"], copy=copy, work=pathlib.Path(work), env=env, cwd=copy / c["cwd"],
                                     tree=tree, extra_ro=box_reads(c["name"], tree),   # FU-2622 (merged round G72)
                                     work_at=box_writes(c["name"], tree, pathlib.Path(work)),
+                                    copy_at=box_packages(c["name"], tree, copy),     # FU-3021 (merged round G85)
                                     own_hosts=c["name"] in NODE_COMMANDS)
             r = contain.run_argv(argv, str(copy / c["cwd"]), env, min(c["timeout"], left), stop=halt,
                                  cpu_seconds=c["cpu_seconds"], address_mb=c["address_mb"])

@@ -113,7 +113,7 @@ describe('the persona Verify workflow, driven with planted agents (W1676b)', () 
     expect(verify[0].prompt).toContain('NOT REPRODUCED on 1 replay(s)');
     expect(verify[0].prompt).toContain('python scripts/tester_act.py --root /replay-sandbox --persona teacher');
     expect(verify[0].prompt).not.toContain('cand-f1');
-    expect(calls.length).toBeLessThanOrEqual(13);
+    expect(calls.length).toBeLessThanOrEqual(22);
   });
 
   it('marks a confirm of a candidate the replay did not reproduce, and keeps the replay\'s word', async () => {

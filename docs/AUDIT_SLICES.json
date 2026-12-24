@@ -13,6 +13,12 @@
    ],
    "pages": [
     "./pages/enterprise"
+   ],
+   "tester_roles": [
+    "enterprise-participant",
+    "enterprise-founder",
+    "commercial",
+    "misuse-tester"
    ]
   },
   {
@@ -22,7 +28,12 @@
     "agentic_core.api.deliverables",
     "agentic_core.api.entity_specialists"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "enterprise-participant",
+    "enterprise-founder",
+    "prospective-customer"
+   ]
   },
   {
    "id": "economy",
@@ -36,7 +47,12 @@
     "agentic_core.api.comms",
     "agentic_core.api.notifications"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "enterprise-participant",
+    "funder",
+    "commercial"
+   ]
   },
   {
    "id": "capital-pricing-payments",
@@ -49,7 +65,12 @@
     "agentic_core.economy.qep_trust",
     "agentic_core.economy.qep_movements"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "funder",
+    "owner-administrator",
+    "commercial"
+   ]
   },
   {
    "id": "marketplace",
@@ -62,6 +83,11 @@
    "pages": [
     "./pages/marketplace",
     "./pages/payments"
+   ],
+   "tester_roles": [
+    "enterprise-participant",
+    "commercial",
+    "misuse-tester"
    ]
   },
   {
@@ -74,6 +100,11 @@
    ],
    "pages": [
     "./pages/synthesis"
+   ],
+   "tester_roles": [
+    "enterprise-founder",
+    "commercial",
+    "prospective-customer"
    ]
   },
   {
@@ -86,7 +117,11 @@
     "agentic_core.api.ai_orchestration",
     "agentic_core.api.describe"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "science-reviewer",
+    "enterprise-founder"
+   ]
   },
   {
    "id": "projects-and-workspace",
@@ -100,6 +135,12 @@
    ],
    "pages": [
     "./pages/projects"
+   ],
+   "tester_roles": [
+    "teacher",
+    "enterprise-participant",
+    "prospective-customer",
+    "disabled-user"
    ]
   },
   {
@@ -111,7 +152,10 @@
     "agentic_core.api.agreements",
     "agentic_core.api.assets"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "law-reviewer"
+   ]
   },
   {
    "id": "care",
@@ -119,7 +163,11 @@
    "modules": [
     "agentic_core.api.care"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "care-reviewer",
+    "disabled-user"
+   ]
   },
   {
    "id": "education",
@@ -127,7 +175,12 @@
    "modules": [
     "agentic_core.api.education"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "teacher",
+    "prospective-customer",
+    "disabled-user"
+   ]
   },
   {
    "id": "employment-and-career",
@@ -136,7 +189,10 @@
     "agentic_core.api.employment",
     "agentic_core.api.career"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "employment-reviewer"
+   ]
   },
   {
    "id": "science",
@@ -144,7 +200,11 @@
    "modules": [
     "agentic_core.api.science"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "science-reviewer",
+    "prospective-customer"
+   ]
   },
   {
    "id": "religion",
@@ -173,7 +233,11 @@
     "agentic_core.api.qep_teaching",
     "agentic_core.live.share_routes"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "adult-learner",
+    "scholar"
+   ]
   },
   {
    "id": "quran-children-and-scholar",
@@ -188,6 +252,13 @@
    ],
    "pages": [
     "./pages/children"
+   ],
+   "tester_roles": [
+    "adult-learner",
+    "child-learner",
+    "scholar",
+    "funder",
+    "parent-guardian"
    ]
   },
   {
@@ -199,6 +270,14 @@
    ],
    "pages": [
     "./pages/domains"
+   ],
+   "tester_roles": [
+    "teacher",
+    "science-reviewer",
+    "law-reviewer",
+    "care-reviewer",
+    "employment-reviewer",
+    "prospective-customer"
    ]
   },
   {
@@ -211,6 +290,11 @@
    ],
    "pages": [
     "./pages/support"
+   ],
+   "tester_roles": [
+    "care-reviewer",
+    "misuse-tester",
+    "support-moderation"
    ]
   },
   {
@@ -227,6 +311,11 @@
    ],
    "pages": [
     "./pages/governance"
+   ],
+   "tester_roles": [
+    "law-reviewer",
+    "owner-administrator",
+    "developer"
    ]
   },
   {
@@ -240,7 +329,11 @@
     "agentic_core.api.instrument_cell",
     "agentic_core.api.minimisation"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "enterprise-founder",
+    "owner-administrator"
+   ]
   },
   {
    "id": "native-ai",
@@ -249,7 +342,12 @@
     "agentic_core.api.native_ai",
     "agentic_core.api.tools"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "science-reviewer",
+    "owner-administrator",
+    "developer"
+   ]
   },
   {
    "id": "cognition",
@@ -264,6 +362,10 @@
    ],
    "pages": [
     "./pages/cognitive"
+   ],
+   "tester_roles": [
+    "science-reviewer",
+    "developer"
    ]
   },
   {
@@ -281,6 +383,10 @@
    ],
    "pages": [
     "./pages/organism"
+   ],
+   "tester_roles": [
+    "owner-administrator",
+    "deployment-operations"
    ]
   },
   {
@@ -294,6 +400,10 @@
    ],
    "pages": [
     "./pages/evolution"
+   ],
+   "tester_roles": [
+    "owner-administrator",
+    "developer"
    ]
   },
   {
@@ -305,11 +415,15 @@
     "agentic_core.api.mega_project",
     "agentic_core.api.cycles"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "enterprise-founder",
+    "commercial"
+   ]
   },
   {
    "id": "fabric-and-operations",
-   "holds": "the resource fabric, operations, management systems and digital twins, and the A2A Agent Card built from the fabric's registrations, read internally (W3306, merged round G26); and the one Centre page's reads (W3121, W3333; merged round G41): the protocols' computed states, the coverage matrix and the MCP grants tab",
+   "holds": "the resource fabric, operations, management systems and digital twins, and the A2A Agent Card built from the fabric's registrations, read internally (W3306, merged round G26); and the one Centre page's reads (W3121, W3333; merged round G41): the protocols' computed states, the coverage matrix and the MCP grants tab; and a person's acts on it with its reviewer-safe reads (merged round G88): the scoped stop, an administrator's peer moves, the Agent Card and the capability lifecycle read by the review accounts",
    "modules": [
     "agentic_core.api.resource_fabric",
     "agentic_core.api.operational_excellence",
@@ -317,10 +431,15 @@
     "agentic_core.api.digital_twin",
     "agentic_core.api.mesh",
     "agentic_core.api.agent_card",
-    "agentic_core.api.collaboration"
+    "agentic_core.api.collaboration",
+    "agentic_core.api.centre_acts"
    ],
    "pages": [
     "./pages/centre"
+   ],
+   "tester_roles": [
+    "owner-administrator",
+    "deployment-operations"
    ]
   },
   {
@@ -334,6 +453,10 @@
    ],
    "pages": [
     "./pages/developers"
+   ],
+   "tester_roles": [
+    "developer",
+    "misuse-tester"
    ]
   },
   {
@@ -351,6 +474,10 @@
    "pages": [
     "./pages/create",
     "./pages/coe"
+   ],
+   "tester_roles": [
+    "enterprise-founder",
+    "owner-administrator"
    ]
   },
   {
@@ -362,7 +489,11 @@
     "agentic_core.catalog.api",
     "agentic_core.catalog.bto"
    ],
-   "pages": []
+   "pages": [],
+   "tester_roles": [
+    "developer",
+    "commercial"
+   ]
   },
   {
    "id": "platform",
@@ -383,6 +514,13 @@
     "./pages",
     "inline",
     "./pages/qep"
+   ],
+   "tester_roles": [
+    "owner-administrator",
+    "deployment-operations",
+    "disabled-user",
+    "misuse-tester",
+    "support-moderation"
    ]
   }
  ],
@@ -408,6 +546,8 @@
     "agentic_core.mcp.material",
     "agentic_core.mcp.perimeter",
     "agentic_core.mcp.projections",
+    "agentic_core.mcp.remote",
+    "agentic_core.mcp.remote_auth",
     "agentic_core.mcp.server",
     "agentic_core.mcp.servers",
     "agentic_core.mcp.tasks",

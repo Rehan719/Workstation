@@ -36,6 +36,18 @@
                                               the ten steps and the five levels three-valued with their basis, the
                                               panels, imported identifiers fenced; no percentage or single score.
                                               Both are held (H66, the one Centre page) for the review accounts
+  G87 (P16.23; FU-2640, FU-2713, FU-2730, FU-2743, FU-2973): the representative's acts and views on the Command
+  Centre, every one held with the page (H66) and entered through _g87_enter (a person; the hold; the mandate's reach,
+  another's id the unknown id's 404; an act the current representative's, an administrator under a grant reads only):
+  GET  /{id}/approvals, POST /{id}/approvals/{cca_id}/decide   Change Control's waiting migration approvals; a MEDIUM
+                                              step decided by the representative, the payload's digest typed back
+  POST /{id}/release, /{id}/crosswalk/decide, /{id}/spec/accept, /{id}/spec/run
+  GET  /{id}/authority, /{id}/fidelity, /{id}/fidelity/{ledger_id}/lineage, /{id}/equivalence (never ordered by a
+                                              measure); POST /{id}/authority/{register|plan|advance|revert},
+                                              /{id}/fidelity/account, /{id}/fidelity/reconcile,
+                                              /{id}/equivalence/{propose|decide}, /{id}/sources/sql/resume
+  GET  /bundles/terms                         the fixed sentences the page shows beside export, exit and a person's own
+                                              bundle (each bundle's answer carries its statement and omissions)
 Each bundle is handed to the person who asked, in the answer, and the server's copy is removed once sent: nothing is
 sent anywhere else. A restore is never a route: migration/restore.py, run on the machine into a fresh data root.
 
@@ -106,11 +118,27 @@ def _bundle_answer(made: Dict[str, Any], tasks: BackgroundTasks,
             pass
     b = made["manifest"]["bundle"]
     headers = {"x-bundle-id": str(made["bundle_id"]), "x-bundle-digest": str(b["manifest_digest"]),
-               "x-bundle-format": str(made["manifest"]["format"])}
+               "x-bundle-format": str(made["manifest"]["format"]),
+               #  G87 (FU-2743): the page shows the fixed statement and every omission with its reason (ASCII JSON)
+               "x-bundle-statement": str(b.get("statement") or ""),
+               "x-bundle-omitted": _omitted_header(made["manifest"].get("omitted") or [])}
     if extra:
         headers.update({k: str(v) for k, v in extra.items()})
     tasks.add_task(_gone)
     return FileResponse(path, media_type="application/zip", filename=f"{made['bundle_id']}.zip", headers=headers)
+
+
+OMITTED_ROWS_MOST = 40
+
+
+def _omitted_header(rows: Any) -> str:
+    """G87 (FU-2743): a bundle's omissions for the page, as ASCII JSON ({path, why, count} each, the first
+    OMITTED_ROWS_MOST, and how many more): the manifest in the zip holds them all."""
+    import json
+    rows = [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
+    shown = [{"path": str(r.get("path"))[:120], "why": str(r.get("why"))[:300], "count": r.get("count")}
+             for r in rows[:OMITTED_ROWS_MOST]]
+    return json.dumps({"rows": shown, "more": max(0, len(rows) - len(shown))}, ensure_ascii=True)
 
 
 def _bundle_refused(e: Exception) -> HTTPException:
@@ -404,3 +432,293 @@ def _valid_mandate_id(mandate_id: Any) -> bool:
     from agentic_core.migration import mandate as M
     return M.valid_id(mandate_id)
 
+
+
+# ── merged round G87 (FU-2640, FU-2713, FU-2730, FU-2973; P16.23): the representative's acts on the Command Centre ───
+#  Each route below is the Command Centre's (the one Centre page, held: H66) and so stays behind its hold. An ACT is the
+#  mandate's current representative's, a person (spec.person_refusal: never a model, a loop principal, the biobus, an
+#  MCP client or a key): another person, and an administrator without a current grant, meet the unknown id's 404 (as
+#  crosswalk.reach answers); an administrator under a grant reads, and is refused an act (403). A VIEW is reached as
+#  crosswalk.reach allows. The library functions each route calls check the person and the mandate again themselves.
+REP_ONLY = "the mandate's representative acts here; an administrator under a grant reads only"
+
+
+def _g87_refused(e: Exception) -> HTTPException:
+    status = getattr(e, "status", 422)
+    if status == 404:
+        return _missing()
+    return HTTPException(status_code=status, detail=str(e))
+
+
+def _g87_enter(user: Any, mandate_id: str, act: bool) -> Dict[str, Any]:
+    """A person (403 otherwise), the hold (423), a well-formed id, then the mandate's reach (404 as unknown); for an act,
+    the current representative (403 for an administrator under a grant)."""
+    from agentic_core.migration import crosswalk as XW, mandate as M, spec as S
+    why = S.person_refusal(user)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    _centre_hold(user)
+    if not _valid_mandate_id(mandate_id):
+        raise _missing()
+    try:
+        rec = XW.reach(mandate_id, user, "write" if act else "read", kind="migration_mandate")
+    except XW.Refused as e:
+        raise _g87_refused(e) from None
+    if act and not M.is_representative(user, rec):
+        raise HTTPException(status_code=403, detail=REP_ONLY)
+    return rec
+
+
+def _body(body: Any, allowed: set, required: set) -> Dict[str, Any]:
+    b = body if isinstance(body, dict) else {}
+    extra = sorted(set(b) - allowed)
+    missing = sorted(required - set(b))
+    if extra or missing:
+        raise HTTPException(status_code=422, detail=f"the body is {{{', '.join(sorted(allowed))}}}; "
+                                                    f"{', '.join(sorted(required))} required")
+    return b
+
+
+def _said(mandate_id: str, out: Any, key: str = "result") -> dict:
+    from agentic_core.migration import SENTENCE, mandate as M
+    return {"api": M.API, "mandate_id": mandate_id, key: out, "sentence": SENTENCE}
+
+
+# FU-2640 and FU-2973 - the approvals waiting in Change Control, and the representative's own MEDIUM decision
+@router.get("/{mandate_id}/approvals")
+async def mandate_approvals(mandate_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    """The Change Control migration approvals bound to this mandate and not yet decided (ids, kind, tier, digest)."""
+    from agentic_core.migration import centre as CC
+    _g87_enter(user, mandate_id, act=False)
+    return _said(mandate_id, CC.pending(mandate_id), "approvals")
+
+
+@router.post("/{mandate_id}/approvals/{cca_id}/decide")
+async def decide_approval(mandate_id: str, cca_id: str, body: Dict[str, Any],
+                          user: dict | None = Depends(get_current_user)) -> dict:
+    """FU-2640: the representative decides their own mandate's MEDIUM step ({decision, payload_sha256} typed back),
+    recorded on the Change Control record as their decision (api/change_control.representative_decision)."""
+    from agentic_core.api import change_control as CCA
+    b = _body(body, {"decision", "payload_sha256"}, {"decision", "payload_sha256"})
+    _g87_enter(user, mandate_id, act=True)
+    return _said(mandate_id, CCA.representative_decision(cca_id, b["decision"], b["payload_sha256"], user,
+                                                         mandate_id), "decision")
+
+
+# FU-2713 - release, a crosswalk exception decided, a spec line accepted, a spec run over the zones
+@router.post("/{mandate_id}/release")
+async def release_upload(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
+    """A quarantined upload released on a person's migration.release approval ({item_id, approval_id})."""
+    from agentic_core.migration import staging as ST
+    b = _body(body, {"item_id", "approval_id"}, {"item_id", "approval_id"})
+    _g87_enter(user, mandate_id, act=True)
+    try:
+        return _said(mandate_id, ST.release(mandate_id, str(b["item_id"]), str(b["approval_id"])), "item")
+    except ST.Refused as e:
+        raise _g87_refused(e) from None
+
+
+@router.post("/{mandate_id}/crosswalk/decide")
+async def decide_exception(mandate_id: str, body: Dict[str, Any],
+                           user: dict | None = Depends(get_current_user)) -> dict:
+    """A crosswalk exception decided by the representative ({exception_id, ws_id (a candidate, or null for a new id),
+    approval_id?}: joining a person's record needs the HIGH migration.remediate_sensitive, ratified)."""
+    from agentic_core.migration import crosswalk as XW
+    b = _body(body, {"exception_id", "ws_id", "approval_id"}, {"exception_id", "ws_id"})
+    _g87_enter(user, mandate_id, act=True)
+    try:
+        return _said(mandate_id, XW.decide(mandate_id, str(b["exception_id"]), b["ws_id"], by=user,
+                                           approval_id=b.get("approval_id")), "entry")
+    except XW.Refused as e:
+        raise _g87_refused(e) from None
+
+
+@router.post("/{mandate_id}/spec/accept")
+async def accept_spec_line(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)
+                           ) -> dict:
+    """A proposed spec line accepted by a person ({spec, line_id}): the spec's next version, sealed."""
+    from agentic_core.migration import spec as S
+    b = _body(body, {"spec", "line_id"}, {"spec", "line_id"})
+    _g87_enter(user, mandate_id, act=True)
+    try:
+        return _said(mandate_id, S.accept_line(b["spec"], str(b["line_id"]), by=user), "spec")
+    except S.Refused as e:
+        raise _g87_refused(e) from None
+
+
+@router.post("/{mandate_id}/spec/run")
+async def run_spec(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
+    """A sealed spec run over the zones ({spec, object?}): raw to normalised, then normalised to validated; a record a
+    line cannot map, or a rule fails, stays with its reason as an exception for a person."""
+    from agentic_core.migration import spec as S, staging as ST
+    b = _body(body, {"spec", "object"}, {"spec"})
+    _g87_enter(user, mandate_id, act=True)
+    obj = b.get("object")
+    try:
+        n = ST.normalise(mandate_id, b["spec"], object_name=obj)
+        v = ST.validate(mandate_id, b["spec"], object_name=obj)
+    except (ST.Refused, S.Refused) as e:
+        raise _g87_refused(e) from None
+    return _said(mandate_id, {"normalised": n, "validated": v}, "run")
+
+
+# FU-2730 - the authority register, the fidelity ledger, the equivalence matrix and a paused SQLite source
+@router.get("/{mandate_id}/authority")
+async def authority_view(mandate_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    from agentic_core.migration import authority as AU, crosswalk as XW
+    _g87_enter(user, mandate_id, act=False)
+    try:
+        return _said(mandate_id, {**AU.view(mandate_id, user), "export": AU.export_list(mandate_id, user)},
+                     "authority")
+    except (AU.Refused, XW.Refused) as e:
+        raise _g87_refused(e) from None
+
+
+@router.post("/{mandate_id}/authority/{act}")
+async def authority_act(mandate_id: str, act: str, body: Dict[str, Any],
+                        user: dict | None = Depends(get_current_user)) -> dict:
+    """register {object_type, system_of_record?}; plan {function, object_types}; advance {function, to, approval_id?};
+    revert {function, approval_id}: each a person's act (authorised and revert on a person's migration.cutover)."""
+    from agentic_core.migration import authority as AU
+    shapes = {"register": ({"object_type", "system_of_record"}, {"object_type"}),
+              "plan": ({"function", "object_types"}, {"function", "object_types"}),
+              "advance": ({"function", "to", "approval_id"}, {"function", "to"}),
+              "revert": ({"function", "approval_id"}, {"function", "approval_id"})}
+    if act not in shapes:
+        raise HTTPException(status_code=404, detail="Not Found")
+    b = _body(body, *shapes[act])
+    _g87_enter(user, mandate_id, act=True)
+    try:
+        if act == "register":
+            out = AU.register(mandate_id, b["object_type"], b.get("system_of_record") or "source", by=user)
+        elif act == "plan":
+            out = AU.plan_function(mandate_id, b["function"], b["object_types"], by=user)
+        elif act == "advance":
+            out = AU.advance(mandate_id, b["function"], b["to"], by=user, approval_id=b.get("approval_id"))
+        else:
+            out = AU.revert(mandate_id, b["function"], b["approval_id"], by=user)
+    except AU.Refused as e:
+        raise _g87_refused(e) from None
+    return _said(mandate_id, out, "authority")
+
+
+@router.get("/{mandate_id}/fidelity")
+async def fidelity_view(mandate_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    from agentic_core.migration import crosswalk as XW, fidelity as FI
+    _g87_enter(user, mandate_id, act=False)
+    try:
+        return _said(mandate_id, FI.ledgers(mandate_id, user), "ledgers")
+    except (FI.Refused, XW.Refused) as e:
+        raise _g87_refused(e) from None
+
+
+@router.get("/{mandate_id}/fidelity/{ledger_id}/lineage")
+async def fidelity_lineage(mandate_id: str, ledger_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    from agentic_core.migration import crosswalk as XW, fidelity as FI
+    _g87_enter(user, mandate_id, act=False)
+    try:
+        return _said(mandate_id, FI.lineage(mandate_id, ledger_id, user), "lineage")
+    except (FI.Refused, XW.Refused) as e:
+        raise _g87_refused(e) from None
+
+
+@router.post("/{mandate_id}/fidelity/account")
+async def fidelity_account(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)
+                           ) -> dict:
+    """One snapshot's ledger by the representative ({source, snapshot, source_refs, dispositions, approval_id?}: an
+    approved exclusion on a person's migration.exclude)."""
+    from agentic_core.migration import fidelity as FI
+    b = _body(body, {"source", "snapshot", "source_refs", "dispositions", "approval_id"},
+              {"source", "snapshot", "source_refs", "dispositions"})
+    _g87_enter(user, mandate_id, act=True)
+    try:
+        return _said(mandate_id, FI.account(mandate_id, b["source"], b["snapshot"], b["source_refs"],
+                                            b["dispositions"], by=user, approval_id=b.get("approval_id")), "ledger")
+    except FI.Refused as e:
+        raise _g87_refused(e) from None
+
+
+@router.post("/{mandate_id}/fidelity/reconcile")
+async def fidelity_reconcile(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)
+                             ) -> dict:
+    """Source against target by identity ({source_rows, target_rows, numeric_fields, sample?}); nothing is written."""
+    from agentic_core.migration import fidelity as FI
+    b = _body(body, {"source_rows", "target_rows", "numeric_fields", "sample"},
+              {"source_rows", "target_rows", "numeric_fields"})
+    _g87_enter(user, mandate_id, act=False)
+    if not (isinstance(b["source_rows"], list) and isinstance(b["target_rows"], list)
+            and isinstance(b["numeric_fields"], list)):
+        raise HTTPException(status_code=422, detail="source_rows, target_rows and numeric_fields are lists")
+    try:
+        return _said(mandate_id, FI.reconcile(mandate_id, b["source_rows"], b["target_rows"], b["numeric_fields"],
+                                              sample=b.get("sample")), "reconciliation")
+    except FI.Refused as e:
+        raise _g87_refused(e) from None
+
+
+@router.get("/{mandate_id}/equivalence")
+async def equivalence_view(mandate_id: str, request: Request, user: dict | None = Depends(get_current_user)) -> dict:
+    """The matrix in its fixed function order; any order, sort or rank asked is refused (never ordered by a measure)."""
+    from agentic_core.migration import crosswalk as XW, equivalence as EQ
+    _g87_enter(user, mandate_id, act=False)
+    try:
+        return _said(mandate_id, EQ.matrix(mandate_id, user, **dict(request.query_params)), "matrix")
+    except (EQ.Refused, XW.Refused) as e:
+        raise _g87_refused(e) from None
+
+
+@router.post("/{mandate_id}/equivalence/{act}")
+async def equivalence_act(mandate_id: str, act: str, body: Dict[str, Any],
+                          user: dict | None = Depends(get_current_user)) -> dict:
+    """propose {function, disposition, capability?, evidence?, note?, suggested_by?} (kept proposed); decide {function,
+    disposition, capability?, evidence?, note?}: the representative's, a person's."""
+    from agentic_core.migration import equivalence as EQ
+    base = {"function", "disposition", "capability", "evidence", "note"}
+    if act not in ("propose", "decide"):
+        raise HTTPException(status_code=404, detail="Not Found")
+    b = _body(body, base | ({"suggested_by"} if act == "propose" else set()), {"function", "disposition"})
+    _g87_enter(user, mandate_id, act=True)
+    kw = {k: b.get(k) for k in ("capability", "evidence", "note")}
+    try:
+        if act == "propose":
+            out = EQ.propose(mandate_id, b["function"], b["disposition"], **kw, by=user,
+                             suggested_by=b.get("suggested_by"))
+        else:
+            out = EQ.decide(mandate_id, b["function"], b["disposition"], **kw, by=user)
+    except EQ.Refused as e:
+        raise _g87_refused(e) from None
+    return _said(mandate_id, out, "row")
+
+
+@router.post("/{mandate_id}/sources/sql/resume")
+async def sql_resume(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
+    """A paused SQLite source resumed by the representative ({source, table, reason}); its checkpoint is kept."""
+    from agentic_core.migration.sources import sql as SQ
+    b = _body(body, {"source", "table", "reason"}, {"source", "table", "reason"})
+    _g87_enter(user, mandate_id, act=True)
+    try:
+        return _said(mandate_id, SQ.resume(mandate_id, str(b["source"]), str(b["table"]), by=user,
+                                           reason=str(b["reason"])), "source")
+    except SQ.Refused as e:
+        raise _g87_refused(e) from None
+
+
+# FU-2743 - export and exit offered on the page: the fixed sentences it shows before anything is made
+RESTORE_SAID = ("a restore is never a route or a page act: it is a command run on the machine into a fresh data root "
+                "(scripts/backup_stores.py restore-bundle)")
+
+
+@router.get("/bundles/terms")
+async def bundle_terms(user: dict | None = Depends(get_current_user)) -> dict:
+    """The fixed sentences the Command Centre shows beside export, exit and a person's own bundle: the statement, each
+    omission's reason, what exit keeps, and that restore stays a machine command. Words only; nothing is made."""
+    from agentic_core.migration import SENTENCE, bundle as B, mandate as M, spec as S
+    why = S.person_refusal(user)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    _centre_hold(user)
+    return {"api": M.API, "statement": B.STATEMENT,
+            "omissions": [B.CREDENTIAL_FIELD_SAID, B.OTHER_BUSINESS_SAID, B.OTHER_PERSON_SAID,
+                          B.ERASED_SAID.replace("{date}", "its date")],
+            "exit": "kept: every record of the entity stays (decision 19); nothing is deleted",
+            "restore": RESTORE_SAID, "sentence": SENTENCE}

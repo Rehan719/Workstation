@@ -60,6 +60,49 @@ class Refused(Exception):
     """The table, or the census, cannot be read whole: nothing is answered from part of it."""
 
 
+#  G83 (FU-3031, P8.3 "no score") - NOTHING HERE IS A SCORE, held by a check rather than a docstring: a service row, its
+#  operations block or the services block that carries a key naming a score, a rank, a rating or a weight, or a number
+#  with a fraction (a weighted figure; every figure here is a count), is refused where it is read (services(), so GET
+#  /api/v1/ops/services answers 503 naming it) and where the census is checked (scripts/capability_census.py --check)
+SCORE_WORDS = ("score", "scores", "scored", "scoring", "rank", "ranks", "ranked", "ranking", "rating", "ratings",
+               "rated", "weight", "weights", "weighted", "weighting", "percentile", "grade", "grading")
+_SCORE_KEY = re.compile(r"(?:^|[_\-\s])(?:" + "|".join(SCORE_WORDS) + r")(?:$|[_\-\s])", re.IGNORECASE)
+
+
+def score_fields(obj: Any, at: str = "") -> List[str]:
+    """Where OBJ carries a score: each key naming one, and each number with a fraction, by its path."""
+    out: List[str] = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            here = f"{at}.{k}" if at else str(k)
+            if isinstance(k, str) and _SCORE_KEY.search(k):
+                out.append(here)
+            out += score_fields(v, here)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            out += score_fields(v, f"{at}[{i}]")
+    elif isinstance(obj, float):
+        out.append(f"{at} (a figure with a fraction)")
+    return out
+
+
+def census_score_fields(census: Dict[str, Any]) -> List[str]:
+    """The score fields of a census's service rows (each whole, its operations block within it) and its services
+    block."""
+    out: List[str] = []
+    for e in census.get("capabilities") or []:
+        if isinstance(e, dict) and "operations" in e:
+            out += score_fields(e, str(e.get("id")))
+    out += score_fields(census.get("services"), "services")
+    return out
+
+
+def no_score(fields: List[str]) -> str:
+    return ("a service row, its operations block or the services block carries a score, a rank, a rating or a weighted "
+            "figure (" + "; ".join(fields[:5]) + (f"; and {len(fields) - 5} more" if len(fields) > 5 else "") +
+            "): nothing here is a score (P8.3), so nothing is answered from it")
+
+
 # ── the table ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def read_table(path: Optional[pathlib.Path] = None) -> Dict[str, Any]:
     """The criticality table, read whole and strictly: a row with a criticality not in CRITICALITIES, a declared-by
@@ -380,6 +423,9 @@ def services(census: Optional[Dict[str, Any]] = None, only: Optional[str] = None
     """The census's service rows with their operations blocks and each one's blast radius (or the one row `only`
     names). Reads the generated file; writes nothing."""
     census = census if census is not None else read_census()
+    scored = census_score_fields(census)          # G83 (FU-3031) - refused, never answered
+    if scored:
+        raise Refused(no_score(scored))
     rows = [e for e in census["capabilities"] if isinstance(e.get("operations"), dict)]
     ids = [e["id"] for e in rows]
     graph = edges(census)

@@ -84,9 +84,11 @@ class Refused(Exception):
 
 
 def live_roles() -> List[str]:
-    """The ten live roles, in TESTER_ROLES' order: every tester role but the child learner."""
+    """The live roles, in TESTER_ROLES' order: every tester role but the sandbox-only ones (G103: the child learner, the
+    Owner and administrator, deployment and operations, the parent or guardian, the misuse tester, and support and
+    moderation; testers.SANDBOX_ONLY)."""
     from agentic_core.auth import testers
-    return [r["id"] for r in testers.TESTER_ROLES if r["id"] != CHILD]
+    return [r["id"] for r in testers.TESTER_ROLES if r["id"] not in testers.SANDBOX_ONLY]
 
 
 def _place(doc: Dict[str, Any]) -> Dict[str, Any]:
@@ -351,6 +353,8 @@ class LiveSession(_session_base()):
         from scripts import tester_sandbox as sb
         if persona == CHILD:
             raise Refused("the child learner is never on the live site: no child account ever exists there")
+        if persona in testers.SANDBOX_ONLY:                                                  # G103
+            raise Refused(f"{persona} is a sandbox-only role: it is never part of the live pass")
         if not isinstance(gate, LiveGate) or gate.base is None or persona not in (gate.answer.get("personas") or []):
             raise Refused("the live gate does not allow this persona on this base")
         self.root = _outside(root, "the live run folder")
@@ -648,7 +652,7 @@ def report_lines(doc: Dict[str, Any], register: Optional[List[Dict[str, Any]]] =
 
 
 def personas_doc(base: str, root: Path, accounts_file: Path) -> Dict[str, Any]:
-    """persona_pass.js's live personas: the ten live roles, live true, never sandbox, each acting through this script."""
+    """persona_pass.js's live personas: the live roles, live true, never sandbox, each acting through this script."""
     from agentic_core.auth import testers
     from scripts import tester_sandbox as sb
     root = _outside(root, "the live run folder")
@@ -659,7 +663,7 @@ def personas_doc(base: str, root: Path, accounts_file: Path) -> Dict[str, Any]:
     seed, tasks = sb.secret(root, "seed"), sb.task_digests()
     out = []
     for r in testers.TESTER_ROLES:
-        if r["id"] == CHILD:
+        if r["id"] in testers.SANDBOX_ONLY:
             continue
         out.append({
             "id": r["id"], "label": r["label"], "stands_for": r["stands_for"], "areas": [list(a) for a in r["areas"]],
@@ -667,6 +671,8 @@ def personas_doc(base: str, root: Path, accounts_file: Path) -> Dict[str, Any]:
             "questions": [{"id": q, "question": t} for q, t in r["feedback_questions"]],
             "identity": {k: r["persona"][k] for k in ("handle", "display_name", "background")},
             "task": {"id": r["task"]["id"], "digest": tasks[r["id"]]["digest"]},
+            "account": r["account"], **sb.brief_words(r), "journeys": [dict(j) for j in r["journeys"]], "runbook": [],
+            "slices": [], "handed": [],
             "brief_digest": sb.brief_digest(r, REPO), "run": sb.run_id(0, "live", r["id"], seed),
             "act": (f"python scripts/tester_live.py act --base {base} --root {root} --accounts <the accounts file> "
                     f"--persona {r['id']}")})

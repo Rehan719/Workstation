@@ -255,3 +255,55 @@ def released(record_id: str, owner_id: Optional[str] = None, admin: bool = False
     if rec.get("state") == REJECTED:
         return (None, "withheld", "QA rejected this record, so it is not released.")
     return (None, "withheld", "Awaiting QA sign-off; not released until signed.")
+
+
+#  G83 (FU-2820, P10.25 clause 1) - THE GMP PANEL'S READ (HS-7, the holds register's H69, numbered at G83's landing).
+#  Who reads it: the administrator, and an account bound to a QA signatory id on the roster (its name and, where the
+#  binding holds one, its account id); an AI tester's or a reviewer's account never, whatever the roster says. Anyone
+#  else reads nothing (the route answers them as a path that does not exist). What it holds: the roster (each id, its
+#  name, its role, the account it is bound to or that it is bound to none, and how many earlier bindings its history
+#  keeps) and the records within the reader's reach (the administrator's: every record; a signatory's: their own, as
+#  sign() resolves them), each with its id, kind, state, maker, dates and who signed it; NEVER a record's body (a body is
+#  shown only where QA released it, by released()). Nothing here is a regulatory determination, a certification or an
+#  approval: the words are the record's state as kept.
+PANEL_SAID = ("The roster and the records as they are kept, with who signed each. A record's text is shown only once a "
+              "signatory on the roster has signed it, through its own read. Nothing here is a regulatory determination: "
+              "a signature records that the account bound to a signatory id signed, not who the person is.")
+
+
+def bound_ids(user_id: Optional[str]) -> list:
+    """The roster ids bound to this account, read by its account id (the binding's account_id, review 1 of SC01),
+    never by its name: an entry bound before the binding kept an id (or bound to none) makes no one a panel reader,
+    and still signs only as sign() decides."""
+    if user_id is None or not str(user_id):
+        return []
+    return sorted(sid for sid, e in _load("roster").items()
+                  if isinstance(e, dict) and e.get("account_id") is not None and str(e["account_id"]) == str(user_id))
+
+
+def panel(owner_id: Optional[str], admin: bool, bound: list) -> Dict[str, Any]:
+    """The panel's answer for a reader (the route has decided who reads): ADMIN every record, else the reader's own
+    (OWNER_ID's); BOUND the ids the reader signs as."""
+    roster = []
+    for sid, e in sorted(_load("roster").items()):
+        if not isinstance(e, dict):
+            continue
+        roster.append({"signatory_id": sid, "name": e.get("name"), "role": e.get("role"),
+                       "account": e.get("account"), "bound": bool(e.get("account")),
+                       "added_at": e.get("added_at"), "earlier_bindings": len(e.get("history") or [])})
+    records = []
+    for rec in _load("records").values():
+        if not isinstance(rec, dict):
+            continue
+        if not admin and (rec.get("owner_id") or None) != (owner_id or None):
+            continue
+        changed = rec.get("state") == SIGNED and rec.get("signed_body_hash") != rec.get("body_hash")
+        records.append({"record_id": rec.get("record_id"), "kind": rec.get("kind"), "state": rec.get("state"),
+                        "owner": rec.get("owner_id"), "submitted_at": rec.get("submitted_at"),
+                        "signatory_id": rec.get("signatory_id"), "signed_at": rec.get("signed_at"),
+                        "signed_by_account": rec.get("signed_by_account"),
+                        "text_changed_after_signing": changed,
+                        "concerns_entity": rec.get("concerns_entity")})
+    records.sort(key=lambda r: (str(r.get("submitted_at") or ""), str(r.get("owner") or ""), str(r.get("record_id"))))
+    return {"roster": roster, "records": records, "reader": {"administrator": bool(admin), "signs_as": list(bound)},
+            "engaged": bool(roster), "said": PANEL_SAID}

@@ -695,11 +695,14 @@ def test_g40_registers_and_rules(monkeypatch):
         _tracked_lock_is_true(lib, [lib])["status"] == "pinned" for lib in ("simpy", "ortools"))
     #  G40 review 2: P10.25 clause 1's GMP panel (HS-7) is not built (P10.2 says the panel is P10.25's), so the item is
     #  not marked done and FU-2820 rides it; the completion record says so
-    assert rows["FU-2820"]["status"] == "open" and rows["FU-2820"]["slot"] == "P10.25"
+    #  CHANGED ON PURPOSE (batch 2's review, 2026-12-24): merged round G83 built the GMP panel and closed FU-2820 at its
+    #  landing (W3434), which marked P10.25; the phase record says so, citing G83's guard of the panel's readers
+    assert rows["FU-2820"]["status"] == "done" and rows["FU-2820"]["closed_by"] == "W3434"
+    assert rows["FU-2820"]["slot"] == "P10.25"
     fable = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    assert re.search(r"^ P10\.25 THE QMS CHECKS SCIENCE", fable, re.M), "P10.25 is marked done with its GMP panel unbuilt"
+    assert re.search(r"^ P10\.25 ✅ DONE W3434 THE QMS CHECKS SCIENCE", fable, re.M), "P10.25 is not marked by G83's landing"
     record = fable[fable.index("P10 COMPLETION RECORD"):fable.index(" COMPLETE when P10.1-P10.25 hold")]
-    assert "FU-2820" in record and "FU-2522" in record
+    assert "FU-2820" in record and "FU-2522" in record and "test_g83_p1025_" in record
     #  G40 review 2: the ruling of 12 December has SimPy and OR-Tools wait for G40 (not for build complete), so their
     #  install is an act of Sitting 1, the first sitting after G40, with each pack's adapter named; never at Sitting 2
     sittings = (ROOT / "docs/OWNER_SITTINGS.md").read_text(encoding="utf-8")

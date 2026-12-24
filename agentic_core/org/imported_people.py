@@ -49,21 +49,19 @@ def _now() -> str:
 
 IMPORTED_FIELDS = ("label", "role_as_stated")
 IMPORTED_STORE = ("people", "imported.json")
-PAY_WORDS = ("salary", "salaries", "salaried", "pay", "paid", "payroll", "payrate", "payslip", "wage", "wages", "rate",
-             "rates", "hourly", "remuneration", "compensation", "bonus", "bonuses", "stipend", "earnings", "overtime",
-             "commission", "gross", "net")
-PERFORMANCE_WORDS = ("performance", "rating", "ratings", "rated", "appraisal", "appraisals", "score", "scores",
-                     "ranking", "rank", "kpi", "grade", "review", "reviews", "productivity")
+#  merged round G89 (FU-2847): the ONE pay and performance list is migration/field_words.py, which the named products'
+#  refusal reads too; the people writers read it with their own words (gross, net, review) and its readings (look-alike
+#  letters, invisible characters and, FU-2850, digits drawn like letters)
+from agentic_core.migration import field_words as _FW  # noqa: E402 - the one list; it imports nothing of migration
+PAY_WORDS = _FW.PAY_WORDS + _FW.PEOPLE_PAY_WORDS
+PERFORMANCE_WORDS = _FW.PERFORMANCE_WORDS + _FW.PEOPLE_PERFORMANCE_WORDS
 ROLE_MOST = 80
 PAY_REFUSED = ("a pay field is never imported into the people or seat writers ({name}): pay history arrives only as GBP "
                "finance records (BM-12), never as a virtual WST pay run; nothing was written")
 PERFORMANCE_REFUSED = "no performance score or inference is imported ({name}); nothing was written"
 
 
-def _field_words(name: str) -> List[str]:
-    w = re.sub(r"([a-z])([A-Z])", r"\1_\2", str(name))
-    parts = [x for x in re.split(r"[^a-z0-9]+", w.lower()) if x]
-    return parts + [a + b for a, b in zip(parts, parts[1:])]
+_field_words = _FW.field_words
 
 
 def migration_field_refusal(values: Any, caller: str = "migration") -> Optional[str]:
@@ -76,10 +74,10 @@ def migration_field_refusal(values: Any, caller: str = "migration") -> Optional[
     def walk(v: Any) -> Optional[str]:
         if isinstance(v, dict):
             for k, x in v.items():
-                words = _field_words(str(k))
-                if any(w in PAY_WORDS for w in words):
+                kind = _FW.pay_or_performance(str(k), people=True)
+                if kind == "pay":
                     return PAY_REFUSED.format(name=str(k)[:40])
-                if any(w in PERFORMANCE_WORDS for w in words):
+                if kind == "performance":
                     return PERFORMANCE_REFUSED.format(name=str(k)[:40])
                 why = walk(x)
                 if why:

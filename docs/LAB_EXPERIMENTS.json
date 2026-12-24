@@ -156,7 +156,7 @@
     }
    ],
    "seeds": [
-    "bm21"
+    "e3000000000000000000000000000001"
    ],
    "trials": 1,
    "drive": {
@@ -190,8 +190,9 @@
     "disk_mb": 1024
    },
    "data": "synthetic",
-   "osel": "OSEL-27"
+   "osel": "OSEL-27",
+   "seeds_why": "the lab runner's tester sandbox takes a seed of 32 lowercase hex digits (merged round G89, FU-2972: 'bm21' was refused before anything was made, so no run of E3 could be kept); the businesses are made from this seed"
   }
  ],
- "digest": "1d5904c2300cdd499d65805860c62ed68962ee49eac72dd4993e78f3dbbfe4cb"
+ "digest": "442a0f6dc40cbe71cfe7303cb455ad4fe64f81135612f5811601007c7f92dfaf"
 }

@@ -478,9 +478,9 @@ def test_fu2441_record_drives_the_platform_client_against_the_sdks_example_serve
     assert s["direction"] == "platform_client_to_sdk_example_server" and s["outcome"] == "called", s
     seq = [(f["from"], f["frame"].get("method") or "result") for f in s["frames"]]
     assert seq == [("client", "tools/list"), ("server", "result"), ("client", "tools/call"), ("server", "result")], seq
-    assert s["frames"][0]["frame"]["params"]["_meta"] == {K.META_VERSION: K.REVISION}
+    assert s["frames"][0]["frame"]["params"]["_meta"] == K.envelope()   # G85 (FU-3019): the whole envelope
     assert s["frames"][2]["frame"]["params"] == {"name": "add", "arguments": {"a": 2, "b": 3},
-                                                  "_meta": {K.META_VERSION: K.REVISION}}
+                                                  "_meta": K.envelope()}
     assert s["frames"][3]["frame"]["result"]["content"][0]["text"] == "5"
     #  a server that ends without answering: what was sent is still captured, and the outcome says so
     (tmp_path / "silent.py").write_text("import sys\nsys.stdin.readline()\n", encoding="utf-8")
@@ -512,8 +512,13 @@ def test_fu2622_the_table_marks_vitest_for_the_box_and_the_runner_binds_only_its
     tree = tmp_path / "fu2622_tree"
     (tree / "apps" / "workstation-superapp" / "node_modules").mkdir(parents=True)
     (tree / "node_modules").mkdir()
-    reads = R.box_reads("vitest_file", tree)
     assert R.box_reads("shell_script", tree) == [] and R.box_reads("pytest_node", tree) == []
+    #  merged round G92 (FU-2954): box_reads refuses vitest_file where Node is not on PATH (the Owner's WSL had no
+    #  Node), so the rest is not evaluable there: a skip with the reason, as its sibling below, never a weaker check
+    if not R.node_prefix():
+        pytest.skip("not evaluable here: Node is absent (not on this machine's PATH), so vitest_file's box reads "
+                    "cannot be named")
+    reads = R.box_reads("vitest_file", tree)
     if R.node_prefix():
         assert set(reads) == {os.path.realpath(tree / "node_modules"),
                               os.path.realpath(tree / "apps" / "workstation-superapp" / "node_modules"),

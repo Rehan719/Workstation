@@ -351,7 +351,7 @@ async def _rollback(decl: Dict[str, Any], rec: Dict[str, Any], targets: List[str
 
 async def run(action_id: str, targets: List[str], args: Optional[Dict[str, Any]] = None, *,
               approval_id: Optional[str] = None, digest_: Optional[str] = None, executor: Any = None,
-              made_up: bool = False) -> Dict[str, Any]:
+              made_up: bool = False, requested_by: Optional[str] = None) -> Dict[str, Any]:
     """One typed recovery action, through W2111's gate, with its checks and its rollback; the run's record returned.
     Refused (nothing ran) raises Refused."""
     from agentic_core.ops import actions, approvals
@@ -374,6 +374,8 @@ async def run(action_id: str, targets: List[str], args: Optional[Dict[str, Any]]
     if not ok:
         raise Refused("precondition", f"refused before it ran: a precondition is false now ({said}); nothing ran")
     rec = _new(decl, targets, args, approval_id, executor, made_up)
+    if requested_by:                                    # G88 (FU-2941): the person who queued it never verifies it
+        rec["requested_by"] = str(requested_by)[:120]
     state: Dict[str, Any] = {}
 
     async def perform() -> Dict[str, Any]:
@@ -483,7 +485,8 @@ async def run_job(job: Dict[str, Any], check_: Any) -> str:
     try:
         rec = await run(str(p.get("action_id") or ""), [str(p.get("target") or "")],
                         p.get("args") if isinstance(p.get("args"), dict) else {}, approval_id=p.get("approval_id"),
-                        digest_=p.get("digest"), executor="ats (ops.recover)")
+                        digest_=p.get("digest"), executor="ats (ops.recover)",
+                        requested_by=(str(p["requested_by"]) if p.get("requested_by") else None))
     except Refused as r:
         return f"refused: {r.reason[:160]}"
     return f"{rec['id']}: {rec['state']}"
@@ -515,6 +518,9 @@ def erase_hook(name: str, acct: Any) -> int:
         for r in doc["runs"]:
             if r.get("executor") in keys:
                 r["executor"] = "an erased account"
+                n += 1
+            if r.get("requested_by") in keys:           # G88 (FU-2941): who queued it, taken out the same way
+                r["requested_by"] = "an erased account"
                 n += 1
         if n:
             atomic_write_json(store_path(), doc)

@@ -38,7 +38,10 @@ only that empty folder as its mount point), and Node's tools look localhost up, 
 (localhost only; the machine's /etc/hosts is never bound). Tried 2026-12-22 with the app's own vitest 3.2: a planted
 test ran in the box and read neither the parent's environ nor the live .env. A test importing a workspace package
 (node_modules/@workstation/*, a link into the live tree's packages/) does not resolve inside the box: the link's target
-is never bound.
+is never bound. Merged round G85 (FU-3021): it does now. The COPY's own packages/<name> is shown read-only at each
+link's target (runner.box_packages, passed as copy_at), so the link resolves to the candidate's package and never the
+live tree's; no build is made, because each workspace package vitest reads is its source (shared and auth name an
+index.ts as their entry, and the app's vite.config.js routes @workstation/ui to packages/ui/src).
 
   availability()                  -> {available, why, bwrap}
   wrap(argv, copy, work, env, ...) -> the bubblewrap argv (pure; refused where a bind would reach a denied root)
@@ -134,6 +137,18 @@ def _check_bind(src: str, deny: List[str], what: str) -> None:
             raise Refused(f"{what} ({src}) would reach a folder the box never sees ({d}), so no box is made")
 
 
+def ro_prefixes(extra_ro: Optional[List[str]] = None) -> List[str]:
+    """The folders the box binds read-only at their own real paths beside the system's: the interpreter's own folders
+    and any extra read (extra_ro), each by its real path, less any already inside a system folder bound read-only.
+    Merged round G92 (FU-2954): one list, the one wrap binds, so the snoop fixture's real-home leg is told exactly
+    these (SNOOP_RO_PREFIXES): a virtual environment under /home makes bubblewrap lay the folders down to it on the
+    empty home, and only those folders may be listed there."""
+    pres = sorted({_real(p) for p in (sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix) if p}
+                  | {_real(p) for p in (extra_ro or [])})
+    #  one already bound read-only with the system's folders is not bound again
+    return [p for p in pres if not any(_inside(p, s) for s in SYSTEM_RO if not os.path.islink(s))]
+
+
 def stub_port() -> int:
     v = (os.environ.get(STUB_PORT_SETTING) or "").strip()
     if v.isdigit() and 1024 <= int(v) <= 65535:
@@ -144,7 +159,7 @@ def stub_port() -> int:
 def wrap(argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, env: Dict[str, str],
          cwd: Optional[pathlib.Path] = None, tree: Optional[pathlib.Path] = None, bwrap: Optional[str] = None,
          extra_ro: Optional[List[str]] = None, work_at: Optional[List[tuple]] = None,
-         own_hosts: bool = False) -> List[str]:
+         own_hosts: bool = False, copy_at: Optional[List[tuple]] = None) -> List[str]:
     """The bubblewrap argv that runs `argv` in the box (see the module). Pure: nothing is started. The copy and the work
     folder are bound at their own paths (so the W2008 block's settings, written for the copy, stay true inside)."""
     if isinstance(argv, (str, bytes)) or not argv or not all(isinstance(a, str) for a in argv):
@@ -166,11 +181,7 @@ def wrap(argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, env: Dict[s
             out += ["--ro-bind", d, d]
     for f in ETC_RO:
         out += ["--ro-bind-try", f, f]
-    prefixes = sorted({_real(p) for p in (sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix) if p}
-                      | {_real(p) for p in (extra_ro or [])})
-    for pre in prefixes:
-        if any(_inside(pre, s) for s in SYSTEM_RO if not os.path.islink(s)):
-            continue                                     # already bound read-only with the system's folders
+    for pre in ro_prefixes(extra_ro):
         #  the interpreter's own folder may lie under a denied root (a home's virtual environment), as W2008's block
         #  lets it be read; it is refused only when binding it would SHOW a denied root (one inside it)
         for d in deny:
@@ -189,6 +200,19 @@ def wrap(argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, env: Dict[s
         if not os.path.isdir(d) or not any(_inside(d, _real(r)) and d != _real(r) for r in (extra_ro or [])):
             raise Refused(f"a writable folder is shown only at a folder inside a read-only bind ({d}), so no box is made")
         out += ["--bind", s, d]
+    #  merged round G85 (FU-3021, P15.14) - a folder OF THE COPY shown, read-only, at another path: a workspace
+    #  package's link (node_modules/@workstation/<name>, read-only above) leads into the live tree's packages/,
+    #  which the box never binds, so the COPY's own packages/<name> (the candidate's, never the live tree's) is shown
+    #  at the link's target. The source lies inside the copy (by its real path); the place shown at never holds a
+    #  denied root, nor the copy or the work folder
+    for src, dst in (copy_at or []):
+        s, d = _real(src), os.path.abspath(str(dst))
+        if not _inside(s, c) or s == c:
+            raise Refused(f"a folder shown from the copy ({s}) is not inside the copy, so no box is made")
+        if any(_inside(x, d) for x in deny) or _inside(c, d) or _inside(d, c) or _inside(w, d) or _inside(d, w):
+            raise Refused(f"a copy's folder would be shown over a denied root or another binding ({d}), so no box "
+                          "is made")
+        out += ["--ro-bind", s, d]
     if own_hosts:
         #  merged round G72 (FU-2622) - the box's OWN hosts file (localhost only, the box's own loopback): Node's tools
         #  look localhost up, and the machine's /etc/hosts (its names) is never bound

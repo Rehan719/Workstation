@@ -23,6 +23,8 @@ import { ScienceVerify } from '../../components/science/ScienceVerify';
 import { ScienceAtlas } from '../../components/science/ScienceAtlas';
 import { ScienceDossier } from '../../components/science/ScienceDossier';
 import { ScienceLibrary } from '../../components/science/ScienceLibrary';
+//  G83 (FU-2820, P10.25) - the GMP panel in Manage
+import { ScienceGmp } from '../../components/science/ScienceGmp';
 
 //  G15 (W2311) - the four tools are the Investigate tab (unchanged but for P10.1's labels); the five new tabs beside it
 //  are each a panel that reads its own route and, held, says so in the hold's words. The four keep their addresses.
@@ -135,11 +137,6 @@ export const ScienceHub: React.FC = () => {
 
          <div className="space-y-12">
             {methodsNote && <p className="text-xs text-warn" data-testid="science-methods-note">{methodsNote}</p>}
-            {/* W824 (FU-862) - A STATED ABSENCE. The manufacturing-record gate has routes and no screen. */}
-            <p className="text-xs text-ink-muted leading-relaxed" data-testid="science-gmp-absent">
-              Not on this page: the manufacturing-record (GMP) gate - a roster of named signatories, batch records, and
-              their signing. Its routes exist (/api/v1/science/gmp/...) and no screen calls them.
-            </p>
             {activeTab === 'discover' ? <ScienceDiscover />
             : activeTab === 'review' ? (<div className="space-y-6"><ScienceReview /><ScienceDossier /></div>)
             : activeTab === 'explore' ? (<div className="space-y-6"><ScienceExplore /><ScienceAtlas /><ScienceIncrements /></div>)
@@ -152,6 +149,9 @@ export const ScienceHub: React.FC = () => {
                 </p>
                 <ScienceLibrary />
                 <ScienceObservatory />
+                {/* G83 (FU-2820, P10.25 clause 1) - the GMP panel (HS-7), held; it draws nothing for an account that
+                    is neither the administrator nor bound to a QA signatory id. It replaces W824's stated absence. */}
+                <div data-testid="science-gmp"><ScienceGmp /></div>
               </div>
             ) : activeTab === 'hypothesis' ? (
               <DomainTool

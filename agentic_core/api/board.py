@@ -898,7 +898,7 @@ async def decide_ratification(cca_id: str, req: RatificationDecision,
     if not req.on_owner_direction:
         raise HTTPException(status_code=403, detail=(
             "A ratification is the Owner's decision, recorded by the Board: resend with on_owner_direction: true."))
-    _out = cca.ratify_change(cca_id, req.decision, req.notes, cca._actor(user), cca._verified(user))
+    _out = cca.ratify_change(cca_id, req.decision, req.notes, cca._actor(user), cca._verified(user), made_by=u)
     # W505 (FU-029) — the decision records WHICH board recorded it, so a VSB-scoped ratification is never
     # read back as the apex board's.
     if isinstance(_out, dict):
@@ -918,6 +918,9 @@ async def decide_emergency_access(grant_id: str, req: RatificationDecision,
     from agentic_core.api import change_control as cca
     from agentic_core.auth import access_grants as _ag
     cca.refuse_loop_principal(cca._principal(user))
+    from agentic_core.auth import testers as _t103
+    if not _t103.counts_as_decision(cca._principal(user)):       # G103 - a tester's decision opens no real record
+        raise HTTPException(status_code=403, detail=_t103.NOT_A_DECISION)
     try:
         rec = _ag.ratify(user, grant_id, req.decision, req.on_owner_direction)
     except _ag.Refused as e:

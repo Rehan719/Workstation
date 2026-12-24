@@ -24,9 +24,10 @@ model_for(role) is None when the setting is unset or empty: there is NO DEFAULT.
 hourly cap's is: nothing is sent, the floor serves, and the call's evidence says "no outside model is named for this
 role".
 
-For one release, CLAUDE_MODEL (the runtime model on the Anthropic provider) and DEFAULT_MODEL (the runtime model) are
-read as aliases of WS_MODEL_RUNTIME_SMALL, and the boot log carries a deprecation line for each that is set; a later
-round refuses them (a registered row, batched into N08).
+CLAUDE_MODEL (the runtime model on the Anthropic provider) and DEFAULT_MODEL (the runtime model) were read for one
+release (W2002) as aliases of WS_MODEL_RUNTIME_SMALL. G83 (FU-2231) refuses them, now that the Owner's machines name the
+model by WS_MODEL_RUNTIME_SMALL (the Owner's word of 23 Dec 2026): ALIASES is empty, neither names a model, and the boot
+log says a refusal for each that is set (never its value).
 
 The census that no tracked file names a model is the guard's (test_w2002_ in integration_tests/test_mvp_spine.py):
 nothing here reads the tree or runs a program."""
@@ -54,8 +55,10 @@ EFFORT_LEVELS: Dict[str, tuple] = {"anthropic": ("low", "medium", "high", "xhigh
 DEFAULT_EFFORT = "medium"
 ORDER_VAR = "WS_PROVIDER_ORDER"
 RUNTIME_SMALL_SETTING = "WS_MODEL_RUNTIME_SMALL"     # the setting deploy/gcp/startup.sh passes (W1755's list names it)
-#  for one release only: (variable, the provider it named a model of, or None for the first of the order)
-ALIASES: Dict[str, tuple] = {"runtime_small": (("CLAUDE_MODEL", "anthropic"), ("DEFAULT_MODEL", None))}
+#  W2002 read these for one release as aliases (variable, the provider it named a model of, or None for the first of the
+#  order); G83 (FU-2231) refuses them: ALIASES is empty, and REFUSED_ALIASES names what the boot log refuses
+ALIASES: Dict[str, tuple] = {}
+REFUSED_ALIASES: Dict[str, tuple] = {"runtime_small": ("CLAUDE_MODEL", "DEFAULT_MODEL")}
 NO_MODEL = "no outside model is named for this role"
 TWO_KEYS = "two providers' keys and no order named"
 _NAME = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}\Z")
@@ -199,13 +202,14 @@ def note(evidence: Dict[str, Any]) -> None:
 
 
 def deprecated_aliases() -> List[str]:
-    """The boot log's deprecation lines: one for each alias that is set (never its value)."""
-    return [f"{var} is read for one release as {setting_name(role)} and is deprecated: set {setting_name(role)} "
-            "instead; a later round refuses it" for role, al in ALIASES.items() for var, _ in al if _setting(var)]
+    """G83 (FU-2231) - the boot log's REFUSAL lines: one for each refused alias that is set (never its value). The
+    name is kept so the boot's one call stands."""
+    return [f"{var} is refused: it names no model (read for one release as {setting_name(role)} until G83); set "
+            f"{setting_name(role)} instead" for role, vs in REFUSED_ALIASES.items() for var in vs if _setting(var)]
 
 
 def log_deprecated_aliases() -> List[str]:
     lines = deprecated_aliases()
     for ln in lines:
-        _log.warning("W2002: %s", ln)
+        _log.warning("FU-2231: %s", ln)
     return lines

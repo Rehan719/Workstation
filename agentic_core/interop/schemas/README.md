@@ -12,3 +12,12 @@ register. Nothing is fetched by the platform.
 Until a schema is here and its sha256 is the register's, everything that needs it refuses
 (`agentic_core/interop/versions.py`, `schema()`), and `python scripts/protocol_register.py check` names it as pending.
 A file here that the register does not name fails the check.
+
+Merged round G85 (FU-2866, FU-2867): two files here may be MADE from another rather than copied, each named in the
+register with `derived_from` (`agentic_core/interop/derive.py`). MCP 2026-07-28's `schema.json` is the published file
+with its example values that carry model-name shapes removed, on the Owner's ruling of 23 Dec 2026 (decision sheet A4):
+the published file is pinned by its sha256 before it is read, both sha256 are recorded, anything left with a model-name
+shape is refused, and the published file itself is never stored here (`check --upstream FILE` re-derives the stored one
+from it). A2A 1.0.1's `a2a.proto` is copied as published and `a2a.json` is generated from it by the pinned generator
+`agentic_core/interop/proto_schema.py`, which every check runs again. Sitting 2, act 6 of `docs/OWNER_SITTINGS.md` gives
+the commands.

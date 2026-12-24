@@ -36,10 +36,10 @@ export default defineConfig(({ mode }) => {
       // correctly. Keep the warning limit generous since the SPA is large.
       chunkSizeWarningLimit: 1600,
     },
-    // W579 (FU-352) — the frontend test runner. vitest is pinned to the 3.x line DELIBERATELY (the Owner's
-    // ruling of 13 Dec 2026 took vite to 6.4 and vitest to 3.2 for their advisories): vitest 4 and 5 type
-    // vi.fn() and the test files' node imports differently, so tsc fails on the test files unchanged
-    // (FU-2289 holds what remains). Upgrading the build to satisfy a test runner is the change most likely
+    // W579 (FU-352) — the frontend test runner. vitest is pinned to the 4.1 line DELIBERATELY (the Owner's
+    // ruling of 13 Dec 2026 took vite to 6.4 and vitest to 3.2 for their advisories; W3423, G91, on the Owner's
+    // word of 23 Dec 2026, took vitest to 4.1, which drops tinypool): vitest 5 needs Node 22.12 and CI runs
+    // Node 20. Upgrading the build to satisfy a test runner is the change most likely
     // to break the bundle (see the chunking note above for what that costs). `environment: jsdom` is what
     // makes a render real rather than a text scan.
     test: {
