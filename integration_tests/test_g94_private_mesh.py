@@ -767,6 +767,9 @@ def test_g94_a_mesh_peer_revoked_and_put_back_is_sent_nothing_and_answered_nothi
 def test_g94_the_mesh_is_configured_at_the_terminal_only_and_no_key_is_shown_or_kept_open(two, capsys):
     t = two
     from agentic_core.interop import __main__ as MM
+    #  PR 499: refused where the Owner's terminal check refuses (it is tested on its own with its inputs given); a CI
+    #  worker may pass the real check, so the refusal is given here rather than read from the machine
+    t.M["mp"].setattr(MM, "_refusal", lambda: "interop: refused: a grant is made at a terminal")
     assert MM.main(["mesh", "identity", "--make"]) == 2 and not t.PM.key_path().exists()      # no terminal here
     t.M["mp"].setattr(MM, "_refusal", lambda: None)
     typed = {"v": "no"}
