@@ -254,13 +254,24 @@
    "turns": 51,
    "subtype": "success",
    "nudges": 0
+  },
+  {
+   "run": "console-reconcile-2026-12-24",
+   "round": "-",
+   "kind": "adjustment",
+   "cap": 0,
+   "state": "adjustment",
+   "start": "2026-12-24T15:30Z",
+   "end": "2026-12-24T15:30Z",
+   "cost": -32.6433,
+   "note": "Console figure for dev-lane read 24 Dec ~15:30 UTC: $137.39 of $200 (promotional credit left $62.61). The seven cut-off runs cost $81.23 together; the x1.5 estimates overstated by $32.64."
   }
  ],
- "total_since_2026_12_21": 170.0333,
- "committed_incl_running_caps": 170.0333,
+ "total_since_2026_12_21": 137.39,
+ "committed_incl_running_caps": 137.39,
  "updated": "2026-12-24T11:06:25Z",
  "rule_no_result": "a run without an SDK result counts its token-based estimate x1.5, marked estimated",
- "stopped_for_good": true,
- "stopped_at": "2026-12-24T11:07Z",
- "stop_reason": "all queued builds done; committed total near the $185 start gate; no further runs"
+ "stopped_at_previously": "2026-12-24T11:07Z",
+ "restarted": "2026-12-24 on the Owner word relayed by the coordinator",
+ "stop_for_good_no_later_than": "2026-12-31T23:00:00Z"
 }
