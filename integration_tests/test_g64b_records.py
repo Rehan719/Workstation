@@ -65,8 +65,11 @@ OWNER_GATES = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.
 #  stays open, unmarked, on FU-2806 (the Owner's act) and G94's own rows on it, FU-3056 (only a peer's and its keys'
 #  revocations survive a rolled-back ledger) and FU-3057 (no health exchange; public DNS names only).
 G64B_OPEN = {"P16.27": ("FU-2382", "FU-3043"), "P17.37": ("FU-2804",),
-             "P17.38": ("FU-2805", "FU-2844", "FU-2875"), "P17.39": ("FU-2806", "FU-3056", "FU-3057")}
-G64B_GATE_BUILT = {"FU-3034": "W3437"}          # a gate's row closed as built while its gate is held open above
+             "P17.38": ("FU-2805", "FU-2844", "FU-2875"), "P17.39": ("FU-2806", "FU-3034", "FU-3056", "FU-3057")}
+#  CHANGED ON PURPOSE (24 Dec 2026, the coordinator's word on the review of batch 3's landing): FU-3034 REOPENED. Its
+#  ACCEPT ends with P17.39 marked done by the round that builds the gate, and P17.39 was not marked; a row closes only
+#  when its ACCEPT is wholly met, so FU-3034 rides P17.39 open (above), its close by W3437 kept in its history.
+G64B_GATE_BUILT = {"FU-3034": "W3437"}          # a gate's row built, reopened because its gate's item is not yet marked
 
 
 def _flat(text: str) -> str:
@@ -127,7 +130,10 @@ def test_g64b_records_every_cited_guard_is_held_each_recorded_item_is_marked_and
     assert next(r for r in rows if r["id"] == "FU-2373")["closed_by"] == "W3431"
     for fid, by in G64B_GATE_BUILT.items():
         row = next(r for r in rows if r["id"] == fid)
-        assert row["status"] == "done" and row["closed_by"] == by and row["slot"] == "P17.39", row
+        assert row["status"] == "open" and row["closed_by"] is None and row["slot"] == "P17.39", row
+        was = row.get("reopened") or []
+        assert was and was[-1]["closed_by"] == by and was[-1]["by"] == by and "not wholly met" in was[-1]["because"], was
+        assert "P17.39 was NOT marked" in row["note"] and "REOPENED" in row["note"], row["note"]
     assert set(G64B_OPEN) | {s for s in G64B_MARKED if s in OWNER_GATES} == set(OWNER_GATES)
 
 
