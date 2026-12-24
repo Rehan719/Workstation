@@ -50,3 +50,19 @@ Passed in both sets because no defect was planted for it there: test_g99_the_cen
 | test_w1234_the_owners_reports_... | lesson M-EXCH-09 (of the 27 ruled as one batch) with an empty `apply` | red, restored green |
 
 A first try for the second and the fourth stayed green: the defect planted (a comment's words; a lesson of another ruling) was not one those guards read. The defects above are the second try. Restored: 4 passed.
+
+# Review 1's blinds
+
+How: a copy of 078f56dc under the run's temp folder with only integration_tests/test_g99_cleanup.py replaced, so every
+defect is the build's own code (the transcribing door's flag was set False by hand). Each guard red there, green in the
+worktree (7 passed).
+
+| guard (test_g99_review1_) | the defect in the copy | how it went red |
+|---|---|---|
+| no_special_address_ | own_network and is_global as built | the site-local address was allowed |
+| an_unread_folder_ | os.walk with no onerror | "it would have started" |
+| an_emptied_record_ | an empty record read as none | did not raise StoreUnavailable |
+| a_stop_made_while_the_record_is_damaged_ | the stop's own row only | revoked [], the job not reached |
+| no_restore_ | jobs and spend restorable | did not raise Refused |
+| a_forecast_ask_split_ | each field alone, no folding | reserved_help answered None |
+| the_retired_transcribing_door_ | AVATAR_TRANSCRIBE_RETIRED = False | 503, not 410 |

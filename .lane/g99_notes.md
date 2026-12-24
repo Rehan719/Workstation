@@ -97,3 +97,78 @@ test_w507_fu300_ and test_w2114_ were red only from what earlier runs left in da
 between runs by design: an override left by a run of W507 stopped by a time limit, and another W2114 test's entry in the
 erasure journal). With the folder removed both pass (3 passed). It was made by this run's own tests; it is removed again
 at the end, so the quarters start clean. Running them twice over one store may show W2114's again.
+
+# Review 1 (security and the round's rules), on 078f56dc
+
+Probes were throwaway files under the run's temp folder; real requests went to a loopback server only (a stand-in
+resolver and a socket stand-in that sends the checked address to it). No name was looked up and nothing connected outward.
+
+## Confirmed and fixed (a guard each, test_g99_review1_*, blinds in .lane/g99_blinds.md)
+
+| row | the defect | the fix |
+|---|---|---|
+| FU-3043 | the old IPv6 site-local block counted as public, so it opened without own_network; with own_network a cloud's metadata inside the protocol assignments, two more clouds' IPv6 metadata blocks, 0/8, benchmark and documentation blocks opened; one cloud's host agent on a public address opened always | pull.NEVER_OPENED (by numbers); own_network opens the three private IPv4 blocks and fc00::/7 only |
+| FU-3055 | os.walk passes over a folder it cannot list, so an added file in one (still opened by name) went unseen and the bundle started | an unread folder refuses the start |
+| FU-3056 | an ends record emptied to nothing read as "no record": beside an older ledger every end came back | an emptied record is damage: nothing granted |
+| FU-3056 | a stop made while the record is damaged wrote only its own row: a peer's or entity's running jobs were not cancelled, and after the repair and the Owner's lift its delegations were live and the peer approved | the stop ends them in the file in the same write (stop._end_in) and cancels by the file's own chains |
+| FU-3008, FU-3065 | an approved snapshot restore could put back an older jobs/jobs.jsonl or spend/ledger.jsonl: units and budget given again | ops/snapshots.NEVER_RESTORED_COUNTS, refused 409. Kept apart from NEVER_RESTORED, which a customer bundle's restore into a fresh root also reads |
+| FU-3037 | an ask split over two fields (figure in the context, "Forecast it." in the goal), or written with zero-width, soft-hyphen or full-width characters, was not refused | the text is folded; the first field is read with each other one |
+
+## Confirmed, a row (too large or not this round's to settle)
+
+- FU-4100 (P16.27, tier 2): own_network is the mandate representative's word, and any signed-in person who makes a mandate
+  is its representative. On a server many customers share, that opens the PLATFORM's private network. It is what FU-3043's
+  ACCEPT asks for, so it was not changed; nothing is reachable while the pull switch is off. Needed before that switch.
+- FU-4101 (P17.39, tier 2): the "both files put back together" gap, judged NOT small. Tried at every byte length of the
+  record: beside the current ledger no cut brings anything back; beside an older ledger only a cut at a line's end does
+  (the emptied file is now refused). Another file on the same disk would not close it; it needs a witness off the disk.
+
+## Refuted (probed, held)
+
+- FU-3043: a rebinding answer (public, then private) opened only the address checked, one lookup a hop; redirects to a
+  listed name that resolves privately, to loopback in IPv4, IPv6 and mapped form, with userinfo and to file: refused; short
+  and whole-number spellings of loopback are resolved and refused; NAT64's and SIIT's well-known prefixes, 6to4 and Teredo
+  refused; a proxy variable is not read. own_network must be exactly true and is set only by the representative.
+- FU-3056: only stop.lift lifts; every writer goes through the record; a missing record beside the current ledger keeps
+  every end.
+- FU-3065: read, not driven: the mark is copied to tasks and asyncio.to_thread threads; no gateway path starts a bare
+  thread that calls the ledger; it only ever lowers what may be spent; peers' model steps stay on the platform. No real money.
+- FU-3008: a roll neither loses nor doubles units (the build's guard; read again).
+- FU-3069: 410 with the switch on, off and unset, a key or none, no sign-in, a form or raw bytes; no call, no socket.
+- FU-3055: changed, added, removed, linked file and archive refused (the build's guard). The archive beside the folder is
+  not bound into the box.
+- FU-3040, 3041, 3044: read only: the current representative's alone, filing decides nothing, kind and args from the record.
+
+## Not changed, said plainly
+
+- interop/revocations.py (G94) still reads an EMPTY record as none; the same small fix would fit it. Not this round's file.
+- interop's admissions store can still be restored from a snapshot: an older copy forgets that a request was admitted, so a
+  multi-use delegation could be asked again, within its units.
+- A job's units are counted once however often it is retried (one retry), as FU-3000 left it.
+- FU-3037: routes that compose a document or a simulation (the fabric's digital twin stage among them) do not read the rule,
+  as the build notes say. Wordings without forecast, predict, projection or prognosis ("what will our sales be?") are not
+  caught by the rule's own word list (G84).
+
+## Rules
+
+No switch flipped outside monkeypatch; no name, email, address, model id or home path added (addresses are numbers);
+line endings kept (the living plan CRLF, the rest LF); rows still open with their BUILT words.
+
+## Tests
+
+- The round's file: 22 passed (15 of the build, 7 of review 1).
+- Neighbours, green: G08, G13, G15, G16, G19, G21, G23, G24, G26, G32, G33, G34, G35, G36, G37, G38, G39, G41, G42, G43
+  (its w2814 in the worktree: a one-commit copy has no HEAD~1), G58, G59, G64, G64b, G71, G73, G81, G83,
+  G84, G86, G87, G88 (two), G93, G94, G95, G96. G64 and G58 (29 tests) all finished, the run's time limit then ending
+  pytest's own shutdown before its summary line.
+- Red with AND without these fixes (run on an unfixed copy): G10 hostile_servers (AI_DISABLE_LOCAL is not set when the file
+  runs without the spine); G27 four and G72 three (the nested box and its SDK cannot start here).
+- Red here, not run on the unfixed copy: G55 two (named above as red on the base) and G85 fu3021 (the nested box: its
+  text says so); G97 review2_the_rounds_local_notes (.lane/ is tracked on this branch).
+- Spine, by name: W2003, W1744, W1974, W2808, W2114 (two), W1201, W504c, W597, the law filing guard, W847, W1137, W462, W469: 14
+  passed. The spine's quarters: not run, as the brief says.
+- followups render and check, capability census --check and --check-supply, page guard census, threat model, privacy
+  check, assurance graph (written again): ok.
+- DEPARTURE from "one test command at a time": the harness asked for slow suites to be split and run at once, so up to four
+  pytest runs (each -n 1) ran together, each in its own copy of the tree with its own data folder.
+- One command was refused by the lane runner for an environment listing in it; it was run again without that part.
