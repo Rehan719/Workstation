@@ -40,7 +40,9 @@ type Status = {
   restricted: string | null; steps: Step[]; levels: Level[];
   approvals_waiting: { kind: string; id?: string; action?: string; tier?: string; payload_sha256?: string; basis: string }[];
   sources: { items: { item_id: string; name: Fenced; zone: string; verdict: string; size: number;
-    objects: { object: Fenced; inspected: string; records: number | null }[] }[]; zones: Record<string, number>; basis: string };
+    charset?: { waiting: number; basis: string };
+    objects: { object: Fenced; inspected: string; records: number | null }[] }[]; zones: Record<string, number>; basis: string;
+    paused?: Paused[]; paused_basis?: string };
   ledger: { by_disposition: Record<string, number>; ledgers: number; basis: string };
   exceptions: { crosswalk: { exception_id: string; object_type: string; source: Fenced; source_id: Fenced;
     candidates: number; state: string }[]; staging: number; basis: string };
@@ -49,6 +51,8 @@ type Status = {
   equivalence: { rows: { function: string; status: string; disposition: string | null; proposals: number }[]; basis: string };
   unread: string[]; sentence: string; operator_sentence: string;
 };
+/** G99 (FU-3044): a source paused for the representative: its names fenced, why in counts only, since when. */
+export type Paused = { paused_id: string; kind: string; source: Fenced; object: Fenced; since: string; basis: string };
 type NsState = { namespace: string; name: string; status: string; states: Record<string, Fact> };
 type Collab = {
   namespaces: NsState[]; not_spoken: { namespace: string; status: string }[];
@@ -167,6 +171,55 @@ function DecideException({ mid, x }: { mid: string; x: string }) {
   );
 }
 
+/** G99 (FU-3040): the representative asks for the approval of one of their own steps, or of a held upload's release.
+ *  A request only: the kind, the arguments and the digest are the server's, and nothing is decided by it. */
+export function AskApproval({ mid, of }: { mid: string; of: { step_id: string } | { item_id: string } }) {
+  const id = 'step_id' in of ? of.step_id : of.item_id;
+  const { said, send } = useAct();
+  return (
+    <span className="pl-2">
+      <button type="button" data-testid={`centre-ask-${id}`} className="rounded border border-subtle px-2 text-ink"
+        onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/approvals`, of,
+          'Asked: the request waits in Change Control; nothing is decided by asking.')}>Ask for approval</button>
+      {said && <span data-testid={`centre-ask-said-${id}`} className="ml-2 text-ink-secondary">{said}</span>}
+    </span>
+  );
+}
+
+/** G99 (FU-3041): the charset of an upload whose text was read under a guess, stated by a person. */
+export function StateCharset({ mid, item, basis }: { mid: string; item: string; basis: string }) {
+  const [charset, setCharset] = useState('');
+  const { said, send } = useAct();
+  return (
+    <span data-testid={`centre-charset-${item}`} className="block pl-3 text-ink-secondary">{basis}
+      <input aria-label={`the charset of ${item}`} value={charset} onChange={e => setCharset(e.target.value)}
+        placeholder="iso-8859-1" className="ml-2 rounded border border-subtle bg-surface px-1 text-ink" />
+      <button type="button" disabled={!charset.trim()} className="ml-1 rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
+        onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/files/charset`, { item_id: item, charset: charset.trim() },
+          'Read again under the charset you stated; its records wait in raw for the spec.')}>State the charset</button>
+      {said && <span data-testid={`centre-charset-said-${item}`} className="ml-2">{said}</span>}
+    </span>
+  );
+}
+
+/** G99 (FU-3044): one paused source and its resume, the reason typed. */
+export function PausedSource({ mid, p }: { mid: string; p: Paused }) {
+  const [reason, setReason] = useState('');
+  const { said, send } = useAct();
+  return (
+    <li data-testid={`centre-paused-${p.paused_id}`} className="text-ink-secondary">
+      Paused ({p.kind}) <FencedText f={p.source} /> <FencedText f={p.object} />: {p.basis}, since {p.since}
+      <label className="block pl-3">Why it may go on
+        <input value={reason} onChange={e => setReason(e.target.value)}
+          className="ml-2 rounded border border-subtle bg-surface px-1 text-ink" /></label>
+      <button type="button" disabled={!reason.trim()} className="ml-3 rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
+        onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/sources/resume`, { paused_id: p.paused_id, reason: reason.trim() },
+          'Resumed; its checkpoint is kept.')}>Resume this source</button>
+      {said && <span data-testid={`centre-paused-said-${p.paused_id}`} className="ml-2">{said}</span>}
+    </li>
+  );
+}
+
 type Terms = { statement: string; omissions: string[]; exit: string; restore: string };
 type Omitted = { rows: { path: string; why: string; count: number }[]; more: number };
 type Made = { id: string; statement: string; omitted: Omitted | null; state: string | null };
@@ -250,15 +303,21 @@ function MandateStatus({ id }: { id: string }) {
       </section>
       <section data-testid="centre-approvals"><h4 className="text-xs font-semibold text-ink-muted">Approvals waiting ({s.approvals_waiting.length})</h4>
         <ul className="text-xs text-ink-secondary">{s.approvals_waiting.map((a, i) => <li key={i}>{a.basis}
-          {a.kind === 'change' && a.tier === 'medium' && a.id && <DecideStep mid={s.mandate_id} a={a} />}</li>)}</ul>
+          {a.kind === 'change' && a.tier === 'medium' && a.id && <DecideStep mid={s.mandate_id} a={a} />}
+          {a.kind === 'step' && a.id && <AskApproval mid={s.mandate_id} of={{ step_id: a.id }} />}</li>)}</ul>
       </section>
       <section data-testid="centre-sources"><h4 className="text-xs font-semibold text-ink-muted">Sources</h4>
         <ul className="text-xs space-y-1">{s.sources.items.map(it => (
           <li key={it.item_id} className="text-ink-secondary">{it.item_id} <FencedText f={it.name} />: {it.zone}, {it.verdict}
-            {it.zone === 'quarantine' && it.verdict !== 'refused' && <Release mid={s.mandate_id} item={it.item_id} />}
+            {it.zone === 'quarantine' && it.verdict !== 'refused' && <><AskApproval mid={s.mandate_id} of={{ item_id: it.item_id }} />
+              <Release mid={s.mandate_id} item={it.item_id} /></>}
+            {it.charset && <StateCharset mid={s.mandate_id} item={it.item_id} basis={it.charset.basis} />}
             <ul className="pl-3">{it.objects.map((o, i) => <li key={i}><FencedText f={o.object} />: {o.inspected}
               {o.records != null ? `, ${o.records} record(s)` : ''}</li>)}</ul></li>))}</ul>
         <p className="text-xs text-ink-muted">{s.sources.basis}</p>
+        {(s.sources.paused || []).length > 0 && <ul data-testid="centre-paused" className="text-xs space-y-1">
+          {(s.sources.paused || []).map(p => <PausedSource key={p.paused_id} mid={s.mandate_id} p={p} />)}</ul>}
+        {s.sources.paused_basis && <p className="text-xs text-ink-muted">{s.sources.paused_basis}</p>}
       </section>
       <section data-testid="centre-ledger"><h4 className="text-xs font-semibold text-ink-muted">The ledger by disposition</h4>
         <ul className="text-xs text-ink-secondary">{Object.entries(s.ledger.by_disposition).map(([d, n]) => <li key={d}>{d}: {n}</li>)}</ul>

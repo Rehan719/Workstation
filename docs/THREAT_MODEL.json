@@ -916,6 +916,7 @@
     "agentic_core/interop/translation.py (no row carries authority)",
     "agentic_core/ai/data_class.py (peer_material)",
     "agentic_core/interop/revocations.py (the append-only, chained record of revoked peers and keys, read with every peer record)",
+    "agentic_core/interop/ledger_ends.py (the append-only, chained record of every other end in the grant ledger, of stops and of held peers, laid over it at every read and write)",
     "agentic_core/interop/a2ui/act.py (the one A2UI action that acts, only as admitted by the one order; G97 W3321)",
     "agentic_core/interop/protocol_lab.py (G98: drift, a revision and overhead read as data; adopts nothing)"
    ],
@@ -1739,7 +1740,7 @@
     "a driver library entering the product's lock or process (G96: none is registered: FU-3042)"
    ],
    "controls": [
-    "agentic_core/adapters/pull.py (G96: the one pull gate; MIGRATION_PULL_ENABLED off; the mandate's host list; loopback only in tests; redirects by hand; credentials by name; drivers only in their own environments)",
+    "agentic_core/adapters/pull.py (G96: the one pull gate; MIGRATION_PULL_ENABLED off; the mandate's host list; the host's address resolved once, checked and pinned (G99); loopback only in tests; redirects by hand; credentials by name; drivers only in their own environments)",
     "agentic_core/migration/sources/remote.py (G96: opens nothing itself; read-only sessions; one checked SELECT; drift and regression pause for a person)",
     "agentic_core/migration/sources/sql.py (statement(): one SELECT before the driver; the polling store)"
    ],

@@ -108,6 +108,9 @@ NEVER_RESTORED = {
     #  G94: the peers' durable revocations (agentic_core/interop/revocations.py)
     "interop/peer_revocations.jsonl": "the record of revoked peers and keys is appended to only: an older copy would "
                                       "bring back a peer revoked since, so no restore puts it back",
+    #  G99 (FU-3056): every other end, stop and held state of the ledger (agentic_core/interop/ledger_ends.py)
+    "mcp/grants.ends.jsonl": "the record of ended grants, delegations and agreements, of stops and of suspended peers "
+                             "is appended to only: an older copy would bring one back, so no restore puts it back",
     "erasure_journal.jsonl": "the erasure journal is appended to only: an older copy would forget the erasures "
                              "journalled since, so no restore puts it back",
     "names_history.json": "the names' history decides which removed name is refused to anyone else: an older copy would "
@@ -125,6 +128,19 @@ NEVER_RESTORED = {
     "ops_entity_actions.json": "an entity owner's standing approvals for its actions and its fix offers: an older copy "
                                "would bring back an approval withdrawn since, so no restore puts it back",
     **CREDENTIAL_STORES,
+}
+#  G99 review 1 (FU-3008, FU-3065) and its fix run (the admissions) - what was given, spent and admitted under a delegation
+#  is read from these three, so none is put back over the live one. Apart from NEVER_RESTORED: a customer's own bundle
+#  restored into a FRESH root (migration/restore.py) may name a row of theirs in the job store
+NEVER_RESTORED_COUNTS = {
+    "jobs/jobs.jsonl": "the job store counts the work units given to each delegation: an older copy would give them "
+                       "again and queue a finished job once more, so no restore puts it back",
+    "spend/ledger.jsonl": "the spend ledger counts every call held or spent: an older copy would forget money spent and "
+                          "give a delegation its budget again, so no restore puts it back",
+    #  interop/admit.py STORE: delegation.consume takes the same key again as a replay, so only this row stops a second job
+    "interop/admissions.json": "the admissions store holds which request was already admitted: an older copy would "
+                               "forget one, and a single-use delegation could be asked again with the same key and its "
+                               "act run twice, so no restore puts it back",
 }
 #  review 1 of G08 (P16.1, P16.4) - every store under migrations/ (the mandates, appended only; the list of customer
 #  entities, appended only; the upload tickets, used once): an older copy would undo a revocation, forget that an entity
@@ -520,6 +536,8 @@ def _restorable(rel: str) -> None:
     """W2114 review 1 - the erasure journal, the names' history and the stores of credentials are never restored."""
     if rel in NEVER_RESTORED:
         raise Refused(409, f"refused: {NEVER_RESTORED[rel]}; nothing was changed")
+    if rel in NEVER_RESTORED_COUNTS:
+        raise Refused(409, f"refused: {NEVER_RESTORED_COUNTS[rel]}; nothing was changed")
     if rel.split("/", 1)[0] == "migrations":
         raise Refused(409, f"refused: {NEVER_RESTORED_MIGRATIONS}; nothing was changed")
 

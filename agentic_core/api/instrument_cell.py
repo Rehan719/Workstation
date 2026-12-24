@@ -378,6 +378,9 @@ _RETIRED_DOORS = {
                                   "STUDIO_SYNTHESISE_RETIRED", "STUDIO_SYNTHESISE_RETIRED_REASON"),
     "/api/v1/studio/vsb/spawn": ("agentic_core.api.synthesis_studio",
                                  "STUDIO_SPAWN_RETIRED", "STUDIO_SPAWN_RETIRED_REASON"),
+    #  G99 (FU-3069) - the avatar's outside transcribing door
+    "/api/v1/avatar/transcribe": ("agentic_core.avatars.api",
+                                  "AVATAR_TRANSCRIBE_RETIRED", "AVATAR_TRANSCRIBE_RETIRED_REASON"),
 }
 
 

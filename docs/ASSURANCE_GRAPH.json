@@ -1356,7 +1356,7 @@
     "test_w1146_",
     "test_w1234_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P5.15",
@@ -1685,7 +1685,7 @@
     "test_w1924_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.14",
@@ -2661,7 +2661,7 @@
     "test_w2403_",
     "test_w2600_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P11.8",
@@ -3499,7 +3499,7 @@
     "test_w3011_",
     "test_w3024_"
    ],
-   "open_rows": 5
+   "open_rows": 4
   },
   {
    "id": "P15.15",
@@ -3776,11 +3776,11 @@
   {
    "id": "P16.18",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3446",
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.19",
@@ -3830,7 +3830,7 @@
     "test_w3024_",
     "test_w3121_"
    ],
-   "open_rows": 5
+   "open_rows": 3
   },
   {
    "id": "P16.24",
@@ -4198,13 +4198,13 @@
   {
    "id": "P17.22",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3322",
    "guards": [
     "test_w3000_",
     "test_w3301_",
     "test_w3322_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.23",
@@ -4356,7 +4356,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P17.39",
@@ -4924,7 +4924,7 @@
   },
   {
    "id": "entities",
-   "routes": 102,
+   "routes": 105,
    "pages": 7
   },
   {
@@ -5014,7 +5014,7 @@
   }
  ],
  "census": {
-  "routes": 1298,
+  "routes": 1301,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5035,7 +5035,7 @@
    "provider": 3,
    "realm": 4,
    "resource": 88,
-   "route": 1298,
+   "route": 1301,
    "route_group": 149,
    "step": 29,
    "store": 280,

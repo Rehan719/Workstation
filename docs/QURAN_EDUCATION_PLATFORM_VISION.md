@@ -253,7 +253,7 @@ Each row of the table above, with the Phase 6 items that build it and their stat
 | Source integrity and scholarly review (lines 72-78) | P6.17, P6.18 | P6.17 not complete (holds H22); P6.18 not complete (holds H23, H34) |
 | Privacy, motivation, and children's safety (lines 80-86) | P6.10, P6.19, P6.20 | P6.10 complete (holds H17); P6.19 complete (holds H24, H63); P6.20 complete |
 | Stewardship and partnerships (lines 88-92) | P6.11 | P6.11 complete (holds H18, H20) |
-| Build from Workstation (lines 94-106) | P6.13, P6.14, P6.21 | P6.13 not complete; P6.14 complete; P6.21 complete |
+| Build from Workstation (lines 94-106) | P6.13, P6.14, P6.21 | P6.13 complete; P6.14 complete; P6.21 complete |
 
 <!-- G57: end of the rendering -->
 

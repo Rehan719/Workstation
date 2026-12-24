@@ -19,7 +19,7 @@ from __future__ import annotations
 import datetime
 import re
 import secrets
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 KIND = "protocol_stop"
 SCOPES = ("peer", "protocol", "entity", "all")
@@ -104,17 +104,13 @@ def _job_in_scope(job: Dict[str, Any], sc: Dict[str, Optional[str]], chains: Dic
 
 def stop(scope: Any, *, by: str, why: str = "the Owner's stop") -> Dict[str, Any]:
     """Stop a scope now: the record written, its live delegations revoked (epoch bumped), its jobs cancelled."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict, store_lock
+    from agentic_core.interop import ledger_ends
     from agentic_core.interop import delegation
     sc = parse(scope)
     rec = {"id": "stop-" + secrets.token_hex(8), "kind": KIND, "scope": scope, "kind_of_scope": sc["kind"],
            "value": sc["value"], "made_at": _now(), "made_by": str(by or "")[:120], "why": str(why or "")[:200],
            "lifted_at": None, "lifted_by": None}
-    p = _grants().ledger_path()
-    with store_lock(p):
-        led = read_json_strict(p, list, expect=list)
-        led.append(rec)
-        atomic_write_json(p, led)
 
     def reaches(d: Dict[str, Any]) -> bool:
         if sc["kind"] == "all":
@@ -124,6 +120,23 @@ def stop(scope: Any, *, by: str, why: str = "the Owner's stop") -> Dict[str, Any
         if sc["kind"] == "protocol":
             return sc["value"] in ((d.get("scope") or {}).get("protocols") or [])
         return sc["value"] in ((d.get("scope") or {}).get("entities") or [])
+    p = _grants().ledger_path()
+    marked: List[str] = []
+    held: Dict[str, Dict[str, Any]] = {}
+    with store_lock(p):
+        #  G99 (FU-3056): the stop is written to the append-only record first; a record that is not whole never keeps a
+        #  person from stopping (everything reads as stopped until it is repaired, and the stop is recorded then)
+        try:
+            led = ledger_ends.load(p)
+            led.append(rec)
+            ledger_ends.save(p, led)
+        except StoreUnavailable:
+            led = read_json_strict(p, list, expect=list)
+            led.append(rec)
+            #  review 1: all a stop does is written here, in the file as it stands (each step below reads the ledger with
+            #  the record, so none could do it now): else a lift after the repair would hand back what the stop ended
+            marked, held = _end_in(led, sc, reaches, rec, why)
+            atomic_write_json(p, led)
     if sc["kind"] == "peer":
         #  W3305 - a peer the stop names is suspended by it (back only by a person's review); a peer not on the list
         #  is stopped all the same (the record stands)
@@ -134,21 +147,44 @@ def stop(scope: Any, *, by: str, why: str = "the Owner's stop") -> Dict[str, Any
                 peers._move(r, "suspended", f"the stop {rec['id']}", why)
             return dict(r)
         try:
-            peers._mutate(sc["value"], suspend)
-        except peers.Refused:
+            peers._mutate(sc["value"], suspend, narrowing=True)
+        except (peers.Refused, StoreUnavailable):
             pass
-    revoked = delegation.revoke_where(reaches, by=f"the stop {rec['id']}", why=f"stopped: {scope}", cancel=False)
+    try:
+        revoked = marked + delegation.revoke_where(reaches, by=f"the stop {rec['id']}", why=f"stopped: {scope}", cancel=False)
+    except StoreUnavailable:                             # nothing is current while a record is not whole; the stop stands
+        revoked = marked
     try:
         chains = {d["id"]: d for d in delegation.rows()}
     except Exception:                                    # noqa: BLE001 - the record stands; admit refuses anyway
-        chains = {}
+        chains = held                                    # review 1: the file's own, so its jobs are cancelled now
     cancelled = delegation.cancel_jobs(revoked, f"stopped: {scope}", also=lambda j: _job_in_scope(j, sc, chains))
     return {"stop": rec, "revoked": revoked, "cancelled": cancelled}
 
 
+def _end_in(led: List[Any], sc: Dict[str, Optional[str]], reaches: Callable[[Dict[str, Any]], bool],
+            rec: Dict[str, Any], why: str) -> Tuple[List[str], Dict[str, Dict[str, Any]]]:
+    """In these rows (in place): each live delegation the stop reaches revoked, the epoch bumped, the peer it names
+    suspended. The ids revoked, and every delegation by its id. It only ever ends; the caller writes the rows."""
+    from agentic_core.interop import delegation, peers
+    chains = {str(r.get("id")): r for r in led if isinstance(r, dict) and r.get("kind") == delegation.KIND}
+    ids = [i for i, d in chains.items() if not d.get("revoked_at") and reaches(d)]
+    for i in ids:
+        chains[i].update(revoked_at=rec["made_at"], revoked_by=f"the stop {rec['id']}",
+                         revoked_why=f"stopped: {rec['scope']}"[:200])
+    if ids:
+        delegation._bump_epoch(led, f"stopped: {rec['scope']}")
+    for r in led if sc["kind"] == "peer" else ():
+        if isinstance(r, dict) and r.get("kind") == peers.KIND and r.get("id") == sc["value"] \
+                and peers.stored_state(r) not in ("revoked", "suspended"):
+            peers._move(r, "suspended", f"the stop {rec['id']}", why)
+    return ids, chains
+
+
 def lift(stop_id: Any, *, by: str, terminal_check: Optional[Callable[[], Optional[str]]] = None) -> Dict[str, Any]:
     """The Owner lifts a stop, at the terminal only. What the stop revoked stays revoked."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     from agentic_core.sandbox import contain
     if contain.contained():
         raise Refused("refused: a stop is never lifted inside a contained process")
@@ -159,11 +195,11 @@ def lift(stop_id: Any, *, by: str, terminal_check: Optional[Callable[[], Optiona
         raise Refused("refused: no stop by that id")
     p = _grants().ledger_path()
     with store_lock(p):
-        led = read_json_strict(p, list, expect=list)
+        led = ledger_ends.load(p)
         hit = [r for r in led if isinstance(r, dict) and r.get("kind") == KIND and r.get("id") == stop_id
                and not r.get("lifted_at")]
         if not hit:
             raise Refused("refused: no standing stop by that id")
         hit[0]["lifted_at"], hit[0]["lifted_by"] = _now(), str(by or "")[:120]
-        atomic_write_json(p, led)
+        ledger_ends.save(p, led, lifting=stop_id)
     return dict(hit[0])

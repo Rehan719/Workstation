@@ -462,7 +462,7 @@
    "function": "cell_lifecycle",
    "kind": "admin_route",
    "n": 1,
-   "line": 1272,
+   "line": 1275,
    "class": "platform_op",
    "why": "every capability lead's derived state, its gap and evidence ids (W3005): the platform's own leads and the pool's slots; no person's record"
   },
@@ -498,7 +498,7 @@
    "function": "_readable",
    "kind": "admin_reach",
    "n": 1,
-   "line": 102,
+   "line": 107,
    "class": "entity_record",
    "why": "a mandate is reached as its customer entity's records are"
   },
@@ -1148,7 +1148,7 @@
    "function": "_admin",
    "kind": "role_test",
    "n": 1,
-   "line": 198,
+   "line": 200,
    "class": "platform_op",
    "why": "who may ask for a grant: an administrator, a person"
   },
@@ -1157,7 +1157,7 @@
    "function": "_other_board",
    "kind": "role_test",
    "n": 1,
-   "line": 303,
+   "line": 305,
    "class": "platform_op",
    "why": "whether another Board person exists to review an emergency access"
   },
@@ -1382,7 +1382,7 @@
    "function": "revoke_ratification",
    "kind": "role_test",
    "n": 1,
-   "line": 462,
+   "line": 463,
    "class": "platform_op",
    "why": "an avatar's ratification revoked: the platform's administration"
   },
@@ -1391,7 +1391,7 @@
    "function": "cosign_ratification",
    "kind": "admin_route",
    "n": 1,
-   "line": 468,
+   "line": 469,
    "class": "platform_op",
    "why": "an avatar's ratification: the platform's administration"
   },
@@ -1400,7 +1400,7 @@
    "function": "put_balance_objectives",
    "kind": "admin_route",
    "n": 1,
-   "line": 486,
+   "line": 487,
    "class": "platform_op",
    "why": "the avatars' balance objectives: the platform's own"
   },
@@ -1492,7 +1492,7 @@
    "function": "add",
    "kind": "role_test",
    "n": 1,
-   "line": 188,
+   "line": 190,
    "class": "platform_op",
    "why": "listing an outside caller (interop peers) is the operator's act at the terminal, metadata only; an entity enters its scope only through scope_allowed (the listing account owns it), never the role"
   },
@@ -1501,7 +1501,7 @@
    "function": "_current",
    "kind": "role_test",
    "n": 1,
-   "line": 355,
+   "line": 365,
    "class": "platform_op",
    "why": "a listed outside caller stays current only while its listing account is still an administrator: the platform's own peer list, metadata only, no entity's record"
   },
@@ -1510,7 +1510,7 @@
    "function": "person_refusal",
    "kind": "role_test",
    "n": 1,
-   "line": 511,
+   "line": 521,
    "class": "platform_op",
    "why": "a protocol peer's trust decided by a person (G19, W3305): with sign-in on an administrator's own account; the platform's list of callers, never an entity's record"
   },
@@ -1528,7 +1528,7 @@
    "function": "scope_allowed",
    "kind": "role_test",
    "n": 1,
-   "line": 210,
+   "line": 211,
    "class": "platform_op",
    "why": "a platform-scope MCP grant: the platform's metadata only"
   },
@@ -1537,7 +1537,7 @@
    "function": "call_allowed",
    "kind": "role_test",
    "n": 1,
-   "line": 456,
+   "line": 459,
    "class": "platform_op",
    "why": "a platform-scope MCP grant re-checked: the platform's metadata only"
   },
@@ -1546,7 +1546,7 @@
    "function": "authorise",
    "kind": "admin_reach",
    "n": 1,
-   "line": 602,
+   "line": 603,
    "class": "entity_record",
    "why": "a customer business's bundle is an export of its records: an administrator who is not its owner has it only under a current grant, logged to the customer (G37, BM-18)"
   },

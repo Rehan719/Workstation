@@ -92,6 +92,19 @@ BASIS = {
     "ledger_basis": "the sum over {n} ledger(s), by identity",
     "matrix_basis": "the fixed table of business functions, in its own order; never ordered by a measure",
     "sources_basis": "each upload's verdict and its objects' inspection; an object not inspected is never empty",
+    #  G99 (FU-3044): a paused source, in the sources' own sentences (counts only), and who sees it
+    "paused_basis": "a source paused for a person: nothing is read from it until the representative resumes it, and its "
+                    "checkpoint is kept",
+    "paused_not_theirs": "a paused source is shown to the mandate's representative only",
+    "paused_drift": "the schema drifted ({n} field(s) added, {n} removed, {n} changed kind) and waits for a person",
+    "paused_back": "the cursor went backwards (the newest value is below the checkpoint)",
+    "paused_empty": "the cursor field holds no value now, after a checkpoint",
+    "paused_empty_column": "the cursor column holds no value now, after a checkpoint",
+    "paused_fell": "the object's records fell from {n} to {n}",
+    "paused_fell_table": "the table's rows fell from {n} to {n}",
+    "paused_other": "paused for a person",
+    #  G99 (FU-3041): records held because their file's charset was guessed
+    "charset_waiting": "{n} record(s) read under a guessed charset wait for a person to state it",
     "exceptions_basis": "the crosswalk's open exceptions and the staging zones' exceptions, each for a person",
     "authority_basis": "a person moves authority; no machine cuts over, and the source is never decommissioned",
     "unreadable": "{id} could not be read whole, so it is not shown",
@@ -104,6 +117,7 @@ WORDS = frozenset(
                      "stopped_by_authority", "draft", "rehearsing", "verifying", "accepted", "superseded",
                      "passed", "refused", "held", "quarantine", "raw", "normalised", "validated", "imported",
                      "inspected", "not inspected", "source", "workstation", "federated", "forward", "revert",
+                     "rest", "sftp", "sql_server", "sqlite",
                      "blueprint", "step", "staging", "crosswalk", "change", "medium", "high"])
 _ID = re.compile(r"^(?:[0-9a-f-]{36}|vsb-[0-9a-f]{10}|(?:fl|xw|xe|up|bp|st)-[0-9a-f]{6,32}|[a-z][a-z0-9_.:-]{0,63}"
                  r"|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z|[0-9a-f]{16,64}|[A-Z][A-Z_]{1,31})\Z")
@@ -251,12 +265,17 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
         for d in FI.DISPOSITIONS:
             by_disp[d] += int(((lg.get("dispositions") or {}).get(d) or {}).get("count") or 0)
     sources = []
+    charset_held = read(lambda: ST.charset_waiting(mandate_id), "staging", {})
     for it in staging.get("items") or []:
         sources.append({"item_id": it.get("item_id"), "name": fenced(it.get("name_as_stated")),
                         "zone": it.get("zone"), "verdict": it.get("verdict"), "size": it.get("size"),
                         "objects": [{"object": fenced(o.get("object")),
                                      "inspected": "inspected" if o.get("inspected") else "not inspected",
                                      "records": o.get("records")} for o in it.get("objects") or []]})
+        n = charset_held.get(str(it.get("item_id")))
+        if n:                                                # G99 (FU-3041)
+            sources[-1]["charset"] = {"waiting": n, "basis": _basis("charset_waiting", n=n)}
+    paused = _paused(mandate_id, read) if M.is_representative(user, rec_raw) else None       # G99 (FU-3044)
     exceptions = [{"exception_id": x.get("exception_id"), "object_type": x.get("object_type"),
                    "source": fenced(x.get("source")), "source_id": fenced(x.get("source_id")),
                    "candidates": len(x.get("candidates") or []), "state": x.get("state")} for x in xw_open]
@@ -269,7 +288,9 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
         "restricted": RESTRICTED if restricted else None,
         "steps": _steps(rec, staging, len(entries), len(xw_open), bp_doc, ex, ledgers, auth),
         "approvals_waiting": waiting,
-        "sources": {"items": sources, "zones": staging.get("zones") or {}, "basis": _basis("sources_basis")},
+        "sources": {"items": sources, "zones": staging.get("zones") or {}, "basis": _basis("sources_basis"),
+                    "paused": paused or [], "paused_basis": _basis("paused_not_theirs" if paused is None
+                                                                   else "paused_basis")},
         "ledger": {"by_disposition": by_disp, "ledgers": len(ledgers), "basis": _basis("ledger_basis", n=len(ledgers))},
         "exceptions": {"crosswalk": exceptions, "staging": int(staging.get("exceptions") or 0),
                        "basis": _basis("exceptions_basis")},
@@ -289,6 +310,23 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
         "sentence": SENTENCE, "operator_sentence": OPERATOR_SENTENCE,
     }
     return out
+
+
+def _template(t: str) -> "re.Pattern[str]":
+    return re.compile("^" + re.escape(t).replace(r"\{n\}", r"(?:\d+|None)")
+                      .replace(r"\{id\}", r"[A-Za-z0-9_.:-]+") + r"\Z")
+
+
+def _paused(mandate_id: str, read) -> List[Dict[str, Any]]:
+    """G99 (FU-3044): each source paused for a person: its id, its kind, its names fenced, why in the sources' own
+    sentence (counts only; any other text is said only as paused) and since when."""
+    from agentic_core.migration.sources import remote as RS
+    whys = [_template(BASIS[k]) for k in ("paused_drift", "paused_back", "paused_empty", "paused_empty_column",
+                                          "paused_fell", "paused_fell_table")]
+    return [{"paused_id": r["paused_id"], "kind": r["kind"], "source": fenced(r["source"]),
+             "object": fenced(r["object"]), "since": r["since"],
+             "basis": r["why"] if any(t.match(r["why"]) for t in whys) else _basis("paused_other")}
+            for r in read(lambda: RS.paused(mandate_id), "sources", [])]
 
 
 def pending(mandate_id: str) -> List[Dict[str, Any]]:
@@ -353,8 +391,7 @@ def vocabulary_problems(answer: Any) -> List[str]:
     sentences = {SENTENCE, OPERATOR_SENTENCE, RESTRICTED, API}
     #  the fixed table of business functions (the equivalence matrix's and the authority register's names)
     sentences |= {f for f, _w in EQ.BUSINESS_FUNCTIONS} | set(EQ.DISPOSITIONS)
-    templates = [re.compile("^" + re.escape(t).replace(r"\{n\}", r"(?:\d+|None)")
-                            .replace(r"\{id\}", r"[A-Za-z0-9_.:-]+") + r"\Z") for t in BASIS.values()]
+    templates = [_template(t) for t in BASIS.values()]
     out = []
     for p, s, kind, f in _leaves(answer):
         if f or kind == "key":

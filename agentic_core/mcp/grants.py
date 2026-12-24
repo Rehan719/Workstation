@@ -159,8 +159,9 @@ def parse_scope(text: Any) -> Tuple[str, Optional[str]]:
 
 def read() -> List[Dict[str, Any]]:
     """The ledger read whole (StoreUnavailable when it cannot be); [] when there is none."""
-    from agentic_core.config import read_json_strict
-    rows = read_json_strict(ledger_path(), list, expect=list)
+    #  G99 (FU-3056): with every end, stop and held state its append-only record keeps (interop/ledger_ends.py)
+    from agentic_core.interop import ledger_ends
+    rows = ledger_ends.load(ledger_path())
     return [r for r in rows if isinstance(r, dict)]
 
 
@@ -363,7 +364,8 @@ def make(scope: str, days: int, account: Optional[Dict[str, Any]], proof: Any = 
     of 1..MAX_DAYS, an account that may not hold the scope, and for a person scope a proof that is not this very
     person's own (prove_person; spent here). Returns the record."""
     from agentic_core.auth import owner_ids
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     kind, vid = parse_scope(scope)
     if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= MAX_DAYS:
         raise Refused(f"refused: a grant lasts 1 to {MAX_DAYS} days")
@@ -380,25 +382,26 @@ def make(scope: str, days: int, account: Optional[Dict[str, Any]], proof: Any = 
            "made_at_terminal": True, "revoked_at": None}
     p = ledger_path()
     with store_lock(p):
-        rows = read_json_strict(p, list, expect=list)
+        rows = ledger_ends.load(p)
         rows.append(rec)
-        atomic_write_json(p, rows)
+        ledger_ends.save(p, rows)
     return rec
 
 
 def revoke(grant_id: Any) -> bool:
     """Mark the grant revoked (never deleted). False when no such grant, or already revoked."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     if not isinstance(grant_id, str) or not GRANT_ID.match(grant_id):
         return False
     p = ledger_path()
     with store_lock(p):
-        rows = read_json_strict(p, list, expect=list)
+        rows = ledger_ends.load(p)
         hit = [r for r in rows if isinstance(r, dict) and r.get("id") == grant_id and not r.get("revoked_at")]
         for r in hit:
             r["revoked_at"] = _stamp(_now())
         if hit:
-            atomic_write_json(p, rows)
+            ledger_ends.save(p, rows)
     return bool(hit)
 
 
@@ -481,14 +484,15 @@ def erase_person(account_id: Any) -> int:
     this account is revoked (if it was not) and its account id becomes "an erased account"; on every other grant
     that names this account as its consenter, reviewer or revoker (NAMED_BY_ID) that id becomes the same marker.
     No record is removed. Returns the records changed."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     if not isinstance(account_id, str) or not account_id:
         return 0
     p = ledger_path()
     if not p.exists():
         return 0
     with store_lock(p):
-        rows = read_json_strict(p, list, expect=list)
+        rows = ledger_ends.load(p)
         n = 0
         for r in rows:
             if not isinstance(r, dict):
@@ -518,6 +522,7 @@ def erase_person(account_id: Any) -> int:
         if n:
             #  G94: a peer this erasure revokes stays revoked whatever is put back over this file (revocations.py)
             from agentic_core.interop import revocations
-            revocations.keep(rows)
-            atomic_write_json(p, rows)
+            if not revocations.damaged():        # G99 fix run: a damaged record stops no erasure; the ledger's mark
+                revocations.keep(rows)           # is appended at its next write after the Owner's repair
+            ledger_ends.save(p, rows)
     return n

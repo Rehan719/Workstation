@@ -244,12 +244,13 @@ def _expiry(expires_at: Any, now: datetime.datetime) -> str:
 
 
 def _append(rec: Dict[str, Any]) -> Dict[str, Any]:
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     p = _ledger().ledger_path()
     with store_lock(p):
-        led = read_json_strict(p, list, expect=list)
+        led = ledger_ends.load(p)
         led.append(rec)
-        atomic_write_json(p, led)
+        ledger_ends.save(p, led)
     return dict(rec)
 
 
@@ -343,7 +344,8 @@ def issue(parent_id: Any, holder: Any, narrower: Any = None, *, by: Any, ceiling
           payload_digest: Any = None, expires_at: Any = None) -> Dict[str, Any]:
     """A child of `parent_id`, made by the parent's holder (`by`), narrower or equal and never wider. The fan-out it
     costs (1 + its own fan-out) is taken from the parent in the same locked write. Refused: nothing written."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     if not isinstance(parent_id, str) or not DLG_ID.match(parent_id):
         raise Refused("refused: no delegation by that id")
     why = holder_refusal(holder)
@@ -352,7 +354,7 @@ def issue(parent_id: Any, holder: Any, narrower: Any = None, *, by: Any, ceiling
     now = _now()
     p = _ledger().ledger_path()
     with store_lock(p):
-        led = read_json_strict(p, list, expect=list)
+        led = ledger_ends.load(p)
         by_id = {r.get("id"): r for r in led if isinstance(r, dict) and r.get("kind") == KIND}
         parent = by_id.get(parent_id)
         if parent is None:
@@ -408,7 +410,7 @@ def issue(parent_id: Any, holder: Any, narrower: Any = None, *, by: Any, ceiling
                "expires_at": _stamp(exp), "approval_id": None, "approved_by": None, "made_at": _stamp(now),
                "signin_mode": parent.get("signin_mode"), "revoked_at": None, "revoked_by": None, "revoked_why": None}
         led.append(rec)
-        atomic_write_json(p, led)
+        ledger_ends.save(p, led)
     return dict(rec)
 
 
@@ -595,13 +597,15 @@ def tree_work_units(delegation_id: Any, now: Optional[datetime.datetime] = None)
 def _units_left(delegation_id: Any, now: Optional[datetime.datetime] = None) -> int:
     """G77 (FU-3000): the work units a new job under this delegation may still be given: for each link of its chain, the
     link's work_units less the tool calls already given to every job commissioned anywhere in the link's tree (a job
-    once given its units keeps them counted, whatever became of it); the least of these. Each link caps all work units
+    once given its units keeps them counted, whatever became of it, and after the store's roll moved its rows out:
+    jobs.rolled_units, FU-3008); the least of these. Each link caps all work units
     under it, so sibling children together never use more than their parent's. Refused when nothing is left, or the
     job store cannot be read whole (nothing is admitted on a count not read)."""
     from agentic_core.organism import jobs
     links = tree_work_units(delegation_id, now)
     try:
-        given = list(jobs.fold(jobs.read_rows()).values())
+        store = jobs.read_rows()
+        given, rolled = list(jobs.fold(store).values()), jobs.rolled_units(store)
     except (OSError, ValueError) as exc:
         raise Refused(f"refused: the job store could not be read whole ({exc.__class__.__name__}), so no work units "
                       "are given") from None
@@ -609,6 +613,7 @@ def _units_left(delegation_id: Any, now: Optional[datetime.datetime] = None) -> 
     for lid, units, members in links:
         used = sum(int((j.get("limits") or {}).get("tool_calls") or 0) for j in given
                    if j.get("commission_id") in members)
+        used += sum(n for did, n in rolled.items() if did in members)     # G99 (FU-3008): the jobs a roll moved out
         if units and used >= units:                     # a link of no work units gives a job none, as before
             raise Refused(f"refused: the delegation's work units: {used} already given under {lid}'s tree, of {units}")
         left = max(0, units - used) if left is None else min(left, max(0, units - used))
@@ -664,10 +669,11 @@ def side_effect(delegation_id: Any, **act: Any) -> None:
 def consume(delegation_id: Any, key: str) -> Dict[str, Any]:
     """A single-use delegation taken for one admission key (the same key again is the same admission, a replay);
     another key is refused. Under the ledger's lock."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     p = _ledger().ledger_path()
     with store_lock(p):
-        led = read_json_strict(p, list, expect=list)
+        led = ledger_ends.load(p)
         hit = [r for r in led if isinstance(r, dict) and r.get("kind") == KIND and r.get("id") == delegation_id]
         if not hit:
             raise Refused("refused: no delegation by that id")
@@ -677,7 +683,7 @@ def consume(delegation_id: Any, key: str) -> Dict[str, Any]:
                 return dict(r)
             raise Refused("refused: the delegation is single-use and was used for another act")
         r["used_at"], r["used_key"] = _stamp(_now()), str(key)[:400]
-        atomic_write_json(p, led)
+        ledger_ends.save(p, led)
         return dict(r)
 
 
@@ -706,11 +712,12 @@ def epoch() -> int:
 def revoke_where(match, *, by: str, why: str, cancel: bool = True) -> List[str]:
     """Stamp every live delegation `match(record)` names revoked (never deleted), bump the epoch once, and cancel the
     N04 jobs whose chain holds any of them. Returns the ids revoked."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.config import store_lock
+    from agentic_core.interop import ledger_ends
     p = _ledger().ledger_path()
     hit: List[str] = []
     with store_lock(p):
-        led = read_json_strict(p, list, expect=list)
+        led = ledger_ends.load(p)
         t = _stamp(_now())
         for r in led:
             if isinstance(r, dict) and r.get("kind") == KIND and not r.get("revoked_at") and match(r):
@@ -718,7 +725,7 @@ def revoke_where(match, *, by: str, why: str, cancel: bool = True) -> List[str]:
                 hit.append(r["id"])
         if hit:
             _bump_epoch(led, why)
-            atomic_write_json(p, led)
+            ledger_ends.save(p, led)
     if hit and cancel:
         cancel_jobs(hit, why)
     return hit

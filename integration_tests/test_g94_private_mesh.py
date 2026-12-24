@@ -708,14 +708,23 @@ def test_g94_the_record_is_append_only_written_first_and_fails_closed(two):
     assert len(lines) >= 4
     broken = [two_.replace(p["id"].encode(), q["id"].encode()), b"\n".join(lines[:1] + lines[2:]) + b"\n",
               b"\n".join([lines[1], lines[0]] + lines[2:]) + b"\n", two_[:-1], two_ + b"{}\n", two_ + b"\n",
-              b"\n".join(lines[1:]) + b"\n"]
+              b"\n".join(lines[1:]) + b"\n", b""]
     assert PE.peer(q["id"]) is not None
     for i, b in enumerate(broken):
         path.write_bytes(b)
         assert PE.peer(q["id"]) is None and PE.key_lookup(q["key"]) is None, i
-        with pytest.raises(config.StoreUnavailable):
-            PE.revoke(q["id"])
+        #  CHANGED ON PURPOSE (G99's fix run, the coordinator's request): this read "a revocation is refused while the
+        #  record is damaged". Now any other change is refused as before, and a revocation is made (in the ledger);
+        #  the damaged record is still never written over
+        led = _ledger(t)
+        for other in (lambda: PE.record_health(q["id"]), lambda: PE.issue_key(q["id"], 30)):
+            with pytest.raises(config.StoreUnavailable):
+                other()
+        assert _ledger(t) == led
+        PE.revoke(q["id"])
+        assert [r for r in _ledger(t) if r["id"] == q["id"]][0]["revoked_at"], i
         assert path.read_bytes() == b, "a record that is not whole was written over"
+        _put(t, led)
     path.unlink()
     path.mkdir()
     assert PE.peer(q["id"]) is None

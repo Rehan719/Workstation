@@ -5767,6 +5767,13 @@ def test_round8_honesty_batch_contracts(client, monkeypatch):
     import base64
     monkeypatch.setenv("OPENAI_API_KEY", "sk-fake-w8b")
     monkeypatch.setenv("AI_ALLOW_EXTERNAL", "false")
+    #  CHANGED ON PURPOSE (G99, FU-3069): the route is retired (410 to everyone); its kept code is held as it was, with
+    #  its switch lowered for this test alone
+    import agentic_core.avatars.api as _av3069
+    r = client.post("/api/v1/avatar/transcribe",
+                    files={"file": ("a.webm", b"x", "audio/webm")})
+    assert r.status_code == 410 and "nothing was sent externally" in r.json()["detail"]
+    monkeypatch.setattr(_av3069, "AVATAR_TRANSCRIBE_RETIRED", False)
     r = client.post("/api/v1/avatar/transcribe",
                     files={"file": ("a.webm", b"x", "audio/webm")})
     assert r.status_code == 503 and "nothing was sent externally" in r.json()["detail"]
@@ -6958,7 +6965,7 @@ def test_tenancy_matrix_user_data_routes():
         "/api/v1/deliverables/output-formats",      # static catalogue of export formats
         "/api/v1/avatar/status",                    # platform availability, not a user's session
         "/api/v1/avatar/speak",                     # stateless text->audio transform, stores nothing
-        "/api/v1/avatar/transcribe",                # stateless audio->text transform, stores nothing
+        "/api/v1/avatar/transcribe",                # retired (G99, FU-3069): 410 to everyone, stores nothing
     }
 
     unprotected = []
@@ -118190,6 +118197,8 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
             async def _no_vision(*_a, **_k):
                 return None
             mp2.setattr(_av, "_ollama_vision", _no_vision)
+            #  CHANGED ON PURPOSE (G99, FU-3069): retired (410); its kept code held as it was, its switch lowered here
+            mp2.setattr(_av, "AVATAR_TRANSCRIBE_RETIRED", False)
             tr = client.post("/api/v1/avatar/transcribe", files={"file": ("w1508.webm", b"w1508", "audio/webm")})
             assert tr.status_code == 503 and "declared no data class" in tr.json()["detail"], (tr.status_code, tr.text[:300])
             sp = client.post("/api/v1/avatar/speak", json={"text": "w1508 a reply to speak"})
@@ -122124,6 +122133,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                           ("Start the backend (serves the built SPA)", "793cc387eef9"),
                           ("Seed one change request (so the data-vs-page assertion is not vacuous)", "4594152e155a"),
                           ("Browser smoke", "6dad301087f7"),
+                          #  CHANGED ON PURPOSE (G99, FU-3054, 2026-12-24): the Arabic and Urdu line height between the
+                          #  smoke and the journey, bounded at 2 minutes (16.2 + 2 is within the job's 20)
+                          ("Arabic and Urdu line height (the built SPA, three languages)", "47bb96a77d5c"),
                           #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): the adult memorisation
                           #  journey (FU-1924): one step after the smoke, reusing the job's install, build, browser and
                           #  backend, bounded at 3 minutes (the job's limit stays 15)
@@ -172497,6 +172509,10 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
     from agentic_core.ai import data_class as _dcr1
     monkeypatch.setattr(_dcr1, "preflight", lambda provider, data_class=None: {"provider": provider, "send": True,
                                                                                "why": "the review's stand-in class"})
+    #  CHANGED ON PURPOSE (G99, FU-3069): the route is retired (410 to everyone); its kept code is held as it was, with
+    #  its switch lowered for this test alone
+    import agentic_core.avatars.api as _av3069
+    monkeypatch.setattr(_av3069, "AVATAR_TRANSCRIBE_RETIRED", False)
     tr = client.post("/api/v1/avatar/transcribe", files={"file": ("w2003.webm", b"w2003", "audio/webm")},
                      headers=_h("w2003-admin"))
     sp = client.post("/api/v1/avatar/speak", json={"text": "w2003 a reply to speak"}, headers=_h("w2003-admin"))
@@ -184792,6 +184808,12 @@ def test_w3100_no_request_writes_an_unbounded_body_and_no_client_filename_reache
 
     #  ── 6. the avatar route refuses at its switch having spooled nothing
     del spools[:]
+    #  CHANGED ON PURPOSE (G99, FU-3069): the route is retired (410 to everyone); its kept code is held as it was, with
+    #  its switch lowered for this test alone
+    import agentic_core.avatars.api as _av3069
+    r = client.post("/api/v1/avatar/transcribe", files={"file": ("w3100.webm", b"a" * (2 * MIB), "audio/webm")})
+    assert r.status_code == 410 and not spools, (r.status_code, r.text[:200], [s.w3100 for s in spools])
+    monkeypatch.setattr(_av3069, "AVATAR_TRANSCRIBE_RETIRED", False)
     r = client.post("/api/v1/avatar/transcribe", files={"file": ("w3100.webm", b"a" * (2 * MIB), "audio/webm")})
     assert r.status_code == 503 and not spools, (r.status_code, r.text[:200], [s.w3100 for s in spools])
 
@@ -185891,7 +185913,9 @@ _W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W
                  "W3434": ("P14.16",),
                  #  CHANGED ON PURPOSE (batch 3's landing, 2026-12-24): G98 (W3439) closed P15.15's last build rows
                  #  (FU-2347, FU-3063); FU-3061, left on it, is the Owner's
-                 "W3439": ("P15.15",)}
+                 "W3439": ("P15.15",),
+                 #  CHANGED ON PURPOSE (G99's landing, 2026-12-24): G99 (W3446) closed P16.18's last build row (FU-3044)
+                 "W3446": ("P16.18",)}
 #  the Owner's activation items: never a round's, never holding the audit, listed after it
 _W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
                       "P16.29", "P16.30", "P16.31")
