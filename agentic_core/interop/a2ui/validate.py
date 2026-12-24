@@ -21,7 +21,8 @@ object {id, component, children?, ...props}; a prop is a literal or, where the c
   - a button names an action id of the registry (its label is the registry's, drawn by the page, never the payload's);
   - and the trusted-surface guard (trusted.py) finds no action of a trusted kind and no approval vocabulary.
 
-THE VENDORED SCHEMA (A2UI 1.0, eleven files, FU-2868; the leg G97, FU-2909: schema.py): with the release whole, every
+THE VENDORED SCHEMA (A2UI 1.0, eleven files, FU-2868, vendored whole at the Owner's sitting G, 23 Dec 2026; the leg
+G97, FU-2909: schema.py): with the release whole, every
 surface is also checked against the release's own message schema, and one it refuses is refused with the code `schema`.
 While the files are pending (the Owner vendors them at a sitting) `schema` says so: the platform's OWN surfaces stand on
 the catalogue rules above, which are narrower than the schema; an OUTSIDE party's (`outside`, remote.py) is REFUSED,

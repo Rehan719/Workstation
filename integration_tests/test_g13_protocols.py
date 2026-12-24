@@ -162,16 +162,22 @@ def test_w3301_versions_are_negotiated_with_no_downgrade_and_the_register_is_who
     assert any("below the floor" in p for p in V._problems_of_row(bad))
 
 
-def _copy_tree(tmp_path):
-    """A root holding a copy of the register (and the two legacy files, and every schema the Owner has vendored: Owner
-    Sitting 1 vendored ACP_CLIENT and AG_UI) for the vendoring legs."""
+def _copy_tree(tmp_path, pending=()):
+    """A root holding a copy of the register (and the two legacy files, and every schema the Owner has vendored) for the
+    vendoring legs. `pending` names namespaces put back to pending in the copy (their file absent, its sha256 null)."""
     from agentic_core.interop import versions as V
     root = tmp_path / "root"
     (root / "docs").mkdir(parents=True)
     (root / "docs" / "PROTOCOL_REGISTER.json").write_bytes((ROOT / V.REGISTER_REL).read_bytes())
+    if pending:
+        reg = json.loads((ROOT / V.REGISTER_REL).read_text(encoding="utf-8"))
+        for r in reg["rows"]:
+            for f in r["schema_files"] if r["namespace"] in pending else ():
+                f.update(sha256=None, commit=None, source_path=None, read_on=None)
+        (root / V.REGISTER_REL).write_text(json.dumps(reg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     leg = root / "packages" / "shared" / "schemas"
     leg.mkdir(parents=True)
-    for r in V.rows().values():
+    for r in V.rows(root).values():
         for f in r["schema_files"]:
             if V.LEGACY_FILE.match(f["path"]):
                 (root / f["path"]).write_bytes((ROOT / f["path"]).read_bytes())
@@ -197,9 +203,16 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
     # sha256 the register records, and nothing is in between
     six = {"A2A", "AG_UI", "A2UI", "MCP", "ACP_CLIENT", "ACP_COMMERCE"}
     pend = {ns for ns, _p in V.pending()}
-    assert pend <= six and V.verify() == [], (pend, V.verify())
+    #  CHANGED ON PURPOSE by G93 (W3425): since the Owner's sitting G (23 Dec 2026) only MCP's is pending
+    #  G93's landing (W3425), CHANGED ON PURPOSE (the coordinator's resolution with G85): A2A's a2a.proto and the
+    #  schema generated from it stay pending (FU-2867); its first file, a2a.json, is the Owner's vendored bundle
+    assert pend == {"MCP", "A2A"} and V.verify() == [], (pend, V.verify())
+    assert {p for ns, p in V.pending() if ns == "A2A"} == {"agentic_core/interop/schemas/a2a/1.0.1/a2a.proto",
+                                                           "agentic_core/interop/schemas/a2a/1.0.1/a2a_from_proto.json"}
+    first = {ns for ns, p in V.pending() if p == (V.rows()[ns]["schema_files"] or [{}])[0].get("path")}
+    assert first == {"MCP"}
     for ns in sorted(six):
-        if ns in pend:
+        if ns in first:
             with pytest.raises(V.Refused, match="pending"):
                 V.schema(ns)
             continue
@@ -212,13 +225,12 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
     for ns in ("WORKSTATION_LEGACY_A2A_V3", "WORKSTATION_LEGACY_ACP_V3"):
         assert V.schema(ns).is_file()
     assert V.sha256_lf(b"a\r\nb\n") == V.sha256_lf(b"a\nb\n")
-    root = _copy_tree(tmp_path)
-    #  G85 (FU-2867): A2A's entries are now a proto and the JSON generated from it (test_g85_ holds them); these legs
-    #  vendor a plain JSON entry, so the copy's A2A row is given the one plain entry it had before
-    reg = json.loads((root / V.REGISTER_REL).read_text(encoding="utf-8"))
-    a2a = next(r for r in reg["rows"] if r["namespace"] == "A2A")
-    a2a["schema_files"] = [{k: v for k, v in a2a["schema_files"][0].items() if k != "derived_from"}]
-    (root / V.REGISTER_REL).write_text(json.dumps(reg, indent=2) + "\n", encoding="utf-8")
+    #  CHANGED ON PURPOSE by G93: the vendoring legs start from a copy in which A2A is pending again, as it was. G93's
+    #  landing (W3425): a2a.json, index 0, is the Owner's vendored bundle, a plain entry (no derived_from), so G85's
+    #  copy edit that stripped derived_from is not needed; the proto and a2a_from_proto.json stay pending in the copy
+    root = _copy_tree(tmp_path, pending=("A2A",))
+    with pytest.raises(V.Refused, match="pending"):
+        V.schema("A2A", root)
     src = tmp_path / "upstream.json"
     good = json.dumps({"title": "A test schema", "type": "object",
                        "properties": {"id": {"type": "string"}}}).encode("utf-8")

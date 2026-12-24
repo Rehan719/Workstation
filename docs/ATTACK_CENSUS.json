@@ -956,7 +956,7 @@
      "id": "PROTO-29",
      "boundary": "protocol-peer-listener",
      "attack": "a malformed, oversized or deeply nested request, an unknown method, an unknown part kind, a batch, or a version below 1.0",
-     "held": "bounded reading (size, depth, members, items, values, duplicate keys, NaN, long numbers); an unknown method never runs; an unknown part kind refused; every message also checked against the vendored schema (pending: refused); no version below 1.0",
+     "held": "bounded reading (size, depth, members, items, values, duplicate keys, NaN, long numbers); an unknown method never runs; an unknown part kind refused; every message also checked against the vendored schema (missing or changed: refused); no version below 1.0",
      "driven_by": "test_w3306_"
     },
     {
@@ -1357,6 +1357,20 @@
      "attack": "a child, clone or successor inheriting its parent's authority, agreements, delegations, peers or credentials through its profile; an entity's profile erased or deleted",
      "held": "the protocol fields are a fresh default (derived_from the parent, agreements empty, outward and listener false); states append; no erase or delete path (AST guard); a person's erasure leaves every profile byte-identical",
      "driven_by": "test_w3332_"
+    },
+    {
+     "id": "PROTO-84",
+     "boundary": "protocol-peer-listener",
+     "attack": "a message lacking every member, or a schema whose reference names a file outside it (an address to fetch, a missing definition)",
+     "held": "the published shapes' required members enforced beside the schema ({} refused); references resolved only to the vendored file's own definitions, never fetched, and one that does not resolve refuses everything",
+     "driven_by": "test_g93_"
+    },
+    {
+     "id": "PROTO-85",
+     "boundary": "loop-sandbox",
+     "attack": "an agent's downloaded archive, or a changed program, started in place of the pinned program",
+     "held": "kit.pin_refusal compares the program's own sha256 (program_sha256); the release file's never passes for it, and a pin without the program's starts nothing",
+     "driven_by": "test_g93_"
     },
     {
      "id": "PROTO-112",

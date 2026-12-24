@@ -5,7 +5,7 @@
                      sequence; the ledger write stays the marketplace's, never this package's). Its currency field
                      is XWS, never "WST" (S-14: WST is the international currency code of Samoa's tala; the code
                      standard keeps the X codes for private use). A WST session is never offered to an outside agent
-                     (OD-P8) and never serialised to the wire schema while that schema is pending (types.wire()).
+                     (OD-P8) and never serialised to the wire schema (types.wire()).
   synthetic          fixture balances held in this package's own store; no ledger is touched. Currency XTS, the
                      code standard's code for testing.
   processor_sandbox  AP-28 (P17.27; G97): an adapter that answers recorded fixtures only (adapters/processor_sandbox.py, its

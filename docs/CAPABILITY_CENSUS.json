@@ -58836,7 +58836,7 @@
     "poetry.lock#referencing"
    ],
    "exists": true,
-   "reached": "agentic_core/interop/a2ui/schema.py",
+   "reached": "agentic_core/interop/a2a/types.py, agentic_core/interop/a2ui/schema.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58860,6 +58860,7 @@
    "commercial_use": "unknown",
    "advisories": [],
    "imported_by": [
+    "agentic_core/interop/a2a/types.py",
     "agentic_core/interop/a2ui/schema.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -58875,7 +58876,7 @@
     "poetry.lock#regex"
    ],
    "exists": true,
-   "reached": "agentic_core/science/hazard.py",
+   "reached": "agentic_core/interop/a2ui/schema.py, agentic_core/science/hazard.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58899,6 +58900,7 @@
    "commercial_use": "unknown",
    "advisories": [],
    "imported_by": [
+    "agentic_core/interop/a2ui/schema.py",
     "agentic_core/science/hazard.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",

@@ -14,8 +14,10 @@ agent_card() below reads a peer's). The error codes are the specification's (ERR
 TWO CHECKS, BOTH ALWAYS. (1) Ours, here: strict sizes, counts and depth (LIMITS), every field's type, ids by
 pattern. (2) The vendored schema's (vendored_refusal): the A2A schema the Owner vendors at sitting (1) into
 agentic_core/interop/schemas/a2a/<version>/, handed out by versions.schema() only when its sha256 is the register's.
-Until it is vendored it is PENDING, and everything that needs it refuses with the register's own sentence: the server
-answers nothing a peer sends until then (P17.7 ACCEPT 1: every message validated against the vendored schema).
+Vendored at the Owner's sitting G (23 Dec 2026, version 1.0.1; read by G93): its inner references are resolved to its
+own definitions, and the members the published shapes require are enforced beside it (REQUIRED: the bundle marks none).
+Pending, missing or changed, everything that needs it refuses with the register's own sentence: the server then answers
+nothing a peer sends (P17.7 ACCEPT 1: every message validated against the vendored schema).
 
 UNKNOWN FIELDS: the specification's rule is that a receiver ignores a field it does not know. Here IGNORED means
 DROPPED: an unknown field is never stored, echoed, forwarded or acted on (the normalised value holds the known fields
@@ -31,8 +33,10 @@ from __future__ import annotations
 
 import base64
 import binascii
+import functools
 import json
 import re
+import urllib.parse
 from typing import Any, Dict, List, Optional, Tuple
 
 PROTOCOL_VERSION = "1.0"
@@ -374,17 +378,16 @@ def task_params(v: Any) -> Dict[str, Any]:
 
 
 def push_params(v: Any) -> Dict[str, Any]:
-    """G32 (W3309, P17.10) - CreateTaskPushNotificationConfig's params, read as {taskId, pushNotificationConfig {url,
-    id}} (this round's reading; its reconciliation with the vendored schema and the SDK is FU-2852's). The URL is DATA
-    here: push.configure() accepts only the peer row's own loopback endpoint. A token or authentication the caller
+    """G32 (W3309, P17.10) - CreateTaskPushNotificationConfig's params, read as {taskId, url}: the
+    vendored 1.0 schema's flat TaskPushNotificationConfig (G93, FU-2852; G32 had read the 0.3 form, the url nested under
+    pushNotificationConfig, which is refused now). The URL is DATA here: push.configure() accepts only the peer row's own loopback endpoint. A token or authentication the caller
     offers is dropped: the key is made here, never the caller's."""
     p = _obj(v, "params")
     out: Dict[str, Any] = {"taskId": _id(p.get("taskId"), "taskId")}
-    c = _obj(p.get("pushNotificationConfig"), "pushNotificationConfig")
-    u = _text(c.get("url"), LIMITS["url"], "a push receiver's url")
+    u = _text(p.get("url"), LIMITS["url"], "a push receiver's url")
     if any(ord(ch) < 0x21 for ch in u):
         raise Invalid("invalid_params", "a url holds no space or control character")
-    out["pushNotificationConfig"] = {"url": u}
+    out["url"] = u
     return out
 
 
@@ -443,34 +446,139 @@ DEFS = ("Message", "Part", "Task", "Artifact", "AgentCard", "SendMessageRequest"
         "TaskStatusUpdateEvent", "TaskArtifactUpdateEvent", "TaskPushNotificationConfig")
 
 
+#  G93 (W3425): the name the published 1.0 bundle gives a definition, where it is not ours (its titles have spaces)
+TITLES = {"AgentCard": "Agent Card", "SendMessageRequest": "Send Message Request",
+          "TaskStatusUpdateEvent": "Task Status Update Event",
+          "TaskArtifactUpdateEvent": "Task Artifact Update Event",
+          "TaskPushNotificationConfig": "Task Push Notification Config", "TaskStatus": "Task Status"}
+#  the bundle's inner references name files (lf.a2a.v1.Part.jsonschema.json) that are its own definitions: each
+#  definition is registered under its file's name, and nothing is ever fetched
+_GOOGLE = ("Struct", "Timestamp", "Value")
+_FILE_REF = "{package}.{name}.jsonschema.json"
+
+#  THE REQUIRED FIELDS of the published A2A 1.0 shapes. The bundle marks none (it is generated from the proto, where an
+#  absent field reads as its default), so {} would read as a Message: these are enforced here, beside the schema.
+#  {definition: (its required members, {member: the definition it holds, or a list of them})}
+REQUIRED: Dict[str, Tuple[Tuple[str, ...], Dict[str, str]]] = {
+    "Message": (("messageId", "role", "parts"), {"parts": "Part"}),
+    "Part": ((), {}),                                       # exactly one content member: _shape_problem
+    "Artifact": (("artifactId", "parts"), {"parts": "Part"}),
+    "TaskStatus": (("state",), {"message": "Message"}),
+    "Task": (("id", "status"), {"status": "TaskStatus", "artifacts": "Artifact", "history": "Message"}),
+    "AgentCard": (("name", "description", "supportedInterfaces", "version", "capabilities", "defaultInputModes",
+                   "defaultOutputModes", "skills"), {}),
+    "SendMessageRequest": (("message",), {"message": "Message"}),
+    "TaskStatusUpdateEvent": (("taskId", "contextId", "status"), {"status": "TaskStatus"}),
+    "TaskArtifactUpdateEvent": (("taskId", "contextId", "artifact"), {"artifact": "Artifact"}),
+    "TaskPushNotificationConfig": (("url",), {}),
+}
+#  a required member that may be an empty list or object: a card with no skill, or with no capability on
+MAY_BE_EMPTY = ("skills", "capabilities")
+UNREADABLE = "refused: the vendored A2A schema could not be read"
+UNRESOLVED = "refused: the vendored A2A schema names a definition it does not hold"
+
+
+def _shape_problem(defname: str, v: Any, at: Tuple[Any, ...] = ()) -> Optional[Tuple[Any, ...]]:
+    """Where `v` lacks what the published 1.0 `defname` requires (a path), or None. A value of another type is the
+    schema's to refuse, and is refused here too: nothing that is not an object holds a required member."""
+    if not isinstance(v, dict):
+        return at
+    needs, holds = REQUIRED[defname]
+    for k in needs:
+        x = v.get(k)
+        if x is None or (x in ("", [], {}) and k not in MAY_BE_EMPTY):
+            return at + (k,)
+    if defname == "Part" and sum(1 for k in PART_CONTENT if k in v and (k == "data" or v[k] is not None)) != 1:
+        return at
+    if defname == "Message" and v["role"] not in ROLES:     # the bundle also takes ROLE_UNSPECIFIED and any number
+        return at + ("role",)
+    if defname == "TaskStatus" and v["state"] not in STATES:
+        return at + ("state",)
+    for k, inner in holds.items():
+        x = v.get(k)
+        if x is None:
+            continue
+        for i, one in enumerate(x) if isinstance(x, list) else ((None, x),):
+            bad = _shape_problem(inner, one, at + ((k,) if i is None else (k, i)))
+            if bad is not None:
+                return bad
+    return None
+
+
+def _file_refs(v: Any) -> List[str]:
+    """Every $ref in a schema that is not a pointer inside it."""
+    if isinstance(v, dict):
+        own = [v["$ref"]] if isinstance(v.get("$ref"), str) and not v["$ref"].startswith("#") else []
+        return own + [r for x in v.values() for r in _file_refs(x)]
+    return [r for x in v for r in _file_refs(x)] if isinstance(v, list) else []
+
+
+@functools.lru_cache(maxsize=4)
+def _bundle(raw: bytes) -> Tuple[Dict[str, Any], str, Any]:
+    """(the schema, its definitions' key, a registry of its definitions under their file names), read from the vendored
+    bytes and nothing else. ValueError(a fixed sentence) for bytes that are no bundle, or one whose references do not
+    all resolve inside it. The registry holds no retriever: an unknown reference is an error, never a fetch."""
+    import referencing
+    from referencing.jsonschema import DRAFT202012
+    try:
+        sch = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        raise ValueError(UNREADABLE) from None
+    if not isinstance(sch, dict):
+        raise ValueError(UNREADABLE)
+    key = "$defs" if isinstance(sch.get("$defs"), dict) else "definitions"
+    defs = sch.get(key)
+    if not isinstance(defs, dict):
+        raise ValueError(UNREADABLE)
+    files: Dict[str, Any] = {}
+    for name, d in defs.items():
+        joined = name.replace(" ", "")
+        uri = _FILE_REF.format(package="google.protobuf" if joined in _GOOGLE else "lf.a2a.v1", name=joined)
+        if uri in files:
+            raise ValueError("refused: the vendored A2A schema names one definition twice")
+        files[uri] = referencing.Resource.from_contents(d, default_specification=DRAFT202012)
+    if any(r not in files for r in _file_refs(defs)):
+        raise ValueError(UNRESOLVED)
+    return sch, key, referencing.Registry().with_resources(files.items())
+
+
 def vendored_refusal(defname: str, v: Any, root: Any = None) -> Optional[str]:
-    """None when the vendored A2A schema holds `v` to be a `defname`; else a fixed sentence. A schema still pending
-    (the Owner's sitting (1) has not vendored it), missing or of another sha256 refuses with the register's own
-    sentence: nothing is accepted on a schema not read. The sentence never quotes the input."""
+    """None when the vendored A2A schema holds `v` to be a `defname` AND `v` has the members the published 1.0 shape
+    requires (REQUIRED: the bundle marks none); else a fixed sentence. A schema still pending, missing or of another
+    sha256 refuses with the register's own sentence, and one with a reference that does not resolve inside the vendored
+    file refuses too (G93): nothing is accepted on a schema not read whole, nothing is fetched, and no error of the
+    schema's escapes. The sentence never quotes the input."""
     from agentic_core.interop import versions
     try:
         path = versions.schema(NAMESPACE, root)
     except versions.Refused as r:
         return str(r)
-    try:
-        sch = json.loads(path.read_bytes().decode("utf-8"))
-    except (OSError, UnicodeDecodeError, ValueError):
-        return "refused: the vendored A2A schema could not be read"
-    key = "$defs" if isinstance(sch.get("$defs"), dict) else "definitions"
-    defs = sch.get(key)
-    if not isinstance(defs, dict) or defname not in defs:
-        return f"refused: the vendored A2A schema names no {defname}"
     import jsonschema
-    sub = {key: defs, "$ref": f"#/{key}/{defname}"}
+    import referencing.exceptions
+    try:
+        sch, key, registry = _bundle(path.read_bytes())
+    except OSError:
+        return UNREADABLE
+    except ValueError as e:
+        return str(e)
+    defs = sch[key]
+    name = TITLES.get(defname, defname)
+    name = name if name in defs else defname
+    if defname not in REQUIRED or name not in defs:
+        return f"refused: the vendored A2A schema names no {defname}"
+    sub = {key: defs, "$ref": f"#/{key}/{urllib.parse.quote(name)}"}
     if "$schema" in sch:
         sub["$schema"] = sch["$schema"]
     try:
         cls = jsonschema.validators.validator_for(sub)
-        errs = sorted(cls(sub).iter_errors(v), key=lambda e: list(e.absolute_path))
-    except jsonschema.exceptions.SchemaError:
+        errs = sorted(cls(sub, registry=registry).iter_errors(v), key=lambda e: [str(x) for x in e.absolute_path])
+    except referencing.exceptions.Unresolvable:
+        return UNRESOLVED
+    except (jsonschema.exceptions.SchemaError, jsonschema.exceptions.UnknownType, re.error):
         return "refused: the vendored A2A schema is not a schema"
-    if errs:
-        where = "/".join(str(x) for x in list(errs[0].absolute_path)[:6] if isinstance(x, (int,)) or
+    at = tuple(errs[0].absolute_path) if errs else _shape_problem(defname, v)
+    if at is not None:
+        where = "/".join(str(x) for x in list(at)[:6] if isinstance(x, (int,)) or
                          (isinstance(x, str) and ID.match(x)))
         return f"refused: not a {defname} by the vendored A2A schema (at /{where})"
     return None

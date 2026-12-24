@@ -105,7 +105,7 @@ def _fixture_agent(hosted=False):
 
 def _pins(prog):
     from agentic_core.adapters.agents import kit
-    return {"fixture_acp": {"status": "pinned", "sha256": kit.sha256_file(prog / "fake_agent.py")}}
+    return {"fixture_acp": {"status": "pinned", "program_sha256": kit.sha256_file(prog / "fake_agent.py")}}
 
 
 class Scripted:
@@ -169,8 +169,8 @@ def test_w3010_every_agent_is_off_a_protected_setting_pinned_by_the_owner_and_a_
        openhands_sdk, acp: the acp kind is AP-23's rider); each switch AGENT_<NAME> is off by default, among
        contain.SWITCHES (never handed to a contained process) and a protected setting; no tracked file sets one on;
     L2 with its switch off each is refused first, saying so; inside a contained process each is refused before that;
-    L3 the pins: every program in locks/worker/agents.json is pending (the Owner's sitting (1)), so each is "not
-       installed here"; the framework's own environment lock is pending too; a program whose sha256 is not the pin's is
+    L3 the pins: four programs of locks/worker/agents.json are pinned (the Owner's sitting G) and none is present
+       here; Grok Build is pending, so it is "not installed here"; the framework's own environment lock is pending too; a program whose sha256 is not the pin's is
        refused; the pin file and the locks are protected paths;
     L4 each agent's availability is "lead: not promoted"."""
     from agentic_core.adapters.agents import kit
@@ -214,16 +214,27 @@ def test_w3010_every_agent_is_off_a_protected_setting_pinned_by_the_owner_and_a_
     #  L3 - the pins (the local agents reach the pin; the hosted are refused at their row first)
     pins = kit.read_pins()
     assert sorted(pins) == sorted(kit.AGENTS)
-    assert all(p["status"] == "pending" and p["sha256"] is None for p in pins.values()), pins
-    for name in ("opencode",):
-        why = kit.start_refusal(kit.AGENTS[name], program=None)
-        assert "not installed here" in why and "sitting (1)" in why, why
+    #  CHANGED ON PURPOSE by G93 (W3425): the Owner's sitting G (23 Dec 2026) pinned four of the five; exactly these
+    #  checksums (the release file's and the program's inside it), and Grok Build pending with none
+    assert {n: (p["status"], p["release_sha256"], p["program_sha256"]) for n, p in pins.items()} == {
+        "openhands": ("pinned", "dc43ab9a7669d01c5356a050505f2c764e5d48e6b9a0e6f48dc6befba3862eb7", None),
+        "opencode": ("pinned", "528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217",
+                     "e92f7128630d206bd32ae5a8e9adfed106b1c97082ffdc591e742ae6a396d34f"),
+        "gemini_cli": ("pinned", "7d3c358a993cb526c96e18d50cbea5428f192f927dd349d5af9fde592ff3771b",
+                       "2e1e776ff2f706a0a4f06b53c82cdd1d073e7d72db8c48ee3c01ef42287cf830"),
+        "codex_cli": ("pinned", "5e71d014a798f154f0bf569f7b3b580b6506ddc3981fadbe8c7947c9bb8ea008",
+                      "046cfe6da4cb02263537141873d63f8a7b457062aabc4a47d99a08c37ccec51b"),
+        "grok_build": ("pending", None, None)}
+    assert all(p["version"] and p["release_file"] for p in pins.values() if p["status"] == "pinned"), pins
+    assert "not present here as a file" in kit.start_refusal(kit.AGENTS["opencode"], program=None)
+    why = kit.pin_refusal(kit.AGENTS["grok_build"], None)
+    assert "not installed here" in why and "sitting (1)" in why, why
     why = kit.start_refusal(kit.AGENTS["openhands"], program=None)
     assert "environment's lock is pending" in why, why
     assert ext_runner.read_lock(ROOT / "locks" / "worker" / "openhands.txt")["status"] == "pending"
     prog = g27["tmp"] / "prog.bin"
     prog.write_bytes(b"made-up program\n")
-    good = {"opencode": {"status": "pinned", "sha256": kit.sha256_file(prog)}}
+    good = {"opencode": {"status": "pinned", "program_sha256": kit.sha256_file(prog)}}
     assert kit.pin_refusal(kit.AGENTS["opencode"], prog, good) is None
     prog.write_bytes(b"made-up program, changed\n")
     assert "not the pinned release" in kit.pin_refusal(kit.AGENTS["opencode"], prog, good)
@@ -287,7 +298,7 @@ def test_w3010_the_stub_answers_only_what_was_recorded_on_a_loopback_literal_and
     g27["mp"].setenv("AGENT_OPENCODE", "true")
     prog = g27["tmp"] / "opencode.bin"
     prog.write_bytes(b"made-up\n")
-    pins = {"opencode": {"status": "pinned", "sha256": kit.sha256_file(prog)}}
+    pins = {"opencode": {"status": "pinned", "program_sha256": kit.sha256_file(prog)}}
     g27["mp"].setattr(kit.namespace, "availability", lambda: {"available": True, "why": "made up", "bwrap": "bwrap"})
     assert kit.start_refusal(kit.AGENTS["opencode"], program=prog, pins=pins, port=port) is None
     why = kit.start_refusal(kit.AGENTS["opencode"], program=prog, pins=pins, port=port,

@@ -37,11 +37,9 @@ class StandIn:
         t = self._task(tid, "TASK_STATE_SUBMITTED")
         ctx = t["contextId"]
         evs = [{"task": dict(t, status=dict(t["status"]))},
-               {"statusUpdate": {"taskId": tid, "contextId": ctx, "status": {"state": "TASK_STATE_WORKING"},
-                                 "final": False}},
+               {"statusUpdate": {"taskId": tid, "contextId": ctx, "status": {"state": "TASK_STATE_WORKING"}}},
                {"artifactUpdate": {"taskId": tid, "contextId": ctx, "artifact": art}},
-               {"statusUpdate": {"taskId": tid, "contextId": ctx, "status": {"state": "TASK_STATE_COMPLETED"},
-                                 "final": True}}]
+               {"statusUpdate": {"taskId": tid, "contextId": ctx, "status": {"state": "TASK_STATE_COMPLETED"}}}]
         self._task(tid, "TASK_STATE_COMPLETED", [art])
         self.events[tid] = [(i + 1, e) for i, e in enumerate(evs)]
         return self.events[tid]
@@ -98,10 +96,8 @@ class StandIn:
                 return err(-32002, "Task cannot be canceled")
             return ok(self._task(t["id"], "TASK_STATE_CANCELED"))
         if method == "CreateTaskPushNotificationConfig":
-            c = p.get("pushNotificationConfig") or {}
-            return ok({"taskId": p.get("taskId"), "pushNotificationConfig": {
-                "id": "ref-push-1", "url": c.get("url"),
-                "authentication": {"scheme": "ws-hmac-sha256", "credentials": KEY}}})
+            return ok({"taskId": p.get("taskId"), "id": "ref-push-1", "url": p.get("url"),
+                       "authentication": {"scheme": "ws-hmac-sha256", "credentials": KEY}})
         return err(-32601, "Method not found")
 
     # ── WSGI ────────────────────────────────────────────────────────────────────────────────────────────────────

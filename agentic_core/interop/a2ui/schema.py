@@ -15,7 +15,14 @@ catalogue rules (as since G22), saying they were not schema-checked.
 messages_of(surface) writes this platform's own surface as the published messages (createSurface, updateDataModel,
 updateComponents; the root component's id is "root"). THE MESSAGE SHAPES ARE WRITTEN FROM THE PUBLISHED DESCRIPTION, NOT
 READ FROM THE RELEASE, which is not in this tree: the sitting that vendors it runs this leg over the platform's own
-surfaces before anything relies on it (FU-2909 stays open until then). Nothing here connects, fetches or writes."""
+surfaces before anything relies on it (FU-2909 stays open until then). Nothing here connects, fetches or writes.
+
+G93's landing (W3425): the Owner vendored the release whole at sitting G (23 Dec 2026), and this leg, run over the
+platform's own surfaces, refused every one, for two reasons the release itself shows: (1) its messages hold
+"version": {"const": "1.0"}, so a message's version is written "1.0" (it was "v1.0"); (2) common_types.json holds
+patterns with Unicode property escapes (\\p{XID_Start}), which Python's re cannot read (the check answered "could not
+check"), so every pattern of the release is read with the `regex` module (in the product's lock), never re. The
+release's files all declare draft 2020-12; one that declares anything else is refused (Unusable)."""
 from __future__ import annotations
 
 import json
@@ -35,7 +42,7 @@ class Unusable(ValueError):
 
 def messages_of(surface: Dict[str, Any]) -> List[Dict[str, Any]]:
     """The platform's own surface as published messages (its root component's id written "root")."""
-    ver = "v" + str(surface.get("version"))
+    ver = str(surface.get("version"))                         # G93 landing: the release's const "1.0" (was "v1.0")
     sid = surface.get("surfaceId") or "surface"
     root = surface.get("root")
 
@@ -81,6 +88,29 @@ def _load(paths: List[str], base: pathlib.Path) -> Dict[str, Any]:
     return docs
 
 
+DIALECT = "https://json-schema.org/draft/2020-12/schema"
+
+
+def _patterns(cls: Any) -> Any:
+    """G93 landing: cls with `pattern` and `patternProperties` read by the regex module (Unicode property escapes, as
+    the release writes them); every other keyword is cls's own."""
+    import jsonschema
+    import regex
+
+    def pattern(validator: Any, patrn: Any, instance: Any, schema: Any) -> Any:
+        if validator.is_type(instance, "string") and not regex.search(patrn, instance):
+            yield jsonschema.ValidationError(f"{instance!r} does not match {patrn!r}")
+
+    def pattern_properties(validator: Any, pp: Any, instance: Any, schema: Any) -> Any:
+        if not validator.is_type(instance, "object"):
+            return
+        for patrn, sub in pp.items():
+            for k, v in instance.items():
+                if regex.search(patrn, k):
+                    yield from validator.descend(v, sub, path=k, schema_path=patrn)
+    return jsonschema.validators.extend(cls, {"pattern": pattern, "patternProperties": pattern_properties})
+
+
 def validator(paths: List[str], base: pathlib.Path) -> Any:
     """The release's message validator, every reference inside the release (see the module), or Unusable."""
     import jsonschema
@@ -88,6 +118,11 @@ def validator(paths: List[str], base: pathlib.Path) -> Any:
     from referencing.exceptions import NoSuchResource
     from referencing.jsonschema import DRAFT202012
     docs = _load(paths, base)
+    #  G93 landing: every file is draft 2020-12, and its "$schema" is set aside so that a reference into another file
+    #  is read by THIS validator (with its regex patterns), not by the dialect's own class
+    if any(not isinstance(d, dict) or d.get("$schema", DIALECT) != DIALECT for d in docs.values()):
+        raise Unusable("refused: a file of the vendored A2UI release is not a draft 2020-12 JSON Schema")
+    docs = {p: {k: v for k, v in d.items() if k != "$schema"} for p, d in docs.items()}
     roots = [p for p, d in docs.items() if set(MARKS) <= _describes(d)]
     if len(roots) != 1:
         raise Unusable("refused: the vendored A2UI release names no single message schema (exactly one file describes "
@@ -104,7 +139,7 @@ def validator(paths: List[str], base: pathlib.Path) -> Any:
     reg = Registry(retrieve=inside).with_resources(
         [(r.id() or BASE + p, r) for p, r in resources.items()])
     doc = docs[roots[0]]
-    cls = jsonschema.validators.validator_for(doc, default=jsonschema.Draft202012Validator)
+    cls = _patterns(jsonschema.Draft202012Validator)
     try:
         cls.check_schema(doc)
     except jsonschema.exceptions.SchemaError:

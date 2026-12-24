@@ -204,7 +204,7 @@ def keep_push_key(peer_id: Any, task_id: Any, answered: Dict[str, Any]) -> Dict[
     verify that peer's pushes (push.remember). Only those two values are read from the answer, as data."""
     from agentic_core.interop.a2a import push as PU
     a = ((answered.get("peer_material") or {}).get("answer") or {}) if answered.get("ok") else {}
-    conf = ((a.get("result") or {}).get("pushNotificationConfig") or {}) if isinstance(a, dict) else {}
+    conf = (a.get("result") or {}) if isinstance(a, dict) else {}
     auth = conf.get("authentication") if isinstance(conf, dict) else None
     if not isinstance(auth, dict) or auth.get("scheme") != PU.SCHEME:
         raise PU.Refused(400, "invalid_params", "the peer's answer names no push configuration this platform reads")

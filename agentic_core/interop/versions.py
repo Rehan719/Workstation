@@ -31,8 +31,8 @@ vendored, not generated, FU-2867). The model-name refusal holds for every stored
 schema(ns) hands out a vendored schema file ONLY when the file is present and the sha256 of its bytes (read with
 CRLF as LF, so a Windows checkout's line endings do not change it) is the register's. A schema the register records
 as pending (no sha256 yet: the Owner's sitting (1) has not vendored it), a file that is missing, and a file whose
-sha256 differs are each refused with a fixed answer. Every schema is pending in this tree, so everything that needs
-one refuses honestly until the Owner vendors them.
+sha256 differs are each refused with a fixed answer. Since the Owner's sitting G (23 Dec 2026) only MCP's is
+pending; whatever needs a pending one refuses honestly until the Owner vendors it.
 
 This module reads files only: it writes nothing, connects nowhere and imports no protocol library (the SDKs live
 only in their own pinned worker environments, locks/worker/, decision C17 of 11 Dec)."""

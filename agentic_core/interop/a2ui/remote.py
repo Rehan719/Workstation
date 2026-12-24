@@ -76,7 +76,7 @@ def assemble(messages: Any) -> Dict[str, Any]:
         if set(body) - set(MEMBERS[kind]):
             raise Malformed("unknown_key", f"{kind} carries a member this platform does not take")
         v = m.get("version")
-        if not isinstance(v, str) or not v.startswith("v") or (ver is not None and v != ver):
+        if not isinstance(v, str) or not v or (ver is not None and v != ver):   # G93 landing: "1.0", as published
             raise Malformed("version", "every message names one A2UI version")
         if (kind == "createSurface") != (n == 0) or (n and body.get("surfaceId") != sid):
             raise Malformed("shape", "an arrival creates one surface first, and every later message is that surface's")
@@ -102,7 +102,7 @@ def assemble(messages: Any) -> Dict[str, Any]:
                     raise Malformed("duplicate_id", "each component of a message has an id of its own")
                 seen.add(cid)
                 comps[cid] = c
-    return {"version": (ver or "")[1:], "surfaceId": sid, "root": schema.ROOT_ID, "components": list(comps.values()),
+    return {"version": ver or "", "surfaceId": sid, "root": schema.ROOT_ID, "components": list(comps.values()),
             "dataModel": model}
 
 

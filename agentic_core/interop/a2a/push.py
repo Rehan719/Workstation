@@ -210,9 +210,9 @@ def configure(peer_id: str, task_id: Any, url: Any) -> Dict[str, Any]:
         s["outbound"].append({"id": cid, "peer": peer_id, "task": task_id, "path": path, "endpoint": ep, "sealed": seal(key, cid),
                               "made_at": _stamp(), "attempts": 0, "delivered": 0})
         _write(s)
-    return {"taskId": task_id, "pushNotificationConfig": {
-        "id": cid, "url": url, "authentication": {"scheme": SCHEME,
-                                                   "credentials": base64.b64encode(key).decode("ascii")}}}
+    #  G93 (FU-2852): the flat TaskPushNotificationConfig of the vendored 1.0 schema
+    return {"taskId": task_id, "id": cid, "url": url,
+            "authentication": {"scheme": SCHEME, "credentials": base64.b64encode(key).decode("ascii")}}
 
 
 def signature(key: bytes, ts: int, nonce: str, body: bytes) -> str:

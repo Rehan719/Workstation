@@ -30,7 +30,8 @@ REAL = "REAL_MONEY" + "_ENABLED"
 MIME = "application/json+a2ui"
 
 
-def _msgs(*nodes, model=None, ver="v1.0", sid="s1"):
+#  CHANGED ON PURPOSE at G93's landing (W3425): a message's version is the published release's const, "1.0" (it was "v1.0")
+def _msgs(*nodes, model=None, ver="1.0", sid="s1"):
     from agentic_core.interop.a2ui import schema as S
     return [{"version": ver, "createSurface": {"surfaceId": sid, "catalogId": S.CATALOGUE_ID}},
             {"version": ver, "updateDataModel": {"surfaceId": sid, "path": "/", "value": model or {}}},
@@ -83,6 +84,13 @@ def _release(tmp_path, monkeypatch, *, text_max=2000, ref="common.json#/$defs/Id
             p.write_bytes(raw)
         row["schema_files"].append({"path": folder + name, "source_repo": "google/A2UI", "source_path": name,
                                     "commit": "a" * 40, "sha256": V.sha256_lf(raw), "read_on": "2026-12-24"})
+    #  CHANGED ON PURPOSE at G93's landing (W3425): every other schema the Owner vendored (A2A's since sitting G) is copied beside the stand-in, so the
+    #  A2A server reads its own vendored file under this root
+    for r in reg["rows"]:
+        for f in r["schema_files"] if r["namespace"] != "A2UI" else ():
+            if f["sha256"] is not None and not V.LEGACY_FILE.match(f["path"]):
+                (base / f["path"]).parent.mkdir(parents=True, exist_ok=True)
+                (base / f["path"]).write_bytes((ROOT / f["path"]).read_bytes())
     (base / "docs").mkdir(parents=True, exist_ok=True)
     (base / "docs" / "PROTOCOL_REGISTER.json").write_text(json.dumps(reg), encoding="utf-8")
     monkeypatch.setattr(V, "ROOT", base)
@@ -137,7 +145,7 @@ def test_w3321_an_arrival_from_mcp_or_a2a_goes_through_the_same_validator_and_tr
             assert not a["ok"] and _codes(a) == [code] and a["sandbox"] is None and a["actions"] == [], (name, code, a)
         #  a later update is read in the composed result, not by itself
         late = _msgs(_col("t"), _t({"path": "/w"}), model={"w": "fine"})
-        late.append({"version": "v1.0", "updateDataModel": {"surfaceId": "s1", "path": "/w", "value": "Sign here"}})
+        late.append({"version": "1.0", "updateDataModel": {"surfaceId": "s1", "path": "/w", "value": "Sign here"}})
         assert _codes(read(late)) == ["approval_vocabulary"]
         #  a refusal never carries the sender's own text
         assert "WebFrame" not in json.dumps(read(_msgs(_col("t"), {"id": "t", "component": "WebFrame"})))
@@ -160,9 +168,9 @@ def test_w3321_the_messages_are_one_surface_of_this_catalogue_and_nothing_is_dro
         change(m)
         return m
     cases = {
-        "unknown_message": [but(lambda m: m.append({"version": "v1.0", "callFunction": {"surfaceId": "s1"}})),
+        "unknown_message": [but(lambda m: m.append({"version": "1.0", "callFunction": {"surfaceId": "s1"}})),
                             but(lambda m: m[1].update(createSurface={"surfaceId": "s1"})),
-                            but(lambda m: m.append("text")), but(lambda m: m.append({"version": "v1.0"}))],
+                            but(lambda m: m.append("text")), but(lambda m: m.append({"version": "1.0"}))],
         "unknown_key": [but(lambda m: m[0]["createSurface"].update(sendDataModel=True)),
                         but(lambda m: m[2]["updateComponents"].update(theme={}))],
         "catalogue": [but(lambda m: m[0]["createSurface"].update(catalogId="another"))],
@@ -186,12 +194,13 @@ def test_w3321_the_messages_are_one_surface_of_this_catalogue_and_nothing_is_dro
     #  an MCP arrival is an admitted call's one answered text, read by the bounded reader
     for bad in (None, {}, _mcp(base, untrusted=None), _mcp(base, outcome="tool_error"), _mcp(base, texts=[]),
                 _mcp(base, texts=["{"]), _mcp(base, texts=["[" * 60 + "]" * 60]),
-                _mcp(base, texts=['{"version": "v1.0", "version": "v1.0"}'])):
+                _mcp(base, texts=['{"version": "1.0", "version": "1.0"}'])):
         assert _codes(R.from_mcp(bad)) == ["shape"], bad
 
 
-def test_w3321_with_a_switch_off_or_the_schema_absent_nothing_from_outside_is_drawn(monkeypatch):
+def test_w3321_with_a_switch_off_or_the_schema_absent_nothing_from_outside_is_drawn(monkeypatch, tmp_path):
     from agentic_core.interop.a2ui import remote as R
+    from agentic_core.interop import versions as V
     msgs = _msgs(_col("t"), _t("x"))
     for v in (None, "", "True", "1", " true"):
         for name in ("A2A_LISTEN", "MCP_APPS"):
@@ -199,7 +208,13 @@ def test_w3321_with_a_switch_off_or_the_schema_absent_nothing_from_outside_is_dr
         assert _codes(R.from_a2a(_message(msgs))) == ["off"] and _codes(R.from_mcp(_mcp(msgs))) == ["off"]
     monkeypatch.setenv("A2A_LISTEN", "true")
     monkeypatch.setenv("MCP_APPS", "true")
-    for a in (R.from_a2a(_message(msgs)), R.from_mcp(_mcp(msgs))):        # this tree as it stands: not vendored
+    #  CHANGED ON PURPOSE at G93's landing (W3425): the Owner vendored the release whole at sitting G, so the tree's own release reads an outside surface
+    #  (the published files, every reference inside them); the absent leg runs on a copy with A2UI put back to pending
+    for a in (R.from_a2a(_message(msgs)), R.from_mcp(_mcp(msgs))):
+        assert a["ok"] and a["sandbox"] is not None, a
+    import test_g13_protocols as G13
+    monkeypatch.setattr(V, "ROOT", G13._copy_tree(tmp_path, pending=("A2UI",)))
+    for a in (R.from_a2a(_message(msgs)), R.from_mcp(_mcp(msgs))):        # the release not vendored
         assert not a["ok"] and _codes(a) == ["schema"] and "pending" in a["refusals"][0]["why"] and a["sandbox"] is None
 
 
@@ -274,7 +289,13 @@ def test_g97_fu2909_a_surface_the_schema_refuses_is_refused_and_each_reference_s
         monkeypatch, tmp_path):
     from agentic_core.interop import versions as V
     from agentic_core.interop.a2ui import schema as S, validate as VA
-    #  absent, as this tree stands: our own surface stands on the catalogue rules, said not checked
+    #  CHANGED ON PURPOSE at G93's landing (W3425): this tree holds the release whole since the Owner's sitting G, and
+    #  our own surface passes the published files themselves; absent (a copy with A2UI put back to pending), it stands
+    #  on the catalogue rules, said not checked
+    v = VA.validate(OWN)
+    assert v["ok"] and v["schema"]["state"] == "whole" and v["schema"]["surface_checked"] is True, v
+    import test_g13_protocols as G13
+    monkeypatch.setattr(V, "ROOT", G13._copy_tree(tmp_path / "pending", pending=("A2UI",)))
     v = VA.validate(OWN)
     assert v["ok"] and v["schema"]["state"] == "pending" and v["schema"]["surface_checked"] is False
     #  whole: checked; one the catalogue rules pass and the schema refuses is refused with the code schema
@@ -490,7 +511,12 @@ def test_g97_the_routes_answer_the_person_through_the_app(g32, tmp_path):
     app.include_router(API.router)
     c = TestClient(app)
     base = "/api/v1/a2ui/arrivals/"
-    a = c.get(base + tid).json()                                    # this tree: the schema is not vendored
+    #  CHANGED ON PURPOSE at G93's landing (W3425): the release absent is a copy with A2UI put back to pending (the
+    #  tree holds it whole since the Owner's sitting G)
+    from agentic_core.interop import versions as V
+    import test_g13_protocols as G13
+    M["mp"].setattr(V, "ROOT", G13._copy_tree(tmp_path / "pending", pending=("A2UI",)))
+    a = c.get(base + tid).json()                                    # the schema not vendored
     assert a["arrival"]["ok"] is False and a["arrival"]["refusals"][0]["code"] == "schema"
     assert c.post(base + tid + "/action", json={"action": "peer.acknowledge"}).status_code == 409
     _release(tmp_path, M["mp"])
