@@ -38,6 +38,12 @@ THE RULES, each held by a guard (test_g48_).
    permission, of a circle's consent, or an erasure clears the week's snapshots, so the person is in no count from
    that moment (rule 1); the next reading takes a fresh snapshot, dated that day. Who may read a group's counts is
    still checked at every reading. A snapshot holds rounded counts and listed references only, never a name or an id.
+   A JOINING SHOWS FROM THE NEXT WEEK, whenever the snapshot is taken (G101 review 1): what was given, added, attached
+   or done on or after the week's Monday (a permission, a circle's learner, an institution's member, a circle's
+   attachment or its teacher's consent, an assignment marked done) is left out of that week's counts. Else anyone
+   could clear the week's snapshots at will (a teacher withdrawing and giving again their own circle's consent, a
+   learner their own permission) and the fresh snapshot would show that week's joinings. Undated changes (an account
+   suspended or its suspension lifted, a review card) still show in a fresh snapshot.
 
 ONE STORE: PERMISSIONS under the data root (who gave permission to be counted, and when; which teacher consented to
 their circle being in an institution's counts, and when; the week's snapshots, rule 7), read whole and written whole
@@ -166,6 +172,8 @@ def _consented(circles: Dict[str, dict]) -> Set[str]:
     """The circles whose teacher (the circle's educator now) consented to institution counts."""
     out = set()
     for x in _read()["circles"]:
+        if not _settled(x, "on"):                   # rule 7: a consent given this week counts from the next
+            continue
         c = circles.get(x.get("circle_id"))
         if c and str(c.get("educator_id")) == str(x.get("account_id")) and c.get("educator") == x.get("account"):
             out.add(c["id"])
@@ -201,10 +209,16 @@ def countable() -> Dict[str, dict]:
             and str(u.get("user_id")) in given}
 
 
+def _settled(x: Any, key: str) -> bool:
+    """Rule 7: an entry dated on or after this week's Monday is a joining, shown from the next week's counts."""
+    v = x.get(key) if isinstance(x, dict) else None
+    return not (isinstance(v, str) and v) or v[:10] < _week()
+
+
 def _ids(entries: Iterable[dict], who: Dict[str, dict], name_key: str = "account", id_key: str = "account_id"
          ) -> Set[str]:
     return {str(e.get(id_key)) for e in entries if str(e.get(id_key)) in who
-            and who[str(e.get(id_key))].get("username") == e.get(name_key)}
+            and who[str(e.get(id_key))].get("username") == e.get(name_key) and _settled(e, "added_on")}
 
 
 def shown(n: int) -> Dict[str, Any]:
@@ -282,7 +296,8 @@ def _circle_people(c: dict, who: Dict[str, dict]) -> Set[str]:
 
 def _inst_circles(i: dict, consented: Set[str]) -> Set[str]:
     """An institution's attached circles that are in its counts: those whose teacher consented."""
-    return {x.get("circle_id") for x in i.get("circles", []) if x.get("circle_id") in consented}
+    return {x.get("circle_id") for x in i.get("circles", []) if x.get("circle_id") in consented
+            and _settled(x, "attached_on")}
 
 
 def _inst_people(i: dict, who: Dict[str, dict], circles: Dict[str, dict], consented: Set[str]) -> Set[str]:
@@ -297,11 +312,13 @@ def _inst_people(i: dict, who: Dict[str, dict], circles: Dict[str, dict], consen
 def _done(circle_ids: Set[str], people: Set[str]) -> Set[Tuple[str, str]]:
     from agentic_core.religious_domain import circle as _ci
     return {(str(a.get("learner_id")), str(a.get("id"))) for a in _ci._read()["assignments"]
-            if a.get("circle") in circle_ids and str(a.get("learner_id")) in people and a.get("done_on")}
+            if a.get("circle") in circle_ids and str(a.get("learner_id")) in people and a.get("done_on")
+            and _settled(a, "done_on")}
 
 
 def _layout():
-    who = countable()
+    settled = {str(x.get("account_id")) for x in _read()["given"] if _settled(x, "on")}
+    who = {k: v for k, v in countable().items() if k in settled}       # rule 7: given this week, counted from the next
     circles = {c["id"]: c for c in _circles()}
     insts = _institutions()
     cp = {cid: _circle_people(c, who) for cid, c in circles.items()}
@@ -385,7 +402,8 @@ def _circle_counts(c: dict) -> Dict[str, Any]:
         return out
     returns: Dict[str, Set[str]] = {}
     for a in _ci._read()["assignments"]:
-        if a.get("circle") == c["id"] and str(a.get("learner_id")) in people and a.get("done_on"):
+        if a.get("circle") == c["id"] and str(a.get("learner_id")) in people and a.get("done_on") \
+                and _settled(a, "done_on"):
             ref = _ci._ref(a.get("passage")) or str(a.get("passage"))
             returns.setdefault(ref, set()).add(str(a.get("learner_id")))
     spots: Dict[str, Set[str]] = {}

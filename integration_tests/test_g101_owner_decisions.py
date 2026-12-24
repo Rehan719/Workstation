@@ -36,6 +36,29 @@ def _rows():
     return {r["id"]: r for r in json.loads(_src("docs/FOLLOWUPS.json"))["items"]}
 
 
+DATED = ("on", "added_on", "attached_on", "done_on")
+
+
+def _backdate(day="2026-12-15"):
+    """The world _counts_world made is dated today (the real day): move every dated entry of the counts', circles' and
+    institutions' stores to a day before the weeks these guards set, so they are settled joinings (rule 7)."""
+    from agentic_core.religious_domain import circle as ci, counts as cn, institutions as ins
+
+    def walk(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k in DATED and isinstance(v, str) and v:
+                    x[k] = day
+                else:
+                    walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+        return True
+    for store in (cn, ci, ins):
+        store._change(walk)
+
+
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 #  A11 (FU-2893) - THE COUNTS ARE A DATED WEEKLY SNAPSHOT
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -52,6 +75,7 @@ def test_g101_counts_are_a_dated_weekly_snapshot_so_one_person_joining_is_not_re
     week = {"now": "2026-12-21"}
     monkeypatch.setattr(cn, "_week", lambda: week["now"])
     monkeypatch.setattr(cn, "_today", lambda: week.get("day", week["now"]))
+    _backdate()
     for w in L[6:9]:
         cn._change(lambda d, w=w: d["given"].append({"account": w, "account_id": f"id-{w}", "on": "2026-12-15"}))
     url = f"/api/qep/analytics/circle/{cid}"
@@ -184,3 +208,51 @@ def test_g101_the_duas_fetch_is_the_owners_act_at_the_first_deploy_and_nothing_i
     from agentic_core import holds
     h09 = holds.rows()["H09"]
     assert h09["released_on"] is None, "D3: H09 released"
+
+
+def test_g101r1_no_one_can_clear_the_weeks_snapshot_to_reveal_a_joining(client, monkeypatch, tmp_path):
+    """G101 review 1 (A11). A withdrawal clears the week's snapshots, and anyone may withdraw their own act: T1 the
+    circle's teacher withdrawing and giving again their own circle's consent, in a minute, through the routes, and
+    T2 a counted learner withdrawing their own permission, each made the next reading a fresh snapshot that showed
+    that week's joinings (5, then 10 once two more learners gave permission). A joining (a permission given, a learner
+    added) on or after the week's Monday now shows only from the next week's counts, whenever the snapshot is taken;
+    T3 the next week shows it; T4 a consent given again this week counts from the next."""
+    cn, cid, (E, X, L, K, V), users, H = _counts_world(client, monkeypatch, tmp_path, n_learners=11)
+    week = {"now": "2026-12-21"}
+    monkeypatch.setattr(cn, "_week", lambda: week["now"])
+    monkeypatch.setattr(cn, "_today", lambda: week.get("day", week["now"]))
+    _backdate()
+    for w in L[6:9]:                                           # nine counted: "at least 5"
+        cn._change(lambda d, w=w: d["given"].append({"account": w, "account_id": f"id-{w}", "on": "2026-12-15"}))
+    url = f"/api/qep/analytics/circle/{cid}"
+    j1 = client.get(url, headers=H[E]).json()
+    assert j1["people_counted"] == {"shown": True, "count": 5, "said": "at least 5"}, j1
+    week["day"] = "2026-12-24"
+    for w in L[9:]:
+        cn.give_permission(users[w])                            # two joinings, mid-week
+    assert len(cn.countable()) == 11, "the joinings did not happen"
+
+    #  T1 - the teacher clears the week's snapshots with their own consent
+    for on in (False, True):
+        r = client.post("/api/qep/analytics/permission", headers=H[E], json={"counted": on, "circle_id": cid})
+        assert r.status_code == 200, r.text[:300]
+    assert json.loads(cn._path().read_text(encoding="utf-8"))["snapshots"] == [], "T1: the snapshot was not cleared"
+    j2 = client.get(url, headers=H[E]).json()
+    assert j2["people_counted"] == j1["people_counted"], ("T1: a cleared snapshot revealed the joining", j1, j2)
+
+    #  T2 - a counted learner withdraws and gives again their own permission
+    cn.withdraw_permission(users[L[0]])                         # the learner's own act (H28 holds its route here)
+    j3 = client.get(url, headers=H[E]).json()
+    assert j3["people_counted"]["count"] == 5, ("T2: a cleared snapshot revealed the joinings", j3)
+    p = client.get("/api/v1/qep/admin/counts", headers=H["admin"]).json()["counts"]
+    assert p["people_counted"]["count"] == 5, ("T2: the platform's fresh snapshot revealed the joinings", p)
+
+    #  T3 - the next week the joining shows (the learner who withdrew gave again this week: from the week after)
+    cn.give_permission(users[L[0]])
+    week.update(now="2026-12-28", day="2026-12-29")
+    j4 = client.get(url, headers=H[E]).json()
+    assert j4["people_counted"] == {"shown": True, "count": 10, "said": "at least 10"}, ("T3", j4)
+    assert j4["as_of"] == "2026-12-29", j4
+
+    #  T4 - a consent given again this week: the circle is in its institutions' counts from the next week
+    assert not cn._settled({"on": "2026-12-28"}, "on") and cn._settled({"on": "2026-12-27"}, "on"), "T4"
