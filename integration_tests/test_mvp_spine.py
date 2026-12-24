@@ -121911,7 +121911,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  CHANGED ON PURPOSE (W2402, merged round D02, 2026-12-06): the browser job's limit by this rule with the
     #  appearance step (W2403): its 68 loads took about 90 s on the build machine, 3 minutes on a 2-CPU runner
     #  CHANGED ON PURPOSE (2026-12-13): the Windows suite job rose with the suite (75 -> 100; its step 65 -> 90)
-    limits = {"backend": 60, "backend-windows": 100, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
+    #  CHANGED ON PURPOSE (2026-12-24, PR 498): the Windows suite job rose with the suite again (100 -> 130; its step
+    #  90 -> 120): about 2,750 tests, a run reached 99% with no failing test when the 90-minute step limit ended it
+    limits = {"backend": 60, "backend-windows": 130, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
               "lint-and-sync": 40, "release-image": 10,
               #  G100 (2026-12-23) - act 8 in CI, not yet measured on a runner: the install (about 10 minutes, as the
               #  backend job's), Twenty's start, ERPNext's 1.59 GB image, its site's creation and setup wizard; 90
@@ -122000,7 +122002,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             ("Put the suite's data under the runner account's profile", "d4abd36721e4"),
                             ("The sandbox block's fresh-copy refusal through a real shared library (FU-2421)",
                              "4a778349c8bc"),
-                            ("Integration suite", "22c60093a397"),
+                            #  CHANGED ON PURPOSE (2026-12-24, PR 498): only the suite step's limit moved, 90 -> 120
+                            ("Integration suite", "77e20eef6727"),
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
                              "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -150936,7 +150939,8 @@ def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_sta
     #  (a)
     suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 60),
               #  CHANGED ON PURPOSE (2026-12-13): the Windows bound rose with the suite (about 1,950 tests)
-              "backend-windows": ("Integration suite", 100)}
+              #  CHANGED ON PURPOSE (2026-12-24, PR 498): and again (about 2,750 tests), 100 -> 130
+              "backend-windows": ("Integration suite", 130)}
     for jn, (step_name, bound) in suites.items():
         job = jobs[jn]
         assert job["timeout-minutes"] == bound, (jn, "(a) the job's bound moved", job["timeout-minutes"])
