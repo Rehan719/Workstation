@@ -2418,7 +2418,7 @@
    ]
   },
   "MCP_ATTACKS": {
-   "built_in": "G23 (MCP-A06 W2906, MCP-D01 W2913, MCP-E01 W2914; P14.8, P14.12, P14.13)",
+   "built_in": "G23 (MCP-A06 W2906, MCP-D01 W2913, MCP-E01 W2914; P14.8, P14.12, P14.13); MCP-36 to MCP-45: G95 (FU-2325, P14.10)",
    "about": "the MCP attacks, in N06's format: each names the guard that drives it today (the earlier MCP rounds' guards where they hold it). The design's docs/MCP_ATTACKS.json is this partition of the one census (integration I1), never a second file. SSRF and DNS rebinding are not applicable before Phase B and say so. G34's MCP rows stay in PROTOCOL_ATTACKS, where that round placed them.",
    "rows": [
     {
@@ -2663,8 +2663,78 @@
      "id": "MCP-35",
      "boundary": "mcp-client-server",
      "attack": "dns rebinding: a name that resolves to a loopback service",
-     "held": "not applicable before Phase B: no listener over the network and no name lookup from a child",
+     "held": "not applicable before Phase B: no name lookup from the outbound client's child; Phase B's own listener (G95, off) refuses a Host that is not its resource's (MCP-39)",
      "driven_by": "test_w2904_"
+    },
+    {
+     "id": "MCP-36",
+     "boundary": "mcp-client-server",
+     "attack": "remote access by default: a listener left on, started by a boot, a contained process or a setting's near miss, or bound beyond loopback",
+     "held": "off: only its own command starts it, and it refuses unless MCP_HTTP is exactly \"true\", sign-in is on and mcp_remote_host carries the Owner's dated decision, on 127.0.0.1 or ::1 only",
+     "driven_by": "test_w2911_"
+    },
+    {
+     "id": "MCP-37",
+     "boundary": "mcp-client-server",
+     "attack": "a session outliving its conditions: sign-in, the switch, the Owner's decision or a stop ends while a client is connected",
+     "held": "every request passes the gate first: 503, every session and waiting sign-in closed, every token revoked in the ledger, so none revives",
+     "driven_by": "test_w2911_"
+    },
+    {
+     "id": "MCP-38",
+     "boundary": "mcp-client-server",
+     "attack": "confused audience: a token of another resource, or the platform's own sign-in token or API key, sent to the remote surface (or its token sent to the platform)",
+     "held": "a token's record names its one resource; the platform's own tokens are no record here, and a remote token opens no platform route",
+     "driven_by": "test_w2911_"
+    },
+    {
+     "id": "MCP-39",
+     "boundary": "mcp-client-server",
+     "attack": "cross-site and rebound requests: a web page, or a name rebound to loopback, driving the remote surface",
+     "held": "one Origin, listed for the token's own client, on every request; a missing or foreign one is 403; the Host must be the resource's; no cross-origin sharing",
+     "driven_by": "test_w2911_"
+    },
+    {
+     "id": "MCP-40",
+     "boundary": "mcp-client-server",
+     "attack": "code interception: a sign-in code replayed, or exchanged without its PKCE verifier, at another redirect address or by another client",
+     "held": "a code is single use for sixty seconds, S256 only; any mismatch spends it, and a replay revokes the token issued from it",
+     "driven_by": "test_w2916_"
+    },
+    {
+     "id": "MCP-41",
+     "boundary": "mcp-client-server",
+     "attack": "open redirect: a sign-in answer sent to an address the client was never listed with",
+     "held": "the redirect address is compared whole with the Owner's list; an unlisted one is answered here and never redirected to",
+     "driven_by": "test_w2916_"
+    },
+    {
+     "id": "MCP-42",
+     "boundary": "mcp-client-server",
+     "attack": "a token kept past its person: used after the account is revoked, suspended or erased, its password changed, or its grant or client revoked",
+     "held": "everything is read again at every request; the erasure's one step reaches the token's record in the one ledger",
+     "driven_by": "test_w2916_"
+    },
+    {
+     "id": "MCP-43",
+     "boundary": "mcp-client-server",
+     "attack": "an administrator reaching another person's records through remote sign-in",
+     "held": "consent needs that person's own password, second factor and own terminal-made grant, and no field or scope names another person",
+     "driven_by": "test_w2916_"
+    },
+    {
+     "id": "MCP-44",
+     "boundary": "mcp-client-server",
+     "attack": "token theft at rest or passed on: a token, code or password read from a store or a log, or forwarded to another service",
+     "held": "only digests are kept, codes in memory only; nothing is logged, handed to the surface or sent outward",
+     "driven_by": "test_w2916_"
+    },
+    {
+     "id": "MCP-45",
+     "boundary": "mcp-client-server",
+     "attack": "session hijack and flooding: another person's session id, over-size or endless messages, password guessing at the consent page",
+     "held": "a session answers only the token that opened it; sizes, rates, sessions and tokens are bounded; failed sign-ins count with the platform's own",
+     "driven_by": "test_w2911_"
     }
    ]
   }

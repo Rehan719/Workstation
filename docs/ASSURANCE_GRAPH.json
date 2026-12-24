@@ -1515,7 +1515,9 @@
     "test_w2805_",
     "test_w2822_",
     "test_w2906_",
+    "test_w2911_",
     "test_w2912_",
+    "test_w2916_",
     "test_w2917_",
     "test_w3008_",
     "test_w3016_",
@@ -3267,10 +3269,12 @@
    "phase": "P14",
    "done_by": null,
    "guards": [
+    "test_w2911_",
+    "test_w2916_",
     "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P14.11",
@@ -5029,7 +5033,7 @@
   "docs/PERMITTED_USE.json": {
    "changed_by": "a value",
    "quotes_from": "a value",
-   "rows": 21,
+   "rows": 22,
    "status_words": 3
   },
   "docs/PRIVACY_FACTS.json": {

@@ -280,6 +280,9 @@ PROCESS_MEMORY = {
     #  W3302 (AP-03; merged round G13) - the listener's rate: per listed outside caller, its last minute's requests
     "agentic_core/interop/peer_auth.py:_RATE": _pm(False, "per listed outside caller (a server-made peer id), the "
                                                           "instants of its requests in the last minute; " + _COUNTS),
+    #  G95 (P14.10) - the ports of the remote MCP listeners serving now (off by default, so none)
+    "agentic_core/mcp/remote.py:LIVE": _pm(False, "the port numbers of the remote MCP listeners this process serves "
+                                                  "now; no person's data"),
     #  W2917 (MCP-B04; merged round G34) - a person's proof at the terminal, spent by one grant or gone in five minutes
     "agentic_core/mcp/grants.py:_PROOFS": _pm(True, "per account (W2917): one single-use proof (a random token) -> that "
                                                     "account's id and the instant it was proved, spent by one grant "

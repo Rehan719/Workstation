@@ -84,6 +84,11 @@ LABEL = re.compile(r"^[A-Za-z][A-Za-z0-9 ._-]{0,39}\Z")
 METHOD = re.compile(r"^[a-z][a-z0-9_./-]{0,63}\Z")
 ENTITY = re.compile(r"^vsb-[0-9a-f]{10}\Z")
 PUBLIC_PREFIX = "ed25519:"
+#  G95 (P14.10, OD-R3): where a remote MCP client is sent back to, and the web origins it calls from, each EXACT (no
+#  pattern, query, fragment or user part): https, or http on a loopback literal only (never a name such as localhost)
+_AT = r"(?:https://[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?|http://(?:127\.0\.0\.1|\[::1\]))(?::[1-9][0-9]{0,4})?"
+REDIRECT = re.compile(r"^" + _AT + r"/[A-Za-z0-9._~/-]{0,200}\Z")
+ORIGIN = re.compile(r"^" + _AT + r"\Z")
 ID_SCREEN = re.compile(r"[@:/\\]|https?|www\.", re.I)
 
 
@@ -132,11 +137,13 @@ def _list(value: Any, pattern: "re.Pattern[str]", what: str, allowed: Optional[T
 
 
 def add(label: Any, peer_kind: Any, protocols: Any, entities: Any = (), methods: Any = (),
-        account: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        account: Optional[Dict[str, Any]] = None, redirect_uris: Any = (), origins: Any = ()) -> Dict[str, Any]:
     """List one outside caller (the terminal's checks are the caller's: __main__ peers add). Refused: a label that is
     not a plain short name, a kind or protocol not offered, an entity the account does not own (the same rule as an
     entity grant: grants.scope_allowed, is_owner, never may()), and with sign-in on an account that is not an
-    administrator. The record carries no key: key issue makes one. Returns the record."""
+    administrator. G95: a remote MCP client may be listed with the exact redirect addresses and origins it uses (without
+    both, no token is ever issued to it); no other caller has either. The record carries no key: key issue makes one.
+    Returns the record."""
     from agentic_core.auth import owner_ids
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     grants = _ledger()
@@ -150,6 +157,10 @@ def add(label: Any, peer_kind: Any, protocols: Any, entities: Any = (), methods:
         raise Refused("refused: a remote MCP client is listed for MCP only")
     ents = _list(entities, ENTITY, "entity id")
     meths = _list(methods, METHOD, "method name")
+    back = _list(redirect_uris, REDIRECT, "redirect address")
+    froms = _list(origins, ORIGIN, "web origin")
+    if peer_kind != "mcp_client" and (back or froms):
+        raise Refused("refused: only a remote MCP client is listed with redirect addresses and origins")
     on = grants.signin_mode() == "on"
     if on and not (isinstance(account, dict) and account.get("role") == "admin"):
         raise Refused("refused: with sign-in on, a caller is listed by an administrator's account named at the "
@@ -162,7 +173,7 @@ def add(label: Any, peer_kind: Any, protocols: Any, entities: Any = (), methods:
            "protocols": protos, "entities": ents, "methods": meths,
            "account_id": owner_ids.account_id_of(account) if on else None, "signin_mode": grants.signin_mode(),
            "made_at": _stamp(_now()), "made_at_terminal": True, "made_by": MADE_BY, "note": NOTE, "keys": [],
-           "revoked_at": None}
+           "revoked_at": None, **({"redirect_uris": back, "origins": froms} if back or froms else {})}
     p = grants.ledger_path()
     with store_lock(p):
         ledger = read_json_strict(p, list, expect=list)

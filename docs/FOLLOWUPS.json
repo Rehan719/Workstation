@@ -38854,14 +38854,18 @@
       "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
       "found": "2026-12-11",
       "files": [
-        "docs/FABLE_DELIVERY_PROMPT.md"
+        "docs/FABLE_DELIVERY_PROMPT.md",
+        "agentic_core/sandbox/loopback.py",
+        "agentic_core/mcp/remote.py",
+        "agentic_core/mcp/remote_auth.py",
+        "integration_tests/test_g95_mcp_remote.py"
       ],
       "severity": "medium",
       "owner_gated": false,
       "slot": "P14.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (G95, 2026-12-24), to close at G95's landing under its round id: agentic_core/mcp/remote.py (Streamable HTTP on its own loopback app, off: MCP_HTTP, sign-in on and the held row mcp_remote_host, read at the start and at every request) and remote_auth.py (authorisation code with PKCE S256 for a client the Owner lists; a token of one person's own terminal-made person grant, for one resource, a kind of the one ledger); agentic_core/sandbox/loopback.py takes the one loopback port and holds it. Each ACCEPT clause is driven by test_w2911_c1_ to test_w2916_c6_, each with a blind driven red. MCP-B01's move to the official library is not built: FU-4020; the conformance record over HTTP: FU-4021.",
       "slot_source": "W3024 charters P14.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -49941,6 +49945,45 @@
       "note": "",
       "slot_source": "P16.27's own ACCEPT (2), a pull with the switch off is refused, found with no guard by G64 part 2",
       "tier": 2
+    },
+    {
+      "id": "FU-4020",
+      "title": "P14.10 (MCP-B01, W2910): the move to the official MCP library is not made: remote access is served by the platform's own protocol core",
+      "why": "P14.10's STATEMENT says B01 moves to the official MCP library (OD-R1). G95 built remote access on the platform's own wire and dispatch instead: test_w2901_ refuses any import of the official packages under agentic_core/, no lock holds the library for the server, and the round had no network to add it. ACCEPT: either the library is adopted with its lock and the full suite on Linux and Windows, or OD-R1's part is recorded as dropped by the Owner's word and the statement says so.",
+      "source": "G95 (FU-2325, P14.10)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md",
+        "agentic_core/mcp/remote.py",
+        "agentic_core/mcp/dispatch.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P14.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.10's statement names this part and G95 did not build it, so its row rides the same item",
+      "tier": 3
+    },
+    {
+      "id": "FU-4021",
+      "title": "P14.10: remote access has no conformance record over HTTP: its transport headers and status codes were not read against the published revision",
+      "why": "G95 had no network, so the transport's rules for the 2026-07-28 revision (the version, method and name headers, the error a mismatch gets, the HTTP status of each error) were written from what the tree pins and what is known of the revision, not read against its published page, and the official client was not driven over HTTP. ACCEPT: the revision's transport page is read with its date, each difference is mended in agentic_core/mcp/remote.py, and docs/MCP_CONFORMANCE.json records the official client driven against remote access over loopback; before the switch is ever turned on.",
+      "source": "G95 (FU-2325, P14.10)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/mcp/remote.py",
+        "scripts/mcp_conformance.py",
+        "docs/MCP_CONFORMANCE.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P14.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P14.10's statement names this part and G95 did not build it, so its row rides the same item"
     }
   ],
   "routes": [

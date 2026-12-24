@@ -52,9 +52,12 @@ USE_TYPES = ("model use", "retrieval, not a model",
              #  W2901 (MCP-A01, P14.1): an MCP host on the Owner's machine, which hands what the platform's stdio server
              #  answers to its own (usually outside) model, and an MCP server the platform's client would call, which
              #  is not a model. Both rows are held with admission false; admission is the row only (mcp_admitted)
-             "MCP host on the Owner's machine", "MCP server, not a model")
+             "MCP host on the Owner's machine", "MCP server, not a model",
+             #  G95 (MCP-B02, P14.10): an MCP host reached over the network, under a person's own sign-in; held the same way
+             "MCP host over the network")
 MCP_HOST = "MCP host on the Owner's machine"
 MCP_SERVER = "MCP server, not a model"
+MCP_REMOTE = "MCP host over the network"
 #  the only classes an MCP host row may carry: the two non-personal ones (the design's B3)
 MCP_HOST_CLASSES = ("platform_metadata", "entity_metadata")
 FEATURE_TYPES = ("model provider feature", "retrieval, not a model")
@@ -187,13 +190,13 @@ def check_uses(d: Any) -> Dict[str, Dict[str, Any]]:
             raise Malformed(f"{rid}: no term, quoted or \"not checked\"")
         for j, t in enumerate(terms):
             _term(t, f"{rid}.terms[{j}]")
-        if r["type"] == MCP_HOST:
+        if r["type"] in (MCP_HOST, MCP_REMOTE):
             for c in carries:
                 if c not in MCP_HOST_CLASSES:
                     raise Malformed(f"{rid}: an MCP host row carries only {', '.join(MCP_HOST_CLASSES)}, not {c}")
         if r["type"] == MCP_SERVER and carries:
             raise Malformed(f"{rid}: an MCP server row carries no class (it is not a model)")
-        if r["type"] in (MCP_HOST, MCP_SERVER):
+        if r["type"] in (MCP_HOST, MCP_SERVER, MCP_REMOTE):
             #  W2901 - held until the Owner's dated decision: admitted or permitted without one refuses the whole file
             if not isinstance(r.get("admission"), bool):
                 raise Malformed(f"{rid}: an MCP row without its admission")
@@ -314,7 +317,7 @@ def mcp_admitted(use_id: str) -> bool:
     if not reg["ok"] or not isinstance(use_id, str):
         return False
     row = reg["uses"]["rows"].get(use_id)
-    return bool(row and row.get("type") in (MCP_HOST, MCP_SERVER) and row.get("admission") is True)
+    return bool(row and row.get("type") in (MCP_HOST, MCP_SERVER, MCP_REMOTE) and row.get("admission") is True)
 
 
 def feature_approved(feature: str, use_class: str) -> bool:

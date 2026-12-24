@@ -992,6 +992,10 @@
    "why": "whether MCP Apps (interactive views of the two metadata classes only) are served on the read-only stdio surface (off; G23, W2913, P14.12; switched on only by the Owner)"
   },
   {
+   "name": "MCP_HTTP",
+   "why": "whether the read-only MCP surface is served over HTTP to one signed-in person's client, on a loopback port of its own (off; G95, FU-2325, P14.10; it refuses to start while sign-in is off or docs/PERMITTED_USE.json's mcp_remote_host lacks the Owner's dated decision; switched on only by the Owner)"
+  },
+  {
    "name": "AGENT_OPENHANDS",
    "why": "whether the openhands coding-agent adapter may start, inside OS-03a's box against the stub local endpoint only (off; merged round G27, W3010/W3011/W3322; switching an agent on is the Owner's word after completion, P15.20)"
   },
