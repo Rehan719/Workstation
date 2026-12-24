@@ -14586,13 +14586,13 @@ PHASE P15 — CAPABILITY LIFECYCLE AND CONTINUAL UPDATE (Tier 15; delivered_by: 
       against the lab runner), of a kind no promotion counts; a calibrated run is filed as an evaluation and nothing is
       promoted. Held by test_w3013_. Still open: the library's own first run (FU-3061; the guards run a stand-in of the
       names the adapter calls), and a verifier's gap the harness found (FU-3063).
-      COMPLETION RECORD (landing of merged round G98, W3439, 2026-12-24): its ACCEPT re-read against the tree and the
+      COMPLETION RECORD (landing of merged round G98, 2026-12-24): its ACCEPT re-read against the tree and the
       guards: (1) the harness runs only through ext_runner (one call, its own process, the network none; refused with
       the switch off, the lock pending, in a contained process or off a worker) and (2) its record is a lead's
       evidence that no promotion counts, held by test_w3013_ in integration_tests/test_g98_harness_lab.py (blinds in
-      G98's record). Its build rows FU-2347 and FU-3063 closed under W3439; the one row left, FU-3061, is the Owner's
+      G98's record). Its build rows FU-2347 and FU-3063 closed at G98's landing; the one row left, FU-3061, is the Owner's
       (pinning the library's environment at a sitting, then its first real run), so no build row is open on it.
-      Marked done W3439 at that landing; its activation stays off until the Owner says.
+      Marked done at that landing; its activation stays off until the Owner says.
  P15.16 ✅ DONE W3014 ENGINE PACKS: DISCRETE-EVENT, OPTIMISATION AND SYMBOLIC.
       [chartered W3024 · W3014, OS-05 · the OSICAE design of 6 Dec 2026]
       STATEMENT: SimPy and OR-Tools in their own environment behind fabric adapters; SymPy wired into SC09's grammar;
@@ -15720,12 +15720,12 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       task is taken up without its peer, every step revalidated (admit.run), the registration protocol_a2a_task read,
       the chain's ceilings carried; no model reads a peer's words, so a run ends FAILED with the platform's own notice.
       Guard test_g86_fu2851_.
-      COMPLETION RECORD (landing of merged round G86, W3442, 2026-12-24): its ACCEPT re-read against the tree and
+      COMPLETION RECORD (landing of merged round G86, 2026-12-24): its ACCEPT re-read against the tree and
       the guards: (1) no agreement -> refused, and nothing crosses while A2A_ENTITIES is not exactly "true";
       (2) a parent reaches no mitosis child's records, nor the child its parent's, without an agreement (lineage
       gives none); (3) every act, answered or refused, carries both entities' ids into UEG and never a body: each
       held by test_w3310_entities_as_a2a_agents_only_under_an_agreement (G42, blinds in G42's record). Its last
-      row, FU-2851 (the a2a.task runner, guard test_g86_fu2851_), closed under W3442; no row is open on it. Marked
+      row, FU-2851 (the a2a.task runner, guard test_g86_fu2851_), closed at G86's landing; no row is open on it. Marked
       done W3310 at that landing.
  P17.12 THE PRIVATE MESH (OPTION A'S FIRST STEP).
       [chartered W3301 · W3311, AP-12 · the agent-protocol design of 11 Dec 2026]
@@ -15802,8 +15802,8 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       killed, lose and repeat nothing: test_w3313_a_drop_and_a_kill_; (5) the delta's operations, size, depth, count,
       segments and schema: test_w3313_a_state_delta_; (6) a person's erasure removes their folder and no other's:
       test_w3313_the_log_is_bounded_. Its last build row, FU-2853, closed under W3414; to be marked done W3313 when
-      FU-3003, which asked for this record, closes at G86's landing. FU-3003 closed under W3442 (G86's landing,
-      2026-12-24) and the item marked done W3313 there.
+      FU-3003, which asked for this record, closes at G86's landing. FU-3003 closed at G86's landing
+      (2026-12-24) and the item marked done W3313 there.
  P17.15 ✅ DONE W3314 AG-UI CLIENT.
       [chartered W3301 · W3314, AP-15 · the agent-protocol design of 11 Dec 2026]
       STATEMENT: the app's lib/agui.ts replacing streamPost: typed reader, abort, resume with Last-Event-ID, dedupe by
