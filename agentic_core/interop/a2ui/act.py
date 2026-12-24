@@ -78,10 +78,15 @@ def person_for(task: Dict[str, Any], user: Any) -> Any:
 
 
 def task_for(task_id: Any, user: Any) -> Tuple[Dict[str, Any], Any]:
-    """(the task, its principal) for the person it waits for."""
+    """(the task, its principal) for the person it waits for.
+
+    Batch 3 review (W1737's read census): a read, and so it writes nothing. tasks._locked() made the store and its
+    origin id on a first read and stamped the lock file on every one, so GET /api/v1/a2ui/arrivals/{id} wrote. The
+    store is read whole as it stands (atomic_write_json replaces it whole, so a read never sees half of one); with no
+    store there is no task, and nothing is made."""
     from agentic_core.interop.a2a import tasks
-    with tasks._locked() as d:
-        rec = next((dict(t) for t in d["tasks"] if t.get("id") == task_id), None)
+    d = tasks._read() if tasks.store_path().exists() else {"tasks": []}
+    rec = next((dict(t) for t in d["tasks"] if isinstance(t, dict) and t.get("id") == task_id), None)
     if rec is None:
         raise Refused(404, NOT_YOURS)
     return rec, person_for(rec, user)
