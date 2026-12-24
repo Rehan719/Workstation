@@ -42,7 +42,7 @@ export function ImmuneDayList() {
           <input data-testid="cca-immune-day-typed" value={typed} onChange={e => setTyped(e.target.value)}
             className="rounded border border-subtle bg-surface text-ink px-1" /></label>
         <button type="button" data-testid="cca-immune-day-approve" disabled={typed.trim().toLowerCase() !== day.digest}
-          onClick={approve} className="rounded border border-subtle px-2 py-1 disabled:opacity-50">Approve the day's list</button>
+          onClick={approve} className="rounded border border-subtle px-2 py-1 disabled:cursor-not-allowed disabled:text-ink-muted">Approve the day's list</button>
       </>}
       {said && <p data-testid="cca-immune-day-said" className="text-ink-secondary">{said}</p>}
     </section>
@@ -66,7 +66,7 @@ export function LeverRollback() {
       <input data-testid="cca-lever-rollback-id" aria-label="the change's id" value={cca} onChange={e => setCca(e.target.value)}
         className="rounded border border-subtle bg-surface text-ink px-1" />{' '}
       <button type="button" data-testid="cca-lever-rollback-send" disabled={!cca.trim()} onClick={send}
-        className="rounded border border-subtle px-2 py-1 disabled:opacity-50">Roll back</button>
+        className="rounded border border-subtle px-2 py-1 disabled:cursor-not-allowed disabled:text-ink-muted">Roll back</button>
       {said && <p data-testid="cca-lever-rollback-said" className="text-ink-secondary">{said}</p>}
     </section>
   );

@@ -47,7 +47,7 @@ export function StopForm({ onDone }: { onDone: () => void }) {
         <input data-testid="centre-stop-typed" value={typed} onChange={e => setTyped(e.target.value)}
           className="rounded border border-subtle bg-surface text-ink px-1" /></label>
       <button type="button" data-testid="centre-stop-send" disabled={busy || typed.trim() !== scope}
-        onClick={send} className="rounded border border-subtle px-2 py-1 text-xs text-ink disabled:opacity-50">Stop {scope}</button>
+        onClick={send} className="rounded border border-subtle px-2 py-1 text-xs text-ink disabled:cursor-not-allowed disabled:text-ink-muted">Stop {scope}</button>
       {said && <p data-testid="centre-stop-said" className="text-xs text-ink-secondary">{said}</p>}
     </section>
   );
@@ -88,7 +88,7 @@ export function PeerMoves({ peerIds, onDone }: { peerIds: string[]; onDone: () =
         <input data-testid="centre-peer-typed" value={typed} onChange={e => setTyped(e.target.value)}
           className="rounded border border-subtle bg-surface text-ink px-1" /></label>}
       <button type="button" data-testid="centre-peer-send" disabled={!peer || typed.trim() !== want} onClick={send}
-        className="rounded border border-subtle px-2 py-1 text-xs text-ink disabled:opacity-50">{move} the peer</button>
+        className="rounded border border-subtle px-2 py-1 text-xs text-ink disabled:cursor-not-allowed disabled:text-ink-muted">{move} the peer</button>
       {said && <p data-testid="centre-peer-said" className="text-xs text-ink-secondary">{said}</p>}
     </section>
   );

@@ -77,7 +77,7 @@ export function RecoveryActions() {
         <div className="space-y-1">
           {field('action_id', 'Action')}{field('target', 'Target')}{field('approval_id', 'Standing approval')}{field('args', 'Typed arguments')}
           <button type="button" data-testid="recovery-queue" disabled={!form.action_id || !form.target || !form.approval_id}
-            onClick={queue} className="rounded border border-subtle px-2 py-1 disabled:opacity-50">Queue it</button>
+            onClick={queue} className="rounded border border-subtle px-2 py-1 disabled:cursor-not-allowed disabled:text-ink-muted">Queue it</button>
           {said && <p data-testid="recovery-said" className="text-ink-secondary">{said}</p>}
         </div>
         <ul data-testid="recovery-jobs">{(list.jobs || []).map(j => <li key={j.job}>{j.job}: {j.action_id} on {j.target}, {j.state}</li>)}</ul>

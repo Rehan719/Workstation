@@ -70766,6 +70766,7 @@
      "module:agentic_core/interop/a2a/card.py",
      "module:agentic_core/interop/peers.py",
      "module:agentic_core/interop/stop.py",
+     "module:agentic_core/ops/scope.py",
      "route_group:agentic_core/api/collaboration.py",
      "route_group:agentic_core/api/instrument_cell.py",
      "route_group:agentic_core/auth/core.py"
@@ -78845,7 +78846,8 @@
      "agentic_core/holds.py",
      "agentic_core/interop/a2a/card.py",
      "agentic_core/interop/peers.py",
-     "agentic_core/interop/stop.py"
+     "agentic_core/interop/stop.py",
+     "agentic_core/ops/scope.py"
     ],
     "stores": []
    },
