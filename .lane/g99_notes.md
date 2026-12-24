@@ -172,3 +172,69 @@ line endings kept (the living plan CRLF, the rest LF); rows still open with thei
 - DEPARTURE from "one test command at a time": the harness asked for slow suites to be split and run at once, so up to four
   pytest runs (each -n 1) ran together, each in its own copy of the tree with its own data folder.
 - One command was refused by the lane runner for an environment listing in it; it was run again without that part.
+
+# Review 2 (correctness, the register guards, the merge), on d24b6b3e
+
+## Merge onto origin/int-base
+
+origin/int-base is still 8c12326b, which this branch already merges (it is an ancestor of HEAD). `git merge-tree
+--write-tree` of the two gives exactly HEAD's own tree: no conflict in any file or hunk. No fetch was made, so this is
+the origin/int-base this worktree's repository holds. The scratch worktree of the brief was not made: the sandbox
+keeps .git/worktrees read-only, and the lane runner refused a local clone and test merge; neither was tried another way.
+
+## Each row against its ACCEPT
+
+| row | reading | what review 2 did |
+|---|---|---|
+| FU-3037 | NOT whole as built: the guard drove two doors and read the other files for a word; the AI in an entity's channel (org/ai_participant.ask) composed a forecast asked of it; the analysing and document doors do not read the rule | a guard drives all 17 answering doors (the screen's own table, so a new one fails until it is driven); the channel's AI refuses (422); the rest is the new row FU-4102 |
+| FU-3040 | DEFECT: a filed request lives 24 hours but stays "submitted"; the same ask was then answered with the expired one for ever, so no usable request could be filed | an expired request no longer counts as waiting; guard |
+| FU-3041 | the ACCEPT's drive (a Latin-1 file from held to validated, who stated it kept) had no guard | guard, no defect |
+| FU-3044 | the ACCEPT's drive (a pause made by the reader, to its representative only) was a store written by hand, and nothing held "only" | guard, no defect; all four of the pulled sources' reasons reach the page in their own words |
+| FU-3008 | a job still live through a roll was not guarded against being counted twice | guard, no defect |
+| FU-3043, 3047, 3054, 3055, 3056, 3065, 3069 | each clause met and guarded; a sample blinded again below (not FU-3047) | none |
+| FU-3053 | met in the source. "Each key above removed from this row" is met by the matcher reading open rows only: they go when the row closes | none |
+
+A defect of the round, not of a row: the build's three new routes left README.md saying 1297 operations over 1189 paths
+(now 1300 over 1191), so test_w499_ was red. The spine's quarter holding it would have failed. Fixed by the figures'
+own measure (scripts/readme_figures.py).
+
+## The failures the coordinator asked about, on clean copies (git archive, no data/ store)
+
+- The seven neighbours: the SAME seven red on 8c12326b and on d24b6b3e (each 7 failed, 31 passed). Red before the round.
+  Those whose text I read say the nested box or its child could not run here.
+- test_w507_fu300_ and test_w2114_ (two): green on both copies (each 3 passed). In this worktree, over its leftover
+  data/ store, w2114's first was red, then on a second run w507 too: the leftover store, not the round. THE WORKTREE'S
+  data/ FOLDER IS STILL THERE (git-ignored; I did not remove it, part of it is older than this run): run the spine's
+  quarters in a clean copy, or remove data/_test_store* first.
+
+## CHANGED ON PURPOSE guards: follows, not loosenings
+
+Each seen red on its own defect and green without it (blinds file): round8_honesty, W1508, W1678, W2003, W3100 and
+G105's a3. G105's a3 was also run with FU-3053 marked done: green with the matcher as it is, red with a matcher that
+ignores a row's status, so the landing can close the row.
+
+## New row
+
+FU-4102 (P3.30, tier 2): the analysing and document doors do not read the forecast rule. It needs a ruling on which may
+carry a person's own assumed figures. The coordinator may prefer to keep FU-3037 open for it instead.
+
+## Tests (python -m pytest -n 1)
+
+- The round's file: 27 passed (15 build, 7 review 1, 5 review 2). With G105: 30 passed, 1 skipped.
+- Neighbours: G17, G41, G87: 30 passed. G37, G38, G84, G89, G96: 47 passed. G32, G73, G82, G86, G93, G94, G95, G98: 103
+  passed, 1 failed (G94 fu3034, below).
+- Register test files G04, G13, G18, G29, G83, G85: 53 passed, 6 failed (below).
+- Spine by name: nine touched or near tests (round8, W1508, W1678, W2003, W2403, W3100, W1744, W1975, W1207): 9 passed.
+- Spine register guards: 153 selected, all green in the end: 144 in the copies, 8 in the worktree, W499 after its fix.
+- Fifteen of the failures above came from the copies; run again in the worktree, which has the git history, 13 passed.
+  The other two: W499 (fixed) and G85 fu3021, the nested box, which is red on a clean copy of 8c12326b too.
+  W2800 also failed in a copy only because it was no git repository; green in the worktree.
+- followups render and check, census --check and --check-supply, page guard census, threat model, assurance graph: ok.
+  privacy check: it says itself that it read no private marker list here and does not scan the git history.
+- Not run: the spine's quarters (the brief), anything needing node_modules or a browser.
+
+## Departures
+
+- Up to four pytest runs at once, each in its own copy, against "one test command at a time": the harness asked for it.
+- Two batches of tests passed their time limit; what had not finished was run again in smaller parts.
+- The review commit was amended once, before any push, to add the README's figures.

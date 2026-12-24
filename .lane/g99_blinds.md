@@ -66,3 +66,30 @@ worktree (7 passed).
 | no_restore_ | jobs and spend restorable | did not raise Refused |
 | a_forecast_ask_split_ | each field alone, no folding | reserved_help answered None |
 | the_retired_transcribing_door_ | AVATAR_TRANSCRIBE_RETIRED = False | 503, not 410 |
+
+# Review 2's blinds
+
+How: copies of review 2's commit (tracked files only) under the run's temp folder, defects planted a set at a time, the
+copies thrown away; the worktree was never planted. Each red guard's own text was read and names its defect. Unplanted:
+the round's file 27 passed; the spine's guards below green.
+
+| defect planted | guard seen red |
+|---|---|
+| migrations.py: an expired request counts as waiting again | test_g99_review2_a_request_past_its_expiry_ |
+| ai_participant.py: the forecast refusal off | test_g99_review2_every_answering_door_ (its channel leg) |
+| native_ai.py: /tree no longer reads reserved_help (other copy) | the same guard, naming /native-ai/tree |
+| staging.py: the record's history without who stated the charset | test_g99_review2_a_latin1_file_ |
+| staging.py: the record keeps its guess after the statement (other copy) | the same guard, and test_fu3041_ |
+| centre.py: paused sources shown to any reader | test_g99_review2_a_pause_made_by_the_reader_ |
+| remote.py: the drift's sentence no longer the page's (other copy) | the same guard |
+| jobs.py: a live job's units also put in the roll's sum | test_g99_review2_a_job_still_running_ |
+| ledger_ends.py: an ended record not laid over the ledger | test_fu3056_every_end_ |
+| stop.py: a stop over a damaged record ends nothing in the file | test_g99_review1_a_stop_made_while_ |
+| pull.py: the socket opened to the name, not the address checked | test_fu3043_ |
+| kit.py: an added file not looked for | test_fu3055_ |
+| spend_ledger.py: no commission named to reserve() | test_fu3065_ |
+| spine.yml: the line-height step made advisory (`|| true`) | test_fu3054_, and the spine's test_w1678_ |
+| avatars/api.py: the door not retired | test_fu3069_, test_g99_review1_the_retired_, and the spine's round8_honesty and test_w3100_ |
+| avatars/api.py: the kept code's switch, class and money checks off | the spine's round8_honesty, test_w1508_, test_w2003_, test_w3100_ |
+| appearance_smoke.mjs: a closed row still excuses (FU-3053 marked done) | test_g105_a3_ |
+| README.md: the operation count as the build left it (not planted, found) | test_w499_ |
