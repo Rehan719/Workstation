@@ -382,7 +382,14 @@ def test_fu3480_review1_record_where_the_box_cannot_be_made_tells_the_owner_wher
     before = C.RECORD.read_bytes()
     assert C.record([]) == 2 and started == [] and C.RECORD.read_bytes() == before
     said = capsys.readouterr().out
-    for words in ("what to do instead", "Linux", "bubblewrap 0.8", "WSL", "WS_LOOP_WORKER=on", "not a worker"):
+    #  CHANGED ON PURPOSE (24 Dec 2026, PR 497's Windows run): the reason for the refusal is the first one that holds;
+    #  on Linux here that is "not a worker", on Windows it is that the box needs Linux. Both must still tell the Owner
+    #  what to do instead; the worker reason is required wherever the platform is Linux.
+    from agentic_core.sandbox import namespace as NS
+    wanted = ["what to do instead", "Linux", "bubblewrap 0.8", "WSL", "WS_LOOP_WORKER=on"]
+    if NS._linux():
+        wanted.append("not a worker")
+    for words in wanted:
         assert words in said, ("the Owner is not told where record runs", words, said)
 
 def test_fu3023_a_planted_outbound_call_from_a_drivers_child_is_refused_inside_the_box(monkeypatch, tmp_path):
