@@ -320,8 +320,12 @@ def test_g105_p1_the_parse5_fix_is_the_one_lock_change_and_the_lock_is_frozen_ag
     assert "38420db20a24" in note, "the note does not say what the lock was frozen at before"
     #  the registers
     reg = {r["id"]: r for r in _json("docs/FOLLOWUPS.json")["items"]}
+    #  CHANGED ON PURPOSE (batch 3 landing, 24 Dec 2026): G105 landed as W3441, so both rows are closed under it
+    #  (before the landing they were held open, the note ending "To close at G105's landing under its round id.")
     for fid in ("FU-2241", "FU-3052"):
         r = reg[fid]
-        assert r["status"] == "open" and r["note"].startswith("BUILT 2026-12-24 (G105") and SAID in r["note"], r
+        assert r["note"].startswith("BUILT 2026-12-24 (G105") and SAID in r["note"], r
         assert r["note"].endswith("To close at G105's landing under its round id."), r["note"][-120:]
+        assert (r["status"], r.get("closed_by"), r.get("because")) == ("done", "W3441", "built"), r
+        assert r["close_note"].startswith("G105 (W3441, landed 2026-12-24)"), r["close_note"][:80]
     assert reg["FU-3052"]["slot"] == "P4.5" and "GHSA-wp8c-jm64-5g84" in reg["FU-3052"]["title"]

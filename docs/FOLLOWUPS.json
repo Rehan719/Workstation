@@ -36907,11 +36907,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P11.7",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3441",
       "note": "BUILT 2026-12-24 (G105), on the Owner's word of 23 Dec 2026 in chat, \"yes approve axe-core for tests and allow the parse5 fix\": axe-core (MPL-2.0, weak_copyleft, held by V11's screen) is admitted for TESTS ONLY, recorded as the Owner's dated word (decided_by_kind person, the Owner; never a machine's decision) in docs/LICENCE_ADMISSIONS.json, which scripts/capability_census.py --check and --check-supply read: a held-class library row with no admission is a problem, and the admitted package in any shipped dependency set (a runtime lock row, a manifest's dependencies, a page or package source that is not a test file, a script the image copies, the built bundle) is a problem. axe-core 4.14.1 pinned exactly as a root devDependency (the lock's dev entry). The appearance step (scripts/appearance_smoke.mjs, check h. through scripts/a11y_axe.mjs) evaluates it unmodified in each load it already makes (WCAG 2.0/2.1 A and AA rules; colour contrast left to the step's own check), lists each violation as a finding (registered only with its rule id), runs it first on a planted unlabelled control (the run fails when it is not named), and says its seconds apart from the step's. The rendered suite runs it too (apps/workstation-superapp/src/a11y/axe.test.tsx: red on the planted control, clean on the shared decision, confirmation and appearance parts). Its first full run (24 Dec 2026, the built SPA on loopback, 68 loads, about 26 s of the step's 143 s) named five barriers on three deep routes, each listed as a finding and registered by rule id and route in FU-3053 (to be fixed there, never excused by a wildcard). Earlier: NOT BUILT 2026-12-23 by W3423 (G91) for the licence screen. To close at G105's landing under its round id.",
       "slot_source": "P11.7's MQ32 clause (the Owner's yes of 4 Dec); W2403 built the in-house checks only",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G105 (W3441, landed 2026-12-24): axe-core (MPL-2.0, weak_copyleft, held by V11's screen) is admitted for TESTS ONLY, recorded as the Owner's dated word (decided_by_kind person, the Owner; never a machine's decision) in docs/LICENCE_ADMISSIONS.json, which scripts/capability_census.py --check and --check-supply read: a held-class library row with no admission is a problem, and the admitted package in any shipped dependency set (a runtime lock row, a manifest's dependencies, a page or package source that is not a test file, a script the image copies, the built bundle) is a problem. axe-core 4.14.1 pinned exactly as a root devDependency (the lock's dev entry). The appearance step (scripts/appearance_smoke.mjs, check h. through scripts/a11y_axe.mjs) evaluates it unmodified in each load it already makes (WCAG 2.0/2.1 A and AA rules; colour contrast left to the step's own check), lists each violation as a finding (registered only with its rule id), runs it first on a planted unlabelled control (the run fails when it is not named), and says its seconds apart from the step's. The rendered suite runs it too (apps/workstation-superapp/src/a11y/axe.test.tsx: red on the planted control, clean on the shared decision, confirmation and appearance parts). Its first full run (24 Dec 2026, the built SPA on loopback, 68 loads, about 26 s of the step's 143 s) named five barriers on three deep routes, each listed as a finding and registered by rule id and route in FU-3053 (to be fixed there, never excused by a wildcard). Earlier: NOT BUILT 2026-12-23 by W3423 (G91) for the licence screen. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2242",
@@ -50826,11 +50831,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3441",
       "note": "BUILT 2026-12-24 (G105, on the Owner's word of 23 Dec 2026 in chat, \"yes approve axe-core for tests and allow the parse5 fix\"): ONE lock change for it, `npm update parse5 --package-lock-only`: parse5 8.0.1 -> 8.1.1 (the lock's metadata: resolved parse5-8.1.1.tgz, its integrity; the advisory's range >=7.0.0 <8.1.1, so 8.1.1 is the first fixed version) and its one requirement entities 8.1.0 -> 9.0.0 (parse5 8.1.1 asks entities ^9.0.0; nothing else in the lock requires entities). Within jsdom 29.1.1's own range (parse5 ^8.0.1): no manifest line, no override, no jsdom bump. No other lock entry moved (integration_tests/test_g105_axe_parse5.py P1 pins the rest). npm audit (scripts/dependency_audit.py --write): parse5 fixed, 1 open (tsup's esbuild, low). The lock is re-frozen (test_g91_lock_round.py L4, re-pinned with a dated note). To close at G105's landing under its round id.",
       "slot_source": "the Owner's word of 23 Dec 2026 to change the lockfile for this fix ('yes approve axe-core for tests and allow the parse5 fix'); the lock is what the release image's pages stage installs (npm ci), so the row rides P4.5's image, as FU-2289 did",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G105 (W3441, landed 2026-12-24): ONE lock change for it, `npm update parse5 --package-lock-only`: parse5 8.0.1 -> 8.1.1 (the lock's metadata: resolved parse5-8.1.1.tgz, its integrity; the advisory's range >=7.0.0 <8.1.1, so 8.1.1 is the first fixed version) and its one requirement entities 8.1.0 -> 9.0.0 (parse5 8.1.1 asks entities ^9.0.0; nothing else in the lock requires entities). Within jsdom 29.1.1's own range (parse5 ^8.0.1): no manifest line, no override, no jsdom bump. No other lock entry moved (integration_tests/test_g105_axe_parse5.py P1 pins the rest). npm audit (scripts/dependency_audit.py --write): parse5 fixed, 1 open (tsup's esbuild, low). The lock is re-frozen (test_g91_lock_round.py L4, re-pinned with a dated note). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3053",

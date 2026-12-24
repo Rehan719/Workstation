@@ -55,8 +55,11 @@ export async function axeFindings(page, source = axeSource()) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && process.argv.includes('--planted')) {
   const started = Date.now();
   const { chromium } = await import('playwright');
-  const browser = await chromium.launch({ args: ['--disable-dev-shm-usage'],
-    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
+  //  batch 3 landing: the planted leg's own Chromium is launched as G80's browser checks launch theirs (FU-3005: its
+  //  proxy a closed port on this machine, its background services off; CHROME_PATH still honoured there)
+  const { checkBrowserLaunch, keepPeersHere } = await import('./check_browser_launch.mjs');
+  const browser = await chromium.launch(checkBrowserLaunch({ args: ['--disable-dev-shm-usage'] }));
+  keepPeersHere(browser);
   let found = [];
   try {
     const page = await browser.newPage();
