@@ -3,8 +3,10 @@
 # status: pending
 # modules: openlineage
 # for: BM-26 (W3127; P16.37), merged round G60: the lineage-event library's offline evaluation of the ledger's own export
+# adapter: agentic_core/lab/workers/openlineage_worker.py
 # why: written by hand as pending (merged round G60): the library is not present on this machine and nothing is fetched.
-# Installing and pinning its environment is the Owner's act at a Sitting; until then the openlineage module is refused in
-# the product's process (ext_runner.refused_modules), and agentic_core/migration/lineage_export.py starts nothing. Its
-# adapter is written against the version the Owner pins (FU row of G60)
+# Installing and pinning its environment is the Owner's act at a Sitting, or G102's run in CI on the Owner's ruling of 23
+# Dec 2026 (decision sheet A3), which pins it on the runner only; until then the openlineage module is refused in the
+# product's process (ext_runner.refused_modules), and agentic_core/migration/lineage_export.py starts nothing. Its
+# adapter (G102; FU-2978) is written against openlineage-python 1.56.0, the version .github/heavy/ pins
 # pending: openlineage-python

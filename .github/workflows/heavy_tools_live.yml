@@ -1,0 +1,298 @@
+name: Heavy tools live (three services and three add-on tools on the runner, made-up records)
+
+#  G102 (2026-12-24) - THE HEAVY SERVICES AND THE ADD-ON TOOLS IN CI, on the Owner's ruling of 23 Dec 2026 ("all as
+#  recommended", decision sheet A2 and A3; FU-2977, FU-2763, FU-2978, FU-2979), the same way act 8 runs in CI (G100,
+#  .github/workflows/act8_live.yml). One job per tool, each on its own runner, each tool in its own environment:
+#  - the three heavy services (FU-2977): the Tika server and Debezium on Kafka Connect over a reference database of
+#    made-up records, each from its project's own image pinned by digest (.github/heavy/*.compose.yml), with its one
+#    published port on 127.0.0.1 only; PM4Py behind the kit's small HTTP service (.github/heavy/pm4py_service.py) in
+#    PM4Py's own virtual environment on the runner, bound to 127.0.0.1;
+#  - the three add-on tools (FU-2763 Docling, FU-2978 the lineage library, FU-2979 DuckDB): each installed into its own
+#    worker folder on the runner ($RUNNER_TEMP/heavy/envs/<lib>/site, as WS_WORKER_ENVS reads it), its lock written in
+#    the runner's own checkout (never committed), and its adapter run through agentic_core/lab/ext_runner.py under the
+#    sandbox block with the network none.
+#  Every dependency is pinned: images by digest, Python packages by version AND hash (.github/heavy/*.requirements.txt,
+#  pip --require-hashes --no-deps --only-binary :all:), Docling's layout files by commit and sha256. THE PRODUCT'S LOCK
+#  STAYS FROZEN: nothing here is installed from or written to poetry.lock, requirements.txt or pyproject.toml beyond the
+#  backend job's own floor. scripts/heavy_ci.py runs the repository's own modules against each and says only its lines
+#  (endpoints, status codes, field names, counts, yes or no; never a value). No repository secret, no outside account,
+#  no artifact: the job's summary is all that leaves the runner. Everything is removed at the end.
+#  STARTED BY HAND ONLY (workflow_dispatch; never on a push or a pull request): Actions minutes are paid (W1678).
+#  test_g102_ holds every one of these rules on this file, the compose files and the requirement files.
+on:
+  workflow_dispatch:
+
+#  the job's token reads the code and nothing else
+permissions:
+  contents: read
+
+#  W1678's rule, as the other workflows have it
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  heavy-tika:
+    name: Document text (the Tika server), loopback only, made-up PDFs
+    runs-on: ubuntu-latest
+    #  not yet measured on a runner: the floor's install (about 10 minutes, as the backend job's), a 0.2 GB image
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (the floor, as the backend job installs it)
+        run: |
+          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
+          pip install --no-deps -r requirements-floor.txt
+      #  NOTHING LEAVES THE RUNNER: once the image is pulled (by the runner's Docker daemon), no container may open a
+      #  connection beyond the runner's own container networks; replies to the job's own loopback requests pass
+      - name: Containers may not reach beyond the runner
+        id: egress
+        run: |
+          sudo iptables -I DOCKER-USER 1 -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+          sudo iptables -I DOCKER-USER 2 -s 172.16.0.0/12 ! -d 172.16.0.0/12 -j REJECT
+          sudo iptables -I DOCKER-USER 3 -s 192.168.0.0/16 ! -d 192.168.0.0/16 -j REJECT
+          sudo iptables -I DOCKER-USER 4 -s 10.0.0.0/8 ! -d 10.0.0.0/8 -j REJECT
+          echo "containers: no route beyond the runner's container networks"
+      - name: Tika - ports check and start
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/heavy"
+          docker compose -f .github/heavy/tika.compose.yml config --format json > "$RUNNER_TEMP/heavy/tika.resolved.json"
+          rc=0; python scripts/service_load.py ports "$RUNNER_TEMP/heavy/tika.resolved.json" || rc=$?; rm -f "$RUNNER_TEMP/heavy/tika.resolved.json"
+          [ "$rc" -eq 0 ] || exit 1
+          docker compose -f .github/heavy/tika.compose.yml pull --quiet
+          docker compose -f .github/heavy/tika.compose.yml up -d
+          docker compose -f .github/heavy/tika.compose.yml ps --format '{{.Service}}: {{.State}}'
+      - name: Tika - the document-text module against it (made-up PDFs)
+        run: python scripts/heavy_ci.py tika
+      - name: Tika - removal
+        if: ${{ always() }}
+        run: |
+          docker compose -f .github/heavy/tika.compose.yml down --volumes --rmi all --timeout 30 > /dev/null 2>&1 && echo "tika: removed (containers, volumes and images)" || echo "tika: removal ended non-zero; the runner is discarded when the job ends"
+          rm -rf "$RUNNER_TEMP/heavy"
+
+  heavy-cdc:
+    name: Change capture (Debezium on Kafka Connect), loopback only, a made-up reference database
+    runs-on: ubuntu-latest
+    #  not yet measured on a runner: the floor's install, three images (about 1.1 GB), Kafka Connect's first start
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (the floor, as the backend job installs it)
+        run: |
+          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
+          pip install --no-deps -r requirements-floor.txt
+      - name: Containers may not reach beyond the runner
+        id: egress
+        run: |
+          sudo iptables -I DOCKER-USER 1 -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+          sudo iptables -I DOCKER-USER 2 -s 172.16.0.0/12 ! -d 172.16.0.0/12 -j REJECT
+          sudo iptables -I DOCKER-USER 3 -s 192.168.0.0/16 ! -d 192.168.0.0/16 -j REJECT
+          sudo iptables -I DOCKER-USER 4 -s 10.0.0.0/8 ! -d 10.0.0.0/8 -j REJECT
+          echo "containers: no route beyond the runner's container networks"
+      #  the reference database's two passwords, made here: random, masked before anything else runs, kept only in
+      #  files this account alone may read, under the runner's temporary folder, removed at the end; never printed.
+      #  The connector's reader reads its own from reference.properties (a configuration provider's file), mounted
+      #  read only into Kafka Connect: its configuration names the file, never the password
+      - name: Make this run's passwords (random, masked, never printed)
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/heavy/private"
+          : > "$RUNNER_TEMP/heavy/run.env"
+          for k in HEAVY_PG_PASSWORD HEAVY_REF_PASSWORD; do
+            v=$(openssl rand -hex 32)
+            echo "::add-mask::$v"
+            echo "$k=$v" >> "$RUNNER_TEMP/heavy/run.env"
+            if [ "$k" = "HEAVY_REF_PASSWORD" ]; then printf 'password=%s\n' "$v" > "$RUNNER_TEMP/heavy/private/reference.properties"; fi
+          done
+          chmod 644 "$RUNNER_TEMP/heavy/private/reference.properties"
+          echo "HEAVY_PRIVATE=$RUNNER_TEMP/heavy/private" >> "$RUNNER_TEMP/heavy/run.env"
+          echo "passwords made: 2 (masked; never printed)"
+      - name: Change capture - ports check and start
+        if: ${{ !cancelled() && steps.egress.outcome == 'success' }}
+        run: |
+          umask 077
+          docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" config --format json > "$RUNNER_TEMP/heavy/cdc.resolved.json"
+          rc=0; python scripts/service_load.py ports "$RUNNER_TEMP/heavy/cdc.resolved.json" || rc=$?; rm -f "$RUNNER_TEMP/heavy/cdc.resolved.json"
+          [ "$rc" -eq 0 ] || exit 1
+          docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" pull --quiet
+          docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" up -d
+          docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" ps --format '{{.Service}}: {{.State}}'
+      - name: Change capture - the connector (validated, made, running)
+        run: python scripts/heavy_ci.py cdc-setup
+      #  the made-up changes (a create, an update and a delete after the snapshot's reads), by psql inside the
+      #  database's own container, its output dropped
+      - name: Change capture - the made-up changes
+        run: |
+          docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" exec -T postgres psql -v ON_ERROR_STOP=1 --quiet -U postgres -d workstation_reference -f /changes.sql > /dev/null
+          sleep 20
+          echo "cdc: the made-up changes made"
+      - name: Change capture - the change-capture module against it
+        run: python scripts/heavy_ci.py cdc
+      #  the change log as Kafka holds it, read by Kafka's own console consumer inside the broker's container and
+      #  handed straight to the driver, which says counts and field names only
+      - name: Change capture - the change log as Kafka holds it (counts and field names)
+        if: ${{ !cancelled() }}
+        run: |
+          for t in customers orders; do
+            docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server 127.0.0.1:9092 --topic "workstation.public.$t" --from-beginning --timeout-ms 30000 2> /dev/null | python scripts/heavy_ci.py cdc-topic "$t" || true
+          done
+      - name: Change capture - removal
+        if: ${{ always() }}
+        run: |
+          docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" down --volumes --rmi all --timeout 30 > /dev/null 2>&1 && echo "cdc: removed (containers, volumes and images)" || echo "cdc: removal ended non-zero; the runner is discarded when the job ends"
+      - name: Remove this run's passwords
+        if: ${{ always() }}
+        run: |
+          shred -u "$RUNNER_TEMP/heavy/run.env" "$RUNNER_TEMP/heavy/private/reference.properties" 2>/dev/null || rm -f "$RUNNER_TEMP/heavy/run.env" "$RUNNER_TEMP/heavy/private/reference.properties"
+          rm -rf "$RUNNER_TEMP/heavy"
+          echo "passwords removed"
+
+  heavy-pm4py:
+    name: Process mining (PM4Py in its own environment), loopback only, a made-up event log
+    runs-on: ubuntu-latest
+    #  not yet measured on a runner: the floor's install, then PM4Py's own (about 20 wheels)
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (the floor, as the backend job installs it)
+        run: |
+          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
+          pip install --no-deps -r requirements-floor.txt
+      #  PM4Py's OWN environment: a virtual environment of its own, every package pinned by version and hash; never
+      #  the product's, which never names PM4Py (AGPL: a separate service only)
+      - name: PM4Py - its own environment (hash-pinned)
+        run: |
+          python -m venv "$RUNNER_TEMP/heavy/pm4py-env"
+          "$RUNNER_TEMP/heavy/pm4py-env/bin/python" -m pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/pm4py.requirements.txt
+          echo "pm4py: its own environment installed"
+      - name: PM4Py - start the service (127.0.0.1 only)
+        run: |
+          nohup "$RUNNER_TEMP/heavy/pm4py-env/bin/python" .github/heavy/pm4py_service.py > /dev/null 2>&1 &
+          echo $! > "$RUNNER_TEMP/heavy/pm4py.pid"
+          echo "pm4py: the service started"
+      - name: PM4Py - the process-mining module against it (a made-up event log)
+        run: python scripts/heavy_ci.py pm4py
+      - name: PM4Py - removal
+        if: ${{ always() }}
+        run: |
+          kill "$(cat "$RUNNER_TEMP/heavy/pm4py.pid" 2>/dev/null)" 2>/dev/null || true
+          rm -rf "$RUNNER_TEMP/heavy"
+          echo "pm4py: removed (the service stopped, its environment deleted)"
+
+  heavy-docling:
+    name: The document reader (Docling in its own worker environment), the network none, made-up PDFs
+    runs-on: ubuntu-latest
+    #  not yet measured on a runner: the floor's install, Docling's (about 6 GB with Torch), its layout files (0.2 GB)
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Free disk space and say the runner's disk and memory
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          free_gb=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          mem_gb=$(awk '/MemTotal/ {printf "%d", $2 / 1048576}' /proc/meminfo)
+          echo "docling: disk free ${free_gb} GB; memory ${mem_gb} GB" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Install dependencies (the floor, as the backend job installs it)
+        run: |
+          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
+          pip install --no-deps -r requirements-floor.txt
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/pytest.requirements.txt
+      - name: Docling - its own environment (hash-pinned) and its lock on this runner
+        run: |
+          site="$RUNNER_TEMP/heavy/envs/docling/site"
+          pip install --quiet --target "$site" --require-hashes --no-deps --only-binary :all: -r .github/heavy/docling.requirements.txt
+          python scripts/worker_lock.py write docling --modules docling,docling_core,docling_parse,docling_ibm_models --packages docling,docling-core,docling-parse,docling-ibm-models --for "OS-06 (W3015; P15.17), G25; pinned on this runner by G102" --adapter agentic_core/lab/workers/docling_worker.py --site "$site"
+      #  the layout model only, fetched once here (the job's set-up, before the check; the check itself runs with the
+      #  network none), from its repository at one commit, each file held to its sha256
+      - name: Docling - its layout files (pinned by commit and sha256)
+        run: |
+          d="$RUNNER_TEMP/heavy/envs/docling/data/docling-project--docling-layout-heron"
+          mkdir -p "$d"
+          for f in config.json preprocessor_config.json model.safetensors; do
+            curl -fsSL --proto '=https' -o "$d/$f" "https://huggingface.co/docling-project/docling-layout-heron/resolve/8f39ad3c0b4c58e9c2d2c84a38465abf757272d8/$f"
+          done
+          (cd "$RUNNER_TEMP/heavy/envs/docling/data" && sha256sum --check --strict --quiet "$GITHUB_WORKSPACE/.github/heavy/docling.layout.sha256")
+          echo "docling: its layout files placed and checked"
+      - name: Docling - the comparison and test_w3015_ (made-up PDFs, the network none)
+        run: |
+          export WS_WORKER_ENVS="$RUNNER_TEMP/heavy/envs"
+          python scripts/heavy_ci.py docling
+      - name: Docling - removal
+        if: ${{ always() }}
+        run: |
+          rm -rf "$RUNNER_TEMP/heavy"
+          git checkout -- locks/worker/docling.txt
+          echo "docling: removed (its environment and layout files deleted; the lock as committed)"
+
+  heavy-openlineage:
+    name: The data-history checker (the lineage library in its own worker environment), the network none
+    runs-on: ubuntu-latest
+    #  not yet measured on a runner: the floor's install, then the library's own (about 17 wheels)
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (the floor, as the backend job installs it)
+        run: |
+          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
+          pip install --no-deps -r requirements-floor.txt
+      - name: The lineage library - its own environment (hash-pinned) and its lock on this runner
+        run: |
+          site="$RUNNER_TEMP/heavy/envs/openlineage/site"
+          pip install --quiet --target "$site" --require-hashes --no-deps --only-binary :all: -r .github/heavy/openlineage.requirements.txt
+          python scripts/worker_lock.py write openlineage --modules openlineage --packages openlineage-python --for "BM-26 (W3127; P16.37), G60; pinned on this runner by G102" --adapter agentic_core/lab/workers/openlineage_worker.py --site "$site"
+      - name: The lineage library - its adapter on made-up lineage events (the network none)
+        run: |
+          export WS_WORKER_ENVS="$RUNNER_TEMP/heavy/envs"
+          python scripts/heavy_ci.py openlineage
+      - name: The lineage library - removal
+        if: ${{ always() }}
+        run: |
+          rm -rf "$RUNNER_TEMP/heavy"
+          git checkout -- locks/worker/openlineage.txt
+          echo "openlineage: removed (its environment deleted; the lock as committed)"
+
+  heavy-duckdb:
+    name: The data summariser (DuckDB in its own worker environment), the network none, made-up staged files
+    runs-on: ubuntu-latest
+    #  not yet measured on a runner: the floor's install, then one wheel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (the floor, as the backend job installs it)
+        run: |
+          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
+          pip install --no-deps -r requirements-floor.txt
+      - name: DuckDB - its own environment (hash-pinned) and its lock on this runner
+        run: |
+          site="$RUNNER_TEMP/heavy/envs/duckdb/site"
+          pip install --quiet --target "$site" --require-hashes --no-deps --only-binary :all: -r .github/heavy/duckdb.requirements.txt
+          python scripts/worker_lock.py write duckdb --modules duckdb --packages duckdb --for "BM-27 (W3128; P16.38), G60; pinned on this runner by G102" --adapter agentic_core/lab/workers/duckdb_worker.py --site "$site"
+      - name: DuckDB - its adapter on made-up staged files (the network none)
+        run: |
+          export WS_WORKER_ENVS="$RUNNER_TEMP/heavy/envs"
+          python scripts/heavy_ci.py duckdb
+      - name: DuckDB - removal
+        if: ${{ always() }}
+        run: |
+          rm -rf "$RUNNER_TEMP/heavy"
+          git checkout -- locks/worker/duckdb.txt
+          echo "duckdb: removed (its environment deleted; the lock as committed)"

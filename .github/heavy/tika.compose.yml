@@ -1,0 +1,17 @@
+#  G102 (FU-2977; the Owner's ruling of 23 Dec 2026, decision sheet A2: the three heavy services are test-run in the
+#  automatic test system with made-up records, as act 8 is). The document-text service (the Apache Tika server, the
+#  project's own image), for the tika job of .github/workflows/heavy_tools_live.yml ONLY. Nothing here is part of the
+#  product: no product build file, lock or image names it (test_w3125_'s L1). Held by test_g102_:
+#  - the image is the project's own, pinned by its digest (the tag is kept for the reader);
+#  - the one published port is bound to 127.0.0.1 only, on the kit's port (service.HEAVY_SERVICES["tika"].port);
+#  - no secret, no volume, no restart policy ("no"), so nothing outlives the job.
+#  - DIGESTS: the tag's index digest as Docker Hub's tag API gave it on 24 Dec 2026, the tag it was read for, and where:
+#    apache/tika:4.3.0 sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864 (hub.docker.com/v2/repositories/apache/tika/tags/4.3.0, its "digest")
+name: heavy-tika
+
+services:
+  tika:
+    image: apache/tika:4.3.0@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864
+    ports:
+      - "127.0.0.1:9998:9998"
+    restart: "no"

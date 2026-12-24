@@ -1,0 +1,16 @@
+{
+  "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+  "database.hostname": "127.0.0.1",
+  "database.port": "5432",
+  "database.user": "reference_reader",
+  "database.password": "${file:/run/secrets/reference.properties:password}",
+  "database.dbname": "workstation_reference",
+  "read.only": "true",
+  "topic.prefix": "workstation",
+  "table.include.list": "public.customers,public.orders",
+  "plugin.name": "pgoutput",
+  "publication.name": "dbz_publication",
+  "publication.autocreate.mode": "disabled",
+  "slot.name": "workstation_reference",
+  "tasks.max": "1"
+}

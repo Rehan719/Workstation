@@ -340,7 +340,11 @@ def test_w3126_process_mining_is_never_imported_and_runs_on_synthetic_event_logs
                     re.M)
     code = [f for f in _tracked() if f.endswith((".py", ".pyi")) and not f.startswith("integration_tests/fixtures/")]
     importing = [f for f in code if rx.search((ROOT / f).read_text(encoding="utf-8", errors="replace"))]
-    assert importing == [], importing
+    #  CHANGED ON PURPOSE (merged round G102, 2026-12-24, the Owner's ruling of 23 Dec, decision sheet A2): "PM4Py
+    #  behind a small HTTP service" needs that service, and PM4Py serves no HTTP of its own; the one file is admitted by
+    #  name, outside the product (.github/, run only on a CI runner in PM4Py's own environment, a separate process at
+    #  127.0.0.1; test_g102_ holds it). No module of the product, build file, lock or manifest names the library
+    assert importing in ([], [".github/heavy/pm4py_service.py"]), importing
     named = [f for f in _product_build_files() + [f for f in _tracked() if f.startswith("locks/")]
              if re.search(r"pm4py", (ROOT / f).read_text(encoding="utf-8", errors="replace"), re.I)]
     assert named == [], named

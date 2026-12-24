@@ -82926,6 +82926,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/lab/workers/openlineage_worker.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/lab/workers/ortools_worker.py",
     "is": null,
     "imports": [],

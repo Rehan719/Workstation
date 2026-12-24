@@ -1510,6 +1510,12 @@ Actions minutes. `act8_live.yml` (G100, on the Owner's word of 2026-12-23, "act 
 by hand, never on a push or a pull request: it runs act 8 of `docs/OWNER_SITTINGS.md` (the two separate services,
 Twenty and ERPNext, from their releases' pinned images at 127.0.0.1 only, with made-up records) and says only the
 loader's and the live test's lines in its summary; once it is on `main`, `gh workflow run act8_live.yml --ref main`.
+`heavy_tools_live.yml` (G102, on the Owner's ruling of 2026-12-23, decision sheet A2 and A3) runs the same way, only
+when started by hand: six jobs, each tool in its own environment on its own runner (the Tika server and Debezium on
+Kafka Connect from their projects' pinned images at 127.0.0.1 only, PM4Py behind the kit's small service in its own
+hash-pinned environment, and Docling, the lineage library and DuckDB each in its own hash-pinned worker folder under
+the sandbox block with the network none), on made-up records, never touching the product's lock; it says only
+`scripts/heavy_ci.py`'s lines in its summary; once it is on `main`, `gh workflow run heavy_tools_live.yml --ref main`.
 
 Read on 2026-11-28 by the Owner's local session, on GitHub's own documentation pages, and cited here (W1696): a run
 started by hand is offered only once the workflow's `workflow_dispatch` trigger is on the default branch (`gh` can

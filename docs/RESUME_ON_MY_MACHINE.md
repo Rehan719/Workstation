@@ -678,6 +678,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2979 (G60, W3128): at a sitting, if you choose, pin DuckDB's own environment (`scripts/worker_lock.py`); a round
     then runs its adapter once on a made-up staged file. Default if you say nothing: the lock stays pending and nothing
     is profiled.
+  - FU-3071 (G102, 24 Dec 2026): the sandbox block refuses native code through ctypes, which DuckDB 2.0.1 and Torch
+    (under Docling) load at their own import, so neither worker environment starts under the block on Linux. Decide
+    whether a pinned worker environment's own library may load it, or whether these two tools stay out. Default if you
+    say nothing: the block is unchanged and the CI run's DuckDB and Docling jobs stay red.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

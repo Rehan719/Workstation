@@ -23,7 +23,8 @@ ADAPTER = re.compile(r"^(?:agentic_core/lab/workers|integration_tests/fixtures/l
 ADAPTERS = ("integration_tests/fixtures/lab_ext/g09_stats_worker.py", "agentic_core/lab/workers/docling_worker.py",
             "agentic_core/lab/workers/simpy_worker.py", "agentic_core/lab/workers/ortools_worker.py",
             "agentic_core/lab/workers/duckdb_worker.py",   # G40 (W3014); G60 (W3128) duckdb
-            "agentic_core/lab/workers/inspect_worker.py")  # G98 (W3013; P15.15)
+            "agentic_core/lab/workers/inspect_worker.py",  # G98 (W3013; P15.15)
+            "agentic_core/lab/workers/openlineage_worker.py")   # G102 (FU-2978) the lineage library's adapter
 EXIT_NO_BLOCK = 3
 EXIT_REFUSED = 4
 
