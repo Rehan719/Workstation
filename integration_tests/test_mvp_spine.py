@@ -193686,6 +193686,11 @@ def test_w2108_diagnosis_is_deterministic_first_states_its_uncertainty_and_repro
     assert planted not in json.dumps(d3)
 
     #  L4 - the sandbox root is gone after success, failure and kill
+    #  CHANGED ON PURPOSE (24 Dec 2026, PR 497 CI): the roots are counted in this test's own temp folder, so a
+    #  parallel test's sandbox in the shared system temp folder can no longer read as one left behind here.
+    _own_tmp = tmp_path / "w2108_tmp"
+    _own_tmp.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(_own_tmp))
     def roots():
         return {x.name for x in pathlib.Path(tempfile.gettempdir()).glob(sandbox.ROOT_PREFIX + "*")}
     before = roots()
