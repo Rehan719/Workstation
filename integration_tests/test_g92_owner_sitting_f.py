@@ -291,6 +291,50 @@ def test_g92_f6_care_names_northern_irelands_pages_by_a_link_only_and_quotes_non
         assert f'"{h}"' in f["note"], h
 
 
+def test_g92_r1_a_person_worried_about_a_child_or_an_adult_at_risk_reaches_northern_irelands_page(monkeypatch):
+    """G92 review 1 - the Owner ruled (2026-12-23) that Northern Ireland's FOUR pages are shown as links only. The child-
+    at-risk and adult-at-risk pages match no urgent situation, but a person in danger must not miss them: the
+    safeguarding answer (the Care page's Safeguarding tab, where a person worried about a child or an adult at risk
+    looks) names the matching page in the text it draws, by its address only, and the refusal of another nation's
+    framework names both. Nothing of either page is quoted; nothing is sent to a composer for the child's answer."""
+    from fastapi.testclient import TestClient
+    from agentic_core.api import care as C
+    from agentic_core.legal import urgent as U
+    assert {k: v for k, v in U.NI_AT_RISK.items()} == {NI[2][0]: (NI[2][1], NI[2][2]), NI[3][0]: (NI[3][1], NI[3][2])}
+    child_line = f"In Northern Ireland, nidirect's page for a child at risk: {NI[2][1]} ({U.LINKED_ONLY})."
+    adult_line = f"In Northern Ireland, nidirect's page for an adult at risk: {NI[3][1]} ({U.LINKED_ONLY})."
+    assert (C.NI_CHILD_AT_RISK, C.NI_ADULT_AT_RISK) == (child_line, adult_line)
+    from fastapi import FastAPI
+    from agentic_core.api import _ai_provenance as ap
+    asked = []
+
+    async def _made_up(*a, **k):      # no composer is reached: the adult answer's composed part is made up here
+        asked.append(k.get("agent"))
+        return {"output": "## Immediate Safety\ng92r1 made-up", "served_by": "g92r1-made-up", "is_external": False}
+    monkeypatch.setattr(ap.gateway, "query_meta", _made_up)
+    app = FastAPI()          # the Care router alone: no startup, no beat
+    app.include_router(C.router)
+    with TestClient(app) as c:
+        base = {"concern": "g92r1 a made-up concern", "setting": "community", "person_context": "",
+                "jurisdiction": "England (Care Act 2014)"}
+        child = c.post("/api/v1/care/safeguarding", json={**base, "concern_about": "a child or young person"})
+        assert child.status_code == 200, child.text[:300]
+        g = child.json()["guidance"]
+        assert child_line in g and NI[3][1] not in g and g.index(child_line) > g.index("999"), g
+        assert asked == [], ("a child's concern was sent to a composer", asked)
+        adult = c.post("/api/v1/care/safeguarding", json={**base, "concern_about": "an adult"})
+        assert adult.status_code == 200, adult.text[:300]
+        g = adult.json()["guidance"].split("\n\n")
+        assert g[0] == C.IMMEDIATE_DANGER_FIRST and g[1] == C.ADULT_ROUTE_ONLY and g[2] == adult_line, g[:3]
+        assert NI[2][1] not in "\n\n".join(g[:4])
+        other = c.post("/api/v1/care/safeguarding", json={**base, "jurisdiction": "Northern Ireland",
+                                                           "concern_about": "an adult"})
+        assert other.status_code == 422 and "999" in other.json()["detail"], other.text[:300]
+        assert child_line in other.json()["detail"] and adult_line in other.json()["detail"], other.json()["detail"]
+    for h in HEADINGS:
+        assert h not in child_line + adult_line, h
+
+
 # ── F7 ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 PR_FIELDS = ["type", "url", "user", "repository", "title", "body", "base", "head", "assignee", "assignees",

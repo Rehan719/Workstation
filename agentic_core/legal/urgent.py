@@ -27,6 +27,9 @@ step, heading or line of a Northern Ireland page is in this module. Northern Ire
 steps were not read until the Owner copies them (FU-3016). The sitting's other two pages (a child at risk, an adult
 at risk) match none of Care's three situations, so no situation names them; their row (nidirect-urgent-care-pages)
 does.
+G92 review 1 - a person in danger must not miss them: the safeguarding answer (agentic_core/api/care.py), where a
+person worried about a child or an adult at risk looks, names the matching page by its address only (NI_AT_RISK),
+and the refusal of another nation's framework names both; nothing of either page is quoted.
 """
 from __future__ import annotations
 
@@ -49,6 +52,14 @@ NI_LINKED = {
                                  "2026-11-30T12:39:55+00:00"),
     "mental_health_crisis": ("https://www.nidirect.gov.uk/articles/mental-health-emergency-if-youre-crisis-or-despair",
                              "2026-04-02T13:06:07+01:00"),
+}
+#  G92 review 1 - the sitting's other two pages, named as the Owner reported them: the safeguarding answer names the one
+#  its concern matches, by its address only (row nidirect-urgent-care-pages); never a word of the page
+NI_AT_RISK = {
+    "child at risk": ("https://www.nidirect.gov.uk/articles/reporting-child-abuse-and-neglect",
+                      "2025-10-24T11:19:22+01:00"),
+    "adult at risk": ("https://www.nidirect.gov.uk/articles/who-contact-if-you-suspect-abuse-exploitation-or-neglect",
+                      "2026-01-12T06:53:06+00:00"),
 }
 NOT_READ_NATIONS = ("the health service's own page was not read for {nations}, so these steps are the NHS website's, "
                     "for England")

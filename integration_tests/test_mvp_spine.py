@@ -99685,7 +99685,9 @@ def test_w1185_fu1823_every_care_tool_says_its_tier_in_one_place_and_the_child_c
     #  W1760 review 1 (2026-11-29) - moved on purpose: the 999 line (danger_first) opens it, before the routes
     assert sorted(c) == sorted(["danger_first", "urgent", "triage_id", "setting", "jurisdiction", "concern_about", "guidance", "composed",
                                 "composed_basis", "ai_provenance", "generated_at", "disclaimer"]), sorted(c)
-    assert c["guidance"] == care.IMMEDIATE_DANGER_FIRST + "\n\n" + care.CHILD_CONCERN, c["guidance"][:300]
+    #  G92 review 1 (2026-12-24) - moved on purpose: Northern Ireland's child-at-risk page follows, by its address only
+    assert c["guidance"] == care.IMMEDIATE_DANGER_FIRST + "\n\n" + care.CHILD_CONCERN + "\n\n" + care.NI_CHILD_AT_RISK, (
+        c["guidance"][:300])
     assert (c["composed"], c["concern_about"], c["setting"], c["jurisdiction"], c["disclaimer"]) == (
         False, "a child or young person", "community", "England (Care Act 2014)", "If a child is in immediate danger, call 999.")
     assert c["composed_basis"] == ("a child's concern goes to the children's route; nothing about it was sent to a "
