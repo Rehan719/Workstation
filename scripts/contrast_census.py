@@ -27,7 +27,8 @@ THE PROPOSAL RULES (--propose), each a computation over the token file and the p
   - THE LIFT (each theme): slate-500, slate-600 and slate-700 as text move along the line from the name's own value
     toward slate-400's text value, in 64 steps, to the first point that clears 4.5 on the canvas and on every neutral
     surface (slate, sovereign, surface, black, white at 10% or less) and every tint (a background at 30% or less) the
-    census pairs the name with as text; then the
+    census pairs the name with as text, and (review of G79) the shared Card's fill over the canvas once and twice,
+    a card inside a card (packages/ui's Card, read from its source: a class list the pairs never see); then the
     hierarchy is kept (slate-700's text value never brighter than slate-600's, nor slate-600's than slate-500's).
   - THE ALPHA FLOOR (each theme): a name drawn as text with an opacity draws at no less than the least opacity, in
     steps of 0.05, at which each such use clears 4.5 on the canvas and on each neutral surface or tint (a background at
@@ -437,6 +438,18 @@ def _mix(a: tuple, b: tuple, t: float) -> tuple:
     return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
 
 
+CARD_SOURCE = "packages/ui/src/index.tsx"
+
+
+def card_fill() -> str | None:
+    """Review of G79 - the shared Card's background (`bg-<name>/<alpha>` in its class list, read from its source), which
+    the lift counts as a surface under every lift name drawn as text."""
+    src = (ROOT / CARD_SOURCE).read_text(encoding="utf-8")
+    at = src.find("export const Card =")
+    m = re.search(r"\bbg-([a-z0-9-]+(?:/\d+)?)", src[at:at + 600]) if at >= 0 else None
+    return m.group(1) if m else None
+
+
 def propose(tokens: dict, census: dict, palette: dict | None = None) -> dict:
     """The values the rules in this file's head compute, per theme; nothing is written."""
     pairs, text_uses = _pairs(census)
@@ -453,6 +466,13 @@ def propose(tokens: dict, census: dict, palette: dict | None = None) -> dict:
             start = rgb_of(names[name][theme])
             bgs = sorted({bg for (fg, bg, _l) in pairs if fg == name and (_neutral(bg) or _tint(bg))}) + [None]
             surfaces = [canvas if b is None else composite(*pal.rgb(b), canvas) for b in bgs]
+            #  review of G79: the shared Card's fill, over the canvas once and twice (a card inside a card), is under
+            #  every lift name's text; the pairs above are read per class list and never see it (the appearance smoke
+            #  measured slate-600 at 4.3 and 4.42 on QEPStudio's cards in dark)
+            card = card_fill()
+            if card:
+                once = composite(*pal.rgb(card), canvas)
+                surfaces += [once, composite(*pal.rgb(card), once)]
             for i in range(65):
                 c = _mix(start, toward, i / 64)
                 if all(contrast_ratio(c, s) >= FLOORS["text"] for s in surfaces):

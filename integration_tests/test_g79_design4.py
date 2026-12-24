@@ -268,3 +268,37 @@ def test_fu2975_the_class_maps_draw_the_semantic_names():
     left = re.findall(r"(?:text|bg|border)-(?:slate|emerald|amber|green|red|rose|vital|sky|aura|highlight)[\w/-]*", api)
     #  the gate's neutral pass keeps its own fill: slate-700 has no semantic fill (a hairline's name as a background)
     assert left == ["bg-slate-700/40"], ("a palette name is left in the maps", left)
+
+
+# ── review of G79: the lift counts the shared Card's fill ──────────────────────────────────────────────────────────
+def test_g79r_the_lift_names_clear_4_5_on_the_shared_cards_fill_as_the_appearance_smoke_measures_them():
+    """Review of G79: on G79's build the appearance smoke measured dark slate-600 text at 4.3 and 4.42 on
+    /religion?tab=qep (QEPStudio's text-slate-600 inside the shared Card, and inside a card in a card): the lift rule
+    counted only the backgrounds a page's own class list names, and the Card's fill lives in packages/ui.
+    L1 the rule reads the Card's fill from its source (bg-slate-900/40) and the token file holds the rule's fixed point;
+    L2 every lift name drawn as text clears 4.5 in both themes on the canvas, on the Card over it and on a card inside
+       a card (the two surfaces the smoke measured under 4.5);
+    L3 the smoke's floor is 4.5 for body text, and the Spine's browser job runs it on every run, never advisory (any
+       page under 4.5 fails the job)."""
+    cc = _module("scripts/contrast_census.py", "_g79r_contrast_census")
+    card = cc.card_fill()
+    assert card == "slate-900/40", ("L1", card)
+    tok = json.loads(_read("docs/DESIGN_TOKENS.json"))
+    names = tok["names"]
+    got = cc.propose(tok, json.loads(_read("docs/APPEARANCE_CENSUS.json")))["lift"]
+    for theme in ("dark", "light"):
+        pal = cc.Palette(tok, theme)
+        once = cc.composite(*pal.rgb(card), pal.canvas)
+        twice = cc.composite(*pal.rgb(card), once)
+        for name in cc.LIFT:
+            val = cc.text_value(names[name], theme)
+            assert got[theme][name] == val, ("L1: the token file is the rule's fixed point", theme, name, val)
+            for where, s in (("canvas", pal.canvas), ("card", once), ("card in a card", twice)):
+                r = cc.contrast_ratio(cc.rgb_of(val), s)
+                assert r >= 4.5, ("L2", theme, name, where, round(r, 2))
+    smoke = _read("scripts/appearance_smoke.mjs")
+    assert "const floor = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;" in smoke, "L3"
+    spine = _read(".github/workflows/spine.yml")
+    step = spine[spine.index("- name: Appearance checks"):]
+    step = step[:step.index("run: node scripts/appearance_smoke.mjs")]
+    assert "continue-on-error" not in step, ("L3", step)
