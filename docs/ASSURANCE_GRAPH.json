@@ -4198,7 +4198,7 @@
   {
    "id": "P17.22",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3322",
    "guards": [
     "test_w3000_",
     "test_w3301_",
