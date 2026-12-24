@@ -665,3 +665,11 @@ def test_the_held_steps_are_sent_as_a_review_account_in_a_sandbox_and_never_live
     s.live = object()
     assert "never on the live site" in s.role_refusal("GET", "/api/v1/qep/worship/duas", {}, None, None, account="review")
     assert s.role_refusal("GET", "/api/v1/qep/worship/duas", {}, None, None, account="somebody") is not None
+
+
+def test_review2_the_rounds_local_notes_are_never_committed():
+    """Review 2 of G103: the round's notes and blinds under .lane/ are the lane's own and never ship."""
+    if not (ROOT / ".git").exists():
+        pytest.skip("not a git checkout: what is tracked cannot be read")
+    got = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", ".lane"], capture_output=True, text=True, check=True)
+    assert got.stdout.strip() == "", f"local notes are committed: {got.stdout.split()}"
