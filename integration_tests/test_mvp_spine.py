@@ -71041,7 +71041,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/agui_census.py",
                     #  CHANGED ON PURPOSE (merged round G79, FU-3032): the Arabic line-height check refuses a tree with
                     #  no built SPA, and a run with fewer than five translated strings ("examined nothing", exit 1)
-                    "scripts/arabic_line_height_check.mjs"]
+                    "scripts/arabic_line_height_check.mjs",
+                    #  CHANGED ON PURPOSE (merged round G126, P18.17, FU-3098): the supply-chain checks refuse an image,
+                    #  an SBOM or a release list they cannot read, or that holds no package, file or row ("examined
+                    #  nothing", exit 2)
+                    "scripts/supply_chain_checks.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -94374,8 +94378,11 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
     rd = (root / "README.md").read_text(encoding="utf-8")
     flat = " ".join(rd.split())
 
-    m = re.search(r"\*\*([\d,]+) integration tests passing / (\d+) skipped\*\* \(the full suite run before W(\d+)'s "
-                  r"commit, (\d{4}-\d{2}-\d{2});", rd)
+    #  CHANGED ON PURPOSE (G126, FU-3103): the README's count is re-based from a counted collection, dated, and says it is
+    #  collected, not passed; the last full run's pass count stays beside it with its round and date
+    m = re.search(r"\*\*([\d,]+) integration tests collected\*\* \(counted by `pytest --collect-only` on "
+                  r"(\d{4}-\d{2}-\d{2}); collected, not passed: .{0,80}?passed ([\d,]+) with (\d+) skipped, "
+                  r"before W(\d+)'s commit on (\d{4}-\d{2}-\d{2});", rd)
     assert m and int(m.group(1).replace(",", "")) >= 1000, "the README's test count is not a dated full-suite figure"
     assert "807 integration tests" not in rd, "the count of 2026-10-13 is still stated"
 
@@ -102304,8 +102311,10 @@ def test_w1193_section_35_and_the_rows_the_v44_assessment_keeps_are_recorded_and
     #  3. THE CORRECTIONS
     rd = read("README.md")
     rflat = flat(rd)
-    cm = re.search(r"\*\*[\d,]+ integration tests passing / \d+ skipped\*\* \(the full suite run before "
-                   r"W(\d+)'s commit, (\d{4}-\d{2}-\d{2});", rd)
+    #  CHANGED ON PURPOSE (G126, FU-3103): the README's count is re-based from a counted collection, dated, and says it is
+    #  collected, not passed; the last full run's pass count stays beside it with its round and date
+    cm = re.search(r"the last full run counted in this file passed [\d,]+ with \d+ skipped, before "
+                   r"W(\d+)'s commit on (\d{4}-\d{2}-\d{2});", rd)
     assert cm and int(cm.group(1)) >= 1191 and cm.group(2) >= "2026-11-22", "the README's count predates this round"
     #  the date and the lower bounds only: the totals are test_w1130's, which holds them to the plan's Done line
     st = re.search(r"Where it stood on (\d{4}-\d{2}-\d{2}), from that generated block: \*\*(\d+) of (\d+) plan items "
@@ -122195,8 +122204,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     assert ("the whole suite runs on the build server on Linux on every push and pull request to main, and on Windows "
             "in a run a session starts before each merge, by the Owner's decision of 2026-11-28 (W1678; the steps are "
             "in `docs/DEPLOYMENT.md`, \"Windows before each merge\"); both are required for a merge") in flat(rd)
-    assert re.search(r"\*\*([\d,]+) integration tests passing / (\d+) skipped\*\* \(the full suite run before W(\d+)'s "
-                     r"commit, (\d{4}-\d{2}-\d{2});", rd), "test_w1130's pin no longer reads the README's dated count"
+    #  CHANGED ON PURPOSE (G126, FU-3103): the README's count is re-based from a counted collection, dated, and says it is
+    #  collected, not passed; the last full run's pass count stays beside it with its round and date
+    assert re.search(r"\*\*([\d,]+) integration tests collected\*\* \(counted by `pytest --collect-only` on "
+                     r"(\d{4}-\d{2}-\d{2}); collected, not passed", rd), "test_w1130's pin no longer reads the README's dated count"
     for rel, now, then in (
             ("docs/business/FOUNDERS_GUIDE.md",
              "The Windows CI job runs the same command before each merge to main, in a run a session starts by hand "

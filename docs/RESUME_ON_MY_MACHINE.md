@@ -682,6 +682,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (under Docling) load at their own import, so neither worker environment starts under the block on Linux. Decide
     whether a pinned worker environment's own library may load it, or whether these two tools stay out. Default if you
     say nothing: the block is unchanged and the CI run's DuckDB and Docling jobs stay red.
+  - FU-3102 (G126, 24 Dec 2026): a local Python scan names 158 advisories in 19 pinned packages (18 in the release
+    image). Write the Python dependency record (sitting (1), `scripts/dependency_audit.py --write-pip --online`) and
+    decide on the lock. Default if you say nothing: no lock change; the scan stays a dated note.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

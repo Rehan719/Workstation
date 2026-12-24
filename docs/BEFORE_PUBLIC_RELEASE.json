@@ -525,7 +525,14 @@
    "fix": "only through vitest@5.1.2 (a major version: breaking); no non-breaking patched version: tinypool's fixes are 2.1.2 (a major line from 1.1.1, the last 1.x), and vitest 2.x (2.1.9 is the last 2.x) and 3.x require tinypool ^1; checked against the npm registry on 2026-12-12 (G04 review 1)",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [],
+   "fixed_in_tree": {
+    "state": "fixed in the tree, awaiting the Owner's sign-off",
+    "on": "2026-12-23",
+    "evidence": "docs/DEPENDENCY_AUDIT.json (npm entries: tinypool, status fixed on 2026-12-23): W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest 3.2.7 to 4.1.12 (with @vitest/* at 4.1.12; vitest 4 drops tinypool and vite-node), vite kept at 6.4.6; the lock written by npm (npm 11.21 made the vitest change, since npm 10.9 stops on vite 8's optional peers; npm 10.9's own install then left it unchanged); tsc reads node's type",
+    "commit": "56b97620 (G91, W3423: the lock round, vitest 3.2.7 to 4.1.12)",
+    "marked_by": "G126 (P18.17, FU-3098): marked only; the item stays open until the Owner's dated sign-off"
+   }
   },
   {
    "what": "a critical advisory open on the npm package vitest",
@@ -540,7 +547,14 @@
    "fix": "only through vitest@5.1.2 (a major version: breaking); no non-breaking patched version: GHSA-5xrq-8626-4rwp is fixed from 3.2.6 (a major line from 2.1.9, the last 2.x); 3.2.6 still installs tinypool ^1.1.1, so tinypool's two stay open until vitest 5; checked against the npm registry on 2026-12-12 (G04 review 1)",
    "built": true,
    "status": "open",
-   "hold_ids": []
+   "hold_ids": [],
+   "fixed_in_tree": {
+    "state": "fixed in the tree, awaiting the Owner's sign-off",
+    "on": "2026-12-23",
+    "evidence": "docs/DEPENDENCY_AUDIT.json (npm entries: vitest, status fixed on 2026-12-23): W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest 3.2.7 to 4.1.12 (with @vitest/* at 4.1.12; vitest 4 drops tinypool and vite-node), vite kept at 6.4.6; the lock written by npm (npm 11.21 made the vitest change, since npm 10.9 stops on vite 8's optional peers; npm 10.9's own install then left it unchanged); tsc reads node's type",
+    "commit": "56b97620 (G91, W3423: the lock round, vitest 3.2.7 to 4.1.12)",
+    "marked_by": "G126 (P18.17, FU-3098): marked only; the item stays open until the Owner's dated sign-off"
+   }
   },
   {
    "what": "the licence of every package in the shipped product read and classed",
