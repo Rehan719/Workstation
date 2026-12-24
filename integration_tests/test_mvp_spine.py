@@ -191120,7 +191120,11 @@ def test_w2902_nothing_but_frames_reach_stdout(tmp_path):
       prints again inside a tool call: none of it reaches stdout, all of it reaches stderr, and the frames still come;
     - serve without --reference refuses to start (exit 2), writing nothing to stdout;
     - wire.py and dispatch.py import nothing at module level but the standard library and wire (so nothing of the
-      platform runs before the guard), and nothing in agentic_core/mcp/ opens a socket or starts a process."""
+      platform runs before the guard), and nothing in agentic_core/mcp/ opens a socket or starts a process.
+    - G95 review 1 (P14.10): ONE listener is permitted, named here: agentic_core/mcp/remote.py, which alone may import
+      a server (uvicorn, starlette) and the port holder agentic_core/sandbox/loopback.py; no other file of the package
+      imports a server library or the port holder, and no file of agentic_core/ but remote.py imports the holder. The
+      bind may not be moved a step out of the package to pass this guard by its letter."""
     import ast
     import json
     import os
@@ -191212,6 +191216,17 @@ def test_w2902_nothing_but_frames_reach_stdout(tmp_path):
                     [a.name for a in n.names] == ["wire"], (name, ast.unparse(n))
     netted = {"socket", "socketserver", "http", "urllib", "httpx", "httpx2", "requests", "subprocess", "asyncio",
               "multiprocessing", "ssl", "websockets", "aiohttp"}
+    servers = {"uvicorn", "starlette", "fastapi", "hypercorn", "anyio", "h11", "h2", "wsproto", "gunicorn", "werkzeug",
+               "flask", "tornado", "twisted", "trio", "gevent", "eventlet", "zmq"}
+    holder = "agentic_core.sandbox.loopback"
+    listener = root / "agentic_core/mcp/remote.py"         # the ONE permitted listener (G95, P14.10), and only it
+
+    def imported(n):
+        """The modules an import names, a from-import's names included (from agentic_core.sandbox import loopback)."""
+        if isinstance(n, ast.Import):
+            return [a.name for a in n.names]
+        base = n.module or ""
+        return [base] + [f"{base}.{a.name}" for a in n.names]
     for f in sorted((root / "agentic_core/mcp").rglob("*.py")):
         for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
             if isinstance(n, ast.Import):
@@ -191221,6 +191236,18 @@ def test_w2902_nothing_but_frames_reach_stdout(tmp_path):
             elif isinstance(n, ast.Attribute):
                 assert n.attr not in ("bind", "listen", "connect", "create_connection", "start_server", "Popen",
                                       "system", "spawnv", "execv"), (f.name, n.attr)
+                assert n.attr != "hold" or f == listener, (f.name, "holds a port: only remote.py listens")
+            if isinstance(n, (ast.Import, ast.ImportFrom)) and f != listener:
+                names = imported(n)
+                assert not {m.split(".")[0] for m in names} & servers, (f.name, ast.unparse(n), "only remote.py serves")
+                assert holder not in names, (f.name, ast.unparse(n), "only remote.py holds a port")
+    holders = []
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        src = f.read_text(encoding="utf-8", errors="replace")
+        if "loopback" in src and any(holder in imported(n) for n in ast.walk(ast.parse(src))
+                                     if isinstance(n, (ast.Import, ast.ImportFrom))):
+            holders.append(f.relative_to(root).as_posix())
+    assert holders == ["agentic_core/mcp/remote.py"], ("the port holder is the one listener's alone", holders)
 
 
 def test_w2902_every_served_message_validates_against_the_pinned_official_types(monkeypatch, tmp_path):
