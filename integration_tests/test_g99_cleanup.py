@@ -12,6 +12,8 @@
   test_fu3043_  a pull resolves a host once, checks each address and opens the one it checked;
   test_fu3055_  an agent whose release is a folder of files starts only when every file is the release's;
   test_fu3056_  a grant's, a delegation's and an agreement's end, a stop and a peer's held state outlast an older ledger.
+  test_g99_fix_ the fix run: a damaged record of revoked peers trusts nobody and still takes a revocation; the
+                admissions store is never put back by a restore.
 
 Every record is made up, every store under tmp or taken out when the test ends, each switch only monkeypatched. Nothing
 connects outward: no name is looked up (a fake resolver) and addresses other than the loopback are made from numbers."""
@@ -961,3 +963,114 @@ def test_g99_review2_a_job_still_running_through_a_roll_is_counted_once(g32):
     for _ in (1, 2):
         J.roll()
         assert J.rolled_units(J.read_rows()) == {did: 1} and D._units_left(did) == 2
+
+
+# ── the fix run (after the two reviews) ─────────────────────────────────────────────────────────────────────────
+def test_g99_fix_a_damaged_revocation_record_trusts_nobody_and_a_revocation_is_still_made(g32, monkeypatch):
+    """R1 G94's record emptied, cut inside a line, unreadable, or in a folder that may not be looked into is damage, not
+    "no record": beside an older ledger it admits neither the peer revoked nor any other. R2 meanwhile a peer, a key and
+    (by a stop) a suspension are still made and an erasure still ends its peers, while nothing that could widen is
+    written and the damaged record is left as it is. R3 after the Owner's repair all of it stands, and the next write
+    appends it to the record; the peer nobody touched is current again."""
+    import os
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.interop import revocations as RV, stop as ST
+    from agentic_core.mcp import grants as G
+    from integration_tests import test_g32_a2a as G32
+    PE, ledger = g32["PE"], G.ledger_path()
+    gone, whole, keyed, held, erased, other = (G32._peer(g32, entities=(), label=f"Peer {c}") for c in "ABCDEF")
+    older = ledger.read_bytes()
+    PE.revoke(gone["id"])
+    path = RV.store_path()
+    good = path.read_bytes()
+    row = lambda pid: next(r for r in json.loads(ledger.read_text(encoding="utf-8")) if r["id"] == pid)  # noqa: E731
+
+    def nobody():
+        for p in (gone, other):
+            assert PE.peer(p["id"]) is None and PE.key_lookup(p["key"]) is None, "a peer was admitted on a damaged record"
+        with pytest.raises(StoreUnavailable):
+            PE.rows()
+    #  R1
+    ledger.write_bytes(older)
+    for damage in (b"", good[:-20], b"\xff\xfe\n", b"[" * 200000 + b"\n"):
+        path.write_bytes(damage)
+        nobody()
+    path.write_bytes(good)
+    assert PE.peer(gone["id"]) is None and PE.peer(other["id"]) is not None
+    for name in ("read_bytes", "lstat"):
+        with monkeypatch.context() as mp:
+            owner, real = (pathlib.Path, pathlib.Path.read_bytes) if name == "read_bytes" else (os, os.lstat)
+
+            def shut(p, *a, _real=real, **k):
+                if str(p) == str(path):
+                    raise PermissionError(13, "made up: not opened")
+                return _real(p, *a, **k)
+            mp.setattr(owner, name, shut)
+            nobody()
+    #  R2
+    path.write_bytes(b"")
+    before = ledger.read_bytes()
+    for wider in (lambda: PE.issue_key(other["id"], 30), lambda: PE.record_health(other["id"]),
+                  lambda: PE.issue_key(other["id"], 30, rotate=True),
+                  lambda: PE.transition(held["id"], "assessed", by=OWNER_AT, why="made up")):
+        with pytest.raises((StoreUnavailable, PE.Refused)):
+            wider()
+    assert ledger.read_bytes() == before, "a change that could widen was written over a damaged record"
+    PE.revoke(gone["id"])
+    PE.transition(whole["id"], "revoked", by=OWNER_AT, why="made up")
+    PE.revoke_key(keyed["id"], keyed["key"])
+    stopped = ST.stop("peer:" + held["id"], by="made up")["stop"]
+    rows = json.loads(ledger.read_text(encoding="utf-8"))
+    next(r for r in rows if r["id"] == erased["id"])["account_id"] = "acct-made-up"
+    ledger.write_text(json.dumps(rows), encoding="utf-8")
+    assert G.erase_person("acct-made-up") == 1
+    assert all(row(p["id"])["revoked_at"] for p in (gone, whole, erased)) and path.read_bytes() == b""
+    nobody()
+    #  R3
+    path.unlink()                                          # the Owner's repair
+    ST.lift(stopped["id"], by="the Owner", terminal_check=lambda: None)
+    assert all(PE.peer(p["id"]) is None and PE.key_lookup(p["key"]) is None for p in (gone, whole, erased))
+    assert PE.key_lookup(keyed["key"]) is None and PE.peer(other["id"]) is not None
+    assert PE.stored_state(row(held["id"])) == "suspended", "a stop made meanwhile left its peer as it was"
+    PE.record_health(other["id"])
+    marks = RV.marks()
+    assert {gone["id"], whole["id"], erased["id"]} == set(marks.peers) and (keyed["id"], keyed["key"]) in marks.keys
+
+
+def test_g99_fix_no_restore_lets_a_single_use_delegation_be_asked_again(g32):
+    """S1 why: with an older copy of the admissions back, the same request of a single-use delegation is given a second
+    job, where the store as it stands answers the first; S2 so no restore of that store is filed or made: 409 at the
+    filing, at the restore, and again before the swap, the live store untouched."""
+    from agentic_core.ops import snapshots as SN
+    AD, J, dg = g32["AD"], g32["J"], "a" * 64
+    did, store = _root(g32, units=200), AD.store_path()        # more than one job of the kind is given
+    op = {"protocol": "ACP_CLIENT", "operation": "acp.turn", "ingress": "internal", "principal": "platform",
+          "delegation_id": did, "data_class": "repository_text", "payload_digest": dg, "client_key": "k-g99-fix",
+          "cost": {"budget_pence": 0, "work_units": 1}, "job_kind": "acp.turn"}
+    first = AD.admit(dict(op))
+    assert isinstance(first, AD.Admitted) and first.job and not first.replay, first
+    again = AD.admit(dict(op))
+    assert again.replay and again.job == first.job
+    live = store.read_bytes()
+    J.cancel([first.job], "made up: finished")
+    store.write_bytes(b"[]")
+    twice = AD.admit(dict(op))
+    assert isinstance(twice, AD.Admitted) and not twice.replay and twice.job != first.job, twice      # S1
+    store.write_bytes(live)
+    #  S2 - a verified snapshot that holds the older copy
+    rel, sid = "/".join(AD.STORE), "snp-" + "0" * 12
+    old = SN.folder() / sid / "files" / rel
+    old.parent.mkdir(parents=True)
+    old.write_bytes(b"[]")
+    sha = hashlib.sha256(b"[]").hexdigest()
+    (SN.folder() / sid / SN.MANIFEST).write_text(json.dumps(
+        {"id": sid, "verification": {"state": "verified"}, "files": [{"path": rel, "sha256": sha}]}), encoding="utf-8")
+    assert store == SN._root() / rel and SN.manifest(sid)["id"] == sid
+    for ask in (lambda: asyncio.run(SN.file_restore(sid, rel, None)),
+                lambda: asyncio.run(SN.restore_store(sid, rel, "cca-made-up", "made up")),
+                lambda: SN._do_restore(sid, rel, sha, "cca-made-up")):
+        with pytest.raises(SN.Refused) as e:
+            ask()
+        assert e.value.status == 409 and "no restore puts it back" in e.value.detail, e.value.detail
+    assert store.read_bytes() == live
+    assert AD.admit(dict(op)).job == first.job

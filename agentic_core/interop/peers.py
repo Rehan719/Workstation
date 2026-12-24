@@ -63,7 +63,8 @@ private key.
 REVOCATION IS DURABLE (G94). Every revocation of a peer or of a key of it, whoever makes it (the terminal, a trust move,
 a rotation, an erasure), is appended to the append-only record of interop/revocations.py BEFORE this ledger is written,
 and every read here (rows(), _mutate()) puts the record's marks back on: an older copy of the ledger put back, or a mark
-edited out of it, re-admits nobody. A record that is not whole makes nobody current.
+edited out of it, re-admits nobody. A record that is not whole (an emptied one too) makes nobody current; a peer or a
+key can still be revoked, and a peer suspended, while it is so (_mutate's narrowing; G99's fix run).
 
 A MESH PEER (G94, W3311, P17.12): another of the Owner's own instances. set_mesh() records its own public key and the
 sealed pre-shared key (interop/mesh_private.py, reached from the terminal only), and trust_refusal() refuses it
@@ -206,7 +207,9 @@ def add(label: Any, peer_kind: Any, protocols: Any, entities: Any = (), methods:
     return rec
 
 
-def _mutate(peer_id: Any, change) -> Any:
+def _mutate(peer_id: Any, change, *, narrowing: bool = False) -> Any:
+    """One change to one peer, under the ledger's lock. narrowing=True is said only by a change that can but revoke or
+    suspend: a damaged revocation record then does not keep a person from it (review 1's rule for a stop)."""
     from agentic_core.config import store_lock
     from agentic_core.interop import ledger_ends
     from agentic_core.interop import revocations
@@ -221,9 +224,14 @@ def _mutate(peer_id: Any, change) -> Any:
             raise Refused("refused: no caller by that id")
         #  G94: the durable marks first (a rolled-back record is revoked here too), and every revocation this change
         #  makes appended to the revocation record BEFORE the ledger says it
-        revocations.overlay(hit[0], revocations.marks())
+        #  G99 fix run: over a damaged record a narrowing change is marked in the ledger alone (nobody is current until
+        #  the repair, and the next write after it appends the mark); every other change is refused, nothing written
+        ledger_only = narrowing and revocations.damaged()
+        if not ledger_only:
+            revocations.overlay(hit[0], revocations.marks())
         out = change(hit[0])
-        revocations.keep(ledger)
+        if not ledger_only:
+            revocations.keep(ledger)
         ledger_ends.save(p, ledger, moving=peer_id)     # G99 (FU-3056): a held state, and the way out of it
     return out
 
@@ -239,7 +247,7 @@ def revoke(peer_id: Any) -> Dict[str, Any]:
             if isinstance(k, dict) and not k.get("revoked_at"):
                 k["revoked_at"] = t
         return dict(r)
-    return _mutate(peer_id, change)
+    return _mutate(peer_id, change, narrowing=True)
 
 
 def issue_key(peer_id: Any, days: Any = MAX_KEY_DAYS, rotate: bool = False) -> Tuple[Dict[str, Any], str]:
@@ -288,7 +296,7 @@ def revoke_key(peer_id: Any, key_id: Any) -> Dict[str, Any]:
                 k["revoked_at"] = _stamp(_now())
                 return dict(k)
         raise Refused("refused: no such key")
-    return _mutate(peer_id, change)
+    return _mutate(peer_id, change, narrowing=True)
 
 
 def set_mesh(peer_id: Any, public_key: Any, mark: Dict[str, Any], days: Any) -> Dict[str, Any]:
@@ -597,7 +605,7 @@ def transition(peer_id: Any, to: Any, *, by: Any, why: str, terminal_check: Any 
                 if isinstance(k, dict) and not k.get("revoked_at"):
                     k["revoked_at"] = t
         return dict(r)
-    return _mutate(peer_id, change)
+    return _mutate(peer_id, change, narrowing=to in ("suspended", "revoked"))
 
 
 def approve(peer_id: Any, *, approval_id: Any, protocols: Any, operations: Any,

@@ -522,6 +522,7 @@ def erase_person(account_id: Any) -> int:
         if n:
             #  G94: a peer this erasure revokes stays revoked whatever is put back over this file (revocations.py)
             from agentic_core.interop import revocations
-            revocations.keep(rows)
+            if not revocations.damaged():        # G99 fix run: a damaged record stops no erasure; the ledger's mark
+                revocations.keep(rows)           # is appended at its next write after the Owner's repair
             ledger_ends.save(p, rows)
     return n

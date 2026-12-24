@@ -14,9 +14,12 @@ the ledger says: the peer by its id, a key by its id, and a key by its public by
 under another peer or key id stays refused). The ledger's own marks still count: either one refuses. keep() also
 writes down every mark it finds in the ledger that is not here yet (one made before this round), at the next write.
 
-FAIL CLOSED. A record that is not whole (a line that does not parse, a broken chain, an unfinished last line, a link or
-a folder in its place) raises StoreUnavailable, and then no peer is current: nobody is admitted and nothing is sent
-until the Owner repairs it. No restore puts an older copy back (ops/snapshots.py NEVER_RESTORED).
+FAIL CLOSED. A record that is not whole (emptied, a line that does not parse, a broken chain, an unfinished last line, a
+link or a folder in its place, one that cannot be read or looked for) raises StoreUnavailable, and then no peer is
+current: nobody is admitted and nothing is sent until the Owner repairs it. An act that only narrows (a peer or a key
+revoked, a peer suspended, an erasure) is still made meanwhile (damaged()): it is marked in the ledger, the damaged
+record is left as it is, and the ledger's next write after the repair appends the revocation here. No restore puts an older
+copy back (ops/snapshots.py NEVER_RESTORED).
 
 WHAT IT DOES NOT HOLD, said plainly: a person who can write the data disk can put BOTH files back to an older state
 together, or cut the last lines off this one and the marks out of the other; a restore of the whole disk does the same.
@@ -71,16 +74,20 @@ def key_digest(public_key: Any) -> Optional[str]:
 def read() -> List[Dict[str, Any]]:
     """Every line, the chain checked ([] when there is no record). StoreUnavailable when it is not whole."""
     p = store_path()
-    if not os.path.lexists(p):
+    try:
+        os.lstat(p)
+    except FileNotFoundError:
         return []
+    except OSError:                                  # a folder that may not be looked into is not "no record"
+        raise _broken("it could not be looked for") from None
     if p.is_symlink() or not p.is_file():
         raise _broken("it is not a plain file")
     try:
         raw = p.read_bytes()
     except OSError:
         raise _broken("it could not be read") from None
-    if not raw:
-        return []
+    if not raw:                                      # G99 fix run: it is only ever made with its first line in it
+        raise _broken("it is empty")
     if not raw.endswith(b"\n"):
         raise _broken("its last line is unfinished")
     out: List[Dict[str, Any]] = []
@@ -88,7 +95,7 @@ def read() -> List[Dict[str, Any]]:
     for i, line in enumerate(raw[:-1].split(b"\n"), 1):
         try:
             r = json.loads(line.decode("utf-8"))
-        except ValueError:
+        except (ValueError, RecursionError):
             raise _broken(f"line {i} is not read") from None
         if not isinstance(r, dict) or set(r) != set(FIELDS) or r["n"] != i or r["prev"] != prev \
                 or not isinstance(r["peer"], str) or not isinstance(r["at"], str) or r["h"] != _hash(r) \
@@ -98,6 +105,16 @@ def read() -> List[Dict[str, Any]]:
         prev = r["h"]
         out.append(r)
     return out
+
+
+def damaged() -> bool:
+    """Whether the record is there and not whole (no record at all is not damage): asked only by an act that narrows."""
+    from agentic_core.config import StoreUnavailable
+    try:
+        read()
+    except StoreUnavailable:
+        return True
+    return False
 
 
 class Marks:
