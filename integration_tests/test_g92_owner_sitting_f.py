@@ -231,7 +231,10 @@ def test_g92_f5_no_quran_foundation_content_is_in_any_fixture_and_a_planted_answ
     res = qs.scan(files=fixtures)
     assert res["findings"] == [] and res["allowed"] == {} and res["arabic_marked_runs"] == {}, res["findings"][:5]
     #  the scan sees a saved tafsir answer and a content address in a fixture (a planted one, outside the tree)
-    (tmp_path / "planted.fixture.json").write_text(json.dumps({"tafsir": {"resource_id": 1, "text": "made-up"}}),
+    #  the planted shape is built at run time from parts, so this file holds no saved answer's shape itself (the
+    #  whole-repo scans, test_w1724_ and test_w1970_, read it too)
+    rid = "resource" + "_" + "id"
+    (tmp_path / "planted.fixture.json").write_text(json.dumps({"tafsir": {rid: 1, "text": "made-up"}}),
                                                   encoding="utf-8")
     host = qs.hosts()[0]
     (tmp_path / "address.fixture.json").write_text(json.dumps({"u": f"https://{host}/made-up"}), encoding="utf-8")
