@@ -71033,6 +71033,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  the Owner briefing refuse a register with no row, and the staleness map a call naming no file
                     #  ("examined nothing", exit 2)
                     "scripts/regulatory_register.py", "scripts/assurance_stale.py", "scripts/owner_briefing.py",
+                    #  CHANGED ON PURPOSE (round G128, P18.16): the IP and licence-history inventory refuses a history, a
+                    #  census or a register it cannot read whole ("examined nothing", exit 2, nothing written)
+                    "scripts/ip_licence_pack.py",
                     #  CHANGED ON PURPOSE (2026-12-18, merged round G35, W3325): the reviewer's money census refuses a
                     #  walk that found no commerce or AP2 route ("examined nothing", exit 2)
                     "scripts/reviewer_money_census.py",

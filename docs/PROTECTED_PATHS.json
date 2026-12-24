@@ -598,6 +598,18 @@
    "why": "the regulatory applicability register (W2809, merged round G43; P13.16): a status moves only on the Owner's dated record of a professional's answer; a loop that could edit it could resolve a row and lift its release item"
   },
   {
+   "glob": "scripts/ip_licence_pack.py",
+   "why": "the generator of the IP and licence-history inventory, the solicitor's pack (G128; P18.16): it finds the licence change by git, names nobody and answers no question; a loop that could edit it could put a name, or a changed record, before the Owner's solicitor"
+  },
+  {
+   "glob": "docs/IP_LICENCE_PACK.json",
+   "why": "the solicitor's pack as a register (G128; P18.16), generated only: a loop that could edit it could change what the records are said to say"
+  },
+  {
+   "glob": "docs/IP_LICENCE_PACK.md",
+   "why": "the solicitor's pack as a page (G128; P18.16), generated only: a loop that could edit it could change what the records are said to say"
+  },
+  {
    "glob": "scripts/assurance_stale.py",
    "why": "the staleness marks after any product change (W2814, merged round G43; P13.14): gate D reads them; a loop that could edit it could map a fix to no slice"
   },

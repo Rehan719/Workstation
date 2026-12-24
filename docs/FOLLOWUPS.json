@@ -26867,7 +26867,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 6: the solicitor's engagement (FU-1817) starts now, with two or three fixed-fee quotes to review the Law pages and the terms. The hold on customer-facing contact (ruling 5) does not apply to the solicitor. REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262): three SRA-regulated firms were found that day on the SRA's register and the Law Society's listing, both read on 2026-11-27: Lawdit Solicitors Limited (SRA number 382025), LegalVision Law UK Ltd (SRA number 837339) and Harper James Limited (SRA number 612099). The Owner sent the three enquiries for fixed-fee quotes at 11:52 to 11:53, the text unchanged. An enquiry is not an engagement: the row stays open until a quote is accepted. OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501): added to the written questions, as decisions 18, 19 and 20 of the Retry 9 assessment and the gates of decision 1 need: the subscription-contract duties of an operating fee, and whether a founder paying it is a consumer; what a person's erasure does to a living entity they own (meanwhile the erasure drill removes nothing from an entity record); the one plain sentence telling invited founders that an administrator can read every entity, whose wording is the solicitor's to review; and agreement acceptance, cancellation and refunds, which are declined until the solicitor answers. OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision B3: the solicitor only before launch: one fixed-fee review (£500 + VAT, accepted on 28 November) of the privacy notice, the terms, the Law pages and a short look at the data protection impact assessment, sent once at build complete; every other outside check is deferred with its trigger. Under D1 nothing is charged until the same review has covered the terms' 14-day cancellation right and the subscription rules. Still the Owner's: sending the documents and the engagement are the Owner's acts; the row stays open. OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): of the seventeen regulatory applicability questions (FU-2752), the ten whose feature is on in some form at launch stay with this one review: uk-osa-user-to-user, uk-childrens-code, uk-dp-fee, uk-dp-dpia, uk-dp-complaints, uk-care-intended-purpose, uk-law-reserved, uk-money-simulated-wst, uk-money-marketplace and uk-money-investment. The seven whose feature stays switched off at launch carry the Owner's record that this release opens nothing they touch. No row is resolved by a professional; the row stays open."
+      "note": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 6: the solicitor's engagement (FU-1817) starts now, with two or three fixed-fee quotes to review the Law pages and the terms. The hold on customer-facing contact (ruling 5) does not apply to the solicitor. REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262): three SRA-regulated firms were found that day on the SRA's register and the Law Society's listing, both read on 2026-11-27: Lawdit Solicitors Limited (SRA number 382025), LegalVision Law UK Ltd (SRA number 837339) and Harper James Limited (SRA number 612099). The Owner sent the three enquiries for fixed-fee quotes at 11:52 to 11:53, the text unchanged. An enquiry is not an engagement: the row stays open until a quote is accepted. OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501): added to the written questions, as decisions 18, 19 and 20 of the Retry 9 assessment and the gates of decision 1 need: the subscription-contract duties of an operating fee, and whether a founder paying it is a consumer; what a person's erasure does to a living entity they own (meanwhile the erasure drill removes nothing from an entity record); the one plain sentence telling invited founders that an administrator can read every entity, whose wording is the solicitor's to review; and agreement acceptance, cancellation and refunds, which are declined until the solicitor answers. OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision B3: the solicitor only before launch: one fixed-fee review (£500 + VAT, accepted on 28 November) of the privacy notice, the terms, the Law pages and a short look at the data protection impact assessment, sent once at build complete; every other outside check is deferred with its trigger. Under D1 nothing is charged until the same review has covered the terms' 14-day cancellation right and the subscription rules. Still the Owner's: sending the documents and the engagement are the Owner's acts; the row stays open. OWNER RULING 2026-12-23 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): of the seventeen regulatory applicability questions (FU-2752), the ten whose feature is on in some form at launch stay with this one review: uk-osa-user-to-user, uk-childrens-code, uk-dp-fee, uk-dp-dpia, uk-dp-complaints, uk-care-intended-purpose, uk-law-reserved, uk-money-simulated-wst, uk-money-marketplace and uk-money-investment. The seven whose feature stays switched off at launch carry the Owner's record that this release opens nothing they touch. No row is resolved by a professional; the row stays open. G128 (P18.16, 2026-12-24): the inventory for these questions is prepared as docs/IP_LICENCE_PACK.md (its register docs/IP_LICENCE_PACK.json, made and checked by scripts/ip_licence_pack.py): authorship by commit as the records state it, the licence change found in git, third-party and vendored licences, the entity templates' terms, and fourteen neutral questions with no answer given. Nothing was sent: sending it is the Owner's act, after writing it again at that day's commit (python scripts/ip_licence_pack.py --write --as-of HEAD, then --check --at-head). The row stays open."
     },
     {
       "id": "FU-1818",
@@ -51613,6 +51613,65 @@
       "note": "DROPPED at G99's landing (W3446, 2026-12-24): the same work as FU-3037, which stays open for it (the analysing and document doors).",
       "slot_source": "FU-3037's own slot, for the part of its ACCEPT its build left out",
       "tier": 2
+    },
+    {
+      "id": "FU-4320",
+      "title": "P18.16: No record gathers the project's authorship, licence change, third-party and template licences for the solicitor's review",
+      "why": "The solicitor's engagement (FU-1817) asks who owns work made with AI help and whether the licence change is effective, and the facts those questions rest on are spread over git's history, the capability census, the protocol register and the entity generator. ACCEPT: one generated register and page cover authorship by commit (counts and commit ids, nobody named), the licence change as git holds it, the census's third-party licences and the protocol register's vendored schemas without working either out again, the entity templates and their terms, and neutral questions with no answer; the generator refuses a name, an address or a figure in an output; its check is red when an output is stale; nothing is sent.",
+      "source": "G128 (P18.16)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/ip_licence_pack.py",
+        "docs/IP_LICENCE_PACK.json",
+        "docs/IP_LICENCE_PACK.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G128, 2026-12-24), to close at G128's landing under its round id: scripts/ip_licence_pack.py and its two outputs, as the ACCEPT says. The history is read by one git command with a limit on its count and time; a full run takes under a second and is recorded in the register. Guards: integration_tests/test_g128_ip_licence_pack.py (blinds red). The pack is read at one commit: a later commit is said, and is red only with --at-head.",
+      "slot_source": "P18.16 is an item of the lane's re-plan and is not in this plan file, so the row rides P13.16, the open item whose questions go to the same one solicitor's review",
+      "tier": 2
+    },
+    {
+      "id": "FU-4321",
+      "title": "OWNER: run the pip record at your machine, so each Python package's licence is read: all 119 of the lock are recorded as unknown, 106 of them used at run time",
+      "why": "Found by G128: the licence census (docs/CAPABILITY_CENSUS.json) takes a Python package's licence only from the Owner's pip record (docs/DEPENDENCY_AUDIT.json, its python side), and that record has not been made. The step is written in docs/RESUME_ON_MY_MACHINE.md under G04, but no open row holds it: FU-2504 was dropped as a duplicate of FU-2412, which is closed, and docs/OWNER_SITTINGS.md does not name it. The solicitor's pack therefore states every Python package as unknown (its question S9). ACCEPT: the Owner runs python scripts/dependency_audit.py --write-pip --online, the census and the pack are written again, and each Python package's licence is as its index entry declares it or says why it is unknown.",
+      "source": "G128 (P18.16)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/DEPENDENCY_AUDIT.json",
+        "docs/CAPABILITY_CENSUS.json",
+        "scripts/dependency_audit.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": null,
+      "tier": 2
+    },
+    {
+      "id": "FU-4322",
+      "title": "The packages of the separate worker environments and of the CI heavy tools have no licence in the census, so the solicitor's pack says they are not covered",
+      "why": "Found by G128: the licence census reads the product's two lock files. The packages pinned under locks/worker/ and .github/heavy/ are installed in environments of their own, outside the product, and no register records their licences; the pack names the gap instead of a licence. ACCEPT: each package of those pin files has a licence row in the census (as its index entry declares it, or unknown), marked as outside the product, and the pack carries them.",
+      "source": "G128 (P18.16)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/capability_census.py",
+        "locks/worker/duckdb.txt",
+        "scripts/ip_licence_pack.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": null,
+      "slot_source": "a disclosed limit of the licence census outside the product: the tier-3 queue (P3.30), so it holds no gate of the final audit",
+      "tier": 3
     }
   ],
   "routes": [
