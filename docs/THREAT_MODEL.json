@@ -187,18 +187,21 @@
    "threats": [
     "a write to a protected path",
     "a child process past the sandbox block",
-    "a machine approving a high change"
+    "a machine approving a high change",
+    "the evaluation harness started outside its own environment, or its result taken for a promotion (G98)"
    ],
    "controls": [
     "agentic_core/sandbox/runner.py",
     "agentic_core/sandbox/contain.py",
     "docs/PROTECTED_PATHS.json",
-    "agentic_core/api/change_control.py (a person approves HIGH)"
+    "agentic_core/api/change_control.py (a person approves HIGH)",
+    "agentic_core/lab/harness.py (G98: started only through ext_runner, off, its result a lead's evidence; calibrated in the same process)"
    ],
    "guards": [
     "test_w2008_",
     "test_w2907_",
-    "test_w3000_"
+    "test_w3000_",
+    "test_w3013_"
    ],
    "attack_census": {
     "partition": "LOOP_ATTACKS",
@@ -880,7 +883,8 @@
     "an administrator's grant delegated onward",
     "a step run for another peer than the one admitted",
     "a translation carrying authority",
-    "peer material read as an instruction"
+    "peer material read as an instruction",
+    "version drift moving the platform to an older or an unlisted version (G98)"
    ],
    "controls": [
     "agentic_core/interop/delegation.py (roots only on a person's exact approval; children only narrow; revocation at once)",
@@ -889,13 +893,15 @@
     "agentic_core/interop/stop.py (the scoped stop; only the Owner lifts it)",
     "agentic_core/interop/peers.py (counterparty trust; approval only by a person)",
     "agentic_core/interop/translation.py (no row carries authority)",
-    "agentic_core/ai/data_class.py (peer_material)"
+    "agentic_core/ai/data_class.py (peer_material)",
+    "agentic_core/interop/protocol_lab.py (G98: drift, a revision and overhead read as data; adopts nothing)"
    ],
    "guards": [
     "test_w3303_",
     "test_w3304_",
     "test_w3305_",
-    "test_g19_i5_"
+    "test_g19_i5_",
+    "test_w3334_"
    ],
    "attack_census": {
     "partition": "PROTOCOL_ATTACKS",
@@ -910,7 +916,9 @@
      "PROTO-19",
      "PROTO-21",
      "PROTO-22",
-     "PROTO-23"
+     "PROTO-23",
+     "PROTO-96",
+     "PROTO-97"
     ]
    },
    "crosswalk": [

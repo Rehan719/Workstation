@@ -228,6 +228,11 @@ WORKERS: Dict[str, Worker] = {
     "duckdb": Worker(name="duckdb", product="DuckDB (fast profiling of large staged files)",
                      kind="large_file_profiling", licence="MIT", brief="BM-27 (W3128)", lock="locks/worker/duckdb.txt",
                      lead_id="lead_library_duckdb", item="P16.38", module="agentic_core/migration/profile_large.py"),
+    #  merged round G98 (OS-04b W3013; P15.15): the evaluation harness. It is started to be EVALUATED, while it is a lead,
+    #  so what refuses it is agentic_core/lab/harness.py refusal(), not worker_refusal() below (which asks a promotion)
+    "inspect_ai": Worker(name="inspect_ai", product="Inspect AI (an evaluation harness)", kind="evaluation_harness",
+                         licence="MIT", brief="OS-04b (W3013)", lock="locks/worker/inspect_ai.txt",
+                         lead_id="lead_library_inspect_ai", item="P15.15", module="agentic_core/lab/harness.py"),
 }
 
 

@@ -651,6 +651,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     with a loopback reference database of made-up records, and the process-mining service's image, on your own
     machine only; set one switch (SERVICE_CDC, SERVICE_TIKA or SERVICE_PM4PY) for one terminal and run each module
     against its service. Default if you say nothing: all three stay off and run on recordings only.
+  - FU-3860 (G98, W3013): at a sitting, if you choose, pin the evaluation harness's own environment
+    (`scripts/worker_lock.py`); a round then runs its calibration once. Default if you say nothing: the lock stays
+    pending and the harness is never started.
   - FU-2978 (G60, W3127): at a sitting, if you choose, pin the lineage library's own environment
     (`scripts/worker_lock.py`); a round then writes its adapter. Default if you say nothing: the lock stays pending and
     the export runs without the library.

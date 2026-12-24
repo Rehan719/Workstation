@@ -1,0 +1,8 @@
+# locks/worker/inspect_ai.txt - a worker environment of the one set (integration I4), written alone by
+# scripts/worker_lock.py from what is present on the machine; never resolved with the product's lock.
+# status: pending
+# modules: inspect_ai
+# for: OS-04b (W3013; P15.15), merged round G98: the evaluation harness
+# adapter: agentic_core/lab/workers/inspect_worker.py
+# why: inspect-ai not present on the machine that wrote this; a pin is written only for what is present, and nothing is fetched
+# pending: inspect-ai

@@ -137997,6 +137997,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                       "tester field is read",
         "agentic_core/lab/fixtures.py": "G09 (W2506) - the environments' clean references carry a SYNTHETIC token in "
                                         "their records; no account's tester field is read",
+        #  CHANGED ON PURPOSE (2026-12-24, merged round G98: W3013): the harness's run record says its data is synthetic
+        "agentic_core/lab/harness.py": "G98 (W3013) - a harness run's record says its data is \"synthetic\"; no "
+                                       "account's tester field is read",
         "agentic_core/lab/runner.py": "G09 (W2503) - a run's data is \"synthetic\" and an arm's sandbox carries the "
                                       "tester sandbox marker; no account's tester field is read",
         "agentic_core/runs_manifest.py": "G09 (W2500) - a run record's data must read \"synthetic\"; no account's "

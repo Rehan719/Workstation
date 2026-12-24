@@ -908,6 +908,14 @@
   {
    "glob": "agentic_core/religious_domain/ask_scholar/**",
    "why": "AI Ask-a-Scholar (G54, W1954, W1955, hold H22): the corpus by register row, every sentence checked against its cited source or the answer blocked, a person's own case refused, the generated calibration and the child's form: a loop that could edit it could let an unsupported sentence, a model's Arabic or a ruling through"
+  },
+  {
+   "glob": "agentic_core/lab/harness.py",
+   "why": "the evaluation harness (merged round G98, W3013; P15.15): the one way its library is started (ext_runner), what refuses it, the conditions it judges by and its standing as a lead's evidence; a loop that could edit it could pass itself or call evidence a promotion"
+  },
+  {
+   "glob": "agentic_core/lab/workers/inspect_worker.py",
+   "why": "the evaluation harness's adapter (merged round G98, W3013; P15.15): loaded only by the worker environment's own process under the block with the network none, no model asked, one verdict for each sample; a loop that could edit it could make every sample pass"
   }
  ],
  "settings": [
@@ -1034,6 +1042,10 @@
   {
    "name": "WORKER_DUCKDB",
    "why": "whether the fast-profiling library's own pinned environment may be started on a staged file (off; merged round G60, BM-27 W3128, P16.38: reads staged files only, never writes a zone; a lead until a person promotes it)"
+  },
+  {
+   "name": "WORKER_INSPECT_AI",
+   "why": "whether the evaluation harness's own pinned environment may be started (off; merged round G98, OS-04b W3013, P15.15: only through ext_runner, over end states already recorded, no model asked; its result is a lead's evidence, never a promotion; installing and pinning it is the Owner's act at a Sitting)"
   }
  ]
 }

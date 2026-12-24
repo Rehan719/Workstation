@@ -59,7 +59,10 @@ SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "A
             "AGENT_OPENHANDS", "AGENT_OPENCODE", "AGENT_GEMINI_CLI", "AGENT_CODEX_CLI", "AGENT_GROK_BUILD",
             #  merged round G60 (P16.34-P16.38): the heavy tools, each off (agentic_core/adapters/service.py
             #  HEAVY_SERVICES and WORKERS; installing and starting each is the Owner's act at a Sitting)
-            "SERVICE_CDC", "SERVICE_TIKA", "SERVICE_PM4PY", "WORKER_OPENLINEAGE", "WORKER_DUCKDB")
+            "SERVICE_CDC", "SERVICE_TIKA", "SERVICE_PM4PY", "WORKER_OPENLINEAGE", "WORKER_DUCKDB",
+            #  merged round G98 (W3013, OS-04b; P15.15): the evaluation harness's own environment, off
+            #  (agentic_core/lab/harness.py; installing and pinning it is the Owner's act at a Sitting)
+            "WORKER_INSPECT_AI")
 DATA_ROOTS = ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR")
 WINDOWS_LIMITS = "a timeout only on Windows: no CPU or memory limit is set there (no job object is made)"
 
