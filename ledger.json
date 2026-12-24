@@ -73,20 +73,24 @@
    "round": "G94",
    "kind": "build",
    "cap": 24.0,
-   "state": "running",
+   "state": "killed-2h-tool-limit",
    "start": "2026-12-24T01:32:23Z",
-   "end": null,
-   "cost": null
+   "end": "2026-12-24T03:32Z",
+   "cost": 24.0,
+   "cost_counted_as_cap": true,
+   "cost_estimate_from_tokens": 9.9
   },
   {
    "run": "g95-build",
    "round": "G95",
    "kind": "build",
    "cap": 24.0,
-   "state": "running",
+   "state": "killed-2h-tool-limit",
    "start": "2026-12-24T01:32:46Z",
-   "end": null,
-   "cost": null
+   "end": "2026-12-24T03:32Z",
+   "cost": 24.0,
+   "cost_counted_as_cap": true,
+   "cost_estimate_from_tokens": 8.9
   },
   {
    "run": "g97-build",
@@ -99,9 +103,29 @@
    "cost": 6.8995,
    "turns": 94,
    "subtype": "success"
+  },
+  {
+   "run": "g103-build",
+   "round": "G103",
+   "kind": "build",
+   "cap": 24.0,
+   "state": "running",
+   "start": "2026-12-24T02:21:00Z",
+   "end": null,
+   "cost": null
+  },
+  {
+   "run": "g94-cont",
+   "round": "G94",
+   "kind": "build-cont",
+   "cap": 12.0,
+   "state": "running",
+   "start": "2026-12-24T03:33:12Z",
+   "end": null,
+   "cost": null
   }
  ],
- "total_since_2026_12_21": 7.2031,
- "committed_incl_running_caps": 55.2031,
- "updated": "2026-12-24T02:20:05Z"
+ "total_since_2026_12_21": 55.2031,
+ "committed_incl_running_caps": 91.2031,
+ "updated": "2026-12-24T03:33:12Z"
 }
