@@ -57,11 +57,13 @@ G64_UNMET = {"P10.4": "FU-3027", "P5.14": "FU-3028", "P11.9": "FU-3029", "P7.3":
 #  record names the merged round, not its W id: a W id in an item's last paragraph would read as one of its ROUNDS.
 G64_LANDED = {"P10.4": ("FU-3027", "W3434", "test_g83_p104_"), "P7.3": ("FU-3030", "W3434", "test_g83_p73_"),
               "P8.3": ("FU-3031", "W3434", "test_g83_p83_"), "P7.2": ("FU-2231", "W3434", "test_g83_p72_"),
-              "P7.6": ("FU-2942", "W3429", "test_fu2942_"), "P8.9": ("FU-2941", "W3429", "test_fu2941_")}
+              "P7.6": ("FU-2942", "W3429", "test_fu2942_"), "P8.9": ("FU-2941", "W3429", "test_fu2941_"),
+              #  CHANGED ON PURPOSE (batch 3's landing, 2026-12-24): G79 (W3440) closed FU-3029 and FU-3032
+              "P11.9": ("FU-3029", "W3440", "test_fu3029_"), "P11.10": ("FU-3032", "W3440", "test_fu3032_")}
 #  rows G64 found that a landing closed while their item stays open on other rows (P5.14: G83 closed FU-3028 and
 #  registered FU-3046 and FU-3047 on it)
 G64_ROW_CLOSED = {"FU-3028": "W3434"}
-_LANDED_BY = {"W3434": "G83", "W3429": "G88"}       # the round ids those merged rounds were given at their landings
+_LANDED_BY = {"W3434": "G83", "W3429": "G88", "W3440": "G79"}       # the round ids those merged rounds were given at their landings
 #  review of G64: a clause a record had cited no driven guard for, and the guards that drive it
 G64_REVIEW_CITES = {"P7.5": ("test_w1716_", "test_w1737_"), "P12.3": ("test_w2509_", "test_g64_p12_"),
                     "P12.4": ("test_w2509_", "test_g64_p12_"), "P12.5": ("test_w2509_", "test_g64_p12_"),
