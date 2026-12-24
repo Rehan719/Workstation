@@ -1690,7 +1690,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 1,
-   "line": 1483,
+   "line": 1489,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   },
@@ -1699,7 +1699,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 2,
-   "line": 1483,
+   "line": 1489,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   }
