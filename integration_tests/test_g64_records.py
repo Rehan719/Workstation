@@ -449,7 +449,10 @@ def test_g64_fu2604_a_planted_copy_for_a_public_seed_boots_and_serves_each_touch
         assert (m.get("route") and (int(m["status"]) < 500 or m["module"] in unserved)) or (
             m.get("route") is None and m["imported"]), m
         assert m.get("route") is None or m["module"] in unserved or int(m["unplanted_status"]) < 500, m
-    assert any(m.get("route") and m["module"] not in unserved for m in said["modules"]), "no touched module was smoked"
+    #  PR 498: the selection is keyed on the commit, so some commits select only modules with no GET the unplanted copy
+    #  answers under 500 (all listed not smoked, honestly). The smoke is still shown not to be vacuous: either this
+    #  commit's selection served a module, or the economy plant below (always served) is served and judged
+    smoked_here = any(m.get("route") and m["module"] not in unserved for m in said["modules"])
     #  economy's first GET (by the smoke's order) answers 500 in the planted copy only
     sig = ('async def board_pack(vsb_id: str = "workstation-idbo", entity_type: str | None = None,\n'
            '                     user: dict | None = Depends(get_current_user)):\n')
@@ -457,6 +460,9 @@ def test_g64_fu2604_a_planted_copy_for_a_public_seed_boots_and_serves_each_touch
             "new": sig + '    raise __import__("fastapi").HTTPException(status_code=500, detail="g64 a planted 500")\n'}
     hurt = am.boot_smoke(tmp_path / "g64-smoke-500", repo=ROOT, also=[five])
     assert hurt["booted"] and hurt["ok"] is False, hurt["failures"]
+    eco = [m for m in hurt["modules"] if m["module"] == "agentic_core.api.economy"]
+    assert smoked_here or (eco and eco[0].get("route") and int(eco[0]["unplanted_status"]) < 500), (
+        "no touched module was smoked", said["modules"], eco)
     assert [f for f in hurt["failures"] if f.startswith("agentic_core.api.economy: GET /api/v1/economy/board-pack "
                                                          "answered 500 (the unplanted copy 200)")], hurt["failures"]
     breaks = {"id": "g64-stop", "file": "agentic_core/api/economy.py",
