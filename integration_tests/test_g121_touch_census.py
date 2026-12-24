@@ -234,6 +234,13 @@ def test_g121_c7_h64_and_h65_name_the_online_safety_row():
         assert item["condition"] == h["opens_to_the_public_when"] and item["status"] == "open", hid
         assert h["released_on"] is None
     assert _row(reg, "uk-osa-user-to-user")["release_item"].startswith(words)
+    # FU-3109 counts the census-OSA holds whose own condition does not yet name the row (review 2: it said twenty)
+    row = next(x for x in fus["items"] if x["id"] == "FU-3109")
+    left = [h["id"] for h in hreg["holds"] if h["id"] in _row(reg, "uk-osa-user-to-user")["holds"]
+            and "uk-osa-user-to-user" not in h["opens_to_the_public_when"]]
+    if row["status"] == "open":
+        n = {20: "Twenty", 21: "Twenty-one", 22: "Twenty-two"}.get(len(left), str(len(left)))
+        assert row["title"].startswith(f"{n} user-to-user holds'"), (len(left), row["title"])
 
 
 # ── C8 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────

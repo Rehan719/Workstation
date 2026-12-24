@@ -52238,7 +52238,7 @@
     },
     {
       "id": "FU-3109",
-      "title": "Twenty-three user-to-user holds' own release conditions do not name the Online Safety row",
+      "title": "Twenty-one user-to-user holds' own release conditions do not name the Online Safety row",
       "why": "G121's census puts 25 holds on uk-osa-user-to-user (each shares content between people: circles, channels, boards, events, moderation, live sessions, listings, a teacher's link to a child, notices of what others wrote, a review's screeners, an entity's library, the translator workflow). Only H64's and H65's own conditions now name the row (FU-4336). The others' conditions (opens_to_the_public_when) still read without it, so a release record read from a hold's own condition would not show the illegal-content and children's access assessments. Each row is still gated: every regulatory item names no hold and so gates every hold until G123. ACCEPT: each hold the census puts on the row names the row in its condition, the release list's condition and every page that quotes the condition (the navigation registry for H44) move with it, and a guard reads the census and fails for a hold that does not.",
       "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
       "found": "2026-12-24",
