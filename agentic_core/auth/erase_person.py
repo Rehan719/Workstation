@@ -190,7 +190,8 @@ HOOKS = {
                             "agentic_core.auth.outside_signin:erase_hook"),
     #  merged round G47 (W1920, FU-2838; held: H17, H24): a made-up child's facts (sittings, portions its guardian
     #  noted, limits, theme) and every one-time code issued for the child or by the guardian
-    "child_facts.json": ("a child's facts, limits and theme (child_facts.json) taken out whole, and every one-time code "
+    "child_facts.json": ("a child's facts, limits and theme (child_facts.json) taken out whole, the child's kept "
+                         "recordings (child_recordings/, the folder whole; G77, FU-2937), and every one-time code "
                          "issued for the child or by the guardian (child_codes.json) with the guardian's count of "
                          "codes issued (G47)", "the account's id", "agentic_core.auth.child_accounts:erase_hook"),
     #  merged round G21 (W3313, AP-14; P17.14; S-13 of the design's critique): the AG-UI run logs hold streamed text,

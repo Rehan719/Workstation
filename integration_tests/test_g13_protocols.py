@@ -43,6 +43,8 @@ def _isolate(monkeypatch, tmp_path, signin: bool):
     for s in ("A2A_LISTEN", "AGUI_LISTEN"):
         monkeypatch.delenv(s, raising=False)
     peer_auth._reset_rate()
+    import owner_key_helper                             # G84 (FU-2924): the test's throwaway Owner key, pinned here only
+    owner_key_helper.pin(monkeypatch)
     if signin:
         from agentic_core.mcp import grants
         admin = {"username": "g13-owner", "user_id": "u-g13-owner", "role": "admin"}
@@ -55,6 +57,8 @@ def _peer(account, methods=("interop.peer",), entities=(), kind="protocol_peer",
     from agentic_core.interop import peers
     rec = peers.add("Test caller", kind, list(protocols), list(entities), list(methods), account)
     key, pem = peers.issue_key(rec["id"], 30)
+    import owner_key_helper
+    owner_key_helper.sign_peer(rec["id"])                 # G84 (FU-2924): the Owner signs its admission
     return rec, key, pem
 
 
@@ -373,12 +377,16 @@ def test_w3302_every_request_is_signed_by_a_listed_callers_key_whatever_sign_in_
     assert _post(c, pem, near).status_code == 401
     # a revoked key: the next request is refused; a rotated key: the old one refused, the new one served
     k2, pem_b = peers.issue_key(rec["id"], 30, rotate=True)
+    assert _post(c, pem_b, k2["key_id"]).status_code == 401          # G84 (FU-2924): not admitted until signed again
+    import owner_key_helper
+    owner_key_helper.sign_peer(rec["id"])
     assert _post(c, pem, key["key_id"]).status_code == 401
     assert _post(c, pem_b, k2["key_id"]).status_code == 200
     peers.revoke_key(rec["id"], k2["key_id"])
     assert _post(c, pem_b, k2["key_id"]).status_code == 401
     # a revoked caller: refused at its next request, kept (never deleted)
     k3, pem_c = peers.issue_key(rec["id"], 30)
+    owner_key_helper.sign_peer(rec["id"])                 # G84 (FU-2924)
     assert _post(c, pem_c, k3["key_id"]).status_code == 200
     peers.revoke(rec["id"])
     assert _post(c, pem_c, k3["key_id"]).status_code == 401
@@ -611,7 +619,18 @@ def test_w3302_one_list_in_the_one_ledger_public_keys_only_and_the_owners_termin
     begin = "-----BEGIN " + "PRIVATE KEY-----"              # written in two parts: the tree holds no key block
     pem = out[out.index(begin):]
     assert out.count(begin) == 1
-    # MCP-B03's leg: a token only for a listed mcp_client
+    # MCP-B03's leg: a token only for a listed mcp_client, whose admission the Owner signed (G84, FU-2924: through the
+    # terminal's own command, the signature verified against the pin before it is kept; a wrong one is refused)
+    assert peers.mcp_client_listed(pid) is False
+    import owner_key_helper
+    assert M.main(["peers", "sign-digest", pid]) == 0
+    shown_digest = capsys.readouterr().out.strip().split()[-1]
+    assert shown_digest == peers.admission_digest(peers.rows()[0])
+    monkeypatch.setattr("builtins.input", lambda prompt="": "0" * 128)
+    assert M.main(["peers", "signature", pid]) == 2 and peers.mcp_client_listed(pid) is False
+    monkeypatch.setattr("builtins.input", lambda prompt="": owner_key_helper.sign_digest(shown_digest))
+    assert M.main(["peers", "signature", pid]) == 0
+    capsys.readouterr()
     assert peers.mcp_client_listed(pid) is True and peers.mcp_client_listed("peer-" + "f" * 32) is False
     # the private key is kept nowhere: not in the ledger, not in any file under the data root, not in a log
     from cryptography.hazmat.primitives import serialization

@@ -4,6 +4,10 @@
 // room's routes, so the same hook joins a teaching session's breakout room. The microphone is asked for when the person joins and its audio
 // goes browser to browser to the room's people only: nothing here records, transcribes or sends it to a server or a
 // machine. base: a room's live routes ({base}/join, /signal, /signals, /leave), each behind its domain's own gate.
+// G77 (FU-2985): quiet(true) mutes the room both ways while its person is elsewhere (a teaching session's breakout): the
+// person's microphone stops reaching the room's people, and the room's incoming audio is switched off, each track kept
+// (enabled false), so quiet(false) brings both back without joining again. A track that arrives while quiet comes in
+// switched off.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
 import { hostOnly } from '../org/LiveMeeting';
@@ -14,6 +18,7 @@ export function useLiveRoom<J extends { peers: string[] }>(base: string, onSaid:
   const [joined, setJoined] = useState<J | null>(null);
   const peers = useRef<Record<string, RTCPeerConnection>>({});
   const media = useRef<MediaStream | null>(null);
+  const silent = useRef(false);
 
   const send = useCallback((to: string, k: string, payload: string) =>
     apiJson(`${base}/signal${query}`, { method: 'POST', body: { to_peer: to, kind: k, payload } }).catch(e => onSaid(errorMessage(e))), [base, onSaid, query]);
@@ -24,6 +29,7 @@ export function useLiveRoom<J extends { peers: string[] }>(base: string, onSaid:
     const pc = new RTCPeerConnection({ iceServers: [] });
     pc.onicecandidate = ev => { if (ev.candidate && hostOnly(ev.candidate.candidate)) void send(peer, 'candidate', ev.candidate.candidate); };
     media.current?.getTracks().forEach(t => pc.addTrack(t, media.current as MediaStream));
+    pc.ontrack = ev => { if (ev.track) ev.track.enabled = !silent.current; };
     peers.current[peer] = pc;
     return pc;
   }, [send]);
@@ -84,5 +90,13 @@ export function useLiveRoom<J extends { peers: string[] }>(base: string, onSaid:
     apiJson(`${base}/leave${query}`, { method: 'POST' }).then(() => then?.()).catch(e => onSaid(errorMessage(e)));
   };
 
-  return { joined, join, leave, shareScreen };
+  const quiet = useCallback((on: boolean) => {
+    silent.current = on;
+    media.current?.getTracks().forEach(t => { t.enabled = !on; });
+    Object.values(peers.current).forEach(pc => {
+      (typeof pc.getReceivers === 'function' ? pc.getReceivers() : []).forEach(r => { if (r.track) r.track.enabled = !on; });
+    });
+  }, []);
+
+  return { joined, join, leave, shareScreen, quiet };
 }

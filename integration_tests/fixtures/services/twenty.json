@@ -27,16 +27,46 @@
        },
        "emails": {
         "primaryEmail": "ardelo.mockridge@example.com",
-        "additionalEmails": []
+        "additionalEmails": [],
+        "categories": null
        },
        "phones": {
         "primaryPhoneNumber": "7700900120",
         "primaryPhoneCountryCode": "GB",
-        "primaryPhoneCallingCode": "+44"
+        "primaryPhoneCallingCode": "+44",
+        "primaryPhoneCategory": null,
+        "additionalPhones": null
        },
        "jobTitle": "Buyer",
+       "avatarUrl": "",
+       "avatarFile": null,
+       "linkedinLink": {
+        "primaryLinkUrl": "",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
+       },
+       "position": 1,
+       "searchVector": "'mockridge':2",
        "companyId": "c0000000-0000-4000-8000-000000000001",
-       "createdAt": "2026-09-10T09:00:00.000Z"
+       "createdAt": "2026-09-10T09:00:00.000Z",
+       "updatedAt": "2026-09-10T09:00:00.000Z",
+       "deletedAt": null,
+       "createdBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       },
+       "updatedBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       }
       },
       {
        "id": "p0000000-0000-4000-8000-000000000002",
@@ -46,16 +76,46 @@
        },
        "emails": {
         "primaryEmail": "bexima.dummerfield@example.org",
-        "additionalEmails": []
+        "additionalEmails": [],
+        "categories": null
        },
        "phones": {
         "primaryPhoneNumber": "7700900127",
         "primaryPhoneCountryCode": "GB",
-        "primaryPhoneCallingCode": "+44"
+        "primaryPhoneCallingCode": "+44",
+        "primaryPhoneCategory": null,
+        "additionalPhones": null
        },
        "jobTitle": "=SUM(1,2) planner",
+       "avatarUrl": "",
+       "avatarFile": null,
+       "linkedinLink": {
+        "primaryLinkUrl": "",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
+       },
+       "position": 2,
+       "searchVector": "'dummerfield':2",
        "companyId": "c0000000-0000-4000-8000-000000000002",
-       "createdAt": "2026-09-11T09:00:00.000Z"
+       "createdAt": "2026-09-11T09:00:00.000Z",
+       "updatedAt": "2026-09-11T09:00:00.000Z",
+       "deletedAt": null,
+       "createdBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       },
+       "updatedBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       }
       },
       {
        "id": "p0000000-0000-4000-8000-000000000003",
@@ -65,16 +125,46 @@
        },
        "emails": {
         "primaryEmail": "corvane.synthwick@example.net",
-        "additionalEmails": []
+        "additionalEmails": [],
+        "categories": null
        },
        "phones": {
         "primaryPhoneNumber": "7700900134",
         "primaryPhoneCountryCode": "GB",
-        "primaryPhoneCallingCode": "+44"
+        "primaryPhoneCallingCode": "+44",
+        "primaryPhoneCategory": null,
+        "additionalPhones": null
        },
        "jobTitle": "Director",
+       "avatarUrl": "",
+       "avatarFile": null,
+       "linkedinLink": {
+        "primaryLinkUrl": "",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
+       },
+       "position": 3,
+       "searchVector": "'synthwick':2",
        "companyId": "c0000000-0000-4000-8000-000000000003",
-       "createdAt": "2026-09-12T09:00:00.000Z"
+       "createdAt": "2026-09-12T09:00:00.000Z",
+       "updatedAt": "2026-09-12T09:00:00.000Z",
+       "deletedAt": null,
+       "createdBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       },
+       "updatedBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       }
       },
       {
        "id": "p0000000-0000-4000-8000-000000000004",
@@ -84,16 +174,46 @@
        },
        "emails": {
         "primaryEmail": "delphix.placeholt@example.com",
-        "additionalEmails": []
+        "additionalEmails": [],
+        "categories": null
        },
        "phones": {
         "primaryPhoneNumber": "7700900141",
         "primaryPhoneCountryCode": "GB",
-        "primaryPhoneCallingCode": "+44"
+        "primaryPhoneCallingCode": "+44",
+        "primaryPhoneCategory": null,
+        "additionalPhones": null
        },
        "jobTitle": "Buyer",
+       "avatarUrl": "",
+       "avatarFile": null,
+       "linkedinLink": {
+        "primaryLinkUrl": "",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
+       },
+       "position": 4,
+       "searchVector": "'placeholt':2",
        "companyId": "c0000000-0000-4000-8000-000000000001",
-       "createdAt": "2026-09-13T09:00:00.000Z"
+       "createdAt": "2026-09-13T09:00:00.000Z",
+       "updatedAt": "2026-09-13T09:00:00.000Z",
+       "deletedAt": null,
+       "createdBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       },
+       "updatedBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       }
       },
       {
        "id": "p0000000-0000-4000-8000-000000000005",
@@ -103,16 +223,46 @@
        },
        "emails": {
         "primaryEmail": "elowyn.fictionsby@example.org",
-        "additionalEmails": []
+        "additionalEmails": [],
+        "categories": null
        },
        "phones": {
         "primaryPhoneNumber": "7700900148",
         "primaryPhoneCountryCode": "GB",
-        "primaryPhoneCallingCode": "+44"
+        "primaryPhoneCallingCode": "+44",
+        "primaryPhoneCategory": null,
+        "additionalPhones": null
        },
        "jobTitle": "=SUM(1,2) planner",
+       "avatarUrl": "",
+       "avatarFile": null,
+       "linkedinLink": {
+        "primaryLinkUrl": "",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
+       },
+       "position": 5,
+       "searchVector": "'fictionsby':2",
        "companyId": "c0000000-0000-4000-8000-000000000002",
-       "createdAt": "2026-09-14T09:00:00.000Z"
+       "createdAt": "2026-09-14T09:00:00.000Z",
+       "updatedAt": "2026-09-14T09:00:00.000Z",
+       "deletedAt": null,
+       "createdBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       },
+       "updatedBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       }
       },
       {
        "id": "p0000000-0000-4000-8000-000000000006",
@@ -122,23 +272,54 @@
        },
        "emails": {
         "primaryEmail": "faradel.fixtureby@example.net",
-        "additionalEmails": []
+        "additionalEmails": [],
+        "categories": null
        },
        "phones": {
         "primaryPhoneNumber": "7700900155",
         "primaryPhoneCountryCode": "GB",
-        "primaryPhoneCallingCode": "+44"
+        "primaryPhoneCallingCode": "+44",
+        "primaryPhoneCategory": null,
+        "additionalPhones": null
        },
        "jobTitle": "Director",
+       "avatarUrl": "",
+       "avatarFile": null,
+       "linkedinLink": {
+        "primaryLinkUrl": "",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
+       },
+       "position": 6,
+       "searchVector": "'fixtureby':2",
        "companyId": "c0000000-0000-4000-8000-000000000003",
-       "createdAt": "2026-09-15T09:00:00.000Z"
+       "createdAt": "2026-09-15T09:00:00.000Z",
+       "updatedAt": "2026-09-15T09:00:00.000Z",
+       "deletedAt": null,
+       "createdBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       },
+       "updatedBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       }
       }
      ]
     },
     "pageInfo": {
      "hasNextPage": false,
-     "startCursor": null,
-     "endCursor": null
+     "hasPreviousPage": false,
+     "startCursor": "made-up-cursor-people-first",
+     "endCursor": "made-up-cursor-people-last"
     },
     "totalCount": 6
    }
@@ -160,41 +341,159 @@
        "id": "c0000000-0000-4000-8000-000000000001",
        "name": "Samplewood Joinery Ltd (made up)",
        "domainName": {
-        "primaryLinkUrl": "samplewood.example"
+        "primaryLinkUrl": "samplewood.example",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
        },
        "address": {
-        "addressCity": "Exampletown"
+        "addressCity": "Exampletown",
+        "addressCountry": "",
+        "addressLat": null,
+        "addressLng": null,
+        "addressPostcode": "",
+        "addressState": "",
+        "addressStreet1": "",
+        "addressStreet2": ""
        },
-       "createdAt": "2026-09-01T08:00:00.000Z"
+       "accountOwnerId": null,
+       "annualRevenue": {
+        "amountMicros": null,
+        "currencyCode": ""
+       },
+       "linkedinLink": {
+        "primaryLinkUrl": "",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
+       },
+       "position": 1,
+       "searchVector": "'samplewood':1",
+       "createdAt": "2026-09-01T08:00:00.000Z",
+       "updatedAt": "2026-09-01T08:00:00.000Z",
+       "deletedAt": null,
+       "createdBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       },
+       "updatedBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       }
       },
       {
        "id": "c0000000-0000-4000-8000-000000000002",
        "name": "Mockridge Cycles Ltd (made up)",
        "domainName": {
-        "primaryLinkUrl": "mockridge.example"
+        "primaryLinkUrl": "mockridge.example",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
        },
        "address": {
-        "addressCity": "Sampleford"
+        "addressCity": "Sampleford",
+        "addressCountry": "",
+        "addressLat": null,
+        "addressLng": null,
+        "addressPostcode": "",
+        "addressState": "",
+        "addressStreet1": "",
+        "addressStreet2": ""
        },
-       "createdAt": "2026-09-02T08:00:00.000Z"
+       "accountOwnerId": null,
+       "annualRevenue": {
+        "amountMicros": null,
+        "currencyCode": ""
+       },
+       "linkedinLink": {
+        "primaryLinkUrl": "",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
+       },
+       "position": 2,
+       "searchVector": "'mockridge':1",
+       "createdAt": "2026-09-02T08:00:00.000Z",
+       "updatedAt": "2026-09-02T08:00:00.000Z",
+       "deletedAt": null,
+       "createdBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       },
+       "updatedBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       }
       },
       {
        "id": "c0000000-0000-4000-8000-000000000003",
        "name": "Fixtureby Foods Ltd (made up)",
        "domainName": {
-        "primaryLinkUrl": "fixtureby.example"
+        "primaryLinkUrl": "fixtureby.example",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
        },
        "address": {
-        "addressCity": "Mockbury"
+        "addressCity": "Mockbury",
+        "addressCountry": "",
+        "addressLat": null,
+        "addressLng": null,
+        "addressPostcode": "",
+        "addressState": "",
+        "addressStreet1": "",
+        "addressStreet2": ""
        },
-       "createdAt": "2026-09-03T08:00:00.000Z"
+       "accountOwnerId": null,
+       "annualRevenue": {
+        "amountMicros": null,
+        "currencyCode": ""
+       },
+       "linkedinLink": {
+        "primaryLinkUrl": "",
+        "primaryLinkLabel": "",
+        "secondaryLinks": null
+       },
+       "position": 3,
+       "searchVector": "'fixtureby':1",
+       "createdAt": "2026-09-03T08:00:00.000Z",
+       "updatedAt": "2026-09-03T08:00:00.000Z",
+       "deletedAt": null,
+       "createdBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       },
+       "updatedBy": {
+        "source": "API",
+        "workspaceMemberId": null,
+        "name": "Made-up API key",
+        "context": {
+         "apiKeyId": "k0000000-0000-4000-8000-000000000001"
+        }
+       }
       }
      ]
     },
     "pageInfo": {
      "hasNextPage": false,
-     "startCursor": null,
-     "endCursor": null
+     "hasPreviousPage": false,
+     "startCursor": "made-up-cursor-companies-first",
+     "endCursor": "made-up-cursor-companies-last"
     },
     "totalCount": 3
    }

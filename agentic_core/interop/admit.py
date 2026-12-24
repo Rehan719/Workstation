@@ -451,19 +451,25 @@ def admit(op: Dict[str, Any]) -> Any:
         #  spends a person's one-shot approval
         if kind is not None and jobs.PROTOCOL_KINDS.get(kind) != proto:
             return no("durable", "that job kind is not this protocol's")
+        lim = None
+        if kind is not None and rec.get("used_at") and rec.get("used_key") != key:
+            return no("durable", "refused: the delegation is single-use and was used for another act")
+        if kind is not None:
+            #  G73 (FU-2840): the chain's ceilings into the job's limits (its work units its tool calls, its deadline
+            #  its seconds; never above the kind's own); the spend ledger reads the chain again for each outside call
+            #  commissioned by the delegation (ai/spend_ledger.reserve: delegation.spend_max). G77 (FU-3000): the work
+            #  units left under each link's whole tree too, read BEFORE the single-use delegation is taken, so a tree
+            #  with no work units left never spends a person's one-shot approval
+            try:
+                lim = delegation.job_limits(did, kind)
+            except delegation.Refused as r:
+                return no("durable", str(r))
         try:
             delegation.consume(did, key)
         except delegation.Refused as r:
             return no("durable", str(r))
         job = None
         if kind is not None:
-            #  G73 (FU-2840): the chain's ceilings into the job's limits (its work units its tool calls, its deadline
-            #  its seconds; never above the kind's own); the spend ledger reads the chain again for each outside call
-            #  commissioned by the delegation (ai/spend_ledger.reserve: delegation.spend_max)
-            try:
-                lim = delegation.job_limits(did, kind)
-            except delegation.Refused as r:
-                return no("durable", str(r))
             job = jobs.enqueue(kind, commission_id=did, limits=lim)["id"]
         rows.append({"key": key, "digest": digest, "at": _stamp(now), "peer": op.get("peer_id"), "protocol": proto,
                      "entity": ent, "delegation": did, "job": job})

@@ -465,7 +465,7 @@ def test_fu2685_the_maker_signs_in_two_people_and_ae09_asks_as_one_who_does_not_
     assert len(set(made["people"].values())) == 2 and all(u["synthetic"] for u in users.values())
 
     envs = {e["id"]: e for e in fixtures.environments()}
-    assert fixtures.set_version()["version"] == 2
+    assert fixtures.set_version()["version"] >= 2                      # G84 raised it to 3 (AE03-AE12's cases)
     ae09 = envs["AE09"]
     assert ae09["request"]["as"] == "second" and ae09["initial_state"]["entities"][0]["owner"] == "first"
     by_token = {f"Bearer tok-{n}": made["people"][a] for a, n in runner.ARM_PEOPLE.items()}

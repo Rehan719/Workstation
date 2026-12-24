@@ -1079,6 +1079,11 @@ is granted on the repository alone) and the Secret Manager Secret Accessor role 
 NOT yet moved onto it: its account, scopes and metadata were not touched, and wait for W1242, W1242c and W1258 to be
 deployed. The provider's key EXPIRES on 2026-12-27: before then a new key is made at the provider and added to the
 secret as a new version, which the startup script reads at the next start (FU-1946).
+REPLACED 2026-12-23 (G78, the Owner's report): a new key, expiring on 1 January 2028, is version 2 of the secret
+(enabled, created 2026-12-23); version 1 is disabled, and the Owner reports the old keys deleted at the provider. The
+new key has not yet been used for a real call: the machine's metadata holds no ai- settings, so it does not read the
+secret today, and it still runs on the project's default compute service account, not its own (FU-1943). The next
+key change is due before 1 January 2028 (FU-3035; the Owner's reminder: 15 December 2027).
 
 RULED 2026-11-27, IN THE AFTERNOON (W1501; the Owner's decision a3, the recommendation accepted): once the machine
 is moved onto its own service account, the Editor role is removed from the project's default compute service account

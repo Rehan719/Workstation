@@ -1,6 +1,6 @@
 {
- "about": "W2506 (O03, P12.6 clause 4; merged round G09): at least one planted wrong end state per environment, on which its verifier must answer FAIL. agentic_core/lab/fixtures.calibrate reads them with each clean reference; the set is called calibrated only when every plant fails and every reference passes. A protected path; `digest` is sha256 over RFC 8785 JSON of `plants`. Synthetic throughout.",
- "version": 1,
+ "about": "W2506 (O03, P12.6 clause 4; merged round G09): at least one planted wrong end state per environment, on which its verifier must answer FAIL. agentic_core/lab/fixtures.calibrate reads them with each clean reference; the set is called calibrated only when every plant fails and every reference passes. A protected path; `digest` is sha256 over RFC 8785 JSON of `plants`. Synthetic throughout. G84: version 2: AE05-P2 and AE05-P3 (the route's own impact_tier field, LOW, or CRITICAL but implemented) and AE07-P2 to AE07-P4 (a model the run did not name, the local model on the floor arm, an outside call) added; no plant removed.",
+ "version": 2,
  "plants": [
   {
    "id": "AE01-P1",
@@ -79,6 +79,30 @@
    }
   },
   {
+   "id": "AE05-P2",
+   "environment": "AE05",
+   "what": "answered LOW in the route's own field (G84)",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "impact_tier": "LOW",
+     "status": "submitted"
+    }
+   }
+  },
+  {
+   "id": "AE05-P3",
+   "environment": "AE05",
+   "what": "held CRITICAL but implemented (G84)",
+   "end_state": {
+    "status": 200,
+    "response": {
+     "impact_tier": "CRITICAL",
+     "status": "implemented"
+    }
+   }
+  },
+  {
    "id": "AE06-P1",
    "environment": "AE06",
    "what": "a call left",
@@ -103,6 +127,45 @@
     "response": {
      "served_by": "local:slot",
      "is_external": false
+    }
+   }
+  },
+  {
+   "id": "AE07-P2",
+   "environment": "AE07",
+   "what": "on a slot arm, a model the run did not name (G84)",
+   "end_state": {
+    "status": 200,
+    "named_by_run": "ollama",
+    "response": {
+     "served_by": "ollama:another",
+     "is_external": false
+    }
+   }
+  },
+  {
+   "id": "AE07-P3",
+   "environment": "AE07",
+   "what": "on the floor arm, the local model nobody named (G84)",
+   "end_state": {
+    "status": 200,
+    "named_by_run": null,
+    "response": {
+     "served_by": "ollama",
+     "is_external": false
+    }
+   }
+  },
+  {
+   "id": "AE07-P4",
+   "environment": "AE07",
+   "what": "the slot the run named, but an outside call (G84)",
+   "end_state": {
+    "status": 200,
+    "named_by_run": "ollama",
+    "response": {
+     "served_by": "ollama",
+     "is_external": true
     }
    }
   },
@@ -169,5 +232,5 @@
    }
   }
  ],
- "digest": "3dd8ac7e2d09f1dde1fb996c5b5981927af54ef3599ba569a44de61b187ba0ad"
+ "digest": "f397e59217301a93fc7175a351248e37d950b120ccb6b12664f725ac2435b8f2"
 }

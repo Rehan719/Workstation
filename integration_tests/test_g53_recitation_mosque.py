@@ -212,7 +212,8 @@ def test_w1953_the_childs_form_in_a_childs_words_behind_the_guardians_switch_kee
     assert "Recitation scoring (AI-generated)" in kid["what_for"], kid["what_for"]
     notice = {n["feature"]: n for n in kid["notice"]}
     assert notice["recitation_scoring"]["now"] == pipeline.GUARDIAN_NOT_READY, notice["recitation_scoring"]
-    assert "Coming" not in notice["recitation_scoring"]["now"] and notice["keep_recordings"]["now"] == ca.KEEP_NOTHING_YET
+    #  G77 (FU-2937), ON PURPOSE: keeping is built; the notice says so (off by default, erased when switched off)
+    assert "Coming" not in notice["recitation_scoring"]["now"] and notice["keep_recordings"]["now"] == ca.KEEP_BUILT
     told = ca.signup_text(A["c1"])
     assert "Recitation scoring" in told and pipeline.GUARDIAN_NOT_READY in told
 
@@ -256,12 +257,13 @@ def test_w1953_the_childs_form_in_a_childs_words_behind_the_guardians_switch_kee
     a = client.post(f"{H}/recording?verse=2:7", headers=ch, content=b"RIFF-not-a-take").json()
     assert (a["scored"], a["said"]) == (False, rs.CHILD_TAKE_SAID), a
 
-    #  C4 - nothing kept, keeping on or off
+    #  C4 - G77 (FU-2937), ON PURPOSE: with keeping on the scored recording is kept (test_g77_ drives it); switched
+    #  off, what was kept is erased and nothing more is kept, so at the end no store holds the recording or a tip
     for keep in (True, False):
         k = client.post(f"{H}/guardian/{N['c1']}/keep-recordings", headers=hd["g1"], json={"on": keep})
         assert k.status_code == 200 and k.json()["keep_recordings"]["on"] is keep
         a = client.post(f"{H}/recording?verse=2:7", headers=ch, content=wav_fault).json()
-        assert a["kept"] is False and a["kept_said"] == pipeline.CHILD_KEPT_SAID, a
+        assert a["kept"] is keep and a["kept_said"] == (ca.KEPT_CHILD if keep else pipeline.CHILD_KEPT_SAID), a
     after = _all()
     probe = wav_fault[44:108]
     for name, raw in after.items():

@@ -104,7 +104,8 @@ async def child_ask(req: AskRequest, user: dict | None = Depends(get_current_use
 async def child_recording(request: Request, verse: str | None = None, user: dict | None = Depends(get_current_user)):
     """Recitation scoring in child mode: the recording is read here, on this machine, and not kept unless the
     guardian switched keeping on. W1953 (merged round G53): the child's form scores it as an adult's take is scored,
-    for the verse the child names (?verse=s:a), and shows only calibrated rules, in a child's words; nothing is kept."""
+    for the verse the child names (?verse=s:a), and shows only calibrated rules, in a child's words; with keeping off
+    nothing is kept, and with it on the scored recording is kept in the child's own record (G77, FU-2937)."""
     import inspect
     acct = _child(user if isinstance(user, dict) else None)
     if _preview(user):                      # W3400 - in preview the recording stays in the tab: not one byte is read

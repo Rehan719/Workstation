@@ -219,7 +219,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   W1250 is deployed, and the outage alert still checking one name; the external model was prepared ahead of the
   deploy, the provider's monthly limit at $26 (£20 at that day's mid-market rate), its key in a Secret Manager
   secret of one version and a service account of the machine's own holding step 13's four roles, the machine not yet
-  moved (FU-1943), and the provider's key expires on 2026-12-27 (FU-1946); and your wish for search, the UK domain
+  moved (FU-1943), and the provider's key expires on 2026-12-27 (FU-1946); replaced on 2026-12-23, the new key
+  expiring on 1 January 2028 (FU-3035); and your wish for search, the UK domain
   first in the UK and the .com elsewhere, is built by a later round (W1263). W1262 recorded each where the work
   reads it.
 - **Ruled on the afternoon of 2026-11-27:** the three decisions of that afternoon and the twenty-one of the Retry 9
@@ -481,8 +482,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     safety fixes (FU-1941, FU-1947) are deployed; then the key with the £20 cap.
   - The TEST records on the live store, kept until the retest of your live walk-through, as you ruled on 2026-11-27;
     after it you remove them or keep them as a demo. The cloud session never deletes an entity.
-  - Before 2026-12-27, when the external model's key expires: a new key at the provider, added to its Secret Manager
-    secret as a new version, never in chat or a file (FU-1946). Tell the cloud session the date, never the value.
+  - FU-3035 (W3419): before 1 January 2028, when the external model's key made on 2026-12-23 expires (your reminder:
+    15 December 2027): a new key at the provider, added to its Secret Manager secret as a new version, never in chat
+    or a file; disable the previous version and delete the old key. Tell the cloud session the date, never the value.
+    Default if you do nothing: the key expires and the external model (off today) could not be turned on.
+    The key of 27 December was replaced on 2026-12-23 (closed): version 2 enabled, version 1 disabled; the
+    new key has not yet been used for a real call.
     As you ruled on 2026-11-28 (decision 7, W1696): rotated before 27 December.
   - Re-checking the UK (.co.uk) domain's DNS once 24 to 48 hours have passed since 2026-11-27, and opening a support
     ticket with the registrar if its own nameservers still give mixed answers after 48 hours.
@@ -643,7 +648,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2845 (G39, W3016, W3018, W3019): at Sitting 1 (act 8), if you choose, run the CRM (Twenty) and the ERP
     (ERPNext) each from its own release on your own machine at the loopback address with made-up records, set its
     switch for one terminal only and run `python -m pytest integration_tests/test_g39_products.py -k live_owner`.
-    Default if you say nothing: both stay off and their adapters run on recordings only.
+    Default if you say nothing: both stay off and their adapters run on recordings only. At sitting E (23 Dec 2026)
+    Twenty loaded and its live test read "differs" only by fields the recording lacked; G78 added them, so the next
+    retry (act 8 from step 1: everything was removed) can read whole.
   - FU-2962 (G69, the sitting of 21 Dec 2026): act 8's ERP half (ERPNext) needs about 25 GB free disk and more than
     8 GB of memory; choose another machine, or a cloud worker with Docker, for steps 14 to 25. Default if you say
     nothing: the ERP stays off and its adapter runs on its recording only.
@@ -660,6 +667,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3012 and FU-3015 (G76, the reads of 22 Dec 2026): prayer-time differences for a scholar, never changed by AI:
     Canada 13 and 13 (the Fiqh Council of North America; the platform has 15 and 15), and Umm al-Qura's Isha in
     Ramadan 120 minutes (secondary sites; the platform has 90). Default if you say nothing: no parameter changes.
+  - FU-3039 (W3418, 23 Dec 2026): send the King Fahd Complex the reply you drafted to its conditional yes, and hold
+    its answers to the open questions (recitations, its usage policy, paid services elsewhere, a font on our server).
+    Default if you say nothing: its source row permits nothing, and nothing from the Complex is used.
   - FU-2855 (G50, W1913; G65): the duas come from a kept selection of Hisn al-Muslim (the sunnah.com source row is
     current); it closes when a scholar on the roster approves the entries' exact texts. Default if you say nothing: no
     dua is shown, and the page says why.
@@ -718,12 +728,16 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (GNU GPL) needs a solicitor's advice before use; EveryAyah needs written permission from each reciter or
     publisher; Archnet (non-commercial) needs written permission if wanted. Default if you say nothing: none is
     used; nothing is released.
-  - FU-2995 (G63, FU-2511): the demo's launcher no longer names its small model; at your next laptop sitting run
-    `python scripts/demo_backend.py remember-model <the small model's tag>` once (or set WS_MODEL_RUNTIME_SMALL),
-    then `python scripts/demo_backend.py check`. Default if you do nothing: the demo there reads no small model.
   - FU-2996 (G54, W1955): supply the labelled calibration set for AI Ask-a-Scholar in the data folder and generate
     its report (`python -m agentic_core.religious_domain.ask_scholar.calibration generate`); confirm its thresholds.
     Default if you say nothing: no answer type is shown.
+  - FU-3036 (G84, FU-2924): a lab environment run now sends only requests you signed. Run `python -m
+    agentic_core.lab sign-digest`, sign the digest with `python -m agentic_core.owner_signing sign`, type it into
+    `python -m agentic_core.lab signature`; then run `env all` on a worker on the floor and on one slot, each kept as a
+    new run under docs/lab_runs/. Default if you do nothing: every environment run is refused before any sandbox.
+  - FU-3038 (G84, FU-2924): a caller on the approved-callers list is admitted only while you have signed its
+    admission; for any caller listed before G84, `python -m agentic_core.interop peers sign-digest PEER_ID`, sign it
+    and type it into `peers signature PEER_ID`, or say none is listed. Default if you do nothing: it is refused.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

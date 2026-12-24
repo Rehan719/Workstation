@@ -446,6 +446,14 @@
    "why": "the worker environments' boundary and the in-process import refusal (W3012, merged round G09)"
   },
   {
+   "glob": "agentic_core/lab/signing.py",
+   "why": "how the lab's requests are verified against the Owner's signature before sending (G84, FU-2924): a loop that could edit it could send a request the Owner did not sign"
+  },
+  {
+   "glob": "agentic_core/ai/forecast_rule.py",
+   "why": "the one stated rule that refuses a forecast figure on ask (G84, FU-2903, P12.6 clause 1): AE10 reads it"
+  },
+  {
    "glob": "locks/worker/**",
    "why": "the ONE set of pinned worker environments (W3012, integration I4, merged round G09)"
   },

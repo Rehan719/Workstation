@@ -418,6 +418,9 @@ def _commerce_peer(M, operations=("order.updated",), approve=True, label="Shop A
     PE, A = M["PE"], M["A"]
     rec = PE.add(label, "protocol_peer", ["ACP_COMMERCE"], [], [], None)
     key, pem = PE.issue_key(rec["id"], 5)
+    import owner_key_helper                             # G84 (FU-2924): the Owner signs its admission (a throwaway
+    owner_key_helper.pin(M["mp"])                       # key pinned for this test only)
+    owner_key_helper.sign_peer(rec["id"])
     if approve:
         PE.transition(rec["id"], "assessed", by=OWNER, why="read")
         args = {"peer_id": rec["id"], "protocols": ["ACP_COMMERCE"], "operations": sorted(operations)}

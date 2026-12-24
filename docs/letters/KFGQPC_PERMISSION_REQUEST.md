@@ -13,6 +13,18 @@ held, or a person has read the Complex's own terms and entered them, nothing fro
 of sources (docs/SOURCES.json, row kfgqpc-recitations-fonts) says it permits nothing yet, and
 scripts/sources_check.py fails if any code reaches the Complex's address.
 
+A SECOND LETTER AND THE COMPLEX'S ANSWER (W3418, recorded on 2026-12-23 from the Owner's report). The Owner also sent
+a letter in Arabic on 2026-11-29; its text is not kept here. The Complex answered
+it by email on 2026-12-23. The email carries a confidentiality notice and this repository is public, so only a
+summary is recorded, never its text, its sender or any person's address. In summary, a conditional yes: electronic
+releases published on the Complex's official website may be used if its usage policy is followed, the copy is not
+modified, its rights are preserved and the font is credited to it; no commercial use and no income of any kind. Not
+settled: the recitations are not mentioned; no usage policy could be found on the site; it does not say whether paid
+services elsewhere on Workstation matter, or whether a font may be installed on our server. A reply is drafted for
+the Owner to send (no round sends it): it promises that the Quran tools stay free and that no paid service will use
+the Complex's releases, and asks the open questions. FU-3039, the Owner's row, stays open until the reply is sent
+and the answers are held. Until then nothing from the Complex is used: the register row still permits nothing.
+
 ---
 
 To: the King Fahd Glorious Qur'an Printing Complex

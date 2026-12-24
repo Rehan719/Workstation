@@ -117,6 +117,11 @@ PUBLISHED_SAID = ("Generated from QEP's own ledger, never typed: income and spen
                   f"A figure is shown only when at least {MIN_COUNT} givers (or {MIN_COUNT} spends) stand behind it, "
                   "and figures withheld together stand on as many; totals are the sums of the figures shown. No donor "
                   "or learner is named.")
+#  G77 (FU-2984) - how a learner is counted once
+IMPACT_ONCE_SAID = ("Each learner is counted once, by their account: a record kept under the account's own key in "
+                    "either store is read back to that account.")
+IMPACT_UPPER_SAID = ("An upper bound: the accounts could not be read whole, so each record's key counted as its own "
+                     "learner, and a learner kept under two keys may be counted twice.")
 IMPACT_SAID = ("Measured, never estimated: for each closed month, the learners active (a recorded review or a finished "
                "lesson) and the courses completed (a record of completion kept). A figure is shown only when at least "
                f"{MIN_COUNT} learners stand behind it; no learner is named, and review and demonstration accounts are "
@@ -537,6 +542,32 @@ def _counted(doc: Any) -> bool:
     return isinstance(doc, dict) and not doc.get(_core.REVIEW_MARK) and not doc.get("demo")
 
 
+def _learner_of() -> Optional[Dict[str, str]]:
+    """G77 (FU-2984) - ONE KEY FUNCTION FOR THE ACCOUNT. The two stores keep a learner under the key
+    religious_domain/api.py own_learner_key chose: the name's key (learner_key_for(name)) or, for an account whose name
+    needed W3102's suffix, the name's key with a digest of the account's id (learner_key_for(name + acct_key(id))). Each
+    key is read back to the account it belongs to through that same rule, from the users store, so a learner kept under
+    different keys in the two stores counts once. A name's key is read as its holder's now (an earlier holder's record
+    joins it: the figure may count two as one, never one as two). None when the users store cannot be read whole: each
+    key then counts as its own learner, and the figure says it is an upper bound."""
+    from agentic_core.auth import core as _core
+    from agentic_core.auth import owner_ids as _oi
+    from agentic_core.religious_domain.api import learner_key_for
+    try:
+        users = _core._load_users_strict()
+    except Exception:                                   # noqa: BLE001 - not read whole: each key counts alone
+        return None
+    out: Dict[str, str] = {}
+    for name, u in (users or {}).items():
+        uid = u.get("user_id") if isinstance(u, dict) else None
+        if not isinstance(uid, str) or not uid:
+            continue
+        who = "acct:" + uid
+        out[learner_key_for(str(name) + _oi.acct_key(uid))] = who
+        out.setdefault(learner_key_for(str(name)), who)
+    return out
+
+
 def impact(today: Optional[str] = None) -> Dict[str, Any]:
     """MEASURED IMPACT (FU-2923): read from the learners' own records, aggregate only, closed months only. Learners
     active: distinct learner files with a recorded review (hifz_progress) or a finished lesson (qep_lesson_completions)
@@ -549,6 +580,7 @@ def impact(today: Optional[str] = None) -> Dict[str, Any]:
     done: Dict[str, Dict[str, Any]] = {}
     unread = 0
     dirs = _learner_dirs()
+    accounts = _learner_of()                            # G77 (FU-2984) - a key read back to its account
     for kind in ("hifz", "lessons"):
         for f in _learner_files(dirs[kind]):
             try:
@@ -558,14 +590,13 @@ def impact(today: Optional[str] = None) -> Dict[str, Any]:
                 continue
             if not _counted(doc):
                 continue
-            who = f"{kind}:{f.stem}"
+            who = (accounts or {}).get(f.stem) or f"key:{f.stem}"
             if kind == "hifz":
                 for s in doc.get("sessions") or []:
                     m = _month((s or {}).get("reviewed_at")) if isinstance(s, dict) else None
                     if m and m < this_month:
                         active.setdefault(m, set()).add(who)
             else:
-                who = f"hifz:{f.stem}" if (dirs["hifz"] / f.name).exists() else who
                 for x in doc.get("facts") or []:
                     m = _month((x or {}).get("finished_at")) if isinstance(x, dict) else None
                     if m and m < this_month:
@@ -586,6 +617,8 @@ def impact(today: Optional[str] = None) -> Dict[str, Any]:
                     "courses_completed": ({"count": c["count"], "measured": True} if len(c["who"]) >= MIN_COUNT
                                           else {"withheld": True} if c["count"] else {"count": 0, "measured": True})})
     return {"months": out, "minimum_count": MIN_COUNT, "label": "measured", "unread_files": unread,
+            "upper_bound": accounts is None,
+            "counted_by": (IMPACT_UPPER_SAID if accounts is None else IMPACT_ONCE_SAID),
             "source": "the learners' own records of reviews, finished lessons and records of completion",
             "said": IMPACT_SAID}
 

@@ -548,9 +548,52 @@ def job_limits(delegation_id: Any, kind: str, now: Optional[datetime.datetime] =
     base = dict(jobs.JOB_KINDS[kind]["limits"])
     t = now or _now()
     left = int((_parse(eff["deadline"]) - t).total_seconds())       # type: ignore[operator]
-    out = {"tool_calls": min(int(base.get("tool_calls") or 0), eff["work_units"]),
+    out = {"tool_calls": min(int(base.get("tool_calls") or 0), eff["work_units"], _units_left(delegation_id, now)),
            "seconds": max(0, min(int(base.get("seconds") or 0), left))}
     return out
+
+
+def tree_work_units(delegation_id: Any, now: Optional[datetime.datetime] = None) -> List[Tuple[str, int, set]]:
+    """G77 (FU-3000): WORK UNITS ARE THE TREE'S, AS THE BUDGET IS (tree_budgets, G73 review 1). For each link of this
+    delegation's chain: (its id, its work_units, every delegation whose chain holds it, the link included). Refused when
+    the chain does not hold now or the ledger cannot be read whole."""
+    why = check(delegation_id, now=now)
+    if why:
+        raise Refused(why)
+    recs = rows()
+    by_id = {r.get("id"): r for r in recs}
+    chain = _chain(by_id, by_id[delegation_id])
+    out: List[Tuple[str, int, set]] = []
+    for link in chain:
+        w = (link.get("ceilings") or {}).get("work_units")
+        if isinstance(w, bool) or not isinstance(w, int) or w < 0:
+            raise Refused("refused: a link of the delegation's chain carries no whole-number ceiling")
+        lid = link.get("id")
+        out.append((lid, w, {r.get("id") for r in recs if lid in (r.get("chain") or [])} | {lid}))
+    return out
+
+
+def _units_left(delegation_id: Any, now: Optional[datetime.datetime] = None) -> int:
+    """G77 (FU-3000): the work units a new job under this delegation may still be given: for each link of its chain, the
+    link's work_units less the tool calls already given to every job commissioned anywhere in the link's tree (a job
+    once given its units keeps them counted, whatever became of it); the least of these. Each link caps all work units
+    under it, so sibling children together never use more than their parent's. Refused when nothing is left, or the
+    job store cannot be read whole (nothing is admitted on a count not read)."""
+    from agentic_core.organism import jobs
+    links = tree_work_units(delegation_id, now)
+    try:
+        given = list(jobs.fold(jobs.read_rows()).values())
+    except (OSError, ValueError) as exc:
+        raise Refused(f"refused: the job store could not be read whole ({exc.__class__.__name__}), so no work units "
+                      "are given") from None
+    left = None
+    for lid, units, members in links:
+        used = sum(int((j.get("limits") or {}).get("tool_calls") or 0) for j in given
+                   if j.get("commission_id") in members)
+        if units and used >= units:                     # a link of no work units gives a job none, as before
+            raise Refused(f"refused: the delegation's work units: {used} already given under {lid}'s tree, of {units}")
+        left = max(0, units - used) if left is None else min(left, max(0, units - used))
+    return int(left or 0)
 
 
 def spend_max(delegation_id: Any, currency: Any, now: Optional[datetime.datetime] = None) -> Any:
