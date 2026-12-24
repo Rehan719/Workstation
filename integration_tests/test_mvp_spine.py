@@ -185349,6 +185349,12 @@ _W3101R2_RULE = "auth/owner_ids.py: the account-id rule itself, which reads the 
 _W3101R2_IDTOO = "the same test also requires the record's account id to equal the caller's user_id"
 _W3101R2_SELF = "a refusal of naming oneself: a match can only refuse more, never open a record"
 W3101R2_NAME_COMPARES_JUDGED = {
+    #  CHANGED ON PURPOSE (batch 3 review, merged round G82 W3443, FU-2925): a no one's record kept beside a name is
+    #  offered only to the account that holds that name now (asked again at the confirmation)
+    ("agentic_core/auth/record_returns.py", "_named_so", "view.get(st['owner']) == username"): (
+        1, "G82 (FU-2925): an administrator's offer of a record that is no one's (no account id to read) and kept beside "
+           "a name goes only to the account holding that name now: the match can only refuse more, after owner_ids' "
+           "rule found it no one's and the account a person's, and the person still confirms it themself"),
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): the teacher's, institutions' and outside sign-in's compares,
     #  each with the account id beside the name, or the erasure by the account's name
     ("agentic_core/auth/outside_signin.py", "callback", "user.get('username') == s.get('account')"): (1, _W3101R2_IDTOO),
