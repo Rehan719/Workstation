@@ -92,9 +92,18 @@ def _who(user: Any) -> str:
     return "account " + str(owner_ids.account_id_of(user) or "with no id")[:80]
 
 
+def _owns(user: Any, vsb_id: Any) -> bool:
+    """Whether this caller owns the entity by this id, read from its record now (owner_ids.is_owner takes the entity's
+    RECORD, never its id: given an id it answers no for everyone). With sign-in off, the one person owns every entity.
+    Review 1 of G88: the entity's stop and a peer listing an entity were refused to the entity's own owner."""
+    if not _signed_in():
+        return True
+    from agentic_core.ops import scope
+    return scope.owns(user, vsb_id)
+
+
 def _peer_reach_refusal(peer_id: str, user: Any) -> Optional[str]:
     """None when the peer is listed and lists no entity another account owns; else the unknown peer's answer."""
-    from agentic_core.auth import owner_ids
     from agentic_core.interop import peers
     try:
         rec = peers.peer(peer_id) if peers.PEER_ID.match(str(peer_id or "")) else None
@@ -103,7 +112,7 @@ def _peer_reach_refusal(peer_id: str, user: Any) -> Optional[str]:
     if not isinstance(rec, dict):
         return UNKNOWN_PEER
     for v in rec.get("entities") or []:
-        if not owner_ids.is_owner(user, v):
+        if not _owns(user, v):
             return UNKNOWN_PEER
     return None
 
@@ -156,8 +165,7 @@ async def centre_stop(req: StopAsk, user: dict | None = Depends(get_current_user
     except stop.Refused as r:
         raise HTTPException(status_code=422, detail=str(r)) from None
     if sc["kind"] == "entity":
-        from agentic_core.auth import owner_ids
-        if not owner_ids.is_owner(user, sc["value"]):
+        if not _owns(user, sc["value"]):
             raise HTTPException(status_code=404, detail=UNKNOWN_ENTITY)
     else:
         if _signed_in() and admin_account(user) is None:

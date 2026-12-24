@@ -66,6 +66,9 @@ def g88(monkeypatch, tmp_path):
     owned = {ENT_MINE: people["ann"]["user_id"], ENT_THEIRS: people["adm"]["user_id"]}
     from agentic_core.auth import owner_ids
     monkeypatch.setattr(owner_ids, "is_owner", lambda u, v: isinstance(u, dict) and owned.get(v) == u.get("user_id"))
+    #  review 1: the Centre's acts ask by the entity's id through ops.scope.owns (is_owner takes the entity's record)
+    from agentic_core.ops import scope
+    monkeypatch.setattr(scope, "owns", lambda u, v: isinstance(u, dict) and owned.get(v) == u.get("user_id"))
     return {"people": people, "tmp": tmp_path, "mp": monkeypatch}
 
 
