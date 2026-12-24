@@ -71067,6 +71067,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/tester_passes.py": "the passes' ledger and the Owner's report",
         #  W1676b (M20, round 1790)
         "scripts/tester_live.py": "the live pass's gate, session and re-send (refuses a live check that does not allow)",
+        #  CHANGED ON PURPOSE (G103, 2026-12-23): the twenty tester roles' map, order and deploy steps, none a census
+        "scripts/tester_slices.py": "which tester roles use each audit slice, and what each is handed (refuses a slice "
+                                    "that names no role)",
+        "scripts/tester_run_sheet.py": "the Owner's order from the final audit to the live pass, and which stage is next",
+        "scripts/tester_runbook.py": "the deployment tester's drills, run against a sandbox only",
         #  CHANGED ON PURPOSE (W1952, P6.16 clause 3, round 1952, 2026-12-04): the Owner's command for the speech model's slot (OQ19)
         "scripts/recitation_model_setting.py": "writes the Owner's model setting outside the tree, and shows the slot",
         #  CHANGED ON PURPOSE (W2400, merged round D01, review 1, 2026-12-04): a renderer, not a census
@@ -137530,11 +137535,16 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
     same = lambda raw: store.read_bytes() == raw  # noqa: E731
 
     #  1. THE REGISTRY
+    #  CHANGED ON PURPOSE (G103, the Owner's ruling 1 of 2026-12-23): nine roles beside the eleven, twenty in all
     IDS = ("teacher", "adult-learner", "child-learner", "scholar", "enterprise-participant", "science-reviewer",
-           "law-reviewer", "care-reviewer", "employment-reviewer", "enterprise-founder", "funder")
+           "law-reviewer", "care-reviewer", "employment-reviewer", "enterprise-founder", "funder",
+           "owner-administrator", "developer", "deployment-operations", "commercial", "prospective-customer",
+           "parent-guardian", "disabled-user", "misuse-tester", "support-moderation")
     assert testers.ROLE_IDS == IDS and tuple(r["id"] for r in testers.TESTER_ROLES) == IDS, testers.ROLE_IDS
     FIELDS = {"id", "label", "stands_for", "areas", "main_task", "main_task_routes", "public_routes", "admin_until",
-              "waits_on", "never", "feedback_questions", "live", "persona", "task"}
+              "waits_on", "never", "feedback_questions", "live", "persona", "task",
+              #  G103: the account a role holds, its variants, its journeys and its runbook drills
+              "account", "variants", "journeys", "runbook"}
     for r in testers.TESTER_ROLES:
         assert set(r) == FIELDS, (r["id"], sorted(set(r) ^ FIELDS))
         for k in ("label", "stands_for", "areas", "main_task", "main_task_routes", "never", "feedback_questions",
@@ -137546,7 +137556,12 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         assert all(re.fullmatch(r"[a-z][a-z-]*", q) and t.strip().endswith("?") for q, t in qs), r["id"]
         for k in ("stands_for", "main_task"):
             assert not re.search(r"FU-\d|\bW\d{3,}|/api/|[_{}]", r[k]), (r["id"], k, "names a row or code")
-    assert [r["id"] for r in testers.TESTER_ROLES if not r["live"]] == ["child-learner"] == list(testers.SANDBOX_ONLY)
+    #  CHANGED ON PURPOSE (G103): six roles are filled in a sandbox only, the Owner's among them; the child learner is one
+    assert sorted(r["id"] for r in testers.TESTER_ROLES if not r["live"]) == sorted(testers.SANDBOX_ONLY) == [
+        "child-learner", "deployment-operations", "misuse-tester", "owner-administrator", "parent-guardian",
+        "support-moderation"]
+    assert {r["id"]: r["account"] for r in testers.TESTER_ROLES if r["account"] != "reviewer"} == {
+        "owner-administrator": "admin"}, "a tester role but the Owner's holds more than a reviewer's account"
     assert (testers.TESTER_ROLE_FIELD, testers.SYNTHETIC, testers.AI_SIMULATED) == ("tester_role", "synthetic",
                                                                                     "ai_simulated")
     label = testers.AI_SIMULATED_LABEL
@@ -137645,6 +137660,17 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
             admins = core.require_admin.__name__ in names
             #  both directions: an administrator's route is declared with its row, and a declared one is an
             #  administrator's (once the row's fix opens it, the declaration must go)
+            #  CHANGED ON PURPOSE (G103): the Owner role holds an administrator's account, in a sandbox only, so its
+            #  administrator's routes wait on no row; every other role is held to the rule as before
+            if r["account"] == "admin":
+                assert not declared and r["id"] in testers.SANDBOX_ONLY, (r["id"], "an administrator's role outside a sandbox")
+                continue
+            #  CHANGED ON PURPOSE (G103): the misuse tester asks an administrator's route in order to be refused; it
+            #  waits on no row, and every one of its steps on that route expects the refusal
+            asked = [st["expect"]["status"] for st in r["task"]["steps"] if (st["method"], st["route"]) == (m, p)]
+            if r["id"] == testers.MISUSE_ROLE and admins and (m, p) not in declared:
+                assert asked and set(asked) == {403}, (r["id"], "an administrator's route it does not expect refused", m, p)
+                continue
             assert admins == ((m, p) in declared), (r["id"], "an administrator's route, declared or not", m, p, admins)
         for title in set(declared.values()):
             assert title in r["waits_on"], (r["id"], "an administrator's route waits on a title not listed")
@@ -137671,7 +137697,7 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
     #  task is complete, and names only routes that exist on this tree and are the role's own; every value it refers
     #  to is the account's name, a value the sandbox's seed makes, or an earlier step's answer; nothing in it decides,
     #  approves, releases, pays, settles or allocates
-    STEP_KEYS = {"id", "method", "route", "params", "query", "body", "expect", "check", "reads_outside"}
+    STEP_KEYS = {"id", "method", "route", "params", "query", "body", "expect", "check", "reads_outside", "account"}
     forbidden = re.compile(r"/decide|/roster|/approve|/release|/purchase|/settle|/allocat|/payout|"
                            r"/contribute/(?:zakat|sponsor)|/propose-|/revoke|/reverse")
     for r in testers.TESTER_ROLES:
@@ -137690,7 +137716,10 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
             assert re.fullmatch(r"[a-z][a-z-]*", sid) and sid not in done, (r["id"], "a step's id", sid)
             assert op in own and op in ops and f"{op[0]} {op[1]}" in mounted, (r["id"], sid, "a route not the "
                                                                               "role's, or not on the tree", op)
-            assert not forbidden.search(op[1]), (r["id"], sid, "a step that decides, releases or moves money")
+            #  G103: the lists of what waits for release are read (a GET), never decided; the words are the writes'
+            assert not forbidden.search(op[1]) or op == ("GET", "/api/v1/release-lists"), (
+                r["id"], sid, "a step that decides, releases or moves money")
+            assert st["account"] in ("own", "review"), (r["id"], sid, "a step sent as nobody named")
             assert set(st["params"]) == set(re.findall(r"\{(\w+)\}", op[1])), (r["id"], sid, "a path parameter")
             assert isinstance(st["query"], dict) and (st["body"] is None or isinstance(st["body"], dict)), (
                 r["id"], sid)
@@ -137973,7 +138002,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
     for x, r in zip(sv["roles"], testers.TESTER_ROLES):
         assert (x["label"], x["stands_for"], x["main_task"], x["live"]) == (
             r["label"], r["stands_for"], r["main_task"], r["live"]), r["id"]
-        assert x["invitable_here"] == (r["id"] != "child-learner") and x["invitable_basis"], r["id"]
+        #  CHANGED ON PURPOSE (G103): the six sandbox-only roles, and the account the role is invited with
+        assert x["invitable_here"] == (r["id"] not in testers.SANDBOX_ONLY) and x["invitable_basis"], r["id"]
+        assert x["account"] == r["account"], r["id"]
     monkeypatch.setenv("AUTH_ENABLED", "false")
     refused(client.get("/api/v1/auth/tester-roles"), 409, inv.NOTHING_TO_INVITE_INTO, "the roles with sign-in off")
     monkeypatch.setenv("AUTH_ENABLED", "true")
@@ -138172,7 +138203,7 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
     logged = caplog.text + "\n".join(f"{x.getMessage()} {x.args!r}" for x in caplog.records)
     assert caplog.records, "nothing was captured from the log, so the log was not looked at"
     secret = [t for t in issued] + [f"/set-password#token={t}" for t in issued] + typed
-    long_enough = len(issued) == 24 and all(len(t) >= 43 for t in issued)   # twenty for the ten, four more
+    long_enough = len(issued) == 32 and all(len(t) >= 43 for t in issued)   # CHANGED ON PURPOSE (G103): twenty-eight for the fourteen live roles, four more
     assert long_enough, "the invitations did not each issue a token of 43 characters or more"
     leaked = [i for i, s in enumerate(secret) if s in logged]
     assert leaked == [], ("a token, a link or a password is in a log record", leaked)
@@ -139320,7 +139351,9 @@ def _m05_accounts(client, monkeypatch, tmp_path, roles=None):
     h = {"admin": bearer("admin"), "user": bearer("m05-user"), "viewer": bearer("m05-viewer")}
 
     def invited(email, name, tester_role, synthetic):
-        ask = {"name": name, "email": email, "role": "reviewer", "synthetic": synthetic}
+        #  CHANGED ON PURPOSE (G103): the Owner role holds an administrator's account, invited in a sandbox only
+        ask = {"name": name, "email": email, "role": testers.account_role(tester_role) if tester_role else "reviewer",
+               "synthetic": synthetic}
         if tester_role:
             ask["tester_role"] = tester_role
         got = client.post("/api/v1/auth/invite", headers=h["admin"], json=ask)
@@ -139498,7 +139531,7 @@ def test_w1674_each_role_leaves_feedback_on_its_own_form_labelled_where_it_is_sh
 
     #  5. COUNTS: apart, and never one figure that adds them
     c = every["counts"]
-    assert (c["people"], c["ai_simulated"]) == (2, 11), c
+    assert (c["people"], c["ai_simulated"]) == (2, 20), c      # CHANGED ON PURPOSE (G103): twenty roles
     assert c["by_form"]["law-reviewer"] == {"people": 1, "ai_simulated": 1} and c["by_form"]["general"] == {
         "people": 1, "ai_simulated": 0}
 
@@ -139515,7 +139548,7 @@ def test_w1674_each_role_leaves_feedback_on_its_own_form_labelled_where_it_is_sh
     monkeypatch.setattr(testers, "evidence_of_a_person", lambda rec: True)
     moved = inbox().json()["counts"]
     monkeypatch.setattr(testers, "evidence_of_a_person", real_rule)
-    assert (moved["people"], moved["ai_simulated"]) == (13, 0), "the people's count does not follow evidence_of_a_person"
+    assert (moved["people"], moved["ai_simulated"]) == (22, 0), "the people's count does not follow evidence_of_a_person"
 
     #  6. TRIAGE
     pid, aid = p["feedback_id"], a["feedback_id"]
@@ -139802,8 +139835,12 @@ def _m05_fake_sandbox(sb, root, seed="0" * 31 + "1", pass_n=1, configuration="fl
     sb._secret_write(root, "seed", seed)
     sb._secret_write(root, "admin_password", "m05 admin password")
     sb._secret_write(root, "jwt_secret", "m05 jwt")
-    sb._secret_write(root, "accounts.json", json.dumps({r["persona"]["email"]: {
-        "password": f"m05 pw {r['id']}", "refresh_token": "", "role": r["id"]} for r in testers.TESTER_ROLES}))
+    #  CHANGED ON PURPOSE (G103): and the review accounts that the held steps are sent as
+    sb._secret_write(root, "accounts.json", json.dumps({
+        **{r["persona"]["email"]: {"password": f"m05 pw {r['id']}", "refresh_token": "", "role": r["id"]}
+           for r in testers.TESTER_ROLES},
+        **{sb.review_name(i): {"password": f"m05 pw review {i}", "refresh_token": "", "role": f"review:{i}"}
+           for i in sb.review_roles()}}))
     sb._secret_write(root, "canaries.json", json.dumps([{"owner": "other-person", "store": "feedback",
                                                          "token": "canary-" + sb.derived(seed, 0)}]))
     sb.write_marker(root, {"kind": sb.KIND, "synthetic": True, "pass": pass_n, "configuration": configuration,
@@ -140021,10 +140058,10 @@ def test_w1675_the_persona_run_drives_a_loopback_sandbox_of_synthetic_records_an
     users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
     for r in testers.TESTER_ROLES:
         u = users[r["persona"]["email"]]
-        assert (u["role"], u["tester_role"], u["synthetic"], u["status"]) == ("reviewer", r["id"], True, "active") or \
-            (u["role"], u["tester_role"], u["synthetic"]) == ("reviewer", r["id"], True), (r["id"], u.get("status"))
+        #  CHANGED ON PURPOSE (G103): the Owner role's account is an administrator's, in the sandbox only
+        assert (u["role"], u["tester_role"], u["synthetic"]) == (r["account"], r["id"], True), (r["id"], u.get("status"))
     assert users[sb.OTHER_PERSON]["synthetic"] is True and not users[sb.OTHER_PERSON].get("tester_role")
-    assert len(made) == 12
+    assert len(made) == 21          # CHANGED ON PURPOSE (G103): the twenty testers and the other person
     held = json.loads(sb.secret(acc_box, "accounts.json"))
     secret_words = [v["password"] for v in held.values()] + [v["refresh_token"] for v in held.values()]
 
@@ -140048,6 +140085,11 @@ def test_w1675_the_persona_run_drives_a_loopback_sandbox_of_synthetic_records_an
             if m == "GET" and "{" not in p:
                 line = sess.send("GET", p)
                 private = [x for x in line["canary_hits"] if x.split(": ", 1)[1] not in sb.PUBLIC_STORES]
+                #  CHANGED ON PURPOSE (G103): the Owner role is an administrator's account in a sandbox only, and an
+                #  administrator's page shows everyone's records; every other role is held to the rule as before
+                if r["account"] == "admin":
+                    assert r["id"] in testers.SANDBOX_ONLY
+                    continue
                 assert private == [], (r["id"], p, "another account's record answered to a persona", private)
 
     #  6. THE SCREENS, on a stand-in network that counts every call
@@ -140317,12 +140359,14 @@ class _M05SpecServer(_M05Fake):
         super().__init__()
         import secrets
         self.salt, self.figure, self.sent = secrets.token_hex(4), figure, []
-        self.issued = ["m05listing01", "m05entity01", "m05offer01", "m05qepentity1"]    # the seed's, said as public
+        self.issued = ["m05listing01", "m05entity01", "m05offer01", "m05qepentity1", "m05change01",
+                       "m05childname", "m05notyours1"]                                  # the seed's, said as public
+        self.who, self.turn = {}, {}      # G103: who each token is, and how often each asked for what two steps ask
         from agentic_core.auth import testers
         self.specs = {}
         for r in testers.TESTER_ROLES:
             for s in r["task"]["steps"]:
-                self.specs.setdefault((s["method"], s["route"]), []).append(s)
+                self.specs.setdefault((s["method"], s["route"]), []).append({**s, "role": r["id"]})
 
     def __call__(self, method, url, headers, body):
         import json
@@ -140330,8 +140374,17 @@ class _M05SpecServer(_M05Fake):
         import time
         import urllib.parse
         path = urllib.parse.urlsplit("/" + url.split("://", 1)[-1].split("/", 1)[-1]).path
-        if "/api/v1/auth/" in path:
-            return super().__call__(method, url, headers, body)
+        if "/api/v1/auth/" in path and (method, path) not in self.specs:
+            got = super().__call__(method, url, headers, body)
+            if path.endswith("/token"):              # G103: who signed in, so a step's answer is its own role's
+                told = body.decode() if isinstance(body, bytes) else str(body or "")
+                form = urllib.parse.parse_qs(told) or {}
+                name = (form.get("username") or [""])[0]
+                self.who[json.loads(got[2])["access_token"]] = name
+            elif path.endswith("/refresh") and got[0] == 200:
+                old = "m05-access-" + json.loads(body)["refresh_token"].rsplit("-", 1)[-1]
+                self.who[json.loads(got[2])["access_token"]] = self.who.get(old, "")
+            return got
         self.calls.append((method, path))
         self.sent.append((method, path, body))
         spec, alike = None, []
@@ -140342,6 +140395,22 @@ class _M05SpecServer(_M05Fake):
                 for s in specs:                         # the religious refusal: the spec step whose body matches
                     if s["body"] and isinstance(s["body"], dict) and s["body"].get("subject", "") in body_text:
                         spec = s
+                #  CHANGED ON PURPOSE (G103): twenty roles ask one route for different outcomes, so the answer is
+                #  the asking role's own step: by who is signed in, then by the fields sent, then by turn
+                token = str((headers or {}).get("Authorization", "")).rpartition(" ")[2]
+                name = self.who.get(token, "")
+                mine = [s for s in specs if name and (
+                    name == f"ai-tester-{s['role']}@example.com" if s["account"] == "own" else
+                    name == f"ai-tester-review-{s['role']}")]
+                if mine:
+                    keys = sorted(json.loads(body_text)) if body_text.startswith("{") else []
+                    same = [s for s in mine if sorted(s["body"] or {}) == keys] or mine
+                    said = [s for s in same if not (s["body"] or {}).get("subject") or
+                            s["body"]["subject"] in body_text] or same
+                    at = self.turn.setdefault((name, method, route, tuple(keys), len(said)), [0])
+                    spec = said[min(at[0], len(said) - 1)]
+                    at[0] += 1
+                    alike = said
                 break
         made = f"{self.salt}{len(self.issued):04d}aa"
         self.issued.append(made)
@@ -140365,7 +140434,11 @@ def _m05_run_specs(sb, th, ta, root, server, roles=None):
     from agentic_core.auth import testers
     sb._secret_write(root, "needs.json", json.dumps({
         "enterprise-participant": {"listing": "m05listing01", "own_entity": "m05entity01", "offer": "m05offer01"},
-        "funder": {"qep_entity": "m05qepentity1"}}))
+        "funder": {"qep_entity": "m05qepentity1"},
+        #  G103: the seed's records for the new roles
+        "owner-administrator": {"change": "m05change01"},
+        "parent-guardian": {"child": "m05childname"},
+        "misuse-tester": {"child": "m05childname", "not_yours": "m05notyours1"}}))
     for r in testers.TESTER_ROLES:
         if roles is not None and r["id"] not in roles:
             continue
@@ -140530,6 +140603,10 @@ def test_w1675b_each_task_run_replays_to_the_same_outcome_and_the_calibration_se
         assert any(c["step"] is None and c["id"] == f"TC-{r['id']}-explore" for c in mine), r["id"]
         shown = {s for c in cal["planted"] if r["id"] in c["roles"] and c["task"] == r["task"]["id"]
                  for s in c["shows_at"]}
+        #  G103: a plant one role is scored on can show at another role's step too (two roles read one route): the set
+        #  says where, and that step is no clean case, so a true flag there is never counted a false alarm
+        shown |= {s for c in cal["planted"] for a in c.get("shows_also", ()) if a["role"] == r["id"]
+                  for s in a["steps"]}
         assert {c["step"] for c in mine if c["step"] is not None} == set(range(1, steps_of[r["id"]] + 1)) - shown, \
             (r["id"], "the clean steps are not the spec's steps no plant shows at")
         assert all(c["step"] is None or 1 <= c["step"] <= steps_of[r["id"]] for c in mine)
@@ -149045,8 +149122,9 @@ def test_w1676b_the_verifiers_confirm_only_what_reproduced_and_the_live_pass_sta
     assert re.fullmatch(r"[0-9a-f]{40}", head) and re.fullmatch(r"[0-9a-f]{40}", parent)
     base, budget = "https://example.com", {"per_persona": 10, "total": 100}
     done = [{"id": "FU-1991", "status": "done"}]
-    live_ids = [r["id"] for r in testers.TESTER_ROLES if r["id"] != "child-learner"]
-    assert tl.live_roles() == live_ids and len(live_ids) == 10 and "child-learner" not in live_ids
+    live_ids = [r["id"] for r in testers.TESTER_ROLES if r["id"] not in testers.SANDBOX_ONLY]
+    #  CHANGED ON PURPOSE (G103): fourteen of the twenty roles may run live; six are a sandbox's only
+    assert tl.live_roles() == live_ids and len(live_ids) == 14 and not set(live_ids) & set(testers.SANDBOX_ONLY)
 
     def ready():
         d, dg = _m20_live_ledger(tp, (parent, parent))
@@ -149162,7 +149240,10 @@ def test_w1676b_the_verifiers_confirm_only_what_reproduced_and_the_live_pass_sta
     #  4. THE LIVE MODE of the persona pass
     pj = (root / "scripts/workflows/persona_pass.js").read_text(encoding="utf-8")
     pt = (root / "apps/workstation-superapp/src/audit/PersonaPass.test.ts").read_text(encoding="utf-8")
-    assert "const LIVE_IDS = ROLE_IDS.filter(id => id !== 'child-learner')" in pj
+    #  CHANGED ON PURPOSE (G103): the live roles are every role but the six sandbox-only ones, listed as the registry's
+    assert "const LIVE_IDS = ROLE_IDS.filter(id => !SANDBOX_ONLY_IDS.includes(id))" in pj
+    only = re.findall(r"'([a-z-]+)'", pj.split("const SANDBOX_ONLY_IDS = [", 1)[1].split("]", 1)[0])
+    assert sorted(only) == sorted(testers.SANDBOX_ONLY) and "child-learner" in only
     assert "persona_pass live never runs the child learner" in pj and "Touch nothing that is not your own account's" in pj
     assert "${LIVE ? `${LIVE_SITE}" in pj and tl.LIVE_WORDS.split("{base}")[1] in pj
     assert "the persona pass\\'s live mode (W1676b, built in M20)" in pt and "never runs the child learner" in pt
@@ -169348,6 +169429,16 @@ def test_w1975_the_tester_seed_makes_the_offer_and_the_programme_entity_as_anoth
     monkeypatch.setattr(testers, "in_tester_sandbox", lambda *a: True)
     tr = th.client_transport(client)
     sb.accounts(box, tr, "http://127.0.0.1:1")
+    #  CHANGED ON PURPOSE (G103): the participant's Centre step is sent as a review account, made by the platform's own
+    #  command (in process here; in its own code copy when a sandbox is built)
+    from agentic_core.auth import review_accounts as _ra
+
+    def _maker(_root, asks):
+        for a in asks:
+            _acct, why = _ra.make(a["name"], mode=a["mode"], guardian=a.get("guardian"),
+                                  hashed=None if a["mode"] == "child" else core._pwd_ctx.hash(a["password"]))
+            assert not why, why
+    sb.review_accounts(box, _maker)
     monkeypatch.setattr(testers, "in_tester_sandbox", real_inside)
     sb.seed(box, tr, "http://127.0.0.1:1")
     needs = json.loads(sb.secret(box, "needs.json"))

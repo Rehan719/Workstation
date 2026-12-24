@@ -107,6 +107,7 @@ from agentic_core.api._strict_models import STRICT
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.auth.core import auth_enabled, get_current_user, request_owner_id, require_admin
+from agentic_core.auth.testers import AI_SIMULATED, DECISION_COUNTED, NOT_A_DECISION, decision_mark    # G103
 from agentic_core.organism.biobus import biobus
 
 router = APIRouter(prefix="/api/v1/cca", tags=["change-control-agency"])
@@ -2911,13 +2912,16 @@ async def review_change(cca_id: str, req: ReviewDecision,
         fresh.pop("recommendation", None)   # superseded by the decision; the held audit entry keeps it
         fresh["status"] = decision
         fresh["decision"] = decision
+        for _k103 in (AI_SIMULATED, DECISION_COUNTED, "decision_said"):
+            fresh.pop(_k103, None)
+        fresh.update(decision_mark(user))               # G103 - a tester's decision is marked, and never counted
         stamp_decision_digest(fresh)                    # W1763 - the body this decision read
         #  P3.30 r5 - written AFTER the decision, from it; a change the method gate never withheld gets none
         _acct_r5 = _decision_account(fresh, decision, decision_source, _review_why_r5)
         if _acct_r5:
             fresh["decision_account"] = _acct_r5
         trail.append({"event": decision, "ts": now, "by": principal, "by_verified": _verified(user),
-                      **_decider_and_submitter(fresh, principal, _verified(user)),
+                      **_decider_and_submitter(fresh, principal, _verified(user)), **decision_mark(user),
                       "via": "admin_override" if req.override_decision else "review_request",
                       "decided_by": ("admin_override" if decision_source == "admin_override"
                                      else "cca_ai_model_marker" if decision_source == "model_decision_marker"
@@ -2948,7 +2952,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
                        else "organism_health_threshold_rule")
         _common = {**_decision_fields(c), "decision_source": decision_source, "decided_by": _decided_by,
                    "via": "admin_override" if req.override_decision else "review_request",
-                   "by": principal, "by_verified": _verified(user),
+                   "by": principal, "by_verified": _verified(user), **decision_mark(user),
                    **({"follows_rejection": c["follows_rejection"].get("cca_id")}
                       if isinstance(c.get("follows_rejection"), dict) else {}),
                    **({"notes": req.reviewer_notes[:200]} if req.override_decision and req.reviewer_notes else {})}
@@ -2980,6 +2984,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
         "awaiting_board_ratification": awaiting,
         **({"decision_body_sha256": c[DECISION_DIGEST_KEY]} if c.get(DECISION_DIGEST_KEY) and not held else {}),  # W1763
         **({"decision_account": c["decision_account"]} if c.get("decision_account") else {}),   # P3.30 r5
+        **(decision_mark(user) if not held else {}),                                             # G103
         **({"ueg_logged": ueg_logged} if ueg_logged is not None else {}),
     }
 
@@ -3037,6 +3042,9 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
     c = _load_change(cca_id)
     if not c:
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
+    if c.get(DECISION_COUNTED) is not None and c.get(DECISION_COUNTED) is not True:
+        #  G103 - an approval or a ratification an AI tester's account made is no decision: nothing acts on it
+        raise HTTPException(status_code=409, detail=f"Not implemented: {NOT_A_DECISION}")
     if c["status"] != "approved":
         raise HTTPException(status_code=400, detail=f"Change must be approved before implementation. Status: {c['status']}")
     if awaiting_board_ratification(c):
@@ -3291,7 +3299,8 @@ def pending_ratifications() -> list[dict]:
     return rows
 
 
-def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verified: bool) -> dict:
+def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verified: bool,
+                  made_by: dict | None = None) -> dict:
     """W464 (FU-012) — record the Board's ratification decision on a change awaiting it: the Owner's direction, recorded
     by the Board (no model decides it — the Chief has no twin model). Compare-and-set under the record's lock: the
     change must still be approved, by a review, and not already ratified — so a ratification can never race an
@@ -3302,6 +3311,7 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
         raise HTTPException(status_code=422, detail="decision must be 'ratify' or 'refuse'.")
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     seen: dict = {}
+    mark103 = decision_mark(made_by)
 
     def _ratify(fresh: dict) -> None:
         if not awaiting_board_ratification(fresh):
@@ -3324,21 +3334,23 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
             **_decider_and_submitter(fresh, principal, verified),
             "approval_decision_source": approval_source(fresh),
             "body_sha256": body_digest(fresh)}                  # W1763 - the body the Board ratified or refused
+        fresh["board_ratification"].update(mark103)
+        fresh.update(mark103)                                  # G103 - a tester's ratification is never counted as one
         trail = fresh.setdefault("audit_trail", [])
         if decision == "ratify":
-            trail.append({"event": "board_ratified", "ts": now, "by": principal, "by_verified": verified,
+            trail.append({**mark103, "event": "board_ratified", "ts": now, "by": principal, "by_verified": verified,
                           "on_owner_direction": True})
         else:
             fresh["status"] = "rejected"
             fresh["decision"] = "rejected"
             fresh["decision_source"] = "board_refusal"
             fresh["reviewed_at"] = now
-            trail.append({"event": "board_ratification_refused", "ts": now, "by": principal, "by_verified": verified,
+            trail.append({**mark103, "event": "board_ratification_refused", "ts": now, "by": principal, "by_verified": verified,
                           "on_owner_direction": True, "approval_decision_source": seen["approval_decision_source"]})
 
     c = _update_change(cca_id, _ratify)
     _event = {**_decision_fields(c), "approval_decision_source": seen.get("approval_decision_source"),
-              "by": principal, "by_verified": verified, "on_owner_direction": True,
+              "by": principal, "by_verified": verified, "on_owner_direction": True, **mark103,
               **({"notes": notes[:200]} if notes else {}), "status_after": c.get("status")}
     if decision == "ratify":
         ueg_logged = _log_decision_on(cca_id, {"type": "board.change_ratified", **_event,
@@ -3352,7 +3364,7 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
     except Exception:
         pass
     return {"cca_id": cca_id, "decision": "ratified" if decision == "ratify" else "refused",
-            "status": c.get("status"), "by": principal, "by_verified": verified, "ueg_logged": ueg_logged,
+            "status": c.get("status"), "by": principal, "by_verified": verified, "ueg_logged": ueg_logged, **mark103,
             "decision_body": seen.get("decision_body"),           # W1763
             "note": ("Ratified — the approval stands; the change may now be implemented (a HIGH change still needs a "
                      "recorded §17.5 pre-validation PASS)." if decision == "ratify" else

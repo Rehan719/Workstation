@@ -752,6 +752,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3038 (G84, FU-2924): a caller on the approved-callers list is admitted only while you have signed its
     admission; for any caller listed before G84, `python -m agentic_core.interop peers sign-digest PEER_ID`, sign it
     and type it into `peers signature PEER_ID`, or say none is listed. Default if you do nothing: it is refused.
+  - FU-3048 (G103): the Science reviewer among the AI testers cannot do its main task until a qualified reviewer sets
+    up the hazard screen. Have that done first, or rule that its composing steps are left out of the passes until then.
+    Default if you say nothing: the screen stays closed and that role's task counts as not done.
+  - FU-3049 (G103): the live pass's request limits were set for ten roles, and fourteen may now run live. Recommended:
+    keep the hundred requests and lower a live role's own stop from eight to seven, or run it over two days. Default if
+    you say nothing: the limits stay, and the live pass may stop before its last roles.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

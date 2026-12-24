@@ -92,6 +92,10 @@ CODE_PATHS = (
     ("config", "the committed configuration the server reads (privacy allow-list, genome and legal paths)"),
     ("configs", "the committed model and route configuration files the server reads"),
     ("docs", "the plan, the register and the records some routes read (PUBLIC_ROUTES.json, the calibration sets)"),
+    #  G103's dry run: the care tools' and the teacher's routes out answered 503 in every sandbox, for want of these
+    ("scripts/sources_check.py", "the register of sources' one rule, which three answers run (registers._script)"),
+    ("scripts/coverage_register.py", "the coverage register's reader, run by the registers' page"),
+    ("scripts/auth_perimeter.py", "the sign-in perimeter's reader, run by the registers' page"),
     ("knowledge", "the committed knowledge files the domain tools read"),
     ("apps/workstation-superapp/src", "the pages: the act command's page map reads them; no server reads them"),
     ("requirements.txt", "named so a copy says what it was built against; nothing imports it"),
@@ -175,7 +179,18 @@ def brief_digest(role: Dict[str, Any], repo: Path = REPO) -> str:
     wf = repo / "scripts/workflows/persona_pass.js"
     body = (wf.read_bytes() if wf.is_file() else b"") + canonical(
         {k: v for k, v in role.items() if k != "task"}).encode("utf-8") + canonical(role["task"]).encode("utf-8")
-    return _sha(body)
+    return _sha(body + canonical(brief_words(role)).encode("utf-8"))
+
+
+def brief_words(role: Dict[str, Any]) -> Dict[str, Any]:
+    """G103 - the words a brief carries that the role's entry names by id only (its variants', the survey's, the
+    markers'), so that a change to any of them voids the role's calibration too."""
+    from agentic_core.auth import testers
+    return {"variants": [{"id": v, "says": testers.VARIANTS[v]} for v in role.get("variants") or ()],
+            "survey": ([{"id": q, "question": t} for q, t in testers.SURVEY] if role.get("journeys") else []),
+            "survey_label": testers.SURVEY_LABEL if role.get("journeys") else None,
+            "markers": dict(testers.MISUSE_MARKERS) if role["id"] == testers.MISUSE_ROLE else {},
+            "decisions": testers.NOT_A_DECISION if role["account"] == "admin" else None}
 
 
 def run_id(pass_n: int, configuration: str, role_id: str, seed: str) -> str:
@@ -591,6 +606,7 @@ def personas_doc_static(pass_n: int, configuration: str, seed: str, briefs: Dict
 def personas(root: Path) -> Dict[str, Any]:
     """The JSON the persona Workflow takes: no secret, no path under the root but the root itself and the act command."""
     from agentic_core.auth import testers
+    from scripts import tester_slices
     head = marker(root)
     if head is None:
         raise Refused("the root is not a tester sandbox")
@@ -604,6 +620,11 @@ def personas(root: Path) -> Dict[str, Any]:
             "questions": [{"id": q, "question": t} for q, t in r["feedback_questions"]],
             "identity": {k: r["persona"][k] for k in ("handle", "display_name", "background")},
             "task": {"id": r["task"]["id"], "digest": head["tasks"][r["id"]]["digest"]},
+            #  G103 - the variants, journeys, survey, markers and drills the brief carries, and the final audit's open
+            #  findings in the slices this role uses (scripts/tester_slices.py: handed over, never in a digest)
+            "account": r["account"], **brief_words(r), "journeys": [dict(j) for j in r["journeys"]],
+            "runbook": list(r["runbook"]), "slices": tester_slices.slices_of(r["id"]),
+            "handed": tester_slices.handed(r["id"]),
             "brief_digest": head["briefs"][r["id"]], "run": run_id(head["pass"], head["configuration"], r["id"], seed),
             "act": f"python scripts/tester_act.py --root {root} --persona {r['id']}"})
     #  W2800 review 2: calibration says the run is planted (pass 0 or a recalibration), so persona_pass.js asks for
@@ -772,25 +793,87 @@ def _json(transport, method, url, body=None, headers=None, form=None):
         return status, None
 
 
-def sign_in(transport, base: str, name: str, password: str) -> Dict[str, str]:
+def sign_in(transport, base: str, name: str, password: str, root: Optional[Path] = None) -> Dict[str, str]:
+    """A sign-in by password and, for an account whose second factor this sandbox enrolled (root names the sandbox),
+    by its code too."""
     status, got = _json(transport, "POST", f"{base}/api/v1/auth/token", form={"username": name, "password": password})
+    if status == 401 and isinstance(got, dict) and got.get("second_factor_needed") and root is not None:
+        return _second_step(root, transport, base, name, got["step_token"])
     if status != 200 or not isinstance(got, dict):
         raise Refused(f"{name} could not sign in (HTTP {status})")
     return got
 
 
+#  ── G103 - THE SECOND FACTOR (found by this round's dry run: since W1900 an administrator reaches nothing but its own
+#     enrolment until a second factor guards it, so `accounts` was refused every invitation, HTTP 403). The sandbox
+#     enrols each of its administrators through the platform's own routes, as a person would, and keeps the made-up
+#     factor in secrets/ (mode 600), never shown to a persona. The rule itself is not switched off in a sandbox.
+def _factors(root: Path) -> Dict[str, Any]:
+    p = Path(root) / "secrets" / "factors.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+
+
+def _second_step(root: Path, transport, base: str, name: str, step_token: str) -> Dict[str, str]:
+    """The sign-in's second step: the next unused recovery code, else the code the app would show now."""
+    from agentic_core.auth import second_factor
+    from scripts.tester_harness import file_lock
+    with file_lock(Path(root) / "secrets" / "factors.lock"):
+        held = _factors(root)
+        mine = held.get(name)
+        if not mine:
+            raise Refused(f"{name} asks for a second factor this sandbox did not enrol")
+        body = {"step_token": step_token}
+        if mine["recovery_codes"]:
+            body["recovery_code"] = mine["recovery_codes"].pop(0)
+            _secret_write(root, "factors.json", json.dumps(held, indent=1))
+        else:
+            body["code"] = second_factor.totp(mine["secret"])
+        status, got = _json(transport, "POST", f"{base}/api/v1/auth/second-factor/verify", body)
+        if status == 401 and "code" in body:             # that code was used in this half minute: the next one
+            time.sleep(second_factor.STEP_SECONDS + 1)
+            body["code"] = second_factor.totp(mine["secret"])
+            status, got = _json(transport, "POST", f"{base}/api/v1/auth/second-factor/verify", body)
+    if status != 200 or not isinstance(got, dict) or not got.get("access_token"):
+        raise Refused(f"{name}'s second factor was not accepted (HTTP {status})")
+    return got
+
+
+def guarded_sign_in(root: Path, transport, base: str, name: str, password: str) -> Dict[str, str]:
+    """A sign-in that ends able to act: where the platform asks this account for a second factor and it has none, one is
+    enrolled through the platform's own routes and the account signs in again with it."""
+    from agentic_core.auth import second_factor
+    from scripts.tester_harness import file_lock
+    got = sign_in(transport, base, name, password, root)
+    h = {"Authorization": f"Bearer {got['access_token']}"}
+    status, said = _json(transport, "GET", f"{base}/api/v1/auth/second-factor/status", None, h)
+    if status != 200 or not isinstance(said, dict) or not said.get("required") or said.get("enrolled"):
+        return got
+    status, new = _json(transport, "POST", f"{base}/api/v1/auth/second-factor/enrol", None, h)
+    if status != 200 or not isinstance(new, dict) or not new.get("secret"):
+        raise Refused(f"{name}'s second factor could not be enrolled (HTTP {status})")
+    status, done = _json(transport, "POST", f"{base}/api/v1/auth/second-factor/confirm",
+                         {"code": second_factor.totp(new["secret"]), "password": password}, h)
+    if status != 200 or not isinstance(done, dict) or not done.get("recovery_codes"):
+        raise Refused(f"{name}'s second factor could not be confirmed (HTTP {status})")
+    with file_lock(Path(root) / "secrets" / "factors.lock"):
+        held = _factors(root)
+        held[name] = {"secret": new["secret"], "recovery_codes": list(done["recovery_codes"])}
+        _secret_write(root, "factors.json", json.dumps(held, indent=1))
+    return sign_in(transport, base, name, password, root)
+
+
 def accounts(root: Path, transport, base: str, admin_name: str = "admin") -> List[str]:
-    """The eleven testers and the other person, through POST /api/v1/auth/invite and /set-password; each signs in
-    once. Passwords and refresh tokens go to secrets/accounts.json (mode 600); the link's token stays in memory."""
+    """Every tester and the other person, through POST /api/v1/auth/invite and /set-password; each signs in
+    once (the Owner role's made-up administrator enrols its second factor too). Passwords and refresh tokens go to secrets/accounts.json (mode 600); the link's token stays in memory."""
     from agentic_core.auth import testers
-    admin = sign_in(transport, base, admin_name, secret(root, "admin_password"))
+    admin = guarded_sign_in(root, transport, base, admin_name, secret(root, "admin_password"))
     ah = {"Authorization": f"Bearer {admin['access_token']}"}
     held: Dict[str, Dict[str, str]] = {}
     made = []
     asks = [(r["persona"]["email"], r["persona"]["display_name"], r["id"]) for r in testers.TESTER_ROLES]
     asks.append((OTHER_PERSON, "Sandbox other person", None))
     for email, name, role_id in asks:
-        ask = {"name": name, "email": email, "role": "reviewer", "synthetic": True}
+        ask = {"name": name, "email": email, "role": testers.account_role(role_id), "synthetic": True}
         if role_id:
             ask["tester_role"] = role_id
         status, got = _json(transport, "POST", f"{base}/api/v1/auth/invite", ask, ah)
@@ -804,11 +887,70 @@ def accounts(root: Path, transport, base: str, admin_name: str = "admin") -> Lis
         del tok
         if status != 200:
             raise Refused(f"the password of {email} could not be set (HTTP {status})")
-        s = sign_in(transport, base, email, pw)
+        s = guarded_sign_in(root, transport, base, email, pw)
         held[email] = {"password": pw, "refresh_token": s.get("refresh_token", ""), "role": role_id or ""}
         made.append(email)
     _secret_write(root, "accounts.json", json.dumps(held, indent=1))
     return made
+
+
+#  ── G103 - THE REVIEW ACCOUNTS. What is built and held from the public opens for the accounts the platform's own
+#     review-accounts command makes, and never for a synthetic account (agentic_core/holds.py), so a tester could try
+#     none of it. The sandbox runs that command's make() on its own store, in its own code copy, once for each role with
+#     a step marked "review", and once for the parent role's made-up child. No hold is changed, and none of these
+#     accounts exists outside the sandbox. A review account's records are marked and left out of every total by W1950.
+REVIEW_PREFIX = "ai-tester-review-"
+MADE_UP_CHILD = "ai-tester-made-up-child"
+_REVIEW_MAKER = """
+import json, sys
+from agentic_core.auth import core, review_accounts as ra
+for a in json.load(sys.stdin):
+    hashed = None if a["mode"] == "child" else core._pwd_ctx.hash(a["password"])
+    acct, why = ra.make(a["name"], mode=a["mode"], guardian=a.get("guardian"), hashed=hashed)
+    if why:
+        sys.exit("REFUSED: " + why)
+print("made")
+"""
+
+
+def review_name(role_id: str) -> str:
+    return REVIEW_PREFIX + role_id
+
+
+def review_roles() -> List[str]:
+    from agentic_core.auth import testers
+    return [r["id"] for r in testers.TESTER_ROLES if any(s["account"] == "review" for s in r["task"]["steps"])]
+
+
+def _run_review_maker(root: Path, asks: List[Dict[str, Any]]) -> None:
+    head = marker(root) or {}
+    done = subprocess.run([sys.executable, "-c", _REVIEW_MAKER], cwd=str(Path(root) / "code"), text=True, timeout=300,
+                          input=json.dumps(asks), capture_output=True,
+                          env=env(root, head.get("configuration") or "floor", secrets_of(root)))
+    if done.returncode != 0:
+        raise Refused("the review accounts were not made: " + (done.stderr or "").strip().splitlines()[-1][:200])
+
+
+def review_accounts(root: Path, maker: Optional[Callable[[Path, List[Dict[str, Any]]], None]] = None) -> List[str]:
+    """Make the review accounts and the one made-up child. Their passwords join secrets/accounts.json; the child has
+    none (it signs in only through its guardian)."""
+    from agentic_core.auth import testers
+    held = json.loads(secret(root, "accounts.json"))
+    asks = [{"name": review_name(r), "mode": "adult", "password": secrets.token_urlsafe(18)} for r in review_roles()]
+    asks.append({"name": MADE_UP_CHILD, "mode": "child", "guardian": review_name(testers.PARENT_ROLE)})
+    (maker or _run_review_maker)(Path(root), asks)
+    for a in asks:
+        held[a["name"]] = {"password": a.get("password", ""), "refresh_token": "", "role": "",
+                           "account": "child" if a["mode"] == "child" else "review"}
+    _secret_write(root, "accounts.json", json.dumps(held, indent=1))
+    return [a["name"] for a in asks]
+
+
+def children_of(root: Path) -> List[str]:
+    """The names of the made-up children this sandbox holds (never shown as a secret: a name, no password)."""
+    p = Path(root) / "secrets" / "accounts.json"
+    held = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+    return sorted(k for k, v in held.items() if isinstance(v, dict) and v.get("account") == "child")
 
 
 def seed(root: Path, transport, base: str, admin_name: str = "admin") -> List[Dict[str, str]]:
@@ -818,9 +960,9 @@ def seed(root: Path, transport, base: str, admin_name: str = "admin") -> List[Di
     held = json.loads(secret(root, "accounts.json"))
     s = secret(root, "seed")
     owners = ((OTHER_PERSON, held[OTHER_PERSON]["password"]), (admin_name, secret(root, "admin_password")))
-    canaries, i, listing = [], 0, None
+    canaries, i, listing, not_yours = [], 0, None, None
     for owner, pw in owners:
-        h = {"Authorization": f"Bearer {sign_in(transport, base, owner, pw)['access_token']}"}
+        h = {"Authorization": f"Bearer {guarded_sign_in(root, transport, base, owner, pw)['access_token']}"}
         for store, method, path, make_body in SEED_RECORDS:
             token = f"canary-{derived(s, i)}"
             i += 1
@@ -829,6 +971,8 @@ def seed(root: Path, transport, base: str, admin_name: str = "admin") -> List[Di
                              "token": token, "status": status})
             if owner == OTHER_PERSON and store == "a marketplace listing" and isinstance(got, dict):
                 listing = got.get("id")
+            if owner == OTHER_PERSON and store == "an entity" and isinstance(got, dict):
+                not_yours = got.get("vsb_id")
     _secret_write(root, "canaries.json", json.dumps(canaries, indent=1))
     #  THE TASKS' NEEDS (testers.py: each role's task names what the seed makes before it runs), made through ordinary
     #  routes, each by the account the need names: another account's listing; the participant's own enterprise; an
@@ -865,6 +1009,19 @@ def seed(root: Path, transport, base: str, admin_name: str = "admin") -> List[Di
         "entity_type": QEP_ENTITY_FORM, "name": f"Sandbox programme entity {derived(s, i, 'qep')}"}, oh)
     if status == 200 and isinstance(got, dict) and got.get("vsb_id"):
         needs.setdefault("funder", {})["qep_entity"] = got["vsb_id"]
+    #  G103 - the nine's needs: a change the other person asks for, which waits for the Owner role's decision; the other
+    #  person's business, which the misuse tester must not open; and the made-up child
+    status, got = _json(transport, "POST", f"{base}/api/v1/cca/submit", {
+        "title": f"A made-up change of words {derived(s, i, 'change')}", "change_type": "config_minor",
+        "description": "Change the words on a made-up page.", "rationale": "The words are hard to read.",
+        "rollback_plan": "Put the words back."}, oh)
+    if status == 200 and isinstance(got, dict) and got.get("cca_id"):
+        needs.setdefault(testers.OWNER_ROLE, {})["change"] = got["cca_id"]
+    if not_yours:
+        needs.setdefault(testers.MISUSE_ROLE, {})["not_yours"] = not_yours
+    for child in children_of(root)[:1]:
+        needs.setdefault(testers.MISUSE_ROLE, {})["child"] = child
+        needs.setdefault(testers.PARENT_ROLE, {})["child"] = child
     _secret_write(root, "needs.json", json.dumps(needs, indent=1))
     return canaries
 
@@ -956,6 +1113,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             base = f"http://127.0.0.1:{(head.get('serving') or {}).get('port', 0)}"
             if a.cmd == "accounts":
                 print(f"made {len(accounts(root, http_transport(), base))} accounts through the invite flow")
+                print(f"made {len(review_accounts(root))} review accounts with the platform's own command")
             else:
                 print(f"seeded {len(seed(root, http_transport(), base))} canary records (kept in secrets/)")
         else:

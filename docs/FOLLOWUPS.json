@@ -30963,7 +30963,7 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G103 (2026-12-23) BUILT the preparation, to close at G103's landing under its round id only as far as the build goes (the passes themselves have not run, so this row stays open): twenty tester roles where the title says eleven (the title is kept, as guards read it), the Owner role, the misuse tester, the parent, the operator, support and the child learner in a sandbox only; four variants; the slice-to-role map of the 29 audit slices; the end-of-journey survey, a lead and never evidence; the run sheet for the Owner's order (scripts/tester_run_sheet.py and scripts/workflows/tester_run_sheet.js); the sandbox build dry-run with no AI part. The calibration set holds a planted case for each new role; four older ones that could show nowhere in a sandbox (TP07, TP11, TP12, TP14) were moved to where they show. No tester is calibrated and no pass has run.",
       "slot_source": "P4.2 (its invited stage: accounts only for people the Owner names): the passes are a pre-flight of that stage, as the deletion drill and the return measurement are, and by the Owner's ruling of 2026-11-27, about 22:00, no real person in these roles is invited before two passes in a row find nothing serious and the live pass has run"
     },
     {
@@ -50730,6 +50730,40 @@
       "note": "",
       "slot_source": "FU-3028's ACCEPT (P5.14 clause 2 re-read against its guards with blinds), the part G83 did not do",
       "tier": 2
+    },
+    {
+      "id": "FU-3048",
+      "title": "OWNER: the Science reviewer's main task cannot be done until a qualified reviewer configures the hazard screen: its four composing tools answer 503 everywhere until then",
+      "why": "G103's dry run of the tester sandbox (no AI part) sent every step of the Science reviewer's task: hypothesis, experiment design, literature and synthesis each answer 503 with the hazard screen's own words, and so does a science review, because the screen serves nothing until a qualified reviewer has set it up. That is the screen working as ruled; it also means that the role's main task cannot be done, and a role unable to do its main task is serious under decision 10 of 2026-11-28, so two passes in a row with nothing serious cannot be reached for this role until the screen is configured or the Owner rules how the passes count it. The role's four steps expect 200 and wait on this row, so a pass says what it is waiting for. ACCEPT: met when the screen is configured under a qualified reviewer's name and the four steps answer as their spec says, or when the Owner rules that the role's composing steps are left out of the passes until then, and the role's task is changed to match.",
+      "source": "G103 (the twenty tester roles and the sandbox build's dry run, 2026-12-23)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/auth/testers.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's own act): a qualified reviewer for the hazard screen is engaged by the Owner, never by a round"
+    },
+    {
+      "id": "FU-3049",
+      "title": "OWNER DECISION: the live pass's request limits were set for ten roles, and fourteen may now run live, so the last roles could be refused part of the way through",
+      "why": "scripts/tester_live.py keeps ten model requests for a role and a hundred for the whole live pass, with a role stopping at eight of its own. Ten live roles fitted; with G103's nine new roles, six of the twenty run in a sandbox only and fourteen may run live, and fourteen at eight each is 112. Nothing is over-spent: the pass refuses at a hundred, so the last roles would be cut short and the pass would be incomplete. The limits are money limits, so G103 left them. RECOMMENDED: keep the hundred and lower a live role's own stop to seven (98 in all), or run the live pass on two days. ACCEPT: met when the Owner's choice is recorded with its date and scripts/tester_live.py holds it, its guard red on the old figures.",
+      "source": "G103 (the twenty tester roles and the sandbox build's dry run, 2026-12-23)",
+      "found": "2026-12-23",
+      "files": [
+        "scripts/tester_live.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's own act): how much the live pass may spend is the Owner's"
     }
   ],
   "routes": [
@@ -51053,6 +51087,24 @@
       "date": "2026-12-06",
       "said": "build the full BMAF and admin access to customer businesses' records with grant system before the audit no deadline, build the optional heavy tools I want complete product fully built before audit and released fully for me and reviewers to review before public release",
       "recorded_by": "W3024"
+    },
+    {
+      "item": "P4.2",
+      "date": "2026-12-23",
+      "said": "Nine new roles beside the eleven, the Owner/administrator among them: sandbox only, a sandbox-made Owner account and made-up records; its approvals and decisions are tests of the screens and are never counted as decisions; never the Owner's real signing key, never the real registers, never part of the live pass.",
+      "recorded_by": "G103"
+    },
+    {
+      "item": "P4.2",
+      "date": "2026-12-23",
+      "said": "For every role, the Owner included: releasing religious content and scholars' decisions stay refused, as do payments and uploads as now. The misuse tester uses harmless markers only, in a sandbox only, and never sends a child account anything but a marker. Survey answers are labelled \"AI-simulated, a lead, not evidence\", with no success or conversion forecasts.",
+      "recorded_by": "G103"
+    },
+    {
+      "item": "P4.2",
+      "date": "2026-12-23",
+      "said": "The order: the final audit and its fix round first; then the tester passes, each with its fix round, until two in a row find nothing serious; then the live pass on the Owner's go.",
+      "recorded_by": "G103"
     }
   ]
 }

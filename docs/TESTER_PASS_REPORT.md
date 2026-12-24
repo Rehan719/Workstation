@@ -2,7 +2,7 @@
 
 # The AI tester passes
 
-0 sandbox pass(es) recorded, 0 dry in a row; 0 of 11 testers calibrated; the next step is pass 0, the calibration pass, which waits on the build, the final audit and its arising items.
+0 sandbox pass(es) recorded, 0 dry in a row; 0 of 20 testers calibrated; the next step is pass 0, the calibration pass, which waits on the build, the final audit and its arising items.
 
 Every figure here is AI-simulated: nothing a person said is counted with it.
 
@@ -23,6 +23,15 @@ No pass has run. The first pass, pass 0 (the calibration pass), waits on the bui
 - employment-reviewer: UNCALIBRATED (no calibration run yet)
 - enterprise-founder: UNCALIBRATED (no calibration run yet)
 - funder: UNCALIBRATED (no calibration run yet)
+- owner-administrator: UNCALIBRATED (no calibration run yet)
+- developer: UNCALIBRATED (no calibration run yet)
+- deployment-operations: UNCALIBRATED (no calibration run yet)
+- commercial: UNCALIBRATED (no calibration run yet)
+- prospective-customer: UNCALIBRATED (no calibration run yet)
+- parent-guardian: UNCALIBRATED (no calibration run yet)
+- disabled-user: UNCALIBRATED (no calibration run yet)
+- misuse-tester: UNCALIBRATED (no calibration run yet)
+- support-moderation: UNCALIBRATED (no calibration run yet)
 
 ## The passes
 
@@ -42,7 +51,7 @@ The switch, condition by condition (the base and the budget are given when it is
 - the Owner's go after the redeploy: not recorded
 - FU-1991 closed: read when the switch is checked (live-check)
 - the live pass not yet run: yes
-- each live role's tester calibrated: no: teacher, adult-learner, scholar, enterprise-participant, science-reviewer, law-reviewer, care-reviewer, employment-reviewer, enterprise-founder, funder
+- each live role's tester calibrated: no: teacher, adult-learner, scholar, enterprise-participant, science-reviewer, law-reviewer, care-reviewer, employment-reviewer, enterprise-founder, funder, developer, commercial, prospective-customer, disabled-user
 
 The live pass has not run.
 
