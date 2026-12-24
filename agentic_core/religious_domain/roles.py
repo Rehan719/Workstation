@@ -263,6 +263,7 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/trust/interest/all": "platform",
     f"GET {_Q}/trust/movements": "platform",
     f"POST {_Q}/trust/movements": "platform",
+    f"POST {_Q}/trust/movements/host-funding": "platform",      # G82 (FU-2983), held (H18)
     f"POST {_Q}/trust/movements/{{movement_id}}/approve": "platform",
     f"POST {_Q}/trust/movements/{{movement_id}}/decline": "platform",
     # api/qep_intelligence.py

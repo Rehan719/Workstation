@@ -106,6 +106,63 @@ def rows_for(owner: str, agents, db_path=None) -> list:
              "question_length": len(q or ""), "answer_length": len(r or "")} for k, t, a, q, r in got]
 
 
+#  G82 (FU-2925) - A KEPT QUESTION THAT IS NO ONE'S, RETURNED. The log keeps a row under its owner's name and the time it
+#  was written; a row whose time cannot be read is no one's (api/kept.py). account_id, a column added at the first
+#  return, holds the account id a row was returned to (auth/record_returns.py: an administrator's offer and the person's
+#  own confirmation); no other writer sets it.
+def _returned_column(c) -> None:
+    if "account_id" not in {r[1] for r in c.execute("PRAGMA table_info(logs)").fetchall()}:
+        c.execute("ALTER TABLE logs ADD COLUMN account_id TEXT")
+
+
+def row_named(kept_id: str, db_path=None):
+    """{id, when, agent, owner_id, question, account_id} of one row by its kept id, or None; read strictly."""
+    path = str(db_path or interaction_logger.db_path)
+    if not kept_id or not os.path.exists(path):
+        return None
+    conn = _open_strict(path)
+    try:
+        _returned_column(conn)
+        conn.commit()
+        got = conn.execute("SELECT kept_id, timestamp, agent, owner_id, user_query, account_id FROM logs "
+                           "WHERE kept_id = ?", [str(kept_id)]).fetchone()
+    except sqlite3.DatabaseError as exc:
+        raise LogUnreadable(f"the interaction log could not be read whole ({exc.__class__.__name__})") from None
+    finally:
+        conn.close()
+    return dict(zip(("id", "when", "agent", "owner_id", "question", "account_id"), got)) if got else None
+
+
+def return_row(kept_id: str, owner: str, account_id: str, db_path=None) -> int:
+    """The row bound to the account it is returned to, only while it is still that name's and bound to no account."""
+    conn = _open_strict(str(db_path or interaction_logger.db_path))
+    try:
+        _returned_column(conn)
+        n = conn.execute("UPDATE logs SET account_id = ? WHERE kept_id = ? AND owner_id = ? AND account_id IS NULL",
+                         [account_id, str(kept_id), owner]).rowcount
+        conn.commit()
+        return n
+    finally:
+        conn.close()
+
+
+def returned_ids(owner: str, db_path=None) -> dict:
+    """{kept id: the account id it was returned to} of one name's rows ({} while none was ever returned)."""
+    path = str(db_path or interaction_logger.db_path)
+    if not owner or not os.path.exists(path):
+        return {}
+    conn = _open_strict(path)
+    try:
+        _returned_column(conn)
+        conn.commit()
+        return dict(conn.execute("SELECT kept_id, account_id FROM logs WHERE owner_id = ? AND account_id IS NOT NULL",
+                                 [owner]).fetchall())
+    except sqlite3.DatabaseError as exc:
+        raise LogUnreadable(f"the interaction log could not be read whole ({exc.__class__.__name__})") from None
+    finally:
+        conn.close()
+
+
 def delete_rows(owner: str, agents=None, rowid=None, db_path=None) -> int:
     """W1745 (M18; P4.2) - one person's rows taken out of the interaction log: every row of the owner (agents None:
     the erasure's, W1717), or only the tools named, or only the one row whose kept id is `rowid`. The owner is matched

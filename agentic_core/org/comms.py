@@ -263,10 +263,10 @@ class _Log:
                 return self._head_from_segments()
             raise Refused(503, f"{self.label}'s head is missing beside its messages; it is not read as empty. "
                                "Nothing was written.")
+        if _ERASING.get() and self.head_path.exists() and self._head_doc() is None:
+            return self._head_from_segments()           # G82 (FU-3009): a torn head, as a missing one
         h = _read(self.head_path, _new_head)
-        if not isinstance(h.get("seq"), int) or isinstance(h.get("seq"), bool) or h["seq"] < 0 \
-                or not isinstance(h.get("marks"), dict) or not isinstance(h.get("seg_size"), int) \
-                or h["seg_size"] < 1:
+        if not self._is_head(h):
             raise Refused(503, f"{self.label} could not be read whole. Nothing was written.")
         return h
 
@@ -513,8 +513,22 @@ class _Log:
     #  the act recorded in the channel's repairs.json (when, which segment, how many messages were kept, how many bytes
     #  were lost and their sha256: never a word, an id or a key) and logged. The rebuilt segment is then walked as any
     #  other, so the person's readable posts are blanked as G71 blanks them. Every other reader still refuses a torn
-    #  segment (503): only an erasure repairs. A torn id or key bucket, or a torn head, is not repaired here (FU-3009).
+    #  segment (503): only an erasure repairs.
+    #  G82 (FU-3009) - A TORN ID OR KEY BUCKET, OR A TORN HEAD, NO LONGER REFUSES THE ERASURE EITHER. After the segments,
+    #  each torn ids/ bucket is rebuilt from the segments' rows and each torn keys/ bucket is emptied (it holds only a
+    #  day's idempotency: a post sent again with its key within that day may then be stored twice). A torn head cannot
+    #  be trusted for what was committed and its bytes can hold a reader's account id, so they are replaced by a marker,
+    #  {format, torn}, that is no head: it carries no sequence, every ordinary reader and writer still refuses the
+    #  channel (503, never read as a fresh one), and the erasure walks it by the head rebuilt in memory, never written
+    #  (as W-ERASE's). Each repair is recorded in repairs.json with a sha256 and a byte count, never a word, id or key;
+    #  a repairs.json that is itself torn is begun again, saying so.
+    #  G82 (FU-3025) - THE OWNER'S REPAIR (repair_head, asked through repair_channel): a channel whose head is missing or
+    #  torn is given one written from the segments present, every row in them taken as committed, by the entity owner's
+    #  own act with the last number typed back. It drops no message, author, or live key: the rows stay as they are for
+    #  the erasure to find, the id buckets are written again from them, and the key buckets from the rows of the last
+    #  day. The readers' own markers are lost with the head (each starts again). A torn segment is not repaired by it.
     REPAIRS = "repairs.json"
+    TORN = "torn"                                       # the marker's key: a head.json that says it is not a head
 
     @staticmethod
     def _salvage(raw: bytes) -> Tuple[List[Dict[str, Any]], int]:
@@ -542,29 +556,21 @@ class _Log:
         return rows, max(0, len(raw) - len(text[:good].encode("utf-8")))
 
     def repair_torn(self) -> int:
-        """G77 (FU-3026) - for the erasures only, inside the lock: each torn segment rebuilt from what can be read, the
-        rest dropped and recorded (see above). How many segments were repaired."""
-        from agentic_core.config import StoreUnavailable, read_json_strict
+        """G77 (FU-3026), G82 (FU-3009) - for the erasures only, inside the lock: each torn segment rebuilt from what can
+        be read, the rest dropped and recorded; then each torn id bucket rebuilt from the segments, each torn key bucket
+        emptied, and a torn head's bytes replaced by the marker (see above). How many files were repaired."""
         seg = self.dir / "seg"
         done = 0
         for p in sorted(seg.glob("*.json")) if seg.is_dir() else []:
-            try:
-                doc = read_json_strict(p, {"messages": []}, expect=dict)
-                if isinstance(doc.get("messages"), list):
-                    continue
-            except StoreUnavailable:
-                pass
-            try:
-                raw = p.read_bytes()
-            except OSError as e:
-                raise Refused(503, f"{self.label} could not be read ({type(e).__name__}). Nothing was written.") from None
+            raw = self._torn_bytes(p, "messages", list)
+            if raw is None:
+                continue
             rows, lost = self._salvage(raw)
             rec = {"at": _now(), "segment": p.name, "kept_messages": len(rows), "lost_bytes": lost,
                    "lost_sha256": hashlib.sha256(raw).hexdigest(),
                    "why": "a torn segment rebuilt for an erasure from what could be read; the rest dropped, not kept"}
             log_path = self.dir / self.REPAIRS
-            got = _read(log_path, {"repairs": []})
-            past = got.get("repairs") if isinstance(got.get("repairs"), list) else []
+            past = self._past_repairs()
             #  the lost messages' id and key entries go too (their row is gone; a key token names its author)
             size = SEG_SIZE
             try:
@@ -581,6 +587,8 @@ class _Log:
             for kind in ("ids", "keys"):
                 folder = self.dir / kind
                 for b in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+                    if self._torn_bytes(b, kind, dict) is not None:
+                        continue                        # G82 (FU-3009): a torn bucket is rebuilt below
                     bd = self._bucket_doc(b, kind)
 
                     def gone(r: Any) -> bool:
@@ -594,7 +602,167 @@ class _Log:
                 _write(log_path, {"repairs": past + [rec]})
             _log.warning("org comms: a torn segment rebuilt for an erasure (%s kept, %s bytes lost)", len(rows), lost)
             done += 1
+        return done + self._repair_buckets("an erasure") + self._scrub_torn_head()
+
+    def _torn_bytes(self, p: pathlib.Path, key: str, kind: type) -> Optional[bytes]:
+        """The bytes of a store of this channel that is not whole JSON of its shape ({key: a `kind`}), or None when it is
+        whole. A file the OS will not hand over is refused (503): unread is not torn."""
+        from agentic_core.config import StoreUnavailable, read_json_strict
+        try:
+            if isinstance(read_json_strict(p, {key: kind()}, expect=dict).get(key), kind):
+                return None
+        except StoreUnavailable:
+            pass
+        try:
+            return p.read_bytes()
+        except OSError as e:
+            raise Refused(503, f"{self.label} could not be read ({type(e).__name__}). Nothing was written.") from None
+
+    def _past_repairs(self) -> List[Dict[str, Any]]:
+        """The repairs recorded so far; a record that is itself torn is begun again, saying so (it holds numbers and
+        hashes only, and a torn one never refuses an erasure)."""
+        p = self.dir / self.REPAIRS
+        raw = self._torn_bytes(p, "repairs", list) if p.exists() else None
+        if raw is None:
+            return list(_read(p, {"repairs": []})["repairs"])
+        return [{"at": _now(), "file": self.REPAIRS, "lost_bytes": len(raw), "lost_sha256": hashlib.sha256(raw).hexdigest(),
+                 "why": "the record of earlier repairs was torn and is begun again here"}]
+
+    def _record_repair(self, rec: Dict[str, Any]) -> None:
+        _write(self.dir / self.REPAIRS, {"repairs": self._past_repairs() + [{"at": _now(), **rec}]})
+
+    def _rows_present(self) -> List[Dict[str, Any]]:
+        """Every numbered row of every segment file, whatever the head says; a torn segment is refused (503)."""
+        seg, out = self.dir / "seg", []
+        for p in sorted(seg.glob("*.json")) if seg.is_dir() else []:
+            rows = _read(p, {"messages": []}).get("messages")
+            if not isinstance(rows, list):
+                raise Refused(503, f"{self.label} could not be read whole. Nothing was written.")
+            out += [m for m in rows if isinstance(m, dict) and isinstance(m.get("seq"), int)
+                    and not isinstance(m.get("seq"), bool) and m["seq"] > 0]
+        return sorted(out, key=lambda m: m["seq"])
+
+    def _repair_buckets(self, for_what: str) -> int:
+        """G82 (FU-3009) - each torn ids/ bucket written again from the segments' rows, each torn keys/ bucket emptied,
+        each recorded first. How many."""
+        done, rows = 0, None
+        for kind in ("ids", "keys"):
+            folder = self.dir / kind
+            for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+                raw = self._torn_bytes(p, kind, dict)
+                if raw is None:
+                    continue
+                new: Dict[str, Any] = {}
+                if kind == "ids":
+                    rows = self._rows_present() if rows is None else rows
+                    new = {m["message_id"]: m["seq"] for m in rows if isinstance(m.get("message_id"), str)
+                           and self._bucket("ids", m["message_id"]) == p}
+                self._record_repair({"file": f"{kind}/{p.name}", "kept_entries": len(new), "lost_bytes": len(raw),
+                                     "lost_sha256": hashlib.sha256(raw).hexdigest(),
+                                     "why": f"a torn {'id' if kind == 'ids' else 'key'} bucket " +
+                                            ("rebuilt from the segments" if kind == "ids" else
+                                             "emptied (a day's idempotency)") + f" for {for_what}"})
+                _write(p, {kind: new})
+                _log.warning("org comms: a torn %s bucket repaired for %s", kind, for_what)
+                done += 1
         return done
+
+    def _head_doc(self) -> Optional[Dict[str, Any]]:
+        """head.json when it is a whole head, else None (missing, torn, or the marker that says it was torn)."""
+        from agentic_core.config import StoreUnavailable, read_json_strict
+        if not self.head_path.exists():
+            return None
+        try:
+            h = read_json_strict(self.head_path, _new_head, expect=dict)
+        except StoreUnavailable:
+            try:
+                self.head_path.read_bytes()             # unread is not torn
+            except OSError as e:
+                raise Refused(503, f"{self.label} could not be read ({type(e).__name__}). "
+                                   "Nothing was written.") from None
+            return None
+        return h if self._is_head(h) else None
+
+    @staticmethod
+    def _is_head(h: Any) -> bool:
+        return (isinstance(h, dict) and isinstance(h.get("seq"), int) and not isinstance(h.get("seq"), bool)
+                and h["seq"] >= 0 and isinstance(h.get("marks"), dict) and isinstance(h.get("seg_size"), int)
+                and h["seg_size"] >= 1)
+
+    def _scrub_torn_head(self) -> int:
+        """G82 (FU-3009) - a torn head's bytes (they can hold a reader's account id) replaced by the marker: 0 or 1."""
+        if not self.head_path.exists() or self._head_doc() is not None:
+            return 0
+        raw = self.head_path.read_bytes()
+        marker = {"format": LOG_FORMAT, self.TORN: True}
+        try:
+            import json as _json
+            if _json.loads(raw.decode("utf-8")) == marker:
+                return 0
+        except ValueError:
+            pass
+        self._record_repair({"file": "head.json", "lost_bytes": len(raw), "lost_sha256": hashlib.sha256(raw).hexdigest(),
+                             "why": "a torn head's bytes taken out for an erasure; the channel stays closed until its "
+                                    "owner repairs it"})
+        _write(self.head_path, marker)
+        _log.warning("org comms: a torn head's bytes taken out for an erasure (%s bytes)", len(raw))
+        return 1
+
+    def repair_head(self, confirm: Optional[int]) -> Dict[str, Any]:
+        """G82 (FU-3025) - inside the lock, by the entity owner's own act: a missing or torn head written from the
+        segments present, and every torn or incomplete id and key bucket from their rows (see above). Refused (409) with
+        nothing written when nothing is wrong, or until the last number it would take is typed back; refused (503) while
+        a segment is torn. What it took as committed."""
+        if self.legacy is not None and self.legacy.exists():
+            self.head()                                 # the one-document file is moved, or refused, by its own rule
+        h = self._head_doc()
+        torn = [p for kind in ("ids", "keys") if (self.dir / kind).is_dir()
+                for p in sorted((self.dir / kind).glob("*.json")) if self._torn_bytes(p, kind, dict) is not None]
+        if h is not None and not torn:
+            raise Refused(409, "This channel's record is whole, so there is nothing to repair. Nothing was changed.")
+        if h is None and not self.exists():
+            raise Refused(409, "This channel holds no messages, so there is nothing to repair. Nothing was changed.")
+        rows = self._rows_present()
+        if h is not None:
+            rows = [m for m in rows if m["seq"] <= h["seq"]]
+        seqs = [m["seq"] for m in rows]
+        if len(set(seqs)) != len(seqs):
+            raise Refused(409, "Two messages of this channel carry the same number, so what was sent cannot be told "
+                               "from what is here. Nothing was changed.")
+        last = h["seq"] if h is not None else (seqs[-1] if seqs else 0)
+        took = {"messages": len(rows), "first": seqs[0] if seqs else 0, "last": last,
+                "numbers_with_no_message": last - len(rows),
+                "head": "kept" if h is not None else "written again from the messages present",
+                "readers_markers": "kept" if h is not None else "lost with the head: each reader starts again"}
+        if isinstance(confirm, bool) or confirm != last:
+            raise Refused(409, f"Not done: this takes the {len(rows)} message(s) present, numbered up to {last}, as the "
+                               f"channel's own, a post that was cut off among them, and it cannot be undone. To do it, "
+                               f"type back the last number, {last} (confirm_last). Nothing was changed.")
+        self._record_repair({"file": "head.json" if h is None else "ids, keys", **took,
+                             "why": "repaired by the entity's owner, the last number typed back"})
+        cut = time.time() - IDEMPOTENCY_S
+        ids: Dict[pathlib.Path, Dict[str, Any]] = {}
+        keys: Dict[pathlib.Path, Dict[str, Any]] = {}
+        for m in rows:
+            if isinstance(m.get("message_id"), str):
+                ids.setdefault(self._bucket("ids", m["message_id"]), {})[m["message_id"]] = m["seq"]
+            if m.get("author") and m.get("idempotency_key") and _epoch(m.get("at")) >= cut:
+                tok = _token(m["author"], m["idempotency_key"])
+                keys.setdefault(self._bucket("keys", tok), {})[tok] = {"seq": m["seq"], "at": m["at"]}
+        for kind, want in (("ids", ids), ("keys", keys)):
+            for p in torn:
+                if p.parent.name == kind:
+                    want.setdefault(p, {})
+            for p, add in want.items():
+                have = {} if p in torn else dict(self._bucket_doc(p, kind)[kind])
+                if p in torn or any(have.get(t) != r for t, r in add.items()):
+                    _write(p, {kind: {**have, **add}})
+        if h is None:                                   # the commit, last
+            h = _new_head()
+            h["seq"] = last
+            _write(self.head_path, h)
+        _log.warning("org comms: a channel repaired by its entity's owner (%s message(s), last %s)", len(rows), last)
+        return took
 
 
 def _log_dir(vsb_id: str, channel_id: str) -> pathlib.Path:
@@ -854,6 +1022,18 @@ def create_channel(vsb_id: str, me: str, here: Here, kind: str, title: str, name
         _write(path, doc)
     _log.info("org comms: channel made %s/%s (%s)", vsb_id, c["channel_id"], kind)
     return c
+
+
+def repair_channel(vsb_id: str, channel_id: str, me: str, here: Here, confirm_last: Optional[int]) -> Dict[str, Any]:
+    """G82 (FU-3025; P9.4 clause 3) - the entity owner's own act on a channel they read, the last number typed back: its
+    lost head written from the messages present, and its torn buckets from their rows (_Log.repair_head, which says what
+    it took). Anyone but the owner is answered as for an id that names nothing."""
+    if me != here.owner_id:
+        raise NotYours()
+    c = find_channel(vsb_id, channel_id, me, here)
+    log = open_log(vsb_id, c["channel_id"])
+    with log.lock():
+        return log.repair_head(confirm_last)
 
 
 def archive_channel(vsb_id: str, channel_id: str, me: str, here: Here) -> Dict[str, Any]:
@@ -1177,6 +1357,16 @@ def export_mine(vsb_id: str, me: str) -> List[Dict[str, Any]]:
                             else None,
                             "versions": [{"body": v.get("body"), "at": v.get("at")} for v in m.get("versions") or []
                                          if isinstance(v, dict)]})
+    #  G82 (FU-2987): and what they wrote for this entity into its channels with other entities
+    for name, log in _pair_logs():
+        if vsb_id not in name.split("__"):
+            continue
+        for m in log.all_messages(log.head()):
+            if m.get("author") == me and m.get("from_entity") == vsb_id:
+                out.append({"channel_id": None, "channel_kind": "between entities", "with_entity": m.get("to_entity"),
+                            "seq": m.get("seq"), "at": m.get("at"),
+                            "body": next((p.get("text") for p in m.get("parts") or [] if isinstance(p, dict)), None),
+                            "removed": None, "versions": []})
     return out
 
 

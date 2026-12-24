@@ -22,12 +22,20 @@ NEVER BY MACHINE: nothing here runs on a schedule, and no other module binds a r
 wellbeing record) is bound only by its writer's own word, which step 2 is. What a person is shown before confirming is
 the store's label, the record's id and its stated time and what SUMMARY names (never its text), so no one reads another
 person's words by being offered them.
+
+G82 (FU-2925) - EVERY STORE WHOSE UNTIMED RECORDS ARE NO ONE'S IS A ROW (owner_ids.STATED_ONLY's readers): beside the
+week entries and the held care scores, the three rosters (clinical, scholars', QA), the GMP records, the capital fund's
+requests and its allocations, a change's submitter and the kept questions. Each is read whole, and written under its own
+lock, as before. A record kept BESIDE A NAME (a roster entry, a GMP record, a request, a change, a kept question) is
+offered only to the account that holds that name now (NOT_THE_NAMED): binding it to another account would open nothing
+to them, since those stores read the name and the id. A roster entry is a place, not a paper: its return re-opens the place
+the entry already names to that name's account, and grants no other.
 """
 from __future__ import annotations
 
 import time
 import uuid
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -44,6 +52,8 @@ NOT_FOUND = "No record of that store has that id, so nothing was offered."
 NOT_NO_ONES = "That record is someone's already, so it is not offered to anyone; nothing was written."
 NOT_A_PERSON = "That account is not a person's own account (an administrator's, a child's, a reviewer's, a revoked or "\
                "suspended one, or no account), so nothing was offered."
+NOT_THE_NAMED = ("That record is kept beside a name, so it is offered only to the account that holds that name now; "
+                 "nothing was written.")
 NO_OFFER = "No offer of yours has that id."
 TYPE_BACK = f"Not done: type \"{CONFIRM_WORDS}\" to confirm that this record is yours. Nothing was changed."
 
@@ -60,10 +70,109 @@ def _care_holds() -> Dict[str, Any]:
             "id": "hold_id", "owner": "owner", "summary": ("tool", "made_at", "state")}
 
 
+#  ── G82 (FU-2925): the other stores ──────────────────────────────────────────────────────────────────────────────
+#  A row says "each": the (id, the mapping that is bound, the view the ownership rule reads) of every record it holds;
+#  "named": the record is kept beside that name; "bind": how the account's id is stamped (else owner_ids' three keys).
+Found = Tuple[str, Dict[str, Any], Dict[str, Any]]
+
+
+def _entry_view(name: Any, entry: Dict[str, Any], made_at: Any) -> Dict[str, Any]:
+    """A roster entry as owner_ids.entry_is_mine reads it: its name, the time it states, and its account id if it has one."""
+    from agentic_core.auth import owner_ids as oi
+    view = {"owner_id": name, "made_at": made_at}
+    if "account_id" in entry:
+        view[oi.ENTITY_ACCOUNT] = str(entry["account_id"]) if entry["account_id"] else None
+    return view
+
+
+def _bind_entry(rec: Dict[str, Any], uid: str) -> None:
+    rec["account_id"] = uid
+
+
+def _roster_row(label: str, path: Callable[[], Any], name_of: Callable[[str, dict], Any]) -> Dict[str, Any]:
+    return {"label": label, "path": path, "empty": dict, "owner": "owner_id", "named": True, "bind": _bind_entry,
+            "summary": ("role", "added_at"),
+            "each": lambda d: [(k, e, _entry_view(name_of(k, e), e, e.get("added_at"))) for k, e in d.items()
+                               if isinstance(e, dict)]}
+
+
+def _clinical_roster() -> Dict[str, Any]:
+    from agentic_core.care import hold as h
+    return _roster_row("a place on the roster of clinical reviewers", h._roster_path, lambda k, e: k)
+
+
+def _scholar_roster() -> Dict[str, Any]:
+    from agentic_core.api import scholar_review as s
+    return _roster_row("a place on the scholars' roster", s._roster_path, lambda k, e: k)
+
+
+def _qa_roster() -> Dict[str, Any]:
+    from agentic_core.science import gmp_signoff as g
+    return _roster_row("a QA signatory's place on the GMP roster", lambda: g._p("roster"), lambda k, e: e.get("account"))
+
+
+def _gmp_records() -> Dict[str, Any]:
+    from agentic_core.science import gmp_signoff as g
+    return {"label": "a GMP record", "path": lambda: g._p("records"), "empty": dict, "owner": "owner_id", "named": True,
+            "summary": ("kind", "state", "submitted_at"),
+            "each": lambda d: [(str(r.get("record_id") or k), r, r) for k, r in d.items()
+                               if isinstance(r, dict) and r.get("owner_id")]}
+
+
+def _fund_allocations() -> Dict[str, Any]:
+    from agentic_core.api import capital_fund as f
+    return {"label": "a capital fund allocation you asked for", "path": lambda: f._FUND_STORE, "empty": dict,
+            "owner": "requested_by", "named": True, "summary": ("allocated_at", "record_state"),
+            "each": lambda d: [(str(r.get("allocation_id")), r, r) for r in d.get("allocations") or []
+                               if isinstance(r, dict) and r.get("requested_by_verified") is True]}
+
+
+def _change_path(record_id: str):
+    from agentic_core.api import change_control as c
+    if not c._valid_cca_id(record_id):
+        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    return c._cca_path(record_id)
+
+
+def _changes() -> Dict[str, Any]:
+    #  a change whose submitter's name no sign-in checked (submitted_by_verified not true) names no person: not here
+    return {"label": "a change you submitted", "path_for": _change_path, "empty": dict, "owner": "submitted_by",
+            "named": True, "summary": ("change_type", "status", "submitted_at"),
+            "each": lambda d: [(str(d.get("cca_id")), d, d)] if d.get("submitted_by_verified") is True else []}
+
+
+def _fund_requests() -> Dict[str, Any]:
+    def each(d: dict) -> List[Found]:
+        from agentic_core.economy import governance as gov
+        asked = d.get("fund_request")
+        if (d.get("vsb_id") != gov.FUND_ENTITY_ID or not isinstance(asked, dict)
+                or asked.get("requested_by_verified") is not True):
+            return []
+        #  the time the fund's own list reads (capital_fund._request_view): the first request's, else the change's
+        view = {**asked, "requested_at": asked.get("first_requested_at") or d.get("submitted_at")}
+        return [(str(d.get("cca_id")), asked, view)]
+    return {"label": "a request to the capital fund", "path_for": _change_path, "empty": dict, "owner": "requested_by",
+            "named": True, "summary": ("domain", "first_requested_at"), "each": each}
+
+
+def _kept_questions() -> Dict[str, Any]:
+    from agentic_core.api import kept as k
+    return {"label": "a kept question", "owner": "owner_id", "named": True, "summary": ("agent", "when"),
+            "take": k.returnable, "put": k.returned_to}
+
+
 #  the stores a record may be returned from (each read whole and written whole under its own lock)
 RETURNABLE: Dict[str, Callable[[], Dict[str, Any]]] = {
     "wellbeing_entries": _wellbeing,
     "care_holds": _care_holds,
+    "clinical_roster": _clinical_roster,
+    "scholar_roster": _scholar_roster,
+    "qa_roster": _qa_roster,
+    "gmp_records": _gmp_records,
+    "fund_requests": _fund_requests,
+    "fund_allocations": _fund_allocations,
+    "changes": _changes,
+    "kept_questions": _kept_questions,
 }
 
 
@@ -95,28 +204,59 @@ def _store(key: str) -> Dict[str, Any]:
     return RETURNABLE[key]()
 
 
-def _read_store(st: Dict[str, Any]):
+def _path(st: Dict[str, Any], record_id: str):
+    return st["path_for"](str(record_id)) if "path_for" in st else st["path"]()
+
+
+def _read_store(st: Dict[str, Any], record_id: str = ""):
     from agentic_core.config import StoreUnavailable, read_json_strict
     try:
-        doc = read_json_strict(st["path"](), st["empty"], expect=type(st["empty"]()))
+        doc = read_json_strict(_path(st, record_id), st["empty"], expect=type(st["empty"]()))
     except StoreUnavailable as exc:
         raise HTTPException(status_code=503, detail=f"the store could not be read whole ({exc.problem}); nothing was "
                                                     "changed") from None
+    if "each" in st:
+        return doc, st["each"](doc)
     rows = st["rows"](doc)
     if not isinstance(rows, list):
         raise HTTPException(status_code=503, detail="the store could not be read whole; nothing was changed")
     return doc, rows
 
 
-def _find(rows: list, st: Dict[str, Any], record_id: str) -> Optional[dict]:
-    return next((r for r in rows if isinstance(r, dict) and str(r.get(st["id"])) == str(record_id)), None)
+def _find(rows: list, st: Dict[str, Any], record_id: str, name: Any = None) -> Optional[Tuple[dict, dict]]:
+    """(the mapping that is bound, the view the rule reads) of the record of that id, or None. Two people's GMP records may
+    carry one id: the one kept beside NAME is taken first."""
+    if "each" not in st:
+        rows = [(str(r.get(st["id"])), r, r) for r in rows if isinstance(r, dict)]
+    got = [(r, v) for rid, r, v in rows if rid == str(record_id)]
+    return next((x for x in got if name is not None and x[1].get(st["owner"]) == name), got[0] if got else None)
+
+
+def _take(st: Dict[str, Any], record_id: str, name: Any = None) -> Optional[Tuple[dict, dict]]:
+    if "take" in st:
+        rec = st["take"](str(record_id))
+        return (rec, rec) if rec is not None else None
+    return _find(_read_store(st, record_id)[1], st, record_id, name)
 
 
 def no_ones(rec: Any, st: Dict[str, Any]) -> bool:
     """Whether a record is no one's now: bound to no account, or not bound and no account by the rule over its stated
     time alone (STATED_ONLY)."""
     from agentic_core.auth import owner_ids as oi
-    return isinstance(rec, dict) and oi.owned_by(rec, st["owner"], oi.STATED_ONLY) is None
+    if not isinstance(rec, dict) or oi.owned_by(rec, st["owner"], oi.STATED_ONLY) is not None:
+        return False
+    #  G82 - "no account" is also what the rule answers while the accounts cannot be read whole: that is not no one's
+    if not oi.is_bound(rec) and oi.made_at_any(rec, oi.STATED_ONLY) is not None:
+        try:
+            oi.account_for_name(rec.get(st["owner"]), oi.made_at_any(rec, oi.STATED_ONLY))
+        except oi.Unread:
+            raise HTTPException(status_code=503, detail="whose record it is could not be read whole; nothing was "
+                                                        "changed") from None
+    return True
+
+
+def _named_so(view: dict, st: Dict[str, Any], username: Any) -> bool:
+    return not st.get("named") or (bool(username) and view.get(st["owner"]) == username)
 
 
 def _a_person(acct: Any) -> bool:
@@ -148,15 +288,16 @@ def offer(admin: dict, store: str, record_id: str, account: str, reason: str) ->
     if not REASON_MIN <= len(reason) <= REASON_MAX:
         raise HTTPException(status_code=422, detail=f"a reason of {REASON_MIN} to {REASON_MAX} characters is typed; "
                                                     "nothing was offered")
-    _doc, rows = _read_store(st)
-    rec = _find(rows, st, record_id)
-    if rec is None:
+    got = _take(st, record_id, str(account))
+    if got is None:
         raise HTTPException(status_code=404, detail=NOT_FOUND)
-    if not no_ones(rec, st):
+    if not no_ones(got[1], st):
         raise HTTPException(status_code=409, detail=NOT_NO_ONES)
     acct = core._get_user_strict(str(account))
     if not _a_person(acct):
         raise HTTPException(status_code=422, detail=NOT_A_PERSON)
+    if not _named_so(got[1], st, acct.get("username")):          # G82 (FU-2925)
+        raise HTTPException(status_code=422, detail=NOT_THE_NAMED)
     o = {"id": "rr-" + uuid.uuid4().hex[:12], "store": store, "record_id": str(record_id),
          "account_id": acct["user_id"], "reason": reason, "offered_by": by,
          "offered_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "state": OFFERED,
@@ -173,14 +314,13 @@ def offer(admin: dict, store: str, record_id: str, account: str, reason: str) ->
     return o
 
 
-def _shown(o: Dict[str, Any]) -> Dict[str, Any]:
+def _shown(o: Dict[str, Any], name: Any = None) -> Dict[str, Any]:
     st = RETURNABLE[o["store"]]()
     out = {"id": o["id"], "store": o["store"], "what": st["label"], "record_id": o["record_id"], "reason": o["reason"],
            "offered_at": o["offered_at"], "state": o["state"]}
     try:
-        _doc, rows = _read_store(st)
-        rec = _find(rows, st, o["record_id"])
-        out["record"] = {k: rec.get(k) for k in st["summary"]} if isinstance(rec, dict) else None
+        got = _take(st, o["record_id"], name)
+        out["record"] = {k: got[0].get(k) for k in st["summary"]} if got is not None else None
     except HTTPException:
         out["record"] = None
     return out
@@ -188,7 +328,7 @@ def _shown(o: Dict[str, Any]) -> Dict[str, Any]:
 
 def mine(user: dict) -> Dict[str, Any]:
     uid = _person_act(user)
-    return {"offers": [_shown(o) for o in _read_offers() if o.get("account_id") == uid and o.get("state") == OFFERED],
+    return {"offers": [_shown(o, user.get("username")) for o in _read_offers() if o.get("account_id") == uid and o.get("state") == OFFERED],
             "confirm_words": CONFIRM_WORDS}
 
 
@@ -208,15 +348,27 @@ def answer(user: dict, offer_id: str, accept: bool, confirm: Optional[str]) -> D
             if confirm != CONFIRM_WORDS:
                 raise HTTPException(status_code=409, detail=TYPE_BACK)
             st = RETURNABLE[o["store"]]()
-            p = st["path"]()
-            with store_lock(p):
-                doc, rows = _read_store(st)
-                rec = _find(rows, st, o["record_id"])
-                if rec is None or not no_ones(rec, st):
+            name = user.get("username")
+
+            def theirs_now(got) -> dict:
+                if got is None or not no_ones(got[1], st):
                     raise HTTPException(status_code=409, detail=NOT_NO_ONES)
-                rec.update({oi.ENTITY_ACCOUNT: uid, oi.ENTITY_BASIS: RETURNED,
-                            oi.ENTITY_BOUND_AT: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-                atomic_write_json(p, doc)
+                if not _named_so(got[1], st, name):      # G82 - the name is asked again: a name can change hands
+                    raise HTTPException(status_code=409, detail=NOT_THE_NAMED)
+                return got[0]
+            if "put" in st:
+                st["put"](theirs_now(_take(st, o["record_id"], name)), uid)
+            else:
+                p = _path(st, o["record_id"])
+                with store_lock(p):
+                    doc, rows = _read_store(st, o["record_id"])
+                    rec = theirs_now(_find(rows, st, o["record_id"], name))
+                    if "bind" in st:
+                        st["bind"](rec, uid)
+                    else:
+                        rec.update({oi.ENTITY_ACCOUNT: uid, oi.ENTITY_BASIS: RETURNED,
+                                    oi.ENTITY_BOUND_AT: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+                    atomic_write_json(p, doc)
         o["state"] = CONFIRMED if accept else DECLINED
         o["answered_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         _write_offers(rows_)
