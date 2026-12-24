@@ -191,10 +191,40 @@
    "turns": 81,
    "subtype": "success",
    "nudges": 0
+  },
+  {
+   "run": "g86-build",
+   "round": "G86",
+   "kind": "build",
+   "cap": 24.0,
+   "state": "running",
+   "start": "2026-12-24T08:23:43Z",
+   "end": null,
+   "cost": null
+  },
+  {
+   "run": "g81-build",
+   "round": "G81",
+   "kind": "build",
+   "cap": 24.0,
+   "state": "running",
+   "start": "2026-12-24T08:24:03Z",
+   "end": null,
+   "cost": null
+  },
+  {
+   "run": "g82-build",
+   "round": "G82",
+   "kind": "build",
+   "cap": 24.0,
+   "state": "running",
+   "start": "2026-12-24T08:24:23Z",
+   "end": null,
+   "cost": null
   }
  ],
  "total_since_2026_12_21": 96.0001,
- "committed_incl_running_caps": 96.0001,
- "updated": "2026-12-24T07:14:06Z",
+ "committed_incl_running_caps": 168.0001,
+ "updated": "2026-12-24T08:24:23Z",
  "rule_no_result": "a run without an SDK result counts its token-based estimate x1.5, marked estimated"
 }
