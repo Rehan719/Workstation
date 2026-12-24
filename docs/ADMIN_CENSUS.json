@@ -732,7 +732,7 @@
    "function": "_reader",
    "kind": "everyone",
    "n": 1,
-   "line": 631,
+   "line": 638,
    "class": "platform_op",
    "why": "the scholars' review pack (the platform's teaching content), no business record"
   },
@@ -741,7 +741,7 @@
    "function": "scholar_review_add",
    "kind": "role_test",
    "n": 1,
-   "line": 715,
+   "line": 723,
    "class": "platform_op",
    "why": "the scholars' roster: the platform's administration"
   },
@@ -750,7 +750,7 @@
    "function": "scholar_review_retire",
    "kind": "role_test",
    "n": 1,
-   "line": 739,
+   "line": 747,
    "class": "platform_op",
    "why": "the scholars' roster: the platform's administration"
   },
@@ -759,7 +759,7 @@
    "function": "_refuse_not_a_scholars_account",
    "kind": "role_test",
    "n": 1,
-   "line": 814,
+   "line": 822,
    "class": "platform_op",
    "why": "which account kind may review: an account rule"
   },
@@ -768,7 +768,7 @@
    "function": "scholar_review_reflection_prompt",
    "kind": "role_test",
    "n": 1,
-   "line": 922,
+   "line": 930,
    "class": "platform_op",
    "why": "the platform's own review prompts"
   },
@@ -777,7 +777,7 @@
    "function": "scholar_review_tajwid_rule",
    "kind": "role_test",
    "n": 1,
-   "line": 1015,
+   "line": 1023,
    "class": "platform_op",
    "why": "the platform's own review rules"
   },
@@ -1085,7 +1085,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 7,
-   "line": 693,
+   "line": 696,
    "class": "platform_op",
    "why": "the Board: governance records (the emergency-access queue names a grant and its entity id, never its records)"
   },
@@ -1094,7 +1094,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 8,
-   "line": 709,
+   "line": 712,
    "class": "platform_op",
    "why": "the heartbeat: the platform's rhythm"
   },
@@ -1103,7 +1103,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 9,
-   "line": 710,
+   "line": 713,
    "class": "platform_op",
    "why": "the job queue and the loop's stop: jobs carry a kind and lease, no business record (migration.step names no entity)"
   },
@@ -1112,7 +1112,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 10,
-   "line": 752,
+   "line": 755,
    "class": "platform_op",
    "why": "ATS's stop and mode: the platform's own"
   },
@@ -1121,7 +1121,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 11,
-   "line": 754,
+   "line": 757,
    "class": "platform_op",
    "why": "the release lists: the platform's own"
   },
@@ -1130,7 +1130,7 @@
    "function": "_sockets_for",
    "kind": "role_test",
    "n": 1,
-   "line": 1291,
+   "line": 1294,
    "class": "platform_op",
    "why": "FU-2205 (G59): the socket count on the self-report route shown to an administrator: the platform's reading; any other account is answered its own sockets"
   },
@@ -1139,7 +1139,7 @@
    "function": "_vitals_for_listener",
    "kind": "role_test",
    "n": 1,
-   "line": 1308,
+   "line": 1311,
    "class": "platform_op",
    "why": "the socket count shown to an administrator: the platform's reading"
   },
