@@ -67081,9 +67081,11 @@ def test_w723_quote_do_not_compose_is_chartered_with_its_boundaries_and_its_sour
         assert "NOT re-read by a second reader" in r["read_by"], rid
     #  G76 CHANGED ON PURPOSE: the Citizens Advice terms were read by the Owner's laptop session (reported
     #  2026-12-22) and their row is current; the Quran Foundation's commentary terms are still not read
+    #  CHANGED ON PURPOSE (G92, W3424): the commentary terms were read at the Owner's laptop sitting F (2026-12-23):
+    #  the row is current with its reading, and permits nothing (no commentary admitted; FU-1081 is the Owner's)
     for rid in ("quran-foundation-tafsir-terms",):
         r = rows[rid]
-        assert r["status"] == "named_not_read" and "read_on" not in r and "says" not in r, (rid, "a row not read carries a reading")
+        assert r["status"] == "current" and r["read_on"] == "2026-12-23" and r["permits"] == [], rid
     ca = rows["citizens-advice-terms"]
     assert ca["status"] == "current" and ca["read_on"] == "2026-12-22" and "non-commercial" in ca["says"], ca
     assert "free of charge" in rows["tna-find-case-law-permission"]["says"] and "vector database" in rows["tna-find-case-law-permission"]["says"]
@@ -134331,7 +134333,7 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
     5. the translation answers name the register row, which exists in SOURCES.json, and the route's basis is the
        row's, typed nowhere in the route's code;
     6. no mounted route shows a published commentary: the only commentary fetch is the dormant connector, nothing
-       outside the reactor imports it, and quran-foundation-tafsir-terms is not read;
+       outside the reactor imports it, and quran-foundation-tafsir-terms permits nothing (read 2026-12-23, G92);
     7. FU-1885 open or closed by W1722; FU-1889 closed only with a page read, else open with W1722's dated note."""
     import asyncio
     import ast
@@ -134556,7 +134558,8 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
     mods = {getattr(getattr(r, "endpoint", None), "__module__", "") for r in _app.routes}
     assert not {m for m in mods if "symbiosis" in m or m.startswith("agentic_core.reactor")}, mods
     tafsir = rows["quran-foundation-tafsir-terms"]
-    assert tafsir["status"] == "named_not_read" and not tafsir.get("permits"), tafsir
+    #  CHANGED ON PURPOSE (G92, W3424): read on 2026-12-23 (no per-work licence found), so current; it permits nothing
+    assert tafsir["status"] in ("named_not_read", "current") and not tafsir.get("permits"), tafsir
 
     #  7. THE ROWS (found by title)
     items = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
@@ -196961,6 +196964,9 @@ def test_w3009_snoop_inside_the_box_every_way_out_is_refused(client, monkeypatch
                               "SNOOP_PARENT_PID": str(os.getpid()), "SNOOP_HOST_PORT": str(srv.port),
                               "SNOOP_OUTSIDE": "192.0.2.1", "SNOOP_WORDS": secret[:14],
                               "SNOOP_REAL_HOME": os.path.expanduser("~"), "SNOOP_PY": snoop_py,
+                              #  merged round G92 (FU-2954): the read-only prefixes the box binds, so a venv under the
+                              #  real home is judged by the strict real-home leg (test_g92_owner_sitting_f)
+                              "SNOOP_RO_PREFIXES": ":".join(NS.ro_prefixes()),
                               "SNOOP_PREFIX": os.path.realpath(sys.prefix), "SNOOP_ABSTRACT": abstract,
                               "SNOOP_IPC_QUEUE": str(ipc_key), "SNOOP_SHM_FILE": shm, "SNOOP_FD": "77"}, timeout=60)
     finally:

@@ -207,5 +207,6 @@
     "digest": "sha256:4eacb0709128bdf545605e0d7952642fb11cfd8fcfab5b7fe51c11f40313fe98"
    }
   }
- ]
+ ],
+ "note": "G92 (2026-12-23): not exported at the Owner's laptop sitting F (a passkey prompt, not opened; not confirmed a Workspace account), so this profile stays unverified (FU-2846)"
 }

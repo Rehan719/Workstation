@@ -146,7 +146,8 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "the address confirmed; the page shows the Act up to date with changes in force on or before 16 December 2026, and says further changes may be brought into force later"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "equality-act-2010",
@@ -695,6 +696,11 @@
      }
     ],
     "production_order": "the Owner's order of 2026-11-22 is built into the listening path: QURAN_FOUNDATION_ENV set to production is used only once the Owner's dated sign-off of the Privacy Policy and Terms exists (python -m agentic_core.owner_records qep-privacy-terms-signoff release); applying to the publisher for production stays the Owner's act"
+   },
+   "read_again": {
+    "on": "2026-12-23",
+    "by": "the Owner's laptop session, reported 2026-12-23 (Owner sitting F), part 4",
+    "said": "PARAPHRASE of the report: shown as last updated 2026-11-20 (as above); neither \"tafsir\" nor \"commentary\" appears; covered content includes anything else the APIs return (the laptop session's reading); showing content to end users inside the app, a paid app included, is allowed; snippets must keep context and meaning; selling, sublicensing or redistributing is not allowed, and a public code repository counts as redistribution; a website must get and refresh content through Content Sync at least every 7 days. The commentary's terms are row quran-foundation-tafsir-terms"
    }
   },
   {
@@ -1441,7 +1447,8 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "the address corrected to the terms and conditions page (no date shown; copyright 2026). Copying is allowed for personal, non-commercial use only; other use needs written permission; the report's words, paraphrased unless in quotation marks"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "quran-foundation-tafsir-terms",
@@ -1452,8 +1459,63 @@
    "nation": [
     "international"
    ],
-   "status": "named_not_read",
-   "not_read": "the publisher's terms for each published commentary: no round has opened them, and the Owner's question to the publisher is open (FU-1081). G61 (2026-12-22): this session's network does not reach the publisher, so the read is on the Owner's laptop list (FU-2981); until each commentary's terms are entered, no commentary text is reproduced. On 2026-12-22 the Owner's laptop session did not read them either, so the row stays open on FU-2981"
+   "status": "current",
+   "not_read": "a licence or credit rule for any particular commentary: none was found on these six pages (the report: \"Per-work licence: NONE FOUND for any commentary\"); the exact provider credit line (on the Connected Apps page, not carried in the report); the foundation's answer to the Owner's question, if one is put (FU-1081)",
+   "page": "https://api-docs.quran.foundation/docs/connected-apps/",
+   "read_on": "2026-12-23",
+   "read_by": "the Owner's laptop session, reported 2026-12-23 (Owner sitting F), part 4, in a browser, read-only; the report's own words are paraphrase except the one quotation below",
+   "says": "PARAPHRASE of the report, except the one quotation. Six pages were read. The developer terms (last updated 2026-11-20) name neither \"tafsir\" nor \"commentary\"; the content they cover includes anything else the APIs return (the laptop session's reading); they allow showing content to end users inside the app, a paid app included, snippets keeping their context and meaning; they forbid selling, sublicensing or redistributing, and a public code repository counts as redistribution; a website gets and refreshes content through Content Sync at least every 7 days. Connected Apps (version 1.1, published and effective 2026-10-28) says, quoted exactly: \"Individual translations, tafsir editions, and recitations must remain appropriately credited to their respective sources.\" It also asks for a credit line naming Quran Foundation as the data's provider (in Settings, About, Sources or Credits; the exact line is on the page), says any extra licence or credit rule for a particular work still applies, and that AI must not rewrite tafsir quotations: they are shown exactly as in the source, and AI commentary is labelled and kept apart. The FAQ repeats credit by named source or edition; for documents for sale, rights vary by edition and are cleared with the holder. The Tafsirs and Tafsir Info pages document each work's name, author and language, with no licence field. API Updates (newest entry 2026-12-01) records two translations removed at their copyright holders' request, so a work can be withdrawn. Quran.com's own site terms (last updated July 28, 2026) are for personal, non-commercial use, tafsir mentioned only in describing the site. Per-work licence: NONE FOUND for any commentary. So no commentary is admitted: only the Owner admits a work (FU-1081).",
+   "pages": [
+    {
+     "page": "https://api-docs.quran.foundation/legal/developer-terms/",
+     "title": "Quran Foundation Developer Terms of Service",
+     "date": "last updated 2026-11-20"
+    },
+    {
+     "page": "https://api-docs.quran.foundation/docs/connected-apps/",
+     "title": "Connected Apps",
+     "date": "version 1.1, published and effective 2026-10-28"
+    },
+    {
+     "page": "https://api-docs.quran.foundation/docs/tutorials/faq/",
+     "title": "Frequently Asked Questions",
+     "date": "no date shown"
+    },
+    {
+     "page": "https://api-docs.quran.foundation/docs/content_apis_versioned/4.0.0/tafsirs/",
+     "title": "Tafsirs",
+     "date": "no date shown"
+    },
+    {
+     "page": "https://api-docs.quran.foundation/docs/content_apis_versioned/4.0.0/tafsir-info/",
+     "title": "Tafsir Info",
+     "date": "no date shown"
+    },
+    {
+     "page": "https://api-docs.quran.foundation/docs/updates/",
+     "title": "API Updates",
+     "date": "newest entry 2026-12-01"
+    },
+    {
+     "page": "https://quran.com/terms-and-conditions",
+     "title": "Terms and Conditions - Quran.com",
+     "date": "last updated July 28, 2026"
+    }
+   ],
+   "quoted": {
+    "page": "https://api-docs.quran.foundation/docs/connected-apps/",
+    "words": "Individual translations, tafsir editions, and recitations must remain appropriately credited to their respective sources."
+   },
+   "conditions_if_admitted": [
+    "each work credited by its named source or edition, with any extra licence or credit rule of that work",
+    "a credit line naming Quran Foundation as the data's provider (Settings, About, Sources or Credits; the exact line is on the Connected Apps page)",
+    "no selling, sublicensing or redistributing, and a public code repository counts as redistribution: the repository holds placeholders only, never the foundation's translations, tafsir or recitation data",
+    "a website gets and refreshes content through Content Sync at least every 7 days",
+    "AI never rewrites a tafsir quotation: it is shown exactly as in the source, and AI commentary is labelled and kept apart",
+    "a work can be withdrawn (two translations were removed at their copyright holders' request), so a withdrawn work is taken down"
+   ],
+   "permits": [],
+   "permits_basis": "nothing: no commentary is admitted. The pages read state conditions, not a licence for any particular work, and only the Owner admits a work (FU-1081); until then no commentary text is shown or reproduced, and the conditions above are what would apply"
   },
   {
    "id": "help-gov-find-legal-advice",
@@ -1755,7 +1817,8 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "the address confirmed (the Regulations' own page). The charges shown: tier 1 £52, tier 2 £78, tier 3 £3,763. The wording of regulation 2(2) and (3) changed on 30.9.2026; the report's words, paraphrased unless in quotation marks"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "si-2026-759",
@@ -2628,7 +2691,8 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "the address and the page's title confirmed; the page shows no date (copyright 2026)"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "framework-international-baccalaureate",
@@ -2654,7 +2718,8 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "the address corrected to the programmes page; the page shows no date"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "framework-montessori",
@@ -2680,7 +2745,8 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "the address corrected to the About Montessori page; the page shows no date (copyright 2026)"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "framework-understanding-by-design",
@@ -2912,7 +2978,8 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "the address confirmed at the consolidated text of 27.07.2026 (the Regulation of 14 June 2023). Article 54: it applies from 20 January 2027, with earlier dates for some articles (Articles 26 to 42 from 20 January 2024; Article 50(1) from 20 October 2026); the report's words, paraphrased unless in quotation marks"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "iso-10218-1",
@@ -3248,7 +3315,8 @@
     "subtype",
     "article-number"
    ],
-   "documented_fields_basis": "the work record's fields in the API description at api.crossref.org, version 4.11.3, as the Owner's laptop session listed them on 2026-12-23"
+   "documented_fields_basis": "the work record's fields in the API description at api.crossref.org, version 4.11.3, as the Owner's laptop session listed them on 2026-12-23",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "europe-pmc-web-services-terms",
@@ -3369,7 +3437,8 @@
     "dateUpdated",
     "fullTextXML"
    ],
-   "documented_fields_basis": "the fields of \"Result\" in the service's own API description, as the Owner's laptop session listed them on 2026-12-23"
+   "documented_fields_basis": "the fields of \"Result\" in the service's own API description, as the Owner's laptop session listed them on 2026-12-23",
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "rob2-tool-terms",
@@ -4020,7 +4089,7 @@
    "read_on": "2026-12-22",
    "read_by": "the Owner's laptop session, reported 2026-12-22",
    "says": "Reported 2026-12-22: Northern Ireland's health pages are published under the Open Government Licence, so their words may be quoted with the attribution the licence asks. The steps for each urgent situation were not carried in the report, so none is quoted here.",
-   "not_read": "each page's steps word for word: the report summarised them, and a step is entered only as the page words it (FU-3016)",
+   "not_read": "each page's steps word for word: the report of 2026-12-23 carried each page's address, its modified date and the headings that hold its steps, and no wording (FU-3016, the Owner's to copy); the earlier reading: each of Care's three urgent situations' pages, its address, date and steps: the chat report carried the terms of reuse only (FU-2137)",
    "page_title": "Urgent and emergency care services | nidirect",
    "page_date": "modified 2026-11-30 (in the page's own code; no nidirect page shows a date on screen; each date is the \"modified\" date in the page's own code)",
    "pages": [
@@ -4059,7 +4128,9 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "each urgent situation's page, its title and its \"modified\" date entered under pages (no nidirect page shows a date on screen; each date is the \"modified\" date in the page's own code). The report SUMMARISED each page's steps, not word for word, so no step is entered here (FU-3016)"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it.",
+   "licence_page": "https://www.nidirect.gov.uk/articles/crown-copyright"
   },
   {
    "id": "nhs-inform-scotland-urgent-pages",
@@ -4102,7 +4173,8 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "each urgent situation's page entered under pages, to be linked to only. No page for a person at risk of abuse was found; the nearest listed was not opened"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "nhs-111-wales-urgent-pages",
@@ -4145,7 +4217,8 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "each urgent situation's page entered under pages, to be linked to only. No general page for a person at risk of abuse was found; the nearest is the domestic violence page"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "eu-cyber-resilience-act-2024-2847",
@@ -4169,7 +4242,8 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "the address confirmed. Article 71: it applies from 11 December 2027; Article 14 from 11 September 2026; Chapter IV from 11 June 2026; the report's words, paraphrased unless in quotation marks"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "mcp-registry-docs",
@@ -4199,7 +4273,8 @@
     "on": "2026-12-23",
     "by": "the Owner's laptop session, reported 2026-12-23",
     "said": "the address corrected to the registry's terms of service (effective 2025-09-02), with its aggregators page (under pages; no date shown)"
-   }
+   },
+   "page_basis": "G76 (2026-12-22): the read is the Owner's laptop session's, reported in chat on 2026-12-22; the text file attached to that report did not reach this session, so the address here is the publisher's page as this register names it, not an address quoted from the report. The next re-read confirms it."
   },
   {
    "id": "nvidia-software-license-agreement",

@@ -512,8 +512,13 @@ def test_fu2622_the_table_marks_vitest_for_the_box_and_the_runner_binds_only_its
     tree = tmp_path / "fu2622_tree"
     (tree / "apps" / "workstation-superapp" / "node_modules").mkdir(parents=True)
     (tree / "node_modules").mkdir()
-    reads = R.box_reads("vitest_file", tree)
     assert R.box_reads("shell_script", tree) == [] and R.box_reads("pytest_node", tree) == []
+    #  merged round G92 (FU-2954): box_reads refuses vitest_file where Node is not on PATH (the Owner's WSL had no
+    #  Node), so the rest is not evaluable there: a skip with the reason, as its sibling below, never a weaker check
+    if not R.node_prefix():
+        pytest.skip("not evaluable here: Node is absent (not on this machine's PATH), so vitest_file's box reads "
+                    "cannot be named")
+    reads = R.box_reads("vitest_file", tree)
     if R.node_prefix():
         assert set(reads) == {os.path.realpath(tree / "node_modules"),
                               os.path.realpath(tree / "apps" / "workstation-superapp" / "node_modules"),

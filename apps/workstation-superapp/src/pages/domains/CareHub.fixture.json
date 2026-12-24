@@ -1044,6 +1044,15 @@
       "number": "999",
       "link": null,
       "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "nidirect, Northern Ireland's page for this situation",
+      "number": null,
+      "link": "https://www.nidirect.gov.uk/articles/urgent-and-emergency-care-services",
+      "modified": "2026-11-30T12:39:55+00:00",
+      "linked_only": true,
+      "own_site": "a link only: nothing of the page is quoted here"
      }
     ],
     "here": null,
@@ -1091,6 +1100,15 @@
       "number": "111",
       "link": null,
       "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "nidirect, Northern Ireland's page for this situation",
+      "number": null,
+      "link": "https://www.nidirect.gov.uk/articles/mental-health-emergency-if-youre-crisis-or-despair",
+      "modified": "2026-04-02T13:06:07+01:00",
+      "linked_only": true,
+      "own_site": "a link only: nothing of the page is quoted here"
      }
     ],
     "here": null,
@@ -1170,7 +1188,7 @@
     "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
    }
   ],
-  "triage_id": "db35095372",
+  "triage_id": "9bc1845b15",
   "setting": "community",
   "jurisdiction": "England (Care Act 2014)",
   "concern_about": "a child or young person",
@@ -1198,7 +1216,7 @@
     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
    }
   },
-  "generated_at": "2026-11-29T21:40:57Z",
+  "generated_at": "2026-12-23T20:58:08Z",
   "disclaimer": "If a child is in immediate danger, call 999."
  },
  "safeguarding_adult": {

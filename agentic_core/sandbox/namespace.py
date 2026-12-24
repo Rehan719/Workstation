@@ -137,6 +137,18 @@ def _check_bind(src: str, deny: List[str], what: str) -> None:
             raise Refused(f"{what} ({src}) would reach a folder the box never sees ({d}), so no box is made")
 
 
+def ro_prefixes(extra_ro: Optional[List[str]] = None) -> List[str]:
+    """The folders the box binds read-only at their own real paths beside the system's: the interpreter's own folders
+    and any extra read (extra_ro), each by its real path, less any already inside a system folder bound read-only.
+    Merged round G92 (FU-2954): one list, the one wrap binds, so the snoop fixture's real-home leg is told exactly
+    these (SNOOP_RO_PREFIXES): a virtual environment under /home makes bubblewrap lay the folders down to it on the
+    empty home, and only those folders may be listed there."""
+    pres = sorted({_real(p) for p in (sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix) if p}
+                  | {_real(p) for p in (extra_ro or [])})
+    #  one already bound read-only with the system's folders is not bound again
+    return [p for p in pres if not any(_inside(p, s) for s in SYSTEM_RO if not os.path.islink(s))]
+
+
 def stub_port() -> int:
     v = (os.environ.get(STUB_PORT_SETTING) or "").strip()
     if v.isdigit() and 1024 <= int(v) <= 65535:
@@ -169,11 +181,7 @@ def wrap(argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, env: Dict[s
             out += ["--ro-bind", d, d]
     for f in ETC_RO:
         out += ["--ro-bind-try", f, f]
-    prefixes = sorted({_real(p) for p in (sys.prefix, sys.base_prefix, sys.exec_prefix, sys.base_exec_prefix) if p}
-                      | {_real(p) for p in (extra_ro or [])})
-    for pre in prefixes:
-        if any(_inside(pre, s) for s in SYSTEM_RO if not os.path.islink(s)):
-            continue                                     # already bound read-only with the system's folders
+    for pre in ro_prefixes(extra_ro):
         #  the interpreter's own folder may lie under a denied root (a home's virtual environment), as W2008's block
         #  lets it be read; it is refused only when binding it would SHOW a denied root (one inside it)
         for d in deny:

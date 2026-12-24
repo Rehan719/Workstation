@@ -52,7 +52,9 @@ READ = {
     "citizens-advice-terms": ("personal, non-commercial use only",),
 }
 UNREAD = {"iso-10218-1": "bot check", "iso-10218-2": "bot check", "iso-13482": "bot check", "iso-ts-15066": "bot check",
-          "framework-understanding-by-design": "only part", "quran-foundation-tafsir-terms": "2026-12-22"}
+          "framework-understanding-by-design": "only part"}
+#  CHANGED ON PURPOSE (G92, W3424): the Quran Foundation's commentary terms were read at the Owner's laptop sitting F
+#  (2026-12-23) and their row is current (test_g92_owner_sitting_f holds it)
 
 
 def _load(rel):
@@ -202,9 +204,12 @@ def test_g76_r8_the_follow_ups_closed_carry_their_rest_and_those_read_in_part_st
         assert rest in fus[done]["close_note"] + fus[done].get("note", ""), (done, rest)
         assert fus[rest]["status"] == "open", rest
     for fid in ("FU-1079", "FU-2039", "FU-2061", "FU-2062", "FU-2106", "FU-2754", "FU-2750", "FU-2846", "FU-2857",
-                "FU-2981", "FU-2982"):
+                "FU-2982"):
         assert fus[fid]["status"] == "open" and "G76 (2026-12-22)" in fus[fid]["note"], fid
     #  G78 CHANGED ON PURPOSE: sitting E (2026-12-23) closed FU-3014 (the crypto page) and FU-3018 (the addresses)
+    #  CHANGED ON PURPOSE (G92, W3424): FU-2981's last row (the commentary terms) was read at sitting F, so it closed
+    assert fus["FU-2981"]["status"] == "done" and fus["FU-2981"]["closed_by"] == "W3424"
+    assert "G76 (2026-12-22)" in fus["FU-2981"]["note"]
     for fid in ("FU-3010", "FU-3011", "FU-3013", "FU-3016", "FU-3017"):
         assert fus[fid]["status"] == "open" and fus[fid]["slot"].startswith("P"), fid
     for fid in ("FU-3014", "FU-3018"):

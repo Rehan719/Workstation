@@ -7,7 +7,27 @@
    "tolerance": 0.05,
    "reserve_step": 0.05,
    "acts": "an entity's money cycle keeps 0.05 more in reserve while its liquidity (the sum of its waterfall pots) is more than 5% below the setpoint; the reserve never passes 0.6",
-   "stated_by": "G57's stated default for review (2026-12-21), not derived from data"
+   "stated_by": "G57's stated default for review (2026-12-21), not derived from data; accepted by the Owner as the setpoint until a measured series replaces it, in the Owner's words \"yes to all four (on the recommendation), 23 Dec 2026\" (G92, FU-2964): still stated, not measured"
   }
+ },
+ "owner_word": {
+  "on": "2026-12-23",
+  "by": "the Owner, in chat, on the recommendation (recorded by G92, W3424)",
+  "words": "yes to all four (on the recommendation), 23 Dec 2026",
+  "accepts": {
+   "circadian_reserve": {
+    "ACTIVE_FOCUS": 0.0,
+    "ACTIVE_REST": 0.02,
+    "MAINTENANCE_FOCUS": 0.03,
+    "MAINTENANCE_REST": 0.05
+   },
+   "water": {
+    "unit": "virtual WST",
+    "setpoint": 1000.0,
+    "tolerance": 0.05,
+    "reserve_step": 0.05
+   }
+  },
+  "basis": "the stated values (agentic_core/regulation.py CIRCADIAN_RESERVE and the water row above) are the setpoints until a measured series of entity cycles replaces them; they stay labelled STATED, not measured or tuned. The switch (WORKSTATION_REGULATION) is unchanged: off by default"
  }
 }

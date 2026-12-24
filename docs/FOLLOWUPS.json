@@ -21708,11 +21708,11 @@
         "docs/SOURCES.json"
       ],
       "severity": "medium",
-      "owner_gated": false,
-      "slot": "P5.20",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G92 (2026-12-23): the terms were read (FU-2981; docs/SOURCES.json quran-foundation-tafsir-terms, six pages): the developer terms name neither tafsir nor commentary, Connected Apps asks that each tafsir edition be credited to its source and the foundation credited as the data's provider, and no licence for any particular commentary was found. Nothing is admitted: the row's 'if silent, the foundation has answered' and the admission of a work are the Owner's, so it waits on the Owner (slot OWNER). The conditions that would apply are on the row (conditions_if_admitted); no commentary text is shown or reproduced until then.",
       "slot_source": "Owner ruling 2026-10-13: only a work whose terms were read is shown"
     },
     {
@@ -27186,7 +27186,7 @@
       "slot": "P5.15",
       "status": "open",
       "closed_by": null,
-      "note": "2026-11-29, W1732 (merged round M16, built in the Owner's local lane): the three things the Owner's ruling of 2026-11-21 (afternoon) named are done (the reply form and the agent's digest in W1195c, the re-read of FU-1820's rows in W1195d), and FU-1822, which the ruling of 2026-11-22 (evening) put before the run, is settled in W1732 on the Owner's ruling of 2026-11-28, item 6 (W1740): the reviewer is not shown the NEWS2 chart, and the cases that rely on it say they measure recall. The run's step is in step 5 of the local notes (docs/RESUME_ON_MY_MACHINE.md). The run is the Owner's, on the Owner's own machine, before 2027-01-10. W1759 added the administrator's route POST /api/v1/review/care/run, whose records do not count while the reviewer is uncalibrated. The row stays open: it closes on the second run's results, pass or fail.",
+      "note": "2026-11-29, W1732 (merged round M16, built in the Owner's local lane): the three things the Owner's ruling of 2026-11-21 (afternoon) named are done (the reply form and the agent's digest in W1195c, the re-read of FU-1820's rows in W1195d), and FU-1822, which the ruling of 2026-11-22 (evening) put before the run, is settled in W1732 on the Owner's ruling of 2026-11-28, item 6 (W1740): the reviewer is not shown the NEWS2 chart, and the cases that rely on it say they measure recall. The run's step is in step 5 of the local notes (docs/RESUME_ON_MY_MACHINE.md). The run is the Owner's, on the Owner's own machine, before 2027-01-10. W1759 added the administrator's route POST /api/v1/review/care/run, whose records do not count while the reviewer is uncalibrated. The row stays open: it closes on the second run's results, pass or fail. G92 (2026-12-23), the Owner's laptop sitting F, part 1: STOPPED, too little memory; no run was made and no smaller model was used. The laptop: 8 GB fitted, 7.69 GB visible to Windows, 0.73 GB free when read; Intel UHD graphics only; two local models, of 3.2 billion and 1 billion parameters, and no model of 7 to 8 billion (their tags are not typed here). The set, read from the code behind the GET address (the address itself was not served): version 3-written, 16 cases (10 planted, 6 clean), can be run 2026-11-22 to 2027-02-17, server date 2026-12-23; longest_prompt(): case C10, 7,240. No results file changed, and the branch owner-care-cal-dec was not made. The row stays open: the second run needs a machine with about 16 GB of memory before 10 January 2027, the Owner's own act.",
       "slot_source": "P5.15: clause 3, the reviewer's calibration; the first run's misses, as the Owner ruled on 2026-11-21 (W1188)"
     },
     {
@@ -33632,7 +33632,7 @@
       "slot": "P5.15",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G92 (2026-12-23), the Owner's laptop sitting F, part 2: this laptop cannot run the Law or Education calibration with a model of 7 to 8 billion parameters: no such model is installed, so the model's own context report and the test load at a 21,000 context were not done, and there is no measured maximum context or memory figure. The report's estimate, NOT MEASURED: such a model at 4-bit needs roughly 5 GB for itself and 2.7 GB more for a 21,000 context. Confirmed from the code at the sitting: Law 20,782 (case K06), Education 16,847 (case K07). Open: nothing was measured.",
       "slot_source": "P5.15 clause 7 (the review cell's disciplines in order: Care, Law, then Education), the ruling of 2026-11-21; the Owner's run on the Owner's machine",
       "tier": 3,
       "batched_into": {
@@ -44243,7 +44243,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the finance products' help pages: QuickBooks Online's export differs (an Excel file, other column names: FU-3010), Sage's probably differs (FU-3011), and Xero's page lists no columns. Open: a real export of each (the Owner's, by kind only) is what checks them. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): neither gives an exported file's column names in order. Open.",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: the Owner's laptop session read the finance products' help pages: QuickBooks Online's export differs (an Excel file, other column names: FU-3010), Sage's probably differs (FU-3011), and Xero's page lists no columns. Open: a real export of each (the Owner's, by kind only) is what checks them. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): neither gives an exported file's column names in order. Open. G92 (2026-12-23), the Owner's laptop sitting F, part 6: no finance export was made: the Owner has no account in Xero, QuickBooks or Sage. Open.",
       "slot_source": "BM-16 (P16.19, G39) delivers the profiles on fixtures by design; checking the finance profiles against current exports needs an account, so it rides the migration's completion (P16.25) with FU-2846, before any real record (P16.26)",
       "tier": 3
     },
@@ -46242,7 +46242,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: Shopify's help page matches its profile; QuickBooks Online differs (FU-3010) and Sage probably differs (FU-3011); Salesforce, Xero and WooCommerce list no columns; each profile's note says so. The other products were not reported. Open. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): no column names in order. Open.",
+      "note": "G61 (2026-12-22): not checked: a current export of each product is the Owner's, by kind only (no account is made). This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A11), and the row stays open until that read is entered. G76 (2026-12-22), in part: Shopify's help page matches its profile; QuickBooks Online differs (FU-3010) and Sage probably differs (FU-3011); Salesforce, Xero and WooCommerce list no columns; each profile's note says so. The other products were not reported. Open. G78 (2026-12-23, the Owner's laptop sitting E): QuickBooks Online's and Sage's UK help pages were read (FU-3010, FU-3011): no column names in order. Open. G92 (2026-12-23), the Owner's laptop sitting F, part 6: GitHub checked against the Owner's own account export (one .tar.gz of JSON files plus folders; top-level fields only): the profile read an issues file keyed by number and state, which that export does not have, so it now reads the pull requests, keyed by url, its fixture remade with made-up values and its basis \"read from ... on 2026-12-23\"; the report's limits are in its note (only the record kinds that account had; nested fields not listed). Not exported, so still unverified: Xero, QuickBooks, Sage, HubSpot, Salesforce, Shopify and WooCommerce (no account); Slack (the Owner is a member, not an admin; the export is admin-only); Notion, Jira and Confluence (the Owner's choice); Google Workspace (a passkey prompt, not opened; not confirmed a Workspace account); Microsoft 365 (a personal account; no business export). Each profile's note says so. Open.",
       "slot_source": "BM-16 (P16.19) delivers the profiles on fixtures by design; checking them against live exports needs an account, so it rides the migration's completion (P16.25), before any real record (P16.26)",
       "tier": 3
     },
@@ -46491,11 +46491,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.6",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3424",
       "note": "",
       "slot_source": "G50's own find (W1912; P6.6 clause 4)",
-      "tier": 2
+      "tier": 2,
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "learned": "nothing new was learned",
+      "closed_on": "2026-12-23",
+      "close_note": "OWNER RULING 2026-12-23 (the Owner's words: \"yes to all four (on the recommendation), 23 Dec 2026\", given in chat on the recommendation): the Owner accepts the Fitrah aid's vision form as built from P6.6 clause 4's own words (religious_domain/reflection/fitrah.py: the learner's own words on each aspect, side by side as written, nothing compared, measured or summarised; no Attribute mapping and no Ayah -> Attribute chain). On that ruling the row is closed; a later scholar's records would be a new row. Learned: nothing new was learned",
+      "because": "already_satisfied"
     },
     {
       "id": "FU-2859",
@@ -47499,11 +47504,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3424",
       "note": "",
       "tier": 2,
-      "slot_source": "G52's own departure on P6.8, the item whose clauses it leaves unbuilt"
+      "slot_source": "G52's own departure on P6.8, the item whose clauses it leaves unbuilt",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "learned": "nothing new was learned",
+      "closed_on": "2026-12-23",
+      "close_note": "OWNER RULING 2026-12-23 (the Owner's words: \"yes to all four (on the recommendation), 23 Dec 2026\", given in chat on the recommendation): shared materials in a live teaching session stay references (a passage id, an assignment of the session's circle), with no file upload; the ACCEPT's second limb (the Owner rules references enough). G52 built the references (teaching_sessions.material). On that ruling the row is closed. Learned: nothing new was learned",
+      "because": "already_satisfied"
     },
     {
       "id": "FU-2899",
@@ -48027,11 +48037,11 @@
         "agentic_core/customers/ratings.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P6.15",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): slotted to merged round G58. G71 (merged round, 2026-12-22) BUILT the ERASURE part: POST /api/v1/vsb/{vsb_id}/customers/{customer_id}/erase?confirm=<the customer's name> (W1797's list; the page components/enterprise/CustomersPanel.tsx asks it through AskPerson in the cockpit): the name, note, request words, move notes and a rating's words blanked, a tombstone left, the record and the scores kept; another entity's owner and a second entity's id 404 before anything is asked. Guard test_fu2922_, blinds B15-B16. The row stays open for the Owner's ruling on real customers after sign-in and the customer's own rating route.",
+      "note": "OWNER RULING (the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing)): slotted to merged round G58. G71 (merged round, 2026-12-22) BUILT the ERASURE part: POST /api/v1/vsb/{vsb_id}/customers/{customer_id}/erase?confirm=<the customer's name> (W1797's list; the page components/enterprise/CustomersPanel.tsx asks it through AskPerson in the cockpit): the name, note, request words, move notes and a rating's words blanked, a tombstone left, the record and the scores kept; another entity's owner and a second entity's id 404 before anything is asked. Guard test_fu2922_, blinds B15-B16. The row stays open for the Owner's ruling on real customers after sign-in and the customer's own rating route. OWNER RULING 2026-12-23 (the Owner's words: \"yes to all four (on the recommendation), 23 Dec 2026\", given in chat on the recommendation; recorded by G92, W3424): real customers (a customer's own rating, a customer's own erasure request) are after launch; until sign-in is on, an entity's customers stay made-up only, as built. Its trigger: sign-in on for real customers after launch. Still the Owner's: the row waits on that (slot OWNER) and is not closed as built; the row stays open.",
       "slot_source": "the Owner's standing-rule call of 2026-12-19 (go with the recommendation; recorded by G56's landing): the row rides merged round G58 (P6.15's unbuilt part)",
       "tier": 2
     },
@@ -48565,7 +48575,7 @@
       "slot_source": "P15.14 is the agent adapters item; running them on the laptop is its remaining step",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G92 (2026-12-23), the Owner's laptop sitting F, part 3: bubblewrap 0.9.0 installed with the Owner's yes in the Ubuntu 24.04 under WSL2; the clone on the Linux file system at main d1e5e0c0, packages as CI installs them (requirements.txt without torch and CUDA), run as an ordinary user. test_g72_mcp_sandbox.py and test_g27*.py: 2 failed, 19 passed, 1 skipped (38.66 s; the same on a second run). Failure 1, test_fu2622_the_table_marks_vitest_: box_reads refused vitest_file because Node is not on that machine's PATH; FIXED here: the test skips with the reason where Node is absent, as its sibling does, and keeps its whole check where Node exists. Failure 2, test_w3322_the_snoop_: the snoop's real_home leg said LEAKED because the box lays the folders down to a read-only virtual environment under /home (home listed only the clone's folder, which listed only the venv); FIXED here, strict: the leg is told the prefixes the box binds (namespace.ro_prefixes) and says REFUSED only when everything listed, at every level from the real home down, is a folder on the path to one of them; a file or any other folder listed, or the home itself mounted, says LEAKED (test_g92_owner_sitting_f, in a real box over a stand-in home). The row has no ACCEPT beyond the box's tools installed there and a sitting step; it stays open until those two tests run green in WSL after these fixes (the stand-in home is not the Owner's WSL).",
       "tier": 3,
       "batched_into": {
         "round": "W3010",
@@ -48828,8 +48838,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3424",
       "note": "",
       "slot_source": "P6.14 clause 3",
       "tier": 3,
@@ -48838,7 +48848,12 @@
         "file": "agentic_core/regulation.py",
         "by": "W1960",
         "on": "2026-12-21"
-      }
+      },
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "learned": "nothing new was learned",
+      "closed_on": "2026-12-23",
+      "close_note": "OWNER RULING 2026-12-23 (the Owner's words: \"yes to all four (on the recommendation), 23 Dec 2026\", given in chat on the recommendation): the regulation's stated values (the circadian reserve per phase, ACTIVE_FOCUS 0.0, ACTIVE_REST 0.02, MAINTENANCE_FOCUS 0.03, MAINTENANCE_REST 0.05; the water setpoint 1000 virtual WST, tolerance 5%; the reserve step 0.05) are the setpoints until a measured series replaces them. Recorded in docs/REGULATION_SETPOINTS.json (owner_word, and the water row's stated_by), still labelled stated, not measured; the switch stays off by default. The ACCEPT's 'or by the Owner's word, each with who stated it' is met. Learned: nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-2967",
@@ -49079,11 +49094,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3424",
       "note": "G76 (2026-12-22), in part: the Care Act 2014 (the publisher's page shows it up to date to 16 December 2026) and the Citizens Advice website terms (personal, non-commercial use only, so this platform links and copies nothing) were read by the Owner's laptop session and their rows set current. The Quran Foundation's terms for each commentary were not read, so this row stays open on that row.",
       "slot_source": "P5.10: FU-2113's three rows, which G61 made say why they are not read",
-      "tier": 3
+      "tier": 3,
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "learned": "nothing new was learned",
+      "closed_on": "2026-12-23",
+      "close_note": "G92 (2026-12-23): the Quran Foundation's commentary terms were read at the publisher by the Owner's laptop session (sitting F, part 4; six pages) and their row, quran-foundation-tafsir-terms, set current with page, read_on, read_by and says (paraphrase marked; the one quotation exact); no commentary is admitted (FU-1081, the Owner's). The Care Act 2014 and the Citizens Advice terms were read and their rows set current by G76 (2026-12-22). Learned: nothing new was learned",
+      "because": "built"
     },
     {
       "id": "FU-2982",
@@ -49982,7 +50002,7 @@
       "slot": "P5.13",
       "status": "open",
       "closed_by": null,
-      "note": "G78 (2026-12-23, the Owner's laptop sitting E): every Northern Ireland page's address, title and \"modified\" date (from the page's own code; no page shows a date on screen) is entered on nidirect-urgent-care-pages (pages), and Scotland's and Wales's link-only pages on their rows. Scotland: no page for a person at risk of abuse was found (the nearest listed was not opened); Wales: no general abuse page was found (the nearest is on domestic violence). Still open: the report SUMMARISED Northern Ireland's steps, not word for word, so no step is entered; the exact text is to be copied from each page, and Care's urgent routes do not name the three nations' pages yet.",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): every Northern Ireland page's address, title and \"modified\" date (from the page's own code; no page shows a date on screen) is entered on nidirect-urgent-care-pages (pages), and Scotland's and Wales's link-only pages on their rows. Scotland: no page for a person at risk of abuse was found (the nearest listed was not opened); Wales: no general abuse page was found (the nearest is on domestic violence). Still open: the report SUMMARISED Northern Ireland's steps, not word for word, so no step is entered; the exact text is to be copied from each page, and Care's urgent routes do not name the three nations' pages yet.G92 (2026-12-23), the Owner's laptop sitting F, part 5: NOT DONE AS ASKED: the laptop session does not copy web pages word for word, so no wording was carried. The four pages were opened and their modified dates read again from the pages' own code; the licence confirmed at the crown copyright page (Open Government Licence; name the source; logos and third-party rights excluded). Built: Care's urgent routes name Northern Ireland's page by a link only, nothing quoted, for the two situations a page matches (seriously ill or injured; may harm themselves, on the mental health crisis route); the child-at-risk and adult-at-risk pages match none of Care's three situations, so their row (nidirect-urgent-care-pages) names them. For the Owner to copy, the headings that hold the steps: 1. seriously ill or injured, \"Emergency department\" to \"When it's not a life-threatening emergency\"; 2. may harm themselves, \"Help and support\" to \"Childline\"; 3. child at risk, \"Who to contact\" and \"What you will be asked\"; 4. adult at risk, the opening lines, \"Contacting the Adult Protection Gateway Service\" and \"Police\". Open for the exact text.",
       "slot_source": "P5.13: FU-2137's rest, which G76 closed on the terms read",
       "tier": 3
     },

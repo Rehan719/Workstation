@@ -366,6 +366,13 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     stands, before 2027-01-10. W1732 built that ruling: the reviewer is not shown the chart, since the college's
     terms allow it only unmodified and in colour, and the cases that rely on it say they measure its recall. The
     run's step is in step 5 of the prompt.
+    Tried at your laptop sitting F on 2026-12-23 and stopped there: the laptop has 8 GB of memory and no model of
+    seven to eight billion parameters, so no run was made. It needs a machine with about 16 GB, before 2027-01-10
+    (G92).
+  - Whether to admit a published commentary (tafsir) of the Quran Foundation's (FU-1081): read on 2026-12-23, no
+    licence for any particular commentary was found; nothing is shown until you admit one (G92).
+  - Real customers after launch (FU-2922): ruled on 2026-12-23, "yes to all four (on the recommendation)"; until
+    sign-in is on, an entity's customers stay made-up only (G92).
   - What no round takes (ruling of 2026-11-19): the deploy on your Google Cloud project, the external-model key,
     and real money, which stays off until a compliance and KYC review by qualified people. On the evening of
     2026-11-20 you recorded outside models and real money as dated boundaries (P4.3, P4.6), so P4 completes

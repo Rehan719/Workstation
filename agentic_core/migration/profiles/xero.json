@@ -85,5 +85,5 @@
    }
   }
  ],
- "note": "the finance exports (trial balance, journals, aged receivables) are migration/finance.py's (BM-12, G30); G76 (2026-12-22): Xero's help page lists no columns, as the Owner's laptop session reported, so a real export's headers (the Owner's, by kind only) are what checks it (FU-2846)"
+ "note": "the finance exports (trial balance, journals, aged receivables) are migration/finance.py's (BM-12, G30); G76 (2026-12-22): Xero's help page lists no columns, as the Owner's laptop session reported, so a real export's headers (the Owner's, by kind only) are what checks it (FU-2846); G92 (2026-12-23): not exported at the Owner's laptop sitting F (no account), so this profile stays unverified (FU-2846)"
 }

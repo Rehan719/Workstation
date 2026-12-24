@@ -18,6 +18,15 @@ answers or the Care page's); shown() gives Law's three, as before, and shown(dom
 situation names the nations its page is for (England) and says that the health service's pages for the other nations
 were not read. No health information about a condition, a medicine or a treatment is given: the steps route to the
 health service's own pages and numbers, in their words.
+
+Merged round G92 (FU-3016; the Owner's laptop sitting F, 2026-12-23) - NORTHERN IRELAND'S PAGES, BY A LINK ONLY. The
+Owner's laptop session opened nidirect's page for "seriously ill or injured" and for "may harm themselves" and read
+each page's modified date; it did not copy their steps. So each of those two Care situations names its Northern
+Ireland page as a place, by its address only (NI_LINKED), said as a link only with nothing of the page quoted: no
+step, heading or line of a Northern Ireland page is in this module. Northern Ireland stays among the nations whose
+steps were not read until the Owner copies them (FU-3016). The sitting's other two pages (a child at risk, an adult
+at risk) match none of Care's three situations, so no situation names them; their row (nidirect-urgent-care-pages)
+does.
 """
 from __future__ import annotations
 
@@ -30,6 +39,17 @@ NOT_OPENED = "named on that GOV.UK page; its own site was not opened"
 #  W1816 - a Care situation's page is the NHS website's: a place it names is said as named on that page
 NHS = "the NHS website"
 NOT_OPENED_NHS = "named on that NHS website page; its own site was not opened"
+#  merged round G92 (FU-3016) - a place named by its address only: nothing of its page is quoted
+LINKED_ONLY = "a link only: nothing of the page is quoted here"
+NI_PAGE = "nidirect, Northern Ireland's page for this situation"
+#  the two pages of the Owner's laptop sitting F (2026-12-23) that match a Care situation: the address and the page's
+#  "modified" date as reported (row nidirect-urgent-care-pages); never a word of the page
+NI_LINKED = {
+    "seriously_ill_or_injured": ("https://www.nidirect.gov.uk/articles/urgent-and-emergency-care-services",
+                                 "2026-11-30T12:39:55+00:00"),
+    "mental_health_crisis": ("https://www.nidirect.gov.uk/articles/mental-health-emergency-if-youre-crisis-or-despair",
+                             "2026-04-02T13:06:07+01:00"),
+}
 NOT_READ_NATIONS = ("the health service's own page was not read for {nations}, so these steps are the NHS website's, "
                     "for England")
 
@@ -127,11 +147,14 @@ BASIS = ("Shown before anything else, whatever was asked: each step is in the wo
 #  W1816 - what a Care answer's routes rest on
 CARE_BASIS = ("Shown before anything else on every Care answer, whatever was asked: each step is in the words of the "
               "NHS website's page that gives it, with the day that page was read, and is said as not recently checked "
-              "ninety days on; the health service's pages for Wales, Scotland and Northern Ireland were not read. "
+              "ninety days on; the health service's pages for Wales, Scotland and Northern Ireland were not read "
+              "for their steps (Northern Ireland's page is named by a link only where one matches). "
               "Nothing here is composed, and nothing here is about a condition, a medicine or a treatment.")
 
 
 def _place(p: Dict[str, Any], publisher: str = "GOV.UK") -> Dict[str, Any]:
+    if p.get("linked_only"):   # G92 (FU-3016) - a page named by its address only
+        return {**p, "own_site": LINKED_ONLY}
     if publisher == NHS:       # W1816 - a Care situation's place, named on its NHS website page
         nhs = bool(p.get("link") and str(p["link"]).startswith("https://www.nhs.uk/"))
         return {**p, "own_site": NHS if nhs else NOT_OPENED_NHS}
@@ -156,7 +179,11 @@ def _sources(ids: Iterable[str], rows: Any) -> List[Dict[str, Any]]:
 def _said(s: Dict[str, Any], rows: Any) -> Dict[str, Any]:
     out = {"id": s["id"], "situation": s["situation"], "nations": list(s.get("nations") or ()),
            "steps": list(s["steps"]),
-           "places": [_place(dict(p), s.get("publisher") or "GOV.UK") for p in s.get("places") or ()],
+           "places": [_place(dict(p), s.get("publisher") or "GOV.UK") for p in s.get("places") or ()]
+           + [_place({"nation": "Northern Ireland", "name": NI_PAGE, "number": None, "link": link,
+                      "modified": modified, "linked_only": True})
+              for link, modified in ([NI_LINKED[s["id"]]] if s.get("for") == "care" and s["id"] in NI_LINKED
+                                     else [])],
            "here": s.get("here"), "sources": _sources(s.get("sources") or (), rows)}
     if s.get("not_read"):      # W1816 - the nations whose health service's page was not read, said so
         names = list(s["not_read"])

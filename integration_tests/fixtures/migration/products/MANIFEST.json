@@ -5,7 +5,7 @@
  "verified": "not verified against the live service",
  "files": {
   "confluence/entities.xml": "sha256:987eedebac562b2f838e84d0707fe25768c0edca64965005e407ea2de2abe0dc",
-  "github/issues.json": "sha256:b35a5df8c9b75d7713524117a1a54ca40ce698552bc04cc96abf8ea2831624e1",
+  "github/pull_requests.json": "sha256:d09993a1061b4fee4ddc324e6e4182c9d337d4ef7a711ebe1d7d004e23b7b823",
   "google_workspace/calendar.ics": "sha256:fa55791a78234eece80d186146075a5426e6d9b35bb1fd5197503f1a6e86b227",
   "google_workspace/contacts.vcf": "sha256:e1869caad780309d4d45b16b3ba0df24dc4917fc679f0a7214d33a79176ae136",
   "google_workspace/mail.mbox": "sha256:e5e26ae56cc460e83caa10d3c8a1b09556d333f17802c8b12191c8d61aae9836",
