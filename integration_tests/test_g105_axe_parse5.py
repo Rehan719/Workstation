@@ -262,11 +262,12 @@ def test_g105_a3_axe_core_is_a_pinned_dev_dependency_used_by_the_tests_and_the_a
     if node:
         probe = (
             "import { readFileSync } from 'node:fs';\n"
+            "import { pathToFileURL } from 'node:url';\n"
             "const W = process.argv[1];\n"
             "const js = readFileSync(W + '/scripts/appearance_smoke.mjs', 'utf-8');\n"
             "const body = js.slice(js.indexOf('const KEY = '), js.indexOf('const known = [];')).replace(\n"
             "  \"new URL('../docs/FOLLOWUPS.json', import.meta.url)\", JSON.stringify(W + '/docs/FOLLOWUPS.json'));\n"
-            "const { axeKeyText } = await import(W + '/scripts/a11y_axe.mjs');\n"
+            "const { axeKeyText } = await import(pathToFileURL(W + '/scripts/a11y_axe.mjs').href);\n"
             "const by = new Function('readFileSync', body + '; return registeredBy;')(readFileSync);\n"
             "const out = JSON.parse(process.argv[2]).map(([r, w, rule, target]) =>\n"
             "  !!by('axe', r, 'dark', w, axeKeyText({ rule, target })));\n"

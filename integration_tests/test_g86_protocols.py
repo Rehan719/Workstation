@@ -573,21 +573,28 @@ def test_g86_fu2999_every_side_effect_of_a_turn_is_revalidated_and_counted(acp):
     real_write, real_check = fs_policy.Policy.write, J.Checkpoint.__call__
 
     def once(self, params):
-        out = real_write(self, params)
-        D.revoke_where(lambda r: r["id"] == did, by="test", why="test", cancel=False)
-        return out
+        try:
+            return real_write(self, params)
+        finally:                                     # PR 490: on Windows the write itself is refused; revoked either way
+            D.revoke_where(lambda r: r["id"] == did, by="test", why="test", cancel=False)
     M["mp"].setattr(fs_policy.Policy, "write", once)
     M["mp"].setattr(J.Checkpoint, "__call__", lambda self, tokens=0, tool_calls=0: None)
     asyncio.run(J.run(job))
     M["mp"].setattr(fs_policy.Policy, "write", real_write)
     M["mp"].setattr(J.Checkpoint, "__call__", real_check)
-    assert made(0) == ["a"] and _job(J, job["id"])["state"] == "failed" and M["opened"][0].pipes.closed
+    #  PR 490: on POSIX the first write is made; on Windows it is refused naming the system (no ACP file operation runs
+    #  there), and either way the second is refused by the revoked admission, never reaching the file policy
+    first = ["a"] if G27.POSIX else []
+    assert made(0) == first and _job(J, job["id"])["state"] == "failed" and M["opened"][0].pipes.closed
+    if not G27.POSIX:
+        assert [r["leg"] for r in M["opened"][0].refusals] == ["fs_write"], M["opened"][0].refusals
+        assert f"this system is {sys.platform}" in M["opened"][0].refusals[0]["why"]
     assert C.runs()[-1]["verdict"]["verdict"] == "FAIL" and C.runs()[-1]["error"]
     #  L2
     _d, job = turn("two", M["opener"](lambda t: [write(t, "a"), write(t, "b")]), work_units=3)
     assert job["limits"]["tool_calls"] == 3
     asyncio.run(J.run(job))
-    assert made(1) == ["a"] and _job(J, job["id"])["reason"] == "tool_calls", _job(J, job["id"])
+    assert made(1) == first and _job(J, job["id"])["reason"] == "tool_calls", _job(J, job["id"])
     #  L3
     _d, job = turn("three", M["opener"]())
     M["cms"][CM_ID]["state"] = "proposed"
