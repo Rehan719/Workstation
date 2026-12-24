@@ -531,7 +531,10 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
         if it.get("zone") != "quarantine" or it.get("erased") or it.get("verdict") == "refused":
             raise HTTPException(status_code=404, detail="No such upload held for a release.")
         kind, args = ST.RELEASE_KIND, ST.release_args(mandate_id, b["item_id"])
-    waiting = [r for r in CCA.migration_pending(mandate_id) if r["kind"] == kind and r["args"] == args]
+    #  review 2: a request past its own expiry waits on nothing (deciding it approves nothing), so it is asked again
+    now = datetime.datetime.now(datetime.timezone.utc).timestamp()
+    waiting = [r for r in CCA.migration_pending(mandate_id) if r["kind"] == kind and r["args"] == args
+               and (A.expiry_of(r["cca_id"]) or 0) > now]
     if waiting:
         r = waiting[0]
         return _said(mandate_id, {"cca_id": r["cca_id"], "kind": kind, "tier": r["tier"], "filed": False,

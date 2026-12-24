@@ -819,3 +819,145 @@ def test_g99_review1_the_retired_transcribing_door_is_shut_in_every_switch_state
                 r = c.post(path, **sent)
                 assert r.status_code == 410, (switch, bool(key), r.status_code, r.text[:200])
     assert left == []
+
+
+# ── review 2 (correctness: each ACCEPT clause has a guard of its own) ───────────────────────────────────────────
+def test_g99_review2_every_answering_door_refuses_a_forecast_figure_when_it_is_asked(monkeypatch):
+    """FU-3037, a drive per door: D1 every door the screen's own table calls "answered" (so a door added there is driven
+    or this fails) is asked for a forecast figure and answers with the rule's sentence, served by nothing, no composer
+    called; D2 the AI in an entity's channel, which that table does not hold, refuses the same task before any model."""
+    from fastapi.testclient import TestClient
+    from agentic_core.ai import forecast_rule as FR
+    from agentic_core.api import vsb as VS
+    from agentic_core.app_mvp import app
+    from agentic_core.legal import specialist as SP
+    from agentic_core.org import ai_participant as AP, envelope as EN
+    monkeypatch.setattr(VS, "_require_vsb_access", lambda vid, user: {"vsb_id": vid, "name": "made up"})
+    heard = S._m18_capture(monkeypatch)
+    ask = "Forecast next year's sales figure for a made-up bakery in pounds."
+    one = [{"role": "made-up", "instruction": "say it"}]
+    bodies = {"/api/v1/native-ai/complete": {"prompt": ask}, "/api/v1/native-ai/ensemble": {"prompt": ask},
+              "/api/v1/native-ai/swarm": {"context": ask}, "/api/v1/native-ai/tree": {"goal": ask},
+              "/api/v1/avatar/chat": {"message": ask}, "/api/v138/ceo/chat": {"message": ask},
+              "/api/ai/query": {"message": ask}, "/api/v1/ai/query": {"query": ask},
+              "/api/v1/ai/completion": {"prompt": ask}, "/api/civilization/assistant/query": None,
+              "/api/v1/support/ask": {"query": ask}, "/api/v1/swarm/delegate": {"task": ask},
+              "/api/v1/swarm/cascade": {"mission": ask}, "/api/v1/resources/swarm/run": {"context": ask, "stages": one},
+              "/api/v1/board/chief/instruct": {"instruction": ask, "cascade_to_ceo": False},
+              "/api/v1/vsb/{vsb_id}/chief/instruct": {"instruction": ask, "cascade_to_ceo": False},
+              "/api/v1/board/directive": {"topic": ask}}
+    assert {f"POST {p}" for p in bodies} == {r for r, _w, how in SP.RESERVED_DOORS if how == "answered"}
+    c = TestClient(app)
+    for path, body in bodies.items():
+        url = path.replace("{vsb_id}", "vsb-0123456789")
+        r = c.post(url, json=body) if body else c.post(url, params={"query": ask})
+        assert r.status_code == 200 and FR.SAID in r.text, (path, r.status_code, r.text[:300])
+        assert "forecast_rule" in r.text and heard == [], (path, heard)
+
+    async def never(**k):
+        raise AssertionError("the channel's AI was asked for a forecast figure")
+    monkeypatch.setattr(EN, "ask", never)
+    monkeypatch.setattr(AP, "active", lambda *a: True)
+    monkeypatch.setattr(AP, "_material", lambda *a: [])
+    with pytest.raises(AP.Refused) as e:
+        asyncio.run(AP.ask("vsb-0123456789", {"channel_id": "ch-made-up"}, "me", None, ["ms-1"], ask))
+    assert e.value.status == 422 and e.value.detail == FR.SAID
+
+
+def test_g99_review2_a_request_past_its_expiry_is_asked_again_and_a_waiting_one_is_not(monkeypatch, tmp_path):
+    """FU-3040: a filed request lives a day. While it lives the same ask answers it; once it has expired, deciding it
+    would approve nothing, so the representative's next ask files a new one."""
+    from agentic_core.ops import approvals as A
+    who = _people(monkeypatch, tmp_path, "g99e")
+    _held_open(monkeypatch)
+    mid = _mandate(who["rep"])
+    held = _land(mid, who["rep"], "made-up.xlsm", _macro_book())
+    c, url = _app({"now": who["rep"]}), f"/api/v1/migrations/{mid}/approvals"
+    ask = lambda: (lambda b: b.get("request", b))(c.post(url, json={"item_id": held["item_id"]}).json())  # noqa: E731
+    first = ask()
+    assert first["filed"] is True and ask() == {**first, "filed": False}
+    real = A.expiry_of
+    monkeypatch.setattr(A, "expiry_of", lambda cid: 1.0 if cid == first["cca_id"] else real(cid))
+    second = ask()
+    assert second["filed"] is True and second["cca_id"] != first["cca_id"], "an expired request still stood in the way"
+    assert ask() == {**second, "filed": False}
+
+
+def test_g99_review2_a_latin1_file_goes_from_held_to_validated_only_once_its_charset_is_stated(monkeypatch, tmp_path):
+    """FU-3041's whole way, on a Latin-1 file: held under the guess nothing is validated; stated, each record is
+    replaced under its own reference with who stated what kept, and the next spec run validates every one."""
+    from agentic_core.migration import spec as SPEC, staging as ST
+    who = _people(monkeypatch, tmp_path, "g99f")
+    _held_open(monkeypatch)
+    mid = _mandate(who["rep"])
+    word = "Caf\u00e9 cr\u00e8me"
+    iid = _land(mid, who["rep"], "made_up_menu.csv", f"id,note\n1,{word}\n2,plain {word}\n".encode("latin-1"))["item_id"]
+    spec = SPEC.identity()
+    run = lambda: (ST.normalise(mid, spec)["moved"], ST.validate(mid, spec)["moved"])  # noqa: E731
+    assert run() == (0, 0) and ST._zone_read(mid, "validated") == {}
+    refs = {k for k in ST._zone_read(mid, "raw") if k.startswith(iid)}
+    assert len(refs) == 2
+    r = _app({"now": who["rep"]}).post(f"/api/v1/migrations/{mid}/files/charset",
+                                      json={"item_id": iid, "charset": "iso-8859-1"})
+    assert r.status_code == 200 and ST._zone_read(mid, "validated") == {}, r.text[:300]
+    kept = ST._read(mid)["records"]
+    assert all({"rule": "charset stated by a person", "charset": "iso-8859-1"}.items() <= h.items() and h["by"]
+               for h in (kept[ref]["history"][-1] for ref in refs)), "who stated it was not kept"
+    assert run() == (2, 2)
+    done = ST._zone_read(mid, "validated")
+    assert set(done) == refs and sorted(v["values"]["note"] for v in done.values()) == [word, f"plain {word}"]
+
+
+def test_g99_review2_a_pause_made_by_the_reader_reaches_the_representatives_page_and_is_resumed(monkeypatch, tmp_path):
+    """FU-3044, driven by the sources' own check, never a store written by hand: each reason a pulled source pauses for
+    is said in its own counts; another reader of the mandate is shown none of it, only whose it is; resumed at the
+    route, the reader goes on from the same checkpoint."""
+    from agentic_core.migration import centre as CC, crosswalk as XW, mandate as M
+    from agentic_core.migration.sources import remote as RS
+    who = _people(monkeypatch, tmp_path, "g99g")
+    _held_open(monkeypatch)
+    mid = _mandate(who["rep"])
+    a, b = [["id", "number"]], [["id", "text"], ["made_up_field", "text"]]
+    whys = {"drift": (dict(schema=b, newest=9, count=5), "the schema drifted (1 field(s) added, 0 removed, 1 changed kind)"),
+            "back": (dict(schema=a, newest=3, count=5), "the cursor went backwards"),
+            "empty": (dict(schema=a, newest=None, count=5), "the cursor field holds no value now"),
+            "fell": (dict(schema=a, newest=9, count=2), "the object's records fell from 5 to 2")}
+    for obj, (seen, _said) in whys.items():
+        key = RS._key("rest", "crm", obj)
+        RS._commit(mid, key, schema=a, newest=4, count=5)
+        with pytest.raises(RS.Paused):
+            RS._guard(mid, key, **seen)
+    s = CC.status(mid, who["rep"])
+    got = {json.dumps(p["object"]): p for p in s["sources"]["paused"]}
+    assert len(got) == len(whys) and CC.vocabulary_problems(s) == []
+    for obj, (_seen, said) in whys.items():
+        row = next(p for o, p in got.items() if f'{obj}' in o)
+        assert row["basis"].startswith(said) and row["since"], (obj, row)
+    assert "made_up_field" not in json.dumps(s)
+    rec = M.current(mid)
+    with monkeypatch.context() as mp:                      # another reader the mandate's reach admits
+        mp.setattr(XW, "reach", lambda *x, **k: rec)
+        other = CC.status(mid, who["adm"])
+    assert other["sources"]["paused"] == [] and other["sources"]["paused_basis"] == CC.BASIS["paused_not_theirs"]
+    c = _app({"now": who["rep"]})
+    for p in got.values():
+        r = c.post(f"/api/v1/migrations/{mid}/sources/resume", json={"paused_id": p["paused_id"], "reason": "made up: seen"})
+        assert r.status_code == 200, r.text[:300]
+    assert CC.status(mid, who["rep"])["sources"]["paused"] == []
+    st = RS._guard(mid, RS._key("rest", "crm", "drift"), schema=b, newest=9, count=5)
+    assert st["checkpoint"]["value"] == 4, "the resume lost the checkpoint, or the schema the person saw"
+
+
+def test_g99_review2_a_job_still_running_through_a_roll_is_counted_once(g32):
+    """FU-3008: a roll keeps a live job's own rows, so its units are not also put in the roll's sum; finished and rolled
+    out later they are in the sum, once."""
+    D, J = g32["D"], g32["J"]
+    did = _root(g32, units=3)
+    limits = {**D.job_limits(did, "acp.turn"), "tool_calls": 1}
+    J.enqueue("acp.turn", commission_id=did, limits=limits)
+    J.roll()
+    assert J.rolled_units(J.read_rows()) == {} and D._units_left(did) == 2
+    J.cancel([j["id"] for j in J.listing(100)["jobs"]], "made up: finished")
+    for _ in (1, 2):
+        J.roll()
+        assert J.rolled_units(J.read_rows()) == {did: 1} and D._units_left(did) == 2

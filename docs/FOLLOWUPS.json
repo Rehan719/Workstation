@@ -50694,7 +50694,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: a roll of the job store keeps, on its roll row, the work units given to each delegation's jobs it moved out (jobs.rolled_units), and delegation._units_left counts them; a sum older than 48 hours is dropped, a delegation standing at most 24. Guard: integration_tests/test_g99_cleanup.py test_fu3008_ (blind red). Review 1: no snapshot restore puts an older job store back (ops/snapshots.NEVER_RESTORED_COUNTS; test_g99_review1_no_restore_).",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: a roll of the job store keeps, on its roll row, the work units given to each delegation's jobs it moved out (jobs.rolled_units), and delegation._units_left counts them; a sum older than 48 hours is dropped, a delegation standing at most 24. Guard: integration_tests/test_g99_cleanup.py test_fu3008_ (blind red). Review 1: no snapshot restore puts an older job store back (ops/snapshots.NEVER_RESTORED_COUNTS; test_g99_review1_no_restore_). Review 2: a job still running through a roll is counted once (test_g99_review2_a_job_still_running_).",
       "slot_source": "P17.22 (AP-23): the delegation's limits, beside FU-3000",
       "tier": 3
     },
@@ -50770,7 +50770,7 @@
       "slot": "P3.30",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: legal/specialist.reserved_help, which every conversational door reads before anything runs, ends in ai/forecast_rule.door_help, so each refuses a forecast figure by the one stated rule in its own shape. The routes that write a document a person asked for by name (a plan, a report) are not conversational doors and do not read it. Guard: integration_tests/test_g99_cleanup.py test_fu3037_ (blind red). Review 1: an ask split over a door's first field and another, or written with hidden or full-width characters, is refused too (test_g99_review1_a_forecast_ask_).",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: legal/specialist.reserved_help, which every conversational door reads before anything runs, ends in ai/forecast_rule.door_help, so each refuses a forecast figure by the one stated rule in its own shape. The routes that write a document a person asked for by name (a plan, a report) are not conversational doors and do not read it. Guard: integration_tests/test_g99_cleanup.py test_fu3037_ (blind red). Review 1: an ask split over a door's first field and another, or written with hidden or full-width characters, is refused too (test_g99_review1_a_forecast_ask_). Review 2: a guard drives every answering door by itself (test_g99_review2_every_answering_door_), and the AI in an entity's channel refuses the task too (org/ai_participant.ask). The analysing and document doors are FU-4102.",
       "slot_source": "a disclosed limit of G84's forecast rule beyond P12.6's AE10 route: the tier-3 queue (P3.30), one row per region",
       "tier": 3
     },
@@ -50825,7 +50825,7 @@
       "slot": "P16.23",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: POST /api/v1/migrations/{id}/approvals: the representative files the request of their own A2 step or held upload, its kind, arguments and digest read from the mandate's record; filed twice it is the same request; nothing is decided by filing. The Command Centre has the button. Guards: integration_tests/test_g99_cleanup.py test_fu3040_ (two; blind red); the page's rendered legs are in CentreActs.test.tsx, not run in this round (no node_modules).",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: POST /api/v1/migrations/{id}/approvals: the representative files the request of their own A2 step or held upload, its kind, arguments and digest read from the mandate's record; filed twice it is the same request; nothing is decided by filing. The Command Centre has the button. Guards: integration_tests/test_g99_cleanup.py test_fu3040_ (two; blind red); the page's rendered legs are in CentreActs.test.tsx, not run in this round (no node_modules). Review 2: a request past its own expiry no longer stands in the way of a new one (test_g99_review2_a_request_past_its_expiry_).",
       "slot_source": "the Command Centre (BM-20, P16.23) is where the representative acts on their own migration's approvals; found by G87 beside FU-2640"
     },
     {
@@ -50844,7 +50844,7 @@
       "slot": "P16.23",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: POST /api/v1/migrations/{id}/files/charset (staging.state_charset): the representative states the charset of an upload read under a guess, from a fixed list; the bytes that landed are read again under it and the answered exceptions are kept with who answered. Guard: integration_tests/test_g99_cleanup.py test_fu3041_ (blind red); rendered legs as FU-3040's. Before: G89 landing (W3430, 2026-12-24): the Centre rows it was slotted to ride (FU-2973) closed at G87's landing first, so it names the routes file a person's confirmation would be posted through (agentic_core/api/migrations.py) and rides FU-3040's representative routes.",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: POST /api/v1/migrations/{id}/files/charset (staging.state_charset): the representative states the charset of an upload read under a guess, from a fixed list; the bytes that landed are read again under it and the answered exceptions are kept with who answered. Guard: integration_tests/test_g99_cleanup.py test_fu3041_ (blind red); rendered legs as FU-3040's. Before: G89 landing (W3430, 2026-12-24): the Centre rows it was slotted to ride (FU-2973) closed at G87's landing first, so it names the routes file a person's confirmation would be posted through (agentic_core/api/migrations.py) and rides FU-3040's representative routes. Review 2: a Latin-1 file driven from held to validated (test_g99_review2_a_latin1_file_).",
       "slot_source": "the representative's acts on the Command Centre's migration page (BM-20, P16.23) are where a person confirms a held upload's charset; it rides the Centre's open rows (centre.py)",
       "tier": 3
     },
@@ -50901,7 +50901,7 @@
       "slot": "P16.18",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: the Command Centre lists each paused source, pulled or SQLite, to the representative with why in counts only, and POST /api/v1/migrations/{id}/sources/resume resumes it by the id the page was given, its reason typed and its checkpoint kept. Guard: integration_tests/test_g99_cleanup.py test_fu3044_ (blind red); rendered legs as FU-3040's. Before: G96 landing (W3431, 2026-12-24): it shared centre.py only with another found low row (FU-3041), so it names the routes file the resume would be offered through (agentic_core/api/migrations.py) and rides FU-3040's representative routes.",
+      "note": "BUILT (G99, 2026-12-24) to close at G99's landing under its round id, W3446: the Command Centre lists each paused source, pulled or SQLite, to the representative with why in counts only, and POST /api/v1/migrations/{id}/sources/resume resumes it by the id the page was given, its reason typed and its checkpoint kept. Guard: integration_tests/test_g99_cleanup.py test_fu3044_ (blind red); rendered legs as FU-3040's. Before: G96 landing (W3431, 2026-12-24): it shared centre.py only with another found low row (FU-3041), so it names the routes file the resume would be offered through (agentic_core/api/migrations.py) and rides FU-3040's representative routes. Review 2: a pause made by the reader itself driven to the page and back, and shown to no other reader (test_g99_review2_a_pause_made_by_the_reader_).",
       "slot_source": "P16.18's 'schema drift pauses and waits for a person', the person's side; found by G96",
       "tier": 3
     },
@@ -51533,6 +51533,25 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the same slot as FU-3056, whose disclosed limit it is; found by G94 and G99, judged by G99's review 1 to be too large for it",
+      "tier": 2
+    },
+    {
+      "id": "FU-4102",
+      "title": "The analysing and document doors compose from a person's words without reading the forecast-figure rule",
+      "why": "G99 (FU-3037) has every door that answers a typed message, and the AI in an entity's channel, refuse an ask for a forecast figure by the one stated rule (agentic_core/ai/forecast_rule.py). FU-3037's ACCEPT says every AI door that composes an answer from a person's ask. The routes that analyse a problem a person types (POST /api/v1/intelligence/solve, /mjm, /bdp, /spi and their like, POST /api/v1/ceo/delegate) and those that write a document asked for by name (a business plan, a fund report, a twin's simulation) still compose from the words as given: 'forecast next year's sales' typed there reaches a model. A plan or a simulation may properly carry a person's own assumed figures, so the rule cannot be put on them as it stands without deciding which. ACCEPT: each route that composes from a person's words is listed as reading the rule or as not, with why; each analysing route refuses a forecast figure before any model; a guard walks the mounted routes so a new one is placed or fails, and drives each that reads it.",
+      "source": "G99 review 2 (W3446)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/ai/forecast_rule.py",
+        "agentic_core/api/intelligence.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "FU-3037's own slot, for the part of its ACCEPT its build left out",
       "tier": 2
     }
   ],
