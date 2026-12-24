@@ -214,10 +214,13 @@ type SealedQueue = { account: string; iv: Uint8Array<ArrayBuffer>; sealed: Array
 
 //  one at a time in this tab, and across this browser's tabs where it has locks: a change is never taken twice
 let turn: Promise<unknown> = Promise.resolve();
+//  W959 (FU-1181), batch 3 landing: the NEXT turn waits only for this one to end; how it ended is this turn's caller's
+//  to hear (mine is returned to it, its failure included), so the chain itself keeps nothing of it
+const turnEnded = (): undefined => undefined;
 function inTurn<T>(run: () => Promise<T>): Promise<T> {
   const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
   const mine = turn.then(() => (locks ? locks.request('qep-offline-queue', run) as Promise<T> : run()));
-  turn = mine.catch(() => undefined);
+  turn = mine.catch(turnEnded);
   return mine;
 }
 

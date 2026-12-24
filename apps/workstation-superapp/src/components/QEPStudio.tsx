@@ -71,6 +71,13 @@ function Chip({ tone, children, title }: { tone: 'ok' | 'warn' | 'dim'; children
   return <span title={title} className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${cls}`}>{children}</span>;
 }
 
+//  W959 (FU-1181), batch 3 landing: G81's two silences, named. A kept answer that cannot be read (no store, another
+//  sign-in's, sealed under another key) is no kept answer: the studio offers nothing offline, as with none kept. A
+//  kept OPEN answer that could not be forgotten still lapses by itself after a day, and is read only for its own
+//  account and opt-in (lib/offlinePack.ts), so the studio says nothing of it.
+const noKeptAnswer = (): null => null;
+const keptAnswerLapses = (): undefined => undefined;
+
 export const QEPStudio: React.FC = () => {
   const [suwar, setSuwar] = useState<Surah[] | null>(null);
   const [surahNo, setSurahNo] = useState(1);
@@ -145,7 +152,7 @@ export const QEPStudio: React.FC = () => {
     const whoIs = () => whoami().then(async w => {
       const mine = w.mode === 'authenticated' && w.username;
       const unread = w.mode === 'unknown';
-      const kept = unread ? await keptForThisSignIn().catch(() => null) : null;
+      const kept = unread ? await keptForThisSignIn().catch(noKeptAnswer) : null;
       setWhoUnread(unread);
       setSignedIn(Boolean(mine));
       setAuthOff(w.mode === 'auth-off');
@@ -169,8 +176,8 @@ export const QEPStudio: React.FC = () => {
     void readDeviceHold().then(async d => {
       setDevice(d);
       //  G81 (FU-2126) - only when no answer came at all: this account's last open answer, for the offline offer alone
-      setKeptOpen(d.unread ? (await keptForThisSignIn().catch(() => null))?.open ?? null : null);
-      if (!d.unread && !d.open) await forgetOpenAnswer().catch(() => undefined);   // answered closed: nothing to draw from later
+      setKeptOpen(d.unread ? (await keptForThisSignIn().catch(noKeptAnswer))?.open ?? null : null);
+      if (!d.unread && !d.open) await forgetOpenAnswer().catch(keptAnswerLapses);   // answered closed: nothing to draw from later
     });
   }, [signedIn]);
   useEffect(() => { void readScoringHold().then(setScoring); }, [signedIn]);   // W1951 (P6.16)
