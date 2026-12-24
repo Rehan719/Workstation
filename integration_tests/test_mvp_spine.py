@@ -71051,7 +71051,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (merged round G126, P18.17, FU-3098): the supply-chain checks refuse an image,
                     #  an SBOM or a release list they cannot read, or that holds no package, file or row ("examined
                     #  nothing", exit 2)
-                    "scripts/supply_chain_checks.py"]
+                    "scripts/supply_chain_checks.py",
+                    #  CHANGED ON PURPOSE (merged round G133, P18.21): the archive's classification refuses an index with no
+                    #  archived or no live file ("examined nothing", exit 2, nothing written)
+                    "scripts/archive_classify.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool

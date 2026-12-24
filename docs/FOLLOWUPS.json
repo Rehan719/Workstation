@@ -52292,6 +52292,80 @@
       "note": "",
       "slot_source": "the item's sign-off is the Owner's dated record",
       "tier": 3
+    },
+    {
+      "id": "FU-3112",
+      "title": "No list says, file by file, what each archived file is and what still names it",
+      "why": "The archive holds 2,648 tracked files (66 MB) and nothing says what may leave it. ACCEPT: a script that only reads gives every tracked file under the archive exactly one class of seven by a rule it states, with the live files that name it, its copies by content (within the archive and against the live tree) and its SHA-256; a personal file is named by its path only; the report and its rendering are regenerable and held by --check; a dry-run manifest says what the Owner's move would hold; a guard shows that a run changes nothing.",
+      "source": "G133 (P18.21, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/archive_classify.py",
+        "integration_tests/test_g133_archive_classified.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G133, 2026-12-24) to close at G133's landing under its round id: scripts/archive_classify.py (--write, --check, --manifest) and its two outputs, docs/ARCHIVE_CLASSIFICATION.json and .md; one full run took 11.8 seconds. Guards: integration_tests/test_g133_archive_classified.py (blinds red).",
+      "slot_source": "P18.21 is chartered by G106, which lands before this round and is not on its base; P5.10 holds the instruments' own rules until then. Reslot to P18.21 at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3113",
+      "title": "The recovery audit's archived part does not finish: it searches the whole live text once for each archived module",
+      "why": "python scripts/recovery_audit.py --only archived was stopped after 170 seconds in the wave 4 re-plan: one search of the whole live text for each of the 1,436 archived Python modules. ACCEPT: the part answers from one reading of the live text's words, gives the answer the search gave for every name, and finishes in seconds.",
+      "source": "G133 (P18.21, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/recovery_audit.py",
+        "integration_tests/test_g133_archive_classified.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G133, 2026-12-24) to close at G133's landing under its round id: scripts/recovery_audit.py _named answers from the set of the live text's words; the part now takes about 3.5 seconds and gives 1,011, the re-plan's own figure. Guard: test_g133_the_recovery_audits_archived_part_ (blind red).",
+      "slot_source": "P18.21 is chartered by G106, which lands before this round and is not on its base; P5.10 holds the instruments' own rules until then. Reslot to P18.21 at the landing",
+      "tier": 3
+    },
+    {
+      "id": "FU-3114",
+      "title": "The Owner decides whether the archive's unused files move to the sibling folder \"Workstation archived\" (decision 9)",
+      "why": "docs/ARCHIVE_CLASSIFICATION.md lists what the move would hold: the files classed superseded and unused, duplicate, or broken or misleading, each with its SHA-256 and original commit (python scripts/archive_classify.py --manifest). No script moves them. A class is a reading of names, not a proof that a file is dead, so the list is read first, with the live files that read the whole archive. The repository's past does not shrink. ACCEPT: the Owner's word on decision 9; if they move the files, each arrives with the SHA-256 the manifest gives, the classification is written again, and the suite is run on the tree without them.",
+      "source": "G133 (P18.21, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/ARCHIVE_CLASSIFICATION.md",
+        "scripts/archive_classify.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 3
+    },
+    {
+      "id": "FU-3115",
+      "title": "The Owner looks at the archived files flagged as personal or confidential",
+      "why": "31 archived files are flagged, by path only, in docs/ARCHIVE_CLASSIFICATION.md. A flag asks for a look and is not a finding: some are drafts or gathered notes, some hold only the shape of a private address or a home folder. The repository is public, so what is personal is already published; removing a file from the tree leaves it in the history. ACCEPT: the Owner says of each whether it stays or goes to their private store (scripts/move_to_private_store.py), and the classification is written again.",
+      "source": "G133 (P18.21, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/ARCHIVE_CLASSIFICATION.md",
+        "scripts/move_to_private_store.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
     }
   ],
   "routes": [

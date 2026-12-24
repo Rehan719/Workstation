@@ -185,18 +185,31 @@ def _live_text() -> str:
     return "\n".join(parts)
 
 
+def _named(name: str, words: set, live: str) -> bool:
+    r"""Whether LIVE holds NAME as a whole word: re.search(r"\b<name>\b", live), answered from the set of its words.
+
+    G133 (P18.21) - one search of the whole live text for each archived module is why the archived part did not finish
+    in 170 seconds. A name made of word characters is a whole word exactly when it is in the set; a name with a dot or
+    a dash is searched for only when each of its words is there."""
+    parts = re.findall(r"\w+", name)
+    if parts == [name]:
+        return name in words
+    return all(p in words for p in parts) and bool(re.search(rf"\b{re.escape(name)}\b", live))
+
+
 def find_archived_unreferenced(live: str) -> list[dict]:
     """Modules under _archive/ whose module name nothing live mentions — recoverable work, or settled history."""
     arch = ROOT / "_archive"
     if not arch.exists():
         NOT_READ.append("_archive/")
         return []
+    words = {m.group() for m in re.finditer(r"\w+", live)}
     out = []
     for p in sorted(arch.rglob("*.py")):
         name = p.stem
         if name in ("__init__", "setup", "conftest"):
             continue
-        if not re.search(rf"\b{re.escape(name)}\b", live):
+        if not _named(name, words, live):
             out.append({"path": str(p.relative_to(ROOT)).replace("\\", "/"), "module": name})
     return out
 
