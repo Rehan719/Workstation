@@ -149,6 +149,20 @@ def test_g128_names_a_planted_one_is_refused_at_the_write_and_at_the_check(made,
     assert [p for p in P.problems(root)[0] if p.startswith(P.OUT_MD + ":")]
 
 
+def test_g128_names_a_surname_held_only_in_an_address_is_refused(made):
+    root, _ = made
+    _commit(root, "eight", who=("Handle77", "given.onlyinaddress" + "@" + "post.nowhere"), day="2031-02-10", e="1")
+    names = P.forbidden_names(P.read_history(root, "HEAD"))
+    for planted in ("Onlyinaddress", "given.onlyinaddress", "Handle77"):
+        assert P.refusals(P.OUT_MD, f"as said by {planted} here", names), planted
+    #  the project's own: each part of each person's address, planted in a page, is refused (never shown here)
+    history = P.read_history(ROOT, "HEAD")
+    parts = {p for c in history for n, e in (c["author"], c["committer"]) if P._kind((n, e)) is None and n != "GitHub"
+             for p in re.findall(r"[^\W\d_]{4,}", e.split("@")[0])}
+    names = P.forbidden_names(history)
+    assert parts and all(P.refusals(P.OUT_MD, f"as said by {p} here", names) for p in parts), "a part of an address stood"
+
+
 # ── the boundary ────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g128_boundary_is_found_by_git_in_a_history_with_its_own_ids(made):
     root, ids = made
@@ -335,6 +349,21 @@ def test_g128_history_a_shallow_clone_or_two_first_people_is_refused(made, tmp_p
         P.build(root)
 
 
+def test_g128_history_a_partial_clone_is_refused_and_git_fetches_nothing(made, tmp_path):
+    root, ids = made
+    _g(root, "config", "uploadpack.allowFilter", "true")
+    part = tmp_path / "partial"
+    _g(tmp_path, "clone", "-q", "--no-checkout", "--filter=blob:none", root.as_uri(), str(part))
+
+    def missing():
+        return [x for x in _g(part, "rev-list", "--objects", "--all", "--missing=print").splitlines() if x[0] == "?"]
+    before = missing()
+    assert before, "the clone holds every object, so this guard would show nothing"
+    with pytest.raises(P.Refused, match="examined nothing") as e:
+        P.licence_changes(part, ids[-1], P.read_history(part, ids[-1]))
+    assert e.value.code == 2 and missing() == before, "git reached the remote for an object"
+
+
 # ── the questions ───────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g128_questions_are_asked_and_never_answered():
     d = json.loads((ROOT / P.OUT_JSON).read_text(encoding="utf-8"))
@@ -345,7 +374,12 @@ def test_g128_questions_are_asked_and_never_answered():
                          r"the answer|recommend\w*|lawful|valid|enforceable|compliant)\b")
     for q in qs:
         assert set(q) == {"id", "part", "question"} and q["question"].endswith("?") and not leaning.search(q["question"])
+    #  whether the change is effective is asked (part 2), so the page gives it as LICENSE's words, never as its own
     page = (ROOT / P.OUT_MD).read_text(encoding="utf-8")
+    assert any("effective" in q["question"] for q in qs)
+    part2 = page.split("## 2. The licence boundary", 1)[1].split("## 3.", 1)[0]
+    says = [s for s in re.split(r"(?<=\.)\s+", part2) if re.search(r"(?i)all rights reserved|remain under", s)]
+    assert says and all("LICENSE says" in s or "It also says" in s for s in says), says
     assert "Nothing here has been sent to anyone" in page and "not legal advice" in page
     tail = page.split("## 6. Questions for the solicitor", 1)[1].strip().splitlines()
     assert len([x for x in tail if re.match(r"\d+\. ", x)]) == len(qs)

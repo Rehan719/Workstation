@@ -31,7 +31,7 @@ An AI assistant is recorded as author or co-author on 2441 commits, and the Owne
 
 ## 2. The licence boundary
 
-All rights reserved since the commit below. LICENSE says that versions published before the day it states were released under the Apache License 2.0 and remain under it for those who obtained them.
+LICENSE says all rights reserved from the commit below on. It also says that versions published before the day it states were released under the Apache License 2.0 and remain under it for those who obtained them.
 
 | Record | Value |
 | --- | --- |

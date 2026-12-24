@@ -3313,7 +3313,7 @@
   "owner_recorded_by_author_or_trailer": 1963
  },
  "licence_boundary": {
-  "fact": "All rights reserved since the commit below. LICENSE says that versions published before the day it states were released under the Apache License 2.0 and remain under it for those who obtained them",
+  "fact": "LICENSE says all rights reserved from the commit below on. It also says that versions published before the day it states were released under the Apache License 2.0 and remain under it for those who obtained them",
   "found_by": "git: the one commit whose LICENSE says all rights reserved, whose parent's does not and gives the Apache License",
   "commit": "30b00b38f19f9c7b594aff1d374208453e1805fc",
   "date": "2026-11-28",
@@ -4841,7 +4841,7 @@
  ],
  "timing": {
   "full_run_seconds": 0.4,
-  "history_read_seconds": 0.2,
+  "history_read_seconds": 0.1,
   "basis": "one run on the machine that wrote this file; not compared by --check"
  }
 }
