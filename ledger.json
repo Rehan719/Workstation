@@ -337,10 +337,13 @@
    "round": "G133",
    "kind": "build",
    "cap": 14.0,
-   "state": "running",
+   "state": "done",
    "start": "2026-12-24T22:30:49Z",
-   "end": null,
-   "cost": null
+   "end": "2026-12-24T23:25:41Z",
+   "cost": 6.9595,
+   "turns": 62,
+   "subtype": "success",
+   "nudges": 0
   },
   {
    "run": "g128-build",
@@ -353,9 +356,9 @@
    "cost": null
   }
  ],
- "total_since_2026_12_21": 169.416,
- "committed_incl_running_caps": 197.416,
- "updated": "2026-12-24T22:32:38Z",
+ "total_since_2026_12_21": 176.3755,
+ "committed_incl_running_caps": 190.3755,
+ "updated": "2026-12-24T23:25:41Z",
  "rule_no_result": "a run without an SDK result counts its token-based estimate x1.5, marked estimated",
  "stopped_at_previously": "2026-12-24T11:07Z",
  "restarted": "2026-12-24 on the Owner word relayed by the coordinator",
