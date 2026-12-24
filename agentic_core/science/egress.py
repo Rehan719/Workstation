@@ -1145,7 +1145,7 @@ class PeerSender:
     def send(self, adm: Any, method: str, path: str, body: bytes = b"",
              headers: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         from agentic_core.ai import data_class as _dc
-        from agentic_core.interop import admit as _admit, peers as _peers
+        from agentic_core.interop import admit as _admit, mesh_private as _mesh, peers as _peers
         if not isinstance(adm, _admit.Admitted) or adm.op.get("ingress") != "outbound":
             return _answer(False, "refused", "refused: nothing is sent to a peer without an outbound admission")
         if method not in ("GET", "POST") or not isinstance(path, str) or not _PEER_PATH.fullmatch(path):
@@ -1167,9 +1167,22 @@ class PeerSender:
         scheme, host, port = ep
         hdrs = {k: v for k, v in (headers or {}).items() if isinstance(k, str) and isinstance(v, str)}
         ext: Dict[str, Any] = {}
+        if host in _admit.LOOPBACK and not self._loopback:
+            return _answer(False, "refused", "refused: the loopback is never a peer outside the tests")
+        if _mesh.is_mesh(row):
+            #  G94 (W3311, P17.12; FU-2876): every request to a mesh peer is signed HERE, over the exact bytes admitted
+            #  (body, whose digest the admission holds), the path and the authority it is sent to, before any name is
+            #  resolved; one that cannot be signed is refused, never sent unsigned. A caller's own headers of those
+            #  names never replace them
+            shown = f"[{host}]" if ":" in host else host
+            authority = shown if port == (443 if scheme == "https" else 80) else f"{shown}:{port}"
+            try:
+                signed = _mesh.sign_outbound(row, method, path, authority, bytes(body))
+            except _mesh.Refused as x:
+                return _answer(False, "refused", str(x))
+            ours = {k.lower() for k in signed} | {"host"}
+            hdrs = {**{k: v for k, v in hdrs.items() if k.lower() not in ours}, **signed, "Host": authority}
         if host in _admit.LOOPBACK:
-            if not self._loopback:
-                return _answer(False, "refused", "refused: the loopback is never a peer outside the tests")
             target = f"{scheme}://{'[' + host + ']' if ':' in host else host}:{port}{path}"
         else:
             if scheme != "https" or not dns_name(host):

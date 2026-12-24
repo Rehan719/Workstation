@@ -4471,7 +4471,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "holds": "the one grant and delegation ledger (W2903, MCP-A03; integration I6): mcp/grants.json, each grant an MCP host on the Owner's machine was given at the platform machine's terminal: its id, kind, scope (the platform or one entity's id), the granting account's id (sign-in on; none with sign-in off), the sign-in mode, a digest of the data root (never the path), when it was made, when it expires, its projections and when it was revoked; no name, no password, no token. W3303-W3305 (merged round G19) add, as kinds of the same ledger: delegations (the principal's account id or the platform, the approving person's account id, the holder, the scope, the ceilings, the act's digest, the instants, the revocation), the scoped stops (their scope, instants and a role word for who made and lifted them), the revocation epoch, and on a peer's record its trust state and history (role words only), the approving person's account id, failure and health instants, its endpoint and what the peer said of itself (peer_material, at most ten entries of 8 KB). G58 (FU-2871): mcp/calls.json, the stdio server's record of its calls: per read or tool call, when, the grant's id, read or call, the projection's word and the outcome's word; the last 500 kept; never the URI as asked, an argument or a result's text, and no account (the grant's account id is the ledger's, erased by this row)",
+   "holds": "the one grant and delegation ledger (W2903, MCP-A03; integration I6): mcp/grants.json, each grant an MCP host on the Owner's machine was given at the platform machine's terminal: its id, kind, scope (the platform or one entity's id), the granting account's id (sign-in on; none with sign-in off), the sign-in mode, a digest of the data root (never the path), when it was made, when it expires, its projections and when it was revoked; no name, no password, no token. W3303-W3305 (merged round G19) add, as kinds of the same ledger: delegations (the principal's account id or the platform, the approving person's account id, the holder, the scope, the ceilings, the act's digest, the instants, the revocation), the scoped stops (their scope, instants and a role word for who made and lifted them), the revocation epoch, and on a peer's record its trust state and history (role words only), the approving person's account id, failure and health instants, its endpoint and what the peer said of itself (peer_material, at most ten entries of 8 KB). G58 (FU-2871): mcp/calls.json, the stdio server's record of its calls: per read or tool call, when, the grant's id, read or call, the projection's word and the outcome's word; the last 500 kept; never the URI as asked, an argument or a result's text, and no account (the grant's account id is the ledger's, erased by this row). G94 (W3311): on a mesh peer's record (another of the Owner's own instances) its pre-shared key SEALED (AES-GCM under this machine's push key) and when it was set; each revocation of a peer or key is also kept in interop/peer_revocations.jsonl",
    "erasure": {
     "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): every grant of the person's account is revoked (if it was not) and its account id becomes \"an erased account\"; no grant is removed (W2903)",
     "key": "the account's id (account_id)"
@@ -5352,6 +5352,48 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "kept": "kept: this machine's push key, which seals each push configuration's key; made once on the data disk with mode 0600 in protected key storage (data/keys/), never in the repository, never exported, never in a snapshot (snapshots omit every *.key), read by no route and never logged"
+  },
+  {
+   "store": "computed:agentic_core/interop/mesh_private.py:key_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/mesh_private.py:key_path"
+   ],
+   "lives": [
+    "keys/mesh_instance.key"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: only the Owner's terminal command (mesh identity) writes it. It holds 32 random bytes, this instance's own private mesh key (W3311, merged round G94), and no person's data",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept: this instance's own Ed25519 private key, which signs its requests to the Owner's other instances; made by the Owner's command on the data disk with mode 0600 in protected key storage (data/keys/), replaced only by that command, never in the repository, never shown, never in a snapshot (snapshots omit every *.key), read by no route and never logged"
+  },
+  {
+   "store": "computed:agentic_core/interop/revocations.py:store_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/interop/revocations.py:store_path"
+   ],
+   "lives": [
+    "interop/peer_revocations.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "the append-only record of revoked protocol peers and keys (merged round G94): per line its number, the peer's id, the revoked key's id and the sha256 of its public bytes (none for a whole peer), when it was revoked and the chain's two digests; no account id, no person, no label, no address and no key",
+   "erasure": {
+    "method": "none needed by account: it holds no account id and no person's words; an erasure of the account that listed a peer adds that peer's revocation to it",
+    "key": "none"
+   }
   },
   {
    "store": "computed:agentic_core/mcp/ceilings.py:store_path",

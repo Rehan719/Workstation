@@ -12,6 +12,11 @@
   python -m agentic_core.interop peers endpoint PEER_ID https HOST PORT        the one endpoint a peer is reached at
   python -m agentic_core.interop stop all|peer:ID|protocol:NAME|entity:ID      W3304 (G19): the scoped stop
   python -m agentic_core.interop lift STOP_ID                                  the Owner lifts a stop
+  python -m agentic_core.interop mesh identity [--make|--rotate]               W3311 (G94): this instance's own public key
+  python -m agentic_core.interop mesh join PEER_ID PUBLIC_KEY [--days N] [--make-psk]
+                                                                           another of the Owner's instances: its public
+                                                                           key and the pre-shared key (asked for, never
+                                                                           an argument; --make-psk prints one ONCE)
 
 Every command refuses inside a contained process (contain.contained), inside an agent session, and unless stdin,
 stdout and stderr are one terminal (G03's grants.terminal_refusal, reused); every command that changes the list
@@ -29,7 +34,8 @@ USAGE = ("usage: python -m agentic_core.interop peers add --label L --kind proto
          "[--entities E[,E]] [--methods M[,M]] [--account NAME] | peers list | peers revoke PEER_ID | key issue "
          "PEER_ID [--days N] [--rotate] | key revoke PEER_ID KEY_ID | listen --main-host H [--host H] [--port P] "
          "[--main-port P] | peers assess|review|suspend|retire PEER_ID | peers endpoint PEER_ID https HOST PORT | "
-         "stop SCOPE | lift STOP_ID")
+         "stop SCOPE | lift STOP_ID | mesh identity [--make|--rotate] | mesh join PEER_ID PUBLIC_KEY [--days N] "
+         "[--make-psk]")
 REFUSE_CONTAINED = "interop: refused: the Owner's commands never run inside a contained process"
 REFUSE_PHRASE = "interop: refused: the confirmation phrase was not typed as shown; nothing was changed"
 
@@ -204,6 +210,52 @@ def _key(args: List[str]) -> int:
     return 2
 
 
+def _mesh(args: List[str]) -> int:
+    """W3311 (G94, P17.12): the private mesh's two commands. They configure; they switch nothing on (MESH_PRIVATE is the
+    Owner's setting, P17.39) and send nothing."""
+    from agentic_core.interop import mesh_private, peers
+    sub, rest = (args[0], args[1:]) if args else ("", [])
+    try:
+        if sub == "identity" and rest in ([], ["--make"], ["--rotate"]):
+            if rest:
+                phrase = "make this instance's key" if rest == ["--make"] else "replace this instance's key"
+                if not _confirm(phrase):
+                    print(REFUSE_PHRASE, file=sys.stderr)
+                    return 2
+                mesh_private.make_identity(rotate=rest == ["--rotate"])
+            me = mesh_private.identity()
+            print(f"this instance is {me['key_id']}, public key {me['public_key']}. List it on the other instance: "
+                  "mesh join PEER_ID PUBLIC_KEY. The private key stays on this machine and is never shown.")
+            return 0
+        if sub == "join" and len(rest) >= 2 and not rest[0].startswith("--") and not rest[1].startswith("--"):
+            try:
+                days = int(_opt(rest, "--days") or peers.MAX_KEY_DAYS)
+            except ValueError:
+                days = 0
+            if not _confirm(f"join {rest[0]}"):
+                print(REFUSE_PHRASE, file=sys.stderr)
+                return 2
+            made = "--make-psk" in rest
+            if made:
+                psk = mesh_private.new_psk()
+            else:
+                import getpass
+                psk = getpass.getpass("The pre-shared key (not shown): ")
+            mesh_private.join(rest[0], rest[1], psk, days)
+            print(f"{rest[0]} is configured as a mesh peer. The private mesh is off until the Owner sets it on.")
+            if made:
+                print("The pre-shared key follows, ONCE: enter it on the other instance (mesh join, without "
+                      "--make-psk). Carry it by your own means, never through an AI session, and never commit it.")
+                print(psk)
+            del psk
+            return 0
+    except (mesh_private.Refused, peers.Refused) as r:
+        print("interop: " + str(r), file=sys.stderr)
+        return 2
+    print(USAGE, file=sys.stderr)
+    return 2
+
+
 def _listen(args: List[str]) -> int:
     from agentic_core.interop import listener_app
     try:
@@ -229,6 +281,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _peers(rest)
     if cmd == "key":
         return _key(rest)
+    if cmd == "mesh":
+        return _mesh(rest)
     if cmd == "listen":
         return _listen(rest)
     if cmd == "stop":

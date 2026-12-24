@@ -783,17 +783,20 @@
     "a listener started while sign-in is off or on at launch",
     "a caller's listing read as a standing permission",
     "a private key kept, logged or answered by the server",
-    "a downgrade to an older protocol version"
+    "a downgrade to an older protocol version",
+    "a request from another of the Owner's instances with a wrong or missing pre-shared key (G94)"
    ],
    "controls": [
     "agentic_core/interop/peer_auth.py (Ed25519 request signatures, nonces fail closed, the rate)",
     "agentic_core/interop/listener_app.py (a separate app, every route checked; never with sign-in off; switches off)",
     "agentic_core/interop/peers.py (the one list, in the one grant ledger; public keys only; the Owner's terminal)",
-    "agentic_core/interop/versions.py (no downgrade; vendored schemas by sha256)"
+    "agentic_core/interop/versions.py (no downgrade; vendored schemas by sha256)",
+    "agentic_core/interop/mesh_private.py (a mesh peer's pre-shared key over the same signature base, besides its Ed25519 signature)"
    ],
    "guards": [
     "test_w3301_",
-    "test_w3302_"
+    "test_w3302_",
+    "test_fu2780_"
    ],
    "attack_census": {
     "partition": "PROTOCOL_ATTACKS",
@@ -808,7 +811,8 @@
      "PROTO-07",
      "PROTO-08",
      "PROTO-09",
-     "PROTO-10"
+     "PROTO-10",
+     "PROTO-98"
     ]
    },
    "crosswalk": [
@@ -880,7 +884,8 @@
     "an administrator's grant delegated onward",
     "a step run for another peer than the one admitted",
     "a translation carrying authority",
-    "peer material read as an instruction"
+    "peer material read as an instruction",
+    "a revoked peer re-admitted by an edited or rolled-back peer ledger (G94)"
    ],
    "controls": [
     "agentic_core/interop/delegation.py (roots only on a person's exact approval; children only narrow; revocation at once)",
@@ -889,13 +894,15 @@
     "agentic_core/interop/stop.py (the scoped stop; only the Owner lifts it)",
     "agentic_core/interop/peers.py (counterparty trust; approval only by a person)",
     "agentic_core/interop/translation.py (no row carries authority)",
-    "agentic_core/ai/data_class.py (peer_material)"
+    "agentic_core/ai/data_class.py (peer_material)",
+    "agentic_core/interop/revocations.py (the append-only, chained record of revoked peers and keys, read with every peer record)"
    ],
    "guards": [
     "test_w3303_",
     "test_w3304_",
     "test_w3305_",
-    "test_g19_i5_"
+    "test_g19_i5_",
+    "test_g94_"
    ],
    "attack_census": {
     "partition": "PROTOCOL_ATTACKS",
@@ -910,7 +917,8 @@
      "PROTO-19",
      "PROTO-21",
      "PROTO-22",
-     "PROTO-23"
+     "PROTO-23",
+     "PROTO-100"
     ]
    },
    "crosswalk": [
@@ -927,14 +935,20 @@
     "a request to an address a peer's card names",
     "the loopback or the link-local metadata address reached through a redirect or a rebinding name",
     "a barred class sent outward",
-    "an answer large or slow enough to exhaust the platform"
+    "an answer large or slow enough to exhaust the platform",
+    "a request to a mesh peer unsigned, or signed over other bytes than those admitted (G94)",
+    "a mesh peer found by discovery, or a URL the Owner did not list (G94)"
    ],
    "controls": [
     "agentic_core/science/egress.py (PeerSender: the row's endpoint only, resolved once and pinned, no redirect, caps)",
-    "agentic_core/interop/admit.py (the outbound switch, operational peers only, the data-class step)"
+    "agentic_core/interop/admit.py (the outbound switch, operational peers only, the data-class step)",
+    "agentic_core/interop/mesh_private.py (configured URLs only; signed in the one sender or refused; MESH_PRIVATE off and gated on a configured second instance)"
    ],
    "guards": [
-    "test_w3304_"
+    "test_w3304_",
+    "test_fu2780_",
+    "test_fu2876_",
+    "test_fu3034_"
    ],
    "attack_census": {
     "partition": "PROTOCOL_ATTACKS",
@@ -942,7 +956,10 @@
     "legs": [
      "PROTO-17",
      "PROTO-18",
-     "PROTO-20"
+     "PROTO-20",
+     "PROTO-96",
+     "PROTO-97",
+     "PROTO-99"
     ]
    },
    "crosswalk": [

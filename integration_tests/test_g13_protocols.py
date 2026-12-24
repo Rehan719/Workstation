@@ -737,7 +737,9 @@ def test_w3302_static_the_writers_are_the_terminals_alone_nothing_connects_out_a
                 used = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)
                         and isinstance(n.value, ast.Name) and n.value.id == "peers"}
                 assert not (used & writers), (rel, used & writers)
-        assert "peer_auth.sign(" not in src or rel.startswith("integration_tests/"), rel
+        #  CHANGED ON PURPOSE (2026-12-24, merged round G94: FU-2876): exactly one product module signs, with THIS instance's
+        #  own key, for the one sender's requests to a mesh peer (test_g94_the_one_sender_alone_signs_)
+        assert "peer_auth.sign(" not in src or rel == "agentic_core/interop/mesh_private.py", rel
     # nothing under interop/ connects outward, and no money path: no client library, no socket, no payment module
     outward = {"socket", "http.client", "urllib.request", "httpx", "requests", "aiohttp", "websockets", "smtplib",
                "ftplib", "ssl"}

@@ -49,6 +49,15 @@ PEER MATERIAL. What a peer says of itself (an Agent Card, an ACP initialize, a f
 peer_material (agentic_core/ai/data_class.py): shown only fenced (data_class.peer_fenced), never trusted, never sent
 onward and never given to a model; a peer's claimed name is a label, never an identity (its id is).
 
+REVOCATION IS DURABLE (G94). Every revocation of a peer or of a key of it, whoever makes it (the terminal, a trust move,
+a rotation, an erasure), is appended to the append-only record of interop/revocations.py BEFORE this ledger is written,
+and every read here (rows(), _mutate()) puts the record's marks back on: an older copy of the ledger put back, or a mark
+edited out of it, re-admits nobody. A record that is not whole makes nobody current.
+
+A MESH PEER (G94, W3311, P17.12): another of the Owner's own instances. set_mesh() records its own public key and the
+sealed pre-shared key (interop/mesh_private.py, reached from the terminal only), and trust_refusal() refuses it
+everything while the private mesh is off (MESH_PRIVATE, P17.39's gate).
+
 Nothing here listens, connects, launches or reaches a model."""
 from __future__ import annotations
 
@@ -112,8 +121,11 @@ def _ledger():
 
 
 def rows() -> List[Dict[str, Any]]:
-    """Every peer record, revoked ones included (StoreUnavailable when the ledger cannot be read whole)."""
-    return [r for r in _ledger().read() if r.get("kind") == KIND]
+    """Every peer record, revoked ones included, with every durable revocation on it (G94: revocations.py), whatever the
+    ledger's own marks say. StoreUnavailable when the ledger or the revocation record cannot be read whole."""
+    from agentic_core.interop import revocations
+    marks = revocations.marks()
+    return [revocations.overlay(r, marks) for r in _ledger().read() if r.get("kind") == KIND]
 
 
 def _list(value: Any, pattern: "re.Pattern[str]", what: str, allowed: Optional[Tuple[str, ...]] = None,
@@ -173,6 +185,7 @@ def add(label: Any, peer_kind: Any, protocols: Any, entities: Any = (), methods:
 
 def _mutate(peer_id: Any, change) -> Any:
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core.interop import revocations
     if not isinstance(peer_id, str) or not PEER_ID.match(peer_id):
         raise Refused("refused: no caller by that id")
     grants = _ledger()
@@ -182,7 +195,11 @@ def _mutate(peer_id: Any, change) -> Any:
         hit = [r for r in ledger if isinstance(r, dict) and r.get("kind") == KIND and r.get("id") == peer_id]
         if not hit:
             raise Refused("refused: no caller by that id")
+        #  G94: the durable marks first (a rolled-back record is revoked here too), and every revocation this change
+        #  makes appended to the revocation record BEFORE the ledger says it
+        revocations.overlay(hit[0], revocations.marks())
         out = change(hit[0])
+        revocations.keep(ledger)
         atomic_write_json(p, ledger)
     return out
 
@@ -218,6 +235,8 @@ def issue_key(peer_id: Any, days: Any = MAX_KEY_DAYS, rotate: bool = False) -> T
     def change(r: Dict[str, Any]) -> Dict[str, Any]:
         if r.get("revoked_at"):
             raise Refused("refused: that caller is revoked; list it again to issue a key")
+        if r.get("mesh") is not None:
+            raise Refused("refused: a mesh peer's key is the other instance's own (mesh join); none is issued here")
         keys = r.setdefault("keys", [])
         if rotate:
             for k in keys:
@@ -245,6 +264,58 @@ def revoke_key(peer_id: Any, key_id: Any) -> Dict[str, Any]:
                 k["revoked_at"] = _stamp(_now())
                 return dict(k)
         raise Refused("refused: no such key")
+    return _mutate(peer_id, change)
+
+
+def set_mesh(peer_id: Any, public_key: Any, mark: Dict[str, Any], days: Any) -> Dict[str, Any]:
+    """G94 (W3311, P17.12) - the Owner, at the terminal, makes a listed peer a mesh peer: the OTHER instance's own public
+    key (its id read from its bytes) becomes the peer's one current key, any other is revoked in the same write, and
+    the sealed pre-shared key is kept (mesh_private.join makes the mark). Refused: a peer with no endpoint yet (its URL
+    first), not an A2A protocol peer, a key that is no usable Ed25519 key, one revoked before, or one any other record
+    carries. Listing the same current key again only replaces the pre-shared key; its expiry does not move."""
+    from agentic_core.interop import mesh_private, revocations
+    if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= MAX_KEY_DAYS:
+        raise Refused(f"refused: a key lasts 1 to {MAX_KEY_DAYS} days")
+    s = public_key if isinstance(public_key, str) and public_key.startswith(PUBLIC_PREFIX) else ""
+    try:
+        raw = base64.b64decode(s[len(PUBLIC_PREFIX):], validate=True)
+    except ValueError:
+        raw = b""
+    if weak_public_key(raw):
+        raise Refused("refused: that is no usable Ed25519 public key (ed25519:<base64>, as mesh identity prints it)")
+    kid, fp = mesh_private.key_id_of(raw), revocations.key_digest(public_key)
+    if fp in revocations.marks().pubs:
+        raise Refused("refused: that key was revoked; the other instance makes a new one")
+    for r in rows():
+        for k in r.get("keys") or []:
+            if isinstance(k, dict) and revocations.key_digest(k.get("public_key")) == fp and r.get("id") != peer_id:
+                raise Refused("refused: another caller on the list has that key")
+    now = _now()
+
+    def change(r: Dict[str, Any]) -> Dict[str, Any]:
+        if r.get("revoked_at"):
+            raise Refused("refused: that caller is revoked")
+        if r.get("peer_kind") != KIND or "A2A" not in (r.get("protocols") or []):
+            raise Refused("refused: a mesh peer is a protocol peer listed for A2A")
+        if not isinstance(r.get("endpoint"), dict):
+            raise Refused("refused: record the peer's URL first (peers endpoint)")
+        keys = r.setdefault("keys", [])
+        held = None
+        for k in keys:
+            if not isinstance(k, dict) or k.get("revoked_at"):
+                continue
+            if revocations.key_digest(k.get("public_key")) == fp:
+                held = k
+            else:
+                k["revoked_at"] = _stamp(now)
+        if held is not None and (_parse(held.get("expires_at")) or now) <= now:
+            raise Refused("refused: that key's days have passed; the other instance makes a new one")
+        if held is None:
+            keys.append({"key_id": kid, "public_key": PUBLIC_PREFIX + base64.b64encode(raw).decode("ascii"),
+                         "made_at": _stamp(now), "expires_at": _stamp(now + datetime.timedelta(days=days)),
+                         "revoked_at": None})
+        r["mesh"] = dict(mark)
+        return dict(r)
     return _mutate(peer_id, change)
 
 
@@ -527,6 +598,11 @@ def trust_refusal(r: Optional[Dict[str, Any]], protocol: Any, operation: Any, *,
     s = state_of(r)
     if s in ("revoked", "suspended", "degraded"):
         return f"refused: the peer is {s}; it takes no new work until a person reviews it"
+    if r.get("mesh") is not None:                        # G94 (P17.39's gate): a mesh peer, whatever the call
+        from agentic_core.interop import mesh_private
+        why = mesh_private.peer_refusal(r)
+        if why:
+            return why
     if read_only:
         return None
     if outbound and s != "operational":

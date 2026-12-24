@@ -105,6 +105,9 @@ OWNER_RECORDS_SAID = ("the Owner's own records (agentic_core/owner_records.py: w
 NEVER_RESTORED = {
     "mcp/grants.json": "the grant ledger decides which MCP host may read: an older copy would bring back a grant "
                        "revoked since, so no restore puts it back (review 2 of G06)",
+    #  G94: the peers' durable revocations (agentic_core/interop/revocations.py)
+    "interop/peer_revocations.jsonl": "the record of revoked peers and keys is appended to only: an older copy would "
+                                      "bring back a peer revoked since, so no restore puts it back",
     "erasure_journal.jsonl": "the erasure journal is appended to only: an older copy would forget the erasures "
                              "journalled since, so no restore puts it back",
     "names_history.json": "the names' history decides which removed name is refused to anyone else: an older copy would "

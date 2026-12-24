@@ -30,7 +30,9 @@ approval, writes a memory, starts a job or reaches a model from what a peer said
 module, stream.py and push.py import none of those), and a peer's task state (input-required among them) is a fact
 about the peer's task, never a question put to anyone here.
 
-The client does not sign its requests: the instance's own key and the private mesh are AP-12's (P17.12).
+SIGNING (G94, W3311, FU-2876): this client signs nothing itself. A request to a MESH peer (another of the Owner's
+instances) is signed by the one sender, over the admitted bytes, with the instance's key and the pre-shared key
+(interop/mesh_private.py, P17.12), or refused; one to any other peer leaves unsigned, as before.
 
 Nothing here listens, approves, pays, publishes or reaches a model; with the switches off nothing leaves."""
 from __future__ import annotations

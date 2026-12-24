@@ -55154,7 +55154,7 @@
     "poetry.lock#cryptography"
    ],
    "exists": true,
-   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/integrations/lti_launch.py and 9 more",
+   "reached": "agentic_core/auth/second_factor.py, agentic_core/commercial/token_ledger.py, agentic_core/integrations/lti_launch.py and 10 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55187,6 +55187,7 @@
     "agentic_core/interop/ap2/sdjwt.py",
     "agentic_core/interop/ap2/trust.py",
     "agentic_core/interop/commerce/webhooks.py",
+    "agentic_core/interop/mesh_private.py",
     "agentic_core/interop/peer_auth.py",
     "agentic_core/interop/peers.py",
     "agentic_core/owner_signing.py"
@@ -62462,6 +62463,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/interop/mesh_private.py:key_path",
+   "kind": "store",
+   "owner": "agentic_core/interop/mesh_private.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/mesh_private.py:key_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/mesh_private.py:key_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/interop/peer_auth.py:nonce_path",
    "kind": "store",
    "owner": "agentic_core/interop/peer_auth.py",
@@ -62482,6 +62514,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/interop/peer_auth.py:nonce_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:computed:agentic_core/interop/revocations.py:store_path",
+   "kind": "store",
+   "owner": "agentic_core/interop/revocations.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/interop/revocations.py:store_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/interop/revocations.py:store_path"
     ]
    },
    "exists": true,
@@ -71446,6 +71509,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/interop/mesh_private.py",
      "module:agentic_core/mesh/consensus/consensus.py",
      "module:agentic_core/mesh/discovery/discovery.py",
      "module:agentic_core/mesh/health/monitor.py"
@@ -78836,6 +78900,7 @@
     "file": "agentic_core/api/mesh.py",
     "is": "route_group:agentic_core/api/mesh.py",
     "imports": [
+     "agentic_core/interop/mesh_private.py",
      "agentic_core/mesh/consensus/consensus.py",
      "agentic_core/mesh/discovery/discovery.py",
      "agentic_core/mesh/health/monitor.py"
@@ -82437,6 +82502,7 @@
     "is": null,
     "imports": [
      "agentic_core/interop/listener_app.py",
+     "agentic_core/interop/mesh_private.py",
      "agentic_core/interop/peers.py",
      "agentic_core/interop/stop.py",
      "agentic_core/mcp/grants.py",
@@ -83067,11 +83133,29 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/mesh_private.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/interop/a2a/client.py",
+     "agentic_core/interop/a2a/push.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/peer_auth.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/science/egress.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/mesh_private.py:key_path"
+    ]
+   },
+   {
     "file": "agentic_core/interop/peer_auth.py",
     "is": null,
     "imports": [
      "agentic_core/config.py",
      "agentic_core/interop/admit.py",
+     "agentic_core/interop/mesh_private.py",
      "agentic_core/interop/peers.py",
      "agentic_core/mcp/grants.py"
     ],
@@ -83090,11 +83174,24 @@
      "agentic_core/capability_lifecycle.py",
      "agentic_core/config.py",
      "agentic_core/interop/admit.py",
+     "agentic_core/interop/mesh_private.py",
+     "agentic_core/interop/revocations.py",
      "agentic_core/mcp/grants.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/science/egress.py"
     ],
     "stores": []
+   },
+   {
+    "file": "agentic_core/interop/revocations.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/interop/peers.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/interop/revocations.py:store_path"
+    ]
    },
    {
     "file": "agentic_core/interop/stop.py",
@@ -83621,6 +83718,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/capability_lifecycle.py",
      "agentic_core/config.py",
+     "agentic_core/interop/revocations.py",
      "agentic_core/mcp/federation.py"
     ],
     "stores": [
@@ -87003,6 +87101,7 @@
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/holds.py",
      "agentic_core/interop/admit.py",
+     "agentic_core/interop/mesh_private.py",
      "agentic_core/interop/peers.py",
      "agentic_core/organism/self_healing.py",
      "agentic_core/science/evidence.py",

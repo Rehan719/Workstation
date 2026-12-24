@@ -44722,7 +44722,7 @@
       "slot": "P17.12",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G94 (merged round, 2026-12-24) BUILT it: agentic_core/interop/mesh_private.py, off (MESH_PRIVATE). (1) no discovery call: an AST guard over agentic_core/interop/ and the one sender; (2) an unlisted URL refused before anything is resolved; (3) a wrong instance key or a wrong pre-shared key gets the fixed 401; (4) /mesh/status still \"simulated\" with no real peer configured, with the switch alone on, and with only a loopback instance configured. Guards test_fu2780_. To close at G94's landing under its round id.",
       "slot_source": "W3301 charters P17.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -46780,7 +46780,7 @@
       "slot": "P17.12",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G94 (merged round, 2026-12-24) BUILT it: science/egress.py PeerSender signs every request to a mesh peer over the admitted bytes, with the instance's own Ed25519 key (peer_auth.sign) and the pre-shared key's HMAC over the same signature base, or refuses it unsent; the other side refuses an unsigned one. A request to a peer that is not a mesh peer still leaves unsigned. Guards test_fu2876_. To close at G94's landing under its round id.",
       "slot_source": "G32 places it on P17.12 (the private mesh), which holds the instance key that signs outbound requests",
       "tier": 2
     },
@@ -49920,7 +49920,7 @@
       "slot": "P17.39",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G94 (merged round, 2026-12-24) BUILT it: MESH_PRIVATE is protected, off and withheld from contained processes; a mesh call with it off is refused, and with it on while no second instance's URL and key are configured is refused still, at admission and again before every side effect, both ways; an AST guard holds that nothing sets it. Guards test_fu3034_. To close at G94's landing under its round id, which then marks P17.39 done on a record citing test_fu3034_ and saying the Owner's word (FU-2806) comes later.",
       "slot_source": "P17.39's own ACCEPT, found with no gate to guard by G64 part 2",
       "tier": 2
     },
@@ -49941,6 +49941,46 @@
       "note": "",
       "slot_source": "P16.27's own ACCEPT (2), a pull with the switch off is refused, found with no guard by G64 part 2",
       "tier": 2
+    },
+    {
+      "id": "FU-4000",
+      "title": "Only a peer's and its keys' revocations survive a rolled-back ledger: a grant's, a delegation's and a stop's do not",
+      "why": "G94 made a protocol peer's and a key's revocation durable (agentic_core/interop/revocations.py). The same file, mcp/grants.json, also holds MCP grants, protocol delegations, agreements, scoped stops and a peer's suspended or degraded state; each is ended only by a mark on its own record, so an older copy of the file put back, or a mark edited out, brings a revoked grant, delegation or agreement back, lifts a stop, or un-suspends a peer. A restore never puts the file back (ops/snapshots.py NEVER_RESTORED), so this needs a hand on the data disk. ACCEPT: each revocation, stop and suspension in the ledger is also kept in the append-only record and read with it; a guard edits the file back for each kind and proves it stays refused; only the Owner's lift ends a stop.",
+      "source": "G94 (merged round, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/mcp/grants.py",
+        "agentic_core/interop/delegation.py",
+        "agentic_core/interop/stop.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.39",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found by G94 while making a peer's revocation durable; it rides P17.39 because the ledger's other marks matter most once another instance is let in",
+      "tier": 2
+    },
+    {
+      "id": "FU-4001",
+      "title": "The private mesh has no health exchange and reaches public DNS names only, so switching it on would not yet carry a request",
+      "why": "G94 built the private mesh off. Two things stand between the Owner's switch and a first request: a peer is operational only within ten minutes of an answered health check, and nothing in the product makes that check (peers.record_health has no caller outside the tests); and PeerSender reaches a peer over https at a public address only, so two instances on one private network cannot reach each other. The use register's row for a protocol peer is FU-2844's. ACCEPT: a signed health exchange with a configured mesh peer, through the one sender and the gate, records its health, driven by a guard; and the Owner's decision on whether a mesh peer may sit on a private address is recorded, and built or refused by a guard.",
+      "source": "G94 (merged round, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/interop/mesh_private.py",
+        "agentic_core/interop/peers.py",
+        "agentic_core/science/egress.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.39",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.39 is the private mesh's activation; found by G94, which built the mesh off",
+      "tier": 3
     }
   ],
   "routes": [

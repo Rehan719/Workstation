@@ -510,5 +510,8 @@ def erase_person(account_id: Any) -> int:
                     hit = True
             n += hit
         if n:
+            #  G94: a peer this erasure revokes stays revoked whatever is put back over this file (revocations.py)
+            from agentic_core.interop import revocations
+            revocations.keep(rows)
             atomic_write_json(p, rows)
     return n

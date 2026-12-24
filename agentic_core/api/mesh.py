@@ -75,9 +75,15 @@ def mesh_modules(root: Path | None = None) -> tuple[list[str], list[str]]:
 
 
 def _real_peers_answered() -> list[str]:
-    """W3300 - the configured, non-simulated peers that answered a health check in the last interval. There is no
-    peer configuration and no transport to check one with, so the answer is empty."""
-    return []
+    """W3300 - the configured, non-simulated peers that answered a health check in the last interval. G94 (W3311,
+    P17.12): the private mesh's (interop/mesh_private.answered): peers the Owner configured with a URL that is not this
+    machine's loopback and a key, operational now, with MESH_PRIVATE on. It is off, so the answer is empty; anything
+    that cannot be read is no peer."""
+    try:
+        from agentic_core.interop import mesh_private
+        return mesh_private.answered()
+    except Exception:                                    # noqa: BLE001 - a status never claims a peer it could not read
+        return []
 
 
 def _operational() -> dict:
@@ -93,10 +99,12 @@ async def mesh_status():
     #  the treaty ledger "available with the optional ML stack") - each module is reported as it is: built (it holds
     #  code) or not built (its package is empty); `operational` is computed, never a constant.
     built, not_built = mesh_modules()
+    operational = _operational()
     out = {
         "node_id": _NODE,
-        "operational": _operational(),
-        "posture": "single instance; federation simulated",
+        "operational": operational,
+        "posture": ("private mesh of configured instances; peer discovery simulated" if operational["value"] else
+                    "single instance; federation simulated"),
         "modules": built,
         "not_built": not_built,
         "treaty_ledger": "not built (the package is empty)",
