@@ -102,6 +102,12 @@ PRACTICE_CLOSED = ("Practice in this event waits until it is open: " + "{held}" 
 PRACTICE_FIELDS_SAID = ("practice_ai is true or false, and a prize is 1 to 200 characters of your own words describing "
                         "what the judges award. Nothing was kept.")
 MARK_SAID = "a mark is a whole number from 0 to the criterion's most, for an entrant and a criterion. Nothing was kept."
+#  G81 (FU-2939): the prize as the judges awarded it, recorded by the organiser as people's decision
+AWARD_SAID = ("Recorded by the organiser as the named judges' own decision. The platform did not choose it, work it out "
+              "from the marks or check it against them.")
+AWARD_FIELDS = ("a prize is recorded for one entrant, with the judges of this event who awarded it (at least one, each "
+                "named once). Nothing was kept.")
+NO_PRIZE = "This event has no prize to record; nothing was kept."
 JUDGE_NOT_FOUND = "No adult account of that name can be named a judge; nothing was changed."
 JUDGE_IS_NOT = ("A judge is a person other than the organiser and other than an entrant; nothing was changed.")
 EVENTS_CAPPED = f"At most {EVENTS_CAP} events are kept for a circle; nothing was kept."
@@ -398,6 +404,8 @@ def leave_event(user: dict, eid: str) -> Dict[str, Any]:
             raise _ci.Refusal(404, _ci.NOT_FOUND)
         e["entrants"] = [x for x in e["entrants"] if not _ci._same(x, user)]
         e["marks"] = [m for m in e["marks"] if not _ci._same(m, user, "learner", "learner_id")]
+        from agentic_core.religious_domain.circle_extras import store as _st2939
+        _st2939._drop_award(e, user)                       # G81 (FU-2939) - a prize recorded for them goes too
         return {"left": e["id"]}
     return _ci._change(run)
 
@@ -434,6 +442,49 @@ def enter_mark(user: dict, eid: str, learner: Any, criterion: Any, mark: Any) ->
     return _ci._change(run)
 
 
+def record_award(user: dict, eid: str, learner: Any, judges: Any) -> Dict[str, Any]:
+    """G81 (FU-2939) - the organiser records which entrant the judges awarded the event's prize, and which of its named
+    judges awarded it. It is a person's record of people's decision: no mark, sum or scoring result is read here, none
+    is compared with it, and nothing is suggested. Recorded again, it replaces what was recorded."""
+    why = _ci._a_tester(user)
+    if why:
+        raise _ci.Refusal(403, why)
+
+    def run(d):
+        e = _event(d, eid)
+        if e is None or not _is_organiser(e, user):
+            raise _ci.Refusal(404, _ci.NOT_FOUND)
+        if e.get("opened_on") is None:
+            raise _ci.Refusal(409, SCHEME_HELD)
+        if not e.get("prize"):
+            raise _ci.Refusal(409, NO_PRIZE)
+        named = [j["account"] for j in e["judges"]]
+        if not isinstance(judges, list) or not judges or not all(isinstance(j, str) and j in named for j in judges) \
+                or len(set(judges)) != len(judges) or not isinstance(learner, str):
+            raise _ci.Refusal(422, AWARD_FIELDS)
+        x = next((x for x in e["entrants"] if x.get("account") == learner and _ci._not_withdrawn(x["account"])
+                  and _ci.reaches(user, x["account"], x.get("account_id"))), None)
+        if x is None:
+            raise _ci.Refusal(404, _ci.NOT_FOUND)
+        e["award"] = {"learner": x["account"], "learner_id": x["account_id"], "judges": list(judges),
+                      "recorded_by": user["username"], "recorded_on": _ci._today()}
+        return award_shown(e, user)
+    return _ci._change(run)
+
+
+def award_shown(e: Dict[str, Any], user: dict) -> Optional[Dict[str, Any]]:
+    """The recorded prize, to the organiser, the judges and the entrant it names; to another entrant, only that one was
+    recorded; to all of them none while the named learner's opt-in is withdrawn."""
+    a = e.get("award")
+    if not a or not _ci._not_withdrawn(str(a["learner"])):
+        return None
+    yours = _ci._same(a, user, "learner", "learner_id")
+    if not (yours or _is_organiser(e, user) or _is_judge(e, user)):
+        return {"recorded_on": a["recorded_on"], "yours": False, "said": AWARD_SAID}
+    return {"learner": a["learner"], "judges": a["judges"], "recorded_by": a["recorded_by"],
+            "recorded_on": a["recorded_on"], "prize": e.get("prize"), "yours": yours, "said": AWARD_SAID}
+
+
 def _sums(e: Dict[str, Any], x: Dict[str, Any]) -> Dict[str, Any]:
     """What the judges entered for one entrant, added up per criterion and in all: the platform's only arithmetic."""
     mine = [m for m in e.get("marks") or [] if m.get("learner") == x.get("account")
@@ -454,6 +505,7 @@ def _event_shown(d: Dict[str, Any], e: Dict[str, Any], user: dict, read: Optiona
            "prize": e.get("prize"), "prizes_said": PRIZES_SAID}
     if e.get("practice_ai") is True:                      # X2 (W1953) - labelled, the entrant's own, never kept
         out["practice_ai"] = {"on": True, "said": PRACTICE_SAID, "ai_label": _label.block()}
+    out["award"] = award_shown(e, user)                   # G81 (FU-2939) - as a person recorded it, or None
     live = [x for x in e["entrants"] if _ci._not_withdrawn(x["account"])]
     if _is_organiser(e, user):
         out["as"] = "organiser"

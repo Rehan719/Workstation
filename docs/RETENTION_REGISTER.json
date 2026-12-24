@@ -551,7 +551,8 @@
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
    "erasure": {
     "method": "agentic_core.retention.erase, through children_practice's eraser: the adult's children's record whole (their numbered children's practice, their written feedback, their children's circle; M36 review 1)",
-    "key": "the account's name (the file is named by its digest)"
+    "key": "the account's name (the file is named by its digest)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "period": {
     "decided": false,
@@ -1533,7 +1534,8 @@
    ],
    "erasure": {
     "method": "agentic_core.retention.erase: the person's memorisation record, with any copy a corrupt read set aside (W1974)",
-    "key": "the account's name (the learner key derived from it: the file's name)"
+    "key": "the account's name (the learner key derived from it: the file's name)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "holds": "per learner key (the signed-in account's name, or a key derived from it): each verse's review schedule and every review session, with the day; verse references only, no verse text"
   },
@@ -2494,7 +2496,8 @@
    "why_not_reached": "not reached by the drive: none of the drive's people is a named author or one of the Owner's review accounts, and no lesson track is open (W1905: a learner's requests for an explanation of a passage, one file per learner's key, kept only after the opt-in; erased by that key with the learner's record by DELETE /api/v1/qep/learner/{uid}, and in the learner's export)",
    "erasure": {
     "method": "agentic_core.retention.erase: a learner's requests for an explanation (W1905, held)",
-    "key": "the account's name (the learner key derived from it; owner_id)"
+    "key": "the account's name (the learner key derived from it; owner_id)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "period": {
     "decided": false,
@@ -2522,7 +2525,8 @@
    },
    "erasure": {
     "method": "agentic_core.retention.erase: the person's award record, with any copy a corrupt read set aside (W1974)",
-    "key": "the account's name (the learner key derived from it: the file's name)"
+    "key": "the account's name (the learner key derived from it: the file's name)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "holds": "per learner key: points, achievements and the days awards were given"
   },
@@ -2580,7 +2584,8 @@
    "why_not_reached": "not reached by the drive: none of the drive's people is one of the Owner's review accounts, and no track is open (W1906: a learner's completion facts, each a lesson version they said they finished, and their records of completion, one file per learner's key, kept only after the opt-in; erased by that key with the learner's record by DELETE /api/v1/qep/learner/{uid}, and in the learner's export)",
    "erasure": {
     "method": "agentic_core.retention.erase: a learner's lesson completions and records of completion (W1906, held)",
-    "key": "the account's name (the learner key derived from it; owner_id)"
+    "key": "the account's name (the learner key derived from it; owner_id)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "period": {
     "decided": false,
@@ -2602,7 +2607,8 @@
    "why_not_reached": "not reached by the drive: none of the drive's people is one of the Owner's review accounts, so hold H16 opens for none of them (W1918: a learner's memory palace, one entry per learner's key: the palace's id, its owner_id, the day made, and each passage placed at a fixed locus by its surah and ayah numbers with the day placed; no verse text, no score; kept only after the opt-in; erased by that key with the learner's record by DELETE /api/v1/qep/learner/{uid}, and in the learner's export)",
    "erasure": {
     "method": "agentic_core.retention.erase: the learner's memory palace whole (W1918, held: hold H16)",
-    "key": "the account's name (the learner key derived from it; owner_id)"
+    "key": "the account's name (the learner key derived from it; owner_id)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "period": {
     "decided": false,
@@ -2643,7 +2649,8 @@
    "why_not_reached": "not reached by the drive: none of the drive's flows imports a plan (W1908: the learner's own imported portion plan, one file per learner's key, kept only after the opt-in; erased by that key with the learner's record by DELETE /api/v1/qep/learner/{uid}, and in the learner's export)",
    "erasure": {
     "method": "agentic_core.retention.erase: the learner's imported portion plan (W1908, held: the memorisation extras' hold)",
-    "key": "the account's name (the learner key derived from it; owner_id)"
+    "key": "the account's name (the learner key derived from it; owner_id)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays"
    },
    "period": {
     "decided": false,
@@ -3765,10 +3772,11 @@
    ],
    "reached": false,
    "why_not_reached": "held (hold H28, W1777 and W1778, merged round M33): every route answers 423 before any read or write until sign-in is on and the Owner's dated release or a review account opens it, so the retention drive's made-up person writes nothing here; W1778's guard opens it in its own process and drives the eraser below; M44's later parts are held as well (the circle extras' hold), and W1828's and W1829's guards drive their eraser in their own process",
-   "holds": "the named educator (account, id, the day named); the one circle (its educator, each learner's account and the day added); each assignment (passage id, the educator's own instruction, the days assigned, opened and marked done; no score, duration or rank field); each share (what, the days shared and until, with whom; a note's text); each private pinned note (passage id, text, the day pinned); M44 (W1828, W1829), its later parts: each note the educator pinned to a word (the assignment, the passage id, the word's number, the educator's words, the day, the educator and the learner); each attestation (the educator, the learner, the educator's words, the day given and the day recorded, the wording's review key); each personal challenge (the learner, the kind of fact, against what, the day set); each judged event (the organiser, the title, the criteria in the organiser's words, the judges, the days made and opened, the register row read, the entrants with the days entered, and each judge's mark per criterion per entrant); each circle's weekly tally of portions marked done (the circle, the week, the count, the fewest learners whose opt-in stood at a count and those learners' account ids: no name; a week that counted a learner who leaves, deletes their records or is erased is closed, its count dropped and their id taken out). No score of a recitation, rank or placing field; G49 (W1909, P6.5 clauses 1-3; FU-2141): each lesson or quiz assigned (the circle, the learner, the educator, the lesson's id, whether its quiz, the educator's own instruction, the days assigned and marked done; no score field); each announcement (the circle, the educator, their words, the day); each written feedback on a share (the circle, the share, the learner, the educator, their words, the day; no grade field); each place on a circle's board (the circle, the learner, the day chosen); an educator's naming's end (the day, the command) and a closed circle's former learners (their account, the day added, the sentence they were told)",
+   "holds": "the named educator (account, id, the day named); the one circle (its educator, each learner's account and the day added); each assignment (passage id, the educator's own instruction, the days assigned, opened and marked done; no score, duration or rank field); each share (what, the days shared and until, with whom; a note's text); each private pinned note (passage id, text, the day pinned); M44 (W1828, W1829), its later parts: each note the educator pinned to a word (the assignment, the passage id, the word's number, the educator's words, the day, the educator and the learner); each attestation (the educator, the learner, the educator's words, the day given and the day recorded, the wording's review key); each personal challenge (the learner, the kind of fact, against what, the day set); each judged event (the organiser, the title, the criteria in the organiser's words, the judges, the days made and opened, the register row read, the entrants with the days entered, and each judge's mark per criterion per entrant); each circle's weekly tally of portions marked done (the circle, the week, the count, the fewest learners whose opt-in stood at a count and those learners' account ids: no name; a week that counted a learner who leaves, deletes their records or is erased is closed, its count dropped and their id taken out). No score of a recitation, rank or placing field; G49 (W1909, P6.5 clauses 1-3; FU-2141): each lesson or quiz assigned (the circle, the learner, the educator, the lesson's id, whether its quiz, the educator's own instruction, the days assigned and marked done; no score field); each announcement (the circle, the educator, their words, the day); each written feedback on a share (the circle, the share, the learner, the educator, their words, the day; no grade field); each place on a circle's board (the circle, the learner, the day chosen); an educator's naming's end (the day, the command) and a closed circle's former learners (their account, the day added, the sentence they were told); G81 (FU-2936, FU-2939, FU-2926): each scoring result a learner chose to keep for their teacher (the circle, the learner, the verse, the day scored and the day of their consent, each finding by rule, word number, time and confidence, the seal; never the recording, never a mark) with the teacher's one optional look (their name, the day, agrees, differs or unsure, their words); the prize of a judged event as its organiser recorded the judges' award (the entrant, the judges, who recorded it, the day); and which learners' own deletes the file has had (a random word each, no person and no time) with the time the file began",
    "erasure": {
-    "method": "agentic_core.retention.erase: a person's notes, assignments, shares and recordings, their place in a circle, and a named educator's record and circle (W1777, W1778, held: hold H28); and the later parts (M44, W1828, W1829): every note pinned to a word, attestation, challenge, judged event entry and mark naming the person, a judge's marks and place, and an erased educator's events and tallies, and every weekly tally that counted the person closed, its count dropped (circle_extras/store.py, held: the circle extras' hold); G49: every lesson assignment, feedback and board place naming the person, an erased educator's announcements, and a closed circle's former-learner entry (circle_extras/store.py, circle.py)",
-    "key": "the account's name (learner; account; educator)"
+    "method": "agentic_core.retention.erase: a person's notes, assignments, shares and recordings, their place in a circle, and a named educator's record and circle (W1777, W1778, held: hold H28); and the later parts (M44, W1828, W1829): every note pinned to a word, attestation, challenge, judged event entry and mark naming the person, a judge's marks and place, and an erased educator's events and tallies, and every weekly tally that counted the person closed, its count dropped (circle_extras/store.py, held: the circle extras' hold); G49: every lesson assignment, feedback and board place naming the person, an erased educator's announcements, and a closed circle's former-learner entry (circle_extras/store.py, circle.py); G81: every kept scoring result and teacher's look naming the person, and a prize recorded for or by them",
+    "key": "the account's name (learner; account; educator)",
+    "persons_own": "the learner's own DELETE /api/v1/qep/learner/{uid} removes it, and appends a \"self_deleted\" line to the one erasure journal that a restore replays before serving (G81, FU-2926: erase_person.SELF_DELETE_HOOKS \"qep_learner\"): what a snapshot brings back of it from at or before the delete goes again, what the learner kept since stays (the file keeps which deletes it has had, by a random word)"
    },
    "period": {
     "decided": false,

@@ -868,13 +868,26 @@ def preview_walk_plan(checklist: dict) -> list:
     return stops
 
 
-def preview_walk(plan: list, set_view, open_page, read_status) -> list:
-    """Walk the plan: for each stop, look as its view, open its page, then read the preview's status. A hold is
-    reported shown on a page when the status, read on that page's view, lists it among the held features shown; the
-    page's own drawing of each section is for the Owner's eye (FU-2966). A page that does not open is said."""
+#  G81 (FU-2966): each held section draws a mark naming its hold (components/HoldMark.tsx); read here, never clicked
+HOLD_MARKS = "() => [...document.querySelectorAll('[data-hold]')].map(e => e.getAttribute('data-hold') || '')"
+
+
+def holds_marked(raw) -> list:
+    """The hold ids the marks on a page name, once each, in order; anything not a hold's id is left out."""
+    ids = {h for m in raw or [] for h in str(m).split() if re.fullmatch(r"H\d{2,3}", h)}
+    return sorted(ids, key=lambda h: (len(h), h))
+
+
+def preview_walk(plan: list, set_view, open_page, read_status, read_marks=None) -> list:
+    """Walk the plan: for each stop, look as its view, open its page, then read the preview's status and the marks the
+    page drew. A hold is reported shown on a page when the status, read on that page's view, lists it among the held
+    features shown; "marked" is what the page itself drew (FU-2966): every hold whose section was on the page as it
+    opened, those the checklist places on another page included. A section behind a tab or a click is not on the page
+    yet, so its hold is said as not marked, never as missing. Marks not read are said, not taken as none."""
     out = []
     for stop in plan:
-        rec = {"page": stop["page"], "view": stop["view"], "opened": False, "shown": [], "not_shown": list(stop["holds"])}
+        rec = {"page": stop["page"], "view": stop["view"], "opened": False, "shown": [], "not_shown": list(stop["holds"]),
+               "marked": None}
         try:
             set_view(stop["view"])
             rec["opened"] = bool(open_page(stop["page"]))
@@ -885,10 +898,21 @@ def preview_walk(plan: list, set_view, open_page, read_status) -> list:
                 rec["said"] = f"the preview answered as {st.get('view')!r}, not {stop['view']!r}"
             rec["shown"] = [h for h in stop["holds"] if h in seen and rec["opened"]]
             rec["not_shown"] = [h for h in stop["holds"] if h not in rec["shown"]]
+            if read_marks is not None and rec["opened"]:
+                rec["marked"] = holds_marked(read_marks())
         except Exception as exc:                            # noqa: BLE001 - a stop that fails is said, the walk goes on
             rec["said"] = f"skipped ({exc.__class__.__name__})"
         out.append(rec)
     return out
+
+
+def _marks_said(r: dict) -> str:
+    if r.get("marked") is None:
+        return "; marks not read"
+    away = [h for h in r["shown"] if h not in r["marked"]]
+    return (f"; marked on the page: {', '.join(r['marked']) or 'none'}"
+            + (f"; not marked as the page opened (behind a tab, a click or something to show): {', '.join(away)}"
+               if away else ""))
 
 
 def preview_walk_lines(reports: list) -> list:
@@ -897,10 +921,13 @@ def preview_walk_lines(reports: list) -> list:
         lines.append(f"{r['page']} as {r['view']}: " + ("opened" if r["opened"] else "did not open")
                      + f"; holds shown: {', '.join(r['shown']) or 'none'}"
                      + (f"; not shown: {', '.join(r['not_shown'])}" if r["not_shown"] else "")
+                     + _marks_said(r)
                      + (f" ({r['said']})" if r.get("said") else ""))
     shown = sorted({h for r in reports for h in r["shown"]})
     lines.append(f"preview walk: {len(reports)} pages, {sum(1 for r in reports if r['opened'])} opened; "
-                 f"{len(shown)} holds shown on their pages; nothing was released, approved or signed in")
+                 f"{len(shown)} holds shown on their pages; "
+                 f"{len({h for r in reports for h in r.get('marked') or []})} marked by a section the walk found; "
+                 "nothing was released, approved or signed in")
     return lines
 
 
@@ -958,8 +985,11 @@ def preview_main(a) -> int:
 
         def read_status():
             return ctx.request.get(base + PREVIEW_STATUS).json()
+
+        def read_marks():
+            return page.evaluate(HOLD_MARKS)
         try:
-            reports = preview_walk(plan, set_view, open_page, read_status)
+            reports = preview_walk(plan, set_view, open_page, read_status, read_marks)
         finally:
             browser.close()
     for line in preview_walk_lines(reports):

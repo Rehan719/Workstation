@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { apiJson } from '../../lib/api';
 import { holdsArabicScript } from '../../lib/arabicVoice';
 import { ArabicLabel } from './ArabicLabel';
@@ -81,6 +82,7 @@ export const QuotedText: React.FC<{ text: string; className?: string }> = ({ tex
   const byRef = new Map((answer?.quotes ?? []).map(q => [q.reference, q]));
   return (
     <p className={className} data-testid="qep-quoted-text">
+      <HoldMark id="H34" />
       {parts.map((p, i) => {
         if ('text' in p) return <React.Fragment key={i}>{p.text}</React.Fragment>;
         const passage = `surah ${p.s}, ayah ${p.a} (words ${p.w1} to ${p.w2})`;

@@ -3,6 +3,7 @@
 // a grade); a text comes back with every reference that did not resolve withheld wherever it appeared. Behind the hold
 // of scholarly retrieval (HS-1): the tab reads the hold first (GET /api/v1/science/enquiry/modes) and, held, says so.
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 
 import { apiJson, errorMessage } from '../../lib/api';
 import { MODES_URL } from './ScienceDiscover';
@@ -35,6 +36,7 @@ export const ScienceVerify: React.FC = () => {
 
   return (
     <div data-testid="science-verify" className="space-y-4">
+      <HoldMark id="H46" />
       <label className="text-xs text-ink-muted flex flex-col gap-1">A reference list or a text
         <textarea value={text} onChange={e => setText(e.target.value)} rows={5} className="bg-surface border border-subtle rounded-lg p-2 text-sm text-ink" />
       </label>

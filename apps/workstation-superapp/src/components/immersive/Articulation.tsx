@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import {
   ARTICULATION_ROUTE, IMMERSIVE_HELD, glyphOf, readImmersive,
@@ -104,6 +105,7 @@ export const Articulation: React.FC<{ compact?: boolean }> = ({ compact }) => {
   const h = hold ?? IMMERSIVE_HELD;
   return (
     <section data-testid="articulation" aria-label="Where each letter is said" className="mt-2 space-y-2">
+      <HoldMark id="H16" />
       {hold && !h.open && <p data-testid="articulation-held" className="text-xs text-ink-muted">{h.said}</p>}
       {h.open && <p className="text-xs text-ink-muted">{h.said}</p>}
       {err && <p data-testid="articulation-err" className="text-xs text-warn">{err}</p>}

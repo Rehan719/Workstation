@@ -90,7 +90,9 @@ def _reader_or_scholar(user):
 async def ask_scholar_ai_answers(user: dict | None = Depends(get_current_user)):
     who = _reader_or_scholar(user)
     try:
-        return {"answers": _answers.listed(who)}
+        #  G81 (FU-2997) - as_scholar: whether these are every kept answer, listed for a scholar on the roster to review
+        #  (the scholar review panel draws them only then); the asker's own list says False
+        return {"answers": _answers.listed(who), **_answers.for_a_scholar(who)}
     except _answers.Refusal as r:
         raise HTTPException(status_code=r.status, detail=r.detail)
 

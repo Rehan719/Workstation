@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { errorMessage } from '../../lib/api';
 import { sendTake, type ScoringHold, type ScoringResult } from '../../lib/recitationScoring';
 import { AiLabel, aiLabelOf } from './AiLabel';   // W1953 (P6.16 clause 4) - the one AI-generated label, on every result
+import { KeepForTeacher } from './SpotChecks';   // G81 - the learner's choice to keep a result for their teacher
 import { useMarkListening } from '../../lib/listening';   // W1918 review 2 - a teaching view closes while a score is sent or shown
 
 //  W1951 (P6.16 clauses 1-2) - RECITATION SCORING, beside the recorder, for the verse under review. Drawn only where the
@@ -32,6 +34,7 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
   const sec = (ms: number) => (ms / 1000).toFixed(2);
   return (
     <section data-testid="recitation-scoring" aria-label="Recitation scoring, held from the public" className="mt-2 p-2 rounded-lg border border-amber-500/30 bg-overlay/60">
+      <HoldMark id="H21" />
       <p data-testid="recitation-scoring-band" className="text-xs font-semibold text-warn">{hold.said}</p>
       {aiLabelOf(hold) && <AiLabel block={aiLabelOf(hold)} />}
       {/* review 1 (G53) - the scope answer is drawn only under its label too: without the block it draws no scope */}
@@ -76,6 +79,7 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
             ))}
           </ul>
           <p className="text-xs text-ink-muted">{result.not_assessed_said} {result.kept_said}</p>
+          {result.for_your_teacher && <KeepForTeacher key={result.for_your_teacher.seal} offered={result.for_your_teacher} />}
         </div>
       )}
     </section>

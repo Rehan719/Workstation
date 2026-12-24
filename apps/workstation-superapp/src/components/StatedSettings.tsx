@@ -6,6 +6,7 @@
 // appearance and high contrast, density the text size, navigation the guided affordances; pacing is kept as the
 // person's stated choice (the lesson player reads it). G62 (FU-2878): layout is no longer worked out (no page read it). Held: with the hold closed (403) nothing is drawn.
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { apiJson, errorMessage } from '../lib/api';
 import type { UserPrefs } from '../lib/userPrefs';
 
@@ -42,6 +43,7 @@ export const StatedSettings: React.FC<{ prefs: UserPrefs; update: (patch: Partia
   };
   return (
     <div data-testid="stated-settings" className="pt-2 border-t border-slate-800/60 space-y-2">
+      <HoldMark id="H57" />
       <p className="text-xs font-semibold text-ink-muted">Settings from what you state</p>
       <div className="grid grid-cols-1 @[480px]:grid-cols-2 gap-2">
         {FIELDS.map(f => (

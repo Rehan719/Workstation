@@ -4,6 +4,7 @@
 // rejected and refused rows, each by the wording a surface must use. A refused figure is never on this page: the
 // server's view carries none. The evidence atlas (P10.16) is said as not built.
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 
 import { Read, TabState, readTab } from './scienceRead';
 
@@ -25,6 +26,7 @@ export const ScienceExplore: React.FC = () => {
   if (read.state !== 'ok') return <TabState tab="explore" read={read} />;
   return (
     <div data-testid="science-explore" className="space-y-6">
+      <HoldMark id="H47" />
       <p data-testid="science-atlas" className="text-xs text-ink-muted">{read.data.atlas}</p>
       {(read.data.instruments || []).map(ins => (
         <section key={ins.instrument} data-testid="science-instrument" className="space-y-2">

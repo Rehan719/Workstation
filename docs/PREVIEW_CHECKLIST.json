@@ -107,9 +107,9 @@
    "try": "record one ayah in recitation scoring: the take stays in this tab and answers not assessed while no acoustic model is installed; the label names it AI-generated"
   },
   "H22": {
-   "page": null,
+   "page": "/qep",
    "view": "adult",
-   "try": "not built yet: AI Ask-a-Scholar lands with its round (G54)"
+   "try": "ask one question of AI Ask-a-Scholar: the answer is labelled AI-generated and names its sources, or says why none is given"
   },
   "H23": {
    "page": "/qep",

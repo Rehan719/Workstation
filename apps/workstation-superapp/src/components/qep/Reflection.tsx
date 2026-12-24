@@ -6,6 +6,7 @@
 // everything). A sign-out drops everything shown. Built, held from the public (H51, H13). Semantic tokens only: reads
 // in light and dark.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { AskPerson } from '../AskPerson';
 import { ENTRY_WORDS } from '../../lib/deleteWords';   // G58 (FU-2703) - one entry's delete asked by its words
@@ -100,6 +101,7 @@ export const Reflection: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   if (!signedIn) return null;
   return (
     <section data-testid="qep-reflection" aria-labelledby="qep-reflection-head" className="space-y-3 p-2 rounded border border-subtle">
+      <HoldMark id="H51 H13" />
       <h3 id="qep-reflection-head" className={head}>Reflection</h3>
       {prompts?.delivered && <p data-testid="reflection-delivered" className={small}>{prompts.delivered}</p>}
 

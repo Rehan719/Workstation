@@ -139,6 +139,19 @@ def listed(user: Any) -> List[Dict[str, Any]]:
              "reviewed": bool(r.get("reviews"))} for r in sorted(xs, key=lambda r: r["asked_at"], reverse=True)]
 
 
+LISTED_FOR_A_SCHOLAR = ("Every kept AI answer, for a scholar on the roster to spot-check: a review is recorded under the "
+                        "scholar's name and date, is never a gate, and who asked is not shown.")
+LISTED_AS_OWN = "Your own kept answers only."
+
+
+def for_a_scholar(user: Any) -> Dict[str, Any]:
+    """G81 (FU-2997) - whether listed(USER) is the scholar's list (a roster account's with sign-in on; with sign-in off,
+    where the Owner enters a named scholar's review, once a scholar is on the roster), and the sentence said with it."""
+    from agentic_core.api import scholar_review as _sr
+    as_scholar = _reader(user) == "everyone" and not _sr.roster_is_empty()
+    return {"as_scholar": as_scholar, "basis": LISTED_FOR_A_SCHOLAR if as_scholar else LISTED_AS_OWN}
+
+
 def one(aid: str, user: Any) -> Dict[str, Any]:
     who = _reader(user)
     rec = next((r for r in read()["answers"] if r.get("id") == aid), None)

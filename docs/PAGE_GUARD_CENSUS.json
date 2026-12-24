@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 288,
-  "rendered_test_files": 406,
-  "testids_declared": 2720,
-  "testids_exercised": 1945,
-  "testids_not_exercised": 775,
+  "pages": 293,
+  "rendered_test_files": 407,
+  "testids_declared": 2769,
+  "testids_exercised": 1955,
+  "testids_not_exercised": 814,
   "testid_templates": 151,
   "testid_templates_exercised": 93
  },
@@ -6329,8 +6329,8 @@
    "unclassified": 8,
    "driving_a_route": 33,
    "rendered_tests": 6,
-   "testids": 41,
-   "testids_exercised": 26
+   "testids": 43,
+   "testids_exercised": 27
   },
   "apps/workstation-superapp/src/components/QepBooks.tsx": {
    "tests": 0,
@@ -6411,6 +6411,16 @@
    "rendered_tests": 2,
    "testids": 5,
    "testids_exercised": 5
+  },
+  "apps/workstation-superapp/src/components/ReviewChecklist.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 7,
+   "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/ReviewOptions.tsx": {
    "tests": 4,
@@ -7082,6 +7092,16 @@
    "testids": 26,
    "testids_exercised": 22
   },
+  "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 12,
+   "testids_exercised": 9
+  },
   "apps/workstation-superapp/src/components/qep/AiLabel.tsx": {
    "tests": 0,
    "seen": 0,
@@ -7189,7 +7209,7 @@
    "unclassified": 1,
    "driving_a_route": 3,
    "rendered_tests": 3,
-   "testids": 35,
+   "testids": 40,
    "testids_exercised": 19
   },
   "apps/workstation-superapp/src/components/qep/Events.tsx": {
@@ -7302,6 +7322,16 @@
    "testids": 7,
    "testids_exercised": 6
   },
+  "apps/workstation-superapp/src/components/qep/PracticeTake.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 0,
+   "testids": 8,
+   "testids_exercised": 0
+  },
   "apps/workstation-superapp/src/components/qep/QEPIntelligence.tsx": {
    "tests": 8,
    "seen": 5,
@@ -7369,8 +7399,18 @@
    "unclassified": 1,
    "driving_a_route": 8,
    "rendered_tests": 4,
-   "testids": 22,
+   "testids": 23,
    "testids_exercised": 20
+  },
+  "apps/workstation-superapp/src/components/qep/SpotChecks.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 14,
+   "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx": {
    "tests": 2,
@@ -13496,6 +13536,7 @@
    "pages": [
     "apps/workstation-superapp/src/components/HearYourself.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/PracticeTake.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
    ],
@@ -39097,6 +39138,34 @@
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx"
    ]
   },
+  "qep-award-form": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-award-judge": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-award-learner": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-award-record": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-board": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
@@ -39654,6 +39723,13 @@
    "exercised": false,
    "queried_by": []
   },
+  "qep-event-award": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/Competitions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-event-criteria": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/Competitions.tsx"
@@ -39901,6 +39977,27 @@
    "exercised": false,
    "queried_by": []
   },
+  "qep-kept-looked": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-kept-remove": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-kept-result": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-la-assign": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/CircleCoursework.tsx"
@@ -40143,6 +40240,78 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
   },
+  "qep-practice-finding": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-practice-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-practice-model": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-practice-refusal": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-practice-result": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-practice-send": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-practice-take": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-practice-verse": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PracticeTake.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-queue-answer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
+   ]
+  },
+  "qep-queue-answers": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "qep-queue-said": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -40263,6 +40432,55 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
+  },
+  "qep-spot-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-spot-check": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-spot-checks": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-spot-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-spot-says": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-spot-send": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-spot-words": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "qep-statement-entity": {
    "pages": [
@@ -41035,6 +41253,34 @@
     "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
    ]
   },
+  "recitation-keep": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "recitation-keep-consent": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "recitation-keep-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "recitation-keep-send": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/SpotChecks.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "recitation-no-take": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
@@ -41602,6 +41848,55 @@
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx"
    ]
   },
+  "review-checklist": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ReviewChecklist.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "review-checklist-err": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ReviewChecklist.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "review-checklist-feature": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ReviewChecklist.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "review-checklist-holds": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ReviewChecklist.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "review-checklist-page": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ReviewChecklist.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "review-checklist-row": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ReviewChecklist.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "review-checklist-step": {
+   "pages": [
+    "apps/workstation-superapp/src/components/ReviewChecklist.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "review-credit": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -42165,6 +42460,108 @@
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx"
    ]
   },
+  "scholar-ai-answer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.test.tsx"
+   ]
+  },
+  "scholar-ai-answer-by": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.test.tsx"
+   ]
+  },
+  "scholar-ai-answer-decide": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.test.tsx"
+   ]
+  },
+  "scholar-ai-answer-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "scholar-ai-answer-review": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.test.tsx"
+   ]
+  },
+  "scholar-ai-answer-row": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.test.tsx"
+   ]
+  },
+  "scholar-ai-answer-sentences": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.test.tsx"
+   ]
+  },
+  "scholar-ai-answer-typed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.test.tsx"
+   ]
+  },
+  "scholar-ai-answers": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "scholar-ai-answers-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.test.tsx"
+   ]
+  },
+  "scholar-ai-answers-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.test.tsx"
+   ]
+  },
+  "scholar-ai-answers-none": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "scholar-decision": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
@@ -42269,6 +42666,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx"
    ]
+  },
+  "scholar-lesson-fingerprint": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "scholar-lesson-key": {
    "pages": [

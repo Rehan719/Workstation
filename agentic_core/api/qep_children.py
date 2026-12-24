@@ -126,6 +126,14 @@ def _load(path) -> dict:
     return read_json_strict(path, {"children": {}}, expect=dict)
 
 
+def _keep(path, rec: dict) -> None:
+    """G81 (FU-2926) - every write of a children's record: a record begun now says when it began (began_at), so the
+    replay of the adult's own delete after a restore never takes a record begun after that delete."""
+    if not path.exists():
+        rec["began_at"] = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    atomic_write_json(path, rec)
+
+
 class PractisedRequest(BaseModel):
     model_config = {"extra": "forbid"}
     surah_number: int
@@ -187,7 +195,7 @@ async def children_challenge_practised(child: int, req: PractisedRequest,
         rec = _load(path)
         rec.setdefault("children", {}).setdefault(slot, []).append(
             {"surah": req.surah_number, "from_ayah": req.from_ayah, "to_ayah": req.to_ayah, "on": _today().isoformat()})
-        atomic_write_json(path, rec)
+        _keep(path, rec)
     return _view(slot, rec["children"])
 
 
@@ -208,7 +216,7 @@ async def children_challenge_remove(child: int, user: dict | None = Depends(get_
         with store_lock(path):
             rec = _load(path)
             removed = len((rec.get("children") or {}).pop(slot, None) or [])
-            atomic_write_json(path, rec)
+            _keep(path, rec)
     return {"child": int(slot), "removed": removed,
             "basis": (f"removed the {removed} portion(s) noted for this child; nothing of them is kept" if removed else
                       "there was nothing noted for this child to remove")}
@@ -273,6 +281,7 @@ async def children_reflection_prompts(user: dict | None = Depends(get_current_us
     recs = _sr._load(_sr._review_path())
     approved = sorted((r for k, r in recs.items() if str(k).startswith(_sr.REFLECTION_PREFIX)
                        and r.get("state") == _sr.APPROVED and r.get("reviewer_id")
+                       and r.get("seen_hash") == r.get("body_hash")      # G81 (FU-2154): the approval saw this text
                        and r.get("body_hash") == _sr.body_hash(r.get("body") or "")),
                       key=lambda r: str(r.get("reviewed_at") or ""))
     tool = next(t for t in _ap.CHILDREN_TOOLS if t["id"] == REFLECTION)
@@ -460,7 +469,7 @@ async def children_circle_make(req: ChildrenCircleRequest, user: dict | None = D
         day = _today().isoformat()
         rec["circle"] = {"id": _ci._new_id("cc"), "made_on": day,
                          "members": [{"number": n, "added_on": day} for n in sorted(nums)], "portions": []}
-        atomic_write_json(path, rec)
+        _keep(path, rec)
     return _circle_view(rec["circle"])
 
 
@@ -483,7 +492,7 @@ async def children_circle_portion(req: CirclePortionRequest, user: dict | None =
         #  the child's number is not kept: the portion is the circle's
         circle.setdefault("portions", []).append({"surah": req.surah_number, "from_ayah": req.from_ayah,
                                                   "to_ayah": req.to_ayah, "on": _today().isoformat()})
-        atomic_write_json(path, rec)
+        _keep(path, rec)
     return _circle_view(circle)
 
 
@@ -505,7 +514,7 @@ async def children_circle_remove(user: dict | None = Depends(get_current_user)):
         rec = _load(path)
         _circle_of(rec)
         removed = len(rec.pop("circle").get("portions") or [])
-        atomic_write_json(path, rec)
+        _keep(path, rec)
     return {"removed": removed, "basis": (f"removed the children's circle and the {removed} portion(s) noted for it; "
                                           "nothing of them is kept")}
 
@@ -680,7 +689,7 @@ async def children_companion_feedback(child: int, req: CompanionFeedbackRequest,
         if len(mine) >= FEEDBACK_PER_CHILD:
             raise HTTPException(status_code=409, detail=FEEDBACK_FULL)
         mine.append({"text": text, "rule": req.rule, "on": _today().isoformat()})
-        atomic_write_json(path, rec)
+        _keep(path, rec)
     return _companion_view(slot, rec)
 
 
@@ -698,7 +707,7 @@ async def children_companion_feedback_remove(child: int, user: dict | None = Dep
         with store_lock(path):
             rec = _load(path)
             removed = len((rec.get("feedback") or {}).pop(slot, None) or [])
-            atomic_write_json(path, rec)
+            _keep(path, rec)
     return {"child": int(slot), "removed": removed,
             "basis": (f"removed the {removed} piece(s) of feedback for this child; nothing of them is kept" if removed
                       else "there was no feedback for this child to remove")}
@@ -736,3 +745,13 @@ def delete_own(user) -> list:
             return []
         path.unlink()
     return ["children's record (your numbered children's practice, your written feedback, your children's circle)"]
+
+
+def replay_self_delete(user: dict, at: str) -> int:
+    """G81 (FU-2926) - the adult's own delete run again after a restore: a children's record begun at or before AT (or
+    one that does not say when it began, kept before this rule) goes; one begun since stays. A record that cannot be
+    read raises (the replay stops)."""
+    path = _record_path(str(user["username"]))
+    if not path.exists() or str(_load(path).get("began_at") or "") > at:
+        return 0
+    return len(delete_own(user))

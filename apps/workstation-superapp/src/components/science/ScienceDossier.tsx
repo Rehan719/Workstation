@@ -6,6 +6,7 @@
 // server's formats; every file is read back by the server before it is given. A held route (423) draws only the
 // hold's sentence.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 
 import { apiJson, errorMessage } from '../../lib/api';
 import { Read, TabState, readTab } from './scienceRead';
@@ -92,6 +93,7 @@ export const ScienceDossier: React.FC = () => {
   if (types.state !== 'ok') return <TabState tab="dossier" read={types} />;
   return (
     <section data-testid="science-dossier" className="space-y-3">
+      <HoldMark id="H48" />
       <h4 className="text-sm font-black text-ink">Dossiers</h4>
       <p className="text-xs text-ink-muted">Eight parts, each from your own records: {types.data.parts.map(p => p.replace(/_/g, ' ')).join(', ')}. Translation: {types.data.translation_said}.</p>
       <div className="flex flex-wrap gap-2">

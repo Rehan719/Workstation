@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { HoldMark } from '../../components/HoldMark';   // G81 - this section names its hold
 import axios from 'axios';
 import {
   Search, Package, Loader2, AlertTriangle,
@@ -435,7 +436,7 @@ export const LivingMarketplace: React.FC = () => {
                   <p className="text-xs text-ink-muted font-semibold leading-relaxed line-clamp-3">{l.description}</p>
                   {l.price_read && l.price_says && (
                     <p data-testid="listing-price-read" title={l.price_read.rule}
-                      className="text-xs text-ink-muted leading-relaxed">{l.price_says}</p>
+                      className="text-xs text-ink-muted leading-relaxed"><HoldMark id="H38" />{l.price_says}</p>
                   )}
                   <div className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
                     <span>{l.category}</span><span>·</span><span>{l.author}</span>

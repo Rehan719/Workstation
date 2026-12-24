@@ -3,6 +3,7 @@
 // to a person whose RSVP says going, and this page shows it only when the server's answer carries it. An online event
 // meets on the platform (no outside link is taken). Every answer is said as the server says it.
 import React, { useCallback, useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { act, box, field, head, Legal, PostingLinks, ReportControl, small } from './CommunityLinks';
 
@@ -42,6 +43,7 @@ export const Events: React.FC<{ signedIn: boolean; board?: string }> = ({ signed
   };
   return (
     <section className="space-y-3" aria-label="Events">
+      <HoldMark id="H65" />
       <p className={head}>Events</p>
       {events.length === 0 && <p className={small}>No event is listed on your boards.</p>}
       <ul className="space-y-2">

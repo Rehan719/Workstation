@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { apiJson, errorMessage } from '../../lib/api';
 import { readExtras, loopAllowed, type ExtrasHold } from '../../lib/memorisationExtras';   // W1908 (P6.4)
 
@@ -113,6 +114,7 @@ export const ReferencePlayer: React.FC<{ verseRef: string; shownWords?: string[]
 
   return (
     <div data-testid="listen-reference" className="mb-2">
+      <HoldMark id="H08" />
       <button type="button" onClick={() => startListening()} disabled={busy}
         className="text-xs font-bold text-info hover:text-info underline underline-offset-2">
         {busy ? 'Fetching…' : 'Listen to a reference recitation'}

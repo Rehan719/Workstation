@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { IMMERSIVE_HELD, PALACE_ROUTE, readImmersive, type ImmersiveHold, type PalaceAnswer, type WalkStep } from '../../lib/immersive';
 import { ArabicLabel, passageWords } from '../qep/ArabicLabel';
@@ -76,6 +77,7 @@ export const MemoryPalace: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
     method: 'PUT', body: { surah: Number(form.surah), ayah_from: Number(form.from), ayah_to: Number(form.to || form.from) } }));
   return (
     <section data-testid="memory-palace" aria-label="Your memory palace" className="mt-3 p-2 rounded border border-subtle space-y-2">
+      <HoldMark id="H16" />
       {hold && !h.open && <p data-testid="memory-palace-held" className="text-xs text-ink-muted">{h.said}</p>}
       {h.open && <p className="text-xs text-ink-muted">{h.said}</p>}
       {answer && <p data-testid="memory-palace-said" className="text-xs text-ink-secondary">{answer.said}</p>}

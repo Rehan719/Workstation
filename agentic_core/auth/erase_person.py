@@ -341,6 +341,13 @@ SELF_DELETE_HOOKS = {
     "user_workspace": ("the workspace's history or the profile (DELETE /api/v1/user/workspace, /api/v1/user/profile): "
                        "a workspace file last written at or before the delete cleared again",
                        "the account's own workspace file", "agentic_core.api.user_workspace:replay_self_delete"),
+    #  G81 (FU-2926) - the learner's own Qur'an delete, one row for all its parts
+    "qep_learner": ("a learner's own Qur'an record (DELETE /api/v1/qep/learner/{uid}): the memorisation and award "
+                    "records, the imported plan, copies set aside, their circle records with their recordings' bytes, "
+                    "their children's record, explanation requests, lesson completions and memory palace, each as it "
+                    "was at or before the delete, taken out again; nothing kept since is touched",
+                    "the account's name and id (the learner's key, and whose the name is now)",
+                    "agentic_core.religious_domain.api:replay_self_delete"),
 }
 SELF_DELETED_SAID = ("journalled: a restore of a snapshot taken before this delete deletes these records again before "
                      "anything is served")
