@@ -138885,7 +138885,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2682): H68 (placeholder H128 at the build, numbered
     #  at its landing), the hold "MCP connectors" sited in agentic_core/mcp/perimeter.py (how "release": found by its what,
     #  released only by the Owner's dated record, never opened for a review account), so ordered by number
-    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 69)], list(rows)
+    #  CHANGED ON PURPOSE (2026-12-24, merged round G83: FU-2820, W3434): H69 (placeholder H190 at the build, numbered
+    #  at its landing), the GMP panel (HS-7), sited at agentic_core/api/science.py, opened for the review accounts
+    assert [h for h in rows if int(h[1:]) < 100] == [f"H{i:02d}" for i in range(1, 70)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25", "H68"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
