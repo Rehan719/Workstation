@@ -1693,6 +1693,249 @@
    "line": 1483,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "immune_reconfigure",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 2144,
+   "class": "platform_op",
+   "why": "the immune system's configuration: the platform's own"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "immune_reconfigure_revert",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 2161,
+   "class": "platform_op",
+   "why": "the immune system's configuration: the platform's own"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "review_change",
+   "kind": "role_test",
+   "n": 1,
+   "line": 2497,
+   "class": "platform_op",
+   "why": "an administrator's decision in Change Control's own administration"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "review_change",
+   "kind": "role_test",
+   "n": 2,
+   "line": 2520,
+   "class": "platform_op",
+   "why": "an administrator's decision in Change Control's own administration"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "review_change",
+   "kind": "role_test",
+   "n": 3,
+   "line": 2659,
+   "class": "platform_op",
+   "why": "an administrator's decision in Change Control's own administration"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "implement_change",
+   "kind": "role_test",
+   "n": 1,
+   "line": 2944,
+   "class": "platform_op",
+   "why": "implementing a decided change: Change Control's own administration"
+  },
+  {
+   "file": "agentic_core/api/change_control.py",
+   "function": "implement_change",
+   "kind": "role_test",
+   "n": 2,
+   "line": 2945,
+   "class": "platform_op",
+   "why": "implementing a decided change: Change Control's own administration"
+  },
+  {
+   "file": "agentic_core/api/child_mode.py",
+   "function": "safeguarding_queue",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 242,
+   "class": "platform_op",
+   "why": "safeguarding reports about people (a duty of the platform), no business record"
+  },
+  {
+   "file": "agentic_core/api/migrations.py",
+   "function": "_readable",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 90,
+   "class": "entity_record",
+   "why": "a mandate is reached as its customer entity's records are"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "_sockets_for",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1286,
+   "class": "platform_op",
+   "why": "FU-2205 (G59): the socket count on the self-report route shown to an administrator: the platform's reading; any other account is answered its own sockets"
+  },
+  {
+   "file": "agentic_core/app_mvp.py",
+   "function": "_vitals_for_listener",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1303,
+   "class": "platform_op",
+   "why": "the socket count shown to an administrator: the platform's reading"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "require_admin",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1307,
+   "class": "platform_op",
+   "why": "the administrator-only routes of the platform's own administration"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "user_can_access",
+   "kind": "admin_reach",
+   "n": 1,
+   "line": 1352,
+   "class": "entity_record",
+   "why": "the owner check on a record by name: the one helper answers an administrator"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "login",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1429,
+   "class": "platform_op",
+   "why": "sign-in's own rule for an administrator's account"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "register",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 1685,
+   "class": "platform_op",
+   "why": "account administration"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "list_users",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 1935,
+   "class": "platform_op",
+   "why": "account administration: the accounts, never a business's records"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "revoke_account_access",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 1966,
+   "class": "platform_op",
+   "why": "account administration"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "revoke_account_access",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1977,
+   "class": "platform_op",
+   "why": "an account's access revoked: account administration"
+  },
+  {
+   "file": "agentic_core/auth/core.py",
+   "function": "returns_counted",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 2045,
+   "class": "platform_op",
+   "why": "returning people counted: account metadata"
+  },
+  {
+   "file": "agentic_core/economy/qep_trust.py",
+   "function": "person_of",
+   "kind": "role_test",
+   "n": 1,
+   "line": 292,
+   "class": "platform_op",
+   "why": "QEP's trust's own books (G56, W1921): only the Owner (the administrator) proposes, approves or declines a spend of QEP's money or reads its whole ledger; QEP's trust is no entity of the store and no customer business"
+  },
+  {
+   "file": "agentic_core/interop/a2ui/act.py",
+   "function": "person_for",
+   "kind": "role_test",
+   "n": 1,
+   "line": 72,
+   "class": "platform_op",
+   "why": "who decides an A2A task that names no entity (G97, FU-2911), and so its one acting button: an administrator, as interop/a2a/tasks.py's own approval says; a task that names an entity is its owner's alone (is_owner), never an administrator's by the role"
+  },
+  {
+   "file": "agentic_core/interop/peers.py",
+   "function": "add",
+   "kind": "role_test",
+   "n": 1,
+   "line": 154,
+   "class": "platform_op",
+   "why": "listing an outside caller (interop peers) is the operator's act at the terminal, metadata only; an entity enters its scope only through scope_allowed (the listing account owns it), never the role"
+  },
+  {
+   "file": "agentic_core/interop/peers.py",
+   "function": "_current",
+   "kind": "role_test",
+   "n": 1,
+   "line": 259,
+   "class": "platform_op",
+   "why": "a listed outside caller stays current only while its listing account is still an administrator: the platform's own peer list, metadata only, no entity's record"
+  },
+  {
+   "file": "agentic_core/interop/peers.py",
+   "function": "person_refusal",
+   "kind": "role_test",
+   "n": 1,
+   "line": 374,
+   "class": "platform_op",
+   "why": "a protocol peer's trust decided by a person (G19, W3305): with sign-in on an administrator's own account; the platform's list of callers, never an entity's record"
+  },
+  {
+   "file": "agentic_core/mcp/grants.py",
+   "function": "call_allowed",
+   "kind": "role_test",
+   "n": 1,
+   "line": 450,
+   "class": "platform_op",
+   "why": "a platform-scope MCP grant re-checked: the platform's metadata only"
+  },
+  {
+   "file": "agentic_core/retention.py",
+   "function": "_account",
+   "kind": "role_test",
+   "n": 1,
+   "line": 1470,
+   "class": "platform_op",
+   "why": "the erasure refuses to erase the administrator's account"
+  },
+  {
+   "file": "agentic_core/retention.py",
+   "function": "_account",
+   "kind": "role_test",
+   "n": 2,
+   "line": 1470,
+   "class": "platform_op",
+   "why": "the erasure refuses to erase the administrator's account"
   }
  ]
 }

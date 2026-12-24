@@ -830,6 +830,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/a2ui/arrivals/{task_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.a2ui",
+   "sources": [
+    "agentic_core/api/a2ui.py#GET /api/v1/a2ui/arrivals/{task_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/a2ui/arrivals/{task_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/access-grants/entity/{vsb_id}",
    "kind": "route",
    "owner": "agentic_core.api.access_grants",
@@ -12519,6 +12538,23 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/a2ui/action",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/a2ui/arrivals/{task_id}/action",
+   "kind": "route",
+   "owner": "agentic_core.api.a2ui",
+   "sources": [
+    "agentic_core/api/a2ui.py#POST /api/v1/a2ui/arrivals/{task_id}/action",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/a2ui/arrivals/{task_id}/action",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41229,7 +41265,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 413 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 414 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41325,6 +41361,7 @@
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
     "apps/workstation-superapp/src/components/a2ui/A2UISurface.test.tsx",
+    "apps/workstation-superapp/src/components/a2ui/OutsideView.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
@@ -50146,7 +50183,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 717 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 719 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50325,6 +50362,8 @@
     "apps/workstation-superapp/src/components/WhereHelpIs.tsx",
     "apps/workstation-superapp/src/components/a2ui/A2UISurface.test.tsx",
     "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx",
+    "apps/workstation-superapp/src/components/a2ui/OutsideView.test.tsx",
+    "apps/workstation-superapp/src/components/a2ui/OutsideView.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarFace.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx",
@@ -53764,7 +53803,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 431 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 432 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53864,6 +53903,7 @@
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
     "apps/workstation-superapp/src/components/a2ui/A2UISurface.test.tsx",
+    "apps/workstation-superapp/src/components/a2ui/OutsideView.test.tsx",
     "apps/workstation-superapp/src/components/a2ui/catalogue.parity.test.ts",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
@@ -56156,7 +56196,7 @@
     "poetry.lock#jsonschema"
    ],
    "exists": true,
-   "reached": "agentic_core/interop/a2a/types.py, agentic_core/interop/acp_agent/handlers.py, scripts/mcp_conformance.py (loads it)",
+   "reached": "agentic_core/interop/a2a/types.py, agentic_core/interop/a2ui/schema.py, agentic_core/interop/acp_agent/handlers.py and 1 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56181,6 +56221,7 @@
    "advisories": [],
    "imported_by": [
     "agentic_core/interop/a2a/types.py",
+    "agentic_core/interop/a2ui/schema.py",
     "agentic_core/interop/acp_agent/handlers.py",
     "scripts/mcp_conformance.py (loads it)"
    ],
@@ -58451,7 +58492,7 @@
     "poetry.lock#referencing"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "agentic_core/interop/a2ui/schema.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58474,7 +58515,9 @@
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
-   "imported_by": [],
+   "imported_by": [
+    "agentic_core/interop/a2ui/schema.py"
+   ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
@@ -68697,7 +68740,7 @@
    "id": "route_group:agentic_core/api/a2ui.py",
    "kind": "route_group",
    "owner": "agentic_core.api.a2ui",
-   "what": "2 route path(s) whose handlers are written in agentic_core/api/a2ui.py",
+   "what": "4 route path(s) whose handlers are written in agentic_core/api/a2ui.py",
    "sources": [
     "agentic_core/api/a2ui.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -68710,7 +68753,9 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/interop/a2ui/act.py",
      "module:agentic_core/interop/a2ui/compose.py",
+     "module:agentic_core/interop/a2ui/remote.py",
      "module:agentic_core/interop/a2ui/trusted.py",
      "route_group:agentic_core/auth/core.py"
     ],
@@ -76498,6 +76543,17 @@
     "stores": []
    },
    {
+    "file": "agentic_core/adapters/processor_sandbox.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/recorded.py",
+     "agentic_core/api/v310/payments.py",
+     "agentic_core/interop/commerce/modes.py",
+     "agentic_core/interop/commerce/types.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/adapters/pull.py",
     "is": null,
     "imports": [
@@ -76939,7 +76995,9 @@
     "imports": [
      "agentic_core/auth/core.py",
      "agentic_core/holds.py",
+     "agentic_core/interop/a2ui/act.py",
      "agentic_core/interop/a2ui/compose.py",
+     "agentic_core/interop/a2ui/remote.py",
      "agentic_core/interop/a2ui/trusted.py"
     ],
     "stores": []
@@ -81635,6 +81693,23 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/a2ui/act.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/interop/a2a/tasks.py",
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/a2ui/remote.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/mcp/grants.py",
+     "agentic_core/ops/approvals.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/a2ui/compose.py",
     "is": null,
     "imports": [
@@ -81660,6 +81735,28 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/a2ui/remote.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/a2ui/act.py",
+     "agentic_core/interop/a2ui/schema.py",
+     "agentic_core/interop/a2ui/trusted.py",
+     "agentic_core/interop/a2ui/validate.py",
+     "agentic_core/mcp/apps.py",
+     "agentic_core/mcp/perimeter.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/interop/a2ui/schema.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/versions.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/a2ui/trusted.py",
     "is": null,
     "imports": [
@@ -81671,6 +81768,7 @@
     "file": "agentic_core/interop/a2ui/validate.py",
     "is": null,
     "imports": [
+     "agentic_core/interop/a2ui/schema.py",
      "agentic_core/interop/a2ui/trusted.py",
      "agentic_core/interop/versions.py"
     ],

@@ -1,6 +1,6 @@
 {
  "about": "W2400 (P11.1) - written by scripts/appearance_census.py --write, never by hand. Counts are the parse rules' own (the script's docstring states each); nothing here is a visual judgement.",
- "head": "d2f80ee8",
+ "head": "0ba60405",
  "denominator": {
   "pages": 75,
   "page_files": 72,
@@ -9,22 +9,22 @@
   "route_tags_declared": 96
  },
  "totals": {
-  "files": 350,
+  "files": 351,
   "files_by_kind": {
-   "component": 183,
+   "component": 184,
    "other": 88,
    "page": 72,
    "ui": 7
   },
   "names": 96,
-  "uses": 12005,
+  "uses": 12010,
   "uses_by_role": {
-   "bg": 2127,
-   "border": 1862,
+   "bg": 2129,
+   "border": 1864,
    "fill_stroke": 5,
    "gradient": 11,
    "other": 72,
-   "text": 7928
+   "text": 7929
   },
   "animate": 271,
   "arbitrary_colour": 30,
@@ -46,11 +46,11 @@
  "names": {
   "ink-muted": 2965,
   "ink": 1231,
-  "border-subtle": 1083,
+  "border-subtle": 1084,
   "warn": 833,
-  "ink-secondary": 821,
+  "ink-secondary": 822,
   "accent": 719,
-  "surface": 555,
+  "surface": 557,
   "danger": 499,
   "accent-2": 398,
   "overlay": 317,
@@ -70,7 +70,7 @@
   "slate-400": 48,
   "border-ok": 47,
   "slate-600": 41,
-  "border-strong": 35,
+  "border-strong": 36,
   "violet-500": 34,
   "vital": 33,
   "border-info": 32,
@@ -383,6 +383,7 @@
   {"path": "apps/workstation-superapp/src/components/WaitingPanel.tsx", "kind": "component", "names": {"accent": {"text": 1}, "danger": {"text": 2}, "ink": {"text": 1}, "ink-muted": {"text": 3}, "ink-secondary": {"text": 1}, "surface-raised": {"bg": 1}, "warn": {"text": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 1, "font_black": 1, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {"accent": 1, "danger": 2, "ink": 1, "ink-muted": 3, "ink-secondary": 1, "warn": 1}, "pairs": [["accent", "surface-raised", false, 1]], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/WhereHelpIs.tsx", "kind": "component", "names": {"border-subtle": {"border": 1}, "danger": {"text": 1}, "info": {"text": 1}, "ink-muted": {"text": 6}, "ink-secondary": {"text": 5}, "surface": {"bg": 1}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 2, "font_black": 2, "animate": 1, "physical_sides": 2, "logical_sides": 0, "unresolved": [], "text_colours": {"danger": 1, "info": 1, "ink-muted": 6, "ink-secondary": 5}, "pairs": [], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx", "kind": "component", "names": {"border-strong": {"border": 1}, "border-subtle": {"border": 2}, "info": {"text": 1}, "ink-muted": {"text": 3}, "ink-secondary": {"text": 2}, "surface": {"bg": 2}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 1, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {"info": 1, "ink-muted": 3, "ink-secondary": 2}, "pairs": [["ink-secondary", "surface", false, 1]], "pinned": []},
+  {"path": "apps/workstation-superapp/src/components/a2ui/OutsideView.tsx", "kind": "component", "names": {"border-strong": {"border": 1}, "border-subtle": {"border": 1}, "ink-secondary": {"text": 1}, "surface": {"bg": 2}}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {"ink-secondary": 1}, "pairs": [], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/avatar/AvatarFace.tsx", "kind": "component", "names": {}, "arbitrary_colour": [], "raw_hex": 18, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 7, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {}, "pairs": [], "pinned": []},
   {"path": "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx", "kind": "component", "names": {"accent": {"text": 1}, "aura": {"border": 3, "gradient": 1}, "danger": {"text": 1}, "ink-muted": {"text": 1}, "ink-secondary": {"text": 2}, "red-500": {"bg": 1}}, "arbitrary_colour": ["from-[#9dffe9]", "to-[#1f9b85]"], "raw_hex": 2, "small_sizes": 1, "uppercase": 0, "font_black": 0, "animate": 2, "physical_sides": 2, "logical_sides": 0, "unresolved": [], "text_colours": {"accent": 1, "danger": 1, "ink-muted": 1, "ink-secondary": 2}, "pairs": [], "pinned": [{"test": "test_fu2240_the_small_labels_and_the_tour_clear_their_floor_and_no_row_excuses_the_smoke_findings", "line": 249, "in": "integration_tests/test_g62b_design3b.py"}, {"test": "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly", "line": 179285, "in": "integration_tests/test_mvp_spine.py"}]},
   {"path": "apps/workstation-superapp/src/components/avatar/ClearConversationButton.tsx", "kind": "component", "names": {}, "arbitrary_colour": [], "raw_hex": 0, "small_sizes": 0, "uppercase": 0, "font_black": 0, "animate": 0, "physical_sides": 0, "logical_sides": 0, "unresolved": [], "text_colours": {}, "pairs": [], "pinned": []},

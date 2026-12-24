@@ -732,7 +732,7 @@
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95; G42 (AP-11 W3310, AP-32 W3331, AP-33 W3332; P17.11, P17.31, P17.32): entities on the protocols within one instance; G94 (AP-12 W3311; P17.12, P17.39): PROTO-96 to PROTO-100, the private mesh and a peer's durable revocation",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95; G42 (AP-11 W3310, AP-32 W3331, AP-33 W3332; P17.11, P17.31, P17.32): entities on the protocols within one instance; G94 (AP-12 W3311; P17.12, P17.39): PROTO-96 to PROTO-100, the private mesh and a peer's durable revocation; G97 (AP-22 W3321, AP-28 W3327, FU-2909, FU-2911; P17.21, P17.27): PROTO-101 to PROTO-105",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -1336,6 +1336,41 @@
      "attack": "a child, clone or successor inheriting its parent's authority, agreements, delegations, peers or credentials through its profile; an entity's profile erased or deleted",
      "held": "the protocol fields are a fresh default (derived_from the parent, agreements empty, outward and listener false); states append; no erase or delete path (AST guard); a person's erasure leaves every profile byte-identical",
      "driven_by": "test_w3332_"
+    },
+    {
+     "id": "PROTO-101",
+     "boundary": "browser-api",
+     "attack": "an A2A peer's or an MCP server's A2UI drawing a trusted control, naming a trusted or unmapped action, or slipping a value in by a later data-model update",
+     "held": "interop/a2ui/remote.py assembles the messages strictly (an unknown message, member or catalogue refused) and hands the composed result to the one validator with the trusted-surface guard; refused whole while the published schema is not vendored; a refusal never carries the sender's text",
+     "driven_by": "test_w3321_"
+    },
+    {
+     "id": "PROTO-102",
+     "boundary": "browser-api",
+     "attack": "an outside view reading the page's session (a cookie, storage, a token, the parent document) or navigating it",
+     "held": "drawn by the server as inert escaped HTML from the surface alone, under a policy of default-src 'none' with no script, in an iframe whose sandbox attribute is the empty literal (no script, no form, an origin of its own); the buttons are the page's own, outside it; nothing on a trusted page",
+     "driven_by": "test_w3321_"
+    },
+    {
+     "id": "PROTO-103",
+     "boundary": "browser-api",
+     "attack": "a vendored A2UI schema that sends its reader outside (a reference to another host or folder), names two roots, or was changed after it was read",
+     "held": "the release only whole with the register's sha256; one message root found by what the files describe; every reference resolved among the release's own files, else refused; nothing is fetched",
+     "driven_by": "test_g97_fu2909_"
+    },
+    {
+     "id": "PROTO-104",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "an A2UI button performing an operation without the admission order, for another person, or again on one approval",
+     "held": "act.py's one acting action files a person's protocol.delegate bound to the act's digest, claims it once, asks admit.admit (internal, the person the principal, the peer the holder) and runs only inside admit.run; a step given anything but an Admitted of that very act is refused; the platform's own surfaces and MCP arrivals cannot name an acting id; the peer's trust must name a2ui.act",
+     "driven_by": "test_g97_fu2911_"
+    },
+    {
+     "id": "PROTO-105",
+     "boundary": "agent-commerce",
+     "attack": "a live, restricted-live, padded or unknown key given to the processor sandbox, or the sandbox reaching a processor",
+     "held": "off (PROCESSOR_SANDBOX, protected); W3200's one classifier refuses every key but sk_test_ or rk_test_ before the recording is opened; answers only from recorded fixtures; the module imports nothing that could connect; no checkout is made in the mode",
+     "driven_by": "test_w3327_"
     },
     {
      "id": "PROTO-96",

@@ -45143,7 +45143,7 @@
       "slot": "P17.21",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT by G97 (merged round, 2026-12-24), to close at G97's landing under its round id: agentic_core/interop/a2ui/remote.py: an A2UI payload in an A2A task's message or an admitted MCP tool's answer is assembled strictly and read by the same validate.validate() with the trusted-surface guard, then by the vendored schema (refused while it is absent, FU-2909); drawn as inert HTML from the surface alone for an iframe whose sandbox attribute is empty (components/a2ui/OutsideView.tsx), with no access to the page's session; behind A2A_LISTEN and MCP_APPS, both off. GET /api/v1/a2ui/arrivals/{task_id}. Held by test_w3321_, blinds B1-B7. Left: FU-3058, FU-3060.",
       "slot_source": "W3301 charters P17.21 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -45239,7 +45239,7 @@
       "slot": "P17.27",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT by G97 (merged round, 2026-12-24), to close at G97's landing under its round id: agentic_core/adapters/processor_sandbox.py: any key W3200's key_class does not call test is refused before the recording is opened; answered from fixtures only, no network reachable from the module; PROCESSOR_SANDBOX off, protected, among contain.SWITCHES; no checkout is made in the mode. Held by test_w3327_, blinds B15-B19. The fixtures are hand-written stand-ins (FU-3059).",
       "slot_source": "W3301 charters P17.27 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -47913,7 +47913,7 @@
       "slot": "P17.21",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "THE LEG IS BUILT by G97 (merged round, 2026-12-24), THE ROW STAYS OPEN: the published release is not in the tree (FU-2868) and was not fetched. agentic_core/interop/a2ui/schema.py checks each surface against the whole release (jsonschema, every reference inside the release's own files, nothing fetched; the code schema), refuses an outside surface while it is absent, and lets the platform's own surfaces stand on the catalogue rules, said unchecked. Held by test_g97_fu2909_ on a made-up stand-in release, blinds B8-B10. LEFT FOR THE SITTING THAT VENDORS IT: the message shapes (schema.messages_of, remote.MEMBERS) were written from the published description, not read from the files. Run the leg over the templates, a composition and the G22 cases before relying on it: the published schema may refuse this platform's own catalogue, and then every composed view falls back to its static page.",
       "slot_source": "the schema leg matters first where an outside party's A2UI arrives (AP-22, P17.21), and it waits for the Owner's vendoring (FU-2868)",
       "tier": 3,
       "batched_into": {
@@ -47937,7 +47937,7 @@
       "slot": "P17.21",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT by G97 (merged round, 2026-12-24), to close at G97's landing under its round id: agentic_core/interop/a2ui/act.py: the one A2UI action that acts (peer.acknowledge, on a view an A2A peer sent) files a person's protocol.delegate bound to the act's digest, is admitted by admit.admit (ingress internal, the person as principal; the delegation is the operation's clearance, admit.CLEARANCE unchanged) and runs only inside admit.run; an unadmitted one is refused. POST /api/v1/a2ui/arrivals/{task_id}/action. Held by test_g97_fu2911_, blinds B11-B14.",
       "slot_source": "the first A2UI action that would act is a peer's delegated operation (AP-22, P17.21)",
       "tier": 3,
       "batched_into": {
@@ -50967,6 +50967,81 @@
       "note": "",
       "slot_source": "P17.39 is the private mesh's activation; found by G94, which built the mesh off",
       "tier": 3
+    },
+    {
+      "id": "FU-3058",
+      "title": "A2UI over A2A is read but not declared: the Agent Card names no A2UI extension, and the media types are not confirmed",
+      "why": "G97 reads an A2UI part by its media type (remote.MIMES, two spellings) and declares nothing on the card: the extension's published name is an address, which the card may not carry (card.problems), and neither it nor the media type could be read from the release, which is not vendored (FU-2868). ACCEPT: with the release vendored, the media type is the published one alone; the card declares the extension by a form its host rule allows, or a note records why it does not; a guard and a blind.",
+      "source": "G97",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/interop/a2ui/remote.py",
+        "agentic_core/interop/a2a/card.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.21's statement names the A2UI A2A extension; it waits for the release (FU-2868)",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3321",
+        "file": "agentic_core/interop/a2ui/remote.py",
+        "by": "W3321",
+        "on": "2026-12-24"
+      }
+    },
+    {
+      "id": "FU-3059",
+      "title": "The processor sandbox's fixtures are hand-written stand-ins, not recordings",
+      "why": "G97 wrote agentic_core/adapters/fixtures/processor_sandbox.json by hand to the shape of a processor's test API, because no processor is chosen and nothing connects outward. ACCEPT: once the Owner has chosen a processor, test-mode exchanges recorded at the Owner's terminal replace the stand-ins, with no key, person or card in them (a guard reads them), and the adapter's operations and members are the recorded ones.",
+      "source": "G97",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/adapters/fixtures/processor_sandbox.json",
+        "agentic_core/adapters/processor_sandbox.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.27",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.27: built further when the Owner chooses a payment processor for agent checkouts",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3327",
+        "file": "agentic_core/adapters/processor_sandbox.py",
+        "by": "W3327",
+        "on": "2026-12-24"
+      }
+    },
+    {
+      "id": "FU-3060",
+      "title": "An outside party's A2UI view is drawn on no page yet",
+      "why": "G97 built the frame (components/a2ui/OutsideView.tsx) and its two routes, but no page mounts it: a waiting A2A task has no page of its own (a person decides it in Change Control), and an MCP arrival (remote.from_mcp) has no product caller (none before the audit, W2906). The component's vitest legs and tsc were not run in G97's worktree (no JavaScript packages installed there). ACCEPT: the page that shows a person their A2A tasks draws the arrival through OutsideView, never on a trusted page; the vitest legs and tsc run green.",
+      "source": "G97",
+      "found": "2026-12-24",
+      "files": [
+        "apps/workstation-superapp/src/components/a2ui/OutsideView.tsx",
+        "agentic_core/api/a2ui.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.21: after launch, shown when an outside host or peer is switched on",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3321",
+        "file": "agentic_core/api/a2ui.py",
+        "by": "W3321",
+        "on": "2026-12-24"
+      }
     }
   ],
   "routes": [

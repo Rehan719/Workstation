@@ -141,14 +141,14 @@
         "agentic_core/interop/a2ui/validate.py",
         "agentic_core/interop/a2ui/trusted.py",
         "agentic_core/interop/a2ui/compose.py",
-        "agentic_core/interop/a2ui/generate.py",
+        "agentic_core/interop/a2ui/generate.py", "agentic_core/interop/a2ui/schema.py", "agentic_core/interop/a2ui/remote.py", "agentic_core/interop/a2ui/act.py",
         "agentic_core/interop/a2ui/rules.json",
         "agentic_core/api/a2ui.py",
         "packages/ui/src/catalogue.ts",
         "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx"
       ],
       "activation_item": "none of its own: rendered only inside the platform's own pages",
-      "note": "built by merged round G22 (AP-19 to AP-21; W3318, W3319, W3320): the catalogue on packages/ui primitives, one rules file read by the server's validator and the client's, the trusted-surface guard, the composition cascade and generation on the local model only through the AI gateway; rendered only inside the platform's own pages, written from the published 1.0 shapes by hand (no SDK). No outside party's A2UI is accepted: AP-22 (inside MCP Apps and over A2A) is after launch. The vendored-schema leg is pending until the Owner vendors the release"
+      "note": "built by merged round G22 (AP-19 to AP-21; W3318, W3319, W3320): the catalogue on packages/ui primitives, one rules file read by the server's validator and the client's, the trusted-surface guard, the composition cascade and generation on the local model only through the AI gateway; rendered only inside the platform's own pages, written from the published 1.0 shapes by hand (no SDK). Merged round G97 built AP-22 (W3321, P17.21): an outside party's A2UI from an A2A task or an admitted MCP tool's answer (remote.py), through the same validator and trusted-surface guard, drawn as inert HTML for an iframe with an empty sandbox attribute, only while A2A_LISTEN or MCP_APPS is \"true\"; the one action that acts (act.py) through the one admission order. The vendored-schema leg (schema.py, FU-2909) checks every surface once the release is whole; until the Owner vendors it, EVERY OUTSIDE SURFACE IS REFUSED"
     },
     {
       "namespace": "MCP",
@@ -276,11 +276,11 @@
         "agentic_core/interop/commerce/refunds.py",
         "agentic_core/interop/commerce/disputes.py",
         "agentic_core/interop/commerce/feed.py",
-        "agentic_core/interop/commerce/webhooks.py",
+        "agentic_core/interop/commerce/webhooks.py", "agentic_core/adapters/processor_sandbox.py",
         "agentic_core/api/agent_commerce.py"
       ],
       "activation_item": "P17.41, P17.42 (outside engagements); real money is refused (P17.45, OD-P7)",
-      "note": "no official Python library exists; the third-party package of the same name is refused. Types are built from the vendored specification (AP-26, merged round G35); WST mode writes XWS, synthetic XTS, never WST in a currency field; built off by merged round G35 (W3325, W3326): the facade inside this instance only (WST through the marketplace's purchase, synthetic fixtures; real refused); the schema pending, so nothing is serialised to the wire. G73 (FU-2888): ACP_COMMERCE on the one list of peers; a webhook's peer trusted for ACP_COMMERCE and the event's type; receive mounted on the listener (POST /interop/v1/commerce/webhook) only while COMMERCE_WEBHOOKS is \"true\", behind the peer signature and the one admission order"
+      "note": "no official Python library exists; the third-party package of the same name is refused. Types are built from the vendored specification (AP-26, merged round G35); WST mode writes XWS, synthetic XTS, never WST in a currency field; built off by merged round G35 (W3325, W3326): the facade inside this instance only (WST through the marketplace's purchase, synthetic fixtures; real refused); the schema pending, so nothing is serialised to the wire. G73 (FU-2888): ACP_COMMERCE on the one list of peers; a webhook's peer trusted for ACP_COMMERCE and the event's type; receive mounted on the listener (POST /interop/v1/commerce/webhook) only while COMMERCE_WEBHOOKS is \"true\", behind the peer signature and the one admission order. Merged round G97 (W3327, P17.27): the processor sandbox (processor_sandbox.py), answered from hand-written recorded fixtures only, off (PROCESSOR_SANDBOX); no processor is chosen or called"
     },
     {
       "namespace": "AP2",
