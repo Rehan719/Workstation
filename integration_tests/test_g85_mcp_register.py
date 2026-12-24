@@ -345,6 +345,15 @@ def test_g85_fu2866_mcps_schema_is_stored_with_its_examples_removed_both_sha256_
     assert V.verify(root) == [] and V.verify(root, [src]) == []
     #  a published file no entry pins, handed in, is named
     assert any("pinned by no" in p for p in V.verify(root, [other]))
+    #  review 2 of G85: the register's list of what was removed is held to the re-derivation too (the stored file
+    #  unchanged, one pointer dropped from the list): check --upstream says so, and passes again once it is put back
+    reg = json.loads((root / V.REGISTER_REL).read_text(encoding="utf-8"))
+    kept_reg = (root / V.REGISTER_REL).read_bytes()
+    next(r for r in reg["rows"] if r["namespace"] == "MCP")["schema_files"][0]["derived_from"]["removed"] = removed[1:]
+    (root / V.REGISTER_REL).write_text(json.dumps(reg, indent=2) + "\n", encoding="utf-8")
+    assert any("does not make the stored" in p for p in V.verify(root, [src]))
+    (root / V.REGISTER_REL).write_bytes(kept_reg)
+    assert V.verify(root, [src]) == []
     #  the stored file not the rule's output (its sha256 rewritten to match): the re-derivation says so
     reg = json.loads((root / V.REGISTER_REL).read_text(encoding="utf-8"))
     tampered = body.replace(b"famiLy", b"x").replace(b"the family", b"the famiLy")

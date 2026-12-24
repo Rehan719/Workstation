@@ -14090,7 +14090,7 @@ PHASE P14 — INTEROPERABILITY (MCP), EVERY ACTIVATION OFF (Tier 14; delivered_b
       interaction log hold no result text after an MCP-fed completion: test_w2906_memory_and_the_interaction_log_; (3)
       query() is never called with MCP material, and no product caller hands it to a model: test_w2906_query_is_never_;
       (4) the live description never reaches a prompt: test_w2906_the_live_description_; (5) every attack row names its
-      guard: test_w2906_every_mcp_attack_row_. FU-2839 (G72, closed under W3415): peer material reaches a kept model
+      guard: test_w2906_every_mcp_attack_row_. FU-2839 (closed at G72's landing): peer material reaches a kept model
       only inside the fence, an outside model never: test_fu2839_. Each guard's blind is in G23's and G72's blinds
       records. No row of P14.8 is open but FU-3024, which this record answers: marked done at G85's landing.
  P14.9 MCP IN THE FINAL AUDIT'S CENSUS, WITH TWO PLANTS; THE COMPLETION RECORD.
