@@ -111,6 +111,16 @@ def person_grant(M, who):
     return G.make("person", 5, M["acct"][who], proof=G.prove_person(M["names"][who], M["pw"][who]))
 
 
+def signed(mp, rec):
+    """G95 landing (W3436), CHANGED ON PURPOSE: since G84 (FU-2924) a listed MCP client is current only while the
+    Owner's signature over its admission is kept; the test's throwaway Owner key is pinned for this test only and signs
+    it, as the Owner's laptop would (owner_key_helper)."""
+    import owner_key_helper
+    owner_key_helper.pin(mp)
+    owner_key_helper.sign_peer(rec["id"])
+    return rec
+
+
 def on(mp):
     """The three conditions, for this test only."""
     from agentic_core.ai import use_register
@@ -132,8 +142,8 @@ def far(g34):
     access = remote.RemoteAccess(RESOURCE)
     with TestClient(access.app(), base_url=BASE, follow_redirects=False) as http:
         f = Far(M, access, http)
-        f.client_id = M["PE"].add("Made-up client", "mcp_client", ["MCP"], account=M["acct"]["adm"],
-                                  redirect_uris=[BACK], origins=[ORIGIN])["id"]
+        f.client_id = signed(M["mp"], M["PE"].add("Made-up client", "mcp_client", ["MCP"], account=M["acct"]["adm"],
+                                                  redirect_uris=[BACK], origins=[ORIGIN]))["id"]
         yield f
     M["core"]._ATTEMPTS.clear()
 
@@ -348,8 +358,8 @@ def test_w2911_c3_another_audience_a_missing_or_foreign_origin_and_an_expired_to
     r = far.http.post("/mcp?access_token=" + tok, json=frame("tools/list"), headers={"Origin": ORIGIN})
     assert r.status_code == 401
     #  the Origin: missing, foreign, null, a lookalike, sent twice, or another listed client's
-    M["PE"].add("Second client", "mcp_client", ["MCP"], account=M["acct"]["adm"], redirect_uris=[BACK2],
-                origins=[ORIGIN2])
+    signed(monkeypatch, M["PE"].add("Second client", "mcp_client", ["MCP"], account=M["acct"]["adm"],
+                                    redirect_uris=[BACK2], origins=[ORIGIN2]))
     for bad in (None, "", "null", "https://foreign.example", ORIGIN + ".foreign.example", ORIGIN + ":444",
                 ORIGIN.replace("https", "http"), ORIGIN.upper(), ORIGIN + "/", BASE):
         r = far.read(tok, origin=bad)
@@ -418,8 +428,8 @@ def test_w2916_c4_a_replayed_code_a_pkce_a_redirect_mismatch_are_each_refused(fa
         r = far.ask(client_id=cid)
         assert r.status_code == 400 and "location" not in r.headers, cid
     #  another client's use of the code; a code sixty seconds old
-    second = M["PE"].add("Second client", "mcp_client", ["MCP"], account=M["acct"]["adm"], redirect_uris=[BACK, BACK2],
-                         origins=[ORIGIN2])
+    second = signed(M["mp"], M["PE"].add("Second client", "mcp_client", ["MCP"], account=M["acct"]["adm"],
+                                         redirect_uris=[BACK, BACK2], origins=[ORIGIN2]))
     assert gone(far.exchange(far.code(), client_id=second["id"], origin=ORIGIN2))
     code, clock = far.code(), far.access.sign_in.clock
     far.access.sign_in.clock = lambda: clock() + 60
@@ -773,8 +783,8 @@ def test_w2911_one_exchange_over_a_real_loopback_socket_and_the_listener_ends(tm
         encoding="utf-8")
     on(monkeypatch)
     G.make("person", 1, G.account_named("g95-a"), proof=G.prove_person("g95-a", pw))
-    cid = PE.add("Made-up client", "mcp_client", ["MCP"], account=G.account_named("admin"), redirect_uris=[BACK],
-                 origins=[ORIGIN])["id"]
+    cid = signed(monkeypatch, PE.add("Made-up client", "mcp_client", ["MCP"], account=G.account_named("admin"),
+                                     redirect_uris=[BACK], origins=[ORIGIN]))["id"]
     grant = next(g for g in G.read() if g["kind"] == "mcp_grant")
     held = []
 
@@ -847,7 +857,8 @@ def test_w2911_the_registers_carry_the_switch_the_held_row_the_token_kind_and_th
     b = next(b for b in doc("THREAT_MODEL.json")["boundaries"] if b["id"] == "mcp-client-server")
     assert mine <= set(b["attack_census"]["legs"]) and {"test_w2911_", "test_w2916_"} <= set(b["guards"])
     fu = next(r for r in doc("FOLLOWUPS.json")["items"] if r["id"] == "FU-2325")
-    assert fu["status"] == "open" and "BUILT (G95" in fu["note"] and "round id" in fu["note"]
+    #  CHANGED ON PURPOSE (G95's landing): the row closed under the round id it was given, W3436
+    assert fu["status"] == "done" and fu["closed_by"] == "W3436" and "BUILT (G95" in fu["note"]
     plan = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     block = plan.split("\n P14.10 REMOTE ACCESS BUILT AND OFF", 1)[1].split("\n P14.11 ", 1)[0]
     assert "BUILT (G95" in block

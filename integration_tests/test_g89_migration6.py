@@ -133,6 +133,8 @@ def test_g89_p16_24_every_injection_is_caught_or_owned_after_launch():
     assert L.INJECTIONS["redirect_off_list"]["guard"] == "test_g96_w3116_the_rest_source_pages_on_the_loopback"
     assert "FU-2970" in L.INJECTIONS["mixed_encodings"]["caught_as"]
     prompt = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (G89's landing, W3430): an item marked done carries "✅ DONE W###" after its number
+    prompt = re.sub(r"(\n P\d+\.\d+) ✅ DONE W\d+", r"\1", prompt)
     item = prompt[prompt.index(" P16.24 SIMULATION LAB SCENARIOS."):prompt.index(" P16.25 THE REFERENCE MIGRATION")]
     assert "BUILT (G89" in item and "docs/lab_runs/E3.json" in item and "after launch" in item
 
@@ -250,6 +252,8 @@ def test_g89_the_key_holders_limit_is_said_where_the_key_is_and_no_surface_calls
         row = next(x for x in st["zones"] if x["zone"] == z)
         assert "FU-2746" in row["holds"] and "whoever holds the server's key" in row["holds"], z
     prompt = (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (G89's landing, W3430): an item marked done carries "✅ DONE W###" after its number
+    prompt = re.sub(r"(\n P\d+\.\d+) ✅ DONE W\d+", r"\1", prompt)
     p1625 = prompt[prompt.index(" P16.25 THE REFERENCE MIGRATION"):prompt.index(" P16.26 IMPORTING A REAL")]
     assert "COMPLETION NOTES (G89, FU-2746)" in p1625 and "never" in p1625
     assert "FU-2746" in (ROOT / "agentic_core/migration/__init__.py").read_text(encoding="utf-8")
