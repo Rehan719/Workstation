@@ -131,6 +131,28 @@ def test_g126_what_the_check_cannot_read_is_refused_never_a_pass(tmp_path):
     assert res["ok"] is False and "--no-deps" in res["problems"][0]
 
 
+
+def test_g126_review_a_copy_or_install_the_check_cannot_follow_is_refused_never_passed_over(tmp_path):
+    """G126 review: an ADD, a COPY glob, a COPY of a path no tracked file is, and a pip install of a package named on
+    the command line were each passed over (the check said ok), and a dotfile's dot was stripped (.env.prod read as
+    env.prod), so a secret-shaped dotfile the build would copy was never seen. Each is refused or found now."""
+    df = (ROOT / sc.DOCKERFILE).read_text(encoding="utf-8")
+    at = "COPY locks ./locks"
+    assert at in df
+    tracked = _tracked() + [".env.prod", "certs/server.pem", "extra/x.py"]
+    for i, (extra, said) in enumerate([("ADD extra ./extra", "an ADD"),
+                                       ("COPY certs/*.pem ./certs/", "a COPY source"),
+                                       ("COPY nothere ./nothere", "no tracked file"),
+                                       ("RUN pip install requests-toolbelt", "not the list alone"),
+                                       ("RUN pip install --no-deps -r other.txt", "another list")]):
+        res = sc.image_contents(_image_root(tmp_path / str(i), dockerfile=df.replace(at, at + "\n" + extra)), tracked)
+        assert res["ok"] is False and res["examined"] == {} and said in res["problems"][0], (extra, res)
+    #  a dotfile copied, and .dockerignore no longer leaving .env.* out: found as secret-shaped
+    ig = "\n".join(ln for ln in (ROOT / sc.DOCKERIGNORE).read_text(encoding="utf-8").splitlines() if ln != ".env.*")
+    r = _image_root(tmp_path / "dot", dockerfile=df.replace(at, at + "\nCOPY .env.prod ./"), ignore=ig)
+    probs = sc.image_contents(r, tracked)["problems"]
+    assert any(".env.prod (secret-shaped)" in p for p in probs), probs
+
 # ---- FU-3100: the checks IVVA can call, offline and by a person ---------------------------------------------------
 
 def test_g126_the_four_supply_chain_checks_are_named_offline_and_run_only_by_a_person():

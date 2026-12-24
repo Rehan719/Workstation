@@ -113,6 +113,9 @@ def copies(stage: List[str]) -> List[Dict[str, Any]]:
     """Each COPY of the stage: its --from (or None), its sources and its destination."""
     out = []
     for s in stage:
+        if s.upper().startswith("ADD "):
+            #  ADD fetches URLs and unpacks archives: what it puts in the image is not a list of tracked files
+            raise Refused(f"an ADD this check does not read ({s[:80]}), so the image examined nothing")
         if not s.upper().startswith("COPY "):
             continue
         parts = s.split()[1:]
@@ -123,7 +126,11 @@ def copies(stage: List[str]) -> List[Dict[str, Any]]:
             parts = parts[1:]
         if len(parts) < 2 or parts[0].startswith("["):
             raise Refused(f"a COPY this check does not read ({s[:80]}), so the image examined nothing")
-        out.append({"from": frm, "sources": [p.lstrip("./") or "." for p in parts[:-1]], "dest": parts[-1]})
+        #  G126 review: only a leading "./" goes (str.lstrip("./") also ate a dotfile's dot: .env read as env)
+        srcs = [re.sub(r"^(?:\./|/)+", "", p).rstrip("/") or "." for p in parts[:-1]]
+        if frm is None and any(re.search(r"[*?\[]", p) or p == ".." or p.startswith("../") for p in srcs):
+            raise Refused(f"a COPY source this check does not read ({s[:80]}), so the image examined nothing")
+        out.append({"from": frm, "sources": srcs, "dest": parts[-1]})
     return out
 
 
@@ -140,6 +147,28 @@ def installed_python(root: pathlib.Path, stage: List[str]) -> Dict[str, str]:
     """{normalised name: version} that the image's pip install puts in it (--no-deps: exactly what is listed)."""
     if not any("pip install" in s and "--no-deps" in s for s in stage):
         raise Refused("the last stage's pip install is not --no-deps, so what it installs is not the list alone")
+    #  G126 review: every pip install of the stage installs the list and nothing else (a package named on the
+    #  command line, an editable or a URL is not in requirements.txt, so the SBOM comparison would miss it)
+    for s in stage:
+        for seg in re.split(r"&&|\|\||;", s):
+            m = re.search(r"\bpip3?\s+install\b(.*)", seg)
+            if not m:
+                continue
+            toks, i, files = m.group(1).split(), 0, []
+            while i < len(toks):
+                t = toks[i]
+                if t in ("-r", "--requirement") and i + 1 < len(toks):
+                    files.append(toks[i + 1])
+                    i += 2
+                    continue
+                if not t.startswith("-") or t in ("-e", "--editable", "-c", "--constraint", "-i", "--index-url",
+                                                   "--extra-index-url", "-f", "--find-links"):
+                    raise Refused(f"a pip install that is not the list alone ({seg.strip()[:80]}), so what the "
+                                  f"image installs is not known")
+                i += 1
+            if files != ["requirements-floor.txt"]:
+                raise Refused(f"a pip install of another list ({seg.strip()[:80]}), so what the image installs "
+                              f"is not known")
     excl = floor_excluded(stage)
     out: Dict[str, str] = {}
     for ln in _read(root, REQUIREMENTS).split("\n"):
@@ -203,6 +232,11 @@ def image_files(root: pathlib.Path, stage: List[str], tracked: Optional[List[str
     rules = ignore_rules(_read(root, DOCKERIGNORE))
     files = tracked if tracked is not None else _tracked(root)
     srcs = [s for c in copies(stage) if c["from"] is None for s in c["sources"]]
+    for s in srcs:
+        #  G126 review: a source no tracked file is under is one this check cannot see (the build would copy an
+        #  untracked file, or stop): refused, never passed over
+        if s != "." and not any(f == s or f.startswith(s + "/") for f in files):
+            raise Refused(f"the image copies {s}, which no tracked file is, so the image examined nothing")
     out = []
     for f in files:
         if not any(f == s or f.startswith(s.rstrip("/") + "/") or s == "." for s in srcs):
