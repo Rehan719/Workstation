@@ -67609,6 +67609,7 @@ def test_w732_the_public_tree_holds_no_privacy_exposure(client, tmp_path, monkey
     import importlib.util
     import json
     import pathlib
+    import re
     import subprocess
     import sys
     from agentic_core import privacy_exposure as _pe
@@ -67625,6 +67626,22 @@ def test_w732_the_public_tree_holds_no_privacy_exposure(client, tmp_path, monkey
     _r = _pe.scan(_root, markers=_pe.load_markers(), allowed=_pe.load_allowed(_root))
     assert _r["files_read"] > 1000, _r["files_read"]
     assert _r["findings"] == [], [(f["path"], f["line"], f["kind"]) for f in _r["findings"]]
+    #  CHANGED ON PURPOSE (batch 3 review, merged round G93 W3425): the Owner vendored the Agentic Commerce Protocol's
+    #  published schema, whose own example of a vault token reads as a credential; it is allowed by path. Held: every
+    #  allowance but W729's own is a vendored schema pinned by sha256 in the protocol register, unchanged, and what the
+    #  screen finds in it is only that example (a key added to the file breaks the pin, or is a finding of its own)
+    _reg732 = {f["path"]: f["sha256"] for _row in json.loads((_root / "docs/PROTOCOL_REGISTER.json").read_text(
+        encoding="utf-8"))["rows"] for f in (_row.get("schema_files") or []) if f.get("sha256")}
+    for _p732, _k732 in _pe.load_allowed(_root):
+        if _p732 == "scripts/screen_phrasings.py":
+            continue
+        _b732 = (_root / _p732).read_bytes()
+        assert _reg732.get(_p732) == hashlib.sha256(_b732).hexdigest(), ("an allowance is not a pinned vendored file", _p732)
+        _lines732 = _b732.decode("utf-8").splitlines()
+        _found732 = _pe.scan_one(_p732, _b732)
+        assert _found732 and all(f["kind"] == _k732 and re.fullmatch(r'\s*"token": "vt_[0-9A-Z]{10,}"',
+                                                                     _lines732[f["line"] - 1]) for f in _found732), (
+            "an allowed file holds a finding other than its spec's example", [(f["line"], f["kind"]) for f in _found732])
     assert _r["not_checked"] == ["private_marker"] and "NOT looked for" in _r["not_checked_basis"], _r
     assert "private_marker" not in _r["checked"]
     assert _r["not_read_in_full"] == [], ("a tracked file was too large to read whole", _r["not_read_in_full"])
