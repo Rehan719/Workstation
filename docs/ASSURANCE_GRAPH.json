@@ -1696,7 +1696,7 @@
     "test_w1949_",
     "test_w3400_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.15",
@@ -2680,7 +2680,7 @@
     "test_w2405_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P11.10",
@@ -2691,7 +2691,7 @@
     "test_w2405_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P11.11",
@@ -2743,7 +2743,7 @@
     "test_w2408_",
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P11.16",
@@ -2766,7 +2766,7 @@
     "test_w2409_",
     "test_w2600_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P11.18",
