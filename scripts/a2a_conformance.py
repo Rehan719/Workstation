@@ -53,8 +53,9 @@ DEVIATIONS = (
     ("stream events", "Each server-sent event carries an id; a stream's events are {task}, {statusUpdate} and "
                       "{artifactUpdate}; resubscribe reads the SSE Last-Event-ID header and answers the events after "
                       "it."),
-    ("push configuration", "CreateTaskPushNotificationConfig is read as {taskId, pushNotificationConfig {url}}; the key is "
-                           "made by this platform and answered once as authentication {scheme ws-hmac-sha256, "
+    ("push configuration", "CreateTaskPushNotificationConfig is read and answered in the vendored schema's flat shape "
+                           "{taskId, url} (the 0.3 form, the url nested, is refused: G93); the key is made by this "
+                           "platform and answered once as authentication {scheme ws-hmac-sha256, "
                            "credentials}; a URL other than the peer row's own loopback endpoint is refused; the read, "
                            "list and delete methods are not served (UnsupportedOperation)."),
     ("client signature", "This platform's client does not sign its requests (the instance key is AP-12's); its server "

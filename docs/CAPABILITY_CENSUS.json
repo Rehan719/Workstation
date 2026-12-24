@@ -59059,7 +59059,7 @@
     "poetry.lock#referencing"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "agentic_core/interop/a2a/types.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -59082,7 +59082,9 @@
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
-   "imported_by": [],
+   "imported_by": [
+    "agentic_core/interop/a2a/types.py"
+   ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
@@ -60358,7 +60360,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 1 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:A2UI",
@@ -60375,7 +60377,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 0 schema file(s), 0 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 11 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:ACP_CLIENT",
@@ -60409,7 +60411,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 1 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:ACP_COMMUNICATION_LEGACY",
@@ -60727,7 +60729,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "built, off: AGENT_CODEX_CLI is off; a lead, not promoted; its program's pin is pending (the Owner's sitting (1))",
+   "nature_basis": "built, off: AGENT_CODEX_CLI is off; a lead, not promoted; its program's pin is pinned (the Owner's sitting (1))",
    "transport": "cli",
    "hosted": true,
    "licence_declared": "Apache-2.0",
@@ -60753,7 +60755,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "built, off: AGENT_GEMINI_CLI is off; a lead, not promoted; its program's pin is pending (the Owner's sitting (1))",
+   "nature_basis": "built, off: AGENT_GEMINI_CLI is off; a lead, not promoted; its program's pin is pinned (the Owner's sitting (1))",
    "transport": "acp",
    "hosted": true,
    "licence_declared": "Apache-2.0",
@@ -60805,7 +60807,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "built, off: AGENT_OPENCODE is off; a lead, not promoted; its program's pin is pending (the Owner's sitting (1))",
+   "nature_basis": "built, off: AGENT_OPENCODE is off; a lead, not promoted; its program's pin is pinned (the Owner's sitting (1))",
    "transport": "acp",
    "hosted": false,
    "licence_declared": "MIT",
@@ -60831,7 +60833,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "built, off: AGENT_OPENHANDS is off; a lead, not promoted; its program's pin is pending (the Owner's sitting (1))",
+   "nature_basis": "built, off: AGENT_OPENHANDS is off; a lead, not promoted; its program's pin is pinned (the Owner's sitting (1))",
    "transport": "openhands_sdk",
    "hosted": false,
    "licence_declared": "MIT",

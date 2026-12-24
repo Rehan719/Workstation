@@ -1,7 +1,7 @@
 """Phase 17, Agentic Commerce (merged round G35: W3325, AP-26, P17.25; W3326, AP-27, P17.26).
 
   types.py     the 2026-04-17 specification's shapes, read strictly (no float; amounts integer minor units); the wire
-               schema is pending, so nothing is serialised to it.
+               schema is vendored (G93 read its currency fields); nothing is serialised to it yet.
   modes.py     the four money modes: wst (inside this instance, through the marketplace's purchase), synthetic
                (fixtures), processor_sandbox (AP-28, after launch: refused) and real (ALWAYS refused); XWS and XTS in
                currency fields, never "WST"; the one float conversion into the ledger (to_ledger_wst).

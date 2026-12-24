@@ -4,8 +4,8 @@ off), where a peer only proposes: each task waits for a person's root delegation
 
 One guard per absorbed brief (test_w3306_, test_w3307_), each driving its ACCEPT clauses, and the landing's guard
 (test_g26_). Nothing here connects outward, binds a socket or reaches a model: the listener app is driven in process
-by a test client, a socket spy fails any real connection, and the vendored A2A schema (pending until the Owner's
-sitting (1)) is stood in for by a hand-written test file handed to versions.schema() by monkeypatch only. The SDK
+by a test client, a socket spy fails any real connection, and the vendored A2A schema is the file the Owner
+vendored at sitting G (G93; the hand-written stand-in drives one leg only). The SDK
 oracle (a2a-sdk in its own worker environment) is not installed by any test: its leg says "not run" while the
 register says it is pending. Approvals are filed and decided at a faked console (sign-in off) in tmp stores. The
 Owner's switches are never set for good: sign-in and A2A_LISTEN are set by monkeypatch only, in this process."""
@@ -95,9 +95,9 @@ def g26(monkeypatch, tmp_path):
     for v in (ENT, ENT2):
         (vdir / f"{v}.json").write_text(json.dumps({"vsb_id": v, "name": "Synthetic", "owner_id": "the-one"}),
                                         encoding="utf-8")
+    #  CHANGED ON PURPOSE by G93 (W3425): the A2A schema is the one the Owner vendored at sitting G, read through the
+    #  register; the hand-written stand-in (looser: its objects are open) is no longer handed to versions.schema()
     real_schema = VS.schema
-    monkeypatch.setattr(VS, "schema", lambda ns, root=None, index=0: STANDIN if ns == "A2A" else real_schema(ns, root,
-                                                                                                           index))
     return {"A": A, "D": D, "AD": AD, "PA": PA, "PE": PE, "VS": VS, "C": C, "SV": SV, "TK": TK, "T": T, "G": G,
             "J": J, "spy": spy, "tmp": tmp_path, "mp": monkeypatch, "real_schema": real_schema}
 
@@ -194,9 +194,9 @@ def test_w3306_every_message_is_read_by_ours_and_by_the_vendored_schema_and_the_
     for b in fx["invalid"]:
         with pytest.raises(T.Invalid):
             T.message(b["message"])
-    # the vendored check binds the server: a stand-in that also requires contextId refuses what ours accepts
-    stricter = json.loads(STANDIN.read_text(encoding="utf-8"))
-    stricter["$defs"]["Message"]["required"].append("contextId")
+    # the vendored check binds the server: the vendored bundle made to require contextId refuses what ours accepts
+    stricter = json.loads(M["real_schema"]("A2A").read_text(encoding="utf-8"))
+    stricter["definitions"]["Message"]["required"] = ["contextId"]
     strict_path = M["tmp"] / "stricter.json"
     strict_path.write_text(json.dumps(stricter), encoding="utf-8")
     assert T.vendored_refusal("Message", T.message(fx["valid"][0])) is None
@@ -208,16 +208,35 @@ def test_w3306_every_message_is_read_by_ours_and_by_the_vendored_schema_and_the_
     assert r.status_code == 400 and "vendored A2A schema" in r.json()["error"]["message"], r.text
     with M["TK"]._locked() as d:
         assert d["tasks"] == []                                # refused before anything was taken in
-    # the real register: pending, so the vendored check refuses with its own sentence, and the server with it
+    # a bundle written the other way ($defs, joined names, pointers) is read by the same reader
+    M["mp"].setattr(VS, "schema", lambda ns, root=None, index=0: STANDIN)
+    assert T.vendored_refusal("Message", T.message(fx["valid"][0])) is None
+    assert T.vendored_refusal("AgentCard", {}) is not None
+    # CHANGED ON PURPOSE by G93 (W3425): the Owner vendored the schema at sitting G, so the pending state is no longer
+    # the tree's: the same legs are driven on a copy of the register whose A2A file is pending again (its sha256 null),
+    # and on one whose recorded sha256 is not the file's: each refuses with the register's own sentence
     M["mp"].setattr(VS, "schema", M["real_schema"])
+    assert T.vendored_refusal("Message", T.message(fx["valid"][0])) is None
+    reg = json.loads((ROOT / VS.REGISTER_REL).read_text(encoding="utf-8"))
+    entry = next(r for r in reg["rows"] if r["namespace"] == "A2A")["schema_files"][0]
+    root = M["tmp"] / "reg_root"
+    (root / "docs").mkdir(parents=True)
+    (root / entry["path"]).parent.mkdir(parents=True)
+    (root / entry["path"]).write_bytes((ROOT / entry["path"]).read_bytes())
+    for sha, said in (("f" * 64, VS.SCHEMA_MISMATCH), (None, VS.SCHEMA_PENDING)):
+        entry["sha256"] = sha
+        (root / VS.REGISTER_REL).write_text(json.dumps(reg), encoding="utf-8")
+        assert T.vendored_refusal("Message", T.message(fx["valid"][0]), root) == said
+    M["mp"].setattr(VS, "schema", lambda ns, _root=None, index=0: M["real_schema"](ns, root, index))
     assert T.vendored_refusal("Message", T.message(fx["valid"][0])) == VS.SCHEMA_PENDING
     r = _send(M, c, peer, "m-pending")
     assert r.status_code == 503 and r.json()["error"]["message"] == VS.SCHEMA_PENDING
-    # the oracle: pending in the register and its environment, never installed by the product or this guard
+    # the oracle: CHANGED ON PURPOSE by G93: pinned in its own environment since Sitting 1 (the register said pending
+    # until now), the register's state naming exactly the lock's version; never in the product or this guard
     row = VS.rows()["A2A"]
-    assert row["sdk"]["state"].startswith("pending") and row["sdk"]["environment"] == "locks/worker/a2a.txt"
+    assert row["sdk"]["state"].startswith("pinned") and row["sdk"]["environment"] == "locks/worker/a2a.txt"
     lock = (ROOT / "locks" / "worker" / "a2a.txt").read_text(encoding="utf-8")
-    assert "a2a-sdk" in lock
+    assert "# status: pinned" in lock and "a2a-sdk==1.4.1 " in lock and "a2a-sdk 1.4.1" in row["sdk"]["state"]
     for f in ("poetry.lock", "requirements.txt"):
         assert "a2a-sdk" not in (ROOT / f).read_text(encoding="utf-8"), f
     assert M["spy"] == []

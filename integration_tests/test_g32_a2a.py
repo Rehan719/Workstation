@@ -33,7 +33,6 @@ TTY = {"env": {}, "isatty": lambda fd: True, "ttyname": lambda fd: "/dev/pts/g32
 OWNER = {"decided_by_kind": "person", "decided_by": "the Owner at the terminal"}
 HOST = "127.0.0.1:8711"
 ENT = "vsb-0123456789"
-STANDIN = ROOT / "integration_tests" / "fixtures" / "a2a_schema_standin.json"
 SERVER_OPS = ("message/send", "message/stream", "tasks/get", "tasks/list", "tasks/cancel", "tasks/resubscribe",
               "push/set", "push/receive")
 CLIENT_OPS = ("message/send", "message/stream", "tasks/get", "tasks/list", "tasks/cancel", "tasks/resubscribe",
@@ -100,9 +99,8 @@ def g32(monkeypatch, tmp_path):
     vdir.mkdir(parents=True)
     (vdir / f"{ENT}.json").write_text(json.dumps({"vsb_id": ENT, "name": "Synthetic", "owner_id": "the-one"}),
                                       encoding="utf-8")
-    real_schema = VS.schema
-    monkeypatch.setattr(VS, "schema", lambda ns, root=None, index=0: STANDIN if ns == "A2A" else real_schema(ns, root,
-                                                                                                           index))
+    #  CHANGED ON PURPOSE by G93 (W3425): the A2A schema is the one the Owner vendored at sitting G, read through the
+    #  register; the hand-written stand-in (looser: its objects are open) is no longer handed to versions.schema()
     return {"A": A, "D": D, "AD": AD, "PA": PA, "PE": PE, "CL": CL, "PU": PU, "SV": SV, "ST": ST, "TK": TK, "T": T,
             "J": J, "E": E, "spy": spy, "resolved": resolved, "tmp": tmp_path, "mp": monkeypatch}
 
@@ -392,7 +390,7 @@ def test_w3309_a_kill_mid_stream_then_resubscribe_answers_exactly_the_missed_eve
     again = _rpc(c, peer, "SubscribeToTask", {"id": tid}, headers={"Last-Event-ID": "1"})
     assert _sse_ids(again.text) == [2, 3]
     last = json.loads(again.text.rsplit("data: ", 1)[1])["result"]["statusUpdate"]
-    assert last["status"]["state"] == "TASK_STATE_CANCELED" and last["final"] is True
+    assert last["status"]["state"] == "TASK_STATE_CANCELED" and "final" not in last   # CHANGED ON PURPOSE by G93: 1.0 has no such member
     assert _rpc(c, peer, "SubscribeToTask", {"id": tid}, headers={"Last-Event-ID": "1"}).text == again.text
     assert _sse_ids(_rpc(c, peer, "SubscribeToTask", {"id": tid}, headers={"Last-Event-ID": "3"}).text) == []
     bad = _rpc(c, peer, "SubscribeToTask", {"id": tid}, headers={"Last-Event-ID": "9"})
@@ -432,23 +430,26 @@ def test_w3309_a_push_url_off_the_row_or_off_the_loopback_is_refused_and_push_is
     other = _peer(M, label="Peer B", operational=False, port=8712)
     tid = _rpc(c, peer, "SendMessage", {"message": _in_msg("m-p")}).json()["result"]["task"]["id"]
     ok_url = "http://127.0.0.1:8711/push"
-    r = _rpc(c, peer, "CreateTaskPushNotificationConfig", {"taskId": tid, "pushNotificationConfig": {"url": ok_url}})
+    r = _rpc(c, peer, "CreateTaskPushNotificationConfig", {"taskId": tid, "url": ok_url})
     assert r.json()["error"]["code"] == -32003, r.text                                   # off
     M["mp"].setenv("A2A_PUSH", "true")
     for url in ("http://127.0.0.1:8712/push", "https://127.0.0.1:8711/push", "http://127.0.0.2:8711/push",
                 "http://localhost:8711/push", "http://[::ffff:127.0.0.1]:8711/push", "http://u@127.0.0.1:8711/push",
                 "http://127.0.0.1:8711/push?x=1", "http://other.example:8711/push", "ftp://127.0.0.1:8711/"):
-        r = _rpc(c, peer, "CreateTaskPushNotificationConfig", {"taskId": tid, "pushNotificationConfig": {"url": url}})
+        r = _rpc(c, peer, "CreateTaskPushNotificationConfig", {"taskId": tid, "url": url})
         assert r.status_code == 403 and "refused" in r.json()["error"]["message"], (url, r.text)
     public = _peer(M, label="Peer P", operational=False, host="peer-p.example", port=443, scheme="https")
     with pytest.raises(PU.Refused):
         TK_task = _rpc(c, public, "SendMessage", {"message": _in_msg("m-pub")}).json()["result"]["task"]["id"]
         PU.configure(public["id"], TK_task, "https://peer-p.example/push")
-    r = _rpc(c, other, "CreateTaskPushNotificationConfig", {"taskId": tid, "pushNotificationConfig": {"url": ok_url}})
+    r = _rpc(c, other, "CreateTaskPushNotificationConfig", {"taskId": tid, "url": ok_url})
     assert r.json()["error"]["code"] == -32001
-    r = _rpc(c, peer, "CreateTaskPushNotificationConfig", {"taskId": tid, "pushNotificationConfig": {"url": ok_url}})
+    r = _rpc(c, peer, "CreateTaskPushNotificationConfig", {"taskId": tid, "url": ok_url})
     assert r.status_code == 200, r.text
-    conf = r.json()["result"]["pushNotificationConfig"]
+    conf = r.json()["result"]                 # CHANGED ON PURPOSE by G93: 1.0's flat shape (the vendored schema's)
+    assert sorted(conf) == ["authentication", "id", "taskId", "url"]
+    nested = _rpc(c, peer, "CreateTaskPushNotificationConfig", {"taskId": tid, "pushNotificationConfig": {"url": ok_url}})
+    assert "result" not in nested.json() and nested.json()["error"]["code"] == -32602, nested.text
     cred = conf["authentication"]["credentials"]
     assert len(base64.b64decode(cred)) == 32 and conf["url"] == ok_url
     store = PU.store_path().read_text(encoding="utf-8")
@@ -507,9 +508,9 @@ def test_w3309_a_push_leaves_only_under_its_admission_signed_through_the_one_sen
     peer = _peer(M, trust=SERVER_OPS + ("push/send",), methods=SERVER_OPS + ("push/send",))
     tid = _rpc(c, peer, "SendMessage", {"message": _in_msg("m-d")}).json()["result"]["task"]["id"]
     conf = _rpc(c, peer, "CreateTaskPushNotificationConfig",
-                {"taskId": tid, "pushNotificationConfig": {"url": "http://127.0.0.1:8711/hook"}}).json()["result"]
-    cid = conf["pushNotificationConfig"]["id"]
-    key = base64.b64decode(conf["pushNotificationConfig"]["authentication"]["credentials"])
+                {"taskId": tid, "url": "http://127.0.0.1:8711/hook"}).json()["result"]
+    cid = conf["id"]
+    key = base64.b64decode(conf["authentication"]["credentials"])
     body = json.dumps({"statusUpdate": {"taskId": tid, "status": {"state": "TASK_STATE_SUBMITTED"}}}).encode()
 
     def adm(k, b=body):
@@ -569,8 +570,8 @@ def test_g32_review1_a_push_never_follows_a_changed_row_endpoint_off_the_loopbac
     peer = _peer(M, trust=SERVER_OPS + ("push/send",), methods=SERVER_OPS + ("push/send",))
     tid = _rpc(c, peer, "SendMessage", {"message": _in_msg("m-r1")}).json()["result"]["task"]["id"]
     conf = _rpc(c, peer, "CreateTaskPushNotificationConfig",
-                {"taskId": tid, "pushNotificationConfig": {"url": "http://127.0.0.1:8711/hook"}}).json()["result"]
-    cid = conf["pushNotificationConfig"]["id"]
+                {"taskId": tid, "url": "http://127.0.0.1:8711/hook"}).json()["result"]
+    cid = conf["id"]
     body = b'{"statusUpdate":{}}'
 
     def adm(k):

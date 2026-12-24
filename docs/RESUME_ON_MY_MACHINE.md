@@ -706,6 +706,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     Ruled on 2026-12-04 under your standing instruction (recorded by G55): FU-2913 off until public release, a
     privacy-facts row first; the transcriber your install, done at the laptop sitting of 2026-12-20 (whisper.cpp, the
     MIT base.en model, WS_WHISPER_MODEL; closed, recorded by G66); FU-2916 not read for now, Florence-2 (MIT) a later candidate.
+  - FU-2297 (G93, W3425; your decision of 23 December to admit Crossref and Europe PMC): at your next sitting, at your
+    own terminal, run `python scripts/source_admission.py admit retrieval_crossref` and `python
+    scripts/source_admission.py admit retrieval_europe_pmc` (each asks you to type the name again; `withdraw` undoes
+    it). Default if you say nothing: neither is admitted. An admission alone sends nothing.
   - FU-2932 (G51, W1914): publish the terms of use and privacy notice (drafted and reviewed by a solicitor) and record
     your sign-off. Default if you say nothing: the community's links say they are not yet published.
   - FU-2940 (G53, W1919): the historical settings and the virtual mosque carry no narrative; name the sources, have
@@ -713,6 +717,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     nothing: every setting stays withheld.
   - FU-2949 (G27, W3010, W3011): at sitting (1), fetch the five agent programs' pinned releases and record each
     version, sha256 and date in locks/worker/agents.json, and write the framework's lock with scripts/worker_lock.py.
+    Your sitting G (23 December) pinned four; left: OpenHands' own environment, and Grok Build (no release to pin).
     Default if you say nothing: every agent stays "not installed here"; a pin switches nothing on.
   - FU-2958, FU-2959, FU-2960 (LIC2, your licence check of 21 December): the Quranic Arabic Corpus morphology
     (GNU GPL) needs a solicitor's advice before use; EveryAyah needs written permission from each reciter or

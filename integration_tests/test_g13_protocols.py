@@ -158,16 +158,22 @@ def test_w3301_versions_are_negotiated_with_no_downgrade_and_the_register_is_who
     assert any("below the floor" in p for p in V._problems_of_row(bad))
 
 
-def _copy_tree(tmp_path):
-    """A root holding a copy of the register (and the two legacy files, and every schema the Owner has vendored: Owner
-    Sitting 1 vendored ACP_CLIENT and AG_UI) for the vendoring legs."""
+def _copy_tree(tmp_path, pending=()):
+    """A root holding a copy of the register (and the two legacy files, and every schema the Owner has vendored) for the
+    vendoring legs. `pending` names namespaces put back to pending in the copy (their file absent, its sha256 null)."""
     from agentic_core.interop import versions as V
     root = tmp_path / "root"
     (root / "docs").mkdir(parents=True)
     (root / "docs" / "PROTOCOL_REGISTER.json").write_bytes((ROOT / V.REGISTER_REL).read_bytes())
+    if pending:
+        reg = json.loads((ROOT / V.REGISTER_REL).read_text(encoding="utf-8"))
+        for r in reg["rows"]:
+            for f in r["schema_files"] if r["namespace"] in pending else ():
+                f.update(sha256=None, commit=None, source_path=None, read_on=None)
+        (root / V.REGISTER_REL).write_text(json.dumps(reg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     leg = root / "packages" / "shared" / "schemas"
     leg.mkdir(parents=True)
-    for r in V.rows().values():
+    for r in V.rows(root).values():
         for f in r["schema_files"]:
             if V.LEGACY_FILE.match(f["path"]):
                 (root / f["path"]).write_bytes((ROOT / f["path"]).read_bytes())
@@ -193,7 +199,8 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
     # sha256 the register records, and nothing is in between
     six = {"A2A", "AG_UI", "A2UI", "MCP", "ACP_CLIENT", "ACP_COMMERCE"}
     pend = {ns for ns, _p in V.pending()}
-    assert pend <= six and V.verify() == [], (pend, V.verify())
+    #  CHANGED ON PURPOSE by G93 (W3425): since the Owner's sitting G (23 Dec 2026) only MCP's is pending
+    assert pend == {"MCP"} and V.verify() == [], (pend, V.verify())
     for ns in sorted(six):
         if ns in pend:
             with pytest.raises(V.Refused, match="pending"):
@@ -208,7 +215,10 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
     for ns in ("WORKSTATION_LEGACY_A2A_V3", "WORKSTATION_LEGACY_ACP_V3"):
         assert V.schema(ns).is_file()
     assert V.sha256_lf(b"a\r\nb\n") == V.sha256_lf(b"a\nb\n")
-    root = _copy_tree(tmp_path)
+    #  CHANGED ON PURPOSE by G93: the vendoring legs start from a copy in which A2A is pending again, as it was
+    root = _copy_tree(tmp_path, pending=("A2A",))
+    with pytest.raises(V.Refused, match="pending"):
+        V.schema("A2A", root)
     src = tmp_path / "upstream.json"
     good = json.dumps({"title": "A test schema", "type": "object",
                        "properties": {"id": {"type": "string"}}}).encode("utf-8")

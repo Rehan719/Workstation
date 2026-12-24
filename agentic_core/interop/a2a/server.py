@@ -19,7 +19,7 @@ and tasks/list read the caller's own tasks; tasks/cancel ends the caller's own (
 answers as server-sent events, each with its id, from the task's event log (G32, W3309: stream.py); tasks/resubscribe
 answers the events after the caller's Last-Event-ID; push/set records a push configuration (A2A_PUSH, off; the peer
 row's own loopback endpoint only: push.py), and the push receiver is mounted only while A2A_PUSH is "true" too. Every answer is checked against the vendored A2A schema as the request was (types.
-vendored_refusal): while the schema is pending (the Owner's sitting (1)), every method answers that it is pending.
+vendored_refusal): were the schema pending, missing or changed, every method would answer the register's refusal.
 
 Nothing here connects outward, approves, pays, publishes or changes a person's records. Nothing a peer sends is
 echoed back or reaches a model."""
@@ -124,7 +124,7 @@ async def rpc_push_set(call, identity, admission=None):
     """push/set (CreateTaskPushNotificationConfig): only while A2A_PUSH is exactly "true", only for the caller's own
     task, only to the peer row's own loopback endpoint (push.configure); the key is answered once."""
     try:
-        out = PU.configure(identity["peer_id"], call.params["taskId"], call.params["pushNotificationConfig"]["url"])
+        out = PU.configure(identity["peer_id"], call.params["taskId"], call.params["url"])
     except PU.Refused as r:
         return call.refusal(r.status, r.code, r.text) if r.status != 400 else \
             call.error_answer(T.Invalid(r.code, r.text, r.status))

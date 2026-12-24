@@ -282,9 +282,10 @@ def test_g66_admission_the_owners_terminal_command_writes_only_the_dated_admissi
     monkeypatch.setattr("builtins.input", lambda prompt="": other)
     assert adm3.main(["admit", other]) == 2 and "not a source of the source-fetch lane" in capsys.readouterr().out
     assert p3.read_bytes() == before
-    #  a retrieval row of the scholarly lane (not a source-fetch source) is refused too
-    monkeypatch.setattr("builtins.input", lambda prompt="": "retrieval_crossref")
-    assert adm3.main(["admit", "retrieval_crossref"]) == 2 and \
+    #  CHANGED ON PURPOSE by G93 (W3425, FU-2297): a scholarly row with an operating row is taken now (test_g93_); one
+    #  with no operating row is still refused
+    monkeypatch.setattr("builtins.input", lambda prompt="": "retrieval_openalex")
+    assert adm3.main(["admit", "retrieval_openalex"]) == 2 and \
         "not a source of the source-fetch lane" in capsys.readouterr().out
     assert p3.read_bytes() == before
     try:

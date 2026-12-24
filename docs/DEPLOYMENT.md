@@ -1141,7 +1141,9 @@ and against the variables `startup.sh` passes. This guide names these settings; 
   typed again, and writes only `admission` true and `admission_decision` {by the Owner, on today} in
   `docs/PERMITTED_USE.json`; it never reads or writes the key), and
   `python scripts/source_admission.py withdraw retrieval_sunnah_hisn` to withdraw it (admission false, dated). It refuses
-  in an AI agent's session and when its input is not typed at a terminal. The selector
+  in an AI agent's session and when its input is not typed at a terminal. G93: the same command, by the same rules,
+  takes a scholarly source that has an operating row (`admit retrieval_crossref`, `admit retrieval_europe_pmc`); that
+  sends nothing by itself (SCHOLARLY_RETRIEVAL, the source's terms row and the hold still stand). The selector
   (`python scripts/hisn_select.py --as <account>`, WS_LOOP_WORKER=on and SOURCE_FETCH=true for that one run) reads the
   list of topics in pages of 100. G67 (the same sitting, its second failure): Hisn al-Muslim is ONE book holding 132
   chapters, and the topics are those chapters; its entries are 1 to 267 and 75a. THE FIRST STEP OF THE OWNER'S NEXT

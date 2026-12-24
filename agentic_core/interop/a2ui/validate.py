@@ -21,8 +21,8 @@ object {id, component, children?, ...props}; a prop is a literal or, where the c
   - a button names an action id of the registry (its label is the registry's, drawn by the page, never the payload's);
   - and the trusted-surface guard (trusted.py) finds no action of a trusted kind and no approval vocabulary.
 
-THE VENDORED SCHEMA (A2UI 1.0, eleven files, FU-2868): the register names a release of files, and while they are
-pending (the Owner vendors them at a sitting) `schema` says so; the catalogue rules above are the gate either way, and
+THE VENDORED SCHEMA (A2UI 1.0, eleven files, FU-2868): the register names a release of files, vendored whole at
+the Owner's sitting G (23 Dec 2026); `schema` says the release's state (no surface is checked against it: FU-2909); the catalogue rules above are the gate either way, and
 they are narrower than the schema (only this platform's components, props and limits).
 
 Nothing here renders, fetches, executes or reaches a model; it reads a payload and answers."""
