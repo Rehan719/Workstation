@@ -57,7 +57,8 @@ OWNER_GATES = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.
                "P16.30", "P16.31") + tuple(f"P17.{n}" for n in range(37, 47))
 #  the gates left open, each with the open rows that say why (FU-3033 and FU-3034 are placeholders the landing renumbers)
 #  (P16.27's gate waits for P16.18's readers and switch, FU-2373; P17.37's for G77's FU-3001; FU-2875 is the Owner's)
-G64B_OPEN = {"P16.27": ("FU-2382", "FU-3033"), "P17.37": ("FU-2804", "FU-3001"),
+#  CHANGED ON PURPOSE (24 Dec 2026): G77 (W3420) closed FU-3001, so P17.37's gate is held open by FU-2804 alone.
+G64B_OPEN = {"P16.27": ("FU-2382", "FU-3033"), "P17.37": ("FU-2804",),
              "P17.38": ("FU-2805", "FU-2844", "FU-2875"), "P17.39": ("FU-2806", "FU-3034")}
 
 
