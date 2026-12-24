@@ -84743,6 +84743,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/forecast_rule.py",
      "agentic_core/config.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/envelope.py"
