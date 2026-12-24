@@ -628,6 +628,9 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     Sitting E (23 Dec 2026, Twenty v2.74.0): the load worked; the live test read "differs" only by fields the release
     answers and the recording lacked, and the cursors' kinds. G78 made the recording carry them; the next retry
     starts act 8 from step 1, as everything was removed.
+    Ruled on 23 Dec 2026 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A26):
+    act 8 runs in the automatic test system with made-up records: moved to round G100, which closes this row and
+    FU-2962.
     FU-2962 (G69, the sitting of 21 Dec 2026): act 8's ERP half (ERPNext) needs about 25 GB free disk and more than
     8 GB of memory, more than the laptop has; choose another machine, or a cloud worker with Docker, to run steps 14
     to 25 on. Default if you say nothing: the ERP stays off and its adapter runs on its recording only.
@@ -641,6 +644,8 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     FU-2978 (G60, W3127) and FU-2979 (G60, W3128): at a sitting, if you choose, pin the lineage library's and DuckDB's
     own environments with scripts/worker_lock.py; a round then writes or runs their adapters. Default if you say
     nothing: both locks stay pending, and neither library is started.
+    Ruled on 23 Dec 2026 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A3):
+    yes, for both, the test system installs each in its own folder and runs its check: moved to round G102.
     FU-3042 (G96, your word of 23 Dec 2026): the pulled sources' drivers (an SFTP client, PostgreSQL and
     MySQL/MariaDB) have no environment of their own. At a sitting, if you choose, pin each driver's worker lock
     (scripts/worker_lock.py); a round then registers its adapter behind the worker runner. Default if you say
@@ -10488,7 +10493,7 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       for the walk's measure. Not marked done (its review).
  P6 COMPLETION RECORDS (G57; rendered from docs/P6_RECORDS.json by scripts/render_vision_carried.py):
       As of 2026-12-23. Each item: its state, every guard it cites (its own text's and its rounds'), the holds its
-      register rows name, and its open rows. COMPLETE only with no open row, nothing not built and every guard found; 6
+      register rows name, and its open rows. COMPLETE only with no open row, nothing not built and every guard found; 7
       of 21 are COMPLETE by that rule, so Phase 6 is not COMPLETE and P5.22's gate stays shut. Nothing here marks an
       item done or releases a hold.
       P6.1 Identity and roles: a second factor, an outside sign-in, the teacher role, institutions: COMPLETE. built and
@@ -10516,7 +10521,7 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       G51, G70. Guards: test_g51_, test_g70_, test_w1914_, test_w1915_. Holds: H14, H64, H65. Open rows: FU-2933.
       P6.8 Live teaching on the shared live core: NOT COMPLETE. built and held (H15): recording and transcription held
       for a recording policy. Rounds: G17, G52, G70. Guards: test_fu2718_, test_g52_, test_g70_, test_w1916_,
-      test_w1917_. Holds: H15. Open rows: FU-2895, FU-2898.
+      test_w1917_. Holds: H15. Open rows: FU-2895.
       P6.9 Immersive learning: NOT COMPLETE. built and held: clauses 1 and 3 (W1918), 2 (G53); X17's AR overlay waits
       for P6.16's calibration (FU-2173, the Owner's). Rounds: W1918, G53. Guards: test_g53_, test_w1918_, test_w1919_.
       Holds: H16. Open rows: FU-2829.
@@ -10533,8 +10538,8 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       P6.14 Simulation, the Forge facilities, regulation that regulates, and the phase's records: NOT COMPLETE. built:
       clauses 1-2 (G55), 3-4 (G57); the regulation behind WORKSTATION_REGULATION, off. Rounds: G55, G57. Guards:
       test_g55_, test_g57_, test_w1925_, test_w1927_. Holds: none. Open rows: FU-2965.
-      P6.15 An enterprise's customers: NOT COMPLETE. built (G56): made-up customers only. Rounds: G56, W-ERASE. Guards:
-      test_g56_, test_w1926_. Holds: none. Open rows: FU-2922.
+      P6.15 An enterprise's customers: COMPLETE. built (G56): made-up customers only. Rounds: G56, W-ERASE. Guards:
+      test_g56_, test_w1926_. Holds: none. Open rows: none.
       P6.16 Scoring a recitation (X1, X2): NOT COMPLETE. built and held (H21); every take answers not assessed until the
       acoustic model is installed (FU-2163) and calibrated on teacher-marked recitations (FU-2173), the Owner's. Rounds:
       W1951, W1952, G53. Guards: test_g53_, test_w1951_, test_w1952_, test_w1953_. Holds: H21. Open rows: FU-2163,
@@ -15164,6 +15169,11 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       WHEN: before the final audit: a build item, wholly delivered before it; P5.22's gate waits for it (its dated
       line of W3024); its activation, where it has one, stays off until the Owner says.
       ROUNDS: BM-22 (two reviews); briefs W3123.
+      COMPLETION NOTES (G89, FU-2746): THE KEY HOLDER'S LIMIT, ACCEPTED. The keyed digests and seals of the
+      migration (HMAC-SHA256 under the mandate's secret key, migrations/keys/<mandate_id>.key on the server) hide a
+      short customer id from anyone without the key, NOT from whoever holds the server's key: such a holder can try
+      every value of a short id; they already hold the records the digest stands in for. These digests are never
+      called anonymous or anonymisation; a whole mandate's erasure removes the key, after which none can be matched.
  P16.26 ✅ DONE W3129 IMPORTING A REAL CUSTOMER'S RECORDS ONLY ON THE OWNER'S WORD.
       [chartered W3024 · W3129 · the BMAF v3.0 design of 6 Dec 2026]
       STATEMENT: Sign-in on (the Owner's switch); the two isolation rows the design names closed; a signed
