@@ -685,6 +685,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3102 (G126, 24 Dec 2026): a local Python scan names 158 advisories in 19 pinned packages (18 in the release
     image). Write the Python dependency record (sitting (1), `scripts/dependency_audit.py --write-pip --online`) and
     decide on the lock. Default if you say nothing: no lock change; the scan stays a dated note.
+  - FU-3110 and FU-3111 (G121, 24 Dec 2026): the release list keeps tinypool's and vitest's critical advisories open
+    while the dependency audit records both fixed (23 Dec, vitest 4). Read the audit's entries and sign the two items
+    off, or have a round bring their words to the audit's. Default if you say nothing: both stay open.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

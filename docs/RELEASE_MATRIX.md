@@ -1,0 +1,104 @@
+# The release matrix: what each regulatory row touches
+
+Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold's census facts) and `docs/REGULATORY_APPLICABILITY.json`; not edited by hand. Information for the Owner, not advice: a touch says a professional's answer is asked for that hold, never that an obligation applies or does not. Every regulatory item of `docs/BEFORE_PUBLIC_RELEASE.json` still names no hold, so each still gates every hold until a later round scopes it on the Owner's word.
+
+## By row
+
+| Row | Jurisdiction | Status | Every hold | Holds | Also |
+| --- | --- | --- | --- | --- | --- |
+| uk-osa-user-to-user | UK | unresolved | no | H04, H05, H06, H11, H12, H14, H15, H17, H21, H28, H32, H35, H38, H44, H48, H50, H55, H58, H59, H60, H64, H65, H67 | - |
+| uk-childrens-code | UK | unresolved | yes | H01, H02, H03, H17, H21, H24, H58, H63 | - |
+| uk-dp-fee | UK | unresolved | yes | - | - |
+| uk-dp-dpia | UK | unresolved | no | H01, H02, H03, H04, H05, H06, H07, H08, H09, H11, H12, H13, H14, H15, H16, H17, H18, H19, H20, H21, H22, H23, H24, H27, H28, H29, H30, H32, H34, H35, H37, H42, H43, H51, H52, H53, H54, H55, H58, H61, H62, H63, H64, H65 | - |
+| uk-dp-complaints | UK | unresolved | yes | - | - |
+| uk-care-intended-purpose | UK | unresolved | no | H07 | Care's tools and any clinical score |
+| uk-law-reserved | England and Wales | unresolved | no | H54 | the Law pages |
+| uk-money-simulated-wst | UK | unresolved | no | H18, H26, H31, H36, H38 | - |
+| uk-money-subscription | UK | unresolved | no | H25, H31, H36 | - |
+| uk-money-marketplace | UK | unresolved | no | H25, H38 | - |
+| uk-money-custody | UK | unresolved | no | H18, H25 | - |
+| uk-money-investment | UK | unresolved | no | H20, H25 | the economy's capital fund (virtual) |
+| uk-money-tokenisation | UK | unresolved | no | H25 | - |
+| uk-money-swf | UK | unresolved | no | H25 | - |
+| uk-incorporation-trigger-1 | UK | unresolved | no | H25, H31, H36, H38 | - |
+| eu-ai-act | EU | unresolved | yes | - | - |
+| eu-cyber-resilience | EU | unresolved | yes | - | - |
+
+## By hold
+
+| Hold | Shares between people | Data classes | Activities | Rows (beside every-hold rows) |
+| --- | --- | --- | --- | --- |
+| H01 | no | religious, children | - | uk-dp-dpia |
+| H02 | no | religious, children | - | uk-dp-dpia |
+| H03 | no | religious, children | - | uk-dp-dpia |
+| H04 | yes | religious, recording | - | uk-osa-user-to-user, uk-dp-dpia |
+| H05 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
+| H06 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
+| H07 | no | health | care | uk-dp-dpia, uk-care-intended-purpose |
+| H08 | no | religious, recording | - | uk-dp-dpia |
+| H09 | no | religious | - | uk-dp-dpia |
+| H10 | no | - | - | - |
+| H11 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
+| H12 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
+| H13 | no | religious, posted_words | - | uk-dp-dpia |
+| H14 | yes | religious, posted_words | - | uk-osa-user-to-user, uk-dp-dpia |
+| H15 | yes | religious, recording | - | uk-osa-user-to-user, uk-dp-dpia |
+| H16 | no | religious | - | uk-dp-dpia |
+| H17 | yes | religious, children | - | uk-osa-user-to-user, uk-dp-dpia |
+| H18 | no | religious, money | money:virtual-wst, money:held-for-another | uk-dp-dpia, uk-money-simulated-wst, uk-money-custody |
+| H19 | no | religious | - | uk-dp-dpia |
+| H20 | no | religious, money | money:investment | uk-dp-dpia, uk-money-investment |
+| H21 | yes | religious, children, recording | - | uk-osa-user-to-user, uk-dp-dpia |
+| H22 | no | religious, posted_words | - | uk-dp-dpia |
+| H23 | no | religious, posted_words | - | uk-dp-dpia |
+| H24 | no | children | - | uk-dp-dpia |
+| H25 | no | money | money:real | uk-money-subscription, uk-money-marketplace, uk-money-custody, uk-money-investment, uk-money-tokenisation, uk-money-swf, uk-incorporation-trigger-1 |
+| H26 | no | money | money:virtual-wst | uk-money-simulated-wst |
+| H27 | no | religious, recording | - | uk-dp-dpia |
+| H28 | yes | religious, recording | - | uk-osa-user-to-user, uk-dp-dpia |
+| H29 | no | religious | - | uk-dp-dpia |
+| H30 | no | religious | - | uk-dp-dpia |
+| H31 | no | money | money:virtual-wst, money:charging | uk-money-simulated-wst, uk-money-subscription, uk-incorporation-trigger-1 |
+| H32 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
+| H33 | no | - | - | - |
+| H34 | no | religious | - | uk-dp-dpia |
+| H35 | yes | religious, posted_words | - | uk-osa-user-to-user, uk-dp-dpia |
+| H36 | no | money | money:virtual-wst, money:charging | uk-money-simulated-wst, uk-money-subscription, uk-incorporation-trigger-1 |
+| H37 | no | religious | - | uk-dp-dpia |
+| H38 | yes | money | money:virtual-wst, money:sale | uk-osa-user-to-user, uk-money-simulated-wst, uk-money-marketplace, uk-incorporation-trigger-1 |
+| H39 | no | - | - | - |
+| H40 | no | - | - | - |
+| H41 | no | - | - | - |
+| H42 | no | religious | - | uk-dp-dpia |
+| H43 | no | religious, recording | - | uk-dp-dpia |
+| H44 | yes | posted_words | - | uk-osa-user-to-user |
+| H45 | no | - | - | - |
+| H46 | no | - | - | - |
+| H47 | no | - | - | - |
+| H48 | yes | - | - | uk-osa-user-to-user |
+| H49 | no | - | - | - |
+| H50 | yes | - | - | uk-osa-user-to-user |
+| H51 | no | religious, posted_words | - | uk-dp-dpia |
+| H52 | no | religious, location | - | uk-dp-dpia |
+| H53 | no | religious | - | uk-dp-dpia |
+| H54 | no | religious | law | uk-dp-dpia, uk-law-reserved |
+| H55 | yes | religious | - | uk-osa-user-to-user, uk-dp-dpia |
+| H56 | no | - | - | - |
+| H57 | no | - | - | - |
+| H58 | yes | religious, posted_words, children | - | uk-osa-user-to-user, uk-dp-dpia |
+| H59 | yes | posted_words | - | uk-osa-user-to-user |
+| H60 | yes | - | - | uk-osa-user-to-user |
+| H61 | no | religious | - | uk-dp-dpia |
+| H62 | no | religious | - | uk-dp-dpia |
+| H63 | no | children | - | uk-dp-dpia |
+| H64 | yes | religious, posted_words | - | uk-osa-user-to-user, uk-dp-dpia |
+| H65 | yes | religious, location | - | uk-osa-user-to-user, uk-dp-dpia |
+| H66 | no | - | - | - |
+| H67 | yes | posted_words | - | uk-osa-user-to-user |
+| H68 | no | - | - | - |
+| H69 | no | - | - | - |
+
+## Findings
+
+- a critical advisory open on the npm package tinypool: the list says open, the dependency audit says fixed (2026-12-23) (FU-3110); the Owner's sign-off of the item; nothing is closed here.
+- a critical advisory open on the npm package vitest: the list says open, the dependency audit says fixed (2026-12-23) (FU-3111); the Owner's sign-off of the item; nothing is closed here.

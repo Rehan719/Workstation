@@ -20,7 +20,20 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "opens for review accounts only; made-up children only; the scholar's approval and the Owner's release are still asked for everyone else",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "children"
+    ],
+    "activities": [],
+    "why": {
+     "children": "the children's tools, used by a child's account",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H02",
@@ -37,7 +50,20 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "unapproved rules are not shown, only counted as not shown; made-up children only; a review account approves and releases nothing (the scholar's own account approves a rule, the Owner's command releases the pack)",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "children"
+    ],
+    "activities": [],
+    "why": {
+     "children": "the tajwid companion is a children's tool (its routes are under /qep/children)",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H03",
@@ -54,7 +80,22 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "made-up children only; numbered children, never named; never one child's count",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "children"
+    ],
+    "activities": [],
+    "why": {
+     "children": "a circle total for numbered children",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {
+     "shares": "a total over numbered children shown to their circle: no person's content reaches another (never one child's count)"
+    }
+   }
   },
   {
    "id": "H04",
@@ -67,7 +108,20 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "the review account's own recordings, with consent",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious",
+     "recording"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "a recording one person shares with their circle's educator, kept 30 days",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H05",
@@ -81,7 +135,19 @@
    "opens_for_review_accounts": true,
    "review_note": "marked 'wording not reviewed'",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "the educator's attestation is shown to a learner",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H06",
@@ -95,7 +161,19 @@
    "opens_for_review_accounts": true,
    "review_note": "on the made-up scheme",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "a judged event among a circle's members",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H07",
@@ -111,7 +189,21 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "as built",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "health"
+    ],
+    "activities": [
+     "care"
+    ],
+    "why": {
+     "health": "the wellbeing record is health data",
+     "care": "a wellbeing record a person keeps of their week, read beside Care's medical-purpose question"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H08",
@@ -128,7 +220,19 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "after the review account's own opt-in; a review account may opt in to the draft wording before the Owner approves it, marked as such (the Owner's ruling of 2026-11-28 ~20:45 UK); everyone else waits for the Owner's approval of the wording and the Owner's sign-off of the Privacy Policy and Terms",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "recording"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H09",
@@ -147,7 +251,18 @@
    "review_note": "shown as 'draft, not approved by a scholar' in a reviewer view only (question 52)",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
    "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built (as written for M24; prompts and duas: G50, at the end of this row). Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate. Lessons written by a named author and their explanations (W1905, P6.3): GET /api/v1/qep/authored-lessons shows a lesson only in a version a rostered scholar approved at lesson:<id>:v<n>, and an explanation only at explanation:<id>.<passage>:v<n>; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the learner's side is held from the public by its own hold. The lesson player (W1906, P6.3): GET /api/v1/qep/player/{qep_lesson_id} plays a review account the version in review beside the approved one, marked 'draft, not approved by a scholar', in a reviewer view; the tracks, the player and the record of completion are held from the public by their own hold The letters' articulation texts and figures (W1918, P6.9): GET /api/v1/qep/immersive/articulation shows a letter's point, group, text and figure only in the exact form a rostered scholar approved at articulation:<letter id>:v<n>, so none is shown; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the view itself is held from the public by its own hold (H16). Reflection prompts, duas and rights and relationships guidance (G50: W1912 and W1913, P6.6): GET /api/v1/qep/reflection/prompts, GET /api/v1/qep/worship/duas and GET /api/v1/qep/worship/guidance show a prompt, a topic of ayat (references only) or a guidance text only in the exact form a rostered scholar approved at its versioned key (reflection-prompt, ayat-topic, guidance-text :<id>:v<n>), so none is shown and none is entered; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; no dua is shown until a licensed source of duas is recorded in docs/SOURCES.json; each is held from the public by its own hold (H51, H53, H54).",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H10",
@@ -164,7 +279,14 @@
    "released_on": null,
    "opens_for_review_accounts": false,
    "review_note": "never opened here: sign-in happens before an account is known; shown in the tests' own process with a stand-in provider (test_g46_); adults only, the provider receives sign-in alone, an account is found by a link its holder made and never by an email address",
-   "held_text": "built, held from the public and from review accounts"
+   "held_text": "built, held from the public and from review accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {}
+   }
   },
   {
    "id": "H11",
@@ -181,7 +303,19 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account that is the circle's educator makes up to five circles of its own (G49, P6.5 clause 2), each circle's facts its own; a second educator is named by no one (G46: the cap of one educator is the Owner's ruling of 2026-11-22, decision 18) and its held answer is shown only",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "an educator and the learners of more circles share assignments and records",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H12",
@@ -198,7 +332,19 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "opt-in, adults only and private to one circle: shown to its educator and to its learners who chose to be on it, ordered by this week's assignments marked done (dated facts, never a recitation score); no badge or streak on it; never a child's account (X5)",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "a circle's board shown to its educator and to its learners who chose to be on it",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H13",
@@ -216,7 +362,19 @@
    "opens_for_review_accounts": true,
    "review_note": "an empty list said as empty: no scholar has supplied the aspect list (religious_domain/reflection/fitrah.py ASPECTS is empty), so the aid offers no aspect and says so; an aspect is offered only when it names the scholar who supplied it and a scholar on the roster approved its exact words (fitrah-aspect:<id>:v<n>); the learner's own words only, private to them, exportable, deletable and erased with the account; never a score, a number, a rank, a trait stored or a comparison (X7); never a child's account",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "posted_words"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a reflection aid over a religious teaching, and a learner's own entries"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H14",
@@ -235,7 +393,20 @@
    "review_note": "as built: a question is a signed-in adult's own words; only a scholar on the roster, from their own plain account (never the administrator's, a child's, a tester's or one of the Owner's review accounts), reads the queue and writes an answer; an answer is shown under the scholar's name only once that scholar releases its exact version through the scholar review's gate; before then one of the Owner's review accounts sees it marked 'draft, not approved by a scholar'; no model asks, answers or rewrites; the surface says no scholar is verified",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
    "delivery": "religious",
-   "built_part": "G51 (W1915, P6.7 clause 3): the question queue, the scholar's versioned answers (scholar-answer:<question>:v<n>, surface ask-a-scholar), their release by the answering scholar at /decide with the fingerprint of the text, and the published answers under the scholar's name with no asker named; no child joins (403 and child mode's floor)"
+   "built_part": "G51 (W1915, P6.7 clause 3): the question queue, the scholar's versioned answers (scholar-answer:<question>:v<n>, surface ask-a-scholar), their release by the answering scholar at /decide with the fingerprint of the text, and the published answers under the scholar's name with no asker named; no child joins (403 and child mode's floor)",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious",
+     "posted_words"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "a person's question is read by a scholar and the answer published under the scholar's name",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H15",
@@ -252,7 +423,20 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "no media relay is hosted (MQ15): a live meeting works browser to browser on the platform's own network, host candidates only; recording and transcription stay held for every account (\"held: no recording policy is approved\"); the store holds made-up synthetic signals only, made by the machine's command; never a child's account; live teaching (G52): a session is led by the circle's onboarded teacher for learners of their own circle only, never a child's account; captions are typed by people; recording, transcription and X16's live transcription are held for every account, review accounts included, and the teaching records hold made-up items only",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious",
+     "recording"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "a live session: people see, hear and share screens and materials with each other",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H16",
@@ -270,7 +454,18 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (W1958's child mode does not add it in this round); a review account sees each letter's text and figure not approved by a scholar marked 'draft, not approved by a scholar' (H09's form), approves nothing, and its palace carries the review mark; W1919: each setting's narrative is shown only as a scholar on the roster approved its exact form, each paragraph from a current register row; none is written (fails closed), and a review account sees the draft banded with what keeps it from a learner",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H17",
@@ -287,7 +482,21 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "made-up children only; the guardian sees its own children's facts only (portions it noted, minutes of each sitting), never a score, a rank or a comparison; limits and theme are the guardian's; the digest is in the app only, never emailed or pushed; a child signs in only through its guardian's device session or a one-time code its guardian issues (H24 asked for the child)",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious",
+     "children"
+    ],
+    "activities": [],
+    "why": {
+     "children": "the guardian link and parental insights are about a child",
+     "shares_between_people": "a guardian reads a child's sittings and notes portions for the child: one person's record shown to another (whether that is user-to-user is the professional's question)",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H18",
@@ -304,7 +513,24 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "virtual WST only; QEP's own ledger, never the Workstation's books or the Capital Fund; the published books aggregate only, closed months, at least five givers behind each figure shown; no donor or learner named; no registered status claimed",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "money"
+    ],
+    "activities": [
+     "money:virtual-wst",
+     "money:held-for-another"
+    ],
+    "why": {
+     "money:virtual-wst": "donations in virtual WST",
+     "money:held-for-another": "gifts held in QEP's trust's ledger for QEP (virtual)",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H19",
@@ -321,7 +547,20 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a made-up institution only; launch only: no grade passback, no learner data returned, nothing in the launch message about a person kept; adults only; a signed launch message verified with the registration's key and a replay refused",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {
+     "shares": "a launch from an institution's platform carries no person's content to another (no grade passback, no learner data returned)"
+    }
+   }
   },
   {
    "id": "H20",
@@ -338,7 +577,22 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "labelled proposed, not established, until the Owner's dated record (the Owner's command alone); no body or division names a person",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "money"
+    ],
+    "activities": [
+     "money:investment"
+    ],
+    "why": {
+     "money:investment": "governance records of QEP's trust and a contributor's expression of interest, labelled proposed",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H21",
@@ -356,7 +610,22 @@
    "opens_for_review_accounts": true,
    "review_note": "every result labelled 'AI-generated, not reviewed by a teacher/scholar' with its scope, confidence and sources (W1953; a teacher's review is optional, a later spot-check, never a gate); a rule not calibrated never reaches a learner or a child; the child's form only for a made-up child in child mode (H24), its guardian told at sign-up, the consent naming it, the guardian's switch asked at every request, nothing kept; X2's practice competitions for adults only, held closed until a real marking scheme is read, prizes judged by people; never a rank or a comparison; nothing of a take or its findings is kept; a review account approves, marks or releases nothing",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious",
+     "children",
+     "recording"
+    ],
+    "activities": [],
+    "why": {
+     "children": "child mode's recording route gives a made-up child's form (after H24)",
+     "shares_between_people": "a recitation result inside a circle's event is read by its educator (a teacher's optional spot-check)",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H22",
@@ -374,7 +643,19 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account asks a question and reads the answer: drafted by the platform's own model only from the approved corpus (scholar-approved explanations, the named 1930 rendering as cached, the verified text by reference), every sentence cited and checked against its source or the whole answer blocked, labelled AI-generated with its sources; a ruling on the asker's own case refused with a pointer to a local scholar; an answer type the generated calibration report does not show is not shown (none is today); a scholar on the roster may review an answer later (name and date shown, every edit kept), never a gate; never a child's account here (a child asks only through child mode, behind the guardian's switch and H24); it approves, releases and edits nothing",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "posted_words"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H23",
@@ -392,7 +673,19 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account asks a theme or names a passage and reads the answer: passages the platform's own model selected, each quoted by reference through W1956's renderer (withheld while no dataset is pinned), the named 1930 rendering fetched by its own route, and only explanations a scholar on the roster approved, else \"no approved explanation yet\"; a ruling question is routed to Ask a Scholar (P6.17); never a child's account; nothing of a request is kept; it approves, releases and edits nothing",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "posted_words"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H24",
@@ -408,7 +701,18 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "made-up children only, made by the Owner's command on the machine; no child account is made any other way",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "children"
+    ],
+    "activities": [],
+    "why": {
+     "children": "child accounts (under 13)"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H25",
@@ -424,7 +728,20 @@
    "released_on": null,
    "opens_for_review_accounts": false,
    "review_note": "never opened here: a tree switch, off; money is reviewed in virtual WST; QEP's real-money rail (X13, W1921, merged round G56: agentic_core/economy/qep_trust.py real_money_gift) is built and held behind it and refuses in every case",
-   "held_text": "built or to be built, held from the public and from review accounts"
+   "held_text": "built or to be built, held from the public and from review accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "money"
+    ],
+    "activities": [
+     "money:real"
+    ],
+    "why": {
+     "money:real": "real-money operation, off at launch"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H26",
@@ -440,7 +757,20 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "virtual WST only; a seat holds a display label and an account id only; every pay run still held for a person's explicit decision at Change Control",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "money"
+    ],
+    "activities": [
+     "money:virtual-wst"
+    ],
+    "why": {
+     "money:virtual-wst": "an entity's virtual pay runs, in virtual WST"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H27",
@@ -458,7 +788,19 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account; a review account's recording stays in its tab and is never sent, kept or scored; its offline record is its own, encrypted on the device",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "recording"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H28",
@@ -475,7 +817,20 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's or a reviewer's account; a review account names no educator (the Owner's command does), approves and releases nothing, and its own recordings are shared only after its own opt-in",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious",
+     "recording"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "the teaching circle: assignments, the share record and the shared recording between an educator and learners",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H29",
@@ -493,7 +848,18 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only, Q-B1); a review account's map counts only its own reviews, and its imported plan carries the review mark",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H30",
@@ -511,7 +877,18 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account sees the screen only where it reads the items (on the roster); it never approves, returns or releases anything (refused at /decide and /pack/decide), and the screen decides nothing",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H31",
@@ -528,7 +905,22 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "virtual terms only: a choice says under which catalogue version an entity's prices would be read; nothing is charged, and a version not in force (v2 while proposed) cannot be chosen",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "money"
+    ],
+    "activities": [
+     "money:virtual-wst",
+     "money:charging"
+    ],
+    "why": {
+     "money:virtual-wst": "price terms read in virtual WST",
+     "money:charging": "an entity owner's chosen price terms: what a real charge would be read under"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H32",
@@ -546,7 +938,19 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only; no child takes part or is placed); a review account sees and acts on its own records only and never approves, attests or releases anything: the educator named by the Owner's command attests, a scholar on the roster approves the wording",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "the circle's extras: the educator's pinned note, the attestation, the circle's shared total and the judged event",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H33",
@@ -563,7 +967,14 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account composes only for its own entities and approves nothing; a religion or care entity's section is composed only by the platform's own model, whatever account asks",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {}
+   }
   },
   {
    "id": "H34",
@@ -581,7 +992,18 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account's model answers quote the Qur'an by reference and pass the gate (never a child's account); while no dataset is pinned every Arabic run is withheld and logged, and the renderer says no dataset is pinned; it approves and releases nothing",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed; with sign-in off no account is signed in, so the Arabic floor applies (no Qur'an Arabic is quoted by reference); a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H35",
@@ -599,7 +1021,20 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only, Q-B1); a review account sees drafts in a reviewer view only, banded, and never approves, releases or writes a lesson; its requests carry the review mark",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious",
+     "posted_words"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "a learner's request for an explanation is answered by a scholar's approved text",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H36",
@@ -616,7 +1051,22 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "virtual terms only: the page states the terms, the free list and an entity's month of AI work; no operating price is shown to a non-administrator, and nothing is charged or offered",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "money"
+    ],
+    "activities": [
+     "money:virtual-wst",
+     "money:charging"
+    ],
+    "why": {
+     "money:virtual-wst": "the terms and allowance in virtual units",
+     "money:charging": "the pricing page, the estimator and an entity's terms: what the platform would charge"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H37",
@@ -634,7 +1084,18 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only, Q-B1); a review account is played drafts in a reviewer view only, banded, and never approves or releases a lesson; its completions and records of completion carry the review mark and are left out of every total",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H38",
@@ -651,7 +1112,23 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "virtual WST only: the buyer's token ledger is debited, the seller's entity records the sale as a revenue event and the deliverable's declared cost once; no real money moves",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "money"
+    ],
+    "activities": [
+     "money:virtual-wst",
+     "money:sale"
+    ],
+    "why": {
+     "money:virtual-wst": "a sale in virtual WST",
+     "money:sale": "one person's listing bought by another",
+     "shares_between_people": "a listing one entity's owner made is read and bought by another person"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H39",
@@ -668,7 +1145,14 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "the stop is never held (a stop that waited on this register could not be relied on); no route or command raises the mode: a raise is a Board-ratified Change Control change applied by its implement step",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {}
+   }
   },
   {
    "id": "H40",
@@ -685,7 +1169,16 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "both reads write nothing; no ATS action is built on what they say (A03 reads the observations, A06 the services)",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {
+     "health": "'health' is the service health beat, not a person's health"
+    }
+   }
   },
   {
    "id": "H41",
@@ -702,7 +1195,14 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account; focus mode and saved layouts joined this row when D04 built them (W2406, merged round G12): for every other account the shell's layout lives for the visit only and focus mode is not offered; the dark lift, the 12px floor and reduced motion are defect fixes for every account and are not held",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {}
+   }
   },
   {
    "id": "H42",
@@ -720,7 +1220,18 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account types English words or Arabic letters and reads the passages whose fetched text holds them, each the source's own text at its passage id with its credit and register rows, in the Qur'an's order; a ruling question is answered with no passage and the scholar's route; nothing typed is kept; never a child's account in this phase",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H43",
@@ -738,7 +1249,19 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account sees the platform's avatar in its fixed calm appearance, the links to approved material its own holds open, and the search; a ruling question is refused with the scholar's route; spoken navigation runs only where an on-device engine is reported; nothing typed or said is kept; never a child's account in this phase",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "recording"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H44",
@@ -755,7 +1278,20 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account that is a member of an entity (its owner, or the holder of an appointed person fill in one of its seats) reads and writes that entity's channels; an administrator holding no seat is answered as for an id that names nothing; nothing is sent outside the platform; never a child's account",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "posted_words"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "organisation channels and messages between an entity's members"
+    },
+    "not": {
+     "children": "never a child's account: the route asks child mode to refuse"
+    }
+   }
   },
   {
    "id": "H45",
@@ -772,7 +1308,16 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account reads only its own notices; every kind is off until the account switches it on; nothing is sent outside the platform; never a child's account",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {
+     "children": "never a child's account: the route asks child mode to refuse"
+    }
+   }
   },
   {
    "id": "H46",
@@ -789,7 +1334,16 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "nothing is sent while the Owner's setting is off (the default) or a provider has no dated decision and current terms row; a request carries no query to the log; never a child's account",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {
+     "religious": "'scholarly' is academic retrieval, not religious content"
+    }
+   }
   },
   {
    "id": "H47",
@@ -806,7 +1360,14 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "the increments are built and held: before the Owner's Gate-4 clearance record every route answers 'design recorded; not cleared: its increments are built and held, and nothing of them runs or is shown until the Owner's Gate-4 clearance', whoever asks, so no value, case or result of the instrument is shown; a refused figure is never shown; never a child's account",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {}
+   }
   },
   {
    "id": "H48",
@@ -823,7 +1384,16 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review or a dossier is its owner's (and a review its named screeners') only, each screener blind to the others' decisions until both are recorded; no model screens, extracts or appraises, and a model's suggestion is kept as one and applied only by a person; a dossier's translation part is never advice; never a child's account",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [],
+    "activities": [],
+    "why": {
+     "shares_between_people": "a review's named screeners each record decisions on the same review, read by the others once both are recorded"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H49",
@@ -840,7 +1410,14 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a topic is its owner's only; run by hand by default; a schedule only while the Owner's switch auto_science_observe is on; notices in-app only; nothing is edited in place (an update proposal is accepted or dismissed by the person); never a child's account",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {}
+   }
   },
   {
    "id": "H50",
@@ -857,7 +1434,16 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a library is its owner's only (and their entity's, when made in its scope): an uploaded PDF and its text are never shared, sent outside the platform or given to a model outside the machine; a PDF that is too large, has too many pages, is an archive, is encrypted or carries a script or an embedded file is refused with its reason; an import makes no lookup; never a child's account",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [],
+    "activities": [],
+    "why": {
+     "shares_between_people": "a library made in an entity's scope is read by that entity's members"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H51",
@@ -875,7 +1461,19 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account reads the prompts a scholar on the roster approved (none is entered, said as empty; drafts banded 'draft, not approved by a scholar' in a reviewer view) and keeps its own private writing after sign-in and its opt-in: read only by its own account, never scored, exportable (GET /api/v1/qep/reflection/mine/export) and deletable (one entry, or everything with DELETE /api/v1/qep/reflection/mine), erased with the account; never a child's account",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "posted_words"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H52",
@@ -893,7 +1491,19 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account chooses a named method and types its place (latitude, longitude, its clock's offset): the times are calculated on its device (lib/prayerTimes.ts), no location is read and nothing about the place is sent; reminders show on the page while it is open, only when turned on; the deeds log is its own words, private, never counted, scored or watched; never a child's account",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious",
+     "location"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H53",
@@ -911,7 +1521,18 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account sees the topics a named scholar supplied and a roster scholar approved (none: said as empty; drafts banded in a reviewer view); a topic's ayat are references only, their Arabic the licensed dataset's bytes through W1956's renderer, withheld while no dataset is pinned; duas (G65) only from the kept selection's stored text, word for word with their reference, Sunnah.com and the link, and (the G65 rider, the Owner's ruling of 2026-12-18) every entry of the selection, one not yet approved labelled 'awaiting scholar approval', with the English beside the Arabic, each as stored; the public would see only the approved entries, the Arabic and the reference alone until the English's public gate opens; the selection is empty, so none is shown; nothing is composed or voiced; never a child's account",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H54",
@@ -929,7 +1550,21 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account chooses a topic among the approved texts' topics (none is entered: said as empty; drafts banded in a reviewer view); no ruling is given and no text is composed or summarised; never a child's account",
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
-   "delivery": "religious"
+   "delivery": "religious",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [
+     "law"
+    ],
+    "why": {
+     "law": "rights and relationships guidance may read as legal information; whether it is is the professional's question",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H55",
@@ -946,7 +1581,19 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "institutions are made only by the Owner's command; a made-up institution for review; one institution's people read nothing of another's (the same 404 as for no institution); never a child's or a reviewer's account; nothing is deleted",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "an institution's space: its administrator, members and circles",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H56",
@@ -963,7 +1610,14 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "ids, counts and state words only: never a result's text, a percentage or a single score; read-only",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {}
+   }
   },
   {
    "id": "H57",
@@ -980,7 +1634,14 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "adult age bands only, never a child's account; worked out only from the four stated fields, nothing inferred (X6) and nothing kept by the server; the person applies the settings on their own click",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {}
+   }
   },
   {
    "id": "H58",
@@ -997,7 +1658,22 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "while access is review-only the Owner moderates: only the administrator's account or one of the Owner's review accounts is rostered, by the Owner's command; every decision is a rostered moderator's under their name; an appeal goes to a different moderator or waits, said so; a takedown keeps the thing; nothing is deleted",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious",
+     "posted_words",
+     "children"
+    ],
+    "activities": [],
+    "why": {
+     "children": "child mode's tell-someone route is a child's report to a person",
+     "religious": "moderation of the Quran platform's community",
+     "shares_between_people": "moderation of what people post: reports, decisions and appeals between people"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H59",
@@ -1014,7 +1690,18 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "reads only words of the Owner's review accounts; local model only (kept on the platform by data_class.by_rule); never a child's words; only flags into a named moderator's queue (a census: MODEL_CALLS)",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "posted_words"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "a local model reads posted words to flag them into a moderator's queue"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H60",
@@ -1031,7 +1718,18 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "while held only the administrator's account or one of the Owner's review accounts is named translator or reviewer; people translate and a named person reviews; no model translates; no sacred text enters the workflow (X10)",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [],
+    "activities": [],
+    "why": {
+     "shares_between_people": "volunteers' proposed interface strings are approved by a reviewer and shown to everyone"
+    },
+    "not": {
+     "religious": "no sacred text enters the workflow (X10): interface strings only"
+    }
+   }
   },
   {
    "id": "H61",
@@ -1048,7 +1746,18 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "the learner's own badges only, each naming a fact they recorded (a lesson's activity, a quiz, a course's record of completion); never for recitation and never compared; never a child's account",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H62",
@@ -1065,7 +1774,18 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "off until the adult turns it on; read from the adult's own review days only (never a review's quality); shown to no one else and compared with no one; never a child's account (403)",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "religious"
+    ],
+    "activities": [],
+    "why": {
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H63",
@@ -1082,7 +1802,18 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "made-up children only: the Owner's command records a vetting (type, date, reference; never the certificate) and links a teacher only on one; nothing reads a link to give a teacher any view of a child (no circle holds a child)",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [
+     "children"
+    ],
+    "activities": [],
+    "why": {
+     "children": "a teacher's link to a child's account"
+    },
+    "not": {}
+   }
   },
   {
    "id": "H64",
@@ -1095,11 +1826,26 @@
     "asked_by": "agentic_core/api/qep_community.py (every route under /api/v1/qep/community/boards, /posts and /shares, through boards.caller)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "moderators other than the Owner's own accounts on hold H58's roster with H58 released, the privacy notice and terms of use published saying what a post keeps, and the Owner's dated release",
+   "opens_to_the_public_when": "moderators other than the Owner's own accounts on hold H58's roster with H58 released, the privacy notice and terms of use published saying what a post keeps, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "while held only the Owner's review accounts and the administrator read or post; a board's scope is asked on every read and write; no child's account joins; every post can be reported to a named moderator; no model answers; a ruling is asked of a scholar",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious",
+     "posted_words"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "community boards: posts, replies, reactions and sharing between people",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's; no child's account joins"
+    }
+   }
   },
   {
    "id": "H65",
@@ -1112,11 +1858,26 @@
     "asked_by": "agentic_core/api/qep_community.py (every route under /api/v1/qep/community/events and a board's events, through events.caller)"
    },
    "how": "gate",
-   "opens_to_the_public_when": "the privacy notice saying what an event and an RSVP keep (an address among them), boards' release (H64), and the Owner's dated release",
+   "opens_to_the_public_when": "the privacy notice saying what an event and an RSVP keep (an address among them), boards' release (H64), the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "while held only the Owner's review accounts and the administrator organise or RSVP; an address is shown only to the organiser and to people whose RSVP says going, never in a list; no child's account joins",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "religious",
+     "location"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "community events: an organiser, RSVPs and an address shown to those going",
+     "religious": "a person's use of the Quran platform records their religious practice"
+    },
+    "not": {
+     "children": "the children's access assessment its condition names is the Online Safety row's; no child's account joins"
+    }
+   }
   },
   {
    "id": "H66",
@@ -1133,7 +1894,14 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "ids, counts and three-valued words with their basis, never a percentage, a progress bar or a single score; a mandate is read only by its representative (or an administrator under a current grant, logged); from merged round G88 a person's acts (a scoped stop with its scope typed back, an administrator's peer moves, the Owner's one act for the day's held immune defences, a typed recovery action queued, a lever's rollback and its verification by another person) each a verified person's, never a review account's or a machine's, refused across entities; the review accounts read the Agent Card and the capability lifecycle's states and bases, never the evidence",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {}
+   }
   },
   {
    "id": "H67",
@@ -1150,7 +1918,20 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "while held only the Owner's review accounts that are members of an entity post or read its pair channels, and only under an agreement in force; QEP content never crosses; never a child's account; nothing is sent outside the platform",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": true,
+    "data_classes": [
+     "posted_words"
+    ],
+    "activities": [],
+    "why": {
+     "shares_between_people": "messages between the members of two entities"
+    },
+    "not": {
+     "children": "never a child's account: the route asks child mode to refuse"
+    }
+   }
   },
   {
    "id": "H68",
@@ -1167,7 +1948,16 @@
    "released_on": null,
    "opens_for_review_accounts": false,
    "review_note": "never opened by a review account: no outside MCP server is reached by anyone until the Owner's dated release; reference rows (synthetic, in-tree) are not held by it",
-   "held_text": "built or to be built, held from the public and from review accounts"
+   "held_text": "built or to be built, held from the public and from review accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {
+     "shares": "'listing' is an MCP tool listing, not a person's listing"
+    }
+   }
   },
   {
    "id": "H69",
@@ -1184,7 +1974,14 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "a review account that is not the administrator and is bound to no signatory id reads nothing (a reviewer's account is never bound, review 2 of SC01); the panel shows no record's body and makes no regulatory claim about any record",
-   "held_text": "built, held from the public, ON for review-access accounts"
+   "held_text": "built, held from the public, ON for review-access accounts",
+   "census": {
+    "shares_between_people": false,
+    "data_classes": [],
+    "activities": [],
+    "why": {},
+    "not": {}
+   }
   }
  ]
 }

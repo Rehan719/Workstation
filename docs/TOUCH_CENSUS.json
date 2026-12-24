@@ -1,0 +1,2150 @@
+{
+ "about": "G121 (P18.14 clauses 1-2): the touch census, rendered by scripts/touch_census.py from each hold's census facts in docs/HOLDS_REGISTER.json and the rules of the script; not edited by hand. A touch says a professional's answer is asked for that hold; it decides no legal question. Every unscoped item still gates every hold: scoping is G123's, after this census.",
+ "rows": [
+  {
+   "id": "uk-osa-user-to-user",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H04",
+     "because": "shares_between_people",
+     "reason": "a recording one person shares with their circle's educator, kept 30 days"
+    },
+    {
+     "hold": "H05",
+     "because": "shares_between_people",
+     "reason": "the educator's attestation is shown to a learner"
+    },
+    {
+     "hold": "H06",
+     "because": "shares_between_people",
+     "reason": "a judged event among a circle's members"
+    },
+    {
+     "hold": "H11",
+     "because": "shares_between_people",
+     "reason": "an educator and the learners of more circles share assignments and records"
+    },
+    {
+     "hold": "H12",
+     "because": "shares_between_people",
+     "reason": "a circle's board shown to its educator and to its learners who chose to be on it"
+    },
+    {
+     "hold": "H14",
+     "because": "shares_between_people",
+     "reason": "a person's question is read by a scholar and the answer published under the scholar's name"
+    },
+    {
+     "hold": "H15",
+     "because": "shares_between_people",
+     "reason": "a live session: people see, hear and share screens and materials with each other"
+    },
+    {
+     "hold": "H17",
+     "because": "shares_between_people",
+     "reason": "a guardian reads a child's sittings and notes portions for the child: one person's record shown to another (whether that is user-to-user is the professional's question)"
+    },
+    {
+     "hold": "H21",
+     "because": "shares_between_people",
+     "reason": "a recitation result inside a circle's event is read by its educator (a teacher's optional spot-check)"
+    },
+    {
+     "hold": "H28",
+     "because": "shares_between_people",
+     "reason": "the teaching circle: assignments, the share record and the shared recording between an educator and learners"
+    },
+    {
+     "hold": "H32",
+     "because": "shares_between_people",
+     "reason": "the circle's extras: the educator's pinned note, the attestation, the circle's shared total and the judged event"
+    },
+    {
+     "hold": "H35",
+     "because": "shares_between_people",
+     "reason": "a learner's request for an explanation is answered by a scholar's approved text"
+    },
+    {
+     "hold": "H38",
+     "because": "shares_between_people",
+     "reason": "a listing one entity's owner made is read and bought by another person"
+    },
+    {
+     "hold": "H44",
+     "because": "shares_between_people",
+     "reason": "organisation channels and messages between an entity's members"
+    },
+    {
+     "hold": "H48",
+     "because": "shares_between_people",
+     "reason": "a review's named screeners each record decisions on the same review, read by the others once both are recorded"
+    },
+    {
+     "hold": "H50",
+     "because": "shares_between_people",
+     "reason": "a library made in an entity's scope is read by that entity's members"
+    },
+    {
+     "hold": "H55",
+     "because": "shares_between_people",
+     "reason": "an institution's space: its administrator, members and circles"
+    },
+    {
+     "hold": "H58",
+     "because": "shares_between_people",
+     "reason": "moderation of what people post: reports, decisions and appeals between people"
+    },
+    {
+     "hold": "H59",
+     "because": "shares_between_people",
+     "reason": "a local model reads posted words to flag them into a moderator's queue"
+    },
+    {
+     "hold": "H60",
+     "because": "shares_between_people",
+     "reason": "volunteers' proposed interface strings are approved by a reviewer and shown to everyone"
+    },
+    {
+     "hold": "H64",
+     "because": "shares_between_people",
+     "reason": "community boards: posts, replies, reactions and sharing between people"
+    },
+    {
+     "hold": "H65",
+     "because": "shares_between_people",
+     "reason": "community events: an organiser, RSVPs and an address shown to those going"
+    },
+    {
+     "hold": "H67",
+     "because": "shares_between_people",
+     "reason": "messages between the members of two entities"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "id": "uk-childrens-code",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": true,
+   "touches": [
+    {
+     "hold": "H01",
+     "because": "children",
+     "reason": "the children's tools, used by a child's account"
+    },
+    {
+     "hold": "H02",
+     "because": "children",
+     "reason": "the tajwid companion is a children's tool (its routes are under /qep/children)"
+    },
+    {
+     "hold": "H03",
+     "because": "children",
+     "reason": "a circle total for numbered children"
+    },
+    {
+     "hold": "H17",
+     "because": "children",
+     "reason": "the guardian link and parental insights are about a child"
+    },
+    {
+     "hold": "H21",
+     "because": "children",
+     "reason": "child mode's recording route gives a made-up child's form (after H24)"
+    },
+    {
+     "hold": "H24",
+     "because": "children",
+     "reason": "child accounts (under 13)"
+    },
+    {
+     "hold": "H58",
+     "because": "children",
+     "reason": "child mode's tell-someone route is a child's report to a person"
+    },
+    {
+     "hold": "H63",
+     "because": "children",
+     "reason": "a teacher's link to a child's account"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "id": "uk-dp-fee",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": true,
+   "touches": [],
+   "surfaces": []
+  },
+  {
+   "id": "uk-dp-dpia",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H01",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H02",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H03",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H04",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H05",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H06",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H07",
+     "because": "health",
+     "reason": "the wellbeing record is health data"
+    },
+    {
+     "hold": "H08",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H09",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H11",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H12",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H13",
+     "because": "religious",
+     "reason": "a reflection aid over a religious teaching, and a learner's own entries"
+    },
+    {
+     "hold": "H14",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H15",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H16",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H17",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H18",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H19",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H20",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H21",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H22",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H23",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H24",
+     "because": "children",
+     "reason": "child accounts (under 13)"
+    },
+    {
+     "hold": "H27",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H28",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H29",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H30",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H32",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H34",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H35",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H37",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H42",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H43",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H51",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H52",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H53",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H54",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H55",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H58",
+     "because": "religious",
+     "reason": "moderation of the Quran platform's community"
+    },
+    {
+     "hold": "H61",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H62",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H63",
+     "because": "children",
+     "reason": "a teacher's link to a child's account"
+    },
+    {
+     "hold": "H64",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    },
+    {
+     "hold": "H65",
+     "because": "religious",
+     "reason": "a person's use of the Quran platform records their religious practice"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "id": "uk-dp-complaints",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": true,
+   "touches": [],
+   "surfaces": []
+  },
+  {
+   "id": "uk-care-intended-purpose",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H07",
+     "because": "care",
+     "reason": "a wellbeing record a person keeps of their week, read beside Care's medical-purpose question"
+    }
+   ],
+   "surfaces": [
+    "Care's tools and any clinical score"
+   ]
+  },
+  {
+   "id": "uk-law-reserved",
+   "jurisdiction": "England and Wales",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H54",
+     "because": "law",
+     "reason": "rights and relationships guidance may read as legal information; whether it is is the professional's question"
+    }
+   ],
+   "surfaces": [
+    "the Law pages"
+   ]
+  },
+  {
+   "id": "uk-money-simulated-wst",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H18",
+     "because": "money:virtual-wst",
+     "reason": "donations in virtual WST"
+    },
+    {
+     "hold": "H26",
+     "because": "money:virtual-wst",
+     "reason": "an entity's virtual pay runs, in virtual WST"
+    },
+    {
+     "hold": "H31",
+     "because": "money:virtual-wst",
+     "reason": "price terms read in virtual WST"
+    },
+    {
+     "hold": "H36",
+     "because": "money:virtual-wst",
+     "reason": "the terms and allowance in virtual units"
+    },
+    {
+     "hold": "H38",
+     "because": "money:virtual-wst",
+     "reason": "a sale in virtual WST"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "id": "uk-money-subscription",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H25",
+     "because": "money:real",
+     "reason": "real-money operation, off at launch"
+    },
+    {
+     "hold": "H31",
+     "because": "money:charging",
+     "reason": "an entity owner's chosen price terms: what a real charge would be read under"
+    },
+    {
+     "hold": "H36",
+     "because": "money:charging",
+     "reason": "the pricing page, the estimator and an entity's terms: what the platform would charge"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "id": "uk-money-marketplace",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H25",
+     "because": "money:real",
+     "reason": "real-money operation, off at launch"
+    },
+    {
+     "hold": "H38",
+     "because": "money:sale",
+     "reason": "one person's listing bought by another"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "id": "uk-money-custody",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H18",
+     "because": "money:held-for-another",
+     "reason": "gifts held in QEP's trust's ledger for QEP (virtual)"
+    },
+    {
+     "hold": "H25",
+     "because": "money:real",
+     "reason": "real-money operation, off at launch"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "id": "uk-money-investment",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H20",
+     "because": "money:investment",
+     "reason": "governance records of QEP's trust and a contributor's expression of interest, labelled proposed"
+    },
+    {
+     "hold": "H25",
+     "because": "money:real",
+     "reason": "real-money operation, off at launch"
+    }
+   ],
+   "surfaces": [
+    "the economy's capital fund (virtual)"
+   ]
+  },
+  {
+   "id": "uk-money-tokenisation",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H25",
+     "because": "money:real",
+     "reason": "real-money operation, off at launch"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "id": "uk-money-swf",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H25",
+     "because": "money:real",
+     "reason": "real-money operation, off at launch"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "id": "uk-incorporation-trigger-1",
+   "jurisdiction": "UK",
+   "status": "unresolved",
+   "every": false,
+   "touches": [
+    {
+     "hold": "H25",
+     "because": "money:real",
+     "reason": "real-money operation, off at launch"
+    },
+    {
+     "hold": "H31",
+     "because": "money:charging",
+     "reason": "an entity owner's chosen price terms: what a real charge would be read under"
+    },
+    {
+     "hold": "H36",
+     "because": "money:charging",
+     "reason": "the pricing page, the estimator and an entity's terms: what the platform would charge"
+    },
+    {
+     "hold": "H38",
+     "because": "money:sale",
+     "reason": "one person's listing bought by another"
+    }
+   ],
+   "surfaces": []
+  },
+  {
+   "id": "eu-ai-act",
+   "jurisdiction": "EU",
+   "status": "unresolved",
+   "every": true,
+   "touches": [],
+   "surfaces": []
+  },
+  {
+   "id": "eu-cyber-resilience",
+   "jurisdiction": "EU",
+   "status": "unresolved",
+   "every": true,
+   "touches": [],
+   "surfaces": []
+  }
+ ],
+ "holds": [
+  {
+   "hold": "H01",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "children"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H02",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "children"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H03",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "children"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {
+    "shares": "a total over numbered children shown to their circle: no person's content reaches another (never one child's count)"
+   }
+  },
+  {
+   "hold": "H04",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious",
+    "recording"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H05",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H06",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H07",
+   "shares_between_people": false,
+   "data_classes": [
+    "health"
+   ],
+   "activities": [
+    "care"
+   ],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "uk-care-intended-purpose",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H08",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "recording"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H09",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H10",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H11",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H12",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H13",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "posted_words"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H14",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious",
+    "posted_words"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H15",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious",
+    "recording"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H16",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H17",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious",
+    "children"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H18",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "money"
+   ],
+   "activities": [
+    "money:virtual-wst",
+    "money:held-for-another"
+   ],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "uk-money-simulated-wst",
+    "uk-money-custody",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H19",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {
+    "shares": "a launch from an institution's platform carries no person's content to another (no grade passback, no learner data returned)"
+   }
+  },
+  {
+   "hold": "H20",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "money"
+   ],
+   "activities": [
+    "money:investment"
+   ],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "uk-money-investment",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H21",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious",
+    "children",
+    "recording"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H22",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "posted_words"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H23",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "posted_words"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H24",
+   "shares_between_people": false,
+   "data_classes": [
+    "children"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H25",
+   "shares_between_people": false,
+   "data_classes": [
+    "money"
+   ],
+   "activities": [
+    "money:real"
+   ],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "uk-money-subscription",
+    "uk-money-marketplace",
+    "uk-money-custody",
+    "uk-money-investment",
+    "uk-money-tokenisation",
+    "uk-money-swf",
+    "uk-incorporation-trigger-1",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H26",
+   "shares_between_people": false,
+   "data_classes": [
+    "money"
+   ],
+   "activities": [
+    "money:virtual-wst"
+   ],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "uk-money-simulated-wst",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H27",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "recording"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H28",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious",
+    "recording"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H29",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H30",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H31",
+   "shares_between_people": false,
+   "data_classes": [
+    "money"
+   ],
+   "activities": [
+    "money:virtual-wst",
+    "money:charging"
+   ],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "uk-money-simulated-wst",
+    "uk-money-subscription",
+    "uk-incorporation-trigger-1",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H32",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H33",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H34",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H35",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious",
+    "posted_words"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H36",
+   "shares_between_people": false,
+   "data_classes": [
+    "money"
+   ],
+   "activities": [
+    "money:virtual-wst",
+    "money:charging"
+   ],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "uk-money-simulated-wst",
+    "uk-money-subscription",
+    "uk-incorporation-trigger-1",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H37",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H38",
+   "shares_between_people": true,
+   "data_classes": [
+    "money"
+   ],
+   "activities": [
+    "money:virtual-wst",
+    "money:sale"
+   ],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "uk-money-simulated-wst",
+    "uk-money-marketplace",
+    "uk-incorporation-trigger-1",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H39",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H40",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {
+    "health": "'health' is the service health beat, not a person's health"
+   }
+  },
+  {
+   "hold": "H41",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H42",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H43",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "recording"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H44",
+   "shares_between_people": true,
+   "data_classes": [
+    "posted_words"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {
+    "children": "never a child's account: the route asks child mode to refuse"
+   }
+  },
+  {
+   "hold": "H45",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {
+    "children": "never a child's account: the route asks child mode to refuse"
+   }
+  },
+  {
+   "hold": "H46",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {
+    "religious": "'scholarly' is academic retrieval, not religious content"
+   }
+  },
+  {
+   "hold": "H47",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H48",
+   "shares_between_people": true,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H49",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H50",
+   "shares_between_people": true,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H51",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "posted_words"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H52",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious",
+    "location"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H53",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H54",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [
+    "law"
+   ],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "uk-law-reserved",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H55",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H56",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H57",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H58",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious",
+    "posted_words",
+    "children"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H59",
+   "shares_between_people": true,
+   "data_classes": [
+    "posted_words"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H60",
+   "shares_between_people": true,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {
+    "religious": "no sacred text enters the workflow (X10): interface strings only"
+   }
+  },
+  {
+   "hold": "H61",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H62",
+   "shares_between_people": false,
+   "data_classes": [
+    "religious"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H63",
+   "shares_between_people": false,
+   "data_classes": [
+    "children"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H64",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious",
+    "posted_words"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's; no child's account joins"
+   }
+  },
+  {
+   "hold": "H65",
+   "shares_between_people": true,
+   "data_classes": [
+    "religious",
+    "location"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-dpia",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's; no child's account joins"
+   }
+  },
+  {
+   "hold": "H66",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  },
+  {
+   "hold": "H67",
+   "shares_between_people": true,
+   "data_classes": [
+    "posted_words"
+   ],
+   "activities": [],
+   "rows": [
+    "uk-osa-user-to-user",
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {
+    "children": "never a child's account: the route asks child mode to refuse"
+   }
+  },
+  {
+   "hold": "H68",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {
+    "shares": "'listing' is an MCP tool listing, not a person's listing"
+   }
+  },
+  {
+   "hold": "H69",
+   "shares_between_people": false,
+   "data_classes": [],
+   "activities": [],
+   "rows": [
+    "uk-childrens-code",
+    "uk-dp-fee",
+    "uk-dp-complaints",
+    "eu-ai-act",
+    "eu-cyber-resilience"
+   ],
+   "declined": {}
+  }
+ ],
+ "unscoped_items": [
+  {
+   "what": "a critical advisory open on the npm package tinypool",
+   "kind": "supply_chain",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "a critical advisory open on the npm package vitest",
+   "kind": "supply_chain",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "the licence of every package in the shipped product read and classed",
+   "kind": "supply_chain",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "the applicability row uk-osa-user-to-user resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H04",
+    "H05",
+    "H06",
+    "H11",
+    "H12",
+    "H14",
+    "H15",
+    "H17",
+    "H21",
+    "H28",
+    "H32",
+    "H35",
+    "H38",
+    "H44",
+    "H48",
+    "H50",
+    "H55",
+    "H58",
+    "H59",
+    "H60",
+    "H64",
+    "H65",
+    "H67"
+   ]
+  },
+  {
+   "what": "the applicability row uk-childrens-code resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "the applicability row uk-dp-fee resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "the applicability row uk-dp-dpia resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H11",
+    "H12",
+    "H13",
+    "H14",
+    "H15",
+    "H16",
+    "H17",
+    "H18",
+    "H19",
+    "H20",
+    "H21",
+    "H22",
+    "H23",
+    "H24",
+    "H27",
+    "H28",
+    "H29",
+    "H30",
+    "H32",
+    "H34",
+    "H35",
+    "H37",
+    "H42",
+    "H43",
+    "H51",
+    "H52",
+    "H53",
+    "H54",
+    "H55",
+    "H58",
+    "H61",
+    "H62",
+    "H63",
+    "H64",
+    "H65"
+   ]
+  },
+  {
+   "what": "the applicability row uk-dp-complaints resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "the applicability row uk-care-intended-purpose resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H07"
+   ]
+  },
+  {
+   "what": "the applicability row uk-law-reserved resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H54"
+   ]
+  },
+  {
+   "what": "the applicability row uk-money-simulated-wst resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H18",
+    "H26",
+    "H31",
+    "H36",
+    "H38"
+   ]
+  },
+  {
+   "what": "the applicability row uk-money-subscription resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H25",
+    "H31",
+    "H36"
+   ]
+  },
+  {
+   "what": "the applicability row uk-money-marketplace resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H25",
+    "H38"
+   ]
+  },
+  {
+   "what": "the applicability row uk-money-custody resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H18",
+    "H25"
+   ]
+  },
+  {
+   "what": "the applicability row uk-money-investment resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H20",
+    "H25"
+   ]
+  },
+  {
+   "what": "the applicability row uk-money-tokenisation resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H25"
+   ]
+  },
+  {
+   "what": "the applicability row uk-money-swf resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H25"
+   ]
+  },
+  {
+   "what": "the applicability row uk-incorporation-trigger-1 resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": [
+    "H25",
+    "H31",
+    "H36",
+    "H38"
+   ]
+  },
+  {
+   "what": "the applicability row eu-ai-act resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "the applicability row eu-cyber-resilience resolved by a professional's answer",
+   "kind": "regulatory",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "activation: the outside model's first live run on the development worker, reconciled",
+   "kind": "activation",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  },
+  {
+   "what": "activation: the outside model's runtime role on the release machine",
+   "kind": "activation",
+   "hold_ids": [],
+   "gates_today": "every hold (hold_ids empty: B1, FU-2310)",
+   "census_would_name": "every hold"
+  }
+ ],
+ "findings": [
+  {
+   "what": "a critical advisory open on the npm package tinypool",
+   "list_says": "open",
+   "audit_says": "fixed (2026-12-23)",
+   "done": "W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest ",
+   "row": "FU-3110",
+   "left_to": "the Owner's sign-off of the item; nothing is closed here"
+  },
+  {
+   "what": "a critical advisory open on the npm package vitest",
+   "list_says": "open",
+   "audit_says": "fixed (2026-12-23)",
+   "done": "W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest ",
+   "row": "FU-3111",
+   "left_to": "the Owner's sign-off of the item; nothing is closed here"
+  }
+ ]
+}

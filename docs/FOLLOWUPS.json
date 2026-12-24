@@ -52198,6 +52198,100 @@
         "by": "W3449",
         "on": "2026-12-25"
       }
+    },
+    {
+      "id": "FU-3107",
+      "title": "A regulatory row's intended purpose, customer group, data classes and decision owner are not yet fields of the row",
+      "why": "G121 made each row's touched holds data (holds, every, surfaces, basis; touches rendered from them, scripts/touch_census.py). Wave 4b's FU-4331 also asked for intended_purpose, customer_group, data_classes and decision_owner on each row, so that an entity's own rows (G130) can be matched to its archetype, data and customers. They are not written: each is a statement about the product's intended use that the Owner or a professional makes, and no round should guess one. ACCEPT: the four fields on every row, each from the Owner's word or a dated record, rendered into the release matrix, and a guard that a row lacking one is red.",
+      "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "scripts/touch_census.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16's register (P18.14 is chartered by G106, built beside this round; the landing re-slots to P18.14)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3108",
+      "title": "The touch census's checks are not yet registered as the assurance agency's checks",
+      "why": "Wave 4b's FU-4337 registers G121's checks (scripts/touch_census.py --check: the census facts, the derived rows, the rendered touches, the built agreement and the findings) as `ivva.check` entries on the Regulatory Applicability Analyst's seat. No such registry exists in this tree: G119 builds the agency. ACCEPT: when G119 lands, the census check is one registered check of that seat, run by a person's start, and its problems become rows; nothing it finds signs off or releases anything.",
+      "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "scripts/touch_census.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16's register (P18.14 is chartered by G106, built beside this round; the landing re-slots to P18.14)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3109",
+      "title": "Twenty user-to-user holds' own release conditions do not name the Online Safety row",
+      "why": "G121's census puts 23 holds on uk-osa-user-to-user (each shares content between people: circles, channels, boards, events, moderation, live sessions, listings, a review's screeners, an entity's library, the translator workflow). Only H64's and H65's own conditions now name the row (FU-4336). The others' conditions (opens_to_the_public_when) still read without it, so a release record read from a hold's own condition would not show the illegal-content and children's access assessments. Each row is still gated: every regulatory item names no hold and so gates every hold until G123. ACCEPT: each hold the census puts on the row names the row in its condition, the release list's condition and every page that quotes the condition (the navigation registry for H44) move with it, and a guard reads the census and fails for a hold that does not.",
+      "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/HOLDS_REGISTER.json",
+        "docs/BEFORE_PUBLIC_RELEASE.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P13.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P13.16's register (P18.14 is chartered by G106, built beside this round; the landing re-slots to P18.14)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3110",
+      "title": "The release list keeps tinypool's critical advisory open while the dependency audit records it fixed",
+      "why": "Finding (G121, wave4_replan finding 40): docs/BEFORE_PUBLIC_RELEASE.json's item 'a critical advisory open on the npm package tinypool' is open, while docs/DEPENDENCY_AUDIT.json records tinypool fixed on 2026-12-23 (W3423, merged round G91: vitest 4 drops tinypool). The item's words (scope, fix) still describe vitest 3. A release record read from the list would overstate what is open; one read from the audit would understate what the Owner has not signed off. Nothing is closed or signed off here: an item moves to signed off only by the Owner's dated record. ACCEPT: the Owner reads the audit's entry and signs the item off, or the item's words are brought to the audit's; scripts/touch_census.py --check keeps naming it as a finding until then.",
+      "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/BEFORE_PUBLIC_RELEASE.json",
+        "docs/DEPENDENCY_AUDIT.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item's sign-off is the Owner's dated record",
+      "tier": 3
+    },
+    {
+      "id": "FU-3111",
+      "title": "The release list keeps vitest's critical advisory open while the dependency audit records it fixed",
+      "why": "Finding (G121, wave4_replan finding 40): docs/BEFORE_PUBLIC_RELEASE.json's item 'a critical advisory open on the npm package vitest' is open, while docs/DEPENDENCY_AUDIT.json records vitest fixed on 2026-12-23 (W3423: vitest 4.1.12). The item's fix words still say 'only through vitest@5.1.2'. Nothing is closed or signed off here. ACCEPT: the Owner reads the audit's entry and signs the item off, or the item's words are brought to the audit's; scripts/touch_census.py --check keeps naming it as a finding until then.",
+      "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "docs/BEFORE_PUBLIC_RELEASE.json",
+        "docs/DEPENDENCY_AUDIT.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item's sign-off is the Owner's dated record",
+      "tier": 3
     }
   ],
   "routes": [

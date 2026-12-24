@@ -936,6 +936,18 @@
   {
    "glob": "agentic_core/lab/workers/inspect_worker.py",
    "why": "the evaluation harness's adapter (merged round G98, W3013; P15.15): loaded only by the worker environment's own process under the block with the network none, no model asked, one verdict for each sample; a loop that could edit it could make every sample pass"
+  },
+  {
+   "glob": "scripts/touch_census.py",
+   "why": "the touch census's check (G121; P18.14 clauses 1-2): each regulatory row's touched holds derived from the holds' census facts and never fewer than the row named before; a loop that could edit it could take a user-to-user, children's or money hold off its row"
+  },
+  {
+   "glob": "docs/TOUCH_CENSUS.json",
+   "why": "the touch census record (G121), rendered by scripts/touch_census.py: what each regulatory row touches, hold by hold, with its reason"
+  },
+  {
+   "glob": "docs/RELEASE_MATRIX.md",
+   "why": "the release matrix (G121), rendered by scripts/touch_census.py from the holds' census facts and the regulatory register"
   }
  ],
  "settings": [

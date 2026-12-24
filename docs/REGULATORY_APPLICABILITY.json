@@ -20,7 +20,35 @@
    "covers": [
     "children:online-safety"
    ],
-   "touches": "H11, H12, H14, H28, H32, H44: held at launch (decision B2)",
+   "touches": "H04, H05, H06, H11, H12, H14, H15, H17, H21, H28, H32, H35, H38, H44, H48, H50, H55, H58, H59, H60, H64, H65, H67: held at launch (decision B2)",
+   "holds": [
+    "H04",
+    "H05",
+    "H06",
+    "H11",
+    "H12",
+    "H14",
+    "H15",
+    "H17",
+    "H21",
+    "H28",
+    "H32",
+    "H35",
+    "H38",
+    "H44",
+    "H48",
+    "H50",
+    "H55",
+    "H58",
+    "H59",
+    "H60",
+    "H64",
+    "H65",
+    "H67"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "held at launch (decision B2)",
    "note": "Read so far: the regulator's page on chatbots (a chatbot only one person talks to is not covered). Whether the sharing features are user-to-user services is not decided here.",
    "release_item": "the applicability row uk-osa-user-to-user resolved by a professional's answer"
   },
@@ -38,7 +66,20 @@
     "children:online-safety",
     "data-protection"
    ],
-   "touches": "H01, H02, H03, H17, H24: held at launch (decision E1); the adults-only launch applies the code's defaults to everyone (decision E2)",
+   "touches": "every hold; and in particular H01, H02, H03, H17, H21, H24, H58, H63: held at launch (decision E1); the adults-only launch applies the code's defaults to everyone (decision E2)",
+   "holds": [
+    "H01",
+    "H02",
+    "H03",
+    "H17",
+    "H21",
+    "H24",
+    "H58",
+    "H63"
+   ],
+   "every": true,
+   "surfaces": [],
+   "basis": "held at launch (decision E1); the adults-only launch applies the code's defaults to everyone (decision E2)",
    "note": "Read so far: standard 3 only (age-appropriate application); the other fourteen standards are not read.",
    "release_item": "the applicability row uk-childrens-code resolved by a professional's answer"
   },
@@ -56,6 +97,10 @@
     "data-protection"
    ],
    "touches": "every hold: any outside account",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "any outside account",
    "note": "The Regulations were read by the Owner's laptop session (reported 2026-12-22): the fee is 52, 78 or 3,763 pounds by tier (docs/SOURCES.json, dp-charges-regulations-2018). Read again on 2026-12-23: tier 1 £52, tier 2 £78, tier 3 £3,763; regulation 2(2) and (3)'s wording changed on 30.9.2026. Whether it is due, and at which tier, stays the Owner's to read.",
    "release_item": "the applicability row uk-dp-fee resolved by a professional's answer"
   },
@@ -74,7 +119,56 @@
    "covers": [
     "data-protection"
    ],
-   "touches": "H07 and every hold that keeps religious, health or children's data",
+   "touches": "H01, H02, H03, H04, H05, H06, H07, H08, H09, H11, H12, H13, H14, H15, H16, H17, H18, H19, H20, H21, H22, H23, H24, H27, H28, H29, H30, H32, H34, H35, H37, H42, H43, H51, H52, H53, H54, H55, H58, H61, H62, H63, H64, H65: every hold that keeps religious, health or children's data",
+   "holds": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H11",
+    "H12",
+    "H13",
+    "H14",
+    "H15",
+    "H16",
+    "H17",
+    "H18",
+    "H19",
+    "H20",
+    "H21",
+    "H22",
+    "H23",
+    "H24",
+    "H27",
+    "H28",
+    "H29",
+    "H30",
+    "H32",
+    "H34",
+    "H35",
+    "H37",
+    "H42",
+    "H43",
+    "H51",
+    "H52",
+    "H53",
+    "H54",
+    "H55",
+    "H58",
+    "H61",
+    "H62",
+    "H63",
+    "H64",
+    "H65"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "every hold that keeps religious, health or children's data",
    "note": "The wellbeing DPIA is a draft; completed assessments for the other high-risk processing are not written.",
    "release_item": "the applicability row uk-dp-dpia resolved by a professional's answer"
   },
@@ -92,6 +186,10 @@
     "data-protection"
    ],
    "touches": "every hold: any outside account",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "any outside account",
    "note": "Read so far: the regulator's page on the 2025 Act's commencement; the complaints provisions themselves are not read.",
    "release_item": "the applicability row uk-dp-complaints resolved by a professional's answer"
   },
@@ -106,7 +204,15 @@
    "covers": [
     "care:medical-purpose"
    ],
-   "touches": "H07 and every clinical score: held at launch (decision E11)",
+   "touches": "H07; Care's tools and any clinical score: held at launch (decision E11)",
+   "holds": [
+    "H07"
+   ],
+   "every": false,
+   "surfaces": [
+    "Care's tools and any clinical score"
+   ],
+   "basis": "held at launch (decision E11)",
    "note": "No primary source on medical device software is read in the tree yet. General care information stays on the in-house model. The regulator's guidance is a PDF file and was not read at the Owner's laptop sitting of 2026-12-22 (FU-2754).",
    "release_item": "the applicability row uk-care-intended-purpose resolved by a professional's answer"
   },
@@ -124,7 +230,15 @@
    "covers": [
     "law:reserved-activities"
    ],
-   "touches": "the Law pages",
+   "touches": "H54; the Law pages",
+   "holds": [
+    "H54"
+   ],
+   "every": false,
+   "surfaces": [
+    "the Law pages"
+   ],
+   "basis": "",
    "note": "Read so far: section 12 and Schedule 2. Legal advice or assistance is a legal activity and is not among the six; whether any Law tool carries on a reserved activity is the solicitor's question.",
    "release_item": "the applicability row uk-law-reserved resolved by a professional's answer"
   },
@@ -139,7 +253,17 @@
    "covers": [
     "money:simulated-wst"
    ],
-   "touches": "H18, H26, H31, H36, H38 (virtual WST only at launch, decision D1)",
+   "touches": "H18, H26, H31, H36, H38: virtual WST only at launch (decision D1)",
+   "holds": [
+    "H18",
+    "H26",
+    "H31",
+    "H36",
+    "H38"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "virtual WST only at launch (decision D1)",
    "note": "No primary source on payment or e-money services is read in the tree yet; WST is also a real currency's code (decision D5). Not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754).",
    "release_item": "the applicability row uk-money-simulated-wst resolved by a professional's answer"
   },
@@ -154,7 +278,15 @@
    "covers": [
     "money:subscription"
    ],
-   "touches": "H25: real-money operation, off at launch (decision D1)",
+   "touches": "H25, H31, H36: real-money operation and any real charge off at launch (decision D1)",
+   "holds": [
+    "H25",
+    "H31",
+    "H36"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "real-money operation and any real charge off at launch (decision D1)",
    "note": "No primary source is read in the tree yet; the provider's identity checks and terms come before any real charge. Not read at the Owner's laptop sitting of 2026-12-22 either (FU-2754). Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (real money (H25) stays off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-money-subscription resolved by a professional's answer"
   },
@@ -169,7 +301,14 @@
    "covers": [
     "money:marketplace"
    ],
-   "touches": "H38 and H25",
+   "touches": "H25, H38: a sale in virtual WST only at launch (decision D1)",
+   "holds": [
+    "H25",
+    "H38"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "a sale in virtual WST only at launch (decision D1)",
    "note": "No primary source is read in the tree yet; at launch every sale is in virtual WST.",
    "release_item": "the applicability row uk-money-marketplace resolved by a professional's answer"
   },
@@ -187,7 +326,14 @@
    "covers": [
     "money:custody"
    ],
-   "touches": "H25: never at launch",
+   "touches": "H18, H25: real money held for another never at launch",
+   "holds": [
+    "H18",
+    "H25"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "real money held for another never at launch",
    "note": "Until 2026-12-23 no primary source was read in the tree; nothing holds real money for anyone. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (nothing holds real money for anyone at launch (H25)). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-money-custody resolved by a professional's answer"
   },
@@ -204,7 +350,16 @@
    "covers": [
     "money:investment"
    ],
-   "touches": "H20, H25, and the economy's capital fund (virtual)",
+   "touches": "H20, H25; the economy's capital fund (virtual)",
+   "holds": [
+    "H20",
+    "H25"
+   ],
+   "every": false,
+   "surfaces": [
+    "the economy's capital fund (virtual)"
+   ],
+   "basis": "",
    "note": "Read so far: one chapter on authorisation and regulated activities (read for credit broking); investment activities are not read.",
    "release_item": "the applicability row uk-money-investment resolved by a professional's answer"
   },
@@ -223,6 +378,12 @@
     "money:tokenisation"
    ],
    "touches": "H25: never at launch",
+   "holds": [
+    "H25"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "never at launch",
    "note": "Until 2026-12-23 no primary source was read in the tree. The Owner's laptop session reported on 2026-12-22 that the UK's cryptoasset regime is expected to start on 25 October 2027; the page it was read from was not carried in that report (FU-3014). Read on 2026-12-23 by the Owner's laptop session: the regulator's page (fca-new-cryptoasset-regime, last updated 21/12/2026) says \"The new cryptoasset regime is expected to come into force on 25 October 2027.\", and the Cryptoassets Regulations 2026 (uksi-2026-102-cryptoassets) set 25 October 2027 as full commencement day by regulation 1(2), with the regulator's rule-making and applications starting earlier by regulation 1(3) (paraphrased). Whether either reaches this platform is the professional's answer; the row stays unresolved. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (real money (H25) stays off at launch, and nothing is tokenised). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-money-tokenisation resolved by a professional's answer"
   },
@@ -238,6 +399,12 @@
     "money:swf"
    ],
    "touches": "H25: never at launch",
+   "holds": [
+    "H25"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "never at launch",
    "note": "No primary source is read in the tree yet; nothing of the fund is built. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (nothing of the fund is built, and real money (H25) stays off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-money-swf resolved by a professional's answer"
   },
@@ -254,7 +421,16 @@
    "covers": [
     "incorporation"
    ],
-   "touches": "H25 and every paid feature",
+   "touches": "H25, H31, H36, H38: every paid feature",
+   "holds": [
+    "H25",
+    "H31",
+    "H36",
+    "H38"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "every paid feature",
    "note": "Read so far: the business names chapter (sole trader); incorporation itself is not read. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (the sole-trader pack, every paid feature and forming a company stay switched off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-incorporation-trigger-1 resolved by a professional's answer"
   },
@@ -271,7 +447,11 @@
    "covers": [
     "eu:ai-act"
    ],
-   "touches": "every hold, for an EU audience only",
+   "touches": "every hold: for an EU audience only",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "for an EU audience only",
    "note": "Read so far: the Commission's announcement of the AI Omnibus; the Act's text is not read. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (no EU audience is admitted at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "trigger": "review before any EU audience",
    "release_item": "the applicability row eu-ai-act resolved by a professional's answer"
@@ -289,7 +469,11 @@
    "covers": [
     "eu:cyber-resilience"
    ],
-   "touches": "every hold, for an EU audience only",
+   "touches": "every hold: for an EU audience only",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "for an EU audience only",
    "note": "The Regulation was read by the Owner's laptop session (reported 2026-12-22): its rules apply from 11 December 2027 (docs/SOURCES.json, eu-cyber-resilience-act-2024-2847). The row stays unresolved. Read again on 2026-12-23 (the Owner's laptop session): Article 71 applies it from 11 December 2027, Article 14 from 11 September 2026 and Chapter IV from 11 June 2026 (paraphrased). Which of them reaches this platform is the professional's answer. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (no EU audience is admitted at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "trigger": "review before any EU audience",
    "release_item": "the applicability row eu-cyber-resilience resolved by a professional's answer"
