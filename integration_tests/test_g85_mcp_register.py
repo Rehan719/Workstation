@@ -426,17 +426,22 @@ def test_g85_fu2867_the_register_takes_a2as_proto_and_a_json_schema_its_pinned_g
     a2a.json generated from it (the generator's sha256 pinned and equal to the file's); the reader reads the shapes a
     proto carries and refuses what it cannot read; the schema validates a message and refuses a broken one; vendoring
     the proto writes both and the A2A reader then validates against it; a generated file is never vendored by hand; a
-    generated file not the generator's output, or a generator not the pinned one, is a problem."""
+    generated file not the generator's output, or a generator not the pinned one, is a problem.
+    G93 (W3425) landing, CHANGED ON PURPOSE (the coordinator's resolution of G93 with G85: the files the Owner vendored by hand are the ground truth): the tree's a2a.json (index 0) is the PUBLISHED bundle the Owner vendored at sitting G, not generated (no
+    derived_from); a2a.proto (index 1) is still pending and the generator writes a2a_from_proto.json (index 2) from it;
+    FU-2867 is open again until the proto is vendored and the generated schema checked against the bundle."""
     import jsonschema
     from agentic_core.interop import proto_schema as P, versions as V
     from agentic_core.interop.a2a import types as T
     PR = _pr()
     files = V.rows()["A2A"]["schema_files"]
-    assert [f["path"].rsplit("/", 1)[1] for f in files] == ["a2a.json", "a2a.proto"]
-    d = files[0]["derived_from"]
+    assert [f["path"].rsplit("/", 1)[1] for f in files] == ["a2a.json", "a2a.proto", "a2a_from_proto.json"]
+    assert "derived_from" not in files[0] and files[0]["sha256"] is not None      # CHANGED ON PURPOSE (G93 landing)
+    assert files[0]["source_path"] == "v1.0.1/spec/a2a.json"
+    d = files[2]["derived_from"]
     assert d == {"rule": P.RULE, "from": files[1]["path"], "generator": P.GENERATOR,
                  "generator_sha256": V.sha256_lf((ROOT / P.GENERATOR).read_bytes())}
-    assert all(f["sha256"] is None for f in files) and V.verify() == []
+    assert all(f["sha256"] is None for f in files[1:]) and V.verify() == []
     #  the reader and the generator
     model = P.parse(PROTO)
     assert model["package"] == "a2a.v1" and set(model["messages"]) >= {"Part", "Message", "Task", "Task.Status"}
@@ -456,30 +461,31 @@ def test_g85_fu2867_the_register_takes_a2as_proto_and_a_json_schema_its_pinned_g
                    'syntax = "proto3"; message A { string a = 1; ', 'syntax = "proto3"; message A { string a = 1; } @'):
         with pytest.raises(P.ProtoRefused):
             P.parse(broken)
-    #  the Owner's vendor on a copy: the proto, and a2a.json made from it
+    #  the Owner's vendor on a copy: the proto, and a2a_from_proto.json made from it (CHANGED ON PURPOSE, G93 landing:
+    #  the generated file is index 2; a2a.json, index 0, stays the Owner's vendored bundle)
     _isolated(monkeypatch, tmp_path)
     root = _tree(tmp_path)
     src = tmp_path / "a2a.proto"
     src.write_text(PROTO, encoding="utf-8")
     sha, commit, ok = V.sha256_lf(PROTO.encode()), "c" * 40, (lambda: None)
     with pytest.raises(SystemExit, match="generated from"):
-        PR.vendor("A2A", src, sha, commit, "specification/a2a.proto", root=root, terminal_check=ok, index=0)
+        PR.vendor("A2A", src, sha, commit, "specification/a2a.proto", root=root, terminal_check=ok, index=2)
     (tmp_path / "bad.proto").write_text("not a proto", encoding="utf-8")
     with pytest.raises(SystemExit, match="refused"):
         PR.vendor("A2A", tmp_path / "bad.proto", V.sha256_lf(b"not a proto"), commit, "specification/a2a.proto",
                   root=root, terminal_check=ok, index=1)
     PR.vendor("A2A", src, sha, commit, "specification/a2a.proto", root=root, terminal_check=ok, index=1)
     got = V.rows(root)["A2A"]["schema_files"]
-    assert got[1]["sha256"] == sha and got[0]["sha256"] == V.sha256_lf(P.json_schema(PROTO))
-    assert got[0]["commit"] == commit and got[0]["source_path"] == "specification/a2a.proto"
-    assert V.schema("A2A", root).read_bytes() == P.json_schema(PROTO) and V.verify(root) == []
-    assert T.vendored_refusal("Message", good, root) is None
-    assert T.vendored_refusal("Message", {"parts": []}, root)
+    assert got[1]["sha256"] == sha and got[2]["sha256"] == V.sha256_lf(P.json_schema(PROTO))
+    assert got[2]["commit"] == commit and got[2]["source_path"] == "specification/a2a.proto"
+    assert V.schema("A2A", root, 2).read_bytes() == P.json_schema(PROTO) and V.verify(root) == []
+    #  CHANGED ON PURPOSE (G93 landing): the A2A reader reads the Owner's vendored bundle (index 0), untouched
+    assert got[0] == V.rows()["A2A"]["schema_files"][0]
     #  the generated file not the generator's output (its sha256 rewritten to match): check regenerates and says so
     reg = json.loads((root / V.REGISTER_REL).read_text(encoding="utf-8"))
-    out = root / got[0]["path"]
+    out = root / got[2]["path"]
     out.write_bytes(out.read_bytes().replace(b'"messageId"', b'"messageID"'))
-    next(r for r in reg["rows"] if r["namespace"] == "A2A")["schema_files"][0]["sha256"] = V.sha256_lf(out.read_bytes())
+    next(r for r in reg["rows"] if r["namespace"] == "A2A")["schema_files"][2]["sha256"] = V.sha256_lf(out.read_bytes())
     (root / V.REGISTER_REL).write_text(json.dumps(reg, indent=2) + "\n", encoding="utf-8")
     assert any("does not make the stored" in p for p in V.verify(root))
     #  a generator that is not the pinned one is a problem, vendored or not
@@ -487,7 +493,7 @@ def test_g85_fu2867_the_register_takes_a2as_proto_and_a_json_schema_its_pinned_g
     assert any("generator's sha256" in p for p in V.verify(root))
     #  a proto nothing is generated from is not a register form
     with pytest.raises(V.Refused, match="proto"):
-        V.read_register(_tree(tmp_path / "lone", lambda rows: rows["A2A"]["schema_files"].pop(0)))
+        V.read_register(_tree(tmp_path / "lone", lambda rows: rows["A2A"]["schema_files"].pop(2)))
 
 
 # ═══ FU-2869 (P17.36) - ACP_COMMERCE's seven files ═══════════════════════════════════════════════════════════════════
@@ -497,19 +503,32 @@ def test_g85_fu2869_the_register_names_acp_commerces_release_of_seven_files_in_t
     """ACCEPT: the register names the seven in the several-files form G22 built, and check is whole with ACP_COMMERCE
     vendored at the Owner's terminal. Held: the row declares a release of seven files under its own folder and names no
     file before it is read; it is pending and refused until all seven are vendored, from one commit; vendored whole
-    (stand-ins, on a copy), it is handed out and check is whole; an eighth is refused."""
+    (stand-ins, on a copy), it is handed out and check is whole; an eighth is refused.
+    G93 (W3425) landing, CHANGED ON PURPOSE (the coordinator's resolution of G93 with G85: the files the Owner vendored by hand are the ground truth): the tree's row names the one file the Owner vendored at sitting G (schema.json, the checkout bundle) and
+    declares no release while it holds one; the seven-file release is the target, not met (FU-2869 open: six still to
+    vendor), so the several-files leg runs on a copy whose row is put back in G85's release form."""
     from agentic_core.interop import versions as V
     PR = _pr()
     row = V.rows()["ACP_COMMERCE"]
-    rel = row["schema_release"]
-    assert row["schema_files"] == [] and rel["files_expected"] == 7 and \
-        rel["folder"] == "agentic_core/interop/schemas/acp_commerce/2026-04-17/"
-    assert rel["source_repo"] == "agentic-commerce-protocol/agentic-commerce-protocol"
-    assert V.release_state("ACP_COMMERCE")["state"] == "pending"
-    with pytest.raises(V.Refused, match="release is not yet whole"):
-        V.schema("ACP_COMMERCE")
+    files = row["schema_files"]
+    assert "schema_release" not in row and len(files) == 1 and files[0]["path"] == \
+        "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json" and files[0]["sha256"] is not None
+    assert V.release_state("ACP_COMMERCE")["state"] == "whole"
+    assert "cart, delegate_authentication, delegate_payment, discount, extension and feed" in row["note"]
+    assert next(r for r in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+                if r["id"] == "FU-2869")["status"] == "open"
     _isolated(monkeypatch, tmp_path)
-    root = _tree(tmp_path)
+
+    def g85_form(rows):
+        rows["ACP_COMMERCE"]["schema_files"] = []
+        rows["ACP_COMMERCE"]["schema_release"] = {
+            "folder": "agentic_core/interop/schemas/acp_commerce/2026-04-17/",
+            "source_repo": "agentic-commerce-protocol/agentic-commerce-protocol", "files_expected": 7, "note": "G85"}
+    root = _tree(tmp_path, g85_form)
+    (root / files[0]["path"]).unlink()
+    assert V.release_state("ACP_COMMERCE", root)["state"] == "pending"
+    with pytest.raises(V.Refused, match="release is not yet whole"):
+        V.schema("ACP_COMMERCE", root)
     ok, commit = (lambda: None), "d" * 40
     for i in range(7):
         body = json.dumps({"title": f"part {i}", "type": "object"}).encode()
@@ -533,7 +552,8 @@ def test_g85_fu2869_the_register_names_acp_commerces_release_of_seven_files_in_t
 # ═══ the register as a whole, and the Owner's step ═══════════════════════════════════════════════════════════════════
 
 def test_g85_the_register_is_whole_and_sitting_two_names_each_vendoring_step_with_the_ruled_mcp_file():
-    """The tree's register reads whole with the three new forms (MCP, A2A and ACP_COMMERCE pending, nothing failing);
+    """The tree's register reads whole with the three new forms (MCP and A2A's proto pending, nothing failing; ACP_COMMERCE
+    holds the Owner's one vendored file: G93 landing, W3425, CHANGED ON PURPOSE);
     Sitting 2 act 6 gives the exact MCP command (the ruled sha256, commit and path), the A2A proto's index and the
     commerce release's --add, and check --upstream; the model-name list is the one P15.4 keeps (not narrowed here)."""
     from agentic_core.interop import versions as V
@@ -541,13 +561,14 @@ def test_g85_the_register_is_whole_and_sitting_two_names_each_vendoring_step_wit
     PR = _pr()
     assert PR.problems() == []
     pend = {ns for ns, _p in V.pending()}
-    assert {"MCP", "A2A", "ACP_COMMERCE"} <= pend
+    assert {"MCP", "A2A"} <= pend and "ACP_COMMERCE" not in pend    # CHANGED ON PURPOSE (G93 landing: the Owner's file)
     sit = (ROOT / "docs" / "OWNER_SITTINGS.md").read_text(encoding="utf-8")
     s2 = sit[sit.index("## Sitting 2"):]
     act6 = next(ln for ln in s2.splitlines() if ln.startswith("| 6 |"))
     for words in (f"vendor MCP <folder>/schema.json --sha256 {RULED_SHA} --commit {RULED_COMMIT} --source-path "
                   "schema/2026-07-28/schema.json", "check --upstream <folder>/schema.json",
-                  "vendor A2A <folder>/a2a.proto --index 1", "vendor ACP_COMMERCE FILE --add NAME", "FU-2866",
+                  "vendor A2A <folder>/a2a.proto --index 1", "vendor ACP_COMMERCE FILE --add NAME",
+                  "cart, delegate_authentication, delegate_payment, discount, extension, feed", "FU-2866",
                   "FU-2867", "FU-2869"):
         assert words in act6, words
     #  the rule the examples are removed by is the model-name list itself, unchanged in size

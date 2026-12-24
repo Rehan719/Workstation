@@ -46937,16 +46937,25 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.13",
-      "status": "done",
-      "closed_by": "W3427",
-      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: the register takes a2a.proto itself (vendored by sha256 at its commit, read whole by the standard-library reader agentic_core/interop/proto_schema.py) and names a2a.json as generated from it by that pinned generator (derived_from proto_to_json_schema/1, its sha256 pinned); vendoring the proto writes both and every check regenerates and compares; test_g85_fu2867_. Pending until the Owner's Sitting 2 act 6.",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: the register takes a2a.proto itself (vendored by sha256 at its commit, read whole by the standard-library reader agentic_core/interop/proto_schema.py) and names a2a.json as generated from it by that pinned generator (derived_from proto_to_json_schema/1, its sha256 pinned); vendoring the proto writes both and every check regenerates and compares; test_g85_fu2867_. Pending until the Owner's Sitting 2 act 6. REOPENED at G93's landing (W3425, 2026-12-24; the coordinator's resolution of G93 with G85: the files the Owner vendored by hand are the ground truth). The register records a2a.json as the PUBLISHED bundle the Owner vendored at sitting G (a2aproject/A2A v1.0.1/spec/a2a.json at 6298693d, its sha256 as vendored), not as generated. a2a.proto stays a pending Owner act (`vendor A2A <folder>/a2a.proto --index 1` at the terminal, Sitting 2 act 6); G85's pinned generator is kept and writes a2a_from_proto.json from it. OPEN until the Owner vendors a2a.proto; then the generated schema is checked against the vendored bundle (and types.REQUIRED against the proto's required fields, as G93 review 2 recommends).",
       "slot_source": "Sitting 1 placed it on the A2A client round (G32, P17.9), which reached the landing already built and reviewed without it; G32 finished P17.9, so the row rides P17.13 (A2A conformance), where the wire is reconciled with the vendored schema (FU-2852) and A2A's register row is checked whole",
       "tier": 3,
-      "because": "built",
-      "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G85 (W3427, landed 2026-12-24): the register takes a2a.proto itself (vendored by sha256 at its commit, read whole by the standard-library reader agentic_core/interop/proto_schema.py) and names a2a.json as generated from it by that pinned generator (derived_from proto_to_json_schema/1, its sha256 pinned); vendoring the proto writes both and every check regenerates and compares; test_g85_fu2867_. Pending until the Owner's Sitting 2 act 6. Learned: nothing new was learned",
-      "closed_on": "2026-12-24",
-      "learned": "nothing new was learned"
+      "reopened": [
+        {
+          "on": "2026-12-24",
+          "by": "W3425",
+          "because": "G93's landing (the coordinator's resolution of G93 with G85): the Owner vendored the PUBLISHED a2a.json bundle by hand at sitting G (23 Dec 2026); the register records it as vendored, not as generated from a2a.proto, so G85's close (a2a.json generated) does not hold; the proto is still to be vendored",
+          "was": "done",
+          "closed_by": "W3427",
+          "closed_on": "2026-12-24",
+          "closed_because": "built",
+          "because_means": "the work this row asked for was done in this round, not found already done",
+          "close_note": "G85 (W3427, landed 2026-12-24): the register takes a2a.proto itself (vendored by sha256 at its commit, read whole by the standard-library reader agentic_core/interop/proto_schema.py) and names a2a.json as generated from it by that pinned generator (derived_from proto_to_json_schema/1, its sha256 pinned); vendoring the proto writes both and every check regenerates and compares; test_g85_fu2867_. Pending until the Owner's Sitting 2 act 6. Learned: nothing new was learned",
+          "learned": "nothing new was learned"
+        }
+      ]
     },
     {
       "id": "FU-2868",
@@ -46980,16 +46989,25 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.36",
-      "status": "done",
-      "closed_by": "W3427",
-      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: ACP_COMMERCE's row declares a release of seven files (schema_release, files_expected 7) in G22's several-files form, each vendored with vendor ACP_COMMERCE FILE --add NAME at the Owner's terminal (Sitting 2 act 6); pending and refused whole until all seven are; test_g85_fu2869_.",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: ACP_COMMERCE's row declares a release of seven files (schema_release, files_expected 7) in G22's several-files form, each vendored with vendor ACP_COMMERCE FILE --add NAME at the Owner's terminal (Sitting 2 act 6); pending and refused whole until all seven are; test_g85_fu2869_. REOPENED at G93's landing (W3425, 2026-12-24; the coordinator's resolution of G93 with G85: the files the Owner vendored by hand are the ground truth). The register names the one file the Owner vendored at sitting G: schema.json, the checkout bundle (spec/2026-04-17/json-schema/schema.agentic_checkout.json at 17adf494). G85's seven-file release is the TARGET, not met. Six files are still to be vendored by the Owner: the release's cart, delegate_authentication, delegate_payment, discount, extension and feed schemas (named in the Owner's sitting G report), from the bundle's commit, once a round declares the seven-file release on the row again (a declared release is handed out only whole). OPEN until they are.",
       "slot_source": "G36 (P17.30) found nothing vendored: the 2026-04-17 schema (seven files) is not in the tree and nothing is fetched in a round, so the reading waits for the Owner's sitting that vendors it; it rides P17.36, Phase 17's completion, so it is read before the final audit",
       "tier": 3,
-      "because": "built",
-      "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G85 (W3427, landed 2026-12-24): ACP_COMMERCE's row declares a release of seven files (schema_release, files_expected 7) in G22's several-files form, each vendored with vendor ACP_COMMERCE FILE --add NAME at the Owner's terminal (Sitting 2 act 6); pending and refused whole until all seven are; test_g85_fu2869_. Learned: nothing new was learned",
-      "closed_on": "2026-12-24",
-      "learned": "nothing new was learned"
+      "reopened": [
+        {
+          "on": "2026-12-24",
+          "by": "W3425",
+          "because": "G93's landing (the coordinator's resolution of G93 with G85): the Owner vendored one file of the 2026-04-17 release (the checkout bundle, as schema.json) at sitting G (23 Dec 2026); the register records that file; G85's seven-file release is the target, not met: six files are still to be vendored",
+          "was": "done",
+          "closed_by": "W3427",
+          "closed_on": "2026-12-24",
+          "closed_because": "built",
+          "because_means": "the work this row asked for was done in this round, not found already done",
+          "close_note": "G85 (W3427, landed 2026-12-24): ACP_COMMERCE's row declares a release of seven files (schema_release, files_expected 7) in G22's several-files form, each vendored with vendor ACP_COMMERCE FILE --add NAME at the Owner's terminal (Sitting 2 act 6); pending and refused whole until all seven are; test_g85_fu2869_. Learned: nothing new was learned",
+          "learned": "nothing new was learned"
+        }
+      ]
     },
     {
       "id": "FU-2870",
