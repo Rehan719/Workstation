@@ -36627,7 +36627,7 @@
       "slot": "P7.2",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. On the Owner's word of 23 Dec 2026 (the Owner's machines set WS_MODEL_RUNTIME_SMALL): agentic_core/ai/model_roles.py ALIASES is empty and REFUSED_ALIASES names CLAUDE_MODEL and DEFAULT_MODEL; neither names a model on any provider, and the boot log (app_mvp's log_deprecated_aliases) says 'X is refused: it names no model ... set WS_MODEL_RUNTIME_SMALL instead' for each that is set, never its value. The order of reads is unchanged: WS_MODEL_RUNTIME_SMALL_<PROVIDER>, then WS_MODEL_RUNTIME_SMALL (the first provider); the launcher's remembered-model file (scripts/demo_backend.py's demo_small_model.json) is still read after WS_MODEL_RUNTIME_SMALL, and model_roles never reads it. Guard: test_g83_p72_ (blind red); test_w2002_'s alias leg now reads the refusal.",
       "slot_source": "W2002's brief: the aliases are read for one release, then refused by a later round (N08)",
       "tier": 3,
       "batched_into": {
@@ -39029,7 +39029,7 @@
       "slot": "P14.16",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. Verified: the panel's read and hold are G34's (MCP-B04, W2917: test_w2917_the_governance_panel_shows_ids_counts_and_words_only_held_for_the_review_accounts, hold H56) and the page is G41's Centre MCP grants tab (pages/centre/Centre.tsx McpTab). Its held state had a rendered case; G83 adds the open state (Centre.test.tsx 'the MCP grants tab, open, draws ids, counts and outcome words only': no percentage or score, blind red).",
       "slot_source": "W3024 charters P14.16 and registers this row so the plan's tooling measures it; the item's own round closes it. Merged round G34 (MCP-B04, W2917) built the panel's read and its hold (H56); the page is merged round G41's (the one Centre page's MCP grants tab), and the calls' record is FU-2871 (merged round G58); this row closes when G41 lands"
     },
     {
@@ -45755,7 +45755,7 @@
       "slot": "P10.25",
       "status": "open",
       "closed_by": null,
-      "note": "G62 (merged round, 2026-12-22): not built in G62. The panel needs GET routes the tree does not have (the roster and the records an administrator or a bound signatory may read: only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), a holds-register row (HS-7) with its site, the census, levels and allow-list rows for the new reads, and the panel on ScienceHub.tsx (G31's file, reviewed and not landed), driven with made-up accounts. It stays open (P10.25 reopened) for its own round. G62b (merged round, 2026-12-22): not built. As G62 said: the panel needs GET reads of the roster and the records list for the administrator and the bound signatories (only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), their census, levels and allow-list rows, a holds-register row (HS-7) with its site, and the panel on ScienceHub.tsx, driven with made-up accounts. It stays open for its own round (P10.25 reopened).",
+      "note": "G62 (merged round, 2026-12-22): not built in G62. The panel needs GET routes the tree does not have (the roster and the records an administrator or a bound signatory may read: only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), a holds-register row (HS-7) with its site, the census, levels and allow-list rows for the new reads, and the panel on ScienceHub.tsx (G31's file, reviewed and not landed), driven with made-up accounts. It stays open (P10.25 reopened) for its own round. G62b (merged round, 2026-12-22): not built. As G62 said: the panel needs GET reads of the roster and the records list for the administrator and the bound signatories (only POST /gmp/roster, POST /gmp/records, POST .../sign and GET /gmp/records/{id} exist), their census, levels and allow-list rows, a holds-register row (HS-7) with its site, and the panel on ScienceHub.tsx, driven with made-up accounts. It stays open for its own round (P10.25 reopened). BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. GET /api/v1/science/gmp/panel (agentic_core/api/science.py; gmp_signoff.panel and bound_ids): the roster and the records within the reader's reach, never a body; read by the administrator and an account bound to a QA signatory id; another account, a reviewer's, an AI tester's and a signed-out call are answered 404 with the bytes of a path that does not exist; a reader meets hold H69 (HS-7, numbered at G83's landing; built, sited at the route) until it opens. components/science/ScienceGmp.tsx in the Science hub's Manage tab (W824's stated absence removed) draws it and offers the existing POST .../sign to a bound signatory only. Guards: test_g83_p1025_ (made-up accounts, sign-in on by monkeypatch) and ScienceGmp.g83.test.tsx on its captured fixture; blinds red. Not done here: the route's rows in the entity census, levels and allow-list registers if their guards ask (see G83's notes).",
       "slot_source": "P10.25 clause 1 names the GMP panel, and P10.2 clause 5 says the panel is P10.25's",
       "tier": 2
     },
@@ -45861,7 +45861,7 @@
       "slot": "P6.5",
       "status": "open",
       "closed_by": null,
-      "note": "G49 (merged round, W1909) built clauses 1-3: lessons and quizzes assigned, announcements and written feedback (circle_extras/coursework.py, inside H28), more circles held (H11, circle.py more_circles) and the adults-only effort board with X3's opt-in leaderboard held (H12, circle_extras/board.py); test_w1909_. The row stays open for clauses 4-5 (W1910: G48).",
+      "note": "G49 (merged round, W1909) built clauses 1-3: lessons and quizzes assigned, announcements and written feedback (circle_extras/coursework.py, inside H28), more circles held (H11, circle.py more_circles) and the adults-only effort board with X3's opt-in leaderboard held (H12, circle_extras/board.py); test_w1909_. The row stays open for clauses 4-5 (W1910: G48). BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. Verified, nothing built: P6.5's clauses 1-3 are G49's (W1909: test_w1909_ in integration_tests/test_g49_curriculum_circle.py; H11 sited at religious_domain/teachers.py, H12 at circle_extras/board.py, both built in docs/HOLDS_REGISTER.json) and clauses 4-5 G48's (W1910: test_w1910_ in integration_tests/test_g48_administration.py). The row's 'neither landed' is stale. Close as already_satisfied.",
       "slot_source": "the item whose unbuilt clauses this row names (P6.5)"
     },
     {
@@ -49511,7 +49511,7 @@
       "slot": "P4.5",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. agentic_core/api/living_plan.py serves GET /api/v1/plan/followups and GET /api/v1/plan's counts from a copy kept per the SHA-256 digest of the register, the delivery prompt and the living plan (and of the plan module's attributes), at most READ_CACHE_SECONDS (600) old, one computation per digest at a time (a caller that leaves leaves no second copy of the work; the work it started finishes once and serves the next caller; it is not cancelled); every answer says in `read` whether it was the kept copy. Guard: test_g83_p45_ (blinds red). NOT done: the capped run (scripts/release_caps_measure.py under 1 GiB and 0.25 CPU) was not run again, so the bound on the release machine's share is not measured; the row's ACCEPT asks it.",
       "slot_source": "P4.5 (the release machine): found by its pre-flight measurement",
       "tier": 2
     },
@@ -50224,7 +50224,7 @@
       "slot": "P10.4",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. components/science/ScienceDiscover.tsx draws 'automated: made by a model (<served_by>)' and the server's automated_said beside a model-made link (AutomatedMark, the theme's warning ink, light and dark) and nothing beside a person's or a named check's; the evidence browser also reads the route's links beside the claim ({claim, links}: it read claim.links, which the answer never carries, so no link was drawn). Guards: ScienceDiscover.g83.test.tsx (one link of each kind, light and dark) on ScienceDiscover.g83.fixture.json, which test_g83_p104_ compares with GET /api/v1/science/claims/{id} on every run; blinds red (S/plan/G83.blinds.md). Then P10.4 is marked citing test_w2303_ and these.",
       "slot_source": "P10.4's own ACCEPT (a model-made link reads automated on the page), found unmet by G64's records pass",
       "tier": 2
     },
@@ -50242,7 +50242,7 @@
       "slot": "P5.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G83, 2026-12-23) - to close at G83's landing under its round id. The critic of 2026-11-21 (docs/REMAINING_WORK_MEASURED.md, P5.14): A16 is the method page's NOT ASSESSABLE currency ('How current the method is could not be read here.') rendered beside the numeric case; A10 is a census guard for the one list (GET /api/v1/waiting) and the decision whether an agreement awaiting approval belongs on it. A16 built and met: DeliveryMethod.g83.test.tsx on DeliveryMethod.g83.fixture.json, held to the route by test_g83_p514_a16_, blind red. Clause 1 (shown on the method page) is the same render plus DeliveryMethod.test.tsx's numeric case; clause 2's guards were not re-run with blinds here. A10 is NOT met: registered as FU-3046 (placeholder). P5.14 stays open on FU-3046.",
       "slot_source": "P5.14's own PROGRESS line of G14 names these as open; G64's records pass found no row carrying them",
       "tier": 2
     },
@@ -50654,6 +50654,24 @@
         "by": "W3016",
         "on": "2026-12-23"
       }
+    },
+    {
+      "id": "FU-3046",
+      "title": "The critic's A10 for P5.14: no census guard holds that every store whose records wait on a person is read by the one list (GET /api/v1/waiting) or named in NOT_READ_YET, and whether an agreement awaiting its approval belongs on the list is undecided",
+      "why": "G83 (FU-3028) stated the 2026-11-21 critic's A10 and A16 from docs/REMAINING_WORK_MEASURED.md (P5.14). A16 (the method page's NOT ASSESSABLE currency rendered) is built by G83 (DeliveryMethod.g83.test.tsx, test_g83_p514_a16_). A10 is not met: W1087-W1095 read every store a one-time census found (NOT_READ_YET is empty), but no guard walks the stores (agentic_core/retention.py's register or its walk) so that a store added later, whose records wait on a person, fails until agentic_core/api/waiting.py reads it or names it in NOT_READ_YET with the reason; and waiting.py's _agreements reads only obligations falling due, so whether an agreement drafted or reviewed and waiting for its approval belongs on the list was never decided. ACCEPT: the census guard, with a blind seen red (a planted store that waits on a person, read by neither); the agreements question decided with its reason recorded, and built if it belongs; then P5.14 is marked citing it.",
+      "source": "G83 (FU-3028: the critic's A10 and A16 stated)",
+      "found": "2026-12-23",
+      "files": [
+        "agentic_core/api/waiting.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.14's critic of 2026-11-21 (A10), left open by G14 for the method rounds; FU-3028 asks a row for what is unmet",
+      "tier": 2
     }
   ],
   "routes": [

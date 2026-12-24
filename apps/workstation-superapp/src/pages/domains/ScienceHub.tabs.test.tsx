@@ -11,6 +11,10 @@
 // with one scoping review), GET /api/v1/science/reviews/{id} after it started and searched, GET
 // /api/v1/science/instruments/explore and GET /api/v1/science/runs/envelopes, each answer dumped as the route gave it;
 // "held" is the hold's own sentence (agentic_core/holds.py HELD_TEXT). Its capture script is not kept in the tree.
+// Capture (W1769): ScienceGmp.g83.fixture.json - its capture script is not kept; how it was captured:
+// integration_tests/test_g83_records.py::test_g83_p1025_ (G83, FU-2820) captures GET /api/v1/science/gmp/panel's
+// answers with sign-in on by monkeypatch, made-up accounts and stores in the test's folder, its instants fixed, and
+// compares the fixture with them on every run (G83_CAPTURE=1 writes it again).
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -20,6 +24,7 @@ import { AdaptiveUIProvider } from '../../components/AdaptiveUIProvider';
 import captured from './ScienceHub.fixture.json';
 import g15 from './ScienceHub.g15.fixture.json';
 import { ScienceHub } from './ScienceHub';
+import gmp from '../../components/science/ScienceGmp.g83.fixture.json';   // G83 (FU-2820)
 
 type Reply = { status: number; body: unknown };
 const ok = (body: unknown): Reply => ({ status: 200, body });
@@ -167,4 +172,12 @@ describe('the Science Hub\'s tabs, rendered against the science routes\' own ans
       expect(screen.queryByTestId(`science-${tab}`)).toBeNull();
       expect(screen.queryByRole('button', { name: /Ask|Check the references|Make the review run/ })).toBeNull();
     });
+  //  G83 (FU-2820, P10.25) - the GMP panel is on the Manage tab: the administrator's answer from the panel's own route
+  //  (ScienceGmp.g83.fixture.json, captured by test_g83_p1025_); another account's 404 draws nothing (ScienceGmp.g83.test.tsx)
+  it('the Manage tab carries the GMP panel, drawn from its route', async () => {
+    serve({ '/api/v1/science/gmp/panel': ok(gmp.administrator) });
+    mount('manage');
+    await waitFor(() => expect(screen.getByTestId('science-gmp').textContent).toContain(gmp.administrator.said));
+    expect(screen.getAllByTestId('science-gmp-record')).toHaveLength(gmp.administrator.records.length);
+  });
 });

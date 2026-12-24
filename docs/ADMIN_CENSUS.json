@@ -201,7 +201,7 @@
    "function": "add_clinical_reviewer",
    "kind": "admin_route",
    "n": 1,
-   "line": 383,
+   "line": 397,
    "class": "platform_op",
    "why": "the clinical reviewers' roster: the platform's administration"
   },
@@ -318,7 +318,7 @@
    "function": "safeguarding_queue",
    "kind": "admin_route",
    "n": 1,
-   "line": 242,
+   "line": 243,
    "class": "platform_op",
    "why": "safeguarding reports about people (a duty of the platform), no business record"
   },
@@ -498,7 +498,7 @@
    "function": "_readable",
    "kind": "admin_reach",
    "n": 1,
-   "line": 90,
+   "line": 102,
    "class": "entity_record",
    "why": "a mandate is reached as its customer entity's records are"
   },
@@ -534,7 +534,7 @@
    "function": "_rigor_series",
    "kind": "everyone",
    "n": 1,
-   "line": 2202,
+   "line": 2208,
    "class": "platform_op",
    "why": "the administrator's own rigor monitor (values posted under no account); no business record"
   },
@@ -786,7 +786,7 @@
    "function": "gmp_add_signatory",
    "kind": "admin_route",
    "n": 1,
-   "line": 481,
+   "line": 483,
    "class": "platform_op",
    "why": "the GMP signatories' roster: the platform's administration"
   },
@@ -795,7 +795,7 @@
    "function": "_gmp_whose",
    "kind": "role_test",
    "n": 1,
-   "line": 523,
+   "line": 525,
    "class": "own_record",
    "why": "a person's own GMP science records, which belong to no entity"
   },
@@ -804,7 +804,7 @@
    "function": "_evidence_caller",
    "kind": "role_test",
    "n": 1,
-   "line": 592,
+   "line": 630,
    "class": "own_record",
    "why": "a person's own science evidence, which belongs to no entity"
   },
@@ -1418,7 +1418,7 @@
    "function": "person_of",
    "kind": "role_test",
    "n": 1,
-   "line": 292,
+   "line": 297,
    "class": "platform_op",
    "why": "QEP's trust's own books (G56, W1921): only the Owner (the administrator) proposes, approves or declines a spend of QEP's money or reads its whole ledger; QEP's trust is no entity of the store and no customer business"
   },
@@ -1483,7 +1483,7 @@
    "function": "add",
    "kind": "role_test",
    "n": 1,
-   "line": 154,
+   "line": 165,
    "class": "platform_op",
    "why": "listing an outside caller (interop peers) is the operator's act at the terminal, metadata only; an entity enters its scope only through scope_allowed (the listing account owns it), never the role"
   },
@@ -1492,7 +1492,7 @@
    "function": "_current",
    "kind": "role_test",
    "n": 1,
-   "line": 259,
+   "line": 270,
    "class": "platform_op",
    "why": "a listed outside caller stays current only while its listing account is still an administrator: the platform's own peer list, metadata only, no entity's record"
   },
@@ -1501,7 +1501,7 @@
    "function": "person_refusal",
    "kind": "role_test",
    "n": 1,
-   "line": 374,
+   "line": 426,
    "class": "platform_op",
    "why": "a protocol peer's trust decided by a person (G19, W3305): with sign-in on an administrator's own account; the platform's list of callers, never an entity's record"
   },
@@ -1546,7 +1546,7 @@
    "function": "reach",
    "kind": "admin_reach",
    "n": 1,
-   "line": 274,
+   "line": 275,
    "class": "entity_record",
    "why": "a mandate's crosswalk is reached as its customer entity's records are (G16, BM-06); so are its authority register, fidelity ledger, equivalence matrix and SQLite source, through this one helper with their own kinds (G24, BM-07 to BM-09, BM-14)"
   },
@@ -1654,7 +1654,7 @@
    "function": "_never",
    "kind": "role_test",
    "n": 1,
-   "line": 170,
+   "line": 196,
    "class": "platform_op",
    "why": "counts (G48, W1910) leave an administrator's account out of every count: a person's count, never an entity's record"
   },
@@ -1681,7 +1681,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 1,
-   "line": 1470,
+   "line": 1480,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   },
@@ -1690,7 +1690,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 2,
-   "line": 1470,
+   "line": 1480,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   }

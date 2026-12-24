@@ -9876,6 +9876,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/science/gmp/panel",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/gmp/panel",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/gmp/panel",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/science/gmp/records/{record_id}",
    "kind": "route",
    "owner": "agentic_core.api.science",
@@ -33409,6 +33428,23 @@
    "nature": "not classified"
   },
   {
+   "id": "hold:H69",
+   "kind": "hold",
+   "owner": "agentic_core/api/science.py",
+   "what": "The GMP panel (HS-7): the QA roster, the GMP records and their signing, on the Science hub, for the administrator and the signatories bound on the roster",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H69",
+    "agentic_core/api/science.py#holds.is_open(\"H69\", u)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/gmp/panel, after its readers are decided (the administrator and an account bound to a QA signatory id; anyone else 404), read by components/science/ScienceGmp.tsx in the Science hub's Manage tab; the signing is the existing POST /api/v1/science/gmp/records/{record_id}/sign, which its own four refusals hold",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "realm:developing",
    "kind": "realm",
    "owner": "agentic_core.taxonomy",
@@ -41193,7 +41229,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 409 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 412 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41382,6 +41418,8 @@
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
@@ -41558,6 +41596,7 @@
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.window.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ComplianceChecker.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceCenter.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.test.tsx",
@@ -50068,7 +50107,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 712 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 716 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50431,9 +50470,12 @@
     "apps/workstation-superapp/src/components/qep/Worship.tsx",
     "apps/workstation-superapp/src/components/qep/circleFound.ts",
     "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDossier.tsx",
     "apps/workstation-superapp/src/components/science/ScienceExplore.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx",
     "apps/workstation-superapp/src/components/science/ScienceIncrements.tsx",
     "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx",
     "apps/workstation-superapp/src/components/science/ScienceObservatory.tsx",
@@ -50698,6 +50740,7 @@
     "apps/workstation-superapp/src/pages/governance/ComplianceChecker.tsx",
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.tsx",
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceCenter.test.tsx",
@@ -53681,7 +53724,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 427 more",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 430 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53875,6 +53918,8 @@
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
@@ -54063,6 +54108,7 @@
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.window.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ComplianceChecker.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceCenter.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.test.tsx",
@@ -71736,7 +71782,7 @@
    "id": "route_group:agentic_core/api/science.py",
    "kind": "route_group",
    "owner": "agentic_core.api.science",
-   "what": "54 route path(s) whose handlers are written in agentic_core/api/science.py",
+   "what": "55 route path(s) whose handlers are written in agentic_core/api/science.py",
    "sources": [
     "agentic_core/api/science.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"

@@ -1,0 +1,123 @@
+{
+ "administrator": {
+  "engaged": true,
+  "reader": {
+   "administrator": true,
+   "signs_as": []
+  },
+  "records": [
+   {
+    "concerns_entity": null,
+    "kind": "batch_record",
+    "owner": "g83-other",
+    "record_id": "BR-G83-2",
+    "signatory_id": null,
+    "signed_at": null,
+    "signed_by_account": null,
+    "state": "pending_qa",
+    "submitted_at": "2026-12-23T00:00:00Z",
+    "text_changed_after_signing": false
+   },
+   {
+    "concerns_entity": null,
+    "kind": "batch_record",
+    "owner": "g83-qa",
+    "record_id": "BR-G83-1",
+    "signatory_id": null,
+    "signed_at": null,
+    "signed_by_account": null,
+    "state": "pending_qa",
+    "submitted_at": "2026-12-23T00:00:00Z",
+    "text_changed_after_signing": false
+   }
+  ],
+  "roster": [
+   {
+    "account": "g83-qa",
+    "added_at": "2026-12-23T00:00:00Z",
+    "bound": true,
+    "earlier_bindings": 0,
+    "name": "a made-up QA person",
+    "role": "QA",
+    "signatory_id": "QA-G83"
+   }
+  ],
+  "said": "The roster and the records as they are kept, with who signed each. A record's text is shown only once a signatory on the roster has signed it, through its own read. Nothing here is a regulatory determination: a signature records that the account bound to a signatory id signed, not who the person is."
+ },
+ "held": {
+  "detail": "The GMP panel is built and held: it opens for the administrator and the signatories bound on the QA roster once the Owner releases it"
+ },
+ "nothing": {
+  "detail": "Not Found"
+ },
+ "signatory": {
+  "engaged": true,
+  "reader": {
+   "administrator": false,
+   "signs_as": [
+    "QA-G83"
+   ]
+  },
+  "records": [
+   {
+    "concerns_entity": null,
+    "kind": "batch_record",
+    "owner": "g83-qa",
+    "record_id": "BR-G83-1",
+    "signatory_id": null,
+    "signed_at": null,
+    "signed_by_account": null,
+    "state": "pending_qa",
+    "submitted_at": "2026-12-23T00:00:00Z",
+    "text_changed_after_signing": false
+   }
+  ],
+  "roster": [
+   {
+    "account": "g83-qa",
+    "added_at": "2026-12-23T00:00:00Z",
+    "bound": true,
+    "earlier_bindings": 0,
+    "name": "a made-up QA person",
+    "role": "QA",
+    "signatory_id": "QA-G83"
+   }
+  ],
+  "said": "The roster and the records as they are kept, with who signed each. A record's text is shown only once a signatory on the roster has signed it, through its own read. Nothing here is a regulatory determination: a signature records that the account bound to a signatory id signed, not who the person is."
+ },
+ "signatory_signed": {
+  "engaged": true,
+  "reader": {
+   "administrator": false,
+   "signs_as": [
+    "QA-G83"
+   ]
+  },
+  "records": [
+   {
+    "concerns_entity": null,
+    "kind": "batch_record",
+    "owner": "g83-qa",
+    "record_id": "BR-G83-1",
+    "signatory_id": "QA-G83",
+    "signed_at": "2026-12-23T00:00:00Z",
+    "signed_by_account": "g83-qa",
+    "state": "signed",
+    "submitted_at": "2026-12-23T00:00:00Z",
+    "text_changed_after_signing": false
+   }
+  ],
+  "roster": [
+   {
+    "account": "g83-qa",
+    "added_at": "2026-12-23T00:00:00Z",
+    "bound": true,
+    "earlier_bindings": 0,
+    "name": "a made-up QA person",
+    "role": "QA",
+    "signatory_id": "QA-G83"
+   }
+  ],
+  "said": "The roster and the records as they are kept, with who signed each. A record's text is shown only once a signatory on the roster has signed it, through its own read. Nothing here is a regulatory determination: a signature records that the account bound to a signatory id signed, not who the person is."
+ }
+}

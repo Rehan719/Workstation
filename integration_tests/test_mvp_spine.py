@@ -73791,7 +73791,8 @@ def test_w824_the_science_selects_read_the_methodology_list_and_the_gmp_gate_is_
     r = client.post("/api/v1/science/synthesise", json={"research_question": "W824 does X affect Y?",
                                                         "methodology": "meta_analysis"})
     assert r.status_code == 200 and r.json().get("methodology") == "meta_analysis", r.text[:300]
-    assert 'data-testid="science-gmp-absent"' in sh and "/api/v1/science/gmp/" in sh, "the GMP gate's absence is not said"
+    #  G83 (FU-2820, P10.25) - the stated absence W824 wrote gave way to the GMP panel itself, mounted in Manage
+    assert 'data-testid="science-gmp-absent"' not in sh and 'data-testid="science-gmp"><ScienceGmp />' in sh, "the GMP panel is not on the hub"
 
 
 def test_w825_the_law_and_care_selects_read_the_api_lists_and_the_employment_tabs_match_its_services(client):
@@ -171590,7 +171591,7 @@ def test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outsid
     - L4 the release script with a stand-in metadata server: ai-model-runtime-small missing with the switch true stops
       the start before any docker call; given, the platform is given WS_MODEL_RUNTIME_SMALL;
     - L5 an unknown effort level refuses the role (and nothing is sent); unset, "medium" is stated and not sent;
-    the aliases CLAUDE_MODEL and DEFAULT_MODEL are read for one release, each with a deprecation line."""
+    the aliases CLAUDE_MODEL and DEFAULT_MODEL were read for one release; since G83 (FU-2231) each is refused."""
     import asyncio
     import json
     import os
@@ -171712,15 +171713,15 @@ def test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outsid
     monkeypatch.setenv("WS_EFFORT_RUNTIME_SMALL", "HIGH")
     assert mr.admit_provider("runtime_small", "anthropic", ["anthropic"])["effort"] == "high"
     monkeypatch.delenv("WS_EFFORT_RUNTIME_SMALL")
-    #  ...the aliases, for one release, each said in the boot log's words (never its value)
+    #  ...the aliases, read for one release, are refused since G83 (FU-2231; test_g83_p72_): the boot log's words say
+    #  so (never the value)
     monkeypatch.delenv("WS_MODEL_RUNTIME_SMALL")
     alias = "-".join(("w2002", "alias", "stand", "in"))
     monkeypatch.setenv("CLAUDE_MODEL", alias)
-    assert mr.model_for("runtime_small", "anthropic", ["anthropic"]) == alias and "deprecated" in mr.resolve(
-        "runtime_small", "anthropic", ["anthropic"])["why"]
+    assert mr.model_for("runtime_small", "anthropic", ["anthropic"]) is None, "a refused alias named a model"
     assert mr.model_for("runtime_small", "openai", ["openai"]) is None, "an Anthropic alias named an OpenAI model"
     lines = mr.deprecated_aliases()
-    assert len(lines) == 1 and "CLAUDE_MODEL" in lines[0] and alias not in lines[0], lines
+    assert len(lines) == 1 and "CLAUDE_MODEL is refused" in lines[0] and alias not in lines[0], lines
     monkeypatch.delenv("CLAUDE_MODEL")
     monkeypatch.setenv("WS_MODEL_RUNTIME_SMALL", "not a model; rm -rf")
     assert mr.model_for("runtime_small") is None

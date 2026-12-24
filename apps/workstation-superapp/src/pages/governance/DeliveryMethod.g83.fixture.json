@@ -1,0 +1,6 @@
+{
+ "currency_not_assessable": {
+  "state": "NOT_ASSESSABLE",
+  "basis": "the history could not be read, or the commits read declare no round - a shallow clone reads this way, and it is not the same as being current"
+ }
+}

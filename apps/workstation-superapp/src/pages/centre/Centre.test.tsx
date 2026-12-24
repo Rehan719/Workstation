@@ -133,6 +133,20 @@ describe('the one Centre page (G41)', () => {
     expect(screen.queryByTestId('centre-mcp')).toBeNull();
   });
 
+  //  G83 (FU-2331, P14.16) - open for a review account, the tab draws ids, counts and outcome words only: no result's
+  //  text, no percentage, no single score (the shape agentic_core/mcp/projections.py governance_panel answers)
+  it('the MCP grants tab, open, draws ids, counts and outcome words only', async () => {
+    serve({ '/api/v1/interop/centre/mcp': [200, { held: false,
+      rows: [{ id: 'mcp_reference_synthetic', lifecycle: 'proposed', tools: 2, admitted: 'not admitted' }],
+      grants: [{ id: 'grant-made-up-1', scope: 'mcp:read', expires_at: '2026-12-24T00:00:00Z', state: 'revoked' }],
+      agreements: [], counts: { grants: { revoked: 1 }, agreements: {} } }] });
+    const { container } = at('mcp');
+    await waitFor(() => expect(screen.getByTestId('centre-mcp').textContent).toContain('mcp_reference_synthetic: proposed, 2 tool(s), not admitted'));
+    expect(screen.getByTestId('centre-mcp').textContent).toContain('grant-made-up-1: mcp:read, until 2026-12-24T00:00:00Z, revoked');
+    expect(screen.queryByTestId('centre-mcp-held')).toBeNull();
+    noScore(container);
+  });
+
   it('the capability tab counts the leads by their derived state; a refusal is said in the server\'s words', async () => {
     serve({ '/api/v1/interop/centre/lifecycle': [200, { leads: [{ lead_id: 'lead_model_1', kind: 'model', function: null, state: 'held', basis: 'made-up' }],
       states: ['proposed', 'held'], basis: 'made-up lifecycle basis' }] });

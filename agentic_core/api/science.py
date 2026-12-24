@@ -37,6 +37,8 @@ Science Domain API — Research synthesis and scholarly tools.
   GET  /api/v1/science/dossier/types, POST /dossier, GET /dossiers, GET /dossier/{dossier_id},
        POST /dossier/{dossier_id}/remake — dossiers (Review; hold H48); their exports leave through
        GET /api/v1/deliverables/science/{record_id}/export
+  GET  /api/v1/science/gmp/panel — G83 (FU-2820, P10.25): the GMP panel's roster and records (never a body), read by
+       the administrator and the accounts bound to a QA signatory id only (hold H69, HS-7); anyone else: 404
   POST /api/v1/science/reviews/{review_id}/records/{source_id}/suggestion — the native model's screening suggestion
        (FU-2729; hold H48), kept as the model's, applied only by a person
 """
@@ -572,6 +574,42 @@ async def gmp_record(record_id: str, owner: str = "", user: dict | None = Depend
     body, state, why = gmp_signoff.released(record_id, _owner1713, _admin1713)
     return {"record_id": record_id, "body": body, "state": state, "basis": why,
             **_gmp_signer_identity(gmp_signoff.lookup(record_id, _owner1713, _admin1713))}
+
+
+#  G83 (FU-2820, P10.25 clause 1) - THE GMP PANEL (HS-7; the holds register's H69, numbered at G83's landing). One read
+#  for the Science hub's panel: the roster and the records within the reader's reach (gmp_signoff.panel; never a body),
+#  read by the administrator and by an account bound to a QA signatory id; every other account, an AI tester's and a
+#  reviewer's included, is answered exactly as a path that does not exist (404, the router's own words), so it learns
+#  nothing of the roster or the records. A reader meets the hold (423, its sentence) until it opens for them. The
+#  signing is the existing POST /gmp/records/{record_id}/sign; this route writes nothing.
+GMP_PANEL_HOLD = "H69"
+GMP_PANEL_HELD = ("The GMP panel is built and held: it opens for the administrator and the signatories bound on the QA "
+                  "roster once the Owner releases it")
+
+
+@router.get("/gmp/panel")
+async def gmp_panel(user: dict | None = Depends(get_current_user)):
+    """G83 (FU-2820) - the GMP panel's read. Reads; writes nothing."""
+    from agentic_core import holds
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.science import gmp_signoff
+    u = user if isinstance(user, dict) else None
+    if auth_enabled():
+        if u is None or _gmp_never_signs(u):
+            raise HTTPException(status_code=404, detail="Not Found")
+        owner, admin = _gmp_whose(u)                  # the GMP routes' one reading of the caller (W1713)
+        bound = gmp_signoff.bound_ids(u.get("user_id"))
+        if not (admin or bound):
+            raise HTTPException(status_code=404, detail="Not Found")
+    else:
+        admin, bound, owner = True, [], None          # sign-in off: the one person, the administrator
+    if not holds.is_open("H69", u):              # GMP_PANEL_HOLD
+        raise HTTPException(status_code=423, detail=GMP_PANEL_HELD)
+    out = gmp_signoff.panel(owner, admin, bound)
+    #  G08's rule (FU-2644): a record naming a customer business's entity is listed only under a current grant
+    from agentic_core.auth import owner_ids as _oi
+    out["records"] = _oi.listed_rows(u, out["records"])
+    return out
 
 
 #  W2302 and W2303 (merged round SC02, P10.3 and P10.4) - THE EVIDENCE STORE'S READS: a source, a span, a claim with its

@@ -82,10 +82,8 @@ describe('ScienceHub, rendered against the science routes\' own answers', () => 
     await screen.findByLabelText('Research question');
     expect(captured.answers.hypothesis.novelty_basis).toBeTruthy();
     expect(document.body.textContent).toContain(captured.answers.hypothesis.novelty_basis);
-    // W1976 (F06) - a stated absence: the manufacturing-record gate has routes and no screen, and the page says so
-    await waitFor(() => expect(screen.getByTestId('science-gmp-absent').textContent).toContain(
-      'Not on this page: the manufacturing-record (GMP) gate'));
-    expect(screen.getByTestId('science-gmp-absent').textContent).toContain('/api/v1/science/gmp/');
+    // W1976 (F06) said the manufacturing-record gate's absence here; G83 (FU-2820) built its panel in the Manage tab
+    // (ScienceGmp.g83.test.tsx renders it), and the stated absence is gone from the page
   });
 
   it('no Science card calls its output an evidence report or a map of key works', () => {

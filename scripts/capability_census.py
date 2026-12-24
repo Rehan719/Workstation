@@ -1333,6 +1333,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     a = ap.parse_args(argv)
     if a.check_supply or a.sbom:
         return _supply_main(a)
+    if a.check:
+        #  G83 (FU-3031, P8.3 "no score") - a census copy whose service rows carry a score is refused before anything is
+        #  generated: what it differs by is said by name, whatever its sources hold
+        #  the module read by its file, nothing of the application imported (it uses the standard library only)
+        _spec = importlib.util.spec_from_file_location("_g83_inventory", ROOT / "agentic_core" / "ops" / "inventory.py")
+        _inv = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_inv)
+        target = pathlib.Path(a.against)
+        target = target if target.is_absolute() else ROOT / target
+        try:
+            scored = _inv.census_score_fields(json.loads(target.read_bytes().decode("utf-8")))
+        except (OSError, UnicodeDecodeError, ValueError, AttributeError):
+            scored = []                                # said below, as the comparison reads it
+        if scored:
+            print("FAIL - " + _inv.no_score(scored))
+            return 1
     try:
         census = build()
     except Refused as r:

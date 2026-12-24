@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 291,
-  "rendered_test_files": 410,
-  "testids_declared": 2761,
-  "testids_exercised": 1977,
-  "testids_not_exercised": 784,
+  "pages": 292,
+  "rendered_test_files": 413,
+  "testids_declared": 2775,
+  "testids_exercised": 1985,
+  "testids_not_exercised": 790,
   "testid_templates": 163,
   "testid_templates_exercised": 104
  },
@@ -2053,12 +2053,12 @@
    ]
   },
   {
-   "claim": "ScienceHub: the hypotheses answer carries the novelty sentence the page says",
+   "claim": "ScienceHub: the Manage tab carries the GMP panel, drawn from its route",
    "scan": "test_w824_the_science_selects_read_the_methodology_list_and_the_gmp_gate_is_said_absent",
-   "rendered": "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
-   "test": "the hypotheses answer carries the novelty sentence the page says",
+   "rendered": "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx",
+   "test": "the Manage tab carries the GMP panel, drawn from its route",
    "testids": [
-    "science-gmp-absent"
+    "science-gmp"
    ]
   },
   {
@@ -7438,9 +7438,9 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 0,
-   "rendered_tests": 0,
-   "testids": 12,
-   "testids_exercised": 5
+   "rendered_tests": 1,
+   "testids": 13,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/science/ScienceDossier.tsx": {
    "tests": 0,
@@ -7461,6 +7461,16 @@
    "rendered_tests": 0,
    "testids": 5,
    "testids_exercised": 3
+  },
+  "apps/workstation-superapp/src/components/science/ScienceGmp.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 13,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/science/ScienceIncrements.tsx": {
    "tests": 0,
@@ -8288,7 +8298,7 @@
    "source": 0,
    "unclassified": 3,
    "driving_a_route": 5,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 31,
    "testids_exercised": 24
   },
@@ -12151,6 +12161,7 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.test.tsx",
@@ -17257,6 +17268,7 @@
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceCenter.test.tsx"
    ]
@@ -17310,6 +17322,7 @@
    "drives_route": false,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
    ],
    "held_by_render": [
@@ -17341,6 +17354,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
    ],
    "held_by_render": [
@@ -17355,6 +17369,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
    ]
   },
@@ -17386,6 +17401,7 @@
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
    ]
   },
@@ -19593,6 +19609,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
    ],
    "held_by_render": [
@@ -19771,6 +19788,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
    ],
    "held_by_render": [
@@ -20918,7 +20936,7 @@
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
    ],
    "held_by_render": [
-    "ScienceHub: the hypotheses answer carries the novelty sentence the page says"
+    "ScienceHub: the Manage tab carries the GMP panel, drawn from its route"
    ]
   },
   "test_w825_the_law_and_care_selects_read_the_api_lists_and_the_employment_tabs_match_its_services": {
@@ -22173,6 +22191,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
    ],
    "held_by_render": [
@@ -34725,6 +34744,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
    ]
   },
@@ -42832,6 +42852,13 @@
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx"
    ]
   },
+  "science-evidence-automated": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "science-evidence-browser": {
    "pages": [
     "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx"
@@ -42850,8 +42877,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx"
+   ]
   },
   "science-evidence-said": {
    "pages": [
@@ -42867,13 +42896,119 @@
    "exercised": false,
    "queried_by": []
   },
-  "science-gmp-absent": {
+  "science-gmp": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx"
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx"
+   ]
+  },
+  "science-gmp-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx"
+   ]
+  },
+  "science-gmp-none-engaged": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "science-gmp-not-a-signer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx"
+   ]
+  },
+  "science-gmp-panel": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "science-gmp-record": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.tabs.test.tsx"
+   ]
+  },
+  "science-gmp-records": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "science-gmp-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "science-gmp-reject": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "science-gmp-roster": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx"
+   ]
+  },
+  "science-gmp-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx"
+   ]
+  },
+  "science-gmp-sign": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx"
+   ]
+  },
+  "science-gmp-sign-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "science-gmp-signatory": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx"
    ]
   },
   "science-increments": {
