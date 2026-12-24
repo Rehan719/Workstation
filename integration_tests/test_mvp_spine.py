@@ -189375,8 +189375,15 @@ W3000_APPROVAL_WRITERS = {
     ("agentic_core/ops/immune_approvals.py", "decide"): (1, (
         "THE OWNER'S DAY LIST: the Owner, at their own terminal, approves the UK day's held immune defences, each by "
         "its id, the list's digest typed back (decision C1); refused in an agent session, off a terminal, with sign-in on")),
-    ("agentic_core/api/change_control.py", "_decide"): (1, (
-        "review_change's decision: since W3000 every review branch holds, so only a person's override reaches it")),
+    #  CHANGED ON PURPOSE (batch 2's review, 2026-12-24; merged round G87, FU-2640): two writers share the name _decide
+    #  here. The second is representative_decision's: the mandate's CURRENT representative decides their own MEDIUM
+    #  migration step, a person at a signed-in session (migration/spec.person_refusal: never a loop principal, a machine
+    #  name or a non-person kind; sign-in off refused), the payload's digest typed back, recorded as decision_source
+    #  "mandate_representative" (not a machine source) with the person's account id, and ops/approvals.persons_decision
+    #  accepts it only while that account is the representative still (test_g87_fu2640_)
+    ("agentic_core/api/change_control.py", "_decide"): (2, (
+        "review_change's decision: since W3000 every review branch holds, so only a person's override reaches it; and "
+        "the mandate's representative's own MEDIUM decision, a person signed in, the digest typed back (G87)")),
     ("agentic_core/api/v191/evolution.py", "_mirror_cca_outcomes"): (1, (
         "mirrors Change Control's own approval, read through awaiting_board_ratification")),
     ("agentic_core/api/v191/evolution.py", "approve_proposal"): (1, (
