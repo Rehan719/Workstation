@@ -135574,7 +135574,10 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
             assert wrote == [] and t["retains"].startswith("nothing"), (t["id"], wrote)
         if t["id"] == "own-past-challenge":
             kept = json.loads((droot / wrote[0]).read_text(encoding="utf-8"))
-            assert set(kept) == {"children"} and [sorted(e) for e in kept["children"]["3"]] == [
+            #  CHANGED ON PURPOSE (batch 3 review, round G81 W3444, FU-2926): a record says when it was begun (the
+            #  replay of a delete reads it), a bare UTC time; nothing else is added
+            assert set(kept) == {"children", "began_at"} and re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", kept["began_at"]) and [sorted(e) for e in kept["children"]["3"]] == [
                 ["from_ayah", "on", "surah", "to_ayah"]] * 2, kept
             assert N["adult"] not in wrote[0] and N["adult"] not in json.dumps(kept)
             assert client.delete(f"{prefix}/challenge/3", headers=H["adult"]).json()["removed"] == 2
@@ -158526,7 +158529,10 @@ def test_w1815_a_circles_shared_total_names_no_child_and_p521_is_built_and_held(
     files = store()
     assert len(files) == 1 and N["adult"] not in files[0].name
     kept = json.loads(files[0].read_text(encoding="utf-8"))
-    assert set(kept) == {"children", "circle"} and kept["children"] == {}, kept
+    #  CHANGED ON PURPOSE (batch 3 review, round G81 W3444, FU-2926): a record says when it was begun (the replay of a
+    #  delete reads it), a bare UTC time; nothing else is added
+    assert set(kept) == {"children", "circle", "began_at"} and kept["children"] == {}, kept
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", kept["began_at"]), kept["began_at"]
     c = kept["circle"]
     assert set(c) == {"id", "made_on", "members", "portions"} and [sorted(m) for m in c["members"]] == [
         ["added_on", "number"]] * 3, c
