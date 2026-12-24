@@ -13,6 +13,10 @@
 //     comes before RUN_STARTED has named the run (it then waits for that name, unseen by the page);
 //   - applies a STATE_DELTA only by S-4's rules (add, replace and remove; no __proto__, constructor or prototype
 //     segment; at most 64 KB, depth 8 and 200 operations): the state is the server's, read, never sent back.
+// G86 (FU-2882): the route's text now comes as TEXT_MESSAGE_* events and its stages inside STEP_*. A piece of text is
+// handed to the page in the shape its routes write it ({token, content, done: false}: a page reads the one it knows);
+// a stage's frame whose text comes as a message ({"content": {"ws_text": id}}) is held until that message ends, then
+// handed on with its text back in place.
 // An answer in the pages' form (a server or a stub that does not answer AG-UI) is read as before: each data frame to
 // the page. refusalOf moved here from lib/stream.ts (S-18); AP-16 (W3315, merged round G31) removed that shim.
 //
@@ -198,6 +202,14 @@ const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>(resolve =>
   signal?.addEventListener('abort', () => { clearTimeout(t); resolve(); }, { once: true });
 });
 
+/** G86 (FU-2882) - the message a stage's frame names in its text's place, or null (adapter.py's WS_TEXT). */
+function textIdOf(value: unknown): string | null {
+  const c = value && typeof value === 'object' ? (value as { content?: unknown }).content : null;
+  if (!c || typeof c !== 'object' || Array.isArray(c) || Object.keys(c).length !== 1) return null;
+  const mid = (c as { ws_text?: unknown }).ws_text;
+  return typeof mid === 'string' ? mid : null;
+}
+
 function answersAgui(res: Response): boolean {
   try { return res.headers?.get?.(ANSWER_HEADER) === '1'; } catch { return false; }
 }
@@ -224,6 +236,15 @@ export async function aguiPost<E>(
   let ended = false;
   let failed: string | null = null;
   let state: Record<string, Json> = {};
+  //  G86: the stage frames whose text is still coming, by its message's id
+  const held = new Map<string, { frame: Record<string, unknown>; text: string }>();
+  const release = (mid: string) => {
+    const h = held.get(mid);
+    if (!h) return;
+    held.delete(mid);
+    onFrame({ ...h.frame, content: h.text } as E);
+  };
+  const releaseAll = () => { [...held.keys()].forEach(release); };
   const aborted = () => !!signal?.aborted;
   //  The page's stop is `signal`; the reads themselves end on `inner`. A stop pressed before RUN_STARTED has named the
   //  run (landing of G21: the stop could not stop a run whose id it did not know yet, so the run went on until the
@@ -272,8 +293,11 @@ export async function aguiPost<E>(
         if (typeof ev.runId === 'string') runId = ev.runId;
         break;
       case 'CUSTOM':
-        if (ev.name === 'ws.frame') onFrame(ev.value as E);
-        else if (ev.name === 'ws.raw') { if (ev.value !== '[DONE]') problem(NOT_JSON); }
+        if (ev.name === 'ws.frame') {
+          const mid = textIdOf(ev.value);
+          if (mid) held.set(mid, { frame: ev.value as Record<string, unknown>, text: '' });
+          else onFrame(ev.value as E);
+        } else if (ev.name === 'ws.raw') { if (ev.value !== '[DONE]') problem(NOT_JSON); }
         else if (!(CUSTOM_NAMES as readonly string[]).includes(String(ev.name))) {
           problem(`${UNKNOWN_EVENT} (${String(ev.name)}), so it is shown here, not dropped.`);
         }
@@ -284,10 +308,22 @@ export async function aguiPost<E>(
       case 'STATE_DELTA':
         try { state = applyDelta(state, ev.delta); } catch (e) { problem(`A state change was refused: ${errorMessage(e)}`); }
         break;
+      case 'TEXT_MESSAGE_CONTENT': {
+        const text = typeof ev.delta === 'string' ? ev.delta : '';
+        const h = held.get(String(ev.messageId));
+        if (h) h.text += text;
+        else if (text) onFrame({ token: text, content: text, done: false } as unknown as E);
+        break;
+      }
+      case 'TEXT_MESSAGE_END':
+        release(String(ev.messageId));
+        break;
       case 'RUN_FINISHED':
+        releaseAll();
         ended = true;
         break;
       case 'RUN_ERROR':
+        releaseAll();
         ended = true;
         failed = typeof ev.message === 'string' ? ev.message : 'the run failed';
         break;

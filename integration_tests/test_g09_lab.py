@@ -80,7 +80,7 @@ def _people(client, monkeypatch, tmp_path, tag, users=("a", "b"), admins=("adm",
 def test_w2500_every_resource_says_what_it_needs_how_repeatable_and_how_checked(monkeypatch):
     from agentic_core.api import instrument_cell as IC, resource_fabric as F
     # (1) every registration carries the five fields, readable by the cell
-    assert len(F._REGISTRY) == 85            # CHANGED ON PURPOSE (G16 landing): G16's nine migration readers; G24: the SQLite reader; G40: the eight Science engines and packs
+    assert len(F._REGISTRY) == 88            # CHANGED ON PURPOSE (G16 landing): G16's nine migration readers; G24: the SQLite reader; G40: the eight Science engines and packs
     for r in F._REGISTRY:
         for f in F.LAB_FIELDS:
             assert f in r, (r["id"], f)
@@ -135,7 +135,7 @@ def test_w2500_every_resource_says_what_it_needs_how_repeatable_and_how_checked(
     # (3) the capability census shows the five fields on every resource row, as the registry's own words
     census = json.loads((ROOT / "docs" / "CAPABILITY_CENSUS.json").read_text(encoding="utf-8"))
     rows = [c for c in census["capabilities"] if c.get("kind") == "resource"]
-    assert len(rows) == 85 and "lab" in census["columns"]     # G16's nine readers; CHANGED ON PURPOSE (G24): the SQLite reader; (G40): the eight Science
+    assert len(rows) == 88 and "lab" in census["columns"]     # G16's nine readers; CHANGED ON PURPOSE (G24): the SQLite reader; (G40): the eight Science; (G86): the three protocol runs
     for c in rows:
         reg = F._BY_ID[c["id"][len("resource:"):]]
         assert c["lab"] == {f: reg[f] for f in F.LAB_FIELDS}, c["id"]
@@ -824,7 +824,7 @@ def test_w3012_every_added_library_in_its_own_environment_behind_a_subprocess_bo
     tracked = X.locks()
     assert [r["id"] for r in F.ext_registrations()] == [F.EXT_WORKER_PREFIX + h["lib"] for h in tracked
                                                         if h["status"] == "pinned" and h.get("adapter")]
-    assert len(F._REGISTRY) == 85     # G16's nine readers; G24's SQLite reader; G40's eight (CHANGED ON PURPOSE)
+    assert len(F._REGISTRY) == 88     # G16's nine readers; G24's SQLite reader; G40's eight (CHANGED ON PURPOSE); (G86): the three protocol runs
     monkeypatch.setattr(X, "LOCKS", _fixture_locks(tmp_path / "r", status="pending"))
     assert F.ext_registrations() == []                                    # a pending lock with an adapter: none
     monkeypatch.setattr(X, "LOCKS", folder)

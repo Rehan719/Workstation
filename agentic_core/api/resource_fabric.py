@@ -432,6 +432,30 @@ _REGISTRY: List[Dict[str, Any]] = [
        needs=[_need_none("the fabric starts nothing for it (its handler refuses to compose it): only a "
                          "loop_sandbox_build job runs it, on a worker")]),
 
+    #  G86 (FU-2851, FU-2881, FU-2999; P17.11, P17.16, P17.22) - WHAT A PROTOCOL JOB RUNS, one registration for each of
+    #  the three kinds a runner now serves (agentic_core/interop/admit.py RUNS names each kind's). The one admission
+    #  order's capability and appraisal steps read them, at admission and again before every side effect. The fabric
+    #  starts none of them (its handler has no branch): only an admitted job does, under a person's delegation, its
+    #  switch the Owner's and off. Their endpoint is the job queue's read, where their jobs are listed.
+    _R("protocol_a2a_task", "A2A task (a peer's, a person admitted)", "digital_resource", "protocol_run",
+       "A task an outside peer proposed and a person approved, run by the job a2a.task: its material fenced, a model "
+       "reached only through the gateway (which refuses peer material), the task answered with what was done.",
+       ["run a peer's admitted A2A task"], {}, "/api/v1/organism/jobs", ["development"], methods=("GET",),
+       needs=[_need_none("the fabric starts nothing for it: only an admitted a2a.task job runs it "
+                         "(interop/a2a/tasks.py run_job)")]),
+    _R("protocol_agui_run", "AG-UI run (a peer's, under its delegation)", "digital_resource", "protocol_run",
+       "A run an outside frontend started under a person's delegation, run by the job agui.run: its events written to "
+       "the peer's own run log, a model reached only through the gateway (which refuses peer material).",
+       ["run a peer's admitted AG-UI run"], {}, "/api/v1/organism/jobs", ["development"], methods=("GET",),
+       needs=[_need_none("the fabric starts nothing for it: only an admitted agui.run job runs it "
+                         "(interop/agui/remote.py run_job)")]),
+    _R("protocol_acp_turn", "ACP turn (a coding agent in its box)", "digital_resource", "protocol_run",
+       "One prompt to a coding agent over ACP for a commission in progress, run by the job acp.turn under a person's "
+       "delegation for that exact prompt; the agent's asks answered by policy or a person, its run never promoted.",
+       ["run an admitted ACP turn"], {}, "/api/v1/organism/jobs", ["development"], methods=("GET",),
+       needs=[_need_none("the fabric starts nothing for it: only an admitted acp.turn job runs it "
+                         "(interop/acp_client/cascade.py run_job)")]),
+
     #  G16 (BM-04 W3105, P16.6) - THE MIGRATION FILE READERS: each reader of the file source is a registration (its
     #  contract, limits and outcome vocabulary), and the fabric starts none of them: its handler has no branch for
     #  them. A reader runs only under a customer's migration mandate, through the file source
@@ -1410,6 +1434,10 @@ _CONTRACT: Dict[str, Dict[str, Any]] = {
     "mega_project": {"contract_version": 1, "data_class": "person_entered", "trust_class": "platform"},
     "resource_optimizer": {"contract_version": 1, "data_class": "person_entered", "trust_class": "platform"},
     "truth_consensus": {"contract_version": 1, "data_class": "person_entered", "trust_class": "platform"},
+    #  G86 - what each protocol job carries: a peer's material (barred), and an ACP turn's repository text only
+    "protocol_a2a_task": {"contract_version": 1, "data_class": "peer_material", "trust_class": "platform"},
+    "protocol_agui_run": {"contract_version": 1, "data_class": "peer_material", "trust_class": "platform"},
+    "protocol_acp_turn": {"contract_version": 1, "data_class": "repository_text", "trust_class": "platform"},
     #  G16 (BM-04) - a customer's imported records: customer_import (barred: never sent to any model)
     "migration_reader_delimited": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
     "migration_reader_xlsx": {"contract_version": 1, "data_class": "customer_import", "trust_class": "platform"},
@@ -1473,6 +1501,9 @@ _CLASS_BASIS2689: Dict[str, str] = {
     "native_ensemble": "every member completes the person's prompt",
     "native_swarm": "the stages complete the person's context and the design's instructions",
     "sandbox": "the loop's sandbox copies the tracked tree at a commit and applies a candidate to it",
+    "protocol_a2a_task": "the task's message is what an outside peer sent",
+    "protocol_agui_run": "the run's newest user message is what an outside peer sent",
+    "protocol_acp_turn": "the prompt is about the repository's copy, and its class must be repository_text",
     "omnimedia": 'it reads the output formats this deployment can render',
     "federation_mesh": "it reads the mesh's status: operational, consensus and health",
     "mega_project": "the deliverables are synthesised from the person's concept (or the run's objective)",
@@ -1507,6 +1538,10 @@ _SIDE_EFFECT_RAISED: Dict[str, tuple] = {
     "genesis": ("S3", "the journey saves its own record of the person's venture on every run (_FACILITY_PERSISTS)"),
     "vsb_org_swarm": ("S3", "the org cascade files the tiers' identity and development records of an entity on every "
                             "run (_FACILITY_PERSISTS)"),
+    #  G86 - read from each protocol job's own runner, which writes though a composition of it starts nothing
+    "protocol_a2a_task": ("S2", "its job writes the task's record and its artifact, which its peer reads"),
+    "protocol_agui_run": ("S2", "its job writes the events of the peer's own run, which that peer reads"),
+    "protocol_acp_turn": ("S2", "its job lets an agent write in its work folder and records the run"),
     #  G40 (W2327, W3014) - each keeps its record in the composer's own Science store
     "science_enquiry": ("S3", "the enquiry is kept in the composer's own Science store (_FACILITY_PERSISTS)"),
     "science_statistics": ("S3", "the run is kept with its manifest in the composer's own Science store"),
@@ -3191,6 +3226,10 @@ _FACILITY_PERSISTS = {
     "sandbox": ("nothing", "the fabric's handler refuses it and starts nothing: a loop_sandbox_build job runs it, and "
                            "keeps its specification and result with the job (W2008)"),
     "genesis_establish": ("nothing", _NOTHING_STARTS),
+    #  G86 - composing starts nothing; the job's own runner is what writes, and what it writes is raised above
+    "protocol_a2a_task": ("nothing", _NOTHING_STARTS),
+    "protocol_agui_run": ("nothing", _NOTHING_STARTS),
+    "protocol_acp_turn": ("nothing", _NOTHING_STARTS),
     "migration_reader_delimited": ("nothing", _NOTHING_STARTS),
     "migration_reader_xlsx": ("nothing", _NOTHING_STARTS),
     "migration_reader_json": ("nothing", _NOTHING_STARTS),

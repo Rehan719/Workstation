@@ -6,7 +6,20 @@ source is one of the leg's kinds (LEGS), is worked by ONE ACP session (session.p
 cascade builds nothing else: the agents' evaluation is OS-02a's, the commission's moves are N03's, and a commission's
 end is a person's (W3000).
 
-run(commission_id, agent, prompt, open_session=...):
+A TURN IS ADMITTED (G86, FU-2999), AND A PERSON DELEGATES EACH ONE. ask() files a person's protocol.delegate approval for
+one exact turn (turn_digest: the commission, the agent, the prompt and its class), delegate() issues the single-use
+delegation on that person's decision, and run() admits the turn with it through the one order (interop/admit.py:
+internal ingress, ACP_CLIENT acp.turn, the registration protocol_acp_turn) and returns its N04 job. Nothing starts in
+run(): the job's switch (auto_acp_turn) is the Owner's, off. The prompt and the session's opener wait in this
+process's memory only (_PENDING: bounded, dropped when the job ends or its delegation expires); a job leased where they
+are not held is refused. Without a delegation, or with another act's or another agent's, nothing is queued. No model
+decides any of it: a permission the agent asks for is still answered by policy or by a person (session.py).
+
+run_job(job, check), the acp.turn runner:
+  0. the job's limits are inside its delegation's ceilings (delegation.carried); the admission is read again (its replay,
+     the digest recomputed from the prompt held); opening the session, sending the prompt and each thing the agent has
+     the client do (a write, a terminal, a question to a person) is revalidated first (admit.run) and counted as one
+     of the job's tool calls; a stop, a limit or a revocation ends the turn there, and its record is still written;
   1. the commission is read now (api/commissions.read_all): unknown, of an entity's scope (an entity's commission is
      never code: ENTITY_NO_CODE), not in progress, or of a source no leg serves - refused, nothing started;
   2. the session is opened by the caller's opener (session.open_session in the box; a stand-in in a test), one prompt
@@ -26,9 +39,12 @@ OS-02a's evaluation (P15.8), never an agent's or this module's.
 Nothing here listens, sends anything outside the box, moves a commission, promotes or deletes anything."""
 from __future__ import annotations
 
+import asyncio
+import datetime
 import secrets
+import threading
 import time
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from agentic_core.adapters.agents import kit
 from agentic_core.interop.acp_client import session as S
@@ -43,6 +59,18 @@ STATE = "lead: not promoted"
 PASS, FAIL = "PASS", "FAIL"
 VERIFIER = "agentic_core/interop/acp_client/cascade.py:verify_run"
 RUNS_MOST = 500
+#  G86 (FU-2999) - the admitted turn
+PROTOCOL = "ACP_CLIENT"
+JOB_KIND = "acp.turn"
+EXECUTOR = "interop.acp_client.turn"
+APPROVAL_HOURS = 1
+WORK_UNITS = 20
+PENDING_MOST = 50
+NOT_HELD = "refused: this turn's prompt is not held in this process, so the turn does not run"
+#  the turns admitted here and not yet run: its delegation -> the prompt, its opener and the act's terms (process memory only;
+#  retention.PROCESS_MEMORY's row)
+_PENDING: Dict[str, Dict[str, Any]] = {}
+_PENDING_LOCK = threading.Lock()
 
 
 class Refused(ValueError):
@@ -131,9 +159,9 @@ def verdict_again(rec: Dict[str, Any]) -> Dict[str, str]:
                        "written": [m.get("file") for m in rec.get("made") or [] if isinstance(m, dict)]})
 
 
-def run(commission_id: str, agent: kit.Agent, prompt: str, *, open_session: Callable[[], S.Session],
-        data_class: str = S.CLASS) -> Dict[str, Any]:
-    """One ACP leg (see the module). Returns the record kept."""
+# ── G86 (FU-2999): one turn, delegated by a person and admitted through the one order ───────────────────────────────
+def _leg(commission_id: Any, agent: kit.Agent, prompt: Any, data_class: Any) -> Tuple[Dict[str, Any], str]:
+    """(the commission, its leg) read now, or Refused: the checks that need no delegation."""
     from agentic_core.api import commissions as CM
     c = CM.read_all().get("commissions", {}).get(str(commission_id))
     leg = leg_of(c)
@@ -143,13 +171,173 @@ def run(commission_id: str, agent: kit.Agent, prompt: str, *, open_session: Call
         why = S.barred_refusal(prompt, data_class)
         if why:
             raise Refused(why)
-    t0, m0 = time.time(), time.monotonic()
-    sess = open_session()
-    stop, error = None, None
+    return c, leg
+
+
+def turn_digest(commission_id: Any, agent: kit.Agent, prompt: str, data_class: str = S.CLASS) -> str:
+    """The sha256 a person's delegation for this turn is bound to: the commission, the agent, the prompt and its class."""
+    from agentic_core.ops import approvals
+    return approvals.digest({"commission_id": str(commission_id), "agent": agent.name, "hosted": bool(agent.hosted),
+                             "prompt": prompt, "data_class": data_class})
+
+
+def terms(commission_id: Any, agent: kit.Agent, prompt: str, expires_at: str, *, principal: Any = "platform",
+          work_units: int = WORK_UNITS, data_class: str = S.CLASS) -> Dict[str, Any]:
+    """protocol.delegate's exact args for one turn: the words a person approves. No budget: a turn buys nothing."""
+    from agentic_core.interop import delegation as D
+    label = principal if principal == D.PLATFORM else D.principal_of(principal)[0]
+    scope = D.norm_scope({"protocols": [PROTOCOL], "operations": [JOB_KIND], "entities": [],
+                          "data_classes": [data_class]})
+    ceilings = D.norm_ceilings({"budget_pence": 0, "work_units": work_units, "depth_left": 0, "fanout_left": 0},
+                               expires_at)
+    return D.root_args(label, "agent:" + agent.name, scope, ceilings,
+                       turn_digest(commission_id, agent, prompt, data_class), expires_at)
+
+
+async def ask(commission_id: Any, agent: kit.Agent, prompt: str, *, principal: Any = "platform",
+              work_units: int = WORK_UNITS, data_class: str = S.CLASS) -> Dict[str, Any]:
+    """File a person's protocol.delegate approval for ONE turn (a request: nothing runs on it). Returns {"approval_id",
+    "args"}: the args are what delegate() claims, and hold the prompt's digest, never its words."""
+    from agentic_core.ops import approvals
+    c, leg = _leg(commission_id, agent, prompt, data_class)
+    exp = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=APPROVAL_HOURS)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ")
+    args = terms(commission_id, agent, prompt, exp, principal=principal, work_units=work_units, data_class=data_class)
+    p = approvals.payload_for("protocol.delegate", [args["holder"]], environment=approvals.machine_environment()[0],
+                              expires_at=exp, args=args)
+    got = await approvals.file_approval(p, None, rationale=(
+        f"one turn of the coding agent {agent.name} on commission {commission_id} (its {leg} leg), its prompt "
+        f"{len(prompt)} characters long and bound by its digest: a person decides it"))
+    return {"approval_id": got["cca_id"], "args": args}
+
+
+def delegate(asked: Dict[str, Any], *, principal: Any = "platform") -> str:
+    """The turn's single-use delegation, issued only on the person's decision of the approval ask() filed."""
+    from agentic_core.interop import delegation as D
+    a = asked["args"]
     try:
-        stop = sess.prompt(prompt, data_class=data_class).get("stopReason")
+        return D.issue_root(principal=principal, holder=a["holder"], scope=a["scope"], ceilings=a["ceilings"],
+                            payload_digest=a["payload_digest"], expires_at=a["expires_at"],
+                            approval_id=asked["approval_id"], executor=EXECUTOR)["id"]
+    except D.Refused as r:
+        raise Refused(str(r)) from None
+
+
+def _op(p: Dict[str, Any]) -> Dict[str, Any]:
+    """The turn as the one order reads it: its digest computed from what is held, never carried beside it."""
+    return {"protocol": PROTOCOL, "operation": JOB_KIND, "ingress": "internal", "principal": p["principal"],
+            "delegation_id": p["delegation_id"], "data_class": p["data_class"],
+            "payload_digest": turn_digest(p["commission_id"], p["agent"], p["prompt"], p["data_class"]),
+            "client_key": p["delegation_id"], "job_kind": JOB_KIND, "cost": {"budget_pence": 0, "work_units": 1}}
+
+
+def _holds(delegation_id: Any, agent: kit.Agent) -> Optional[str]:
+    """When the delegation this agent holds expires, or Refused: another holder's is never this agent's."""
+    from agentic_core.interop import delegation as D
+    try:
+        rec = next((r for r in D.rows() if r.get("id") == delegation_id), None)
+    except Exception:                                    # noqa: BLE001 - a ledger not read whole authorises nothing
+        rec = None
+    if rec is None or rec.get("holder") != "agent:" + agent.name:
+        raise Refused("refused: a turn runs only on a person's delegation held by this agent (protocol.delegate)")
+    return rec.get("expires_at")
+
+
+def _hold(p: Dict[str, Any]) -> bool:
+    """The turn held for its job, under its delegation (single-use: one turn each). False when it is held already."""
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with _PENDING_LOCK:
+        if p["delegation_id"] in _PENDING:
+            return False
+        for k in [k for k, v in _PENDING.items() if str(v.get("expires_at") or "") <= now]:
+            _PENDING.pop(k)                              # its delegation has expired: it can never run
+        while len(_PENDING) >= PENDING_MOST:
+            _PENDING.pop(next(iter(_PENDING)))
+        _PENDING[p["delegation_id"]] = p
+    return True
+
+
+def _drop(delegation_id: Any) -> Optional[Dict[str, Any]]:
+    with _PENDING_LOCK:
+        return _PENDING.pop(str(delegation_id), None)
+
+
+def run(commission_id: str, agent: kit.Agent, prompt: str, *, open_session: Callable[[], S.Session],
+        delegation_id: Any = None, principal: Any = "platform", data_class: str = S.CLASS) -> Dict[str, Any]:
+    """One turn admitted (see the module): its N04 job queued, nothing started. Returns {"job", "replay"}."""
+    from agentic_core.interop import admit as AD
+    _leg(commission_id, agent, prompt, data_class)
+    expires = _holds(delegation_id, agent)
+    p = {"commission_id": str(commission_id), "agent": agent, "prompt": prompt, "data_class": data_class,
+         "delegation_id": delegation_id, "principal": principal, "open_session": open_session, "expires_at": expires}
+    held = _hold(p)                                      # before the job exists, so no worker finds it without its prompt
+    adm = AD.admit(_op(p))
+    if held and (isinstance(adm, AD.Refused) or adm.replay):
+        _drop(delegation_id)                             # refused, or the same turn again: the same job, never a second
+    if isinstance(adm, AD.Refused):
+        raise Refused(f"refused at {adm.step}: {adm.why}")
+    return {"job": adm.job, "replay": adm.replay}
+
+
+async def run_job(job: Dict[str, Any], check: Any) -> str:
+    """The acp.turn runner (see the module). The turn works in a thread: when the job is cancelled or its seconds end,
+    the agent's session is closed and nothing more is done for it."""
+    from agentic_core.interop import admit as AD, delegation as D
+    p = _drop(job.get("commission_id"))
+    if p is None:
+        raise Refused(NOT_HELD)
+    check()
+    D.carried(job)
+    adm = AD.admit(_op(p))
+    if isinstance(adm, AD.Refused):
+        raise adm
+    if not adm.replay or adm.job != job["id"]:
+        raise Refused("refused: the turn's admission is not this job's")
+    ended, live = threading.Event(), []
+
+    def act(step: Callable[..., Any], *a: Any) -> Any:
+        if ended.is_set():
+            raise S.Refused("refused: the turn was stopped")
+        check(tool_calls=1)
+        return AD.run(adm, lambda: step(*a))
+    try:
+        rec, stopped = await asyncio.to_thread(_turn, p, act, live)
+    except BaseException:
+        ended.set()
+        for s in live:
+            s.close()
+        raise
+    if stopped is not None:
+        raise stopped
+    return f"{rec['run_id']}: {rec['verdict']['verdict']} (a lead, not promoted)"
+
+
+def _guard(sess: Any, act: Callable[..., Any]) -> None:
+    """Each thing the agent has the client do for it goes through `act` first (the admission and the job read again)."""
+    write, create, asked = sess.fs.write, sess.terms.create, sess.ask_person
+    sess.fs.write = lambda params: act(write, params)
+    sess.terms.create = lambda params: act(create, params)
+    if asked is not None:
+        sess.ask_person = lambda raised: act(asked, raised)
+
+
+def _turn(p: Dict[str, Any], act: Callable[..., Any], live: List[Any]) -> Tuple[Dict[str, Any], Optional[Exception]]:
+    """One admitted turn: (the record kept, why the platform stopped it or None)."""
+    from agentic_core.interop import admit as AD
+    from agentic_core.organism.jobs import JobStopped
+    agent, prompt, data_class, commission_id = p["agent"], p["prompt"], p["data_class"], p["commission_id"]
+    c, leg = _leg(commission_id, agent, prompt, data_class)
+    t0, m0 = time.time(), time.monotonic()
+    sess = act(p["open_session"])
+    live.append(sess)
+    stop, error, stopped = None, None, None
+    try:
+        _guard(sess, act)
+        stop = act(lambda: sess.prompt(prompt, data_class=data_class)).get("stopReason")
     except S.Refused as e:
         error = str(e)[:300]
+    except (AD.Refused, JobStopped) as e:                # the platform's own stop: recorded, then the job's failure
+        error, stopped = str(e)[:300], e
     finally:
         sess.close()
     written = sess.fs.written()
@@ -163,7 +351,7 @@ def run(commission_id: str, agent: kit.Agent, prompt: str, *, open_session: Call
            "permissions": [{k: p[k] for k in ("kind", "allowed", "answered_by")} for p in sess.permissions][:50],
            "made": _digests(sess.fs, written), "promoted": False, "state": STATE,
            "said": "evidence for a person; the agent's run decides, moves and promotes nothing"}
-    return record(rec)
+    return record(rec), stopped
 
 
 def promote(*_a: Any, **_k: Any) -> None:

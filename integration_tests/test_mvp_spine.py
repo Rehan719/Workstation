@@ -186417,7 +186417,8 @@ def test_w2901_every_contract_carries_its_version_digest_namespace_and_classes(m
     ids = [r["id"] for r in _fab._REGISTRY]
     #  67 until G16 (a45e7ee9) added the nine migration file readers below: 67 + 9 = 76; CHANGED ON PURPOSE (G24,
     #  W3115): the SQLite source's reader, 77
-    assert len(ids) == 85 == len(set(ids)), len(ids)          # CHANGED ON PURPOSE (G40): the eight Science registrations
+    assert len(ids) == 88 == len(set(ids)), len(ids)          # CHANGED ON PURPOSE (G40): the eight Science registrations;
+    #  (G86, FU-2851, FU-2881, FU-2999): the three protocol jobs' registrations, 88
     assert set(_fab._CONTRACT) == set(ids), sorted(set(_fab._CONTRACT) ^ set(ids))
     kept_classes = _dc.KEPT_IN_DOMAINS
     #  G16 (BM-04 W3105): the nine readers of the migration file source, each customer_import (barred: never sent to
@@ -186554,17 +186555,19 @@ def test_w2901_the_exclusions_equal_their_derivation_and_nothing_excluded_is_lis
                                   "sovereign_evolution"} and set(ex.PRIVILEGED) <= ex.EXCLUDED
     #  21 (15 kept forms + 6 privileged) until G16 (a45e7ee9) added nine registrations of the barred class
     #  customer_import: 21 + 9 = 30; CHANGED ON PURPOSE (G24, W3115): the SQLite reader, 31; CHANGED ON PURPOSE (G20,
-    #  FU-2689): the federated compliance check declares religious_content (its Sharia and Halal frameworks), 32
+    #  FU-2689): the federated compliance check declares religious_content (its Sharia and Halal frameworks), 32;
+    #  CHANGED ON PURPOSE (G86, FU-2851 and FU-2881): a peer's A2A task and AG-UI run carry peer_material, 34
     barred = {rid for rid, row in _fab._CONTRACT.items() if row["data_class"] in _dc.BARRED and rid not in forms}
     assert barred == {f"migration_reader_{k}" for k in ("delimited", "xlsx", "json", "xml", "email", "calendar", "pdf",
-                                                         "docx", "zip", "sqlite")} | {"compliance"}, sorted(barred)
-    assert ex.EXCLUDED == forms | set(ex.PRIVILEGED) | barred and len(ex.EXCLUDED) == 32
+                                                         "docx", "zip", "sqlite")} | {"compliance", "protocol_a2a_task",
+                                                                                       "protocol_agui_run"}, sorted(barred)
+    assert ex.EXCLUDED == forms | set(ex.PRIVILEGED) | barred and len(ex.EXCLUDED) == 34
     for rid, row in _fab._CONTRACT.items():
         if row["data_class"] in _dc.BARRED:
             assert rid in ex.EXCLUDED, rid
     every = [r["id"] for r in _fab._REGISTRY]
     listed = ex.listable(every)
-    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 32, listed   # CHANGED ON PURPOSE (G24): 31; (G20): 32
+    assert not set(listed) & ex.EXCLUDED and len(listed) == len(every) - 34, listed   # CHANGED ON PURPOSE (G24): 31; (G20): 32; (G86): 34
     assert all(ex.excluded(r) for r in ex.EXCLUDED) and not ex.excluded("bdp")
 
 

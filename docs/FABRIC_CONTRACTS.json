@@ -194,6 +194,21 @@
    "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
   },
   {
+   "id": "protocol_a2a_task",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "protocol_agui_run",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
+   "id": "protocol_acp_turn",
+   "contract_version": 1,
+   "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
+  },
+  {
    "id": "migration_reader_delimited",
    "contract_version": 1,
    "schema_digest": "2420d933e6d60c423a9476159104b6c646b0a83379426e85e024dd6bd0697171"
