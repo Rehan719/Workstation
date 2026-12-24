@@ -169,7 +169,14 @@ def test_w2911_c1_with_the_defaults_no_listener_exists_and_each_condition_alone_
     probe.write_text(textwrap.dedent("""
         import asyncio, json, os, sys
         bound = []
-        sys.addaudithook(lambda e, a: bound.append(str(a[1])) if e == "socket.bind" else None)
+        def _socketpair():          # Windows builds socket.socketpair() (asyncio's self-pipe) by a loopback bind
+            f = sys._getframe(1)
+            while f is not None:
+                if f.f_code.co_name in ("socketpair", "_fallback_socketpair") and f.f_code.co_filename.endswith("socket.py"):
+                    return True
+                f = f.f_back
+            return False
+        sys.addaudithook(lambda e, a: bound.append(str(a[1])) if e == "socket.bind" and not _socketpair() else None)
         from agentic_core.app_mvp import app
         from agentic_core.mcp import remote
         async def boot():
