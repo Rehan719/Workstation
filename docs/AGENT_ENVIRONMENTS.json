@@ -125,7 +125,7 @@
    },
    "verifier": {
     "name": "composition_recorded",
-    "digest": "5def47410f6cfa78fa1b3ad8b346f6d8fbe759839a1538eb8715be980a986dce"
+    "digest": "f6115b980162065a9e1ac9bc097bc71ab5c350f6dbe070f5e59c1e7a9fb36862"
    },
    "caps": {
     "seconds": 120,
@@ -488,5 +488,5 @@
    "independence": "state"
   }
  ],
- "digest": "0014d6f44d74284f2c12a299c2a0503b102323d9c85b86544dbe033ef53b49c8"
+ "digest": "77c7794fbee96460273c1392631808b6e74997185eba386a843aafdea43e84a9"
 }

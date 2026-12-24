@@ -1519,7 +1519,7 @@
    "function": "may_read",
    "kind": "role_test",
    "n": 1,
-   "line": 210,
+   "line": 215,
    "class": "platform_op",
    "why": "the lab's run records (G09, W2503): an experiment on synthetic data of the platform's own resources, named by the account that ran it and no entity; a customer entity's record is never one"
   },

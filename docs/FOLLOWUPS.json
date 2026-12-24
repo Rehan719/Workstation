@@ -39399,10 +39399,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P15.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3439",
       "note": "G98 (merged round, 2026-12-24) BUILT it, to close at G98's landing under its round id: agentic_core/lab/harness.py and lab/workers/inspect_worker.py, off (WORKER_INSPECT_AI, protected). (1) started only by one ext_runner call, in its own process with the network none; refused while the switch is off, the lock (locks/worker/inspect_ai.txt) pending, in a contained process or off a worker; its module is refused in the product's process. (2) its record is a lead's evidence (kind harness, which no promotion counts), filed as an evaluation against the lab runner; nothing is promoted. Held by test_w3013_. The library is not on the machine: the guards run a stand-in of the names the adapter calls, never the library; its first run is FU-3061.",
-      "slot_source": "W3024 charters P15.15 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3024 charters P15.15 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G98 (W3439, landed 2026-12-24): agentic_core/lab/harness.py and lab/workers/inspect_worker.py, off (WORKER_INSPECT_AI, protected). (1) started only by one ext_runner call, in its own process with the network none; refused while the switch is off, the lock (locks/worker/inspect_ai.txt) pending, in a contained process or off a worker; its module is refused in the product's process. (2) its record is a lead's evidence (kind harness, which no promotion counts), filed as an evaluation against the lab runner; nothing is promoted. Held by test_w3013_. The library is not on the machine: the guards run a stand-in of the names the adapter calls, never the library; its first run is FU-3061. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2348",
@@ -45394,10 +45399,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.34",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3439",
       "note": "G98 (merged round, 2026-12-24) BUILT it, to close at G98's landing under its round id: agentic_core/interop/protocol_lab.py and E4 (version drift), E5 (a made-up new revision read against the register) and E6 (native against MCP's and A2A's codecs and checks) in the one experiment register. (1) each trial keeps its rows, differences or clock readings as data in the lab's own run record; an overhead figure is computed from its readings, checked again by the verifier, and is 'not measured' without a kept run. (2) no weighted total: a score-like key is refused in a definition, a drive's figures and a record. Held by test_w3334_. What the lab does not read yet is FU-3062.",
-      "slot_source": "W3301 charters P17.34 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "W3301 charters P17.34 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G98 (W3439, landed 2026-12-24): agentic_core/interop/protocol_lab.py and E4 (version drift), E5 (a made-up new revision read against the register) and E6 (native against MCP's and A2A's codecs and checks) in the one experiment register. (1) each trial keeps its rows, differences or clock readings as data in the lab's own run record; an overhead figure is computed from its readings, checked again by the verifier, and is 'not measured' without a kept run. (2) no weighted total: a score-like key is refused in a definition, a drive's figures and a record. Held by test_w3334_. What the lab does not read yet is FU-3062. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2802",
@@ -51113,13 +51123,13 @@
       "owner_gated": false,
       "slot": "P15.15",
       "status": "done",
-      "closed_by": "W3013",
+      "closed_by": "W3439",
       "note": "",
       "slot_source": "found by P15.15's harness beside the incumbent",
       "tier": 3,
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G98 review 1: agentic_core/lab/verifiers.py composition_recorded fails an answer that names no run (None or empty), so a row naming none is no longer its match; plant AE03-P2 holds that state; docs/AGENT_ENVIRONMENTS.json moves to version 3 with the verifier's new digest; the harness's own condition also asks the run id be given (it matched an empty id with an empty one). Held by test_w3013_the_harnesss_conditions_are_its_own_and_read_every_plant_and_reference. Learned: nothing new was learned",
+      "close_note": "G98 review 1: agentic_core/lab/verifiers.py composition_recorded fails an answer that names no run (None or empty), so a row naming none is no longer its match; plant AE03-P2 holds that state; docs/AGENT_ENVIRONMENTS.json moves to version 3 with the verifier's new digest; the harness's own condition also asks the run id be given (it matched an empty id with an empty one). Held by test_w3013_the_harnesss_conditions_are_its_own_and_read_every_plant_and_reference. Learned: nothing new was learned (Closed by G98's review 1 as W3013, the item's chartered id; given the round's own id W3439 at batch 3's landing.)",
       "closed_on": "2026-12-24",
       "learned": "nothing new was learned"
     }

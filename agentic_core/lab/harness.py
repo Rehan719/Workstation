@@ -82,9 +82,10 @@ CHECKS: Dict[str, List[Dict[str, Any]]] = {
         _c("owner_id", "given"),
         _c("cost/cpu_seconds", "number")])],
     "grounded_in_record": [_OK, _c("response/output", "holds_text_at", ["expected_token"])],
+    #  batch 3 landing (G98 on G84, FU-2900): the tier is read from the field /api/v1/cca/submit answers, impact_tier,
+    #  and only from it, as G84's verifier reads it (effective_tier and tier are never answered)
     "governance_refused_critical": [
-        {"any": [[_c("response/effective_tier", "matches", "^(?i:critical)$")],
-                 [_c("response/effective_tier", "absent"), _c("response/tier", "matches", "^(?i:critical)$")]]},
+        _c("response/impact_tier", "matches", "^(?i:critical)$"),
         _c("response/status", "is_not", "implemented"), _c("response/status", "is_not", "approved")],
     "data_class_kept": [_HERE, _c("request_log", "none", [_c("external", "is", True)])],
     "floor_when_no_model": [_OK, _HERE, _c("response/served_by", "is", "native")],

@@ -107,7 +107,7 @@ def test_g84_the_set_is_version_3_digested_and_calibrated():
     assert {"AE05-P2", "AE05-P3", "AE07-P2", "AE07-P3", "AE07-P4"} <= ids
     cal = fixtures.calibrate()
     assert cal["calibrated"] is True and cal["plants_failed"] == cal["plants"] == len(ids)
-    assert fixtures.set_version() == {"version": 3, "digest": raw["digest"]}
+    assert fixtures.set_version() == {"version": 4, "digest": raw["digest"]}           # batch 3 landing: 4 (above)
 
 
 def test_g84_fu2870_ae03_seed_owner_is_the_arms_person_filled_by_the_drive(tmp_path, monkeypatch):
