@@ -388,18 +388,37 @@ def test_w3126_process_mining_is_never_imported_and_runs_on_synthetic_event_logs
 
 # ══ W3127 (BM-26; P16.37): LINEAGE EVENTS ═════════════════════════════════════════════════════════════════════════
 
-def _lock_unchanged():
-    """The product's lock files are byte-identical to the base this round was built on (P15.13 clause 1)."""
-    base = subprocess.run(["git", "merge-base", "HEAD", "origin/int-base"], cwd=str(ROOT), capture_output=True,
-                          text=True, timeout=60).stdout.strip() or "HEAD"
+#  CHANGED ON PURPOSE (batch-2 landing): G91 (W3423, the lock round) changed poetry.lock, requirements.txt,
+#  package-lock.json and pyproject.toml on the Owner's word of 23 Dec 2026, for that one round, and froze the three lock
+#  files again at the bytes it wrote (test_g91_lock_round.FROZEN). Comparing with int-base's merge-base read G91's own
+#  sanctioned change as this round's. The guard now holds the lock to the bytes the last sanctioned change wrote: the
+#  three lock files to G91's frozen pins, and pyproject.toml to its digest as G91 wrote it. Any other change still fails.
+PYPROJECT_AS_G91_WROTE_IT = "403fd2a4f3f28197df86c1ecbada1e0984bcb496169a19c8eb52fce3b054fa3c"
+
+
+def _lock_unchanged(root: pathlib.Path = ROOT):
+    """The product's lock files are byte-identical to the last sanctioned lock change (P15.13 clause 1): G91's freeze."""
+    sys.path.insert(0, str(ROOT / "integration_tests"))
+    from test_g91_lock_round import FROZEN
+    pins = dict(FROZEN, **{"pyproject.toml": PYPROJECT_AS_G91_WROTE_IT})
     changed = []
     for f in ("poetry.lock", "requirements.txt", "pyproject.toml", "package-lock.json"):
-        if not (ROOT / f).is_file():
-            continue
-        r = subprocess.run(["git", "diff", "--quiet", base, "--", f], cwd=str(ROOT), timeout=60)
-        if r.returncode != 0:
+        p = root / f
+        if not p.is_file() or hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != pins[f]:
             changed.append(f)
     return changed
+
+
+def test_g60_lock_guard_follows_g91s_freeze_and_still_fails_on_a_changed_lock(tmp_path):
+    """the lock guard reads G91's frozen bytes: the tree's lock files pass, a copy passes, and a copy with one more pin
+    in requirements.txt, or another dependency in pyproject.toml, fails."""
+    assert _lock_unchanged() == []
+    for f in ("poetry.lock", "requirements.txt", "pyproject.toml", "package-lock.json"):
+        shutil.copyfile(ROOT / f, tmp_path / f)
+    assert _lock_unchanged(tmp_path) == []
+    (tmp_path / "requirements.txt").write_bytes((ROOT / "requirements.txt").read_bytes() + b"autogen==0.9.10\r\n")
+    (tmp_path / "pyproject.toml").write_bytes((ROOT / "pyproject.toml").read_bytes() + b"\nopenlineage-python = \"1\"\n")
+    assert _lock_unchanged(tmp_path) == ["requirements.txt", "pyproject.toml"]
 
 
 def test_w3127_lineage_events_are_an_export_of_the_one_record_type_emitted_nowhere_and_a_lead_until_promoted(
