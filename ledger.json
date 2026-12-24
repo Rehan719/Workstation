@@ -121,20 +121,24 @@
    "round": "G94",
    "kind": "build-cont",
    "cap": 12.0,
-   "state": "running",
+   "state": "killed-2h-tool-limit",
    "start": "2026-12-24T03:33:12Z",
-   "end": null,
-   "cost": null
+   "end": "2026-12-24T05:33Z",
+   "cost": 3.81,
+   "cost_estimate_from_tokens": 2.54,
+   "cost_basis": "estimated: token estimate x1.5 (no SDK result); replace with Console figure"
   },
   {
    "run": "g95-cont",
    "round": "G95",
    "kind": "build-cont",
    "cap": 12.0,
-   "state": "running",
+   "state": "killed-2h-tool-limit",
    "start": "2026-12-24T03:33:27Z",
-   "end": null,
-   "cost": null
+   "end": "2026-12-24T05:33Z",
+   "cost": 5.71,
+   "cost_estimate_from_tokens": 3.81,
+   "cost_basis": "estimated: token estimate x1.5 (no SDK result); replace with Console figure"
   },
   {
    "run": "g103-cont",
@@ -145,10 +149,30 @@
    "start": "2026-12-24T04:21:30Z",
    "end": null,
    "cost": null
+  },
+  {
+   "run": "g95-cont2",
+   "round": "G95",
+   "kind": "build-cont",
+   "cap": 10.0,
+   "state": "running",
+   "start": "2026-12-24T05:33:52Z",
+   "end": null,
+   "cost": null
+  },
+  {
+   "run": "g93-build",
+   "round": "G93",
+   "kind": "build",
+   "cap": 24.0,
+   "state": "running",
+   "start": "2026-12-24T05:34:12Z",
+   "end": null,
+   "cost": null
   }
  ],
- "total_since_2026_12_21": 60.1531,
- "committed_incl_running_caps": 94.1531,
- "updated": "2026-12-24T04:21:30Z",
+ "total_since_2026_12_21": 69.6731,
+ "committed_incl_running_caps": 113.6731,
+ "updated": "2026-12-24T05:34:12Z",
  "rule_no_result": "a run without an SDK result counts its token-based estimate x1.5, marked estimated"
 }
