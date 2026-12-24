@@ -42614,11 +42614,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3428",
       "note": "BUILT in round G87 (not yet landed): POST /api/v1/migrations/{id}/approvals/{cca_id}/decide (api/change_control.representative_decision) records the representative's own decision of a MEDIUM migration step of their mandate on the Change Control record (decision_source mandate_representative, the payload's digest typed back, at a signed-in session; no second store); ops/approvals.persons_decision accepts it only for such a record whose decider is the mandate's current representative now; the Centre page's approvals panel offers it (Centre.tsx DecideStep). Guard test_g87_fu2640_ drives a non-administrator representative. To close at G87's landing under its round id.",
       "slot_source": "the Command Centre (BM-20, merged round G41) is where the customer's representative approves their entity's steps",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G87 (W3428, landed 2026-12-24): POST /api/v1/migrations/{id}/approvals/{cca_id}/decide (api/change_control.representative_decision) records the representative's own decision of a MEDIUM migration step of their mandate on the Change Control record (decision_source mandate_representative, the payload's digest typed back, at a signed-in session; no second store); ops/approvals.persons_decision accepts it only for such a record whose decider is the mandate's current representative now; the Centre page's approvals panel offers it (Centre.tsx DecideStep). Guard test_g87_fu2640_ drives a non-administrator representative. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2643",
@@ -43292,11 +43297,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3428",
       "note": "BUILT in round G87 (not yet landed): POST /api/v1/migrations/{id}/release, /crosswalk/decide, /spec/accept and /spec/run, each behind H66, the representative's act (another person and an administrator without a grant meet the unknown id's 404; a machine 403); the exceptions are in the representative's Centre view and the page offers release and a new-id decision. Guard test_g87_fu2713_. To close at G87's landing under its round id.",
       "slot_source": "BM-20 (P16.23) builds the representative's Command Centre page for a migration",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G87 (W3428, landed 2026-12-24): POST /api/v1/migrations/{id}/release, /crosswalk/decide, /spec/accept and /spec/run, each behind H66, the representative's act (another person and an administrator without a grant meet the unknown id's 404; a machine 403); the exceptions are in the representative's Centre view and the page offers release and a new-id decision. Guard test_g87_fu2713_. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2714",
@@ -43708,11 +43718,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3428",
       "note": "BUILT in round G87 (not yet landed): GET /api/v1/migrations/{id}/authority, /fidelity, /fidelity/{ledger_id}/lineage, /equivalence (any order, sort or rank asked is refused), POST /authority/{register|plan|advance|revert}, /fidelity/account, /fidelity/reconcile, /equivalence/{propose|decide} and /sources/sql/resume, behind H66; others meet the unknown id's 404, an administrator under a grant reads and is refused acts. Guards test_g87_fu2730_. The page draws these panels from the Centre's own answer; a form per act on the page is not built (the routes are). To close at G87's landing under its round id.",
       "slot_source": "BM-20 (P16.23) builds the representative's Command Centre page for a migration",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G87 (W3428, landed 2026-12-24): GET /api/v1/migrations/{id}/authority, /fidelity, /fidelity/{ledger_id}/lineage, /equivalence (any order, sort or rank asked is refused), POST /authority/{register|plan|advance|revert}, /fidelity/account, /fidelity/reconcile, /equivalence/{propose|decide} and /sources/sql/resume, behind H66; others meet the unknown id's 404, an administrator under a grant reads and is refused acts. Guards test_g87_fu2730_. The page draws these panels from the Centre's own answer; a form per act on the page is not built (the routes are). Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2731",
@@ -43985,10 +44000,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3428",
       "note": "BUILT in round G87 (not yet landed): the Centre page offers the owner the business's bundle and exit (the business's id typed back) and any person their own bundle, with the fixed statement, each 'never exported' reason (GET /api/v1/migrations/bundles/terms) and each omission of the bundle made (x-bundle-omitted); restore is said to stay a machine command and no route or button restores. Page test Centre.test.tsx; guard test_g87_fu2743_. To close at G87's landing under its round id.",
-      "slot_source": "G37 (W3119, W3120) registers it on the Command Centre's item (BM-20, P16.23), which builds the migration's page"
+      "slot_source": "G37 (W3119, W3120) registers it on the Command Centre's item (BM-20, P16.23), which builds the migration's page",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G87 (W3428, landed 2026-12-24): the Centre page offers the owner the business's bundle and exit (the business's id typed back) and any person their own bundle, with the fixed statement, each 'never exported' reason (GET /api/v1/migrations/bundles/terms) and each omission of the bundle made (x-bundle-omitted); restore is said to stay a machine command and no route or button restores. Page test Centre.test.tsx; guard test_g87_fu2743_. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2744",
@@ -44006,7 +44026,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "G37 (W3118) registers it on the migration's completion item (P16.25), before any real record (P16.26)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W3430",
+        "file": "agentic_core/migration/crosswalk.py",
+        "by": "W3428",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "FU-2745",
@@ -44050,7 +44076,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the migration's completion item (P16.25) carries G37's recorded limits of its keyed digests, before any real record (P16.26)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W3430",
+        "file": "agentic_core/migration/fidelity.py",
+        "by": "W3428",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "FU-2747",
@@ -48830,10 +48862,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.23",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3428",
       "note": "BUILT in round G87 (not yet landed): migration/centre.pending lists each Change Control migration approval bound to the mandate and not yet decided (id, kind, tier word, payload digest, basis), read through change_control._list_changes; the panel draws it. Guard test_g87_fu2973_. To close at G87's landing under its round id.",
-      "slot_source": "the Command Centre (BM-20, P16.23) shows the mandate's approvals waiting"
+      "slot_source": "the Command Centre (BM-20, P16.23) shows the mandate's approvals waiting",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G87 (W3428, landed 2026-12-24): migration/centre.pending lists each Change Control migration approval bound to the mandate and not yet decided (id, kind, tier word, payload digest, basis), read through change_control._list_changes; the panel draws it. Guard test_g87_fu2973_. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2974",
