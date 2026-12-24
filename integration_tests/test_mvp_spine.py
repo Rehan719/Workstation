@@ -603,7 +603,9 @@ def test_self_healing_status(client):
     assert "circuits" in body
     # W438 — a fresh registry honestly reports None (nothing measured) with the reason; once
     # circuits are tracked the figure is a real ratio
-    if body["tracked_endpoints"] == 0:
+    #  PR 498: keyed on circuits that CARRIED calls (measured_endpoints), as the figure is - an earlier test in the same
+    #  worker may consult a circuit without calling it, which tracks it but measures nothing (health stays None)
+    if body["measured_endpoints"] == 0:
         assert body["overall_health"] is None and "nothing measured" in body["health_basis"]
     else:
         assert 0.0 <= body["overall_health"] <= 1.0
