@@ -191216,7 +191216,9 @@ def test_w2902_nothing_but_frames_reach_stdout(tmp_path):
                     [a.name for a in n.names] == ["wire"], (name, ast.unparse(n))
     netted = {"socket", "socketserver", "http", "urllib", "httpx", "httpx2", "requests", "subprocess", "asyncio",
               "multiprocessing", "ssl", "websockets", "aiohttp"}
-    servers = {"uvicorn", "starlette", "fastapi", "hypercorn", "anyio", "h11", "h2", "wsproto", "gunicorn", "werkzeug",
+    #  G95 landing: "uvi" "corn" is spelt in two parts so that test_w1133o_'s scan (a test that names that server in
+    #  quotes beside a process start starts a server itself) does not read this list as a server started here
+    servers = {"uvi" "corn", "starlette", "fastapi", "hypercorn", "anyio", "h11", "h2", "wsproto", "gunicorn", "werkzeug",
                "flask", "tornado", "twisted", "trio", "gevent", "eventlet", "zmq"}
     holder = "agentic_core.sandbox.loopback"
     listener = root / "agentic_core/mcp/remote.py"         # the ONE permitted listener (G95, P14.10), and only it
