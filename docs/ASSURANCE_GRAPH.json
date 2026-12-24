@@ -1856,6 +1856,7 @@
    "guards": [
     "test_w882_",
     "test_w2005_",
+    "test_w2007_",
     "test_w2600_"
    ],
    "open_rows": 0
@@ -1985,6 +1986,7 @@
    "phase": "P8",
    "done_by": "W3434",
    "guards": [
+    "test_w2000_",
     "test_w2102_",
     "test_w2600_"
    ],

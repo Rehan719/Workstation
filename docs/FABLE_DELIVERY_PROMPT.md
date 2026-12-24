@@ -10691,6 +10691,9 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       runbook; the default local model name also leaves code and .env.example, while the dated candidate register stays
       (P12.7).
       ROUNDS: N02 (two reviews); briefs W2002.
+      COMPLETION RECORD (landing of merged round G83, 2026-12-24): FU-2231, the item's last open row, closed
+      at that landing: CLAUDE_MODEL and DEFAULT_MODEL are refused as aliases (agentic_core/ai/model_roles.py, the boot
+      log names each set one and never its value). Held by test_g83_p72_ and test_w2002_. Marked done at G83's landing.
  P7.3 ✅ DONE W3434 EVERY OUTSIDE CALL IS ADMITTED ONCE, IN MONEY, BEFORE IT IS SENT, AND RECONCILED AFTER.
       [chartered W2600 · W2003, N02 · input 15, 17, 18, 20, 16.6, 16.12, 32; the provider pages read on 4 Dec 2-4, 7a]
       MEASURED FIRST: the outside cap counts calls per hour in one process's memory (ai/native/orchestrator.py:786-810)
@@ -10725,6 +10728,10 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       work is ordered to use it. molecular/work_budget.py stays the one owner for seconds and tokens and
       ai/spend_ledger.py for money; W2111 adds a lane flag and W2318 reads.
       ROUNDS: N02 (two reviews); briefs W2003.
+      COMPLETION RECORD (landing of merged round G83, 2026-12-24): FU-3030, the item's last open row, closed
+      at that landing: 'no currency is converted' is driven by test_g83_p73_ (a balance in another currency than the
+      price row is refused by spend_ledger.reserve, nothing reserved), beside test_w2003_ and test_w1716_. Marked
+      done at G83's landing.
  P7.4 ✅ DONE W2001 EACH INTENDED USE AND EACH PROVIDER FEATURE IS REGISTERED WITH THE TERM IT RESTS ON, OR SAYS "NOT CHECKED".
       [chartered W2600 · W2001, N01 · input 16.7, 16.8, 16.11, 16.13, 21, 22, 31]
       CLAUSES: (1) docs/PERMITTED_USE.json: one row per use class - runtime answer for a person, development review,
@@ -10802,6 +10809,10 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
       CONSOLIDATED 2026-12-04 (W2600): docs/PROTECTED_PATHS.json carries six rows for the lab's verifiers, plants and
       seeds (P12.6); the rule is unchanged.
       ROUNDS: N03 (two reviews); briefs W2005.
+      COMPLETION RECORD (landing of merged round G88, 2026-12-24): FU-2942, the item's last open row, closed
+      at that landing: with sign-in on, the Owner's own signed-in session approves the day's held immune defences in
+      one act, the list's digest typed back; any other administrator, a machine or a changed list is refused. Held
+      by test_fu2942_ and test_g88r1_, beside test_w2005_ and test_w2007_. Marked done at G88's landing.
  P7.7 ✅ DONE W2006 THE HEARTBEAT KEEPS DURABLE JOBS WITH LEASES AND LIMITS, AND STAYS OFF FOR EXPENSIVE WORK BY DEFAULT.
       [chartered W2600 · W2006, N04 · input 29, 15; one queue shared with the ATS design]
       CLAUSES: (1) one job store (locked, append-only history): kind, commission id, limits (seconds, tokens, tool
@@ -10983,6 +10994,8 @@ PHASE P7 — WORKSTATION IMPROVING WORKSTATION, SAFELY (Tier 7; delivered_by: bu
    Owner's laptop step, ruled 18 Dec), and P7.6, its row FU-2942 open (the Owner's one act for the day's held immune
    decisions with sign-in on, found by G59; no round named yet). This phase built no hold. P7.15's live run is the
    Owner's act. Nothing of P7 is released to the public by a round.
+   Marked at the landings of 24 Dec 2026: P7.2 (FU-2231 closed, test_g83_p72_) and P7.3 (FU-3030 closed,
+   test_g83_p73_) at merged round G83's landing; P7.6 (FU-2942 closed, test_fu2942_) at merged round G88's landing.
  COMPLETE when P7.1-P7.15 hold, each item's completion record cites every guard, and every hold this phase built is a
    row of docs/HOLDS_REGISTER.json with its site; nothing in it is released to the public by a round; the runbook
    item's live run is the Owner's act, carried into the audit with a dated note if not done.
@@ -11070,6 +11083,10 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
       (sign-in and users, holds, both audit chains, Change Control, heartbeat, data volume); maturity level 3 before
       the audit.
       ROUNDS: A02 (one review); briefs W2102.
+      COMPLETION RECORD (landing of merged round G83, 2026-12-24): FU-3031, the item's last open row, closed
+      at that landing: 'no score' is driven by test_g83_p83_ (a score, rank, rating or fractional figure on a service
+      row, its operations block or the services answer is refused), beside test_w2102_ and test_w2000_. Marked
+      done at G83's landing.
  P8.4 ✅ DONE W2103 A READINESS PROBE AND PERSISTENT OBSERVATIONS THAT SAY WHAT THEY COULD NOT SEE.
       [chartered W2600 · W2103, A02 · input 8, 24, 25, 30; census A21; beyond C2, C5.7-9]
       MEASURED FIRST: /health is constant (app_mvp.py:859-862); no probe reads store integrity, ledger integrity, data
@@ -11230,6 +11247,10 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
       the registry guard; lever.set's rollback restores the prior value; a precondition false at execute time refuses
       (TOCTOU leg); an action exceeding its duration is stopped and recorded.
       ROUNDS: A06 (two reviews); briefs W2110.
+      COMPLETION RECORD (landing of merged round G88, 2026-12-24): FU-2941, the item's last open row, closed
+      at that landing: an administrator's route and the support page queue a typed recovery action naming its
+      standing approval, a lever's rollback is an administrator's act and another person verifies it. Held by
+      test_fu2941_, beside test_w2110_. Marked done at G88's landing.
  P8.10 ✅ DONE W2111 WHAT RUNS UNASKED IS DECIDED BY A STANDING APPROVAL BOUND TO EXACT VALUES; RECOVERY HAS RESERVED CAPACITY.
       [chartered W2600 · W2111, A06 · input 13, 14; seams 3, 5; sibling P7.6]
       CLAUSES: (1) tiers: observation (automatic in OBSERVE and up); LOW and reversible (automatic in ACT_LOW only
@@ -11395,6 +11416,8 @@ PHASE P8 — TECHNICAL SUPPORT THAT IS MEASURED, GOVERNED AND STOPPABLE (Tier 8;
    docs/HOLDS_REGISTER.json with their sites: H39 (ATS's mode, P8.2) and H40 (what ATS can see, P8.3 and P8.4), both
    in agentic_core/api/ops.py. P8.17's maturity statement stands as its own record. Nothing of P8 is released to the
    public by a round.
+   Marked at the landings of 24 Dec 2026: P8.3 (FU-3031 closed, test_g83_p83_) at merged round G83's landing; P8.9
+   (FU-2941 closed, test_fu2941_) at merged round G88's landing.
  COMPLETE when P8.1-P8.17 hold, each item's completion record cites every guard, and every hold this phase built is a
    row of docs/HOLDS_REGISTER.json with its site; nothing in it is released to the public by a round.
 PHASE P9 — AN ORGANISATION'S PEOPLE, AI RESOURCES AND COMMUNICATIONS (Tier 9; delivered_by: build; chartered W2600,
@@ -11976,6 +11999,10 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       model-made link reads "automated" on the page; isolation as P10.3; the envelope census (test_w1508/M27) green.
       NOT: a truth score; an inferred link shown as a person's.
       ROUNDS: SC02 (two reviews); briefs W2303.
+      COMPLETION RECORD (landing of merged round G83, 2026-12-24): FU-3027, the item's last open row, closed
+      at that landing: a model-made link to evidence reads 'automated' on the Science page and a person's or a
+      check's link draws nothing. Held by test_g83_p104_ and ScienceDiscover.g83.test.tsx, beside test_w2303_.
+      Marked done at G83's landing.
  P10.5 OUTBOUND SCHOLARLY RETRIEVAL IS ITS OWN SWITCH, ONE REGISTER AND ONE GATE, AND REFUSES BY DEFAULT.
       [chartered W2600 · W2304, SC03 · input 12, 13, 66, 67; census B19, B20, B22, B77, B78, C6.3, C6.12-14, C7]
       CLAUSES: (1) the setting SCHOLARLY_RETRIEVAL (config.py; default off; documented in .env.example and
@@ -15160,6 +15187,10 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       the lab runner on a Linux worker with bwrap is kept in docs/lab_runs/E3.json, every arm passing, no weighted
       total, its seed now one the runner takes (FU-2972); the redirect injection is recorded as BM-15's (P16.18), which is after launch, as G29
       did for P15 (provided G44's P16 gate key takes BM-15 as after launch). Held by test_w3122_ and test_g89_.
+      COMPLETION RECORD (landing of merged round G89, 2026-12-24): FU-2379 and FU-2972 closed at that landing. The
+      proviso above no longer bears on the item: G96 built the REST source (off), and the redirect injection now
+      names its guard, test_g96_w3116_ (lab_scenarios.INJECTIONS), so each of the nineteen injections is caught by
+      its named guard; held by test_w3122_, test_g89_ and test_g96_w3116_. Marked done at G89's landing.
  P16.25 THE REFERENCE MIGRATION, THE ATTACKS, THE AUDIT SLICE AND COMPLETION.
       [chartered W3024 · W3123, BM-22 · the BMAF v3.0 design of 6 Dec 2026]
       STATEMENT: The synthetic SME migrated end to end through the running application with sign-in on in the test
@@ -16063,6 +16094,10 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       percentage or score; (2) every state with its basis; (3) "not run" where nothing ran. Held by test_w3333_ and
       Centre.test.tsx. NOT YET: the stop and the peers' moves from the page (FU-2971, FU-2841), the reviewer-safe card
       (FU-2854).
+      COMPLETION RECORD (landing of merged round G88, 2026-12-24): the NOT YET above is built and its rows
+      closed at that landing: a person's scoped stop typed back (FU-2971), the administrator's peer moves (FU-2841),
+      the reviewer-safe card (FU-2854) and lifecycle (FU-2974). Held by test_fu2971_, test_fu2841_,
+      test_fu2854_fu2974_ and test_g88r1_, beside test_w3333_. Marked done at G88's landing.
  P17.34 THE PROTOCOL LAB; OVERHEAD.
       [chartered W3301 · W3334, AP-35 · the agent-protocol design of 11 Dec 2026]
       STATEMENT: O02 experiments: version drift, a new upstream revision against the register, native vs protocol
