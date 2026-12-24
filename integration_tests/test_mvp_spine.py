@@ -122017,7 +122017,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  CHANGED ON PURPOSE (2026-12-13): the Windows suite job rose with the suite (75 -> 100; its step 65 -> 90)
     #  CHANGED ON PURPOSE (2026-12-24, PR 498): the Windows suite job rose with the suite again (100 -> 130; its step
     #  90 -> 120): about 2,750 tests, a run reached 99% with no failing test when the 90-minute step limit ended it
-    limits = {"backend": 60, "backend-windows": 130, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
+    #  CHANGED ON PURPOSE (2026-12-24, PR 499): the Linux suite job rose with the suite (60 -> 85; its step 50 -> 75)
+    limits = {"backend": 85, "backend-windows": 130, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
               "lint-and-sync": 40, "release-image": 10,
               #  G100 (2026-12-23) - act 8 in CI, not yet measured on a runner: the install (about 10 minutes, as the
               #  backend job's), Twenty's start, ERPNext's 1.59 GB image, its site's creation and setup wizard; 90
@@ -122098,7 +122099,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                     ("Install bubblewrap and allow unprivileged user namespaces (the W3009 snoop)", "f62496d17b84"),
                     #  W1739 (merged round M23, 2026-11-29), ON PURPOSE: the suite step sets the stall watchdog's
                     #  folder and its own limit, and the upload of the stacks on a failure follows it (FU-301)
-                    ("Integration suite (AI tests auto-skip without a key)", "32ddecfe5c7b"),
+                    #  CHANGED ON PURPOSE (2026-12-24, PR 499): only the suite step's limit moved, 50 -> 75
+                    ("Integration suite (AI tests auto-skip without a key)", "41415b475db4"),
                     ("Upload the stall watchdog's stacks (Linux, only when the suite failed)", "48a65ac7b5f6")],
         "backend-windows": [("Keep line endings as committed (as on the Owner's machine)", "9917fbf02a02"),
                             ("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -151105,7 +151107,8 @@ def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_sta
     SLOWEST = 158
     assert var == "WORKSTATION_STALL_DUMP" and thr_var == "WORKSTATION_STALL_DUMP_S"
     #  (a)
-    suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 60),
+    #  CHANGED ON PURPOSE (2026-12-24, PR 499): the Linux bound rose with the suite (about 3,000 tests), 60 -> 85
+    suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 85),
               #  CHANGED ON PURPOSE (2026-12-13): the Windows bound rose with the suite (about 1,950 tests)
               #  CHANGED ON PURPOSE (2026-12-24, PR 498): and again (about 2,750 tests), 100 -> 130
               "backend-windows": ("Integration suite", 130)}
