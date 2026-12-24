@@ -114,6 +114,53 @@ def test_g81_fu2154_a_lesson_records_decision_carries_its_fingerprint_too(client
     assert r.status_code == 200 and r.json()["record"]["decisions"][-1]["record_hash"] == now, r.text[:300]
 
 
+def test_g81_fu2154_what_is_listed_or_approved_elsewhere_carries_the_fingerprint_too(client, monkeypatch, tmp_path):
+    """The other places a decision is read or made: a reflection prompt is shown to children only where its approval's
+    fingerprint is its text's; a lesson waiting beside the queue is listed with the fingerprint its decision needs; the
+    authoring reactor approves only with the fingerprint of the text now."""
+    import asyncio
+    from agentic_core.api import qep_children as qc
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.reactor.religion.qep_authoring.qep_authoring import QEPAuthoringReactor
+    from agentic_core.religious_domain import api as RD
+    from agentic_core.religious_domain import lessons as ls
+    from agentic_core.religious_domain import screening
+    _m24_tracks(monkeypatch, tmp_path)
+    monkeypatch.setattr(sr, "_review_path", lambda: tmp_path / "review.json")
+    monkeypatch.setattr(sr, "_roster_path", lambda: tmp_path / "roster.json")
+    sr.add_scholar("g81-made-up-scholar", "Made Up", "made up", added_by="g81", tracks=["w1773-track-a"])
+    key = sr.REFLECTION_PREFIX + "g81-made-up"
+    seen = sr.submit(key, "children", "g81 a made-up prompt")["body_hash"]
+    assert sr.decide(key, "g81-made-up-scholar", True, seen_hash=seen)["ok"]
+    adult = {"username": "g81-made-up-adult", "user_id": "g81-made-up-id"}
+
+    def shown():
+        return [x["content_key"] for x in asyncio.run(qc.children_reflection_prompts(adult))["prompts"]]
+    assert shown() == [key]
+    kept = json.loads((tmp_path / "review.json").read_text())
+    for bad in (None, "0" * 64):
+        (tmp_path / "review.json").write_text(json.dumps({**kept, key: {**kept[key], "seen_hash": bad}}))
+        assert shown() == [], ("a prompt approved unseen was shown", bad)
+
+    async def _placeholder(s, a):                      # made-up words: no Quran text, and no source is reached
+        return "g81a g81b g81c"
+    monkeypatch.setattr(RD, "fetch_ayah_arabic", _placeholder)
+    rec = _m24_record(client.get(f"{Q}/hifz/practice/1/1").json()["passage_id"], state="in_review")
+    assert ls.put_record(rec)[1] == []
+    listed = {x["content_key"]: x.get("body_hash") for x in screening.lessons_beside()["lessons"]}
+    lid = rec["lesson_id"]
+    assert listed[ls.KEY_PREFIX + lid] == ls.record_hash(ls._load()[lid])
+    assert ls.decide(lid, "g81-made-up-scholar", True, seen_hash=listed[ls.KEY_PREFIX + lid])["ok"] is True
+
+    reactor = QEPAuthoringReactor.__new__(QEPAuthoringReactor)
+    read = sr.submit("authoring:tafsir:g81", "qep_authoring/tafsir", "g81 a made-up placeholder")["body_hash"]
+    now = sr.submit("authoring:tafsir:g81", "qep_authoring/tafsir", "g81 a made-up placeholder, edited")["body_hash"]
+    for sent, status, why in (({}, "DENIED", "text_not_seen"), ({"seen_hash": read}, "DENIED", "text_changed"),
+                              ({"seen_hash": now}, "SUCCESS", "approved")):
+        out = asyncio.run(reactor._approve_annotation("authoring:tafsir:g81", {"scholar_id": "g81-made-up-scholar", **sent}))
+        assert (out["status"], out["reason"]) == (status, why), out
+
+
 # ── FU-2997: the kept AI answers, listed for a scholar ───────────────────────────────────────────────────────────
 def test_g81_fu2997_a_rostered_scholar_is_listed_every_kept_answer_and_reviews_the_text_shown(
         client, monkeypatch, tmp_path):
@@ -158,7 +205,8 @@ NAMED = ("Sahih Bukhari 1:1", "see Bukhari 6018 there", "Muslim 2564", "Abu Dawu
 PLAIN = ("Dr Bukhari sees patients at 10:30", "a Muslim charity feeds 40 families", "Abu Dawud is our plumber",
          "Yusuf, Maryam and Ibrahim are coming", "Karim Al-Nasr signed the lease", "Abdul Rahman called back",
          "look at tin mines", "Al Gore spoke", "fill the form in the room", "Fatiha is our engineer",
-         "the meeting is at 12:30 on Tuesday", "Taha and Yasin ordered 3 chairs")
+         "the meeting is at 12:30 on Tuesday", "Taha and Yasin ordered 3 chairs", "Dr Bukhari 10:30",
+         "Muslim 400 families came", "the class of Muslim 2021")
 
 
 @pytest.mark.parametrize("text", NAMED)
@@ -353,6 +401,40 @@ def test_g81_fu2939_the_practice_is_not_assessed_without_a_model_and_the_prize_i
     assert seen(E) is None and "award" not in json.dumps([x for x in ci._read()["events"] if x.get("award")])
 
 
+def test_g81_fu2936_and_fu2939_an_erased_or_leaving_person_is_left_on_no_look_and_no_prize(monkeypatch):
+    """In a made-up circle file: an erased teacher's words go from a learner's kept result (the result stays), an erased
+    judge's name goes from the prize, and the prize goes with an erased learner, or with their own delete; leaving the
+    circle takes what was kept for its teacher; a named learner who withdrew is shown to nobody."""
+    import copy
+    from agentic_core.religious_domain import circle as ci
+    from agentic_core.religious_domain.circle_extras import competitions as cm
+    from agentic_core.religious_domain.circle_extras import store as st
+    who = {"username": "g81-l", "user_id": "g81-l-id"}
+    award = {"learner": "g81-l", "learner_id": "g81-l-id", "judges": ["g81-j", "g81-k"], "recorded_by": "g81-o",
+             "recorded_on": "2026-01-02"}
+    doc = {**{p: [] for p in ci.PARTS},
+           "circles": [{"id": "g81-c", "learners": [{"account": "g81-l", "account_id": "g81-l-id"}]}],
+           "spot_checks": [{"id": "g81-s", "circle": "g81-c", "learner": "g81-l", "learner_id": "g81-l-id",
+                            "looked": {"by": "g81-j", "by_id": "g81-j-id", "words": "made up"}}],
+           "events": [{"id": "g81-e", "circle": "g81-c", "organiser": "g81-o", "marks": [], "prize": "made up",
+                       "entrants": [{"account": "g81-l", "account_id": "g81-l-id"}],
+                       "judges": [{"account": "g81-j"}, {"account": "g81-k"}], "award": award}]}
+    d = copy.deepcopy(doc)
+    assert st.erase(d, "g81-j") >= 2
+    assert d["spot_checks"][0]["looked"] is None and d["events"][0]["award"]["judges"] == ["g81-k"]
+    assert "g81-j" not in json.dumps(d), "the erased person is still named"
+    for take in (lambda x: st.erase(x, "g81-l"), lambda x: st.delete_own(x, who),
+                 lambda x: st.remove_learner(x, "g81-c", who)):
+        d = copy.deepcopy(doc)
+        assert take(d)
+        assert d["events"][0]["award"] is None and d["spot_checks"] == [], d
+    organiser = {"username": "g81-o", "user_id": "g81-o-id"}
+    monkeypatch.setattr(ci, "_not_withdrawn", lambda name: True)
+    assert cm.award_shown(doc["events"][0], who)["yours"] is True
+    monkeypatch.setattr(ci, "_not_withdrawn", lambda name: name != "g81-l")
+    assert cm.award_shown(doc["events"][0], who) is None and cm.award_shown(doc["events"][0], organiser) is None
+
+
 # ── FU-2126: the offline changes, at the server ──────────────────────────────────────────────────────────────────
 def test_g81_fu2126_each_offline_kind_is_checked_again_and_takes_only_its_own_fields(client, monkeypatch, tmp_path):
     """A review and a trouble spot made offline are each applied through the learner's own routes, under their own
@@ -460,10 +542,63 @@ def test_g81_fu2926_a_learners_delete_survives_a_restore_and_what_they_kept_sinc
     review("1:3")
     keep("A")
     again = EP.replay(via="g81")
-    assert again["stopped"] is None and f.exists() and "1:3" in f.read_text() and "1:2" not in f.read_text(), again
+    #  the ayaat by name, never the file's text: a time of day in it ("10:41:23") holds "1:2" as well
+    assert again["stopped"] is None and f.exists(), again
+    assert [x["ayah_ref"] for x in json.loads(f.read_text())["sessions"]] == ["1:3"], again
     assert sorted(x["learner"] for x in ci._read()["spot_checks"]) == sorted((N["A"], N["B"]))
     #  a name another account holds now is not touched
     assert RD.replay_self_delete(N["A"], "another-account-id", "2999-01-01T00:00:00Z", "name:00") == 0 and f.exists()
+
+
+def test_g81_fu2926_every_part_kept_before_the_delete_is_taken_again_and_none_begun_since(monkeypatch, tmp_path):
+    """Each part learner_delete takes, as a restore would bring it back: the memorisation and award records, the
+    imported plan, copies set aside, the children's record, the explanation requests, the lesson completions and the
+    memory palace. Begun at or before the delete, each goes; begun a second after it, each stays."""
+    from agentic_core import config
+    from agentic_core.api import qep_children as qc
+    from agentic_core.auth import owner_ids as oi
+    from agentic_core.religious_domain import api as RD
+    from agentic_core.religious_domain import circle as ci
+    from agentic_core.religious_domain.authored_lessons import completion, explanations
+    from agentic_core.religious_domain.immersive import palace
+    monkeypatch.setitem(config.settings.__dict__, "data_dir", str(tmp_path / "data"))
+    for const in ("_HIFZ_STORE", "_GAMI_STORE"):
+        (tmp_path / const).mkdir()
+        monkeypatch.setattr(RD, const, tmp_path / const)
+    monkeypatch.setattr(ci, "_path", lambda: tmp_path / "circle.json")
+    name, uid, at = "g81-made-up-learner", "g81-made-up-id", "2026-06-01T00:00:00Z"
+    monkeypatch.setattr(oi, "_users", lambda: {name: {"username": name, "user_id": uid}})
+    key = RD.learner_key_for(name)
+    hifz, gami = RD._hifz_path(key), RD._gami_path(key)
+
+    def parts(t):
+        aside = t.replace("-", "").replace(":", "")
+        return {hifz: {"created_at": t}, gami: {"created_at": t}, RD._extras.plans.path_for(key): {"imported_at": t},
+                hifz.with_name(f"{hifz.stem}.corrupt-{aside}-0123abcd.json"): {},
+                gami.with_name(f"{gami.stem}.corrupt-{aside}-0123abcd.json"): {},
+                qc._record_path(name): {"children": {}, "began_at": t},
+                explanations.path_for(key): {"requests": [{"asked_at": t}]},
+                completion.path_for(key): {"facts": [{"finished_at": t}]},
+                palace._path(): {"palaces": {key: {"made_at": t}, "g81-somebody-else": {"made_at": "2026-01-01T00:00:00Z"}}}}
+
+    def left(t):
+        """What a replay leaves of a restore of files begun at T: their names, the palace's by whose it is."""
+        for p, body in parts(t).items():
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(body))
+        RD.replay_self_delete(name, uid, at, "name:g81")
+        assert "g81-somebody-else" in palace._load()["palaces"], "another learner's palace was taken"
+        return sorted(p.name for p in parts(t) if p.exists() and (p != palace._path() or key in palace._load()["palaces"]))
+    assert left(at) == [], "a part from before the delete was left"
+    since = "2026-06-01T00:00:01Z"
+    assert left(since) == sorted(p.name for p in parts(since)), "a part begun since the delete was taken"
+    #  a children's record says when it began, once: a later write keeps it
+    p = qc._record_path("g81-another-made-up-adult")
+    qc._keep(p, {"children": {}})
+    began = qc._load(p)["began_at"]
+    assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", began)
+    qc._keep(p, {**qc._load(p), "began_at": "2026-01-01T00:00:00Z"})
+    assert qc._load(p)["began_at"] == "2026-01-01T00:00:00Z"
 
 
 # ── FU-2967: the review accounts' checklist ──────────────────────────────────────────────────────────────────────
@@ -503,6 +638,25 @@ def test_g81_fu2967_the_checklist_answers_an_adult_review_account_only(client, m
     assert client.get(CHECK, headers=H["la"]).status_code in (401, 403, 404)
     monkeypatch.setenv("AUTH_ENABLED", "false")
     assert client.get(CHECK).status_code == 404
+
+
+def test_g81_fu2967_the_checklists_own_check_refuses_an_ended_access_whatever_let_the_request_in(
+        client, monkeypatch, tmp_path):
+    """The sign-in refuses a suspended account, a reviewer whose time ran out and a child before the route is reached;
+    the route's own check, asked here directly, refuses each of them too."""
+    from fastapi import HTTPException
+    from agentic_core.api import review_checklist as rc
+    (_sr, _al, _st, _ex, _ra, core), N, _H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
+    users = core._load_users()
+    for k in ("la", "rr"):
+        assert rc._reviewer(users[N[k]])["username"] == N[k]
+    users[N["la"]][core.SUSPENDED] = True
+    users[N["rr"]][core.REVIEWER_ACCESS] = {**users[N["rr"]][core.REVIEWER_ACCESS], "expires_at": "2026-01-01T00:00:00Z"}
+    core._save_users(users)
+    for k in ("la", "rr", "ch", "au", "adm"):
+        with pytest.raises(HTTPException) as e:
+            rc._reviewer(core._load_users()[N[k]])
+        assert (e.value.status_code, e.value.detail) == (404, rc.NOT_HERE), k
 
 
 # ── FU-2966: the marks and the walk ──────────────────────────────────────────────────────────────────────────────
