@@ -14,6 +14,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { apiJson, errorMessage } from '../lib/api';
 import { aguiFeed, NO_STREAM } from '../lib/agui';   // W3315 (AP-16) - the one AG-UI client reads the live feed
 import { AiDrafter } from '../components/org/AiDrafter';   // W2206 (G17) - the channel's AI drafter
+import { BetweenChannel } from '../components/org/BetweenChannel';   // G82 (FU-2987) - the channel shared with another entity
 
 // FU-2279 (merged round G59; P9.7 clause 8) - a meeting's chat channel names its meeting in the channel header (its
 // title, start and state, sent only to a reader of that meeting) and opens it in the entity's Organisation tab.
@@ -247,6 +248,8 @@ export const Messages: React.FC = () => {
           </section>
         </div>
       )}
+      {/*  G82 (FU-2987) - its own gate and hold (H67), so it is asked apart from this entity's own channels */}
+      {vsb && <BetweenChannel vsbId={vsb} />}
     </div>
   );
 };

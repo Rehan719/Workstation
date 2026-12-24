@@ -47513,7 +47513,7 @@
       "slot": "P4.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G82 (merged round, 2026-12-24) BUILT it, to close at G82's landing under its round id: auth/record_returns.py's RETURNABLE has a row for every store owner_ids.STATED_ONLY leaves records of no one in: the clinical, scholars' and QA rosters, the GMP records, the capital fund's requests and allocations, a change's submitter and the kept questions (with the recall entry made from the question), beside the week entries and the held care scores. A record kept beside a name is offered only to the account that holds that name now, asked again at the confirmation; an unread users store answers 503, never 'no one's'. test_fu2925_ drives each row and fails on a row with no guard.",
       "slot_source": "the isolation item (P4.1) that FU-2424 rode",
       "tier": 2
     },
@@ -47549,7 +47549,7 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G82 (merged round, 2026-12-24) BUILT it, to close at G82's landing under its round id: api/synthesis_studio.py's _save_vsb calls the entity store's one writer, vsb._save_vsb (the owner's binding, the reviewer's mark, the file's lock across its read and write, the three-way merge), and its _load_vsb remembers what it read, so the two doors' interleaved writes both stand; test_fu2927_ drives both orders and the lock. W1672's and W1711's writer censuses changed on purpose.",
       "slot_source": "P5.10, the establishment route's file FU-2582 rode",
       "tier": 2
     },
@@ -47608,7 +47608,7 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G82 (merged round, 2026-12-24) BUILT it, to close at G82's landing under its round id: vsb._merged merges a field both writers changed: maps key by key at every depth, lists by their rows' own ids or by what each writer added and took out; what cannot be put together without guessing (one removed or replaced the whole of what the other changed, both rewrote every row, a list only re-ordered) refuses the later writer (WriteConflict, 409) with nothing written. A plain value both changed is the later writer's, as any later write of it is. test_fu2930_.",
       "slot_source": "P5.10, the establishment route's file FU-2582 rode",
       "tier": 2
     },
@@ -48080,7 +48080,7 @@
       "slot": "P6.13",
       "status": "open",
       "closed_by": null,
-      "note": "G71 (merged round, 2026-12-22) did NOT build it: moving the footer companion (hooks/useAvatarSession.ts) off the browser's recognition and /api/v1/avatar/transcribe rewrites the guards W1700, F03 (W1972) and M29 hold on that hook (test_mvp_spine's speech and transcribe legs and AvatarWidget.voice.test.tsx) and did not fit beside the round's other rows; components/LocalVoiceButton.tsx (FU-2918) is the piece it can reuse. The row stays open. G80 landing (W3433, 2026-12-24): it rode FU-2256 (useAvatarSession.ts), which G80 closed; batched into the found-row round F06 until merged round G82, which builds it (no round id yet), lands.",
+      "note": "G71 (merged round, 2026-12-22) did NOT build it: moving the footer companion (hooks/useAvatarSession.ts) off the browser's recognition and /api/v1/avatar/transcribe rewrites the guards W1700, F03 (W1972) and M29 hold on that hook (test_mvp_spine's speech and transcribe legs and AvatarWidget.voice.test.tsx) and did not fit beside the round's other rows; components/LocalVoiceButton.tsx (FU-2918) is the piece it can reuse. The row stays open. G80 landing (W3433, 2026-12-24): it rode FU-2256 (useAvatarSession.ts), which G80 closed; batched into the found-row round F06 until merged round G82, which builds it (no round id yet), lands. G82 (merged round, 2026-12-24) BUILT it, to close at G82's landing under its round id: hooks/useAvatarSession.ts takes one path: at the click it asks /api/v1/describe/engines whether the local transcriber is installed, and only then opens the microphone, makes the recording a WAV in the tab (lib/wav.ts) and posts it to /api/v1/describe/voice; where none is installed, or that cannot be read, it says the companion does not listen and records nothing. The browser's own speech recogniser and the post to /api/v1/avatar/transcribe are gone from the app (the server route is left, asked by no page: FU-3069). The F03 rules (no Arabic, no microphone on the Quran and children's pages) and W1700's sign-in checks are asked at every wait. Guards rewritten on purpose, tighter: W1700, W1972, W1076, W1775's listener census, test_avatar_grounding; test_fu2915_ drives the hook itself in node.",
       "slot_source": "G55 places it on P6.13, whose clause 2 the Chief by voice and the avatar serve",
       "tier": 3,
       "batched_into": {
@@ -49456,7 +49456,7 @@
       "slot": "P6.11",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G82 (merged round, 2026-12-24) BUILT it, to close at G82's landing under its round id: POST /api/v1/qep/trust/movements/host-funding (the administrator, hold H18, the amount typed back, in the administrators' history) puts virtual cash into the Workstation's host books from a stated source, Dr cash / Cr host_endowment; the one source is a virtual endowment the Owner sets aside, never the shared Capital Fund (the Owner's rulings of 2026-11-29); an approved grant above the books' virtual cash is refused (409) before either book moves, and again on the ledger's one posting function. Virtual WST only. test_fu2983_; test_fu2921_'s M2 changed on purpose (it funds first).",
       "tier": 2,
       "slot_source": "P6.11's movements between the trust and the Workstation (FU-2921), which G70 built"
     },
@@ -49896,7 +49896,7 @@
       "slot": "P9.4",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G82 (merged round, 2026-12-24) BUILT it, to close at G82's landing under its round id: GET and POST /api/v1/org/{vsb_id}/between/{other} (agentic_core/api/comms.py) in the channels' gate order with H67 in H44's place: 423 with sign-in off, 401, 403 a child, 404 not a member now, 423 the hold; then any other id with no agreement in force naming a2a.message is one same 404, before the body is looked at. components/org/BetweenChannel.tsx draws it on pages/Messages.tsx, each message as text inside its fence, in the tokens' colours, with a rendered test in both themes. A person's export holds what they wrote there. Entity census (test_w1075_ drives them), holds register, release list, retention and attack census updated; test_fu2987_ (two). What the page still lacks is FU-3068.",
       "slot_source": "P9.4 clause 6 (inter-entity channels, MQ16): the pair channel's route and page, beside H44's routes",
       "tier": 3
     },
@@ -50308,7 +50308,7 @@
       "slot": "P9.4",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G82 (merged round, 2026-12-24) BUILT it, to close at G82's landing under its round id: POST /api/v1/org/{vsb_id}/channels/{channel_id}/repair {confirm_last}: the entity's owner, on a channel they read, types back the last number it would take (409 says what it takes until then); comms._Log.repair_head writes the head from the segments present, every row taken as committed, the id buckets and the last day's keys written again from the rows; no message, author or live key is dropped, so a later erasure finds everything; recorded in repairs.json with numbers only; a whole channel is refused (409), a torn segment too (503: only an erasure repairs one). test_fu3025_ (two): a cut-off first post is repaired, its retry is found by its key, the channel goes on. No page asks it yet: FU-3068.",
       "tier": 2,
       "slot_source": "P9.4 clause 3, the channel store FU-2816 built (G71); the erasure part closed by FU-3002 (W-ERASE)"
     },
@@ -50600,7 +50600,7 @@
       "slot": "P9.4",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G82 (merged round, 2026-12-24) BUILT it, to close at G82's landing under its round id: comms._Log.repair_torn, called by erase_messages, erase_between and tombstone_imported, now rebuilds a torn ids/ bucket from the segments' rows, empties a torn keys/ bucket (a day's idempotency), and replaces a torn head's bytes (they can hold a reader's account id) by a marker that is no head: every ordinary reader and writer still refuses the channel (503), and the erasure walks it by W-ERASE's head rebuilt in memory, never written. Each is recorded in repairs.json (a sha256 and a byte count, never a word, id or key); a torn repairs.json is begun again. test_fu3009_ plants each tear, and all at once, and finds nothing of the erased person under the channel, in an entity's own channel, a pair's and an imported one.",
       "slot_source": "P9.4: the entity's channels and their erasure (FU-2816, FU-3002, FU-3026)",
       "tier": 2
     },
@@ -51249,6 +51249,45 @@
       "closed_by": null,
       "note": "",
       "slot_source": "no agent runs before the Owner's switches; P17.37 is the ACP faces' activation item",
+      "tier": 2
+    },
+    {
+      "id": "FU-3068",
+      "title": "A channel's repair and the pair channel's upkeep have no page, and some channels nobody can repair",
+      "why": "G82 built the owner's repair as a route only (POST /api/v1/org/{vsb_id}/channels/{channel_id}/repair, FU-3025). No page asks it: the Messages page shows the 503's sentence, which names the channel, and nothing to press; one lost channel still refuses the whole list of channels (503). The owner repairs only a channel they read, so a direct channel between two other members, and two entities' own channel (whose store is the same), can be repaired by nobody. The pair channel's part of the page asks for the other entity's id typed, has no live feed, and lets an author remove nothing they wrote there. ACCEPT: the Messages page asks the repair of the entity's owner with the last number typed back and lists the other channels beside a lost one; a rule the Owner agrees says who repairs a channel the entity's owner does not read, telling them nothing of its words or its members, and who repairs a pair's; an author removes their own message from a pair's channel as in the entity's own; rendered tests.",
+      "source": "G82 (merged round, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/api/comms.py",
+        "agentic_core/org/comms.py",
+        "apps/workstation-superapp/src/pages/Messages.tsx",
+        "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P9.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P9.4: the entity's channels and the pair channel (FU-3025, FU-2987)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3069",
+      "title": "The avatar's outside transcribing route is served and asked by no page",
+      "why": "G82 (FU-2915) took the footer companion off POST /api/v1/avatar/transcribe: a voice is heard by the local transcriber alone. The route is still mounted (agentic_core/avatars/api.py), behind the external-AI switch, sending a recording to an outside provider when the Owner turns that switch on. ACCEPT: the route is retired as the platform retires a door (410, listed in the route inventory), or a row says what still needs it; the capability census says so.",
+      "source": "G82 (merged round, 2026-12-24)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/avatars/api.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.13: no voice leaves the platform (FU-2915)",
       "tier": 2
     }
   ],

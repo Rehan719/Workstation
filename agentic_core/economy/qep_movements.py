@@ -19,8 +19,13 @@ Workstation with its own accounting". Money moves between the two only as an APP
    written, and if writing the trust's file fails the host posting is answered by its contra posting, so neither book
    holds half a movement. A host ledger that cannot be read whole refuses the movement.
 
-The host books start empty: no balance is checked on the Workstation's side (its virtual cash may stand below zero
-after a grant, said in the answer); FU-2983 asks the Owner whether a grant should draw on stated host funds.
+6. THE HOST BOOKS ARE FUNDED FROM A STATED SOURCE, AND A GRANT DRAWS ON WHAT THEY HOLD (merged round G82, FU-2983). They
+   start empty. The Owner funds them by their own act (fund_host: the amount typed back), from one of FUNDING_SOURCES,
+   said in the posting: Dr cash / Cr host_endowment. The one source is a virtual endowment the Owner sets aside: never
+   the shared Capital Fund, an entity's books or a giver's money (the Owner's rulings of 2026-11-29 keep QEP and the
+   fund apart, and a grant funded from it would join them by another road). A charge the trust paid is cash too. An
+   approved grant above the books' virtual cash is refused (409) with nothing posted in either book, asked here and
+   again on the ledger's one posting function.
 """
 from __future__ import annotations
 
@@ -45,8 +50,14 @@ SAID = ("A grant from the Workstation to QEP's trust, or a charge the trust pays
         "Owner and moves nothing until a person approves it; it is then posted in both books, QEP's own ledger and the "
         "Workstation's host books, each naming the other's, booked to one purpose and never co-mingled. Virtual WST only.")
 HOST_UNREAD = ("The Workstation's host books could not be read whole, so nothing was posted in either book.")
-HOST_BELOW_ZERO = ("The Workstation's host books start empty and no host balance is checked: their virtual cash may "
-                   "stand below zero after a grant.")
+#  G82 (FU-2983) - where the host books' virtual cash may come from, each said in the posting's memo
+FUNDING_SOURCES = {
+    "owner_virtual_endowment": ("a virtual endowment the Owner sets aside for grants to QEP's trust: made-up WST, from no "
+                                "entity, no giver and never the shared Capital Fund"),
+}
+HOST_SHORT = ("The Workstation's host books hold {cash} WST of virtual cash, less than this grant of {amount} WST, so nothing "
+              "was posted in either book. The Owner funds the host books from a stated source first.")
+HOST_LEFT = "The grant was drawn on the Workstation's host books, which hold {cash} WST of virtual cash after it."
 
 
 class MovementRefused(ValueError):
@@ -107,6 +118,9 @@ def approve(movement_id: Any, who: str) -> Dict[str, Any]:
         host = _lg.VirtualLedger(HOST_ID)
         if host.load_error:
             raise _qt.TrustRefused(HOST_UNREAD, 503)
+        cash = _cash(host)
+        if mv["kind"] == "grant" and mv["amount_wst"] > cash:          # G82 (FU-2983) - before either book moves
+            raise _qt.TrustRefused(HOST_SHORT.format(cash=cash, amount=mv["amount_wst"]), 409)
         memo = f"QEP trust {mv['kind']} {mv['movement_id']} (trust posting {tp['posting_id']}), purpose {p}"
         try:
             hp = host.post(h_dr, h_cr, mv["amount_wst"], memo=memo, source=h_src)
@@ -124,7 +138,50 @@ def approve(movement_id: Any, who: str) -> Dict[str, Any]:
                       source=h_src)
             raise
     return {**{k: mv[k] for k in _qt.MOVEMENT_FIELDS}, "host_books": HOST_ID,
-            **({"host_said": HOST_BELOW_ZERO} if mv["kind"] == "grant" else {})}
+            **({"host_said": HOST_LEFT.format(cash=round(cash - mv["amount_wst"], 2))} if mv["kind"] == "grant" else {})}
+
+
+def _cash(host: Any) -> float:
+    return round(float(host.chart_balances().get("cash") or 0.0), 2)
+
+
+def fund_host(given: Any, who: str) -> Dict[str, Any]:
+    """G82 (FU-2983) - the Owner's own act: virtual cash put into the host books from a stated source, the amount typed
+    back. One balanced posting, in the host books alone; QEP's own ledger does not move."""
+    if not isinstance(who, str) or not who.strip():
+        raise _qt.TrustRefused("The host books are funded by a person, named. Nothing was posted.", 403)
+    if not isinstance(given, dict) or set(given) != {"source", "amount_wst", "confirm_amount_wst"}:
+        raise _qt.TrustRefused("Funding is {source, amount_wst, confirm_amount_wst}: where it comes from, how much, and "
+                               "the amount typed back.")
+    source = given["source"]
+    if not isinstance(source, str) or source not in FUNDING_SOURCES:
+        raise _qt.TrustRefused("The source is one of: " + ", ".join(sorted(FUNDING_SOURCES)) + ". Nothing was posted.",
+                               field="source")
+    amount = _qt._amount(given["amount_wst"])
+    if given["confirm_amount_wst"] != given["amount_wst"]:
+        raise _qt.TrustRefused("Type the same amount back to fund the host books. Nothing was posted.", 409,
+                               field="confirm_amount_wst")
+    from agentic_core.api import qep_admin
+    with store_lock(_qt.ledger_path()):                      # the movements' one lock: no grant is judged beside it
+        host = _lg.VirtualLedger(HOST_ID)
+        if host.load_error:
+            raise _qt.TrustRefused(HOST_UNREAD, 503)
+        try:
+            p = host.post("cash", "host_endowment", amount, source="host_funding",
+                          memo=f"host books funded from {source}: {FUNDING_SOURCES[source]}")
+        except (_lg.LedgerUnavailable, _lg.LedgerWriteRefused, _lg.PostingRefused, ValueError) as e:
+            raise _qt.TrustRefused(f"{HOST_UNREAD} ({type(e).__name__})", 503) from None
+        try:                                                 # who funded them, in the administrators' history
+            qep_admin.record(who, HOST_ID, "qep_host_funded", None,
+                             {"source": source, "amount_wst": amount, "posting_id": p["posting_id"]})
+        except OSError as e:                                 # no funding stands without its record: answered by its contra
+            host.post("host_endowment", "cash", amount, source="host_funding",
+                      memo=f"contra of {p['posting_id']}: the act could not be recorded")
+            raise _qt.TrustRefused(f"The act could not be recorded ({type(e).__name__}), so the host books were not "
+                                   "funded.", 503) from None
+        cash = _cash(_lg.VirtualLedger(HOST_ID))
+    return {"host_books": HOST_ID, "posting_id": p["posting_id"], "source": source,
+            "source_said": FUNDING_SOURCES[source], "amount_wst": amount, "cash_wst": cash, "currency": _qt.VIRTUAL}
 
 
 def decline(movement_id: Any, who: str) -> Dict[str, Any]:
@@ -143,7 +200,7 @@ def host_view() -> Dict[str, Any]:
         raise _qt.TrustRefused(HOST_UNREAD, 503)
     posts = [x for x in host._data.get("postings", []) if x.get("source") in _lg.QEP_HOST_SOURCES]
     return {"host_books": HOST_ID, "postings": posts[-200:], "balances": host.chart_balances(), "said": SAID,
-            "currency": _qt.VIRTUAL}
+            "cash_wst": _cash(host), "funding_sources": FUNDING_SOURCES, "currency": _qt.VIRTUAL}
 
 
 # ── routes ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -177,6 +234,24 @@ async def movements_propose(req: MovementIn, user: dict | None = Depends(get_cur
     try:
         who = _qt.person_of(user, admin=True)
         return {"movement": propose(req.model_dump(), who), "said": SAID}
+    except (StoreUnavailable, _qt.TrustRefused) as e:
+        raise _qt.http(e) from None
+
+
+class FundingIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    source: str
+    amount_wst: float
+    confirm_amount_wst: float
+
+
+@router.post("/host-funding")
+async def movements_fund_host(req: FundingIn, user: dict | None = Depends(get_current_user)):
+    """G82 (FU-2983) - the Owner funds the host books from a stated source, the amount typed back; held (H18)."""
+    _qt.require_giving_open(user)
+    try:
+        who = _qt.person_of(user, admin=True)
+        return {"funding": fund_host(req.model_dump(), who), "said": SAID}
     except (StoreUnavailable, _qt.TrustRefused) as e:
         raise _qt.http(e) from None
 

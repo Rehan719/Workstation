@@ -24,8 +24,10 @@
 // only as it was handed to the send, after that wait, so words A spoke, heard after another tab signed B in, were read
 // for B's entity and sent under B's token, and a recording was sent for transcription under it; after a sign-out and
 // B's sign-in in this tab, they went into B's new conversation. The voice controls are the footer's real avatar widget;
-// the browser's recogniser and recorder are stood in for as useAvatarSession.test.tsx stands in the recogniser (no
-// audio is made or played).
+// the browser's recorder and audio context are stood in for (no audio is made or played).
+// CHANGED ON PURPOSE (G82, FU-2915): the companion is heard by the platform's local transcriber only, so the voice cases
+// drive that one path (the recording made a WAV here, posted to /api/v1/describe/voice): what each held for the
+// browser's recogniser it holds for the transcription's wait, and the recording itself goes nowhere under B's sign-in.
 // Capture (W1769): useAvatarSession.fixture.json - its capture script is not kept; how it was captured: Capture
 // useAvatarSession.fixture.json from the app's own routes, on a fresh isolated store (usage: w1076_capture.py TREE
 // OUT). Its script (w1076_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in
@@ -45,7 +47,8 @@ import { clearToken, setToken } from '../lib/auth';
 type Sent = { url: string; token: string | null; body: any };
 const VSB = '/api/v1/vsb';
 const CHAT = '/api/v1/avatar/chat';
-const TRANSCRIBE = '/api/v1/avatar/transcribe';
+const TRANSCRIBE = '/api/v1/describe/voice';
+const ENGINES = '/api/v1/describe/engines';
 const TYPED = 'W1700 made up: what A typed';
 const SPOKEN = 'W1700 made up: what A said';
 //  the sentence the hook says (hooks/useAvatarSession.ts), read here as the person reads it
@@ -74,10 +77,16 @@ function serve() {
   let give!: () => void;
   const held = new Promise<void>(r => { give = r; });
   holds.push(() => give());
-  vi.spyOn(axios, 'get').mockImplementation(async () => ({ status: captured.status.status, data: captured.status.body }));
+  let hear!: () => void;                      // the transcription's answer, held until the case says the words are heard
+  const heard = new Promise<void>(r => { hear = r; });
+  holds.push(() => hear());
+  vi.spyOn(axios, 'get').mockImplementation(async (url: string) => (url === ENGINES
+    ? { status: 200, data: { engines: { audio: [{ reads: 'the words spoken', state: 'installed' }] } } }
+    : { status: captured.status.status, data: captured.status.body }));
   vi.spyOn(axios, 'post').mockImplementation(async (url: string, body?: any) => {
     sent.push({ url, token: localStorage.getItem('workstation_token'), body });
     if (sent.length > CAP) throw new Error('W1700 stand-in: called again and again');
+    if (url === TRANSCRIBE) { await heard; return { status: 200, data: { text: SPOKEN } }; }
     return { status: captured.reply_1.status, data: captured.reply_1.body };
   });
   vi.spyOn(axios, 'delete').mockImplementation(async (url: string) => {
@@ -91,7 +100,7 @@ function serve() {
     const a = url === VSB ? captured.vsb_one : { status: 404, body: { detail: `not served here: ${url}` } };
     return { ok: a.status < 400, status: a.status, statusText: '', json: async () => a.body } as unknown as Response;
   }));
-  return { sent, reads, letGo: () => give() };
+  return { sent, reads, letGo: () => give(), hears: () => act(async () => { hear(); await new Promise(r => setTimeout(r, 0)); }) };
 }
 
 //  another tab of this browser writes the storage this one shares, and the browser fires 'storage' here for each write
@@ -123,19 +132,8 @@ function VoiceFooter() {
 }
 const mountWithVoice = () => render(<MemoryRouter initialEntries={['/']}><VoiceFooter /></MemoryRouter>);
 const startVoice = () => fireEvent.click(screen.getByRole('button', { name: 'Start voice message to avatar' }));
-//  the browser's speech recogniser, stood in for: the words are heard when the case says so
-const listening: { rec: any } = { rec: null };
-function recognises() {
-  (window as any).SpeechRecognition = class {
-    lang = ''; interimResults = false; maxAlternatives = 1;
-    onresult: any = null; onerror: any = null; onend: any = null;
-    constructor() { listening.rec = this; }
-    start() { /* the browser listens */ }
-    stop() { this.onend?.(); }
-  };
-}
-const hears = (words: string) => act(() => { listening.rec.onresult({ results: [[{ transcript: words }]] }); });
-//  no recogniser, and the browser's recorder stood in for: the recording stops, and is handed over, when the case says
+//  the browser's recorder stood in for: the recording stops, and is handed over, when the case says; and its audio
+//  context, which decodes a recording of no sound (lib/wav.ts makes the WAV of it)
 const recorded: { rec: any } = { rec: null };
 function records() {
   Object.defineProperty(window.navigator, 'mediaDevices', { configurable: true,
@@ -146,6 +144,21 @@ function records() {
     start() { this.ondataavailable?.({ data: new Blob(['W1700 made up: no audio']) }); }
     stop() { return this.onstop?.(); }
   };
+  if (!Blob.prototype.arrayBuffer) (Blob.prototype as any).arrayBuffer = async () => new ArrayBuffer(8);
+  (window as any).AudioContext = class { decodeAudioData = async () => ({ duration: 0.01 }); close = async () => undefined; };
+  (window as any).OfflineAudioContext = class {
+    destination = {};
+    createBufferSource() { return { buffer: null, connect: () => undefined, start: () => undefined }; }
+    startRendering = async () => ({ getChannelData: () => new Float32Array(160) });
+  };
+}
+//  the person speaks and stops: the recording is posted, its words still to come
+async function speaks(sent: Sent[]) {
+  await waitFor(() => expect(recorded.rec).not.toBeNull());
+  act(() => { void recorded.rec.stop(); });
+  await waitFor(() => expect(sent.map(s => s.url)).toEqual([TRANSCRIBE]));
+  expect(sent[0].token).toBe(TOKEN_A);
+  expect(((sent[0].body as FormData).get('file') as File).type).toBe('audio/wav');
 }
 
 describe('an avatar message across a change of who is signed in (W1700)', () => {
@@ -157,10 +170,10 @@ describe('an avatar message across a change of who is signed in (W1700)', () => 
     await act(async () => { await new Promise(r => setTimeout(r, 0)); });
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    delete (window as any).SpeechRecognition;
     delete (window as any).MediaRecorder;
+    delete (window as any).AudioContext;
+    delete (window as any).OfflineAudioContext;
     delete (window.navigator as any).mediaDevices;
-    listening.rec = null;
     recorded.rec = null;
     localStorage.clear();
   });
@@ -226,16 +239,17 @@ describe('an avatar message across a change of who is signed in (W1700)', () => 
   //  review 2: a voice message, whose words come after a wait of their own
   it('a voice message heard after another tab signed A out and B in is not sent, and says why', async () => {
     localStorage.setItem('workstation_token', TOKEN_A);
-    const { sent, reads, letGo } = serve();
-    recognises();
+    const { sent, reads, letGo, hears } = serve();
+    records();
     mountWithVoice();
     startVoice();
+    await speaks(sent);
     anotherTab([['workstation_refresh', null], ['ws_output_history_v1', null], ['ws_user_prefs_v1', null],
                 ['workstation_token', TOKEN_B]]);
-    hears(SPOKEN);
+    await hears();
     await act(async () => { letGo(); await new Promise(r => setTimeout(r, 50)); });
     expect(reads).toEqual([]);   // not even the entity is read under B's sign-in
-    expect(sent).toEqual([]);
+    expect(sent.map(s => s.url)).toEqual([TRANSCRIBE]);   // posted under A's sign-in; the words go nowhere
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain(NOT_SENT));
   });
 
@@ -257,26 +271,28 @@ describe('an avatar message across a change of who is signed in (W1700)', () => 
 
   it('a voice message heard after A signed out and B signed in, in this tab, is not sent', async () => {
     localStorage.setItem('workstation_token', TOKEN_A);
-    const { sent, reads, letGo } = serve();
-    recognises();
+    const { sent, reads, letGo, hears } = serve();
+    records();
     mountWithVoice();
     startVoice();
+    await speaks(sent);
     act(() => clearToken());
     act(() => setToken(TOKEN_B));
-    hears(SPOKEN);
+    await hears();
     await act(async () => { letGo(); await new Promise(r => setTimeout(r, 50)); });
     expect(reads).toEqual([]);
-    expect(sent).toEqual([]);
+    expect(sent.map(s => s.url)).toEqual([TRANSCRIBE]);   // posted under A's sign-in; the words go nowhere
     expect(screen.queryByText(SPOKEN)).toBeNull();   // nothing of it in B's conversation
   });
 
   it('a voice message heard while nothing changes is sent under A, grounded in the entity read, as before', async () => {
     localStorage.setItem('workstation_token', TOKEN_A);
-    const { sent, reads, letGo } = serve();
-    recognises();
+    const { sent, reads, letGo, hears } = serve();
+    records();
     mountWithVoice();
     startVoice();
-    hears(SPOKEN);
+    await speaks(sent);
+    await hears();
     await waitFor(() => expect(reads).toEqual([TOKEN_A]));
     await act(async () => { letGo(); });
     await waitFor(() => expect(chats(sent)).toHaveLength(1));

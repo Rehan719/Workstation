@@ -158,6 +158,13 @@ def test_fu2921_a_grant_and_a_charge_move_only_on_a_persons_approval_and_are_pos
                              "what_for": "learners' places this term"})
     assert g.status_code == 200 and g.json()["movement"]["state"] == "proposed", g.text[:300]
     assert qt._read()["accounts"] == before and not host.exists(), "M1: a proposal moved money"
+    #  CHANGED ON PURPOSE (merged round G82, FU-2983): a grant draws on what the host books hold, so with nothing in them
+    #  it is refused with neither book moved, and the Owner funds them from a stated source first
+    r = client.post(f"{M}/{g.json()['movement']['movement_id']}/approve")
+    assert r.status_code == 409 and "virtual cash" in r.text and qt._read()["accounts"] == before and not host.exists()
+    f = client.post(f"{M}/host-funding", json={"source": "owner_virtual_endowment", "amount_wst": 60.0,
+                                               "confirm_amount_wst": 60.0})
+    assert f.status_code == 200 and f.json()["funding"]["cash_wst"] == 60.0, f.text[:300]
     #  M2 grant
     a = client.post(f"{M}/{g.json()['movement']['movement_id']}/approve")
     assert a.status_code == 200, a.text[:300]

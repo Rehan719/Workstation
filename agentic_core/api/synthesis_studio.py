@@ -29,7 +29,7 @@ import json
 import time
 import uuid
 from pathlib import Path
-from agentic_core.config import atomic_write_json, data_path
+from agentic_core.config import data_path
 from typing import AsyncIterator
 
 from fastapi import APIRouter, Depends, Request
@@ -60,18 +60,22 @@ def _load_vsb(entity_id: str) -> dict | None:
     p = _vsb_path(entity_id)
     if p.exists():
         try:
-            return json.loads(p.read_text())
+            d = json.loads(p.read_text())
         except Exception:
-            pass
+            return None
+        if isinstance(d, dict):
+            from agentic_core.api.vsb import _remember
+            _remember(d)                             # G82 (FU-2927) - what this writer read, for the locked merge
+        return d
     return None
 
 
 def _save_vsb(entity: dict) -> None:
-    from agentic_core.auth.core import reviewer_mark       # W1672 - a reviewer's entity is marked as a reviewer's
-    #  W2703 (F07) - the record is bound to its owner's account id before it is written (auth/owner_ids.py: bind)
-    from agentic_core.auth import owner_ids as _oi2703
-    entity = _oi2703.bind(entity, _oi2703.existing_record(_vsb_path(entity["entity_id"])))
-    atomic_write_json(_vsb_path(entity["entity_id"]), reviewer_mark(entity))
+    #  G82 (FU-2927) - the entity store's ONE writer (vsb._save_vsb): the owner's binding, the reviewer's mark, the
+    #  file's lock across its read and its write, and the merge with what another writer wrote meanwhile. This module
+    #  wrote the whole record with no lock.
+    from agentic_core.api import vsb as _vsb2927
+    _vsb2927._save_vsb(entity, _vsb_path(entity["entity_id"]))
 
 
 def _listed_mtime(p) -> float:

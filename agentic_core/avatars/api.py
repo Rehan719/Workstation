@@ -25,9 +25,10 @@ vision model the Owner names on the machine in OLLAMA_VISION_MODEL (no default: 
 owned, no external dependency — and only falls back to an external provider (OpenAI) if a key is
 configured. If neither is available the image is received but its contents are NOT analysed and this is
 stated honestly (never a fabricated description). The response reports `image_served_by` +
-`image_is_external` so vision provenance is explicit. Voice: the CLIENT uses browser-native Web
-Speech (STT) + speechSynthesis (TTS) as the in-house default (W325 — genuinely wired in
-useAvatarSession, no key needed); the `/transcribe` + `/speak` endpoints are the OPTIONAL external
+`image_is_external` so vision provenance is explicit. Voice: the CLIENT's own voice is heard
+only by this platform's LOCAL transcriber (FU-2915, G82: useAvatarSession posts a WAV to
+/api/v1/describe/voice, or says it does not listen) and replies are spoken by the browser's
+speechSynthesis (W325); no page posts a voice to `/transcribe`, which with `/speak` is the OPTIONAL external
 accelerant (the second provider's speech-to-text and text-to-speech, 503 without a working key — honestly labelled;
 W2002/W2003: each admitted in money before its client, and no model named in the tree).
 """

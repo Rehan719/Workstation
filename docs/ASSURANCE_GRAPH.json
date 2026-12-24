@@ -1685,7 +1685,7 @@
     "test_w1924_",
     "test_w1949_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P6.14",
@@ -2190,7 +2190,7 @@
     "test_w2600_",
     "test_w3112_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P9.5",
@@ -4874,7 +4874,7 @@
   },
   {
    "id": "capital-pricing-payments",
-   "routes": 46,
+   "routes": 47,
    "pages": 0
   },
   {
@@ -4909,7 +4909,7 @@
   },
   {
    "id": "economy",
-   "routes": 157,
+   "routes": 160,
    "pages": 0
   },
   {
@@ -5014,7 +5014,7 @@
   }
  ],
  "census": {
-  "routes": 1287,
+  "routes": 1291,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5035,7 +5035,7 @@
    "provider": 3,
    "realm": 4,
    "resource": 88,
-   "route": 1287,
+   "route": 1291,
    "route_group": 148,
    "step": 29,
    "store": 280,

@@ -4,8 +4,8 @@
   "tests_naming_a_page": 586,
   "of_them_driving_no_route": 120,
   "seen": 356,
-  "source": 87,
-  "unclassified": 143,
+  "source": 88,
+  "unclassified": 142,
   "overridden": 11,
   "scan_only_seen_claims": 61,
   "held_by_render": 590,
@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
-  "pages": 293,
-  "rendered_test_files": 415,
-  "testids_declared": 2775,
-  "testids_exercised": 1985,
+  "pages": 294,
+  "rendered_test_files": 416,
+  "testids_declared": 2784,
+  "testids_exercised": 1994,
   "testids_not_exercised": 790,
-  "testid_templates": 163,
-  "testid_templates_exercised": 104
+  "testid_templates": 165,
+  "testid_templates_exercised": 106
  },
  "overrides": {
   "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": {
@@ -6625,8 +6625,8 @@
   "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx": {
    "tests": 15,
    "seen": 11,
-   "source": 0,
-   "unclassified": 4,
+   "source": 1,
+   "unclassified": 3,
    "driving_a_route": 10,
    "rendered_tests": 4,
    "testids": 0,
@@ -6981,6 +6981,16 @@
    "rendered_tests": 1,
    "testids": 2,
    "testids_exercised": 2
+  },
+  "apps/workstation-superapp/src/components/org/BetweenChannel.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 9,
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/org/Community.tsx": {
    "tests": 0,
@@ -7688,7 +7698,7 @@
    "source": 0,
    "unclassified": 1,
    "driving_a_route": 1,
-   "rendered_tests": 3,
+   "rendered_tests": 4,
    "testids": 16,
    "testids_exercised": 10
   },
@@ -8599,7 +8609,7 @@
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
    ],
    "drives_route": true,
-   "kind": "unclassified",
+   "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
@@ -14752,6 +14762,7 @@
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.test.tsx",
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.meeting.test.tsx",
     "apps/workstation-superapp/src/pages/Messages.test.tsx"
@@ -24434,6 +24445,87 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx"
+   ]
+  },
+  "between": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-draft": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-fence": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-list": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-none": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-open": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-other": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
+   ]
+  },
+  "between-send": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx"
    ]
   },
   "blend-caption": {
@@ -46435,6 +46527,18 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
    ],
    "exercised": false
+  },
+  "between-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true
+  },
+  "between-material-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx"
+   ],
+   "exercised": true
   },
   "books-figure-": {
    "pages": [

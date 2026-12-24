@@ -5873,7 +5873,10 @@ def test_avatar_grounding_live_and_honest(client):
     # the platform surface sends vsb_id + language now (frontend contract, grep-verified)
     hook = open("apps/workstation-superapp/src/hooks/useAvatarSession.ts", encoding="utf-8").read()
     assert "resolveGroundingVsb()" in hook and "prefLanguageName()" in hook
-    assert "speechSynthesis" in _code_only(hook) and "SpeechRecognition" in hook   # in-house voice both ways
+    #  CHANGED ON PURPOSE (merged round G82, FU-2915): the voice is heard by this platform's local transcriber only (the
+    #  browser's recogniser may send it to its maker), so the hook names no recogniser and no outside route
+    assert "speechSynthesis" in _code_only(hook) and "axios.post(VOICE_ROUTE, formData)" in _code_only(hook)
+    assert "SpeechRecognition" not in hook and "avatar/transcribe" not in hook, "the companion's voice can leave the platform"
     panel = open("apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
                  encoding="utf-8").read()
     assert "setSpeakReplies" in panel                             # the toggle is REACHABLE
@@ -89985,7 +89988,9 @@ def test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answ
     auth = _code_only((src / "lib/auth.ts").read_text(encoding="utf-8"))
     assert "window.dispatchEvent(new CustomEvent('ws:identity'));" in auth
     #  a voice message is sent as the conversation stands when it is heard
-    assert hook.count("if (text) sendLatest.current(text);") == 2 and "if (text) sendMessage(text);" not in hook
+    #  CHANGED ON PURPOSE (merged round G82, FU-2915): one path a voice takes (the local transcriber), so one hand-over
+    assert hook.count("if (text) sendLatest.current(text);") == 1 and hook.count("sendLatest.current(") == 1
+    assert "if (text) sendMessage(text);" not in hook
     #  no rewind offered for a reply the browser speaks
     spoken = hook[hook.index("window.speechSynthesis.speak(u);"):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
     assert "setHasPlayedAudio(true)" not in spoken
@@ -104964,8 +104969,14 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 #  CHANGED ON PURPOSE (2026-12-22, merged round G71, FU-2922): one customer's erasure, behind the same
                 #  owner check (test_fu2922_ drives another entity's owner and a second entity), driven here (B2c) too
                 ("POST", CU + "/{customer_id}/erase"): ("test_fu2922", "test_w1207")}
+    #  CHANGED ON PURPOSE (2026-12-24, merged round G82, FU-2987, FU-3025): the channel two entities share, whose second
+    #  id is another entity's, and the owner's repair of a channel, each behind membership (test_fu2987_ and
+    #  test_fu3025_ drive another entity's member and an id that names nothing to one same 404)
+    HELD_G82 = {("GET", "/api/v1/org/{vsb_id}/between/{other}"): ("test_fu2987",),
+                ("POST", "/api/v1/org/{vsb_id}/between/{other}"): ("test_fu2987",),
+                ("POST", C + "/repair"): ("test_fu3025", "test_w2204")}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
-                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56))
+                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -104975,10 +104986,12 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g28_org2.py"),
                                                            here.with_name("test_g30_books.py"),
                                                            here.with_name("test_g56_trust_customers.py"),
-                                                           here.with_name("test_g71_org_voice.py")))
+                                                           here.with_name("test_g71_org_voice.py"),
+                                                           here.with_name("test_g82_organisation3.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
-                                                  *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values())
+                                                  *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
+                                                  *HELD_G82.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -119562,9 +119575,11 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
                          ("The platform's shared records are read and written by every signed-in account", "P5.1")):
         found = [r for r in rows.values() if r.get("title", "").startswith(prefix)]
         assert len(found) == 1 and found[0]["slot"] == slot, (prefix, len(found))
-    for f in ("agentic_core/api/vsb.py", "agentic_core/api/synthesis_studio.py"):
-        assert "atomic_write_json(_vsb_path(" in read(f) and re.search(
-            r"atomic_write_json\(_vsb_path\([^)]*\), reviewer_mark\((vsb|entity)\)\)", read(f)), f
+    #  CHANGED ON PURPOSE (merged round G82, FU-2927): the studio writes through the entity store's one writer, which
+    #  marks the record at its one write; the studio has no write of its own left
+    assert read("agentic_core/api/vsb.py").count("atomic_write_json(path, reviewer_mark(vsb))") == 1
+    studio = read("agentic_core/api/synthesis_studio.py")
+    assert "_vsb2927._save_vsb(entity, _vsb_path(entity[\"entity_id\"]))" in studio and "atomic_write_json" not in studio
 
     #  5. AN ENTITY'S REMOVAL REFUSED, AND THE ENTITY STAYS
     for act in ("propose-removal", "propose-restore"):
@@ -120044,7 +120059,7 @@ def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by
         "FU-1913": {("user_activity", "p"), ("spawn_twin", "store"), ("bounty_submit", "p")},
         "FU-1914": {("_save_twin", "_twin_path(model[model_id])")},
         "FU-1915": {("_save_roadmap", "_ROADMAP")},
-        "FU-1916": {("_save_vsb", "_vsb_path(vsb[vsb_id])"), ("_version_control_commit", "chain_path"),
+        "FU-1916": {("_save_vsb", "path"), ("_version_control_commit", "chain_path"),
                     ("generate_vsb_repo", "_REPO_STORE / f{vsb_id}.manifest.json"),
                     ("generate_vsb_website", "root / web / site.json"),
                     ("generate_vsb_website", "_REPO_STORE / f{vsb_id}.website.json"),
@@ -127620,8 +127635,8 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     4. THE AVATAR: the message keeps its sign-in beside its conversation mark before its first wait; reads the entity
        first; straight after that last wait asks the mark, then stillSignedIn, which says NOT_SENT; and the chat call's
        arguments wait for nothing. Review 2: a voice message keeps the sign-in it is heard under as the recording
-       starts, before any wait, and asks it (stillHeard: stillSignedIn, which says NOT_SENT) before the recogniser's
-       words are handed to the send, before the recording is sent to be transcribed, and again when its words come;
+       starts, before any wait, and asks it (stillHeard: stillSignedIn, which says NOT_SENT) after each wait: before the
+       recording is sent to be transcribed, and again when its words come (G82, FU-2915: the one path a voice has);
     5. THE FOUR TESTS (pages/MyWork.staletab.test.tsx, pages/Settings.staletab.test.tsx, lib/session.othertab.test.ts,
        hooks/useAvatarSession.signin.test.tsx): no vi.mock; the race held, not stood in (a held read, another tab's
        storage writes with the browser's 'storage' events, calls recorded with the token stored when made); bounded;
@@ -127869,20 +127884,30 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     sr = sr[:sr.index("\n  }, [sendMessage]);")]
     heard = ("    const heardAs = signInNow();\n    const stillHeard = (): boolean => {\n"
              "      if (stillSignedIn(heardAs)) return true;\n      setSendError(NOT_SENT);\n      return false;\n    };\n")
-    assert sr.count(heard) == 1 and sr.index(heard) < sr.index("    const SR: any = ") and "await " not in sr[:sr.index(heard)], (
+    #  CHANGED ON PURPOSE (merged round G82, FU-2915): one path now (the recording, heard by the local transcriber), and
+    #  the sign-in is asked at every wait on it: the transcriber's state, the microphone, the stop, the WAV, the words
+    assert sr.count(heard) == 1 and sr.index(heard) < sr.index("await transcriberInstalled()") and (
+        "await " not in sr[:sr.index(heard)]), (
         "a voice message does not keep the sign-in it is heard under as the recording starts")
-    words = "          if (text && !stillHeard()) { setRecording(false); return; }"
+    moved = "      if (!voiceAllowedRef.current || !stillHeard()) return;"
+    opened = "      if (!voiceAllowedRef.current || !stillHeard()) { stream.getTracks().forEach(t => t.stop()); return; }"
     audio = "        if (!stillHeard()) return;"
+    made = "\n          if (!stillHeard()) return;"
     later = "          if (text && !stillHeard()) return;"
     handed = "          if (text) sendLatest.current(text);"
-    assert sr.count(handed) == 2 and sr.count("stillHeard()") == 3, "a voice message is handed over somewhere this guard does not know"
-    first, second = sr.index(handed), sr.rindex(handed)
-    assert lines_of(sr[:first])[-1] == words and sr.index(words) < sr.index("rec.start();"), (
-        "the recogniser's words are handed to the send without asking the sign-in they were heard under")
+    assert sr.count(handed) == 1 and sr.count("stillHeard()") == 5, "a voice message is handed over somewhere this guard does not know"
+    assert sr.count("sendLatest.current(") == 1 and sr.count("axios.post(") == 1 and sr.count("fetch(") == 0
+    in_order(sr, ("await transcriberInstalled();", moved, "getUserMedia({ audio: true });", opened, "new MediaRecorder(stream)"),
+             "the sign-in is not asked again after the transcriber's and the microphone's waits")
     onstop = sr[sr.index("      recorder.onstop = async () => {"):]
-    assert lines_of(onstop)[3] == audio and onstop.index(audio) < onstop.index("axios.post('/api/v1/avatar/transcribe'"), (
-        "the recording is sent to be transcribed before the sign-in it was heard under is asked")
-    assert lines_of(sr[:second])[-2:] == ["          const text: string = resp.data.text;", later], (
+    post = "          const resp = await axios.post(VOICE_ROUTE, formData);"
+    assert lines_of(onstop)[5] == audio and "await " not in onstop[len("      recorder.onstop = async () => {"):onstop.index(audio)], (
+        "the recording is made ready to be sent before the sign-in it was heard under is asked")
+    in_order(onstop, ("\n" + audio, "          const wav = await blobToWav(recordedBlob);", made, post, later, handed), "the recording")
+    assert "await " not in onstop[onstop.index(made):onstop.index("await axios.post(VOICE_ROUTE")], (
+        "something is waited for between the sign-in's last ask and the recording's going")
+    assert lines_of(onstop[:onstop.index(handed)])[-1] == later and "await " not in onstop[
+        onstop.index(post) + len(post):onstop.index(handed)], (
         "the transcribed words are handed to the send without asking again after the transcription's wait")
     assert hook.count("resolveGroundingVsb(") == 2 and hook.count("stillSignedIn(") == 2 and hook.count("signInNow(") == 2
 
@@ -128099,10 +128124,13 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
                         "    expect(chats(sent)[0].body).toMatchObject({ message: TYPED, vsb_id: "
                         "captured.vsb_one.body.entities[0].vsb_id, session_id: null });"),
         #  review 2: the words, or the recording, come after the change; nothing is read or sent under B's sign-in
-        4: ("    recognises();", "    mountWithVoice();", "    startVoice();",
+        #  CHANGED ON PURPOSE (merged round G82, FU-2915): the local transcriber's answer is the wait; the recording goes
+        #  once, as a WAV under A's sign-in (speaks), and its words go nowhere
+        4: ("    records();", "    mountWithVoice();", "    startVoice();", "    await speaks(sent);",
             "    anotherTab([['workstation_refresh', null], ['ws_output_history_v1', null], ['ws_user_prefs_v1', null],",
-            "    hears(SPOKEN);", "    await act(async () => { letGo(); await new Promise(r => setTimeout(r, 50)); });",
-            "    expect(reads).toEqual([]);   // not even the entity is read under B's sign-in", "    expect(sent).toEqual([]);",
+            "    await hears();", "    await act(async () => { letGo(); await new Promise(r => setTimeout(r, 50)); });",
+            "    expect(reads).toEqual([]);   // not even the entity is read under B's sign-in",
+            "    expect(sent.map(s => s.url)).toEqual([TRANSCRIBE]);   // posted under A's sign-in; the words go nowhere",
             "    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain(NOT_SENT));"),
         5: ("    records();", "    mountWithVoice();", "    startVoice();",
             "    await waitFor(() => expect(recorded.rec).not.toBeNull());",
@@ -128111,12 +128139,13 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
             "    expect(sent.filter(s => s.url === TRANSCRIBE)).toEqual([]);   // A's recording goes nowhere under B's sign-in",
             "    expect(sent).toEqual([]);", "    expect(reads).toEqual([]);",
             "    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain(NOT_SENT));"),
-        6: ("    recognises();", "    mountWithVoice();", "    startVoice();", "    act(() => clearToken());",
-            "    act(() => setToken(TOKEN_B));", "    hears(SPOKEN);",
+        6: ("    records();", "    mountWithVoice();", "    startVoice();", "    await speaks(sent);",
+            "    act(() => clearToken());", "    act(() => setToken(TOKEN_B));", "    await hears();",
             "    await act(async () => { letGo(); await new Promise(r => setTimeout(r, 50)); });",
-            "    expect(reads).toEqual([]);", "    expect(sent).toEqual([]);",
+            "    expect(reads).toEqual([]);",
+            "    expect(sent.map(s => s.url)).toEqual([TRANSCRIBE]);   // posted under A's sign-in; the words go nowhere",
             "    expect(screen.queryByText(SPOKEN)).toBeNull();   // nothing of it in B's conversation"),
-        7: ("    recognises();", "    mountWithVoice();", "    startVoice();", "    hears(SPOKEN);",
+        7: ("    records();", "    mountWithVoice();", "    startVoice();", "    await speaks(sent);", "    await hears();",
             "    await waitFor(() => expect(reads).toEqual([TOKEN_A]));", "    await act(async () => { letGo(); });",
             "    expect(chats(sent)[0].token).toBe(TOKEN_A);",
             "    expect(chats(sent)[0].body).toMatchObject({ message: SPOKEN, vsb_id: "
@@ -128125,9 +128154,10 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
          "import { ConversationPanel } from '../components/avatar/ConversationPanel';", writes, claims_line,
          "import { AvatarWidget } from '../components/avatar/AvatarWidget';",   # review 2: the footer's voice controls
          "  return (<><ConversationPanel avatar={avatar} /><AvatarWidget avatar={avatar} /></>);",
-         "  (window as any).SpeechRecognition = class {",
-         "const hears = (words: string) => act(() => { listening.rec.onresult({ results: [[{ transcript: words }]] }); });",
-         "  (window as any).MediaRecorder = class {", "    delete (window as any).SpeechRecognition;",
+         "const TRANSCRIBE = '/api/v1/describe/voice';", "  expect(sent[0].token).toBe(TOKEN_A);",
+         "    if (url === TRANSCRIBE) { await heard; return { status: 200, data: { text: SPOKEN } }; }",
+         "  expect(((sent[0].body as FormData).get('file') as File).type).toBe('audio/wav');",
+         "  (window as any).MediaRecorder = class {",
          "    delete (window as any).MediaRecorder;", "    delete (window.navigator as any).mediaDevices;",
          "    sent.push({ url, token: localStorage.getItem('workstation_token'), body });",
          "    if (sent.length > CAP) throw new Error('W1700 stand-in: called again and again');",
@@ -129248,6 +129278,10 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
             "agentic_core/api/v310/governance.py": "it reads the fund's totals and its allocation count",
             "agentic_core/api/v310/payments.py": "it reads the fund's available figure",
             "agentic_core/economy/turnover.py": "it reads the fund's total capital",
+            #  CHANGED ON PURPOSE (2026-12-24, G82, FU-2925)
+            "agentic_core/auth/record_returns.py": (
+                "an administrator offers an allocation or a request that is no one's to the account holding the name it "
+                "is kept beside; that person is shown its times and state, never another's, and no figure"),
         }
         root = pathlib.Path(hz.__file__).resolve().parents[1]
         door = re.compile(r"from agentic_core\.horizon import[^\n]*\b(?:kernel|muhasabah|archive)\b|agentic_core\.horizon"
@@ -136885,7 +136919,8 @@ def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_rev
     CENSUS = {
         "agentic_core/api/v200/contribute.py": "marked at save (reviewer_mark)",
         "agentic_core/api/vsb.py": "marked at save (reviewer_mark)",
-        "agentic_core/api/synthesis_studio.py": "marked at save (reviewer_mark)",
+        #  CHANGED ON PURPOSE (merged round G82, FU-2927): its save is vsb._save_vsb, the entity store's one writer
+        "agentic_core/api/synthesis_studio.py": "marked at save (reviewer_mark, by vsb._save_vsb)",
         "agentic_core/projects/api.py": "told by the history: a project carries the owner's account name (owner_id)",
         "agentic_core/api/change_control.py": "told by the history: a change carries it (submitted_by)",
         "agentic_core/api/marketplace.py": "told by the history: a listing carries it (creator_id)",
@@ -136937,7 +136972,8 @@ def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_rev
                                                                   "or one listed is gone", sorted(set(stamping) ^
                                                                                                   set(CENSUS)))
     assert all(re.match(r"marked at save|told by the history|a reviewer is refused", w) for w in CENSUS.values())
-    for f in ("agentic_core/api/v200/contribute.py", "agentic_core/api/vsb.py", "agentic_core/api/synthesis_studio.py"):
+    assert "_vsb2927._save_vsb(entity, " in (root / "agentic_core/api/synthesis_studio.py").read_text(encoding="utf-8")
+    for f in ("agentic_core/api/v200/contribute.py", "agentic_core/api/vsb.py"):
         assert "reviewer_mark(" in (root / f).read_text(encoding="utf-8"), f
     refused = {p for _w, routes in core.REVIEWER_REFUSED for _m, p in routes}
     assert {"/api/v1/ueg/log", "/api/v1/organism/config/update", "/api/v1/fund/allocate", "/api/v1/economy/transfer"} <= (
@@ -153273,7 +153309,9 @@ _M29_LISTENERS = {
                      "components/live/useLiveRoom.ts", "pages/CEOChat.tsx", "components/LocalVoiceButton.tsx"},
     "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx", "pages/CEOChat.tsx",
                       "components/LocalVoiceButton.tsx"},
-    "speechrecognition": {"components/DictateButton.tsx", "hooks/useAvatarSession.ts", "pages/enterprise/VSBCockpit.tsx",
+    #  CHANGED ON PURPOSE (merged round G82, FU-2915): the companion's hook starts the browser's recogniser no longer; it
+    #  records only where the LOCAL transcriber is installed and posts a WAV to /api/v1/describe/voice (test_g82_)
+    "speechrecognition": {"components/DictateButton.tsx", "pages/enterprise/VSBCockpit.tsx",
                           "pages/Settings.tsx"},
 }
 #  the Quran platform's own surface: none of it listens, but the one component
@@ -164729,7 +164767,7 @@ def test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphon
     rendered test components/avatar/AvatarWidget.voice.test.tsx drives the widget on the hook):
     L1 the hook reads the dictation button's own functions (arabicDictation, heardArabic), no second copy;
     L2 before anything listens or records, startRecording refuses an Arabic-script dictation language and a page where
-       the companion does not listen; both paths check the words for Arabic before anything is sent;
+       the companion does not listen; the one path (G82, FU-2915) checks the words for Arabic before anything is sent;
     L3 the pages: the religion hub, the Quran platform's pages and the children's pages; the widget draws no microphone
        there and says why; a voice started elsewhere is dropped on a move there."""
     import re
@@ -164743,13 +164781,17 @@ def test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphon
     start = hook[hook.index("const startRecording = useCallback(async () => {"):hook.index("const stopRecording")]
     first = [start.index(s) for s in ("if (!voiceAllowedRef.current) { setNotice(VOICE_OFF_HERE); return; }",
                                       "if (arabicDictation(voiceLang)) { setNotice(VOICE_NOT_FOR_ARABIC); return; }")]
-    for later in ("signInNow()", "new SR()", "getUserMedia", "new MediaRecorder"):
+    #  CHANGED ON PURPOSE (merged round G82, FU-2915): one path, the local transcriber's; no recogniser, no outside route
+    assert "SpeechRecognition" not in hook and "avatar/transcribe" not in hook, "L2: a voice may leave the platform"
+    for later in ("signInNow()", "transcriberInstalled()", "getUserMedia", "new MediaRecorder"):
         assert all(f < start.index(later) for f in first), ("L2: something listens before the checks", later)
-    assert start.count("heardArabic(") == 2 and start.index("heardArabic(") < start.index(
+    assert start.count("heardArabic(") == 1 and start.count("sendLatest.current(") == 1 and start.index("heardArabic(") < start.index(
         "sendLatest.current(text)"), "L2: a path sends before its Arabic check"
-    tr = start[start.index("axios.post('/api/v1/avatar/transcribe'"):]
+    tr = start[start.index("axios.post(VOICE_ROUTE"):]
     assert tr.index("heardArabic(") < tr.index("sendLatest.current(text)"), "L2: the transcription is sent unread"
-    assert start.count("voiceAllowedRef.current") == 4, "L3: a voice started elsewhere is not dropped on a move"
+    assert start.count("voiceAllowedRef.current") == 6, "L3: a voice started elsewhere is not dropped on a move"
+    assert start.index("if (!voiceAllowedRef.current) return;   // F03 (W1972) - and again") < start.index("axios.post("), \
+        "L3: a recording is posted after a move"
     assert tr.index("if (!voiceAllowedRef.current) return;") < tr.index("sendLatest.current(text)"), \
         "L3 (review 1): a transcription that comes back after a move is sent"
     path_rule = hook[hook.index("const routerPath = "):hook.index("export const voiceOffHere")]
@@ -164761,7 +164803,8 @@ def test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphon
         "if (voiceAllowed === false) {") + 40)]
     assert "<button" not in nomic and "toggleRecording" not in nomic and "<Mic" not in nomic, nomic
     for case in ("draws no microphone on the religion hub", "does not listen, nor record",
-                 "never sends a transcript holding Arabic script", "never sends a transcription holding Arabic",
+                 "posts the recording as a WAV to the local transcriber only", "never sends a transcription holding Arabic",
+                 "says it does not listen, and opens no microphone, where no local transcriber is installed",
                  "stops when the person moves onto a Quran page",
                  "transcription comes back after a move onto a Quran page is not sent", "'/Religion', '/%72eligion'"):
         assert case in test, case
@@ -176207,7 +176250,8 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   ("PUT", "{b}/{c}/messages/{m}", {"body": "w2204 not yours"}),
                   ("POST", "{b}/{c}/messages/{m}/remove", {"confirm_seq": 2}),
                   ("GET", "{b}/{c}/messages/{m}/versions", None), ("POST", "{b}/{c}/messages/{m}/ack", None),
-                  ("PUT", "{b}/{c}/read", {"seq": 1}), ("GET", "{b}/{c}/marks", None)]
+                  ("PUT", "{b}/{c}/read", {"seq": 1}), ("GET", "{b}/{c}/marks", None),
+                  ("POST", "{b}/{c}/repair", {"confirm_last": 1})]     # G82 (FU-3025): the owner's repair
 
         def call(h, method, tpl, body, v, c, m):
             path = tpl.format(b=f"/api/v1/org/{v}/channels", c=c, m=m)
@@ -176273,9 +176317,11 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
         #  CHANGED ON PURPOSE (2026-12-12, review 2 of G28): G28's communities', mentoring's, challenges', pathways' and
         #  inheritance routes are under the same prefix and are held by integration_tests/test_g28_org2.py (test_w2216_
         #  drives each as another entity's owner) and test_w1207_'s second-person leg; this census counts the channels'
+        #  CHANGED ON PURPOSE (2026-12-24, G82, FU-2987): the routes of the channel two entities share (/between/) are
+        #  held by integration_tests/test_g82_organisation3.py; the owner's repair of a channel is one of ROUTES above
         census = {(x["method"], x["path"]): x for x in ri.id_census(client.app) if x["path"].startswith("/api/v1/org/")
                   and "/view" not in x["path"] and "/meetings" not in x["path"]
-                  and not __import__("re").search(r"/(assignments|knowledge|knowledge-answers|observations|ai)(/|$)",
+                  and not __import__("re").search(r"/(assignments|knowledge|knowledge-answers|observations|ai|between)(/|$)",
                                                   x["path"])
                   and not __import__("re").search(r"/(communities|mentoring|challenges|pathways|inheritance)(/|$)",
                                                   x["path"])}

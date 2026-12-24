@@ -5324,6 +5324,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/org/{vsb_id}/between/{other}",
+   "kind": "route",
+   "owner": "agentic_core.api.comms",
+   "sources": [
+    "agentic_core/api/comms.py#GET /api/v1/org/{vsb_id}/between/{other}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/between/{other}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/org/{vsb_id}/challenges",
    "kind": "route",
    "owner": "agentic_core.api.org",
@@ -18229,6 +18251,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/org/{vsb_id}/between/{other}",
+   "kind": "route",
+   "owner": "agentic_core.api.comms",
+   "sources": [
+    "agentic_core/api/comms.py#POST /api/v1/org/{vsb_id}/between/{other}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/between/{other}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/org/{vsb_id}/challenges",
    "kind": "route",
    "owner": "agentic_core.api.org",
@@ -18459,6 +18501,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}/remove",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/channels/{channel_id}/repair",
+   "kind": "route",
+   "owner": "agentic_core.api.comms",
+   "sources": [
+    "agentic_core/api/comms.py#POST /api/v1/org/{vsb_id}/channels/{channel_id}/repair",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/channels/{channel_id}/repair",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -21461,6 +21523,23 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/qep/trust/movements",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/qep/trust/movements/host-funding",
+   "kind": "route",
+   "owner": "agentic_core.economy.qep_movements",
+   "sources": [
+    "agentic_core/economy/qep_movements.py#POST /api/v1/qep/trust/movements/host-funding",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/qep/trust/movements/host-funding",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -32720,7 +32799,7 @@
     "agentic_core/economy/qep_trust.py#holds.is_open(\"H18\", u)"
    ],
    "exists": true,
-   "reached": "agentic_core/economy/qep_trust.py (require_giving_open: GET /api/v1/qep/trust, /books, /mine, /ledger; the spends; a gift to QEP's trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student, and its statement; G70 (FU-2920): a gift to an entity of QEP's form, redirected into the trust); agentic_core/economy/qep_movements.py (G70, FU-2921: GET and POST /api/v1/qep/trust/movements, and a movement's approve and decline)",
+   "reached": "agentic_core/economy/qep_trust.py (require_giving_open: GET /api/v1/qep/trust, /books, /mine, /ledger; the spends; a gift to QEP's trust through POST /api/v1/qep/contribute/zakat and /sponsor-a-student, and its statement; G70 (FU-2920): a gift to an entity of QEP's form, redirected into the trust); agentic_core/economy/qep_movements.py (G70, FU-2921: GET and POST /api/v1/qep/trust/movements, and a movement's approve and decline; G82 (FU-2983): POST /api/v1/qep/trust/movements/host-funding)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -33553,7 +33632,7 @@
     "agentic_core/api/comms.py#holds.is_open(\"H67\", user)"
    ],
    "exists": true,
-   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier (no HTTP route serves it yet: FU-2987), after sign-in and child mode; then the one admission order's entity lane (A2A_ENTITIES off)",
+   "reached": "agentic_core/api/comms.py between_gate, asked by between_post and between_read before org/comms.py's A2A carrier, after sign-in and child mode; and (G82, FU-2987) GET and POST /api/v1/org/{vsb_id}/between/{other}, which ask it after the entity's membership and before the other id is looked at, read by components/org/BetweenChannel.tsx on pages/Messages.tsx; then the one admission order's entity lane (A2A_ENTITIES off)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41379,7 +41458,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 414 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 415 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41518,6 +41597,7 @@
     "apps/workstation-superapp/src/components/live/LiveParts.test.tsx",
     "apps/workstation-superapp/src/components/org/AiDrafter.test.tsx",
     "apps/workstation-superapp/src/components/org/Assignments.test.tsx",
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
     "apps/workstation-superapp/src/components/org/Community.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Knowledge.test.tsx",
@@ -50297,7 +50377,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 719 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 721 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50562,6 +50642,8 @@
     "apps/workstation-superapp/src/components/org/AiDrafter.tsx",
     "apps/workstation-superapp/src/components/org/Assignments.test.tsx",
     "apps/workstation-superapp/src/components/org/Assignments.tsx",
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
+    "apps/workstation-superapp/src/components/org/BetweenChannel.tsx",
     "apps/workstation-superapp/src/components/org/Community.test.tsx",
     "apps/workstation-superapp/src/components/org/Community.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
@@ -51404,7 +51486,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 232 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 233 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51465,6 +51547,7 @@
     "apps/workstation-superapp/src/components/layout/Sidebar.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.race.test.tsx",
     "apps/workstation-superapp/src/components/layout/WorkspaceSync.test.tsx",
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
@@ -53917,7 +54000,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 432 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 433 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54061,6 +54144,7 @@
     "apps/workstation-superapp/src/components/live/LiveParts.test.tsx",
     "apps/workstation-superapp/src/components/org/AiDrafter.test.tsx",
     "apps/workstation-superapp/src/components/org/Assignments.test.tsx",
+    "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
     "apps/workstation-superapp/src/components/org/Community.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Knowledge.test.tsx",
@@ -69794,7 +69878,7 @@
    "id": "route_group:agentic_core/api/comms.py",
    "kind": "route_group",
    "owner": "agentic_core.api.comms",
-   "what": "16 route path(s) whose handlers are written in agentic_core/api/comms.py",
+   "what": "18 route path(s) whose handlers are written in agentic_core/api/comms.py",
    "sources": [
     "agentic_core/api/comms.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -69808,6 +69892,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/auth/held_sign_in.py",
+     "module:agentic_core/mcp/federation.py",
      "module:agentic_core/notifications.py",
      "module:agentic_core/org/ai_participant.py",
      "module:agentic_core/org/comms.py",
@@ -70569,7 +70654,8 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
-     "route_group:agentic_core/auth/core.py"
+     "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/auth/record_returns.py"
     ],
     "guards": [
      "test_w1719_"
@@ -73549,7 +73635,13 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/care/hold.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/economy/governance.py",
+     "module:agentic_core/science/gmp_signoff.py",
+     "route_group:agentic_core/api/capital_fund.py",
+     "route_group:agentic_core/api/change_control.py",
+     "route_group:agentic_core/api/kept.py",
      "route_group:agentic_core/api/qep_admin.py",
+     "route_group:agentic_core/api/scholar_review.py",
      "route_group:agentic_core/api/wellbeing.py",
      "route_group:agentic_core/auth/core.py",
      "store:record_returns.json"
@@ -73754,7 +73846,7 @@
    "id": "route_group:agentic_core/economy/qep_movements.py",
    "kind": "route_group",
    "owner": "agentic_core.economy.qep_movements",
-   "what": "3 route path(s) whose handlers are written in agentic_core/economy/qep_movements.py",
+   "what": "4 route path(s) whose handlers are written in agentic_core/economy/qep_movements.py",
    "sources": [
     "agentic_core/economy/qep_movements.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73769,6 +73861,7 @@
      "module:agentic_core/config.py",
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/religious_domain/roles.py",
+     "route_group:agentic_core/api/qep_admin.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/economy/qep_trust.py"
     ],
@@ -77548,6 +77641,7 @@
      "agentic_core/auth/held_sign_in.py",
      "agentic_core/holds.py",
      "agentic_core/interop/agui/adapter.py",
+     "agentic_core/mcp/federation.py",
      "agentic_core/notifications.py",
      "agentic_core/org/ai_participant.py",
      "agentic_core/org/comms.py",
@@ -77948,6 +78042,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/record_returns.py",
      "agentic_core/config.py",
      "agentic_core/retention.py"
     ],
@@ -79663,12 +79758,18 @@
     "file": "agentic_core/auth/record_returns.py",
     "is": "route_group:agentic_core/auth/record_returns.py",
     "imports": [
+     "agentic_core/api/capital_fund.py",
+     "agentic_core/api/change_control.py",
+     "agentic_core/api/kept.py",
      "agentic_core/api/qep_admin.py",
+     "agentic_core/api/scholar_review.py",
      "agentic_core/api/wellbeing.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/care/hold.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/economy/governance.py",
+     "agentic_core/science/gmp_signoff.py"
     ],
     "stores": [
      "store:record_returns.json"
@@ -80937,6 +81038,7 @@
     "file": "agentic_core/economy/qep_movements.py",
     "is": "route_group:agentic_core/economy/qep_movements.py",
     "imports": [
+     "agentic_core/api/qep_admin.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
      "agentic_core/economy/ledger.py",
