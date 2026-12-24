@@ -265,10 +265,12 @@ def test_fu2240_the_small_labels_and_the_tour_clear_their_floor_and_no_row_excus
     rows = {r["id"]: r for r in items if r.get("id") in _SMOKE_ROWS}
     assert set(rows) == set(_SMOKE_ROWS) and all(r["status"] == "done" for r in rows.values()), (
         {k: r["status"] for k, r in rows.items()})
-    key = re.compile(r"`appearance smoke: [a-z]+ \S+ (dark|light|\*) (375|1280|\*)(?: \"([^\"`]*)\")?`")
+    #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): the check is read as its own word, so an overflow
+    #  finding is still refused while G105's axe keys (FU-3053) may name an element by a class such as .overflow-x-auto
+    key = re.compile(r"`appearance smoke: ([a-z]+) \S+ (dark|light|\*) (375|1280|\*)(?: \"([^\"`]*)\")?`")
     texts = {"Idle", "general", "ceo", "products", "reduced", "Back", "Last", "Next (Step 2 of 3)",
              "No voice input on this page: the compani", "Register DID", "Efficiency", "Economics"}
     for r in items:
         if r.get("status") == "open" and "scripts/appearance_smoke.mjs" in (r.get("files") or []):
             for m in key.finditer(f"{r.get('title', '')} {r.get('why', '')}"):
-                assert m.group(3) not in texts and "overflow" not in m.group(0), (r["id"], m.group(0))
+                assert m.group(4) not in texts and m.group(1) != "overflow", (r["id"], m.group(0))

@@ -864,7 +864,10 @@ def test_g58_review2_the_closures_say_what_was_built_and_the_clauses_left_are_ow
     assert "HEAD" not in rows["FU-2452"]["close_note"] and "not known" in rows["FU-2452"]["close_note"]
     assert "no record is no account" not in rows["FU-2666"]["close_note"]
     assert "default record" in rows["FU-2666"]["close_note"]
-    left = {k: r for k, r in rows.items() if r.get("status") == "open" and r.get("source", "").startswith("G58 review 2")}
+    #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): the same-field row (FU-2930) was built by merged
+    #  round G82 and closed at its landing, W3443; the two rows are still each held, open or closed by that round alone
+    left = {k: r for k, r in rows.items() if r.get("source", "").startswith("G58 review 2")
+            and (r.get("status") == "open" or (k == "FU-2930" and (r["status"], r["closed_by"]) == ("done", "W3443")))}
     said = {(r["slot"], r["files"][0]) for r in left.values()}
     assert ("P2.40", "agentic_core/holds.py") in said and ("P5.10", "agentic_core/api/vsb.py") in said, said
     assert any("Everyone:W" in r["why"] for r in left.values())

@@ -306,9 +306,16 @@ def test_g31_the_registers_name_the_round_s_rows_and_files():
     streaming-route census holds the two routes (seventeen calls over eleven modules)."""
     fu = {r["id"]: r for r in json.loads(_read("docs/FOLLOWUPS.json"))["items"]}
     assert (fu["FU-2784"]["status"], fu["FU-2784"]["closed_by"]) == ("done", "W3315") and "G31" in fu["FU-2784"]["note"]
-    assert fu["FU-2881"]["status"] == fu["FU-2882"]["status"] == "open"
+    #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): P17.16's two later rows were built by merged round
+    #  G86 (the agui.run runner; the routes' text on AG-UI's text events) and closed at its landing, W3442
+    assert [(fu[f]["status"], fu[f]["closed_by"], fu[f]["slot"]) for f in ("FU-2881", "FU-2882")] == \
+        [("done", "W3442", "P17.16")] * 2
     new = [r for r in fu.values() if r.get("source", "").startswith(("W2409", "W2410")) and "G31" in r["source"]]
-    assert len(new) == 2 and {r["slot"] for r in new} == {"P11.17"} and {r["status"] for r in new} == {"open"}
+    #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): merged round G79 built FU-2976 (the fills' and
+    #  borders' semantic tokens) and closed it at its landing, W3440; FU-2975 stays open (built in part)
+    assert len(new) == 2 and {r["slot"] for r in new} == {"P11.17"}
+    assert {r["id"]: (r["status"], r.get("closed_by")) for r in new} == {"FU-2975": ("open", None),
+                                                                          "FU-2976": ("done", "W3440")}
     assert "`dark: ink-muted on sky-900`" in fu["FU-2237"]["why"] and "`dark: ink on sky-600`" in fu["FU-2237"]["why"]
     fable = _read("docs/FABLE_DELIVERY_PROMPT.md")
     for w in ("PROGRESS W2409 (merged round G31", "PROGRESS W2410 (merged round G31", "PROGRESS W3315 (merged round G31"):

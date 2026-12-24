@@ -677,7 +677,13 @@ def test_fu2689_every_registration_declares_a_data_class_of_data_class_py_the_st
     from agentic_core.mcp import exclusions as X
     assert all(r["data_class"] in DC.CLASSES for r in F._REGISTRY)
     assert "not_declared" not in json.dumps({k: v["data_class"] for k, v in F._CONTRACT.items()})
-    assert len(F._CLASS_BASIS2689) == 42 and all(len(b) > 20 for b in F._CLASS_BASIS2689.values())
+    #  CHANGED ON PURPOSE (review of batch 3's landing, 2026-12-24): merged round G86 (W3442) registered the three
+    #  protocol jobs' runs and gave each its sentence here; the 42 of FU-2689 stay, and the three are named with the
+    #  class their material is (a peer's words barred as peer_material; an ACP turn's prompt the repository's text)
+    g86 = {"protocol_a2a_task": "peer_material", "protocol_agui_run": "peer_material",
+           "protocol_acp_turn": "repository_text"}
+    assert len(F._CLASS_BASIS2689) == 42 + len(g86) and all(len(b) > 20 for b in F._CLASS_BASIS2689.values())
+    assert {rid: F._CONTRACT[rid]["data_class"] for rid in g86} == g86
     for rid in F._CLASS_BASIS2689:
         assert F._CONTRACT[rid]["data_class"] in DC.CLASSES and F._BY_ID[rid]["data_class"] == F._CONTRACT[rid]["data_class"]
     assert F._CONTRACT["compliance"]["data_class"] == "religious_content" and "compliance" in X.EXCLUDED
