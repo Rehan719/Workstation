@@ -83167,8 +83167,12 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  is not JSON (CEOChat, GenesisJourney, SynthesisStudio) are gone with their readers: lib/agui.ts says such a frame
     #  (51 -> 48; frames 3 -> 0); the Agent Hub's feed names its silence as aguiFeed's onProblem, no longer a catch
     #  holding only it (43 -> 39)
-    assert len(in_catch) == 39, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 48 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (batch 3 review, merged round G82 W3443, FU-2915): the companion's voice is heard only by this
+    #  platform's local transcriber; the browser's own speech recognition is gone from hooks/useAvatarSession.ts, and with
+    #  it its two silences, each a catch holding only it (a recogniser that could not start, one already stopped)
+    #  (39 -> 37, 48 -> 46). The transcriber's state read there returns null when unread, and that is said (VOICE_UNCHECKED)
+    assert len(in_catch) == 37, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 46 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
