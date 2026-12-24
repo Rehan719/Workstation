@@ -50614,7 +50614,7 @@
       "slot": "P17.39",
       "status": "done",
       "closed_by": "W3437",
-      "note": "G94 (merged round, 2026-12-24) BUILT it: MESH_PRIVATE is protected, off and withheld from contained processes; a mesh call with it off is refused, and with it on while no second instance's URL and key are configured is refused still, at admission and again before every side effect, both ways; an AST guard holds that nothing sets it. Guards test_fu3034_. To close at G94's landing under its round id, which then marks P17.39 done on a record citing test_fu3034_ and saying the Owner's word (FU-2806) comes later.",
+      "note": "G94 (merged round, 2026-12-24) BUILT it: MESH_PRIVATE is protected, off and withheld from contained processes; a mesh call with it off is refused, and with it on while no second instance's URL and key are configured is refused still, at admission and again before every side effect, both ways; an AST guard holds that nothing sets it. Guards test_fu3034_. To close at G94's landing under its round id, which then marks P17.39 done on a record citing test_fu3034_ and saying the Owner's word (FU-2806) comes later. REVIEW OF BATCH 3'S LANDING (2026-12-24): closed under W3437 for the gate, which is built and held (test_fu3034_); P17.39 was NOT marked at that landing and stays open: FU-2806 (the Owner's act) and G94's own rows FU-3056 and FU-3057 ride it, so the mark this ACCEPT names waits for them (test_g64b_records holds the gate open on those rows).",
       "slot_source": "P17.39's own ACCEPT, found with no gate to guard by G64 part 2",
       "tier": 2,
       "because": "built",
