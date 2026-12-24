@@ -1,0 +1,75 @@
+{
+ "free_credit_usd": 200.0,
+ "credit_granted": "2026-12-21",
+ "credit_expires": "2027-01-21",
+ "gates": {
+  "start_no_new_run_at": 185.0,
+  "stop_all_at": 195.0,
+  "never_exceed": 198.0
+ },
+ "runs": [
+  {
+   "run": "smoke-1",
+   "round": "smoke",
+   "kind": "smoke",
+   "cap": 1.0,
+   "state": "error",
+   "start": "2026-12-24T01:11:38Z",
+   "end": "2026-12-24T01:11:40Z",
+   "cost": 0.0,
+   "error": "ProcessError",
+   "note": "CLI failed to start before any API call (no bubblewrap)"
+  },
+  {
+   "run": "smoke-2",
+   "round": "smoke",
+   "kind": "smoke",
+   "cap": 1.0,
+   "state": "done",
+   "start": "2026-12-24T01:12:07Z",
+   "end": "2026-12-24T01:12:13Z",
+   "cost": 0.138,
+   "turns": 2,
+   "subtype": "success"
+  },
+  {
+   "run": "smoke-3",
+   "round": "smoke",
+   "kind": "smoke",
+   "cap": 1.0,
+   "state": "done",
+   "start": "2026-12-24T01:12:26Z",
+   "end": "2026-12-24T01:12:32Z",
+   "cost": 0.0532,
+   "turns": 2,
+   "subtype": "success"
+  },
+  {
+   "run": "smoke-4",
+   "round": "smoke",
+   "kind": "smoke",
+   "cap": 1.0,
+   "state": "done",
+   "start": "2026-12-24T01:12:55Z",
+   "end": "2026-12-24T01:13:01Z",
+   "cost": 0.0514,
+   "turns": 2,
+   "subtype": "success"
+  },
+  {
+   "run": "smoke-5",
+   "round": "smoke",
+   "kind": "smoke",
+   "cap": 1.0,
+   "state": "done",
+   "start": "2026-12-24T01:13:14Z",
+   "end": "2026-12-24T01:15:12Z",
+   "cost": 0.061,
+   "turns": 2,
+   "subtype": "success"
+  }
+ ],
+ "total_since_2026_12_21": 0.3036,
+ "committed_incl_running_caps": 0.3036,
+ "updated": "2026-12-24T01:15:12Z"
+}
