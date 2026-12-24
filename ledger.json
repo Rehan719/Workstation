@@ -234,24 +234,33 @@
    "round": "G82",
    "kind": "build-cont",
    "cap": 10.0,
-   "state": "running",
+   "state": "done",
    "start": "2026-12-24T10:24:44Z",
-   "end": null,
-   "cost": null
+   "end": "2026-12-24T11:06:25Z",
+   "cost": 2.7403,
+   "turns": 26,
+   "subtype": "success",
+   "nudges": 0
   },
   {
    "run": "g81-cont",
    "round": "G81",
    "kind": "build-cont",
    "cap": 8.0,
-   "state": "running",
+   "state": "done",
    "start": "2026-12-24T10:24:59Z",
-   "end": null,
-   "cost": null
+   "end": "2026-12-24T10:57:49Z",
+   "cost": 3.4368,
+   "turns": 51,
+   "subtype": "success",
+   "nudges": 0
   }
  ],
- "total_since_2026_12_21": 163.8562,
- "committed_incl_running_caps": 181.8562,
- "updated": "2026-12-24T10:24:59Z",
- "rule_no_result": "a run without an SDK result counts its token-based estimate x1.5, marked estimated"
+ "total_since_2026_12_21": 170.0333,
+ "committed_incl_running_caps": 170.0333,
+ "updated": "2026-12-24T11:06:25Z",
+ "rule_no_result": "a run without an SDK result counts its token-based estimate x1.5, marked estimated",
+ "stopped_for_good": true,
+ "stopped_at": "2026-12-24T11:07Z",
+ "stop_reason": "all queued builds done; committed total near the $185 start gate; no further runs"
 }
