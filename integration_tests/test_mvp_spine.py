@@ -194622,8 +194622,10 @@ def test_w3002_no_open_weight_model_name_in_the_tracked_tree_and_one_incumbent_p
     #  uvicorn too; the Dockerfile's load is still read from its site
     #  CHANGED ON PURPOSE (merged round G13, W3302): the separate protocol listener (agentic_core/interop/listener_app.py)
     #  starts its own uvicorn server, only after every refusal (never with sign-in off; its switches off)
+    #  CHANGED ON PURPOSE (round G95, FU-2325, P14.10): remote access (agentic_core/mcp/remote.py) starts its own uvicorn
+    #  server on loopback, only after every refusal (never with sign-in off; its switch off, its row held)
     assert lib["library:pypi:uvicorn"]["imported_by"] == ["Dockerfile (loads it)", "agentic_core/interop/listener_app.py",
-                                                          "agentic_core/preview/__main__.py"]
+                                                          "agentic_core/mcp/remote.py", "agentic_core/preview/__main__.py"]
     assert lib["library:pypi:websockets"]["imported_by"] == ["agentic_core/app_mvp.py (loads it)"]
     #  CHANGED ON PURPOSE (merged round G26, W3306, 2026-12-13): A2A's types check a message against the vendored A2A
     #  schema with jsonschema (already the lock's, kept as a direct dependency by FU-2502's ruling; nothing added)

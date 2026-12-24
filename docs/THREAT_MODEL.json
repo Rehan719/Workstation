@@ -224,12 +224,13 @@
    "id": "mcp-client-server",
    "from": "an MCP client or server",
    "to": "the platform",
-   "crosses": "tool calls and projections; the read-only local server's reads under a grant",
+   "crosses": "tool calls and projections; the read-only local server's reads under a grant; and, off by default, one signed-in person's own records read over HTTP on a loopback port (G95)",
    "threats": [
     "a tool call that creates, updates or sends without a person",
     "a projection naming another entity's data",
     "a grant reaching another entity's or a person's records",
-    "the server started without the Owner's dated decision or inside an agent session"
+    "the server started without the Owner's dated decision or inside an agent session",
+    "remote access left on, or a token reaching another person's, another client's or another resource's records"
    ],
    "controls": [
     "agentic_core/mcp/servers.py (held rows; admission is the PERMITTED_USE row's alone)",
@@ -238,14 +239,18 @@
     "agentic_core/mcp/material.py (an MCP result fenced with a random tag; recall and keep_text off; G23 W2906)",
     "agentic_core/mcp/tasks.py (tasks only a person starts; never retried when the outcome is not known; G23 W2913)",
     "agentic_core/mcp/apps.py (Apps of the two metadata classes only, off unless MCP_APPS; G23 W2913)",
-    "agentic_core/mcp/connectors.py (a write's shape is S4 and refused; a first contact quarantines; G23 W2914)"
+    "agentic_core/mcp/connectors.py (a write's shape is S4 and refused; a first contact quarantines; G23 W2914)",
+    "agentic_core/mcp/remote.py (Streamable HTTP, off: MCP_HTTP, sign-in and the Owner's dated row, each read at every request; the Origin list; G95, FU-2325)",
+    "agentic_core/mcp/remote_auth.py (the platform's own sign-in: a code with PKCE S256 for a listed client; a token of one person's own grant; G95, FU-2325)"
    ],
    "guards": [
     "test_w2901_",
     "test_w2903_",
     "test_w2906_",
     "test_w2913_",
-    "test_w2914_"
+    "test_w2914_",
+    "test_w2911_",
+    "test_w2916_"
    ],
    "attack_census": {
     "partition": "MCP_ATTACKS",
@@ -280,7 +285,17 @@
      "MCP-31",
      "MCP-32",
      "MCP-34",
-     "MCP-35"
+     "MCP-35",
+     "MCP-36",
+     "MCP-37",
+     "MCP-38",
+     "MCP-39",
+     "MCP-40",
+     "MCP-41",
+     "MCP-42",
+     "MCP-43",
+     "MCP-44",
+     "MCP-45"
     ]
    },
    "crosswalk": [

@@ -1408,6 +1408,28 @@ needs the platform machine's terminal and the entity's ownership. Nothing about 
 religious, legal or money material, is ever answered: those forms and resources are excluded, and every answer is
 screened before it is written.
 
+## Remote access to the read-only MCP server: built and OFF (G95, P14.10)
+
+`python -m agentic_core.mcp serve-remote [--port N] [--resource ADDRESS]` serves the same read-only surface over HTTP
+to an MCP client a signed-in person allows, for that person's own records only. It is a process of its own on a
+loopback port of its own (8712 unless told otherwise); the platform's own app has none of its paths. It refuses to
+start, binding nothing, unless all three hold: the switch MCP_HTTP is on, sign-in is on, and docs/PERMITTED_USE.json's
+row `mcp_remote_host` carries the Owner's dated decision. None holds today, and each is the Owner's alone. The three are
+read again at every request: the moment one ends, the next request gets 503, every session closes and every token is
+revoked.
+
+What the Owner does once it is allowed: list the client at the terminal with the exact address it is sent back to and
+the origin it calls from (`python -m agentic_core.interop peers add --label L --kind mcp_client --protocols MCP
+--redirects R --origins O`), and put a TLS proxy in front, naming its public address with `--resource`. Each person
+first makes their own grant at the platform machine's terminal (`grant --scope person`), then signs in at the consent
+page with their own password and second factor. A token lasts an hour at most and is not renewed. To end access: revoke
+the grant, revoke the client, sign out everywhere, or stop MCP (`python -m agentic_core.interop stop protocol:MCP`).
+
+**Honest limits:** behind a proxy every caller has the proxy's address, so the count of failed sign-ins per address is
+shared by all of them (the count per name is not). What a client reads leaves the platform for that client's own model.
+Its transport has not been read against the published revision nor driven by the official client (FU-3051): do both
+before the switch is ever turned on.
+
 ## Watching the deploy: an outage is alerted, route failures are recorded
 
 Every route failure is recorded in the outcome ledger (`agentic_core/api/operational_excellence.py`) and in the

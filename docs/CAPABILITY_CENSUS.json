@@ -58750,7 +58750,7 @@
     "poetry.lock#starlette"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 10 more",
+   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 11 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58785,6 +58785,7 @@
     "agentic_core/interop/agui/remote.py",
     "agentic_core/interop/commerce/webhooks.py",
     "agentic_core/interop/listener_app.py",
+    "agentic_core/mcp/remote.py",
     "agentic_core/sandbox_request_log.py",
     "agentic_core/site_hosts.py"
    ],
@@ -59178,7 +59179,7 @@
     "poetry.lock#uvicorn"
    ],
    "exists": true,
-   "reached": "Dockerfile (loads it), agentic_core/interop/listener_app.py, agentic_core/preview/__main__.py",
+   "reached": "Dockerfile (loads it), agentic_core/interop/listener_app.py, agentic_core/mcp/remote.py and 1 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -59204,6 +59205,7 @@
    "imported_by": [
     "Dockerfile (loads it)",
     "agentic_core/interop/listener_app.py",
+    "agentic_core/mcp/remote.py",
     "agentic_core/preview/__main__.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -82473,6 +82475,7 @@
      "agentic_core/mcp/dispatch.py",
      "agentic_core/mcp/federation.py",
      "agentic_core/mcp/grants.py",
+     "agentic_core/mcp/remote.py",
      "agentic_core/mcp/server.py",
      "agentic_core/mcp/tasks.py",
      "agentic_core/mcp/wire.py"
@@ -82662,6 +82665,38 @@
      "store:org_cascade_runs.json",
      "store:vsb_entities"
     ]
+   },
+   {
+    "file": "agentic_core/mcp/remote.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/use_register.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/mcp/dispatch.py",
+     "agentic_core/mcp/perimeter.py",
+     "agentic_core/mcp/remote_auth.py",
+     "agentic_core/mcp/server.py",
+     "agentic_core/mcp/wire.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/loopback.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/mcp/remote_auth.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/second_factor.py",
+     "agentic_core/config.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/interop/stop.py",
+     "agentic_core/mcp/grants.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/mcp/server.py",
@@ -85804,6 +85839,12 @@
    },
    {
     "file": "agentic_core/sandbox/contain.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/sandbox/loopback.py",
     "is": null,
     "imports": [],
     "stores": []

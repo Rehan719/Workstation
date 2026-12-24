@@ -546,6 +546,8 @@
     "agentic_core.mcp.material",
     "agentic_core.mcp.perimeter",
     "agentic_core.mcp.projections",
+    "agentic_core.mcp.remote",
+    "agentic_core.mcp.remote_auth",
     "agentic_core.mcp.server",
     "agentic_core.mcp.servers",
     "agentic_core.mcp.tasks",

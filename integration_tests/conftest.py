@@ -266,6 +266,20 @@ def _w899_a_legal_matter_mark_ends_with_its_test():
 
 
 @pytest.fixture(autouse=True)
+def _g95_no_test_leaves_remote_access_on():
+    """G95 (P14.10 ACCEPT 1): in a full test run no remote MCP listener exists but one a test itself started and stopped.
+    MCP_HTTP is off before every test and after it (a test sets it by monkeypatch only), and no listener of
+    agentic_core/mcp/remote.py is still serving when a test ends. Read from sys.modules, so it imports nothing."""
+    def _off(when):
+        remote = _sys.modules.get("agentic_core.mcp.remote")
+        assert os.environ.get("MCP_HTTP", "") != "true", f"the remote-access switch is on {when}"
+        assert not getattr(remote, "LIVE", None), f"a remote MCP listener is still serving {when}: {remote.LIVE}"
+    _off("before this test")
+    yield
+    _off("after this test")
+
+
+@pytest.fixture(autouse=True)
 def _w1900_older_guards_sign_in_as_an_administrator_with_no_second_factor(request, monkeypatch):
     """W1900 (P6.1 clause 1) - an administrator's or a scholar's account with no second factor reaches only its
     enrolment (agentic_core/auth/second_factor.py REQUIRED_ENFORCED). The suite's older guards, written before it,

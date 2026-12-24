@@ -538,6 +538,29 @@
    "changed_by": "the Owner, by editing this file through a round"
   },
   {
+   "id": "mcp_remote_host",
+   "type": "MCP host over the network",
+   "what": "an MCP client on another machine that one signed-in person lets read their own records through the platform's read-only surface over HTTP (P14.10, G95), and which hands what is answered to its own model, usually an outside one",
+   "carries": [
+    "platform_metadata",
+    "entity_metadata"
+   ],
+   "terms": [
+    {
+     "document": "the remote client's own terms (whichever client the Owner lists)",
+     "state": "not checked"
+    },
+    {
+     "document": "the terms of the model the client hands the answers to",
+     "state": "not checked"
+    }
+   ],
+   "status": "held",
+   "admission": false,
+   "status_basis": "held: admission is false until the Owner's dated decision. What the server answers leaves the platform through the client, outside the gateway, the external switch and the cap, so only the two non-personal classes may be carried; remote access (python -m agentic_core.mcp serve-remote) refuses to start, and answers nothing once started, without this row's dated decision, the switch MCP_HTTP and sign-in",
+   "changed_by": "the Owner, by editing this file through a round"
+  },
+  {
    "id": "mcp_reference_synthetic",
    "type": "MCP server, not a model",
    "what": "the in-tree synthetic reference MCP servers the platform's outbound client is tested against (MCP-A04); they read nothing of a person's and are not a model",
