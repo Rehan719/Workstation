@@ -33,3 +33,16 @@ Guards are in integration_tests/test_g128_ip_licence_pack.py. The defects are in
 strengthened and the two blinds run again: red.
 
 A first attempt used a partial copy whose clean run failed at set-up (missing fixtures). None of its results is counted.
+
+## Review
+Each in its own copy of the tracked tree; the file put back, compared by sha256, and the same guards green again.
+
+| # | Defect put back | Red in |
+| --- | --- | --- |
+| R1 | the part of an address before the @ is not looked for | names_a_surname_held_only_in_an_address |
+| R2 | git may use a transport | history_a_partial_clone |
+| R3 | the page says in its own voice that all rights are reserved (outputs written again) | questions |
+| 5 again | the write does not refuse | names_a_planted_one (10 of 10) |
+| 8 again | the newest commit touching LICENSE is taken for the change | boundary_a_line_of_work_beside |
+| 11 again | the class counts are worked out again, not carried | census_the_third_party_part |
+| 22 again | the script is not a protected path | registered |

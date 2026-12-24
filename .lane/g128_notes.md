@@ -59,3 +59,51 @@ register, the other two from their output.
 - The lane runner refused one command that held `git clone` and `git checkout`; the blinds used a plain copy instead.
 - The private marker list is not on this machine, so the privacy check did not look for the Owner's own markers. The pack's
   guard looks for every name and address git's history holds.
+
+## Review
+One review, security/privacy and correctness together, of 17572a2a. The fix is one commit on top: efb06976.
+(These two files were named G128_*.md; renamed to the lower case the review was told to write to.)
+
+(1) Names, emails, addresses.
+- REFUTED: that one stands in an output. The 22 distinct author, committer and co-author identities of git's history were
+  read into a scratch file and each value, the address before the @, and each word of three letters or more were looked
+  for in both outputs, the script, its printed output (plain and --check), the round's test and its added lines. No
+  person's name, handle or address is there. The hits are product and role words and the code host's name. '@' count in
+  both outputs and in the printed output: 0. The test's people are made up and their addresses are joined at run time.
+- CONFIRMED, FIXED: the guard itself did not know the words of an address before the @. One word that stands only there
+  (in no name field) was let through when planted. Guard: test_g128_names_a_surname_held_only_in_an_address_is_refused.
+- Limit, left: a local build identity's name is not looked for. All of those in this history are role words.
+
+(2) The licence boundary.
+- REFUTED: hard-coded. Git gives the same commit and day (author and committer day agree); neither is in the script.
+- Counts by separate git commands: 3198 = 2510 before + 688 from the change on, none beside; 539 merges; 1963 AI
+  trailers. The groups hold 3198 distinct commit ids, exactly the history's.
+- 384 "not later than any LICENSE file" is right as worded: 369 are ancestors of the commit that added it, 15 beside it.
+- CONFIRMED, FIXED: the page said in its own voice "All rights reserved since the commit below", which S4 asks. It now
+  gives it as LICENSE's words. Guard: test_g128_questions_are_asked_and_never_answered.
+
+(3) The packages.
+- REFUTED: derived differently. 552 and the class counts equal the census's (npm 432 permissive, 1 weak copyleft; pypi
+  119 unknown); by scope and by licence word each add up to 552. capability_census.py --check-supply is ok. Unknown is
+  stated as unknown. FU-4321 is honest: docs/DEPENDENCY_AUDIT.json has no python side, FU-2504 is dropped as a duplicate
+  of FU-2412, which is done, no other open row holds the step, and docs/OWNER_SITTINGS.md does not name it.
+
+(4) The questions, and nothing sent.
+- REFUTED: an answer or a leaning in the 14 questions. Two carry a premise, both left: S1 says "at the Owner's
+  direction", which no record here shows; S11 says each separate program runs as its own process, which the census records.
+- No network module, mail or upload in the script; git is its only child process, and only reads.
+- CONFIRMED, FIXED: in a partial clone git itself fetched a missing object from the remote (reproduced over a local file
+  address: objects missing 2 before, 1 after). No transport is allowed now: 2 before, 2 after, refused with exit 2.
+  Guard: test_g128_history_a_partial_clone_is_refused_and_git_fetches_nothing.
+
+(5) Registers.
+- The three protected paths and the FU-1817 note are right: the row stays open and sending is the Owner's act.
+- test_w749_ gains one line in the list of instruments that must hold a refusal: a follow, nothing loosened.
+- Blinds 5, 8, 11 and 22 put back by the reviewer: all red, restored, green again (g128_blinds.md).
+
+Tests, on efb06976: round 27 passed. Neighbours (g04, g13, g43, g57, g83, g93, g101) 75 passed. Spine selection (w462,
+w469, w732, w749, w1262, w1683, w1684, w1696, w1732, w1740) 10 passed; (w594, w712, w890, w1175, w1176, w2702, w2805,
+w2822, w2901, w2902, w3000, w3024, w3101) 30 passed. ip_licence_pack --check, followups check, --check-supply,
+assurance_graph --check and privacy_check exit 0. The full spine was not run, as told.
+Departure: the blinds and the test groups were run side by side (at most four, each -n 1), not one command at a time.
+The builder's three red tests (g64b, g85, g92) were not run again.
