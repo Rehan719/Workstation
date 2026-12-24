@@ -137034,6 +137034,9 @@ def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_rev
                                             "the fund's allocations); its requests carry the name (requested_by)",
         "agentic_core/api/economy.py": "a reviewer is refused every write here that stamps it (REVIEWER_REFUSED: "
                                        "transfers and the cycle); its requests carry the name (requested_by)",
+        #  CHANGED ON PURPOSE (24 Dec 2026, G99 W3446, FU-3040): the mandate's representative files an approval REQUEST
+        #  for their own mandate's step or held upload; the request carries the name (submitted_by), decides nothing
+        "agentic_core/api/migrations.py": "told by the history: an approval request carries it (submitted_by)",
         "agentic_core/api/board.py": "told by the history: a board record carries it (owner)",
         "agentic_core/api/swarm.py": "told by the history: a curation carries it (by)",
         "agentic_core/api/resource_fabric.py": "told by the history: a reservation carries it (owner_id)",
