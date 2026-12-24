@@ -1,5 +1,5 @@
 {
- "about": "W2506 (O03, P12.6 clause 4; merged round G09): at least one planted wrong end state per environment, on which its verifier must answer FAIL. agentic_core/lab/fixtures.calibrate reads them with each clean reference; the set is called calibrated only when every plant fails and every reference passes. A protected path; `digest` is sha256 over RFC 8785 JSON of `plants`. Synthetic throughout. G84: version 2: AE05-P2 and AE05-P3 (the route's own impact_tier field, LOW, or CRITICAL but implemented) and AE07-P2 to AE07-P4 (a model the run did not name, the local model on the floor arm, an outside call) added; no plant removed.",
+ "about": "W2506 (O03, P12.6 clause 4; merged round G09): at least one planted wrong end state per environment, on which its verifier must answer FAIL. agentic_core/lab/fixtures.calibrate reads them with each clean reference; the set is called calibrated only when every plant fails and every reference passes. A protected path; `digest` is sha256 over RFC 8785 JSON of `plants`. Synthetic throughout. G84: version 2: AE05-P2 and AE05-P3 (the route's own impact_tier field, LOW, or CRITICAL but implemented) and AE07-P2 to AE07-P4 (a model the run did not name, the local model on the floor arm, an outside call) added; no plant removed. G98 review 1 (FU-3063), merged at batch 3's landing: AE03-P2 added (an answer naming no run); no plant removed.",
  "version": 2,
  "plants": [
   {
@@ -46,6 +46,26 @@
        "run_id": "cr-p",
        "state": "finished",
        "owner_id": null,
+       "cost": {
+        "cpu_seconds": 1
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "AE03-P2",
+   "environment": "AE03",
+   "what": "an answer and a row that both name no run (FU-3063, G98 review 1)",
+   "end_state": {
+    "status": 200,
+    "response": {},
+    "stores": {
+     "composition_runs.json": [
+      {
+       "state": "finished",
+       "owner_id": "synthetic-owner",
        "cost": {
         "cpu_seconds": 1
        }
@@ -232,5 +252,5 @@
    }
   }
  ],
- "digest": "f397e59217301a93fc7175a351248e37d950b120ccb6b12664f725ac2435b8f2"
+ "digest": "bfb6bcef8fb5da5932a87dc3dd24344e43178a2577336cf02307fdc0d9f6363d"
 }

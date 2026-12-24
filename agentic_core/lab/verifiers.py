@@ -62,7 +62,8 @@ def composition_recorded(state):
     rid = _resp(state).get("run_id")
     row = next((x for x in rows if isinstance(x, dict) and x.get("run_id") == rid), None) if isinstance(rows, list) \
         else None
-    ok = bool(_ok(state) and row and row.get("state") == "finished" and row.get("owner_id")
+    #  G98 review 1 (FU-3063): an answer naming no run is no run's row, though a row naming none is "equal" to it
+    ok = bool(_ok(state) and rid and row and row.get("state") == "finished" and row.get("owner_id")
               and isinstance((row.get("cost") or {}).get("cpu_seconds"), (int, float)))
     return _v(ok, "the run's own row is finished, names its owner and carries its CPU cost",
               "the run's row is missing, unfinished, names no owner or carries no CPU cost")

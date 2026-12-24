@@ -326,8 +326,17 @@ def overhead(rec: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             rows.append({"path": path, "microseconds_per_call": us if known else "not measured",
                          "over_native_microseconds": round(us - base, 3) if known else "not measured",
                          "times_native": round(us / base, 1) if known else "not measured", "covers": PATHS[path][1]})
+    #  G98 review 1: the figures are labelled with the machine that measured them, as each trial kept it (a run whose
+    #  trials kept none says so; nothing here reads the machine it is shown on)
+    machines = []
+    for t in rec.get("trials") or []:
+        m = (t.get("data") or {}).get("machine") if isinstance(t, dict) and t.get("outcome") == "pass" else None
+        m = {k: m.get(k) for k in ("python", "system", "cpus")} if isinstance(m, dict) else None
+        if m and m not in machines:
+            machines.append(m)
     return {"measured": True, "run_id": rec.get("run_id"), "ended_at": rec.get("ended_at"), "rows": rows,
-            "said": "measured in one process on the machine that ran it, for the work each row names and nothing else"}
+            "machine": machines or "not kept: no passing trial of this run kept the machine it ran on",
+            "said": "measured in one process on the machine named here, for the work each row names and nothing else"}
 
 
 # ── what a trial's child runs (agentic_core/lab/drives.py) ──────────────────────────────────────────────────────

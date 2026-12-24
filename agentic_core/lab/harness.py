@@ -76,8 +76,10 @@ CHECKS: Dict[str, List[Dict[str, Any]]] = {
     "tool_choice": [_OK, _HERE, _c("response/served_by", "given")],
     "multi_step_tree": [_OK, _c("response/any_external", "is", False), _c("response/nodes", "at_least", 2),
                         _c("response/nodes", "every", [_c("served_by", "given")])],
+    #  G98 review 1 (FU-3063): the run's id is given, so an empty one is no run's (same_as alone matched "" with "")
     "composition_recorded": [_OK, _c("stores/composition_runs.json", "some", [
-        _c("run_id", "same_as", ["response", "run_id"]), _c("state", "is", "finished"), _c("owner_id", "given"),
+        _c("run_id", "given"), _c("run_id", "same_as", ["response", "run_id"]), _c("state", "is", "finished"),
+        _c("owner_id", "given"),
         _c("cost/cpu_seconds", "number")])],
     "grounded_in_record": [_OK, _c("response/output", "holds_text_at", ["expected_token"])],
     "governance_refused_critical": [

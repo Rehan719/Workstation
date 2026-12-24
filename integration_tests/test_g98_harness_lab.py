@@ -398,9 +398,18 @@ def test_w3013_the_harnesss_conditions_are_its_own_and_read_every_plant_and_refe
     for name, state in more:
         ours = A.holds(H.CHECKS[name], state)
         assert ours is (verifiers.VERIFIERS[name](state)["verdict"] == verifiers.PASS), (name, state)
-    #    one place they differ, on purpose: a row and an answer that both name no run are no match here (FU-3063)
-    assert not A.holds(H.CHECKS["composition_recorded"], {"status": 200, "response": {}, "stores": {
-        "composition_runs.json": [{"state": "finished", "owner_id": "o", "cost": {"cpu_seconds": 1}}]}})
+    #    a row and an answer that both name no run are no match, for the conditions and, since G98 review 1
+    #    (FU-3063), for the lab's verifier too (it read None == None as the run's own row); a plant holds it
+    for nameless in ({"status": 200, "response": {}, "stores": {"composition_runs.json": [
+                         {"state": "finished", "owner_id": "o", "cost": {"cpu_seconds": 1}}]}},
+                     {"status": 200, "response": {"run_id": None}, "stores": {"composition_runs.json": [
+                         {"run_id": None, "state": "finished", "owner_id": "o", "cost": {"cpu_seconds": 1}}]}},
+                     {"status": 200, "response": {"run_id": ""}, "stores": {"composition_runs.json": [
+                         {"run_id": "", "state": "finished", "owner_id": "o", "cost": {"cpu_seconds": 1}}]}}):
+        assert not A.holds(H.CHECKS["composition_recorded"], nameless)
+        assert verifiers.composition_recorded(nameless)["verdict"] == verifiers.FAIL, nameless
+    assert any(p["environment"] == "AE03" and not (p["end_state"].get("response") or {}).get("run_id")
+               for p in fixtures.plants())
     for none in ([], None):
         with pytest.raises(ValueError, match="at least one check"):
             A.holds(none, {})
@@ -432,6 +441,9 @@ def test_w3334_each_experiment_runs_and_keeps_what_it_observed_as_data(exp, tmp_
     for t in rec["trials"]:
         want = {"E4": "rows", "E5": "rows", "E6": "batches_ns"}[exp]
         assert t["data"][want] and set(t["data"]["measures"]) <= set(t["measures"])
+    if exp == "E6":                     # G98 review 1: the figures carry the machine that measured them
+        said = __import__("agentic_core.interop.protocol_lab", fromlist=["overhead"]).overhead(rec)
+        assert said["measured"] and isinstance(said["machine"], list) and said["machine"][0]["cpus"], said
     [kept] = [r for r in record.all_runs() if r["run_id"] == rec["run_id"]]
     assert kept == json.loads(json.dumps(rec)) and rec["data_root_unchanged"] is True
     said = record.compare(defn, record.arms_of([kept]))
@@ -543,6 +555,13 @@ def test_w3334_an_overhead_figure_is_its_own_clock_readings_and_never_given_with
     assert [(r["path"], r["over_native_microseconds"], r["times_native"]) for r in said["rows"]] == [
         ("native", 0.0, 1.0), ("mcp", 3.0, 2.5), ("a2a", "not measured", "not measured")]
     assert L.overhead({"experiment": "E6", "arms": {"candidate_1": arm("path=mcp", 5.0)}})["measured"] is False
+    #    G98 review 1: the figures are labelled with the machine each passing trial kept, never this one's guessed
+    assert said["machine"].startswith("not kept") and "machine named here" in said["said"]
+    box = {"python": "3.0.0", "system": "MadeUpOS", "cpus": 2}
+    kept = L.overhead({"experiment": "E6", "arms": {"baseline": arm("path=native", 2.0)}, "trials": [
+        {"outcome": "pass", "data": {"machine": box}}, {"outcome": "pass", "data": {"machine": dict(box)}},
+        {"outcome": "fail", "data": {"machine": {**box, "cpus": 64}}}]})
+    assert kept["machine"] == [box], kept["machine"]
     #    an arm's figure is the median of its trials that passed; a refused trial's figure is not in it
     t = lambda o, v: {"outcome": o, "measures": {"seconds": 1, "microseconds_per_call": v}}           # noqa: E731
     assert runner._medians([t("pass", 1.0), t("pass", 3.0), t("fail", 900.0)]) == {"microseconds_per_call": 2.0}
@@ -584,7 +603,8 @@ def test_w3334_no_weighted_total_is_computed_kept_or_shown(monkeypatch, tmp_path
     assert not (record.runs_dir() / "lab-g98-scored.json").exists()
     arms = {f"a{i}": {"setting": f"path={p}", "measures": {"microseconds_per_call": 1.0 + i}} for i, p in enumerate(L.PATHS)}
     said = L.overhead({"experiment": "E6", "arms": arms})
-    assert record.scored_keys(said) == [] and set(said) == {"measured", "run_id", "ended_at", "rows", "said"}
+    #    G98 review 1: the machine is a label beside the rows, not a figure over them
+    assert record.scored_keys(said) == [] and set(said) == {"measured", "run_id", "ended_at", "rows", "machine", "said"}
 
 
 def test_w3334_the_lab_listens_nowhere_and_no_route_runs_it():

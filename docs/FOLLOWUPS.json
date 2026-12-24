@@ -51112,11 +51112,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P15.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3013",
       "note": "",
       "slot_source": "found by P15.15's harness beside the incumbent",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G98 review 1: agentic_core/lab/verifiers.py composition_recorded fails an answer that names no run (None or empty), so a row naming none is no longer its match; plant AE03-P2 holds that state; docs/AGENT_ENVIRONMENTS.json moves to version 3 with the verifier's new digest; the harness's own condition also asks the run id be given (it matched an empty id with an empty one). Held by test_w3013_the_harnesss_conditions_are_its_own_and_read_every_plant_and_reference. Learned: nothing new was learned",
+      "closed_on": "2026-12-24",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [
