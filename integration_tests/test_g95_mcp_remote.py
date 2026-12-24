@@ -169,7 +169,14 @@ def test_w2911_c1_with_the_defaults_no_listener_exists_and_each_condition_alone_
     probe.write_text(textwrap.dedent("""
         import asyncio, json, os, sys
         bound = []
-        sys.addaudithook(lambda e, a: bound.append(str(a[1])) if e == "socket.bind" else None)
+        def _socketpair():          # Windows builds socket.socketpair() (asyncio's self-pipe) by a loopback bind
+            f = sys._getframe(1)
+            while f is not None:
+                if f.f_code.co_name in ("socketpair", "_fallback_socketpair") and f.f_code.co_filename.endswith("socket.py"):
+                    return True
+                f = f.f_back
+            return False
+        sys.addaudithook(lambda e, a: bound.append(str(a[1])) if e == "socket.bind" and not _socketpair() else None)
         from agentic_core.app_mvp import app
         from agentic_core.mcp import remote
         async def boot():
@@ -568,7 +575,7 @@ def test_w2916_c5_the_default_apps_route_table_has_no_authorize_consent_token_or
 
 # ═══ clause 6 ════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-def test_w2916_c6_an_administrator_cannot_grant_another_persons_scope(far, monkeypatch):
+def test_w2916_c6_an_administrator_cannot_grant_another_persons_scope(far, monkeypatch, request):
     """(6) An administrator cannot grant another person's scope: signed in at the consent page with their own password
     they get no code (they hold no grant of their own), whatever else they hold; no field or scope names another
     person; another's name with the administrator's password is refused; with their own grant they read their own
@@ -604,7 +611,9 @@ def test_w2916_c6_an_administrator_cannot_grant_another_persons_scope(far, monke
     assert sorted(e["vsb_id"] for e in body(far.read(b))["entities"]) == [EB, EZ]
     assert far.read(a, f"workstation://entity/{EB}/overview").json()["error"] == unknown
     #  the second factor: required and absent, refused; enrolled, its code is needed, each code once
-    monkeypatch.setattr(SF, "REQUIRED_ENFORCED", True)
+    _sf_on = pytest.MonkeyPatch()                     # PR 498: undone before conftest restores the factor (no leak)
+    _sf_on.setattr(SF, "REQUIRED_ENFORCED", True)
+    request.addfinalizer(_sf_on.undo)
     monkeypatch.setattr(SF, "key_path", lambda: M["tmp"] / "g95_second_factor.key")      # never the worker's own root
     assert far.decide(far.ask(), "adm").status_code == 401
     acct = G.account_named(M["names"]["adm"])
