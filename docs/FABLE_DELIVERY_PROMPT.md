@@ -12790,8 +12790,8 @@ PHASE P11 — ONE APPEARANCE FOR THE WHOLE PLATFORM AND THE ENTITIES IT GENERATE
       COMPLETION RECORD (landing of merged round G79, 2026-12-24): FU-3029, the item's last open row, closed at that
       landing: the phone's Output sheet stays non-modal and holds Tab as a dialog (Dialog's holdTab moves focus in as it
       opens and cycles Tab and Shift+Tab inside it while focus is inside), so tab never leaves the open sheet. Held by
-      test_fu3029_the_output_sheet_holds_tab_while_focus_is_inside_it and Shell.overlays.w2405.test.tsx, beside
-      test_w2405_. Marked done at G79's landing.
+      test_fu3029_ (test_g79_design4.py) and Shell.overlays.w2405.test.tsx, beside test_w2405_. Marked done at G79's
+      landing.
  P11.10 ✅ DONE W3440 ONE TYPE SCALE AND HONEST FONT STACKS.
       [chartered W2600 · W2405, D03 · input 11; census A18, A24]
       CLAUSES: (1) type tokens 12, 14, 16, 18, 20, 24, 30, 36 (rem), line heights 1.35 / 1.5 / 1.65, in the token JSON
@@ -12808,9 +12808,8 @@ PHASE P11 — ONE APPEARANCE FOR THE WHOLE PLATFORM AND THE ENTITIES IT GENERATE
       COMPLETION RECORD (landing of merged round G79, 2026-12-24): FU-3032, the item's last open row, closed at that
       landing: in Arabic or Urdu every interface element takes line height 1.8 (except a text with a lang of its own,
       font-arabic and an element with its own leading class), measured in a real browser on the built pages by
-      scripts/arabic_line_height_check.mjs. Held by
-      test_fu3032_a_rendered_arabic_interface_string_carries_the_larger_line_height, beside test_w1826_. Marked done
-      at G79's landing.
+      scripts/arabic_line_height_check.mjs. Held by test_fu3032_ (test_g79_design4.py), beside test_w1826_. Marked
+      done at G79's landing.
  P11.11 ✅ DONE W6200 THE HEADER CARRIES IDENTITY, PLACE AND ACTIONS, AND NO CONTROL THAT DOES NOTHING.
       [chartered W2600 · W2406, D04 · input 7, 18; census A16]
       CLAUSES: (1) height 56px; the IDBO mark (Header.tsx:12-43) as the favicon and PWA icon (index.html's /vite.svg
