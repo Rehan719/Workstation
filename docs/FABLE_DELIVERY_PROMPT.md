@@ -730,6 +730,15 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     recitations need written permission from each reciter or publisher (FU-2959); Archnet is non-commercial, so it
     needs written permission if you want it (FU-2960). Default if you say nothing: none of the three is used (each
     row of docs/SOURCES.json permits nothing); nothing is released.
+    FU-3036 (G84, FU-2924): a lab environment run now sends only requests you signed. At a laptop sitting run
+    `python -m agentic_core.lab sign-digest`, sign the digest it shows with `python -m agentic_core.owner_signing sign`
+    and type the signature into `python -m agentic_core.lab signature`; then run `env all` on a worker on the floor
+    and on one slot, each kept as a new run under docs/lab_runs/. Default if you do nothing: no environment run is
+    made (each is refused before any sandbox), and the set's in-process guards stand in.
+    FU-3038 (G84, FU-2924): a caller on the approved-callers list is admitted only while you have signed its
+    admission. If any caller was listed before G84, run `python -m agentic_core.interop peers sign-digest PEER_ID`,
+    sign it on your laptop and type it into `peers signature PEER_ID`, or say none is listed. Default if you do
+    nothing: such a caller is refused (no listener is on today).
     FU-2621 (G07, W2012): start the loop's first whole exercise on the development worker. The rule chooses one open
     row after a replay run (python scripts/organism_exercise.py choose); you decide its Change Control record (a HIGH
     code change) and the chain lands its package; the second exercise (the reviewer's attack list) is a CRITICAL change
