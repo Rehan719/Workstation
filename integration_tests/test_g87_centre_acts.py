@@ -516,3 +516,36 @@ def _shape_of(url):
               ("fidelity/reconcile", {"source_rows": [], "target_rows": [], "numeric_fields": []}),
               ("sql/resume", {"source": "s", "table": "t", "reason": "r"}))
     return next((b for k, b in shapes if url.endswith(k)), {})
+
+
+# ══ review 1 of G87: a revoked or expired mandate's representative decides nothing ═════════════════════════════════════
+
+@pytest.mark.parametrize("how", ["revoked", "expired"])
+def test_g87_review1_a_lapsed_mandates_representative_decides_nothing_and_an_earlier_decision_lapses(monkeypatch,
+                                                                                                    tmp_path, how):
+    """Review 1 of G87 (FU-2640): the representative of a mandate that is revoked, or has expired, decides none of its
+    steps (409, the record still waiting), and a decision they made before the mandate lapsed is no longer a person's
+    decision of its representative (approvals.persons_decision refuses it). Red before the fix: both were accepted."""
+    from agentic_core.api import change_control as CCA
+    from agentic_core.migration import mandate as M, staging as ST
+    from agentic_core.ops import approvals as A
+    who = _people(monkeypatch, tmp_path, "g87r" + how[0])
+    _held_open(monkeypatch)
+    mid = _mandate(who["rep"])
+    held = _land(mid, who["rep"], "made-up.xlsm", _macro_book())
+    cid, dig = _file("migration.release", mid, ST.release_args(mid, held["item_id"]), who["filer"])
+    before, bdig = _file("migration.release", mid, ST.release_args(mid, held["item_id"]), who["filer"])
+    c = _app({"now": who["rep"]})
+    path = f"/api/v1/migrations/{mid}/approvals/{{}}/decide"
+    r = c.post(path.format(before), json={"decision": "approved", "payload_sha256": bdig})
+    assert r.status_code == 200, r.text[:300]
+    assert A.persons_decision(CCA._load_change(before))["user_id"] == who["rep"]["user_id"]
+    if how == "revoked":
+        M.revoke(mid, by=who["rep"], reason="made-up")
+    else:
+        later = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=M.MOST_DAYS + 2)
+        monkeypatch.setattr(M, "_now", lambda: later)
+    r = c.post(path.format(cid), json={"decision": "approved", "payload_sha256": dig})
+    assert r.status_code == 409 and CCA._load_change(cid)["status"] == "submitted", r.text[:300]
+    with pytest.raises(A.Refused):
+        A.persons_decision(CCA._load_change(before))

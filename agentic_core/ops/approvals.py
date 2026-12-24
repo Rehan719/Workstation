@@ -730,7 +730,8 @@ def _representative_decision(c: Dict[str, Any]) -> Dict[str, Any]:
         rec = None
     rep = ((rec or {}).get("versions") or [{}])[-1].get("representative") or {}
     acct = owner_ids.account_by_id(last["user_id"])
-    if not (rec is not None and rep.get("account_id") == last["user_id"] and isinstance(acct, dict)
+    if not (rec is not None and M.lapsed(rec) is None and rep.get("account_id") == last["user_id"]
+            and isinstance(acct, dict)
             and not loop_principals.is_loop_principal(acct) and not acct.get("revoked_at")):
         raise Refused("not_a_person", f"change {cid} was decided by an account that is not the mandate's current "
                                       f"representative in standing")

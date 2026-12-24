@@ -3353,6 +3353,10 @@ def representative_decision(cca_id: str, decision: str, typed_digest: Any, user:
         if not isinstance(typed_digest, str) or typed_digest != _A.digest(p):
             raise HTTPException(status_code=409, detail=(
                 "the payload's digest was not typed back: read the step's payload and type its digest to decide it"))
+        #  review 1 of G87: a revoked or expired mandate (or an exited business) decides nothing, read again NOW
+        gone = _M.lapsed(_M.current(mandate_id))
+        if gone:
+            raise HTTPException(status_code=409, detail=f"{gone}: its representative decides nothing for it")
         return p
 
     _theirs(_load_change(cca_id))
