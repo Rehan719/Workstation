@@ -857,8 +857,13 @@ def test_g102_driver_cdc_topic_says_counts_and_field_names_never_a_value():
 
 
 def test_g102_driver_stops_on_a_worker_not_pinned_writes_its_summary_and_connects_to_the_loopback_only(
-        monkeypatch, tmp_path):
+        monkeypatch, tmp_path, request):
     import heavy_ci as H
+    #  PR 499: the driver's main() points DATA_DIR and its siblings at its own fresh root (in os.environ, as a CI
+    #  step must); run in a test worker, that would leave the worker on a store not its own. The whole environment
+    #  is put back when this test ends (test_xdist_iso caught it)
+    _env = dict(os.environ)
+    request.addfinalizer(lambda: (os.environ.clear(), os.environ.update(_env)))
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     for lib in ("duckdb", "openlineage"):
