@@ -81780,6 +81780,7 @@ def test_w944_p521_a_childs_challenge_is_against_their_own_past_only_and_opens_o
     and the adult removes the record whole."""
     import datetime as _dt944
     import json
+    import re
     import uuid
     import agentic_core.auth.core as _ac944
     from agentic_core.api import qep_children as _qc
@@ -81869,7 +81870,11 @@ def test_w944_p521_a_childs_challenge_is_against_their_own_past_only_and_opens_o
     #  what is kept is which portion and which day, under a file no name is in
     path = _qc._record_path(adult)
     rec = json.loads(path.read_text(encoding="utf-8"))
-    assert set(rec) == {"children"} and set(rec["children"]) == {"1"}
+    #  CHANGED ON PURPOSE (batch 3 review, merged round G81 W3444, FU-2926): the record also says when it began
+    #  (began_at, a UTC time and nothing else), so the adult's own delete replayed after a restore never takes a record
+    #  begun after that delete. No other key is kept, and nothing of a child is in it but portions and days.
+    assert set(rec) == {"children", "began_at"} and set(rec["children"]) == {"1"}, sorted(rec)
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", rec["began_at"]), rec["began_at"]
     assert all(set(e) == {"surah", "from_ayah", "to_ayah", "on"} for e in rec["children"]["1"])
     assert adult not in str(path), path
 
