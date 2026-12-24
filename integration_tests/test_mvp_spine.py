@@ -174301,7 +174301,12 @@ def test_w1911_the_page_companion_is_calm_points_and_listens_only_on_device():
     assert regs == ["lib/onDeviceSpeech.ts"], regs
     #  review 1 (W1911): the page's files never type a hold's id (ids shift at integration; the replay writes them only
     #  into sourced_search.py's constants and is_open lines)
-    for name, src in (("QuranCompanion.tsx", comp), ("onDeviceSpeech.ts", speech)):
+    #  CHANGED ON PURPOSE (batch 3 review, round G81 W3444, FU-2966): a held section draws one HoldMark naming its holds,
+    #  hidden, deciding nothing (test_g81_qep3 holds each mark to the checklist, so a shifted id is caught there); that one
+    #  mark is the only place the page may name a hold's id
+    marks = re.findall(r'<HoldMark id="(?:H[0-9]{2} ?)+" />', comp)
+    assert len(marks) == 1 and "import { HoldMark } from './HoldMark';" in comp, marks
+    for name, src in (("QuranCompanion.tsx", comp.replace(marks[0], "")), ("onDeviceSpeech.ts", speech)):
         assert not re.search(r"\bH[0-9]{2}\b", src), (name, re.findall(r"\bH[0-9]{2}\b", src))
     for line in studio.splitlines():
         if "W1911" in line:
