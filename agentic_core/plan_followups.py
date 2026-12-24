@@ -345,6 +345,11 @@ def _ordered(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return sorted(rows, key=lambda r: (_SEV_RANK.get(str(r.get("severity")), 9), _num(r)))
 
 
+#  G106 (2026-12-24) - PHASE 18'S ITEMS, ALL BUILT BEFORE THE AUDIT (the Owner's ruling of 2026-12-24, about 22:35 UTC):
+#  one tuple, read by the renderer's order (ORDERED_AFTER_ITEMS) and by the code gate (AUDIT_GATE_ITEMS' key P18)
+PHASE_18_ITEMS = tuple(f"P18.{n}" for n in range(1, 22))
+
+
 #  W1975 (F05, part B) - AN ITEM ORDERED AFTER A LATER PHASE. The final audit (P5.22) is listed in Phase 5 but its gate
 #  waits for every item of Phases 6 to 12 (the Owner's rulings recorded in its block: W1949, 2026-11-28, for Phase 6;
 #  W2600, 2026-12-04, for Phases 7 to 12), so PLAN NOW's "Then, in order" lists it after the last of them. This is the
@@ -372,7 +377,11 @@ ORDERED_AFTER_ITEMS = {"P5.22": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P
                         #  2026-12-11 (about 21:40, W3401) its build items before launch are built before the audit
                         #  (P5.22's dated line of W3301): P17.1-P17.36 less P17.24 (withdrawn) and the four the merged
                         #  plan (rounds v2, section 4) places after launch. An order only, as W3024's.
-                        + tuple(f"P17.{n}" for n in range(1, 37) if n not in (12, 21, 24, 27, 34))}
+                        + tuple(f"P17.{n}" for n in range(1, 37) if n not in (12, 21, 24, 27, 34))
+                        #  G106 (2026-12-24) - Phase 18 follows Phase 17, and by the Owner's ruling of 2026-12-24
+                        #  (about 22:35 UTC: "start the wave 4 a and b i want these done before the audit") every item of
+                        #  it is built before the audit (P5.22's dated line of G106). Held by the code gate's key P18 too
+                        + PHASE_18_ITEMS}
 #  W3024 (2026-12-11) - the items after the audit, listed after P5.22: Phase 13's scripts and documents (W2822), and
 #  Phases 14 to 16's activation items, each the Owner's word or act. Moving P5.22 after Phase 16's build items would
 #  otherwise list these before the audit. An order only: no item here holds or releases anything. G29's landing (FU-2758):
@@ -452,7 +461,11 @@ AUDIT_GATE_OWNER_ITEM = "P10.22"
 AUDIT_GATE_ITEMS = {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12",
                             "P13.14", "P13.16", "P13.23"),
                     "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
-                    "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15)}
+                    "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15),
+                    #  G106 (2026-12-24) - THE P18 KEY: every item of Phase 18 (P18.1-P18.21, waves 4 and 4b), by the
+                    #  Owner's ruling of 2026-12-24 (about 22:35 UTC), as FU-2755 added P13.14, P13.16 and P13.23: the
+                    #  code gate refuses while any is open; G120's evidence riders are P18.13, built before the audit
+                    "P18": PHASE_18_ITEMS}
 #  the briefs of a gated item that the merged plan keeps before the audit, where part of the item is after launch
 AUDIT_GATE_PARTS = {"P14.10": ("W2917",), "P15.18": ("W3016", "W3018", "W3019"), "P15.19": ("W3020",)}
 #  the briefs the merged plan (rounds v2, section 4) moved after launch: they never hold the audit

@@ -51613,6 +51613,379 @@
       "note": "DROPPED at G99's landing (W3446, 2026-12-24): the same work as FU-3037, which stays open for it (the analysing and document doors).",
       "slot_source": "FU-3037's own slot, for the part of its ACCEPT its build left out",
       "tier": 2
+    },
+    {
+      "id": "FU-3076",
+      "title": "P18.1: One catalogue for every function, and the generated coverage matrix - not yet delivered",
+      "why": "Phase 18 item P18.1, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G107 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) the matrix's --check fails when a catalogue gains a role it does not render; (2) every function row names an owner, or EXCL or H with its ruling; (3) a role that claims a resource the census lacks is refused; (4) no role's remit implies a person, staff or hiring; (5) a second copy of a remit is refused; (6) a change to Workstation's roster without its Change Control record is refused; (7) an IVVA seat whose parent is the AI CEO, a CoE or the BTO is refused; (8) a seat holding two duties that must stay apart is refused.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.1 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3077",
+      "title": "P18.2: Business Development nested in the cascade - not yet delivered",
+      "why": "Phase 18 item P18.2, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G108a, G108b land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a floor guard reads BDP's eight stages back from a new entity's store; (2) a CBDO duty run (P18.4) produces a labelled draft; (3) another entity's and another account's BD ids get 404; (4) a machine's move to won is refused; (5) no BD route has a contact or send verb; (6) a figure without its mark, or a benchmark without its source and date, is refused.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3078",
+      "title": "P18.3: Each entity's organisation designed at birth and re-read as it grows - not yet delivered",
+      "why": "Phase 18 item P18.3, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G109 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) two archetypes give different rosters and different delivery stages; (2) the same input gives the same digest; (3) a machine's activation is refused; (4) a Religion-domain entity keeps A.8's executive board, and the religion role gives no ruling; (5) an entity made before Phase 18 reads unchanged.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.3",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.3 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3079",
+      "title": "P18.4: Every active role runs through the one path - not yet delivered",
+      "why": "Phase 18 item P18.4, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G110a, G110b land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) with the switch off nothing runs; with it on, every active role in a fresh Owner-only entity has a duty run that reaches \"delivered\", never \"accepted\"; (2) an active role with no executable resource is refused (it must be latent or pooled); (3) a run past the seat's budget or outside its permission is refused; (4) an outside model is refused; (5) another entity's job gets 404; (6) the owning role closing an IVVA finding is refused.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.4 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3080",
+      "title": "P18.5: Each entity's own service identity - not yet delivered",
+      "why": "Phase 18 item P18.5, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G111 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a job carrying another entity's identity is refused; (2) a revoked identity's job is refused; (3) set_password refuses the account; (4) no route lets the identity decide (403); (5) every approving writer refuses the ivva identity.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3081",
+      "title": "P18.6: The organisation learns through governed loops - not yet delivered",
+      "why": "Phase 18 item P18.6, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G112 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a proposal or a re-read never applies itself; (2) a role's lesson is read by its next run and cited; (3) the observation names no person; (4) an outcome without IVVA evidence reads \"not independently verified\".",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.6 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3082",
+      "title": "P18.7: The whole hierarchy seen and operated from one page - not yet delivered",
+      "why": "Phase 18 item P18.7, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G113 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) rendered tests wait for text; (2) another entity's tree gets 404; (3) a machine's act is refused; (4) no act on the page reaches IVVA.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.7",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3083",
+      "title": "P18.8: Workstation and two entities driven end to end - not yet delivered",
+      "why": "Phase 18 item P18.8, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G114 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) one scenario guard, with isolation driven in every direction; (2) every summary figure is computed from the stores; (3) red on any stage that produced nothing; (4) a completion line only where an ACCEPT is met with its guard and a blind.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.8 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3084",
+      "title": "P18.9: The generated application delivers the business's own solution - not yet delivered",
+      "why": "Phase 18 item P18.9, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G115a, G115b land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) workflow sets differ by archetype; (2) data survives a reload; (3) a planted fetch is refused; (4) a planted testimonial is refused; (5) a child's age is refused; (6) a rendered test completes one workflow per kit.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3085",
+      "title": "P18.10: The entity's repository complete and reproducible - not yet delivered",
+      "why": "Phase 18 item P18.10, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G116 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) P5.4's clean clone runs the app's tests in the box; (2) two builds of one entity give the same digest; (3) a host in the SBOM is refused.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3086",
+      "title": "P18.11: Each entity's vital signs from its own records - not yet delivered",
+      "why": "Phase 18 item P18.11, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G117 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) every value names the records it was measured from; (2) another entity's vitals get 404; (3) no person is scored; (4) a signal with no setpoint says so.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.11 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3087",
+      "title": "P18.12: IVVA, the agency, running - not yet delivered",
+      "why": "Phase 18 item P18.12, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G119a, G119b land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) with auto_ivva off nothing is claimed, and the status says so; (2) an unregistered check is refused; (3) a status read as the AI CEO changes nothing, and no page offers a directing act; (4) IVVA closing a row, approving, releasing or writing a VerificationResult is refused at every writer; (5) a commit to one slice's module enqueues that slice only; (6) the cadence runs nothing while its switch is off; (7) a request for a session is never started by IVVA, and a packet listing an answer file or a completion-claim file is refused.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.12 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3088",
+      "title": "P18.13: The evidence IVVA produces, ready for the audit (G120 restored) - not yet delivered",
+      "why": "Phase 18 item P18.13, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G120 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a record rooted in a worktree is refused; (2) \"done by\" a round planted in a requirement is refused; (3) E5 without a burn mark is refused; (4) an edited prompt makes the next counted run refuse; (5) a case citing no record is red.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3089",
+      "title": "P18.14: The applicability matrix and the gate that reads it - not yet delivered",
+      "why": "Phase 18 item P18.14, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G121, G123 land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a disagreeing hand edit of touches is red; (2) removing H64 from the Online Safety row is red; (3) H41 is refused only by the \"every\" rows and H64 by the Online Safety row; (4) sign-up answers 403 naming the core's open row, and 201 once it is recorded with a manifest naming the core; (5) review accounts and local preview are unaffected; (6) no AI path satisfies an exit.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3090",
+      "title": "P18.15: Hold-release preparation and the manifest draft - not yet delivered",
+      "why": "Phase 18 item P18.15, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G122 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) an open item means never ready_for_owner; (2) \"approved\", \"compliant\" or \"safe to release\" asserted in a pack is red; (3) no act is offered from the report; (4) the draft validates under owner_records and imports no writer.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.15 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3091",
+      "title": "P18.16: The outside-review minimiser and the solicitor's pack - not yet delivered",
+      "why": "Phase 18 item P18.16, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G124, G128 land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) IVVA writing \"sent\" is refused; (2) a question restating a fact IVVA holds at E2 or above is flagged; (3) \"compliant\", \"exempt\", \"not required\", \"approved\" or \"certified\" in a draft is red; (4) a host, name or email in a pack is red; (5) the minimiser's measure is counts, never costs.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.16 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3092",
+      "title": "P18.17: Supply chain and capacity as IVVA checks - not yet delivered",
+      "why": "Phase 18 item P18.17, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G126, G127 land the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) an answer file or a secret-shaped file in the image contents is red; (2) an unclassed licence is red; (3) four callers give one computation and a new row is seen at once; (4) four callers within twice the time of one; (5) no lock changes.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.17 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3093",
+      "title": "P18.18: Each entity's own IVVA - not yet delivered",
+      "why": "Phase 18 item P18.18, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G130 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a check green on a plant is E1, never E2; (2) another entity's record in scope is refused; (3) a platform row resolved leaves the entity's view unchanged; (4) an AI seat writing \"sent\" is refused; (5) no personal data means no DPIA request.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.18 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3094",
+      "title": "P18.19: The records pass for Phase 18's IVVA items - not yet delivered",
+      "why": "Phase 18 item P18.19, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G131 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a mark without a guard and a blind is refused; (2) the plan's gate guard is green with P18.1-P18.21 closed.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.19 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3095",
+      "title": "P18.20: People and things, optional - not yet delivered",
+      "why": "Phase 18 item P18.20, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G132 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a word outside the fixed list is refused; (2) any other field about the person is refused; (3) an AI seat with an engagement word is refused; (4) a cost line entered by a machine is refused; (5) no tax, payroll or statutory figure is produced.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.20 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3096",
+      "title": "P18.21: The archive classified, and the Owner's move - not yet delivered",
+      "why": "Phase 18 item P18.21, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G133 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a file with no class is red; (2) a file named by a live file is never classed obsolete; (3) the script writes nothing under _archive/ and deletes nothing; (4) a personal file's content never appears in the list.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from the item as chartered",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G106 charters P18.21 and registers this row so the plan's tooling measures it; the item's own round closes it"
+    },
+    {
+      "id": "FU-3097",
+      "title": "OWNER: decide, after G133's list, whether the obsolete archive files move to the sibling folder, and make the move",
+      "why": "Decision 9 of the wave-4 re-plan (ruled by the Owner on 2026-12-24 under the standing rule: decide after the list): G133 (P18.21) gives every tracked file under _archive/ one class, its live references, duplicates and SHA-256, moves nothing, and prints the move command with its manifest. Whether any obsolete file moves to the Owner's sibling folder is the Owner's decision, and the move is the Owner's act at the Owner's own terminal; history is not rewritten, so the repository's past does not shrink. This row never holds the final audit. ACCEPT: the Owner's dated decision recorded on this row (move, keep, or move a named class), and, if a move, the SHA-256 manifest of what moved kept beside the list; or this row dropped with the Owner's reason.",
+      "source": "G106 (the Phase 18 charter, 2026-12-24), from decision 9 of the wave-4 re-plan",
+      "found": "2026-12-24",
+      "files": [
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
     }
   ],
   "routes": [

@@ -412,8 +412,10 @@ def test_a_survey_never_forecasts_success_or_conversion(box):
 
 def test_every_one_of_the_29_slices_names_the_roles_that_use_it_and_every_role_is_in_one():
     held = ts.slices()
-    assert len(held) == 29 and ts.problems(held) == []
-    for i in range(29):
+    #  CHANGED ON PURPOSE (G106, 2026-12-24): the census gains Phase 18's organisation-and-generated-enterprise slice
+    #  (owner-administrator, commercial, developer, prospective-customer), so there are 30
+    assert len(held) == 30 and ts.problems(held) == []
+    for i in range(len(held)):
         bare = copy.deepcopy(held)
         del bare[i]["tester_roles"]
         assert any(bare[i]["id"] in p for p in ts.problems(bare)), "a slice with no role goes unsaid"

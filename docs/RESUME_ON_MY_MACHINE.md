@@ -688,6 +688,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3012 and FU-3015 (G76, the reads of 22 Dec 2026): prayer-time differences for a scholar, never changed by AI:
     Canada 13 and 13 (the Fiqh Council of North America; the platform has 15 and 15), and Umm al-Qura's Isha in
     Ramadan 120 minutes (secondary sites; the platform has 90). Default if you say nothing: no parameter changes.
+  - FU-3097 (G106, decision 9 of 24 Dec 2026): once G133 has listed every archived file with its class, decide
+    whether the obsolete ones move to your sibling folder; the move is yours, at your terminal, with its SHA-256
+    manifest, and history is not rewritten. Default if you say nothing: nothing moves, and the audit is not held.
   - FU-3039 (W3418, 23 Dec 2026): send the King Fahd Complex the reply you drafted to its conditional yes, and hold
     its answers to the open questions (recitations, its usage policy, paid services elsewhere, a font on our server).
     Default if you say nothing: its source row permits nothing, and nothing from the Complex is used.
