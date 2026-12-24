@@ -185913,7 +185913,9 @@ _W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W
                  "W3434": ("P14.16",),
                  #  CHANGED ON PURPOSE (batch 3's landing, 2026-12-24): G98 (W3439) closed P15.15's last build rows
                  #  (FU-2347, FU-3063); FU-3061, left on it, is the Owner's
-                 "W3439": ("P15.15",)}
+                 "W3439": ("P15.15",),
+                 #  CHANGED ON PURPOSE (G99's landing, 2026-12-24): G99 (W3446) closed P16.18's last build row (FU-3044)
+                 "W3446": ("P16.18",)}
 #  the Owner's activation items: never a round's, never holding the audit, listed after it
 _W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
                       "P16.29", "P16.30", "P16.31")
