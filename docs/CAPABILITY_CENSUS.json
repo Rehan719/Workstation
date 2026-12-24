@@ -60361,7 +60361,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 1 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 2 schema file(s), 2 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:A2UI",
@@ -60412,7 +60412,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 1 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 0 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:ACP_COMMUNICATION_LEGACY",
@@ -83095,6 +83095,15 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/derive.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/proto_schema.py",
+     "agentic_core/model_tag.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/listener_app.py",
     "is": null,
     "imports": [
@@ -83142,6 +83151,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/proto_schema.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/stop.py",
     "is": null,
     "imports": [
@@ -83166,6 +83181,8 @@
     "file": "agentic_core/interop/versions.py",
     "is": null,
     "imports": [
+     "agentic_core/interop/derive.py",
+     "agentic_core/interop/proto_schema.py",
      "agentic_core/model_tag.py"
     ],
     "stores": []
@@ -83639,7 +83656,8 @@
      "agentic_core/mcp/client.py",
      "agentic_core/mcp/lifecycle.py",
      "agentic_core/mcp/perimeter.py",
-     "agentic_core/mcp/servers.py"
+     "agentic_core/mcp/servers.py",
+     "agentic_core/sandbox/contain.py"
     ],
     "stores": []
    },
@@ -83786,7 +83804,8 @@
     "is": null,
     "imports": [
      "agentic_core/ai/loop_prompt.py",
-     "agentic_core/mcp/connectors.py"
+     "agentic_core/mcp/connectors.py",
+     "agentic_core/sandbox/contain.py"
     ],
     "stores": []
    },

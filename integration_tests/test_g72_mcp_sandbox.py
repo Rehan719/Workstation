@@ -478,9 +478,9 @@ def test_fu2441_record_drives_the_platform_client_against_the_sdks_example_serve
     assert s["direction"] == "platform_client_to_sdk_example_server" and s["outcome"] == "called", s
     seq = [(f["from"], f["frame"].get("method") or "result") for f in s["frames"]]
     assert seq == [("client", "tools/list"), ("server", "result"), ("client", "tools/call"), ("server", "result")], seq
-    assert s["frames"][0]["frame"]["params"]["_meta"] == {K.META_VERSION: K.REVISION}
+    assert s["frames"][0]["frame"]["params"]["_meta"] == K.envelope()   # G85 (FU-3019): the whole envelope
     assert s["frames"][2]["frame"]["params"] == {"name": "add", "arguments": {"a": 2, "b": 3},
-                                                  "_meta": {K.META_VERSION: K.REVISION}}
+                                                  "_meta": K.envelope()}
     assert s["frames"][3]["frame"]["result"]["content"][0]["text"] == "5"
     #  a server that ends without answering: what was sent is still captured, and the outcome says so
     (tmp_path / "silent.py").write_text("import sys\nsys.stdin.readline()\n", encoding="utf-8")

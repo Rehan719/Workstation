@@ -316,10 +316,17 @@ def _official() -> Optional[Any]:
 
 
 def validate_transcript(entries: List[Dict[str, Any]], conforming: bool, schemas: Dict[str, Any],
-                        official: Any = None) -> List[str]:
+                        official: Any = None, server_is_ours: bool = True) -> List[str]:
     """Each server frame against the oracle: a result by the (method, revision) of the request it answers, an error
     as a JSON-RPC error whose id is the request's (or null); in a conforming session each client frame as the
-    client request or notification it is. Returns the problems (empty: every frame validated)."""
+    client request or notification it is. Returns the problems (empty: every frame validated).
+
+    merged round G85 (FU-3020, P14.9): server_is_ours says whose server answered. True (the fixtures, and the
+    sdk_client_to_reference_server direction: serve --reference) also holds each error to wire.ERRORS' fixed pairs and
+    to the id, code, message and data only. False (the platform_client_to_sdk_example_server direction: the SDK's
+    server, whose errors carry its own words) validates its errors against the official JSON-RPC error schema and its
+    results against the official result schemas ONLY; the client frames, the platform's own, are validated as
+    requests either way."""
     import jsonschema
     problems: List[str] = []
     asked: Dict[str, Tuple[str, str]] = {}
@@ -360,6 +367,10 @@ def validate_transcript(entries: List[Dict[str, Any]], conforming: bool, schemas
         s = e["server"]
         if "error" in s:
             check(schemas["error"], s, f"frame {n} (error)")
+            if not server_is_ours:                      # G85 (FU-3020): another's server: the official schema only
+                if s.get("id") is not None and json.dumps(s.get("id")) not in asked:
+                    problems.append(f"frame {n}: an error answers no request asked")
+                continue
             if set(s) != {"jsonrpc", "id", "error"} or set(s["error"]) - {"code", "message", "data"}:
                 problems.append(f"frame {n}: an error carries more than the id, a code, a message and fixed data")
             if (s["error"]["code"], s["error"]["message"]) not in set(wire.ERRORS.values()):
@@ -951,7 +962,10 @@ def transcripts_problems(t: Any) -> List[str]:
     return p
 
 
-def check() -> Tuple[int, List[str]]:
+def check(record_path: Optional[pathlib.Path] = None) -> Tuple[int, List[str]]:
+    """The offline check (see the module). merged round G85 (FU-2865): record_path reads another copy of the record
+    (a guard's), so a transcript record wrote is replayed by the same check that holds the tree's."""
+    rec = pathlib.Path(record_path) if record_path is not None else RECORD
     problems: List[str] = []
     if not SESSIONS or not any((FIXTURES / f"{name}.json").is_file() for name in SESSIONS):
         return 2, ["examined nothing: no fixture transcript could be read, so nothing was replayed or validated "
@@ -974,10 +988,10 @@ def check() -> Tuple[int, List[str]]:
         left = leftovers(want, {"home": [], "user": [], "host": []})
         if left:
             problems.append(f"{f.name}: carries {', '.join(left)}")
-    if not RECORD.exists():
+    if not rec.exists():
         problems.append("docs/MCP_CONFORMANCE.json is missing (render)")
     else:
-        doc = json.loads(RECORD.read_text(encoding="utf-8"))
+        doc = json.loads(rec.read_text(encoding="utf-8"))
         t = doc.get("transcripts")
         problems += transcripts_problems(t)
         if doc != rendered(t):
@@ -990,8 +1004,9 @@ def check() -> Tuple[int, List[str]]:
                     problems.append(f"a recorded transcript carries {', '.join(left)}")
                 entries = [{"client": fr["frame"]} if fr.get("from") == "client" else {"server": fr["frame"]}
                            for fr in s.get("frames") or [] if isinstance(fr, dict) and "frame" in fr]
+                ours = s.get("direction") != DIRECTIONS[1]["id"]          # G85 (FU-3020): whose server answered
                 problems += [f"recorded {s.get('direction')}: {p}"
-                             for p in validate_transcript(entries, True, schemas, official)]
+                             for p in validate_transcript(entries, True, schemas, official, server_is_ours=ours)]
     return (1 if problems else 0), problems
 
 

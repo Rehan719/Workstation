@@ -14085,6 +14085,14 @@ PHASE P14 — INTEROPERABILITY (MCP), EVERY ACTIVATION OFF (Tier 14; delivered_b
       35 rows, each naming its guard; the threat model's MCP boundaries cite them. Clauses (1)-(5) are driven red by
       test_w2906_. Open on this item: FU-2839 (peer material given to a local model inside this fence; G19's stricter
       refusal stands).
+      COMPLETION RECORD (merged round G85, 2026-12-23; FU-3024): its ACCEPT read clause by clause against each guard it
+      cites. (1) a fence-forging result cannot close the fence: test_w2906_a_fence_forging_result_; (2) memory and the
+      interaction log hold no result text after an MCP-fed completion: test_w2906_memory_and_the_interaction_log_; (3)
+      query() is never called with MCP material, and no product caller hands it to a model: test_w2906_query_is_never_;
+      (4) the live description never reaches a prompt: test_w2906_the_live_description_; (5) every attack row names its
+      guard: test_w2906_every_mcp_attack_row_. FU-2839 (G72, closed under W3415): peer material reaches a kept model
+      only inside the fence, an outside model never: test_fu2839_. Each guard's blind is in G23's and G72's blinds
+      records. No row of P14.8 is open but FU-3024, which this record answers: marked done at G85's landing.
  P14.9 MCP IN THE FINAL AUDIT'S CENSUS, WITH TWO PLANTS; THE COMPLETION RECORD.
       [chartered W3024 · W2906, MCP-A06 · the integrated MCP design of 6 Dec 2026]
       STATEMENT: MCP's kinds and slice join the audit's census (docs/AUDIT_SLICES.json); V04's kits gain two plants
@@ -14112,6 +14120,13 @@ PHASE P14 — INTEROPERABILITY (MCP), EVERY ACTIVATION OFF (Tier 14; delivered_b
       (no PERMITTED_USE MCP row carries the Owner's decision); the outbound client: built (G10), every row held; remote:
       not reached (no listener; MCP-B01-B03 are after launch). Phase 14's completion line is not written: P14.10, P14.14
       and P14.16 are open.
+      PROGRESS (merged round G85, 2026-12-23): FU-3019 and FU-3020 built, to close at G85's landing under its round id:
+      the client's request envelope carries every key the pinned 2026-07-28 types require of params._meta
+      (client.envelope: the revision and empty clientCapabilities; held equal to oracle_schemas.json's required list);
+      check validates the platform_client_to_sdk_example_server direction's server frames against the official result
+      and error schemas only, never the platform's fixed pairs (validate_transcript server_is_ours). FU-3007: Sitting 1
+      act 3 names the worker settings the record's box needs, held to record's own refusal (BOX_WHERE); test_g85_.
+      With them P14.9 has no open row; it is marked done at G85's landing.
  P14.10 REMOTE ACCESS BUILT AND OFF: STREAMABLE HTTP, THE PLATFORM'S OWN SIGN-IN, PERSON SCOPE.
       [chartered W3024 · W2910, W2911, W2916, W2917, MCP-B01, MCP-B02, MCP-B03, MCP-B04 · the integrated MCP design of 6 Dec 2026]
       STATEMENT: Built and tested before the audit, every activation off (the Owner's rulings of 2026-12-06, about
@@ -14214,6 +14229,10 @@ PHASE P14 — INTEROPERABILITY (MCP), EVERY ACTIVATION OFF (Tier 14; delivered_b
       kit, FU-2848); the credential scan; three synthetic reference connectors (mail, docs_like, tracker), proposed; an outside row refused while no hold "MCP connectors" is released (its register row is FU-2682, open). No account, terms, credential or outside host is
       used. Clauses (1)-(4) are driven red by test_w2914_. Open on this item: FU-2680 (an admitted tool composed into a
       saved composition) and FU-2681 (a connector's credential handed to its child by name).
+      PROGRESS (merged round G85, 2026-12-23): FU-3022 built, to close at G85's landing under its round id:
+      servers.check refuses a credential_ref that is not contain.credential_name(its id) (WS_MCP_CREDENTIAL_<ROW ID>),
+      from_template(credential=True) fills that name, and a first contact's resume note names the variable to set
+      (connectors.resume_note); test_g85_. With it P14.13 has no open row; it is marked done at G85's landing.
  P14.14 THE MOVE TO THE 2026-12-15 PROTOCOL REVISION, OR ITS RECORD THAT IT WAS NOT PUBLISHED.
       [chartered W3024 · W2915, MCP-F01 · the integrated MCP design of 6 Dec 2026]
       STATEMENT: The known protocol revisions gain 2026-12-15 and the official types for it are pinned with their hash
@@ -14227,6 +14246,14 @@ PHASE P14 — INTEROPERABILITY (MCP), EVERY ACTIVATION OFF (Tier 14; delivered_b
       WHEN: before the final audit: a build item, wholly delivered before it; P5.22's gate waits for it (its dated
       line of W3024); its activation, where it has one, stays off until the Owner says.
       ROUNDS: MCP-F01 (one review); briefs W2915.
+      PROGRESS (merged round G85, 2026-12-23): FU-2866 built, to close at G85's landing under its round id (the
+      Owner's ruling of 23 Dec 2026, decision sheet A4): the MCP 2026-07-28 schema is stored with its example values
+      that carry model-name shapes removed (derived_from examples_removed/1, agentic_core/interop/derive.py), the
+      published file pinned by its sha256 before it is read, both sha256 recorded, any shape left refused (the model-
+      name rule is not loosened), and `protocol_register.py check --upstream FILE` re-derives it; the Owner runs the
+      vendor at Sitting 2 (act 6), and MCP stays pending until then. FU-2865 built, to close at the landing: a transcript
+      record writes is replayed by check (check(record_path)), held on a stand-in session of each direction. Still
+      open: FU-2946 and FU-2982 (the revision is not yet published).
  P14.15 ✅ DONE W2915 A PUBLIC REGISTRY LISTING ONLY ON THE OWNER'S GO.
       [chartered W3024 · W2915 · the integrated MCP design of 6 Dec 2026]
       STATEMENT: Listing the Workstation in the public MCP registry is an outward communication (OD-M8): after
@@ -14567,6 +14594,11 @@ PHASE P15 — CAPABILITY LIFECYCLE AND CONTINUAL UPDATE (Tier 15; delivered_by: 
       inside 20 pounds (P15.20). Clauses (1)-(3) driven red by test_w3010_ and test_w3011_ (the box legs where
       bubblewrap is present). Still open: vitest in the box (FU-2622) and the framework's own run and evaluation
       (FU-2951); the real agents' run waits on the Owner's pins (FU-2949, FU-2950).
+      PROGRESS (merged round G85, 2026-12-23): FU-3021 built, to close at G85's landing under its round id: the COPY's
+      own packages/<name> shown read-only in the box at each workspace link's target (runner.box_packages, namespace.wrap
+      copy_at), so a test importing @workstation/ui, shared or auth resolves to the candidate's package and never the
+      live tree's; no build is made (their entries are source); test_g85_. Still open: FU-2346, FU-2950, FU-2951 and
+      FU-2954 (the Owner's pins and WSL).
  P15.15 AN EVALUATION HARNESS IN ITS OWN ENVIRONMENT.
       [chartered W3024 · W3013, OS-04b · the OSICAE design of 6 Dec 2026]
       STATEMENT: An evaluation harness (Inspect AI) in its own environment over O03's environments and the review-cell
@@ -15720,6 +15752,11 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       the network", each reading recorded as a deviation with its reason; both directions pass send, stream, get, list
       and cancel on a hand-written stand-in (integration_tests/fixtures/a2a_ref/, NOT the SDK) in test_w3312_ with a
       socket spy. Open on FU-2781 until the SDK legs are recorded (FU-2874).
+      PROGRESS (merged round G85, 2026-12-23): FU-2867 built, to close at G85's landing under its round id: the
+      register takes A2A 1.0.1's a2a.proto itself (vendored by its sha256 at its commit, read whole by a standard-library
+      reader, agentic_core/interop/proto_schema.py) and names a2a.json as GENERATED from it by that pinned generator
+      (derived_from proto_to_json_schema/1, the generator's sha256 pinned), regenerated and compared by every check;
+      vendoring the proto writes both (Sitting 2 act 6). Both pending until then; test_g85_.
  P17.14 AG-UI SERVER EVENTS.
       [chartered W3301 · W3313, AP-14 · the agent-protocol design of 11 Dec 2026]
       STATEMENT: interop/agui/ typed events (run, text message, tool call, state snapshot and JSON-Patch delta,
@@ -16096,6 +16133,10 @@ PHASE P17 — AGENT PROTOCOLS (Tier 17; delivered_by: build; chartered W3301, me
       WHEN: before the final audit: a build item, wholly delivered before it; P5.22's gate waits for it (its dated
       line of W3301); its activation, where it has one, stays off until the Owner says.
       ROUNDS: AP-37 (two reviews), merged round G44; briefs W3336.
+      PROGRESS (merged round G85, 2026-12-23): FU-2869 built, to close at G85's landing under its round id: the
+      register names ACP_COMMERCE 2026-04-17 as a release of seven files in G22's several-files form (FU-2868), each
+      vendored at the Owner's terminal with `vendor ACP_COMMERCE FILE --add NAME ...` (docs/OWNER_SITTINGS.md, Sitting
+      2 act 6); pending, and refused whole, until all seven are; test_g85_.
  P17.37 ANY NETWORK LISTENER, AND THE ACP AGENT BEYOND STDIO, ONLY ON THE OWNER'S WORD.
       [chartered W3301 · the Owner's act · the agent-protocol design of 11 Dec 2026]
       STATEMENT: Any network listener (A2A_LISTEN, AGUI_LISTEN) and the ACP agent beyond stdio.

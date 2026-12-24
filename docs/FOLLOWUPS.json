@@ -46583,7 +46583,7 @@
       "slot": "P14.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: finished: check(record_path) replays a record written by record's own writer; a stand-in session of each direction written by write_transcripts is replayed whole, and a wrong frame turns check red (test_g85_fu2865_); G72's test_fu2440_ and test_fu2441_ drive each driver red then green on a made-up server inside the box (G77).",
       "slot_source": "the MCP revision round (G61, which carries P14.14, MCP-F01); G23 (P14.8, P14.9) reads the record it makes",
       "tier": 2
     },
@@ -46602,7 +46602,7 @@
       "slot": "P14.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: the Owner's ruling of 23 Dec 2026 (decision sheet A4): the register's MCP entry carries derived_from examples_removed/1 (agentic_core/interop/derive.py), the published file pinned by its sha256 (ef70b61f...0203) before it is read; vendor stores it with the example values carrying model-name shapes removed, records both sha256 and each pointer removed, refuses if any shape is left (the model-name rule is not loosened) and never writes the published file; check --upstream FILE re-derives it; test_g85_fu2866_. MCP stays pending until the Owner runs the vendor at Sitting 2 act 6 (docs/OWNER_SITTINGS.md).",
       "slot_source": "the MCP revision round (G61, P14.14): vendoring the MCP schema is part of the revision move",
       "tier": 3
     },
@@ -46621,7 +46621,7 @@
       "slot": "P17.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: the register takes a2a.proto itself (vendored by sha256 at its commit, read whole by the standard-library reader agentic_core/interop/proto_schema.py) and names a2a.json as generated from it by that pinned generator (derived_from proto_to_json_schema/1, its sha256 pinned); vendoring the proto writes both and every check regenerates and compares; test_g85_fu2867_. Pending until the Owner's Sitting 2 act 6.",
       "slot_source": "Sitting 1 placed it on the A2A client round (G32, P17.9), which reached the landing already built and reviewed without it; G32 finished P17.9, so the row rides P17.13 (A2A conformance), where the wire is reconciled with the vendored schema (FU-2852) and A2A's register row is checked whole",
       "tier": 3
     },
@@ -46659,7 +46659,7 @@
       "slot": "P17.36",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: ACP_COMMERCE's row declares a release of seven files (schema_release, files_expected 7) in G22's several-files form, each vendored with vendor ACP_COMMERCE FILE --add NAME at the Owner's terminal (Sitting 2 act 6); pending and refused whole until all seven are; test_g85_fu2869_.",
       "slot_source": "G36 (P17.30) found nothing vendored: the 2026-04-17 schema (seven files) is not in the tree and nothing is fetched in a round, so the reading waits for the Owner's sitting that vendors it; it rides P17.36, Phase 17's completion, so it is read before the final audit",
       "tier": 3
     },
@@ -49529,7 +49529,7 @@
       "slot": "P14.9",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: client.envelope(): every request's params._meta carries the revision and empty clientCapabilities, exactly the keys the pinned types require (ENVELOPE_KEYS, held equal to oracle_schemas.json's RequestMetaObject required list); test_g85_fu3019_.",
       "slot_source": "P14.9 is the conformance record the driver serves",
       "tier": 2
     },
@@ -49547,7 +49547,7 @@
       "slot": "P14.9",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: validate_transcript(..., server_is_ours) - the platform_client_to_sdk_example_server direction's server frames are validated against the official result and error schemas only (not wire.ERRORS' fixed pairs); its client frames as requests; check picks the rule by the recorded direction; test_g85_fu3020_ on a stand-in session of each direction.",
       "slot_source": "P14.9 is the conformance record",
       "tier": 3
     },
@@ -49565,7 +49565,7 @@
       "slot": "P15.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: runner.box_packages shows the COPY's packages/<name> read-only in the box at each workspace link's target (namespace.wrap copy_at), so a test importing @workstation/ui, shared or auth resolves to the candidate's package, never the live tree's; no build is made (their entries are source; the app's vite.config.js routes @workstation/ui to packages/ui/src); test_g85_fu3021_ (a planted test gets the committed package; unbound, it does not resolve).",
       "slot_source": "P15.14's shell sandbox, where vitest_file now runs",
       "tier": 2
     },
@@ -49583,7 +49583,7 @@
       "slot": "P14.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: servers.check refuses a credential_ref that is not contain.credential_name(its id); the file's key screen no longer reads that one name as a key's value (an id of 14 characters or more made it 32 long); from_template(credential=True) fills it; connectors.resume_note names the variable to set; test_g85_fu3022_.",
       "slot_source": "P14.13's connector kit",
       "tier": 2
     },
@@ -49624,7 +49624,7 @@
       "slot": "P14.8",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: P14.8's ACCEPT read clause by clause against its guards (test_w2906_ x5, test_fu2839_) and its COMPLETION RECORD written in docs/FABLE_DELIVERY_PROMPT.md; the item is marked done at the landing.",
       "tier": 2,
       "slot_source": "P14.8: its own completion record (G64's records pass)"
     },
@@ -50032,7 +50032,7 @@
       "slot": "P14.9",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: Sitting 1 act 3 now names everything record's refusal names (bubblewrap 0.8 or later, WS_LOOP_WORKER=on, WS_MACHINE_ROLE=worker, WSL with the venv made there); test_g85_fu3007_ holds the act's words to BOX_REFUSED and BOX_WHERE and drives record's refusal (nothing started or written).",
       "slot_source": "P14.9: the conformance record's two drivers (FU-2440, FU-2441, FU-3023)",
       "tier": 3
     },

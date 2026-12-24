@@ -38,7 +38,10 @@ only that empty folder as its mount point), and Node's tools look localhost up, 
 (localhost only; the machine's /etc/hosts is never bound). Tried 2026-12-22 with the app's own vitest 3.2: a planted
 test ran in the box and read neither the parent's environ nor the live .env. A test importing a workspace package
 (node_modules/@workstation/*, a link into the live tree's packages/) does not resolve inside the box: the link's target
-is never bound.
+is never bound. Merged round G85 (FU-3021): it does now. The COPY's own packages/<name> is shown read-only at each
+link's target (runner.box_packages, passed as copy_at), so the link resolves to the candidate's package and never the
+live tree's; no build is made, because each workspace package vitest reads is its source (shared and auth name an
+index.ts as their entry, and the app's vite.config.js routes @workstation/ui to packages/ui/src).
 
   availability()                  -> {available, why, bwrap}
   wrap(argv, copy, work, env, ...) -> the bubblewrap argv (pure; refused where a bind would reach a denied root)
@@ -144,7 +147,7 @@ def stub_port() -> int:
 def wrap(argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, env: Dict[str, str],
          cwd: Optional[pathlib.Path] = None, tree: Optional[pathlib.Path] = None, bwrap: Optional[str] = None,
          extra_ro: Optional[List[str]] = None, work_at: Optional[List[tuple]] = None,
-         own_hosts: bool = False) -> List[str]:
+         own_hosts: bool = False, copy_at: Optional[List[tuple]] = None) -> List[str]:
     """The bubblewrap argv that runs `argv` in the box (see the module). Pure: nothing is started. The copy and the work
     folder are bound at their own paths (so the W2008 block's settings, written for the copy, stay true inside)."""
     if isinstance(argv, (str, bytes)) or not argv or not all(isinstance(a, str) for a in argv):
@@ -189,6 +192,19 @@ def wrap(argv: List[str], *, copy: pathlib.Path, work: pathlib.Path, env: Dict[s
         if not os.path.isdir(d) or not any(_inside(d, _real(r)) and d != _real(r) for r in (extra_ro or [])):
             raise Refused(f"a writable folder is shown only at a folder inside a read-only bind ({d}), so no box is made")
         out += ["--bind", s, d]
+    #  merged round G85 (FU-3021, P15.14) - a folder OF THE COPY shown, read-only, at another path: a workspace
+    #  package's link (node_modules/@workstation/<name>, read-only above) leads into the live tree's packages/,
+    #  which the box never binds, so the COPY's own packages/<name> (the candidate's, never the live tree's) is shown
+    #  at the link's target. The source lies inside the copy (by its real path); the place shown at never holds a
+    #  denied root, nor the copy or the work folder
+    for src, dst in (copy_at or []):
+        s, d = _real(src), os.path.abspath(str(dst))
+        if not _inside(s, c) or s == c:
+            raise Refused(f"a folder shown from the copy ({s}) is not inside the copy, so no box is made")
+        if any(_inside(x, d) for x in deny) or _inside(c, d) or _inside(d, c) or _inside(w, d) or _inside(d, w):
+            raise Refused(f"a copy's folder would be shown over a denied root or another binding ({d}), so no box "
+                          "is made")
+        out += ["--ro-bind", s, d]
     if own_hosts:
         #  merged round G72 (FU-2622) - the box's OWN hosts file (localhost only, the box's own loopback): Node's tools
         #  look localhost up, and the machine's /etc/hosts (its names) is never bound

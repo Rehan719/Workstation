@@ -43,6 +43,18 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 LAUNCHER = ROOT / "agentic_core" / "mcp" / "_launch.py"
 REVISION = "2026-07-28"
 META_VERSION = "io.modelcontextprotocol/protocolVersion"
+#  merged round G85 (FU-3019, P14.9) - THE REQUEST ENVELOPE: every key the pinned 2026-07-28 types REQUIRE of a
+#  request's params._meta (RequestMetaObject: the protocol version and the client's capabilities), and nothing they make
+#  optional: no clientInfo (self-asserted, and it would name this machine's software), no log level, no progress token.
+#  The capabilities are empty: this client offers the server nothing (no sampling, no roots, no elicitation).
+#  integration_tests/test_g85_mcp_register.py holds ENVELOPE_KEYS equal to the oracle schemas' required list.
+META_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
+ENVELOPE_KEYS = (META_VERSION, META_CAPABILITIES)
+
+
+def envelope() -> Dict[str, Any]:
+    """A fresh params._meta for one request: the revision and the (empty) client capabilities."""
+    return {META_VERSION: REVISION, META_CAPABILITIES: {}}
 NETWORK_SAID = ("the server ran under the sandbox's best-effort block with the network none (an audit hook from "
                 "sitecustomize on PYTHONPATH: no connection, bind, datagram or name lookup, the loopback included; no "
                 "read of the live tree, the data root, the real home or another process's /proc; no write outside its "
@@ -131,7 +143,7 @@ def _reply(raw: bytes, want_id: int) -> Dict[str, Any]:
 
 def _ask(pipes, want_id: int, method: str, params: Dict[str, Any], deadline: float) -> Dict[str, Any]:
     frame = {"jsonrpc": "2.0", "id": want_id, "method": method,
-             "params": dict(params, _meta={META_VERSION: REVISION})}
+             "params": dict(params, _meta=envelope())}
     if not pipes.send(json.dumps(frame, ensure_ascii=True, separators=(",", ":")).encode("ascii")):
         raise EOFError("the server stopped reading")
     while True:

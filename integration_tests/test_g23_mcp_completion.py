@@ -547,9 +547,12 @@ def test_w2914_no_credential_value_is_in_a_tracked_file_and_a_connector_row_come
     planted = '{"credential_ref": "WS_MCP_DOCS",\n "api_key": "' + "q" * 6 + "Z9" * 10 + '"}\n'
     assert X.credential_scan({"planted.json": planted}) == [{"path": "planted.json", "line": 2}]
     tools = [{"name": "list_items", "input_schema": {"type": "object", "properties": {}}}]
-    row = X.from_template("conn_tracker", "agentic_core.mcp.ref.tracker", tools, credential_ref="WS_MCP_TRACKER",
-                          publisher="a made-up publisher", licence="unread")
-    assert row["trust_class"] == "outside" and row["lifecycle"] == "proposed" and row["credential_ref"] == "WS_MCP_TRACKER"
+    #  G85 (FU-3022): the one name the launch hands from, WS_MCP_CREDENTIAL_<ROW ID>
+    row = X.from_template("conn_tracker", "agentic_core.mcp.ref.tracker", tools,
+                          credential_ref="WS_MCP_CREDENTIAL_CONN_TRACKER", publisher="a made-up publisher",
+                          licence="unread")
+    assert row["trust_class"] == "outside" and row["lifecycle"] == "proposed" and \
+        row["credential_ref"] == "WS_MCP_CREDENTIAL_CONN_TRACKER"
     with pytest.raises(SV.Malformed):
         X.from_template("conn_x", "agentic_core.mcp.ref.x", tools, credential_ref="sk-" + "a1" * 12,
                         publisher="p", licence="l")
