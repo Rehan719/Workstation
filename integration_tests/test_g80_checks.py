@@ -157,6 +157,89 @@ def test_fu3005_driven_the_checks_browser_asks_another_machine_nothing_even_wher
     assert proxy.seen == [], proxy.seen
 
 
+def test_fu3005_review1_a_checks_own_proxy_switch_is_refused_and_every_context_keeps_its_peers_here(tmp_path):
+    """G80 review 1 (FU-3005). Playwright puts a caller's own arguments after its --proxy-server, and Chromium keeps
+    the last: a check's '--proxy-server=...' sent the browser to the environment's proxy, which was sent its sign-in
+    CONNECTs (measured). L1 checkBrowserLaunch refuses each proxy switch of the caller's and ignoreDefaultArgs (which
+    drops the proxy switches); L2 each of the three checks wraps its browser in keepPeersHere right after the launch."""
+    for name in CHECKS:
+        code = _read(SCRIPTS / name)
+        launch = re.search(r"const browser = await chromium\.launch\(checkBrowserLaunch\([^\n]*\);\n(.*)\n", code)
+        assert launch and launch.group(1).startswith("keepPeersHere(browser);"), name
+        assert "{ checkBrowserLaunch, keepPeersHere } = await import('./check_browser_launch.mjs')" in code, name
+    node = _node()
+    if not node:
+        pytest.skip("node is not installed here")
+    probe = tmp_path / "refuse.mjs"
+    probe.write_text(
+        "const m = await import(process.argv[2]);\n"
+        "const out = {};\n"
+        "for (const o of [{ args: ['--proxy-server=http://127.0.0.1:9'] }, { args: ['--proxy-bypass-list=*'] },\n"
+        "  { args: ['--no-proxy-server'] }, { args: ['--proxy-pac-url=data:,'] }, { args: ['--proxy-auto-detect'] },\n"
+        "  { ignoreDefaultArgs: true }, { ignoreDefaultArgs: ['--proxy-bypass-list=<-loopback>'] }, { args: ['--x-kept'] }]) {\n"
+        "  try { m.checkBrowserLaunch(o); out[JSON.stringify(o)] = 'accepted'; } catch (e) { out[JSON.stringify(o)] = 'refused'; }\n"
+        "}\n"
+        "console.log(JSON.stringify(out));\n", encoding="utf-8")
+    r = subprocess.run([node, str(probe), (SCRIPTS / "check_browser_launch.mjs").as_uri()], capture_output=True,
+                       text=True, encoding="utf-8", timeout=60, cwd=str(tmp_path))
+    assert r.returncode == 0, r.stderr[-600:]
+    got = json.loads(r.stdout)
+    assert got.pop('{"args":["--x-kept"]}') == "accepted"
+    assert got and set(got.values()) == {"refused"}, got
+
+
+def test_fu3005_review1_driven_a_page_naming_a_stun_server_sends_it_nothing(tmp_path):
+    """G80 review 1 (FU-3005), driven where Playwright's Chromium is installed (skipped elsewhere). WebRTC's UDP never
+    goes through a proxy: a page that named a STUN server (an outside one, measured with strace: binding requests to the
+    named addresses and a DNS query for the named host) was sent UDP straight from this machine. Here the STUN server a
+    page names, in the constructor and in setConfiguration, is a UDP listener on this machine: through keepPeersHere it
+    is sent nothing and each connection is left with no ICE server (red without keepPeersHere: 10 binding requests)."""
+    node = _node()
+    if not node:
+        pytest.skip("node is not installed here")
+    probe = tmp_path / "stun.mjs"
+    probe.write_text(
+        "import { createRequire } from 'node:module';\n"
+        "import dgram from 'node:dgram';\n"
+        "import http from 'node:http';\n"
+        "let chromium;\n"
+        "try { ({ chromium } = createRequire(process.argv[2])('playwright')); } catch { process.exit(3); }\n"
+        "const m = await import(process.argv[3]);\n"
+        "const udp = dgram.createSocket('udp4'); const seen = [];\n"
+        "udp.on('message', (b) => seen.push(b.length));\n"
+        "await new Promise((r) => udp.bind(0, '127.0.0.1', r));\n"
+        "const stun = `stun:127.0.0.1:${udp.address().port}`;\n"
+        "const srv = http.createServer((q, s) => { s.setHeader('content-type', 'text/html'); s.end(`<script>\n"
+        "window.done = (async () => {\n"
+        "  const a = new RTCPeerConnection({ iceServers: [{ urls: '${stun}' }] }); a.createDataChannel('a');\n"
+        "  await a.setLocalDescription(await a.createOffer());\n"
+        "  const b = new RTCPeerConnection(); b.setConfiguration({ iceServers: [{ urls: '${stun}' }] }); b.createDataChannel('b');\n"
+        "  await b.setLocalDescription(await b.createOffer());\n"
+        "  await new Promise((r) => setTimeout(r, 4000));\n"
+        "  return [a.getConfiguration().iceServers.length, b.getConfiguration().iceServers.length];\n"
+        "})();\n"
+        "</script>`); });\n"
+        "await new Promise((r) => srv.listen(0, '127.0.0.1', r));\n"
+        "let b;\n"
+        "try { b = await chromium.launch(m.checkBrowserLaunch({ args: ['--disable-dev-shm-usage'] })); }\n"
+        "catch (e) { console.error(String(e)); process.exit(/Executable doesn't exist|browserType.launch/.test(String(e)) ? 3 : 4); }\n"
+        "m.keepPeersHere(b);\n"
+        "const p = await b.newPage();\n"
+        "await p.goto(`http://127.0.0.1:${srv.address().port}/`);\n"
+        "const servers = await p.evaluate(() => window.done);\n"
+        "await new Promise((r) => setTimeout(r, 500));\n"
+        "await b.close(); srv.close(); udp.close();\n"
+        "console.log(JSON.stringify({ servers, stun: seen.length }));\n", encoding="utf-8")
+    r = subprocess.run([node, str(probe), (SCRIPTS / "browser_smoke.mjs").as_uri(),
+                        (SCRIPTS / "check_browser_launch.mjs").as_uri()],
+                       capture_output=True, text=True, encoding="utf-8", timeout=120, cwd=str(tmp_path))
+    if r.returncode == 3:
+        pytest.skip("Playwright's Chromium is not installed here")
+    assert r.returncode == 0, r.stderr[-600:]
+    got = json.loads(r.stdout.strip().splitlines()[-1])
+    assert got == {"servers": [0, 0], "stun": 0}, got
+
+
 # --------------------------------------------------------------------------------------------------------------------
 #  FU-2993 (P5.1) - the checks answer the Qur'an text routes from the app's captures
 # --------------------------------------------------------------------------------------------------------------------
@@ -253,6 +336,58 @@ def test_fu3006_a_python_child_a_test_starts_is_refused_and_its_refusals_fail_th
     assert "SUITE_REFUSED_SOCKETS.extend((request.node.nodeid, a) for a in child_refusals_since(child_from)[0])" in fx
     assert fx.index("child_refusals_since") < fx.index("socket_refusal_verdict(request.node.nodeid, before)")
     #  this test's own child refusals are taken back, so its teardown does not fail it for the attempts it provoked
+    with open(cf.CHILD_RECORD["path"], "r+b") as f:
+        f.truncate(start)
+
+
+def _forked_dial(q):
+    import socket
+    s = socket.socket()
+    s.settimeout(3)
+    try:
+        s.connect(("192.0.2.7", 443))
+        q.put("reached")
+    except OSError as e:
+        q.put(type(e).__name__)                     # swallowed, as a library's retry loop would
+    finally:
+        s.close()
+
+
+def test_fu3006_review1_a_forked_childs_refusal_and_a_childs_reverse_lookup_are_counted(request):
+    """G80 review 1 (FU-3006). L1 a multiprocessing 'fork' child carries the parent's guard (refused) but appended the
+    refusal to its own copy of the list, so its swallowed attempt failed no test: it is now in the record file and read
+    back as the test's own; L2 a Python child's reverse lookup of another machine's address (a DNS query out) was let
+    through by the child guard (the parent's refuses it): now refused and recorded; this machine's address is not."""
+    import multiprocessing
+    cf = _cf(request)
+    start = cf.child_record_end()
+    ctx = multiprocessing.get_context("fork")
+    q = ctx.Queue()
+    p = ctx.Process(target=_forked_dial, args=(q,))
+    p.start()
+    p.join(60)
+    assert q.get(timeout=10) == "ConnectionRefusedError"
+    child = (
+        "import json, socket\n"
+        "out = {}\n"
+        "for k, fn in [('addr', lambda: socket.gethostbyaddr('192.0.2.9')),\n"
+        "              ('info', lambda: socket.getnameinfo(('192.0.2.10', 80), 0)),\n"
+        "              ('here', lambda: socket.getnameinfo(('127.0.0.1', 80), socket.NI_NUMERICHOST))]:\n"
+        "    try:\n"
+        "        fn(); out[k] = 'asked'\n"
+        "    except Exception as e:\n"
+        "        out[k] = type(e).__name__ + ': ' + str(e)[:80]\n"
+        "print(json.dumps(out))\n")
+    r = subprocess.run([sys.executable, "-c", child], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr[-800:]
+    got = json.loads(r.stdout.strip().splitlines()[-1])
+    assert got["addr"].startswith("herror") and "no other machine's address" in got["addr"], got
+    assert got["info"].startswith("herror") and "no other machine's address" in got["info"], got
+    assert got["here"] == "asked", got
+    seen, _end = cf.child_refusals_since(start)
+    assert any("192.0.2.7" in x for x in seen), seen
+    assert any("192.0.2.9" in x for x in seen) and any("192.0.2.10" in x for x in seen), seen
+    #  this test's own provoked refusals are taken back, so its teardown does not fail it
     with open(cf.CHILD_RECORD["path"], "r+b") as f:
         f.truncate(start)
 

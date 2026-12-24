@@ -31,8 +31,18 @@ export const QUIET_ARGS = [
   '--no-service-autorun',
 ];
 
+//  G80 review 1 - a switch of the caller's that would take the closed proxy away. Playwright puts the caller's own
+//  arguments AFTER its --proxy-server and --proxy-bypass-list, and Chromium keeps the last of a switch it is given twice,
+//  so a caller's '--proxy-server=...' (or '--proxy-bypass-list=*', '--no-proxy-server') sent the browser straight to
+//  the environment's proxy, which carried its sign-in requests outward; ignoreDefaultArgs drops the proxy switches too.
+//  Each is refused, not quietly dropped.
+export const PROXY_SWITCH = /^--(no-proxy-server|proxy-server|proxy-bypass-list|proxy-pac-url|proxy-auto-detect|winhttp-proxy-resolver)(=|$)/i;
+
 //  the launch options for a check's browser: the caller's own arguments kept, the quiet ones added, the proxy closed
 export function checkBrowserLaunch(opts = {}) {
+  if (opts.ignoreDefaultArgs) throw new Error('checkBrowserLaunch: ignoreDefaultArgs would drop the closed proxy');
+  const taken = (opts.args || []).filter((a) => PROXY_SWITCH.test(String(a)));
+  if (taken.length) throw new Error(`checkBrowserLaunch: a check's own proxy switch would take the closed proxy away: ${taken.join(' ')}`);
   const args = [...(opts.args || [])];
   for (const a of QUIET_ARGS) if (!args.includes(a)) args.push(a);
   return {
@@ -41,4 +51,48 @@ export function checkBrowserLaunch(opts = {}) {
     proxy: { server: NO_WAY_OUT, bypass: BYPASS },
     ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
   };
+}
+
+/**
+ * G80 review 1 - WEBRTC'S UDP DOES NOT GO THROUGH A PROXY. A page that names a STUN or TURN server (an
+ * RTCPeerConnection's iceServers) had Chromium look its name up and send it UDP straight from this machine, the closed
+ * proxy never asked (measured: STUN binding requests to the named addresses and a DNS query for the named host).
+ * Chromium's --force-webrtc-ip-handling-policy is not honoured by this build, so every context of a check's browser
+ * gets PEERS_STAY_HERE first: a peer connection is made, and re-configured, with no ICE server, so it gathers only
+ * this machine's own candidates (the app's own LiveMeeting and live room already ask for none, so they behave as
+ * before). keepPeersHere wraps the browser's newContext (browser.newPage goes through it too).
+ * NOT COVERED: an iframe's window created and read before the script has run in it.
+ */
+export function PEERS_STAY_HERE() {
+  const Native = globalThis.RTCPeerConnection;
+  if (typeof Native !== 'function' || Native.__peersStayHere) return;
+  const none = (cfg) => Object.assign({}, cfg || {}, { iceServers: [] });
+  const setConfiguration = Native.prototype.setConfiguration;
+  function RTCPeerConnection(cfg, ...rest) {
+    if (!new.target) throw new TypeError("Failed to construct 'RTCPeerConnection': Please use the 'new' operator");
+    return Reflect.construct(Native, [none(cfg), ...rest], new.target === RTCPeerConnection ? Native : new.target);
+  }
+  RTCPeerConnection.prototype = Native.prototype;
+  Object.defineProperty(RTCPeerConnection, '__peersStayHere', { value: true });
+  for (const k of Object.getOwnPropertyNames(Native)) {
+    if (!(k in RTCPeerConnection)) try { RTCPeerConnection[k] = Native[k]; } catch (e) { /* a fixed property */ }
+  }
+  Object.defineProperty(Native.prototype, 'constructor', { value: RTCPeerConnection, writable: true, configurable: true });
+  if (setConfiguration) {
+    Object.defineProperty(Native.prototype, 'setConfiguration', {
+      value: function (cfg) { return setConfiguration.call(this, none(cfg)); }, writable: true, configurable: true,
+    });
+  }
+  globalThis.RTCPeerConnection = RTCPeerConnection;
+  if ('webkitRTCPeerConnection' in globalThis) globalThis.webkitRTCPeerConnection = RTCPeerConnection;
+}
+
+export function keepPeersHere(browser) {
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (...a) => {
+    const ctx = await newContext(...a);
+    await ctx.addInitScript(PEERS_STAY_HERE);
+    return ctx;
+  };
+  return browser;
 }

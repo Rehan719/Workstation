@@ -450,6 +450,19 @@ def _no_test_opens_a_socket_to_another_machine():
     have_path = [x for x in (os.environ.get("PYTHONPATH") or "").split(os.pathsep) if x]
     mp.setenv("PYTHONPATH", os.pathsep.join([CHILD_GUARD_DIR] + [x for x in have_path if x != CHILD_GUARD_DIR]))
     real_connect, real_connect_ex, real_sendto = _so.socket.connect, _so.socket.connect_ex, _so.socket.sendto
+    session_pid = os.getpid()
+
+    #  G80 review 1 - A FORKED CHILD carries this guard (its refusal stands) but appends to its own copy of the list, so a
+    #  multiprocessing 'fork' child's swallowed attempt failed no test: a refusal in another process is written to the
+    #  children's record file too, as the sitecustomize writes one
+    def _refused(what):
+        SUITE_REFUSED_SOCKETS.append((_SOCKET_TEST["id"], what))
+        if os.getpid() != session_pid and CHILD_RECORD["path"]:
+            try:
+                with open(CHILD_RECORD["path"], "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"pid": os.getpid(), "address": what}) + "\n")
+            except OSError:
+                pass
 
     #  before refusing, the call's own audit event is raised, as the C call would raise it first: an in-process block a
     #  test is driving (the preview's outbound block, w3400) then refuses with its own answer, and this guard records
@@ -458,7 +471,7 @@ def _no_test_opens_a_socket_to_another_machine():
         if socket_address_is_this_machine(sock.family, address, proxies):
             return
         _sys.audit(event, sock, address)
-        SUITE_REFUSED_SOCKETS.append((_SOCKET_TEST["id"], repr(address)))
+        _refused(repr(address))
         raise ConnectionRefusedError(f"the test suite opens no socket to another machine: {address!r} was refused "
                                      f"(test {_SOCKET_TEST['id']})")
 
@@ -499,7 +512,7 @@ def _no_test_opens_a_socket_to_another_machine():
             pass
         if audit:
             _sys.audit(*audit)
-        SUITE_REFUSED_SOCKETS.append((_SOCKET_TEST["id"], repr((name, port))))
+        _refused(repr((name, port)))
         raise _so.gaierror(_so.EAI_NONAME, f"the test suite looks up no other machine's name: {name!r} was refused "
                                            f"(test {_SOCKET_TEST['id']})")
 
@@ -524,7 +537,7 @@ def _no_test_opens_a_socket_to_another_machine():
         if socket_address_is_this_machine(_so.AF_INET6 if ip.version == 6 else _so.AF_INET, (name, 0)):
             return
         _sys.audit(*audit)
-        SUITE_REFUSED_SOCKETS.append((_SOCKET_TEST["id"], repr((name, None))))
+        _refused(repr((name, None)))
         raise _so.herror(1, f"the test suite looks up no other machine's address: {name!r} was refused "
                             f"(test {_SOCKET_TEST['id']})")
 

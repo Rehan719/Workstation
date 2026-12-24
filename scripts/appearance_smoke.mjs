@@ -97,8 +97,9 @@ const started = Date.now();
 const { chromium } = await import('playwright');
 const { standInQuranText } = await import('./qep_text_stood_in.mjs');
 //  G80 (FU-3005) - its own Chromium connects nowhere outside this machine (scripts/check_browser_launch.mjs)
-const { checkBrowserLaunch } = await import('./check_browser_launch.mjs');
+const { checkBrowserLaunch, keepPeersHere } = await import('./check_browser_launch.mjs');
 const browser = await chromium.launch(checkBrowserLaunch({ args: ['--disable-dev-shm-usage'] }));
+keepPeersHere(browser);           //  G80 review 1: a peer connection asks no STUN/TURN server (its UDP skips the proxy)
 const failures = [];
 const passed = Object.fromEntries(CHECKS.map((c) => [c, 0]));
 const notMeasurable = { count: 0 };

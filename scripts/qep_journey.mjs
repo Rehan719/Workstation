@@ -84,8 +84,9 @@ const textAnswered = [];
 const { chromium } = await import('playwright');
 //  --disable-dev-shm-usage: a container's small shared memory crashed the page mid-run (found driving it, 29 Nov)
 //  G80 (FU-3005) - its own Chromium connects nowhere outside this machine (scripts/check_browser_launch.mjs)
-const { checkBrowserLaunch } = await import('./check_browser_launch.mjs');
+const { checkBrowserLaunch, keepPeersHere } = await import('./check_browser_launch.mjs');
 const browser = await chromium.launch(checkBrowserLaunch({ args: ['--disable-dev-shm-usage'] }));
+keepPeersHere(browser);           //  G80 review 1: a peer connection asks no STUN/TURN server (its UDP skips the proxy)
 const failed = [];
 
 async function run(width) {

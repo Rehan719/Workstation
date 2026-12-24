@@ -14,8 +14,9 @@ checks its own sockets the same way:
 It does nothing without WORKSTATION_SUITE_CHILD_RECORD in the environment, so a child of anything else is unchanged;
 and it then hands over to the sitecustomize it stands in front of (the interpreter's own, if any).
 NOT COVERED (FU-3006's remainder, said so): a child that is not Python (curl, node, a compiled program), and a Python
-child started with -I, -E or -S or with an environment that drops PYTHONPATH; those need an OS-level network
-namespace or firewall for the test run.
+child started with -I, -E or -S or with an environment that drops PYTHONPATH, and a socket a Python child opens below the
+socket module (the _socket module itself, a C extension's own sockets); those need an OS-level network namespace or
+firewall for the test run.
 """
 import os as _os
 
@@ -128,6 +129,31 @@ def _install():
         name_check(host)
         return real_gethostbyname_ex(host)
     _so.getaddrinfo, _so.gethostbyname, _so.gethostbyname_ex = getaddrinfo, gethostbyname, gethostbyname_ex
+
+    #  G80 review 1 - a reverse lookup of another machine's address asks the resolver too (the parent's guard refuses
+    #  it; a child's was let through)
+    real_gethostbyaddr, real_getnameinfo = _so.gethostbyaddr, _so.getnameinfo
+
+    def reverse_check(addr):
+        name = str(addr).lower().strip("[]")
+        try:
+            ipaddress.ip_address(name.split("%")[0])
+        except ValueError:
+            return name_check(addr)
+        if this_machine(None, (name, 0)):
+            return
+        record(repr((name, None)))
+        raise _so.herror(1, f"a test's child process looks up no other machine's address: {name!r} was refused")
+
+    def gethostbyaddr(addr):
+        reverse_check(addr)
+        return real_gethostbyaddr(addr)
+
+    def getnameinfo(sockaddr, flags):
+        if not flags & _so.NI_NUMERICHOST:
+            reverse_check(sockaddr[0])
+        return real_getnameinfo(sockaddr, flags)
+    _so.gethostbyaddr, _so.getnameinfo = gethostbyaddr, getnameinfo
     sys.modules.setdefault("_workstation_suite_child_guard", sys.modules.get(__name__))
 
 
