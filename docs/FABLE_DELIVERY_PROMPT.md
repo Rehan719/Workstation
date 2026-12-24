@@ -12613,6 +12613,10 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
       clearance) and keeps their outcomes (integration_tests/fixtures/science_demos.json). Clause 4: the completion
       record below; the AI tester's science role runs after build complete. Held by test_w2328_ and test_w2329_, blinds
       red.
+      COMPLETION RECORD (landing of merged round G83, 2026-12-24): FU-2820, the item's last open row, closed
+      at that landing: GET /api/v1/science/gmp/panel and ScienceGmp.tsx show the roster, the records and the signing
+      to the administrator and the bound signatories only (HS-7, H69); another account reads nothing. Held by
+      test_g83_p1025_ and ScienceGmp.g83.test.tsx, beside test_w2328_ and test_w2329_. Marked done at G83's landing.
  P10 COMPLETION RECORD (merged round G40, 2026-12-13). The guards each item's record cites: P10.1 test_w2300_; P10.2
    test_w2301_; P10.3 test_w2302_; P10.4 test_w2303_; P10.5 test_w2304_; P10.6 test_w2305_; P10.7 test_w2306_; P10.8
    test_w2307_; P10.9 test_w2308_; P10.10 test_w2309_; P10.11 test_w2310_ and test_w2311_; P10.12 test_w2312_ and
@@ -12629,6 +12633,8 @@ PHASE P10 — SCIENCE THAT RETRIEVES, VERIFIES, COMPUTES AND SAYS WHAT IT DID (T
    providers and their terms), FU-2737 and FU-2738 (the reference sources and the held providers' terms), FU-2522
    (statsmodels, Pint, SymPy after launch) and FU-2727 (the appraisal forms). Nothing of P10 is released to the public
    by a round.
+   Marked at the landing of merged round G83, 24 Dec 2026: P10.25 (FU-2820 closed: the GMP panel, HS-7, held for
+   the administrator and the bound signatories, test_g83_p1025_) and P10.4 (FU-3027 closed, test_g83_p104_).
  COMPLETE when P10.1-P10.25 hold, each item's completion record cites every guard, and every hold this phase built is a
    row of docs/HOLDS_REGISTER.json with its site; nothing in it is released to the public by a round; the CUS
    increments item is built after the Owner's Gate-4 clearance, and the audit waits for it unless the Owner's explicit

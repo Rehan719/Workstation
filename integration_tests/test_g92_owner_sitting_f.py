@@ -75,8 +75,11 @@ def test_g92_f1_the_calibration_rows_record_the_sitting_and_stay_open():
     for words in ("G92 (2026-12-23)", "cannot run the Law or Education", "NOT MEASURED", "roughly 5 GB",
                   "2.7 GB more for a 21,000 context", "Law 20,782 (case K06)", "Education 16,847 (case K07)"):
         assert words in b["note"], words
-    #  no model's tag is typed (the report's tags are not copied)
-    assert "llama3.2:" not in a["note"] + b["note"]
+    #  no model's tag is typed (the report's tags are not copied). CHANGED ON PURPOSE (batch 2's review, 2026-12-24):
+    #  read by the platform's own model-id shapes rather than a typed tag, which test_w2002_'s census counts as a model
+    #  id in a tracked file
+    from agentic_core import model_tag
+    assert not model_tag.MODEL_ID.search(a["note"] + b["note"]), model_tag.MODEL_ID.findall(a["note"] + b["note"])
 
 
 # ── F2 ───────────────────────────────────────────────────────────────────────────────────────────────────────────
