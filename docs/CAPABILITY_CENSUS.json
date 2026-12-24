@@ -6137,7 +6137,7 @@
     "agentic_core/api/heartbeat.py#GET /api/v1/organism/jobs",
     "agentic_core/route_inventory.py#mounted_paths",
     "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
-    "agentic_core/api/resource_fabric.py#_REGISTRY sandbox"
+    "agentic_core/api/resource_fabric.py#_REGISTRY protocol_acp_turn"
    ],
    "exists": true,
    "reached": "GET /api/v1/organism/jobs",
@@ -6147,8 +6147,8 @@
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
-   "nature": "real",
-   "nature_basis": "the endpoint of resource:sandbox: the fabric's handler kind facility_run, whose output the fabric describes as: ran its engine and produced this output"
+   "nature": "narrative",
+   "nature_basis": "the endpoint of resource:protocol_acp_turn: the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
   },
   {
    "id": "route:GET /api/v1/organism/ledger",
@@ -27256,6 +27256,114 @@
     "determinism": "deterministic",
     "licence_ref": "not checked",
     "data_class": "person_entered",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:protocol_a2a_task",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "A2A task (a peer's, a person admitted)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY protocol_a2a_task",
+    "agentic_core/api/instrument_cell.py#availability's reading of protocol_a2a_task (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/jobs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "peer_material",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:protocol_acp_turn",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "ACP turn (a coding agent in its box)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY protocol_acp_turn",
+    "agentic_core/api/instrument_cell.py#availability's reading of protocol_acp_turn (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/jobs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "repository_text",
+    "verification": [
+     "resource_outcome",
+     "served_by",
+     "duration",
+     "calls"
+    ]
+   }
+  },
+  {
+   "id": "resource:protocol_agui_run",
+   "kind": "resource",
+   "owner": "agentic_core.api.resource_fabric",
+   "what": "AG-UI run (a peer's, under its delegation)",
+   "sources": [
+    "agentic_core/api/resource_fabric.py#_REGISTRY protocol_agui_run",
+    "agentic_core/api/instrument_cell.py#availability's reading of protocol_agui_run (handler branch, handler kind)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/organism/jobs",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "it declares no completion or model need, and what its engine calls once started is not declared (the fabric's own scope)",
+   "nature": "narrative",
+   "nature_basis": "the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)",
+   "lab": {
+    "hardware": {
+     "cpu": true,
+     "gpu": "none",
+     "memory_floor_mb": null,
+     "memory_basis": "not measured: no run of this resource has had its own memory measured"
+    },
+    "determinism": "deterministic",
+    "licence_ref": "not checked",
+    "data_class": "peer_material",
     "verification": [
      "resource_outcome",
      "served_by",
@@ -81855,7 +81963,11 @@
      "agentic_core/adapters/agents/kit.py",
      "agentic_core/api/commissions.py",
      "agentic_core/config.py",
-     "agentic_core/interop/acp_client/session.py"
+     "agentic_core/interop/acp_client/session.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/delegation.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/organism/jobs.py"
     ],
     "stores": [
      "store:agents/acp_runs.json"
@@ -81904,6 +82016,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/api/instrument_cell.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/assurance/entity.py",
      "agentic_core/auth/owner_ids.py",
@@ -81963,6 +82076,8 @@
     "file": "agentic_core/interop/agui/remote.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/interop/a2a/tasks.py",
      "agentic_core/interop/admit.py",
      "agentic_core/interop/agui/adapter.py",
      "agentic_core/interop/agui/events.py",
@@ -81970,7 +82085,8 @@
      "agentic_core/interop/delegation.py",
      "agentic_core/interop/listener_app.py",
      "agentic_core/interop/peer_auth.py",
-     "agentic_core/ops/approvals.py"
+     "agentic_core/ops/approvals.py",
+     "agentic_core/organism/jobs.py"
     ],
     "stores": []
    },
@@ -82207,6 +82323,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/ai/spend_ledger.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
@@ -84572,6 +84689,9 @@
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/api/commissions.py",
      "agentic_core/config.py",
+     "agentic_core/interop/a2a/tasks.py",
+     "agentic_core/interop/acp_client/cascade.py",
+     "agentic_core/interop/agui/remote.py",
      "agentic_core/interop/delegation.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/mcp/tasks.py",

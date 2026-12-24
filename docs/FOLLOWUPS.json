@@ -45170,7 +45170,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "G27 (W3322, 2026-12-20) built the ACP client: clauses (1)-(7) driven by test_w3322_ (integration_tests/test_g27_agents.py); the item stays open on FU-2840, FU-2952 and FU-2953.",
+      "note": "G27 (W3322, 2026-12-20) built the ACP client: clauses (1)-(7) driven by test_w3322_ (integration_tests/test_g27_agents.py); the item stays open on FU-2840, FU-2952 and FU-2953. FU-2952 closed under W3414 and FU-2953 under W3413; G86 (merged round, 2026-12-24) BUILT FU-2999, the last part of FU-2840: to close at G86's landing with them, its clauses (1)-(7) still driven by test_w3322_, whose recorded turn now runs as the admitted job acp.turn.",
       "slot_source": "W3301 charters P17.22 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -46269,7 +46269,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "G26 (W3307, 2026-12-13) served A2A's first act through the order: a peer's task is a proposal admitted without a delegation and, once a person approves it, admitted again with the person's root delegation (zero spend, depth 1, no child). Its a2a.input clearance is claimed by the task's own give_input (a person's exact decision), not by a CLEARANCE row; A2A's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2851 (P17.11). Reslotted to P17.14 for AG-UI's and ACP's parts. G21 (W3313, W3317, 2026-12-18) served AG-UI's acts through the order: a remote run is admitted WITH the peer's delegation (admit.DELEGATED_ACTS: the delegation step, single use, the job agui.run enqueued, its switch off), its reads and re-checks as proposals (admit.PROPOSALS[\"AG_UI\"]); its agui.interrupt is claimed by the run's own re-check (adapter.recheck: a person's exact decision, single use), as A2A's a2a.input is, not by a CLEARANCE row. AG-UI's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2881 (P17.16). Reslotted to P17.22 for ACP's part (AP-23). G73 (merged round, 2026-12-22) built ACP's part as far as an act is served: the chain's ceilings flow into every protocol job's N04 limits at the durable step (delegation.job_limits: work units the job's tool calls, seconds no later than the chain's deadline, never above the kind's), and into the spend ledger (ai/spend_ledger.reserve reads delegation.spend_max for a call commissioned by a delegation: the chain's budget in pence, nothing across currencies; it only lowers the commission's maximum, the cap untouched); ACP's run clearance row (admit.RUN_CLEARANCE: acp.turn -> acp.permission, claimed by the session's through_approvals, as agui.interrupt and a2a.input are by theirs; CLEARANCE at admission stays empty). Held by test_g73_fu2840_. NOT done: no ACP turn is yet admitted through the order (the cascade's legs run on the commission, not a delegation) and so no fabric registration is named for it: FU-2999.",
+      "note": "G26 (W3307, 2026-12-13) served A2A's first act through the order: a peer's task is a proposal admitted without a delegation and, once a person approves it, admitted again with the person's root delegation (zero spend, depth 1, no child). Its a2a.input clearance is claimed by the task's own give_input (a person's exact decision), not by a CLEARANCE row; A2A's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2851 (P17.11). Reslotted to P17.14 for AG-UI's and ACP's parts. G21 (W3313, W3317, 2026-12-18) served AG-UI's acts through the order: a remote run is admitted WITH the peer's delegation (admit.DELEGATED_ACTS: the delegation step, single use, the job agui.run enqueued, its switch off), its reads and re-checks as proposals (admit.PROPOSALS[\"AG_UI\"]); its agui.interrupt is claimed by the run's own re-check (adapter.recheck: a person's exact decision, single use), as A2A's a2a.input is, not by a CLEARANCE row. AG-UI's runner, which names the registration and carries the ceilings into the job's limits and the spend ledger, is FU-2881 (P17.16). Reslotted to P17.22 for ACP's part (AP-23). G73 (merged round, 2026-12-22) built ACP's part as far as an act is served: the chain's ceilings flow into every protocol job's N04 limits at the durable step (delegation.job_limits: work units the job's tool calls, seconds no later than the chain's deadline, never above the kind's), and into the spend ledger (ai/spend_ledger.reserve reads delegation.spend_max for a call commissioned by a delegation: the chain's budget in pence, nothing across currencies; it only lowers the commission's maximum, the cap untouched); ACP's run clearance row (admit.RUN_CLEARANCE: acp.turn -> acp.permission, claimed by the session's through_approvals, as agui.interrupt and a2a.input are by theirs; CLEARANCE at admission stays empty). Held by test_g73_fu2840_. NOT done: no ACP turn is yet admitted through the order (the cascade's legs run on the commission, not a delegation) and so no fabric registration is named for it: FU-2999. G86 (merged round, 2026-12-24) BUILT the last parts, to close at G86's landing under its round id with FU-2851, FU-2881 and FU-2999: A2A's task, AG-UI's run and ACP's turn each name the fabric registration they run (admit.RUNS), read at the capability and appraisal steps at admission and before every side effect, and carry the chain's ceilings (delegation.carried).",
       "slot_source": "G19 placed it on P17.8; G26 reslotted it to P17.14 (AG-UI), the next round serving acts through the order, its A2A part done or carried by FU-2851; G21 reslotted it to P17.22 (ACP, AP-23), its A2A and AG-UI parts done or carried by FU-2851 and FU-2881"
     },
     {
@@ -46482,7 +46482,7 @@
       "slot": "P17.11",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G86 (merged round, 2026-12-24) BUILT it, to close at G86's landing under its round id. agentic_core/interop/a2a/tasks.py run_job and feed, registered in organism/jobs.py (RUNNERS and FEEDERS a2a.task; the switch auto_a2a_task the Owner's, off). With it on, each beat takes up every task a person has decided and ends each whose job ended without it. The runner reads delegation.carried (the job's limits inside the chain's ceilings; the spend ledger's cap for the delegation read, nothing reserved), and takes every step through admit.run or admit.revalidate, which reads the registration it runs (protocol_a2a_task) at the capability and appraisal steps. The model step is only through the gateway, which refuses peer material: a run ends FAILED with the platform's own fixed notice, no model asked. Held by test_g86_fu2851_ and test_g86_admit_ (blinds B1-B11).",
       "slot_source": "G26 places it on P17.11 (entities as A2A agents), the next round that runs an A2A task's work"
     },
     {
@@ -47233,7 +47233,7 @@
       "owner_gated": false,
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G86 (merged round, 2026-12-24) BUILT it, to close at G86's landing under its round id. agentic_core/interop/agui/remote.py run_job (RUNNERS agui.run; the switch auto_agui_run the Owner's, off): the admission read again from the run's own log (its digest recomputed), the registration protocol_agui_run, delegation.carried, every event through log.append inside admit.run (TEXT_MESSAGE_START, CONTENT, END and the run's ending); no tool is declared for a peer's run, so no TOOL_CALL is written; the model step is A2A's, only through the gateway, which refuses peer material. The same request again is the same run. Held by test_g86_fu2881_ (blinds B12-B17).",
       "id": "FU-2881",
       "title": "AG-UI's run runner: the agui.run job names its fabric registration and carries the delegation's ceilings into its limits and the spend ledger",
       "why": "G21 (W3317) admits a remote AG-UI run under the peer's delegation and enqueues the N04 job agui.run, whose switch is off and which has no runner, so a run waits in its log (CUSTOM ws.queued) and nothing runs. ACCEPT: a runner for agui.run that revalidates the admission before each side effect (admit.run), names the fabric registration it runs (the capability and appraisal steps read it), carries the chain's ceilings into the job's limits and the gateway's spend ledger (the 20 pound cap untouched), writes the run's events through log.append (TEXT_MESSAGE_*, a tool call only as this platform declares it) and reaches a model only through the gateway, which refuses peer material; each driven red by its guard.",
@@ -47252,7 +47252,7 @@
       "owner_gated": false,
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G86 (merged round, 2026-12-24) BUILT it, to close at G86's landing under its round id. agui/adapter.py Projection: a frame that is only text is TEXT_MESSAGE_START, CONTENT and END, a stage's frame inside STEP_STARTED and STEP_FINISHED with its text a message of its own; lib/agui.ts hands the same text to each page as before. ONE CLAUSE IS NOT BUILT: the pages' form (an answer to a request without the AG-UI header) is not retired, because about a hundred guards and any direct reader still ask for it: FU-3064. Held by test_g86_fu2882_ (blinds B18-B22), test_w3313_ and two cases of agui.test.ts (not run in this run: no node modules).",
       "id": "FU-2882",
       "title": "The routes' frames reach AG-UI as CUSTOM ws.frame events: project their text onto the TEXT_MESSAGE family once no page reads the frames",
       "why": "G21 (W3313) answers every streaming route through adapter.respond: in AG-UI each frame of the route's own answer is a CUSTOM ws.frame event (the pages read those frames as before), and the two live feeds (the agent hub's and a channel's stream) are answered as feeds, with ids for the connection and nothing kept, in the pages' form unchanged. ACCEPT: once lib/stream.ts is removed and every reader reads AG-UI (AP-16), each route's text frames are TEXT_MESSAGE_START/CONTENT/END (the same text, a fixture compared), stages as STEP_STARTED/FINISHED, the pages' form retired; driven red by its guard.",
@@ -49713,7 +49713,7 @@
       "slot": "P17.22",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G86 (merged round, 2026-12-24) BUILT it, to close at G86's landing under its round id. acp_client/cascade.py: ask() files a person's protocol.delegate for one exact turn (the digest of the commission, the agent, the prompt and its class), delegate() issues the single-use delegation, run() only admits it (internal ingress, job acp.turn, the registration protocol_acp_turn) and run_job, the acp.turn runner (the switch auto_acp_turn the Owner's, off), revalidates and counts the opening, the prompt, each write, terminal and question; a stop, a limit or a revocation closes the session and is recorded. Held by test_g86_fu2999_ and test_w3322_ (blinds B23-B30).",
       "slot_source": "P17.22 (AP-23): FU-2840's remaining ACP part",
       "tier": 2
     },
@@ -49800,7 +49800,7 @@
       "slot": "P17.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G86 (merged round, 2026-12-24) BUILT it, to close at G86's landing under its round id. P17.14's ACCEPT read clause by clause against the tree and its guards, each guard seen red on a defect put back (blinds R1-R6), and its completion record written on the item. The item is not marked done here: a row still open on a marked item is refused by the register's check, so the landing closes this row and marks P17.14 done W3313.",
       "tier": 2,
       "slot_source": "P17.14: its own completion record (G64's records pass)"
     },
@@ -51132,6 +51132,83 @@
       "close_note": "G98 review 1: agentic_core/lab/verifiers.py composition_recorded fails an answer that names no run (None or empty), so a row naming none is no longer its match; plant AE03-P2 holds that state; docs/AGENT_ENVIRONMENTS.json moves to version 3 with the verifier's new digest; the harness's own condition also asks the run id be given (it matched an empty id with an empty one). Held by test_w3013_the_harnesss_conditions_are_its_own_and_read_every_plant_and_reference. Learned: nothing new was learned (Closed by G98's review 1 as W3013, the item's chartered id; given the round's own id W3439 at batch 3's landing.)",
       "closed_on": "2026-12-24",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3064",
+      "title": "The pages' form of a streamed answer is not retired: a request without the AG-UI header is still answered in the route's own frames",
+      "why": "G86 (FU-2882) sends every route's text as TEXT_MESSAGE events and its stages as STEP events to a reader that asks for AG-UI, and every page of the app does. A request without the header is still answered in the route's own frames (adapter._pages_form): about a hundred guards of the spine read them, and a direct reader of the API may. Retiring it changes what a route answers to a caller that names no form. ACCEPT: a streaming route answers AG-UI whatever the header says, or refuses a request that does not ask for it, in one place (adapter.respond); the guards that read the old frames read the events; lib/agui.ts loses its branch for the pages' form; driven red by its guard.",
+      "source": "G86 (merged round, 2026-12-24: agent protocols 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/interop/agui/adapter.py",
+        "apps/workstation-superapp/src/lib/agui.ts",
+        "integration_tests/test_mvp_spine.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "FU-2882's own last clause, on the item it rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-3065",
+      "title": "The gateway names no commission to the spend ledger, so an outside call made inside a protocol job would not be held within its delegation's budget",
+      "why": "G73 taught ai/spend_ledger.reserve to hold a call commissioned by a delegation within its chain's budget, but admit_call, the gateway's only way in, calls reserve with no commission. G86's three runners read the delegation's cap (delegation.carried) and keep the peers' model step on the platform (data_class.kept_here), so no outside call is made for one today; the first job that may make one would be held by the Owner's period ceiling (the 20 pound cap) and not by its own delegation's budget. ACCEPT: a call the gateway makes inside a protocol job names that job's delegation to reserve(), refused when the delegation has no budget; the 20 pound cap untouched; driven red by its guard.",
+      "source": "G86 (merged round, 2026-12-24: agent protocols 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/ai/spend_ledger.py",
+        "agentic_core/ai/gateway.py",
+        "agentic_core/interop/delegation.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.38",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.38 is where an outside peer's work could first cost money; it must hold before that switch",
+      "tier": 2
+    },
+    {
+      "id": "FU-3066",
+      "title": "What class an answer made from a peer's material carries is not ruled, so no such answer ever leaves",
+      "why": "G86's runners declare an answer a model made from a peer's words peer_material, which data_class never lets off the platform, so an A2A task or a remote AG-UI run could not be answered even if a model were allowed to read it (today the gateway refuses that first). The safe reading was taken. ACCEPT: the Owner's dated ruling of the class such an answer carries is recorded and read in one place (a2a/tasks.ANSWER_CLASS), or this row records that none ever leaves; driven red by its guard.",
+      "source": "G86 (merged round, 2026-12-24: agent protocols 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/interop/a2a/tasks.py",
+        "agentic_core/interop/agui/remote.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P17.37",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.37 switches the listeners on: a peer's answer is first possible there",
+      "tier": 3
+    },
+    {
+      "id": "FU-3067",
+      "title": "A coding agent's turn waits in one process's memory, and no page asks a person for it",
+      "why": "G86 (FU-2999) keeps an admitted turn's prompt and its session's opener in the memory of the process that admitted it (never on disk: the run's record keeps no prompt), so a restart, or a job leased by another process, refuses the turn and the person's single-use delegation is spent; and ask() is called by no page or route, so the person approving sees the commission, the agent and the prompt's length and digest on the approvals page, not its words. ACCEPT: a person asks for a turn on a page that shows them the exact prompt their approval is bound to, and the turn runs in the process that holds it or says before the approval that it cannot; driven red by its guard.",
+      "source": "G86 (merged round, 2026-12-24: agent protocols 4)",
+      "found": "2026-12-24",
+      "files": [
+        "agentic_core/interop/acp_client/cascade.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.37",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "no agent runs before the Owner's switches; P17.37 is the ACP faces' activation item",
+      "tier": 2
     }
   ],
   "routes": [

@@ -820,6 +820,31 @@ def test_w3322_the_snoop_and_every_escape_under_an_acp_agent_are_refused_in_the_
     assert g27["spy"] == []
 
 
+def _delegated_turn(g27, cid, agent, words, opener):
+    """CHANGED ON PURPOSE (G86, FU-2999): a turn runs only as the N04 job acp.turn, admitted under a person's delegation
+    of that exact turn (asked, decided at a faked console, issued). Returns (the job as it ended, the record kept)."""
+    import asyncio
+    from agentic_core.interop.acp_client import cascade as C
+    from agentic_core.mcp import grants as G
+    from agentic_core.ops import approvals as A
+    from agentic_core.organism import jobs as J
+    g27["mp"].setenv("AUTH_ENABLED", "false")
+    g27["mp"].setattr(G, "terminal_refusal", lambda *a, **k: None)
+    g27["mp"].setattr(A, "store_path", lambda: g27["tmp"] / "g27_approvals.json")
+    g27["mp"].setattr(J, "jobs_dir", lambda: g27["tmp"] / "g27_jobs")
+    (g27["tmp"] / "g27_jobs").mkdir(exist_ok=True)
+    asked = asyncio.run(C.ask(cid, agent, words))
+    from agentic_core.api import change_control as CC
+    p, _ = A.payload_of(CC._load_change(asked["approval_id"]))
+    A.console_decide(asked["approval_id"], "approve", A.digest(p), env={}, isatty=lambda fd: True,
+                     ttyname=lambda fd: "/dev/pts/g27")
+    got = C.run(cid, agent, words, open_session=opener, delegation_id=C.delegate(asked))
+    job = J.claim(["acp.turn"], switch_on=lambda s: True)
+    assert job["id"] == got["job"], (job, got)
+    asyncio.run(J.run(job))
+    return J.fold(J.read_rows())[job["id"]], C.runs()[-1]
+
+
 def test_w3322_the_cascade_records_each_run_with_the_verifiers_verdict_and_promotes_nothing(g27):
     """P17.22 ACCEPT 6 and 7; AP-25 folded in.
     L1 a commission reaches an agent only on a leg (ATS, labs, QMS, Change Control), of the platform's scope and in
@@ -867,7 +892,8 @@ def test_w3322_the_cascade_records_each_run_with_the_verifiers_verdict_and_promo
     assert opened == []
     assert C.leg_of(cms["cm-0000000000a5"]) == "labs"
     #  L2
-    rec = C.run("cm-0000000000a1", A, WORDS, open_session=good)
+    ended, rec = _delegated_turn(g27, "cm-0000000000a1", A, WORDS, good)
+    assert ended["state"] == "done", ended
     assert rec["state"] == "lead: not promoted" and rec["verdict"]["verifier"] == C.VERIFIER
     if POSIX:
         assert rec["leg"] == "ats" and rec["verdict"]["verdict"] == "PASS" and rec["promoted"] is False, rec
@@ -878,7 +904,7 @@ def test_w3322_the_cascade_records_each_run_with_the_verifiers_verdict_and_promo
         assert opened[-1].refusals and f"this system is {sys.platform}" in opened[-1].refusals[-1]["why"]
     bad = opener(lambda t: [("fs/write_text_file", {"path": str(t / "s_tree" / "x.py"), "content": "x"}),
                             ("fs/write_text_file", {"path": str(t / "s_env" / "y.txt"), "content": "y"})])
-    rec2 = C.run("cm-0000000000a1", A, WORDS, open_session=bad)
+    _ended2, rec2 = _delegated_turn(g27, "cm-0000000000a1", A, WORDS, bad)
     assert rec2["verdict"]["verdict"] == "FAIL" and "fs_write" in rec2["verdict"]["why"], rec2
     assert rec2["refused_legs"] == ["fs_write"] and rec2["promoted"] is False
     assert all(s.pipes.closed for s in opened)

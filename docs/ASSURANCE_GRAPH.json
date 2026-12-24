@@ -4141,7 +4141,7 @@
     "test_w3301_",
     "test_w3315_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P17.17",
@@ -4347,7 +4347,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P17.38",
@@ -4356,7 +4356,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P17.39",
@@ -5034,7 +5034,7 @@
    "protocol": 10,
    "provider": 3,
    "realm": 4,
-   "resource": 85,
+   "resource": 88,
    "route": 1287,
    "route_group": 148,
    "step": 29,

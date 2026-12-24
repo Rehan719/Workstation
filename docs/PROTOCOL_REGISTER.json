@@ -69,7 +69,7 @@
         "agentic_core/interop/revocations.py"
       ],
       "activation_item": "P17.37 (A2A_LISTEN), P17.38 (A2A_OUTBOUND, A2A_PUSH), P17.39 (MESH_PRIVATE), the Owner's A2A_ENTITIES (in-instance entity lane)",
-      "note": "AP-07 and AP-08 built by merged round G26 (W3306, W3307): the core types and the JSON-RPC and HTTP+JSON bindings (written here from the published 1.0 shapes; gRPC binding not implemented), the internal Agent Card, and the server on the listener, OFF (A2A_LISTEN), where a peer only proposes. Every message also checked against the vendored schema, pending until the Owner's sitting (1): until then the server answers that it is pending. Merged round G32 built AP-09, AP-10 and AP-13 (W3308, W3309, W3312): the client, OFF (A2A_OUTBOUND), to operational peers only, through G19's PeerSender under an admission, sending only the admitted bytes; EVERY REDIRECT FROM A PEER IS REFUSED, on the row's own endpoint or off it (none is followed, FU-2842); the server's stream with event ids and resubscribe after a Last-Event-ID; push notifications, OFF (A2A_PUSH), to the peer row's own loopback endpoint only (127.0.0.1 or ::1), each signed (HMAC, time, nonce); and docs/A2A_CONFORMANCE.json, whose SDK legs are not recorded until the Owner's sitting installs the SDK's own environment (FU-2768) and whose stand-in legs are held by integration_tests/test_g32_a2a.py. G73 (FU-2853): the stream's events written through AG-UI's one writer (agui/log.py), no second log. Merged round G42 built AP-11 and AP-32 (W3310, W3331): each entity's internal card and one entity's task to another entity of THIS instance, in-process (no network, no peer), and two entities' own channel (held H67), through the one admission order's entity lane, OFF (A2A_ENTITIES), only under an MCP-C01 agreement naming the operation; QEP content never crosses. Merged round G94 built AP-12 (W3311): the private mesh between the Owner's own instances, OFF (MESH_PRIVATE, and refused still while no second instance's URL and key are configured): configured URLs only, never discovery; every request signed in the one sender over the admitted bytes with the instance's own Ed25519 key and the pre-shared key; and a peer's revocation kept in an append-only record that no older copy of the peer ledger undoes"
+      "note": "AP-07 and AP-08 built by merged round G26 (W3306, W3307): the core types and the JSON-RPC and HTTP+JSON bindings (written here from the published 1.0 shapes; gRPC binding not implemented), the internal Agent Card, and the server on the listener, OFF (A2A_LISTEN), where a peer only proposes. Every message also checked against the vendored schema, pending until the Owner's sitting (1): until then the server answers that it is pending. Merged round G32 built AP-09, AP-10 and AP-13 (W3308, W3309, W3312): the client, OFF (A2A_OUTBOUND), to operational peers only, through G19's PeerSender under an admission, sending only the admitted bytes; EVERY REDIRECT FROM A PEER IS REFUSED, on the row's own endpoint or off it (none is followed, FU-2842); the server's stream with event ids and resubscribe after a Last-Event-ID; push notifications, OFF (A2A_PUSH), to the peer row's own loopback endpoint only (127.0.0.1 or ::1), each signed (HMAC, time, nonce); and docs/A2A_CONFORMANCE.json, whose SDK legs are not recorded until the Owner's sitting installs the SDK's own environment (FU-2768) and whose stand-in legs are held by integration_tests/test_g32_a2a.py. G73 (FU-2853): the stream's events written through AG-UI's one writer (agui/log.py), no second log. Merged round G42 built AP-11 and AP-32 (W3310, W3331): each entity's internal card and one entity's task to another entity of THIS instance, in-process (no network, no peer), and two entities' own channel (held H67), through the one admission order's entity lane, OFF (A2A_ENTITIES), only under an MCP-C01 agreement naming the operation; QEP content never crosses. Merged round G94 built AP-12 (W3311): the private mesh between the Owner's own instances, OFF (MESH_PRIVATE, and refused still while no second instance's URL and key are configured): configured URLs only, never discovery; every request signed in the one sender over the admitted bytes with the instance's own Ed25519 key and the pre-shared key; and a peer's revocation kept in an append-only record that no older copy of the peer ledger undoes. G86 (FU-2851): the a2a.task job's runner and feeder (auto_a2a_task, the Owner's, off): a decided task taken up without its peer, each step revalidated, no model given peer material, so a run ends FAILED with the platform's own notice."
     },
     {
       "namespace": "AG_UI",
@@ -108,7 +108,7 @@
         "agentic_core/interop/agui/remote.py"
       ],
       "activation_item": "P17.37 (AGUI_LISTEN)",
-      "note": "AP-14, AP-15 and AP-18 built by merged round G21 (W3313, W3314, W3317): the event families written here from the published 1.0 shapes (no reasoning event; S-4's delta rules), the per-owner run log with Last-Event-ID replay, the one adapter every streaming route answers through, the app's client (lib/agui.ts), and the remote endpoint on the listener, OFF (AGUI_LISTEN), loopback only, where a run starts only under a peer's delegation and an interrupt waits for a person. The oracle (ag-ui-protocol 1.0.0 in its own worker environment, and the vendored 1.0 schema) accepts every emitted family (P17.14 ACCEPT (1), run at the landing of G21). AP-16 (merged round G31) moves the remaining readers"
+      "note": "AP-14, AP-15 and AP-18 built by merged round G21 (W3313, W3314, W3317): the event families written here from the published 1.0 shapes (no reasoning event; S-4's delta rules), the per-owner run log with Last-Event-ID replay, the one adapter every streaming route answers through, the app's client (lib/agui.ts), and the remote endpoint on the listener, OFF (AGUI_LISTEN), loopback only, where a run starts only under a peer's delegation and an interrupt waits for a person. The oracle (ag-ui-protocol 1.0.0 in its own worker environment, and the vendored 1.0 schema) accepts every emitted family (P17.14 ACCEPT (1), run at the landing of G21). AP-16 (merged round G31) moves the remaining readers. G86 (FU-2881, FU-2882): the agui.run job's runner (auto_agui_run, the Owner's, off), its events written through the run log inside admit.run; every route's text on TEXT_MESSAGE_* and its stages on STEP_*."
     },
     {
       "namespace": "A2UI",
@@ -141,7 +141,10 @@
         "agentic_core/interop/a2ui/validate.py",
         "agentic_core/interop/a2ui/trusted.py",
         "agentic_core/interop/a2ui/compose.py",
-        "agentic_core/interop/a2ui/generate.py", "agentic_core/interop/a2ui/schema.py", "agentic_core/interop/a2ui/remote.py", "agentic_core/interop/a2ui/act.py",
+        "agentic_core/interop/a2ui/generate.py",
+        "agentic_core/interop/a2ui/schema.py",
+        "agentic_core/interop/a2ui/remote.py",
+        "agentic_core/interop/a2ui/act.py",
         "agentic_core/interop/a2ui/rules.json",
         "agentic_core/api/a2ui.py",
         "packages/ui/src/catalogue.ts",
@@ -201,7 +204,10 @@
         "next_expected_from": "the publisher's roadmap, as read on the Owner's laptop on 2026-12-20; a target, not a release",
         "ruling": "OD-R2 (decision C22, 11 Dec): move if published by about 21 Dec, otherwise stay on 2026-07-28, recorded",
         "recorded_by": "merged round G61 (MCP-F01, W2915; P14.14), on 2026-12-22",
-        "rides_the_next_release": ["FU-2946", "FU-2982"]
+        "rides_the_next_release": [
+          "FU-2946",
+          "FU-2982"
+        ]
       }
     },
     {
@@ -244,7 +250,7 @@
         "agentic_core/adapters/agents/kit.py"
       ],
       "activation_item": "P17.40 (hosted agents); the ACP agent face is P17.37",
-      "note": "built by AP-23 (merged round G27) and AP-24 (merged round G34). AP-24 (W3323) built the ACP agent, a thin face over MCP-A03 over stdio, off (ACP_AGENT): version 1 only, written in the platform (no protocol library), every command one of MCP-A03's, every call through the one admission order. AP-23 (W3322, merged round G27) built the ACP client inside OS-03a: version 1 only (2 refused), the agent started by OS-03b's kit (transport acp) in the namespace layer's box against the stub local endpoint, fs/* and terminal/* served by the sandbox's policy, session/request_permission answered by policy or a person, never a model, a barred class never sent to a hosted agent, and the engineering cascade's legs recorded with the verifier's verdict, none promoted; each agent's switch off. G73 (FU-2872, FU-2873, FU-2952): every frame of the agent face held to the vendored schema; the face on its own PERMITTED_USE row (acp_editor_host_owner_machine); the client's acp.permission through the one approvals path (W2111), the session waiting for a person"
+      "note": "built by AP-23 (merged round G27) and AP-24 (merged round G34). AP-24 (W3323) built the ACP agent, a thin face over MCP-A03 over stdio, off (ACP_AGENT): version 1 only, written in the platform (no protocol library), every command one of MCP-A03's, every call through the one admission order. AP-23 (W3322, merged round G27) built the ACP client inside OS-03a: version 1 only (2 refused), the agent started by OS-03b's kit (transport acp) in the namespace layer's box against the stub local endpoint, fs/* and terminal/* served by the sandbox's policy, session/request_permission answered by policy or a person, never a model, a barred class never sent to a hosted agent, and the engineering cascade's legs recorded with the verifier's verdict, none promoted; each agent's switch off. G73 (FU-2872, FU-2873, FU-2952): every frame of the agent face held to the vendored schema; the face on its own PERMITTED_USE row (acp_editor_host_owner_machine); the client's acp.permission through the one approvals path (W2111), the session waiting for a person. G86 (FU-2999): each turn is the N04 job acp.turn (auto_acp_turn, the Owner's, off), admitted through the one order on a person's delegation of that exact turn, its side effects revalidated and counted."
     },
     {
       "namespace": "ACP_COMMERCE",
@@ -276,7 +282,8 @@
         "agentic_core/interop/commerce/refunds.py",
         "agentic_core/interop/commerce/disputes.py",
         "agentic_core/interop/commerce/feed.py",
-        "agentic_core/interop/commerce/webhooks.py", "agentic_core/adapters/processor_sandbox.py",
+        "agentic_core/interop/commerce/webhooks.py",
+        "agentic_core/adapters/processor_sandbox.py",
         "agentic_core/api/agent_commerce.py"
       ],
       "activation_item": "P17.41, P17.42 (outside engagements); real money is refused (P17.45, OD-P7)",

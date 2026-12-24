@@ -753,7 +753,7 @@
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95; G42 (AP-11 W3310, AP-32 W3331, AP-33 W3332; P17.11, P17.31, P17.32): entities on the protocols within one instance; G94 (AP-12 W3311; P17.12, P17.39): PROTO-96 to PROTO-100, the private mesh and a peer's durable revocation; G97 (AP-22 W3321, AP-28 W3327, FU-2909, FU-2911; P17.21, P17.27): PROTO-101 to PROTO-105; G98 (AP-35 W3334, P17.34): PROTO-106, PROTO-107",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95; G42 (AP-11 W3310, AP-32 W3331, AP-33 W3332; P17.11, P17.31, P17.32): entities on the protocols within one instance; G94 (AP-12 W3311; P17.12, P17.39): PROTO-96 to PROTO-100, the private mesh and a peer's durable revocation; G97 (AP-22 W3321, AP-28 W3327, FU-2909, FU-2911; P17.21, P17.27): PROTO-101 to PROTO-105; G98 (AP-35 W3334, P17.34): PROTO-106, PROTO-107; G86 (FU-2851, FU-2881, FU-2999; P17.11, P17.16, P17.22): the three runners, PROTO-108 to PROTO-111",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -1357,6 +1357,34 @@
      "attack": "a child, clone or successor inheriting its parent's authority, agreements, delegations, peers or credentials through its profile; an entity's profile erased or deleted",
      "held": "the protocol fields are a fresh default (derived_from the parent, agreements empty, outward and listener false); states append; no erase or delete path (AST guard); a person's erasure leaves every profile byte-identical",
      "driven_by": "test_w3332_"
+    },
+    {
+     "id": "PROTO-108",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a protocol job leased and run past its admission: its delegation revoked, its peer stopped or its registration gone after the lease, its limits wider than its chain's, or one person's approval taken up twice",
+     "held": "the runner reads its act again by admit's replay of the very key and digest, and every side effect goes through admit.run (the HEAD, the peer, the chain, the capability and the appraisal of the registration it runs); delegation.carried refuses a job wider than its chain; a decided task is marked as being taken up under the lock, so one delegation is issued",
+     "driven_by": "test_g86_fu2851_"
+    },
+    {
+     "id": "PROTO-109",
+     "boundary": "platform-local-model",
+     "attack": "a peer's task or run reaching a model through its new runner, or an answer made from its words sent out",
+     "held": "one model step for both (a2a/tasks.ask_gateway): only the gateway, the text fenced as peer material (refused before any model), kept on the platform whatever is switched; an answer is peer_material and is withheld from the task and the run",
+     "driven_by": "test_g86_fu2851_"
+    },
+    {
+     "id": "PROTO-110",
+     "boundary": "agui-remote-run",
+     "attack": "a peer's run answered twice for one request, its logged message changed between the admission and the job, a tool call written that this platform does not declare, or a run left without its ending",
+     "held": "a replay answers the same run; the digest is recomputed from the log and another one refused; no tool is declared for a peer's run (TOOLS is empty); every ending is written, in fixed words, whatever stopped the job",
+     "driven_by": "test_g86_fu2881_"
+    },
+    {
+     "id": "PROTO-111",
+     "boundary": "agent-permission",
+     "attack": "a coding agent's turn started with no person's delegation, with another turn's, another agent's or a spent one, or going on after a revocation or past its work units",
+     "held": "cascade.run only queues the N04 job acp.turn, admitted on a person's single-use protocol.delegate bound to the commission, the agent, the prompt and its class; opening, prompting, each write, terminal and question is revalidated and counted; a stop ends the turn, closes the session and is recorded",
+     "driven_by": "test_g86_fu2999_"
     },
     {
      "id": "PROTO-106",
