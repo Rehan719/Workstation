@@ -4360,7 +4360,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 2
+   "open_rows": 4
   },
   {
    "id": "P17.40",
@@ -5033,7 +5033,7 @@
    "route": 1285,
    "route_group": 148,
    "step": 29,
-   "store": 278,
+   "store": 280,
    "volume": 1
   }
  },
@@ -5060,7 +5060,7 @@
   }
  },
  "retention": {
-  "rows": 278,
+  "rows": 280,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",

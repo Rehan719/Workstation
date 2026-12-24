@@ -133393,6 +133393,7 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  too
     #  W3325, W3326, W3328 (merged round G35, 2026-12-18), ON PURPOSE: G35's entry (Phase 17's commerce) is above G32's
     #  W3329, W3330 (merged round G36, 2026-12-21), ON PURPOSE: G36's entry (Phase 17's commerce 2) is above G35's
+    #  W3311 (merged round G94, 2026-12-24), ON PURPOSE: G94's entry (Phase 17's private mesh) is above G36's, later too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
@@ -133401,6 +133402,7 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(W3308, W3309, W3312; merged round G32)" in h
                or "(W3325, W3326, W3328; merged round G35)" in h
                or "(W3329, W3330; merged round G36)" in h
+               or "(W3311; merged round G94)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")

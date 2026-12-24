@@ -964,6 +964,10 @@
    "why": "whether A2A push notifications are configured, sent or received (off; W3309, merged round G32; the peer row's own loopback endpoint only; its activation is P17.38, the Owner's)"
   },
   {
+   "name": "MESH_PRIVATE",
+   "why": "whether the Owner's own instances speak to each other over the private mesh (off; G94, W3311, P17.12; refused still while no second instance's URL and key are configured by the Owner; its activation is P17.39, the Owner's)"
+  },
+  {
    "name": "A2A_ENTITIES",
    "why": "whether one entity's A2A reads and messages reach another entity of this instance, in-process, under an agreement both owners made (off; G42, W3310 and W3331, P17.11 and P17.31; switched on only by the Owner)"
   },

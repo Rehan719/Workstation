@@ -41,6 +41,8 @@ SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "A
             "PEER_OUTBOUND",
             #  W3308, W3309 (AP-09, AP-10; merged round G32): the A2A client and A2A push notifications, each off
             "A2A_OUTBOUND", "A2A_PUSH",
+            #  G94 (W3311; P17.12, P17.39): the private mesh between the Owner's own instances, off
+            "MESH_PRIVATE",
             #  G42 (W3310, W3331; P17.11, P17.31): the entity lane, one entity's A2A acts toward another, off
             "A2A_ENTITIES",
             #  merged round G39 (OS-07a W3016, P15.18): each separate service's switch, off (agentic_core/adapters/
