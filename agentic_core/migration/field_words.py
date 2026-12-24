@@ -73,7 +73,9 @@ def _digits_as_letters(s: str, table: dict) -> str:
         run = m.group(0)
         if not any(c.isalpha() for c in run) or not any(c.isdigit() or c in "$@" for c in run):
             return run
-        out = run.lower().translate(table)
+        #  review 2 of G89: the letters keep their case, so a camel name's words still split ("myP4y" reads
+        #  "myPay": my, pay); a run in capitals reads its digits as capitals ("P4Y" reads "PAY")
+        out = run.translate(table)
         return out.upper() if run.upper() == run else out
     return _RUN.sub(one, s)
 

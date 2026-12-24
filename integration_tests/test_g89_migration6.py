@@ -375,3 +375,43 @@ def test_g89_the_refusals_read_signs_drawn_like_letters_and_letters_spelt_out():
     assert "password, hash or token" in (PR.name_refusal("p@ssword") or "")
     for k in ("price_$", "$amount", "@mention", "user@host", "a_b_c", "item_a_y", "s_k_u", "type_a", "x_y"):
         assert PR.name_refusal(k) is None and IP.migration_field_refusal({k: "1"}) is None, k
+
+
+# ── review 2 of G89: a camel name's digit look-alikes, and a UTF-8 file cut at the sample's end ─────────────────────
+
+def test_g89_review2_a_camel_name_with_digit_look_alikes_is_refused_as_its_letters_are():
+    """FU-2850 (review 2): "myPay" and "employeeRating" are refused by their words; read with its digits drawn like
+    letters, "myP4y" and "employeeR4ting" must be too (the digits were read after lower-casing the run, which joined
+    the camel words into one: "mypay"). Both writers; the refusal names the field, never its value."""
+    from agentic_core.migration import products as PR
+    from agentic_core.org import imported_people as IP
+    for k in ("myP4y", "myP4Y", "baseP4yRate", "hourlyR4te"):
+        assert "pay field" in (PR.name_refusal(k) or ""), k
+        assert "pay field" in (IP.migration_field_refusal({k: "52000"}) or ""), k
+    for k in ("employeeR4ting", "perfR4nk", "lastSc0re"):
+        assert "performance" in (PR.name_refusal(k) or ""), k
+        assert "performance" in (IP.migration_field_refusal({k: "4"}) or ""), k
+    for k in ("unit2Cost", "line1Address", "fy2015Total", "addressLine1"):
+        assert PR.name_refusal(k) is None, k
+
+
+def test_g89_review2_a_utf8_file_cut_inside_a_character_at_the_sample_end_is_no_guess(tmp_path):
+    """FU-2970 (review 2): the charset is read on the first 64 KiB; a UTF-8 file longer than that whose two-byte letter
+    straddles the sample's end was taken as not UTF-8, so its charset became a guess (a single-byte one) and every
+    record would be held for a person. A UTF-8 file is never a guess; a truncated last character in a whole file is."""
+    from agentic_core.migration import screens as SC
+    from agentic_core.migration.sources import files as F
+    body = b"".join(f"{i},caf\u00e9 made-up\n".encode("utf-8") for i in range(1, 6000))
+    for pad in range(0, 16):
+        data = b"id,note\n0," + b"a" * pad + b"\n" + body
+        if data[SC.CHUNK - 1] == 0xC3:
+            break
+    else:
+        pytest.fail("no padding put a two-byte letter across the sample's end")
+    big = tmp_path / "made_up_big_utf8.csv"
+    big.write_bytes(data)
+    assert F._charset_of(big) == ("utf-8", None)
+    assert all("charset_guess" not in r for r in F._delimited(big, "made_up_big_utf8.csv", "item:0"))
+    cut = tmp_path / "made_up_cut.csv"
+    cut.write_bytes("id,note\n1,caf\u00e9".encode("utf-8")[:-1])
+    assert F._charset_of(cut)[1] is not None, "a whole file ending inside a character was taken as UTF-8"

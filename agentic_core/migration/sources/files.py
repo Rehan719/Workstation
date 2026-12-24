@@ -29,6 +29,7 @@ never whole files held. Nothing here executes, evaluates or imports anything fro
 switch or reaches the network."""
 from __future__ import annotations
 
+import codecs
 import csv
 import datetime
 import email
@@ -136,7 +137,9 @@ def _charset_of(path: pathlib.Path) -> Tuple[str, Optional[str]]:
     if sample.startswith((b"\xff\xfe", b"\xfe\xff")):
         return "utf-16", None
     try:
-        sample.decode("utf-8")
+        #  review 2 of G89: a UTF-8 file longer than the sample can have a character cut at its end; only the
+        #  sample's own last bytes may be incomplete (final only when the sample is the whole file)
+        codecs.getincrementaldecoder("utf-8")().decode(sample, final=len(sample) < SC.CHUNK)
         return "utf-8", None
     except UnicodeDecodeError:
         pass
