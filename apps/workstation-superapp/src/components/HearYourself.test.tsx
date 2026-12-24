@@ -51,7 +51,9 @@ function standIn(getUserMedia: () => Promise<unknown>) {
     idb: vi.fn(), cache: vi.fn(),
   };
   vi.stubGlobal('fetch', watch.fetch);
-  vi.spyOn(XMLHttpRequest.prototype, 'open').mockImplementation(watch.xhr);
+  // W3423 (G91, FU-2289): vitest 4 types vi.fn() as Mock<Procedure | Constructable>, so the stand-in is named as a
+  // plain function for open's overloads (a type only; the same mock is called)
+  vi.spyOn(XMLHttpRequest.prototype, 'open').mockImplementation(watch.xhr as (...args: unknown[]) => void);
   Object.defineProperty(navigator, 'sendBeacon', { configurable: true, value: watch.beacon });
   vi.stubGlobal('WebSocket', watch.socket);
   vi.stubGlobal('indexedDB', { open: watch.idb, deleteDatabase: watch.idb });

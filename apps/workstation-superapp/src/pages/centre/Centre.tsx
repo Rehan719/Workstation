@@ -2,10 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Card } from '@workstation/ui';
 import { apiJson, errorMessage } from '../../lib/api';
+import { postDownload } from '../../lib/download';
+import { AgentCardRead, PeerMoves, StopForm } from './CentreActs';
 
 // Merged round G41 (W3121 BM-20, P16.23; W3333 AP-34, P17.33; integration I11) - THE ONE CENTRE PAGE: the Command
 // Centre (Migration), the Collaboration Centre, the MCP grants tab (MCP-B04's governance panel) and the capability tab
 // (OS-02b's panel), one page in the shell with four tabs. Held (H66) for the review accounts.
+//
+// Merged round G88 (P17.33): the Collaboration tab also offers a person's acts (CentreActs.tsx): a scoped stop with
+// the scope typed back (no lift) and an administrator's move of a peer; and two reviewer-safe reads, the Agent Card and
+// the capability lifecycle's states and bases (no evidence). Every other word below stays the server's, read-only.
 //
 // READ-ONLY. Every word, state and basis here is the server's: each step, level and protocol state is three-valued
 // (met / not met / not run; verified true / verified false / not assessed; true / false / not run) with the basis the
@@ -13,6 +19,13 @@ import { apiJson, errorMessage } from '../../lib/api';
 // is summed into one figure. An imported identifier (a file name as stated, a sheet or column name, a source's own
 // label, a peer's label or address) arrives fenced ({untrusted: "\"...\""}) and is drawn only inside its fence, marked
 // as imported material; a peer's address is text, never a link, and nothing on this page is fetched from it (S-6).
+//
+// Merged round G87 (FU-2640, FU-2713, FU-2743, FU-2973; P16.23) - THE REPRESENTATIVE'S ACTS, behind the same hold (H66):
+// a MEDIUM step waiting in Change Control decided by the representative with its payload's digest typed back; a
+// quarantined upload released on a person's approval; a crosswalk exception decided as a new id; and the bundles: the
+// entity's export and exit offered to its owner (exit with the entity's id typed back) and a person's own bundle, each
+// with the fixed sentences and every omission's reason shown. A restore is never offered: it is a machine command.
+// Every act is a person's, sent from their own signed-in session; the server decides whether they may.
 
 export type Fenced = { untrusted: string };
 type Fact = { state: string; value: boolean | null; basis: string };
@@ -24,7 +37,7 @@ type Status = {
   mandate_id: string; entry: { kind: string; word: string };
   mandate: { state: string; versions: { version: number; made_at: string; digest: string }[]; entity: string | null };
   restricted: string | null; steps: Step[]; levels: Level[];
-  approvals_waiting: { kind: string; id?: string; basis: string }[];
+  approvals_waiting: { kind: string; id?: string; action?: string; tier?: string; payload_sha256?: string; basis: string }[];
   sources: { items: { item_id: string; name: Fenced; zone: string; verdict: string; size: number;
     objects: { object: Fenced; inspected: string; records: number | null }[] }[]; zones: Record<string, number>; basis: string };
   ledger: { by_disposition: Record<string, number>; ledgers: number; basis: string };
@@ -70,7 +83,7 @@ export function FencedText({ f }: { f: Fenced | null | undefined }) {
   );
 }
 
-function useRead<T>(url: string | null): { data: T | null; err: string } {
+function useRead<T>(url: string | null, tick = 0): { data: T | null; err: string } {
   const [data, setData] = useState<T | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -79,7 +92,7 @@ function useRead<T>(url: string | null): { data: T | null; err: string } {
     setData(null); setErr('');
     apiJson<T>(url).then(d => { if (live) setData(d); }).catch(e => { if (live) setErr(errorMessage(e)); });
     return () => { live = false; };
-  }, [url]);
+  }, [url, tick]);
   return { data, err };
 }
 
@@ -90,6 +103,131 @@ function FactText({ name, f }: { name: string; f: Fact }) {
       <span className="font-semibold text-ink">{name}</span>: <span className="text-ink-secondary">{f.state}</span>
       <span className="text-ink-muted"> ({f.basis})</span>
     </>
+  );
+}
+
+/** One act sent by the person at this page; the server's answer (or its refusal) is said in its own words. */
+function useAct(): { said: string; send: (url: string, body: unknown, done: string) => Promise<void> } {
+  const [said, setSaid] = useState('');
+  const send = async (url: string, body: unknown, done: string) => {
+    setSaid('Sending.');
+    try { await apiJson(url, { method: 'POST', body }); setSaid(done); } catch (e) { setSaid(errorMessage(e)); }
+  };
+  return { said, send };
+}
+
+/** FU-2640: a MEDIUM step the representative decides, the payload's digest typed back. */
+function DecideStep({ mid, a }: { mid: string; a: Status['approvals_waiting'][number] }) {
+  const [typed, setTyped] = useState('');
+  const { said, send } = useAct();
+  const url = `/api/v1/migrations/${encodeURIComponent(mid)}/approvals/${encodeURIComponent(a.id || '')}/decide`;
+  return (
+    <div data-testid={`centre-decide-${a.id}`} className="pl-3 space-y-1">
+      <p className="text-ink-muted">Payload digest: <code>{a.payload_sha256}</code></p>
+      <label className="block text-ink-secondary">Type the digest back to decide
+        <input data-testid={`centre-decide-typed-${a.id}`} value={typed} onChange={e => setTyped(e.target.value)}
+          className="ml-2 rounded border border-subtle bg-surface px-1 text-ink" /></label>
+      {(['approved', 'rejected'] as const).map(d => (
+        <button key={d} type="button" disabled={typed !== a.payload_sha256} data-testid={`centre-decide-${d}-${a.id}`}
+          className="mr-2 rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
+          onClick={() => send(url, { decision: d, payload_sha256: typed }, `Recorded in Change Control: ${d}.`)}>
+          {d === 'approved' ? 'Approve' : 'Reject'}</button>))}
+      {said && <p data-testid={`centre-decide-said-${a.id}`} className="text-ink-secondary">{said}</p>}
+    </div>
+  );
+}
+
+/** FU-2713: a quarantined upload released on a person's approval (its Change Control id). */
+function Release({ mid, item }: { mid: string; item: string }) {
+  const [aid, setAid] = useState('');
+  const { said, send } = useAct();
+  return (
+    <span data-testid={`centre-release-${item}`} className="pl-2">
+      <input aria-label="the release's approval id" value={aid} onChange={e => setAid(e.target.value)}
+        className="rounded border border-subtle bg-surface px-1 text-ink" />
+      <button type="button" disabled={!aid} className="ml-1 rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
+        onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/release`, { item_id: item, approval_id: aid },
+          'Released to the raw zone.')}>Release</button>
+      {said && <span data-testid={`centre-release-said-${item}`} className="ml-2 text-ink-secondary">{said}</span>}
+    </span>
+  );
+}
+
+/** FU-2713: a crosswalk exception decided by a person as a new id. */
+function DecideException({ mid, x }: { mid: string; x: string }) {
+  const { said, send } = useAct();
+  return (
+    <span className="pl-2">
+      <button type="button" data-testid={`centre-exception-new-${x}`} className="rounded border border-subtle px-2 text-ink"
+        onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/crosswalk/decide`, { exception_id: x, ws_id: null },
+          'Decided: a new id.')}>Decide as a new id</button>
+      {said && <span data-testid={`centre-exception-said-${x}`} className="ml-2 text-ink-secondary">{said}</span>}
+    </span>
+  );
+}
+
+type Terms = { statement: string; omissions: string[]; exit: string; restore: string };
+type Omitted = { rows: { path: string; why: string; count: number }[]; more: number };
+type Made = { id: string; statement: string; omitted: Omitted | null; state: string | null };
+
+/** FU-2743: a bundle made and handed to the person who asked: the file, then the statement and every omission. */
+async function takeBundle(url: string): Promise<Made> {
+  const h = await postDownload(url, 'bundle.zip');
+  return { id: h.get('x-bundle-id') || 'bundle', statement: h.get('x-bundle-statement') || '',
+    omitted: omittedOf(h.get('x-bundle-omitted')), state: h.get('x-entity-state') };
+}
+
+/** The omissions the answer listed, or null when they could not be read (the page says so: the manifest holds them). */
+function omittedOf(raw: string | null): Omitted | null {
+  try {
+    const o = JSON.parse(raw || '') as Omitted;
+    return o && Array.isArray(o.rows) ? o : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function Bundles({ entity }: { entity: string | null }) {
+  const { data: t, err } = useRead<Terms>('/api/v1/migrations/bundles/terms');
+  const [typed, setTyped] = useState('');
+  const [said, setSaid] = useState('');
+  const [made, setMade] = useState<Made | null>(null);
+  const take = async (url: string) => {
+    setSaid('Making the bundle.'); setMade(null);
+    try { setMade(await takeBundle(url)); setSaid(''); } catch (e) { setSaid(errorMessage(e)); }
+  };
+  if (err) return <p data-testid="centre-bundles-unread" className="text-xs text-ink-muted">{err}</p>;
+  if (!t) return null;
+  return (
+    <section data-testid="centre-bundles" className="space-y-1 text-xs">
+      <h4 className="font-semibold text-ink-muted">Bundles: export, exit and your own</h4>
+      <p className="text-ink-secondary">{t.statement}</p>
+      <ul className="text-ink-muted">{t.omissions.map(o => <li key={o}>Never exported: {o}</li>)}</ul>
+      <button type="button" data-testid="centre-bundle-me" className="mr-2 rounded border border-subtle px-2 text-ink"
+        onClick={() => take('/api/v1/migrations/bundles/me')}>My own bundle</button>
+      {entity && <>
+        <button type="button" data-testid="centre-bundle-entity" className="mr-2 rounded border border-subtle px-2 text-ink"
+          onClick={() => take(`/api/v1/migrations/bundles/entity/${encodeURIComponent(entity)}`)}>The business's bundle</button>
+        <p className="text-ink-secondary">Exit: {t.exit}</p>
+        <label className="block text-ink-secondary">Type the business's id ({entity}) to leave
+          <input data-testid="centre-exit-typed" value={typed} onChange={e => setTyped(e.target.value)}
+            className="ml-2 rounded border border-subtle bg-surface px-1 text-ink" /></label>
+        <button type="button" data-testid="centre-exit" disabled={typed !== entity}
+          className="rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
+          onClick={() => take(`/api/v1/migrations/bundles/entity/${encodeURIComponent(entity)}/exit`)}>Exit with the bundle</button>
+      </>}
+      <p data-testid="centre-restore" className="text-ink-muted">{t.restore}</p>
+      {said && <p data-testid="centre-bundle-said" className="text-ink-secondary">{said}</p>}
+      {made && (
+        <div data-testid="centre-bundle-made" className="text-ink-secondary">
+          <p>Bundle {made.id}: {made.statement}{made.state ? `; the business is now ${made.state}` : ''}</p>
+          {made.omitted ? (
+            <ul>{made.omitted.rows.map((o, i) => <li key={i}>Left out: <FencedText f={{ untrusted: JSON.stringify(o.path) }} /> ({o.count}): {o.why}</li>)}
+              {made.omitted.more > 0 && <li>and {made.omitted.more} more, listed in the bundle's manifest</li>}</ul>
+          ) : <p>The omissions could not be read from the answer; the bundle's manifest lists each with its reason.</p>}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -109,11 +247,13 @@ function MandateStatus({ id }: { id: string }) {
         <ul className="space-y-0.5">{s.levels.map(x => <li key={x.level} data-testid="centre-level" className="text-xs"><FactText name={x.level} f={x} /></li>)}</ul>
       </section>
       <section data-testid="centre-approvals"><h4 className="text-xs font-semibold text-ink-muted">Approvals waiting ({s.approvals_waiting.length})</h4>
-        <ul className="text-xs text-ink-secondary">{s.approvals_waiting.map((a, i) => <li key={i}>{a.basis}</li>)}</ul>
+        <ul className="text-xs text-ink-secondary">{s.approvals_waiting.map((a, i) => <li key={i}>{a.basis}
+          {a.kind === 'change' && a.tier === 'medium' && a.id && <DecideStep mid={s.mandate_id} a={a} />}</li>)}</ul>
       </section>
       <section data-testid="centre-sources"><h4 className="text-xs font-semibold text-ink-muted">Sources</h4>
         <ul className="text-xs space-y-1">{s.sources.items.map(it => (
           <li key={it.item_id} className="text-ink-secondary">{it.item_id} <FencedText f={it.name} />: {it.zone}, {it.verdict}
+            {it.zone === 'quarantine' && it.verdict !== 'refused' && <Release mid={s.mandate_id} item={it.item_id} />}
             <ul className="pl-3">{it.objects.map((o, i) => <li key={i}><FencedText f={o.object} />: {o.inspected}
               {o.records != null ? `, ${o.records} record(s)` : ''}</li>)}</ul></li>))}</ul>
         <p className="text-xs text-ink-muted">{s.sources.basis}</p>
@@ -125,7 +265,7 @@ function MandateStatus({ id }: { id: string }) {
       <section data-testid="centre-exceptions"><h4 className="text-xs font-semibold text-ink-muted">Exceptions</h4>
         <ul className="text-xs text-ink-secondary">{s.exceptions.crosswalk.map(x => (
           <li key={x.exception_id}>{x.exception_id} ({x.object_type}) <FencedText f={x.source} /> <FencedText f={x.source_id} />:
-            {' '}{x.candidates} candidate(s), {x.state}</li>))}
+            {' '}{x.candidates} candidate(s), {x.state}{x.state === 'open' && <DecideException mid={s.mandate_id} x={x.exception_id} />}</li>))}
           <li>staging: {s.exceptions.staging}</li></ul>
         <p className="text-xs text-ink-muted">{s.exceptions.basis}</p>
       </section>
@@ -138,6 +278,7 @@ function MandateStatus({ id }: { id: string }) {
           <li key={r.function}>{r.function}: {r.status}{r.disposition ? ` (${r.disposition})` : ''}, {r.proposals} proposal(s)</li>))}</ul>
         <p className="text-xs text-ink-muted">{s.equivalence.basis}</p>
       </section>
+      <Bundles entity={s.mandate.entity} />
       {s.unread.length > 0 && <ul data-testid="centre-unread" className="text-xs text-ink-muted">{s.unread.map(u => <li key={u}>{u}</li>)}</ul>}
       <p data-testid="centre-sentence" className="text-xs text-ink-muted">{s.sentence}</p>
       <p data-testid="centre-operator" className="text-xs text-ink-muted">{s.operator_sentence}</p>
@@ -155,7 +296,8 @@ function MigrationTab() {
         <>
           <p className="text-xs text-ink-secondary">Entry: {data.entries.map(e => e.word).join(' or ')}.</p>
           {data.mandates.length === 0
-            ? <p data-testid="centre-none" className="text-xs text-ink-muted">No mandate names you as its representative.</p>
+            ? <><p data-testid="centre-none" className="text-xs text-ink-muted">No mandate names you as its representative.</p>
+              <Bundles entity={null} /></>
             : <ul data-testid="centre-mandates" className="text-xs space-y-1">{data.mandates.map(m => (
               <li key={m.mandate_id}><button type="button" className="underline text-ink" onClick={() => setChosen(m.mandate_id)}>
                 {m.mandate_id}</button> <span className="text-ink-muted">{m.entry.word}; {m.state}</span></li>))}</ul>}
@@ -170,7 +312,8 @@ function MigrationTab() {
 const STATE_ORDER = ['built', 'connected', 'enabled', 'native', 'live', 'verified', 'authorised', 'operational'];
 
 function CollaborationTab() {
-  const { data: c, err } = useRead<Collab>('/api/v1/interop/centre');
+  const [tick, setTick] = useState(0);
+  const { data: c, err } = useRead<Collab>('/api/v1/interop/centre', tick);
   if (err) return <p data-testid="centre-collab-unread" className="text-xs text-ink-muted">{err}</p>;
   if (!c) return <p className="text-xs text-ink-muted">Reading the protocol states.</p>;
   return (
@@ -208,6 +351,9 @@ function CollaborationTab() {
             <p className="text-xs text-ink-muted">{c.stops.said}</p></>
           : <p className="text-xs text-ink-muted">{c.stops.basis}</p>}
       </section>
+      <StopForm onDone={() => setTick(t => t + 1)} />
+      <PeerMoves peerIds={c.peers.read ? (c.peers.rows || []).map(p => p.id) : []} onDone={() => setTick(t => t + 1)} />
+      <AgentCardRead />
       <section data-testid="centre-coverage"><h4 className="text-xs font-semibold text-ink-muted">The coverage matrix</h4>
         {c.coverage.read && c.coverage.rows ? (
           <div className="overflow-x-auto">
@@ -247,7 +393,8 @@ function McpTab() {
 }
 
 function CapabilityTab() {
-  const { data: l, err } = useRead<Lifecycle>('/api/v1/resources/cell/lifecycle');
+  //  G88 (FU-2974): the reviewers' read of the lifecycle (states and bases, no evidence), not the administrator's route
+  const { data: l, err } = useRead<Lifecycle>('/api/v1/interop/centre/lifecycle');
   if (err) return <p data-testid="centre-capability-unread" className="text-xs text-ink-muted">{err}</p>;
   if (!l) return <p className="text-xs text-ink-muted">Reading the capability register.</p>;
   const by: Record<string, number> = {};
@@ -268,7 +415,8 @@ export const Centre: React.FC = () => {
   return (
     <div className="p-6 space-y-4">
       <h1 className="text-lg font-semibold text-ink">Centre</h1>
-      <p className="text-xs text-ink-muted">Read-only: every state is computed with its basis; nothing here decides, approves or sends.</p>
+      <p className="text-xs text-ink-muted">Every state is computed with its basis. An act here (the mandate's representative's, a stop or a peer's move)
+        is a person's own, sent from their signed-in session and decided by the server's rules; nothing here is decided, approved or sent by a machine.</p>
       <div role="tablist" className="flex flex-wrap gap-2">
         {TABS.map(t => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} data-testid={`centre-tab-${t.id}`}

@@ -30,7 +30,7 @@ import sys
 from typing import Callable, List, Optional
 
 USAGE = ("usage: python -m agentic_core.interop peers add --label L --kind protocol_peer|mcp_client --protocols P[,P] "
-         "[--entities E[,E]] [--methods M[,M]] [--account NAME] | peers list | peers revoke PEER_ID | key issue "
+         "[--entities E[,E]] [--methods M[,M]] [--redirects R[,R]] [--origins O[,O]] [--account NAME] | peers list | peers revoke PEER_ID | key issue "
          "PEER_ID [--days N] [--rotate] | key revoke PEER_ID KEY_ID | listen --main-host H [--host H] [--port P] "
          "[--main-port P] | peers assess|review|suspend|retire PEER_ID | peers endpoint PEER_ID https HOST PORT | "
          "peers sign-digest PEER_ID | peers signature PEER_ID | "
@@ -90,7 +90,7 @@ def _peers(args: List[str]) -> int:
             return 2
         try:
             rec = peers.add(label, kind, protos or "", _opt(rest, "--entities") or "", _opt(rest, "--methods") or "",
-                            account)
+                            account, _opt(rest, "--redirects") or "", _opt(rest, "--origins") or "")
         except peers.Refused as r:
             print("interop: " + str(r), file=sys.stderr)
             return 2

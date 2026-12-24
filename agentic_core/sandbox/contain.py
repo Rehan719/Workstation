@@ -54,12 +54,17 @@ SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "A
             "COMMERCE_WEBHOOKS",
             #  W2913 (MCP-D01; merged round G23): MCP Apps on the read-only stdio surface, off (agentic_core/mcp/apps.py)
             "MCP_APPS",
+            #  G95 (MCP-B02, P14.10): remote access to the read-only MCP surface, off (agentic_core/mcp/remote.py)
+            "MCP_HTTP",
             #  merged round G27 (OS-03b W3010, OS-03c W3011, AP-23 W3322; P15.14): one switch per coding-agent adapter,
             #  off (agentic_core/adapters/agents/kit.py AGENTS; switching one on is the Owner's word, P15.20)
             "AGENT_OPENHANDS", "AGENT_OPENCODE", "AGENT_GEMINI_CLI", "AGENT_CODEX_CLI", "AGENT_GROK_BUILD",
             #  merged round G60 (P16.34-P16.38): the heavy tools, each off (agentic_core/adapters/service.py
             #  HEAVY_SERVICES and WORKERS; installing and starting each is the Owner's act at a Sitting)
-            "SERVICE_CDC", "SERVICE_TIKA", "SERVICE_PM4PY", "WORKER_OPENLINEAGE", "WORKER_DUCKDB")
+            "SERVICE_CDC", "SERVICE_TIKA", "SERVICE_PM4PY", "WORKER_OPENLINEAGE", "WORKER_DUCKDB",
+            #  G96 (P16.18, P16.27): a migration pull from a source's own system, off (agentic_core/adapters/pull.py;
+            #  switching it on is the Owner's word)
+            "MIGRATION_PULL_ENABLED")
 DATA_ROOTS = ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR")
 WINDOWS_LIMITS = "a timeout only on Windows: no CPU or memory limit is set there (no job object is made)"
 

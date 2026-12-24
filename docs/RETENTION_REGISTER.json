@@ -4638,7 +4638,7 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "ATS's record of the typed recovery actions' runs (W2110, P8.9; FU-2719): per run its action and target ids, its typed argument values, the standing approval's Change Control id, its attempts with their outcomes and sentences, its rollback (ran, outcome, sentence) and the alerts it raised; the newest 2000 kept. Of a person it keeps only the account name or id of whoever executed it (an administrator, or ATS's own name)"
+   "holds": "ATS's record of the typed recovery actions' runs (W2110, P8.9; FU-2719): per run its action and target ids, its typed argument values, the standing approval's Change Control id, its attempts with their outcomes and sentences, its rollback (ran, outcome, sentence) and the alerts it raised; the newest 2000 kept. Of a person it keeps only the account name or id of whoever executed it (an administrator, or ATS's own name) and, from G88 (FU-2941), the account id of the person who queued it (requested_by), both taken out by its erase hook"
   },
   {
    "store": "ops_entity_actions.json",
@@ -4983,7 +4983,7 @@
     {
      "zone": "fidelity ledger",
      "lives": "migrations/<mandate_id>/fidelity.json",
-     "holds": "the fidelity ledgers (W3109): per source snapshot its count, the source set's digest and each disposition's count and members as HMAC-SHA256 digests under the mandate's secret key (never a source reference or a value), the exclusions' approvals, and the key's made and erased instants",
+     "holds": "the fidelity ledgers (W3109): per source snapshot its count, the source set's digest and each disposition's count and members as HMAC-SHA256 digests under the mandate's secret key (never a source reference or a value), the exclusions' approvals, and the key's made and erased instants. THE KEY HOLDER'S LIMIT (merged round G89, FU-2746; accepted): the keyed digests and seals made under this key hide a short customer id (a ledger number, a short account code) only from someone without the key; whoever holds the server's key can try every value of a short id and match it, and already holds the records the digest stands in for, so the digests are pseudonymous to the operator, never anonymous",
      "erased": "kept with the mandate's erasure, no longer linkable: the key is removed (below), so no digest can be recomputed; one subject's digests are BM-17's (G37)",
      "period": {
       "decided": false,
@@ -4995,7 +4995,7 @@
     {
      "zone": "mandate key",
      "lives": "migrations/keys/<mandate_id>.key",
-     "holds": "the mandate's secret key for keyed digests (32 random bytes, readable by the server's user only; never tracked, exported or copied into a snapshot)",
+     "holds": "the mandate's secret key for keyed digests (32 random bytes, readable by the server's user only; never tracked, exported or copied into a snapshot). THE KEY HOLDER'S LIMIT (merged round G89, FU-2746; accepted): the keyed digests and seals made under this key hide a short customer id (a ledger number, a short account code) only from someone without the key; whoever holds the server's key can try every value of a short id and match it, and already holds the records the digest stands in for, so the digests are pseudonymous to the operator, never anonymous",
      "erased": "removed with the whole mandate's erasure (SUBJECT_HOOKS migrations/fidelity) and never made again for that mandate; one subject's erasure never touches it",
      "period": {
       "decided": false,
@@ -5019,7 +5019,7 @@
     {
      "zone": "SQLite cursors",
      "lives": "migrations/<mandate_id>/sql_cursors.json",
-     "holds": "per (source, table) the SQLite source's checkpoint (the cursor column's newest value read), the row count and any pause with its reason (W3115 in part)",
+     "holds": "per (source, table) the SQLite source's checkpoint (the cursor column's newest value read), the row count and any pause with its reason (W3115 in part); G96: the same for each pulled source's object (a REST list, an SFTP folder or file, a SQL server's table), keyed \"<kind>:<source>|<object>\", with the object's schema (field names and coarse kinds, never a value) and its resumes; never a credential",
      "erased": "each checkpoint given the erased marker with the whole mandate's erasure (SUBJECT_HOOKS migrations/sql_cursors)",
      "period": {
       "decided": false,
@@ -5921,7 +5921,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: a learner gives permission inside the teaching circle's hold (H28) (G48, W1910)",
-   "holds": "each learner who gave permission to be counted: their account name and id and the day; each teacher who consented to their circle being in an institution's counts: the circle's id, their account name and id and the day. No count is kept: each is computed when asked",
+   "holds": "each learner who gave permission to be counted: their account name and id and the day; each teacher who consented to their circle being in an institution's counts: the circle's id, their account name and id and the day; and the week's snapshot of each group's counts (G101, FU-2893: rounded counts and listed references only, never a name or an id; an older week's dropped when a new one is kept, and all cleared by a withdrawal or an erasure)",
    "erasure": {
     "method": "agentic_core.retention.erase, the hook table's row (agentic_core/auth/erase_person.py HOOKS): the person's permission and a teacher's circle consent taken out, so they are in no count (G48, W1910)",
     "key": "the account's name"

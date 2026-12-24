@@ -34,6 +34,11 @@ own terminal. Nothing here listens on a port, connects outward, launches a proce
                                                         existing entities given the profile's protocol fields: a dry
                                                         run (ids it would append to) unless --apply, which runs only at
                                                         this terminal; run twice it changes nothing the second time
+  G95 (MCP-B02, MCP-B03): python -m agentic_core.mcp serve-remote [--host H] [--port N] [--main-port N] [--resource R]
+                                                        the read-only surface over HTTP for one signed-in person's
+                                                        client, on loopback only (remote.py). It refuses to start
+                                                        while the switch MCP_HTTP is off, sign-in is off, or the
+                                                        row mcp_remote_host lacks the Owner's dated decision
   With sign-in on, --account names the deciding owner, whose own password is asked (unshown); with sign-in off, the
   one person at the terminal decides. Each act types its agreement's words again before anything is written.
 
@@ -47,7 +52,8 @@ from typing import Any, Callable, List, Optional
 USAGE = ("usage: python -m agentic_core.mcp serve --reference | serve --grant ID | grant --scope "
          "platform|entity:VSB_ID|person --days N [--account NAME] | revoke ID | list | agree --provider VSB "
          "--consumer VSB --tools T[,T] --days N --side provider|consumer [--account NAME] | decide AGR --side "
-         "provider|consumer [--account NAME] | agreement-revoke AGR [--account NAME] | agreements | task-start INTENT [--account NAME] | genome-migrate [--apply]")
+         "provider|consumer [--account NAME] | agreement-revoke AGR [--account NAME] | agreements | task-start INTENT [--account NAME] | genome-migrate [--apply] | "
+         "serve-remote [--host H] [--port N] [--main-port N] [--resource R]")
 HOST_ROW = "mcp_host_owner_machine"
 REFUSE_TTY = "mcp: refused: serve is started by an MCP host over pipes, never at a terminal"
 REFUSE_ADMISSION = ("mcp: refused: the Owner's dated decision does not admit an MCP host on this machine "
@@ -294,11 +300,29 @@ def _genome_migrate(apply: bool) -> int:
     return 0
 
 
+def _serve_remote(args: List[str]) -> int:
+    """G95 (P14.10): agentic_core/mcp/remote.py serve(), every refusal its own; nothing is bound when it refuses."""
+    from agentic_core.mcp import remote
+    o = _opts(args, ("--host", "--port", "--main-port", "--resource"))
+    try:
+        ports = {k: int(o[k]) for k in ("--port", "--main-port") if k in o} if o is not None else {}
+    except ValueError:
+        o = None
+    if o is None:
+        print(USAGE, file=sys.stderr)
+        return 2
+    said = remote.serve(o.get("--host"), ports.get("--port"), ports.get("--main-port"), o.get("--resource"))
+    print(said, file=sys.stderr)
+    return 2 if ": refused: " in said else 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     cmd, rest = (args[0], args[1:]) if args else ("", [])
     if cmd == "serve":
         return _serve(rest)
+    if cmd == "serve-remote":
+        return _serve_remote(rest)
     if cmd == "grant":
         return _grant(rest)
     if cmd == "revoke" and len(rest) == 1:

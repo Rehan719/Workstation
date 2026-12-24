@@ -24,7 +24,16 @@ G22 (W3318, FU-2868) - A RELEASE OF SEVERAL FILES (A2UI 1.0's eleven): `vendor .
 row's schema_release into its folder as NAME (one subfolder at most) and appends its entry, with every check above
 for that file, and refuses: a row with no release; a release already holding every file it declares; a NAME that is
 not a schema path under the folder, or that the register already names; a commit that is not the one the release's
-other vendored files were copied from. Run once per file; `check` lists the release pending until it is whole."""
+other vendored files were copied from. Run once per file; `check` lists the release pending until it is whole.
+
+G85 (FU-2866, FU-2867) - A STORED FILE MADE FROM ANOTHER (agentic_core/interop/derive.py). MCP 2026-07-28: the Owner's
+ruling of 23 Dec 2026 (decision sheet A4) pins the published schema by its sha256; `vendor MCP FILE ...` with that
+file writes it with its example values that carry model-name shapes removed, records the published file's sha256
+(upstream_sha256) beside the stored file's (sha256) and what was removed, and refuses if any shape is left: the
+model-name rule is not loosened, and the published file is never written. `check --upstream FILE` re-derives the
+stored file from the published one handed in. A2A 1.0.1: `vendor A2A a2a.proto ... --index 1` vendors the proto
+(read whole by the standard-library reader agentic_core/interop/proto_schema.py) and writes a2a.json, generated from
+it by that pinned generator; check regenerates it every time. A generated file is never vendored by hand."""
 from __future__ import annotations
 
 import argparse
@@ -48,14 +57,14 @@ def _lock_packages(text: str) -> List[str]:
                                                     text)]
 
 
-def problems(root: pathlib.Path = ROOT) -> List[str]:
+def problems(root: pathlib.Path = ROOT, upstream: Optional[List[pathlib.Path]] = None) -> List[str]:
     from agentic_core.interop import versions as V
     from agentic_core.lab import ext_runner
     try:
         rows = V.rows(root)
     except V.Refused as r:
         return [str(r)]
-    out = V.verify(root)
+    out = V.verify(root, upstream)
     refused = {p.lower() for r in rows.values() for p in r["refused_packages"]}
     for ns, r in sorted(rows.items()):
         env = (r.get("sdk") or {}).get("environment") or ""
@@ -122,11 +131,8 @@ def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str,
         raise SystemExit("protocol_register: refused: the file's sha256 is not the one given; nothing was written")
     try:
         text = data.decode("utf-8")
-        json.loads(text)
-    except (UnicodeDecodeError, ValueError):
+    except UnicodeDecodeError:
         raise SystemExit("protocol_register: refused: a vendored schema is JSON (UTF-8)") from None
-    if V.model_names_in(text):
-        raise SystemExit("protocol_register: refused: the file carries a model-name shape; it is never vendored")
     reg_path = root / V.REGISTER_REL
     with store_lock(data_path("interop", "protocol_register.json")):
         reg = V.read_register(root)
@@ -139,15 +145,76 @@ def vendor(ns: str, file: pathlib.Path, sha: str, commit: str, source_path: str,
             entry = row["schema_files"][index]
         if not V.SCHEMA_PATH.match(entry["path"]):
             raise SystemExit("protocol_register: refused: only a schema under the schemas folder is vendored")
-        target = root / entry["path"]
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data.replace(b"\r\n", b"\n"))
-        entry.update({"sha256": sha, "commit": commit, "source_path": source_path,
-                      "read_on": datetime.date.today().isoformat()})
+        #  G85 (FU-2866, FU-2867): what is written is decided by the entry's form, every refusal before any write
+        writes = _made(row, entry, data, text, sha, commit, source_path, root)
+        for path, body in writes:
+            target = root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(body)
         if add is not None:
             row["schema_files"].append(entry)
         reg_path.write_bytes((json.dumps(reg, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     return entry["path"]
+
+
+def _made(row, entry: dict, data: bytes, text: str, sha: str, commit: str, source_path: str,
+          root: pathlib.Path = ROOT) -> List[tuple]:
+    """The files one vendor writes, [(path, bytes)], with the register's entries updated in memory; SystemExit with a
+    fixed sentence (nothing written) when refused. A plain entry: the file itself, which is JSON and carries no
+    model-name shape. G85 (FU-2866) an examples_removed entry: the published file must be the one the Owner's ruling
+    pins; the stored file is the rule's output (agentic_core/interop/derive.py), refused if any model-name shape is
+    left; the published file itself is never written. G85 (FU-2867) a .proto entry: read whole by the standard-library
+    reader, with no model-name shape; each entry generated from it is regenerated by the pinned generator and written
+    with it. A generated entry is never vendored by hand."""
+    from agentic_core.interop import derive, proto_schema
+    from agentic_core.interop import versions as V
+    today = datetime.date.today().isoformat()
+    d = entry.get("derived_from") or {}
+    if d.get("rule") == proto_schema.RULE:
+        raise SystemExit("protocol_register: refused: this file is generated from " + str(d.get("from")) + "; vendor "
+                         "that file (--index of its entry) and this one is made from it")
+    if d.get("rule") == derive.EXAMPLES_REMOVED:
+        if not V._same(sha, d["upstream_sha256"]):
+            raise SystemExit("protocol_register: refused: the published file is not the one the ruling pins (its "
+                             "upstream_sha256); nothing was written")
+        try:
+            body, removed = derive.remove_examples(data)
+        except derive.DeriveRefused as e:
+            raise SystemExit("protocol_register: " + str(e)) from None
+        entry.update({"sha256": V.sha256_lf(body), "commit": commit, "source_path": source_path, "read_on": today})
+        d["removed"] = removed
+        print(f"removed {len(removed)} example value(s) carrying a model-name shape; the published file's sha256 "
+              f"{sha} and the stored file's {entry['sha256']} are both recorded")
+        return [(entry["path"], body)]
+    if V.model_names_in(text):
+        raise SystemExit("protocol_register: refused: the file carries a model-name shape; it is never vendored")
+    if entry["path"].endswith(".proto"):
+        try:
+            proto_schema.parse(text.replace("\r\n", "\n"))
+        except proto_schema.ProtoRefused as e:
+            raise SystemExit("protocol_register: " + str(e)) from None
+        out = [(entry["path"], data.replace(b"\r\n", b"\n"))]
+        gen_sha = V.sha256_lf((root / V.GENERATOR_REL).read_bytes())
+        for g in (row or {}).get("schema_files") or []:
+            gd = g.get("derived_from") or {}
+            if gd.get("rule") != proto_schema.RULE or gd.get("from") != entry["path"]:
+                continue
+            if not V._same(gen_sha, gd["generator_sha256"]):
+                raise SystemExit("protocol_register: refused: the generator's sha256 is not the one the register pins; "
+                                 "nothing was written")
+            made = proto_schema.json_schema(text.replace("\r\n", "\n"))
+            if V.model_names_in(made.decode("utf-8")):
+                raise SystemExit("protocol_register: refused: the generated schema carries a model-name shape")
+            g.update({"sha256": V.sha256_lf(made), "commit": commit, "source_path": source_path, "read_on": today})
+            out.append((g["path"], made))
+        entry.update({"sha256": sha, "commit": commit, "source_path": source_path, "read_on": today})
+        return out
+    try:
+        json.loads(text)
+    except ValueError:
+        raise SystemExit("protocol_register: refused: a vendored schema is JSON (UTF-8)") from None
+    entry.update({"sha256": sha, "commit": commit, "source_path": source_path, "read_on": today})
+    return [(entry["path"], data.replace(b"\r\n", b"\n"))]
 
 
 def _release_entry(row, name: str, commit: str, reg=None) -> dict:
@@ -161,7 +228,8 @@ def _release_entry(row, name: str, commit: str, reg=None) -> dict:
     if len(files) >= rel["files_expected"]:
         raise SystemExit("protocol_register: refused: the release already names every file it declares")
     path = rel["folder"] + str(name)
-    if not isinstance(name, str) or ".." in name or name.startswith("/") or not V.SCHEMA_PATH.match(path):
+    if not isinstance(name, str) or ".." in name or name.startswith("/") or not V.SCHEMA_PATH.match(path) or \
+            not name.endswith(".json"):
         raise SystemExit("protocol_register: refused: NAME is the file's name in the release's folder (lower-case, "
                          ".json, one subfolder at most)")
     #  review 1 of G22: a path any row names (not only this one's) is never taken
@@ -178,7 +246,9 @@ def _release_entry(row, name: str, commit: str, reg=None) -> dict:
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("check")
+    c = sub.add_parser("check")
+    c.add_argument("--upstream", action="append", default=[],
+                   help="G85: a published file an examples_removed entry pins, to re-derive the stored file from")
     v = sub.add_parser("vendor")
     v.add_argument("ns")
     v.add_argument("file")
@@ -193,7 +263,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"vendored {path}; run check, then commit the file and docs/PROTOCOL_REGISTER.json")
         return 0
     from agentic_core.interop import versions as V
-    bad = problems()
+    bad = problems(upstream=[pathlib.Path(u) for u in a.upstream])
     pend = V.pending() if not bad or not bad[0].startswith(V.REFUSE_REGISTER) else []
     for ns, p in pend:
         print(f"pending (the Owner's sitting (1)): {ns} {p}")

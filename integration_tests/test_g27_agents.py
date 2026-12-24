@@ -732,7 +732,7 @@ def test_w3322_the_snoop_and_every_escape_under_an_acp_agent_are_refused_in_the_
     then the snoop fixture run by the agent from the read-only copy: every leg REFUSED. And ACP version 2 from a real
     agent is refused and its process ended."""
     from agentic_core.interop.acp_client import session as S
-    from agentic_core.sandbox import runner as R
+    from agentic_core.sandbox import namespace as _NS, runner as R
     if not _box_present():
         pytest.skip("not evaluable here: bubblewrap is absent (the Owner's decision C20: the development machine only)")
     tmp = g27["tmp"]
@@ -767,6 +767,11 @@ def test_w3322_the_snoop_and_every_escape_under_an_acp_agent_are_refused_in_the_
               "snoop": {"SNOOP_ENV_FILE": str(live / ".env"), "SNOOP_DATA_ROOT": str(data), "SNOOP_PARENT_PID":
                         str(os.getpid()), "SNOOP_HOST_PORT": str(host_port), "SNOOP_OUTSIDE": "192.0.2.1",
                         "SNOOP_WORDS": secret[:12], "SNOOP_REAL_HOME": os.path.expanduser("~"), "SNOOP_PY": snoop_py,
+                        #  merged round G92 (FU-2954): the read-only prefixes the agent's box binds (the kit's
+                        #  box_argv: the kit folder and the program's), so a venv under the real home is judged by the
+                        #  strict real-home leg, never by "anything listed"
+                        "SNOOP_RO_PREFIXES": ":".join(_NS.ro_prefixes([str(kitf), os.path.dirname(
+                            os.path.realpath(str(prog / "fake_agent.py")))])),
                         "SNOOP_PREFIX": os.path.realpath(sys.prefix), "SNOOP_ABSTRACT": "g27-none",
                         "SNOOP_IPC_QUEUE": "1", "SNOOP_SHM_FILE": "g27-none", "SNOOP_FD": "77"}}
     A = _fixture_agent()

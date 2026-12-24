@@ -1044,6 +1044,15 @@
       "number": "999",
       "link": null,
       "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "nidirect, Northern Ireland's page for this situation",
+      "number": null,
+      "link": "https://www.nidirect.gov.uk/articles/urgent-and-emergency-care-services",
+      "modified": "2026-11-30T12:39:55+00:00",
+      "linked_only": true,
+      "own_site": "a link only: nothing of the page is quoted here"
      }
     ],
     "here": null,
@@ -1091,6 +1100,15 @@
       "number": "111",
       "link": null,
       "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "nidirect, Northern Ireland's page for this situation",
+      "number": null,
+      "link": "https://www.nidirect.gov.uk/articles/mental-health-emergency-if-youre-crisis-or-despair",
+      "modified": "2026-04-02T13:06:07+01:00",
+      "linked_only": true,
+      "own_site": "a link only: nothing of the page is quoted here"
      }
     ],
     "here": null,
@@ -1170,11 +1188,11 @@
     "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
    }
   ],
-  "triage_id": "db35095372",
+  "triage_id": "d1863fd2aa",
   "setting": "community",
   "jurisdiction": "England (Care Act 2014)",
   "concern_about": "a child or young person",
-  "guidance": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**A concern about a child or young person is not set out here.** In England, contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (https://www.gov.uk/report-child-abuse, read on 22 November 2026). Nothing was composed: this platform holds no process for a child's safeguarding concern.",
+  "guidance": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**A concern about a child or young person is not set out here.** In England, contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (https://www.gov.uk/report-child-abuse, read on 22 November 2026). Nothing was composed: this platform holds no process for a child's safeguarding concern.\n\nIn Northern Ireland, nidirect's page for a child at risk: https://www.nidirect.gov.uk/articles/reporting-child-abuse-and-neglect (a link only: nothing of the page is quoted here).",
   "composed": false,
   "composed_basis": "a child's concern goes to the children's route; nothing about it was sent to a composer and nothing was written about it",
   "ai_provenance": {
@@ -1198,7 +1216,7 @@
     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
    }
   },
-  "generated_at": "2026-11-29T21:40:57Z",
+  "generated_at": "2026-12-24T00:36:21Z",
   "disclaimer": "If a child is in immediate danger, call 999."
  },
  "safeguarding_adult": {

@@ -169,6 +169,11 @@ def test_w2807_a_critical_advisory_without_the_owners_acceptance_adds_a_release_
     acceptance is the Owner's command's alone (typed again), and a hand-typed one is refused and accepts nothing."""
     record = _j(da.RECORD)
     bpr = _j(da.RELEASE_LIST)
+    #  CHANGED ON PURPOSE (W3423, merged round G91, FU-2289): vitest 4.1.12 fixed the last open criticals (vitest's and
+    #  tinypool's), so the record holds none; the drive opens tinypool's entry again as it stood before G91 (its
+    #  release item stays open until the Owner signs it off)
+    if not da.criticals_unaccepted(record):
+        next(e for e in record["entries"] if e["package"] == "tinypool")["status"] = "open"
     crit = da.criticals_unaccepted(record)
     assert crit, "the record holds no open critical advisory to drive"
     assert da.release_problems(record, bpr) == []

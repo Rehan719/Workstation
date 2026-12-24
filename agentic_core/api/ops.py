@@ -662,3 +662,149 @@ def health_beat() -> Dict[str, str]:
     except Exception:                       # noqa: BLE001 - unread is never fresh
         fresh = False
     return {"beat": "fresh" if fresh else "stale"}
+
+
+#  ── merged round G88 (FU-2941; P8.9): A PERSON STARTS A TYPED RECOVERY ACTION AND VERIFIES ITS ROLLBACK ─────────────
+#  The administrator's (the router's mount), held with what ATS can see (H40) and with the one Centre page's acts
+#  (H66); a person's act each (owner_ids.person_refusal: never a loop principal, an issued key, a model or a machine):
+#  POST /api/v1/ops/recover                    {action_id, target, args, approval_id, digest}: the typed action checked
+#                                              as run() checks it before anything (typed, run here, the registry guard,
+#                                              a known target, typed arguments), then ENQUEUED as one ops.recover job
+#                                              naming the standing approval; the job runs only while its switch
+#                                              (auto_ops_recover) is on, through run(), whose gate needs that person's
+#                                              approval: nothing runs here
+#  GET  /api/v1/ops/recover                    the recovery jobs queued and the runs with their rollback and whether a
+#                                              person verified it (ids, words and instants; no person's words)
+#  POST /api/v1/ops/recover/lever/{cca_id}/rollback  lever.set's rollback: the lever a Change Control change set goes
+#                                              back to its recorded prior value (run.rollback_lever), an
+#                                              administrator's act, recorded under their account id
+#  POST /api/v1/ops/recover/runs/{run_id}/verify     {checks}: a person who neither asked for nor ran it verifies the
+#                                              rollback (verify.record, subject "rollback")
+class RecoverRequest(BaseModel):
+    model_config = STRICT
+    action_id: str = Field(..., max_length=60)
+    target: str = Field(..., max_length=120)
+    args: Dict[str, Any] = Field(default_factory=dict)
+    approval_id: str = Field(..., min_length=1, max_length=80)
+    digest: str | None = Field(None, max_length=80)
+
+
+class RollbackVerifyRequest(BaseModel):
+    model_config = STRICT
+    checks: Dict[str, Any] = Field(default_factory=dict)
+
+
+def _act_g88(user: Any) -> None:
+    """A person's act (a machine is refused first), then held (H40, H66), as the Centre's acts are."""
+    _no_loop2111(user)
+    from agentic_core import holds
+    from agentic_core.auth import owner_ids
+    why = owner_ids.person_refusal(user)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    _reads_held(user)
+    if not holds.is_open("H66", user if isinstance(user, dict) else None):
+        raise HTTPException(status_code=423, detail="held: the one Centre page's acts are shown to the review accounts "
+                                                    "only while its hold stands (docs/HOLDS_REGISTER.json)")
+
+
+@router.post("/recover")
+def ops_recover_enqueue(req: RecoverRequest, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """FU-2941: a typed recovery action enqueued by its id, target and typed arguments, naming the standing approval."""
+    _act_g88(user)
+    from agentic_core.ops import actions as _act, run as _run
+    from agentic_core.ops import verify as _vrf
+    from agentic_core.organism import jobs as _jobs
+    try:
+        decl = _act.typed(req.action_id)
+        if req.action_id in _run.NOT_RUN_HERE or not decl.get("runs"):
+            raise HTTPException(status_code=409, detail=_run.NOT_RUN_HERE.get(req.action_id,
+                                                                               f"{req.action_id} is not run here"))
+        why = _act.target_refusal(req.target) or _run._target_known(decl, req.target)
+        if why:
+            raise HTTPException(status_code=403, detail=why if why.startswith("refused") else
+                                f"refused: {why}; nothing was queued")
+        args = _act.check_args(decl, req.args)
+    except _act.Refused as r:
+        raise HTTPException(status_code=r.status, detail=r.detail) from None
+    payload = {"action_id": req.action_id, "target": req.target, "args": args, "approval_id": req.approval_id,
+               "digest": req.digest, "requested_by": _vrf.actor(user)[:120]}
+    try:
+        job = _jobs.enqueue("ops.recover", payload=payload)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=f"refused: {str(e)[:160]}; nothing was queued") from None
+    return {"job": job.get("job"), "state": job.get("state"), "action_id": req.action_id, "target": req.target,
+            "approval_id": req.approval_id,
+            "said": ("queued: it runs only while the job kind ops.recover is switched on (auto_ops_recover, the Owner's, "
+                     "off by default), through the one runner, whose gate needs the standing approval named; its run "
+                     "and its rollback are listed here")}
+
+
+def _run_row_g88(r: Dict[str, Any]) -> Dict[str, Any]:
+    from agentic_core.ops import run as _run
+    rb = r.get("rollback") or {}
+    return {"id": r.get("id"), "action_id": r.get("action_id"), "targets": list(r.get("targets") or []),
+            "state": r.get("state"), "at": r.get("at"), "approval_id": r.get("approval_id"),
+            "rollback": {"ran": rb.get("ran"), "outcome": rb.get("outcome"), "at": rb.get("at")},
+            "verified": _run.rollback_verified(str(r.get("id"))) if rb.get("ran") else None}
+
+
+@router.get("/recover")
+def ops_recover_listing(user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """FU-2941: the recovery jobs and the runs, each with its rollback and its verification. Reads."""
+    _reads_held(user)
+    from agentic_core.ops import run as _run
+    from agentic_core.organism import jobs as _jobs
+    try:
+        runs = _run.runs()
+    except _run.Refused as r:
+        raise HTTPException(status_code=r.status, detail=r.reason) from None
+    try:
+        queued = [{"job": j.get("job"), "state": j.get("state"), "at": j.get("at"),
+                   "action_id": (j.get("payload") or {}).get("action_id"),
+                   "target": (j.get("payload") or {}).get("target")}
+                  for j in _jobs.listing()["jobs"] if j.get("kind") == "ops.recover"]
+    except ValueError:
+        queued = None
+    return {"jobs": queued, "runs": [_run_row_g88(r) for r in reversed(runs[-50:])],
+            "said": "a rollback is verified by a person who neither asked for nor ran it; never by its executor"}
+
+
+@router.post("/recover/lever/{cca_id}/rollback")
+def ops_recover_lever_rollback(cca_id: str, user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """FU-2941: lever.set's rollback, an administrator's act on the change, recorded under their account id."""
+    _act_g88(user)
+    from agentic_core.ops import run as _run
+    from agentic_core.ops import verify as _vrf
+    if not isinstance(cca_id, str) or len(cca_id) > 80:
+        raise HTTPException(status_code=404, detail="no change by that id")
+    try:
+        rec = _run.rollback_lever(cca_id, _vrf.actor(user))
+    except _run.Refused as r:
+        raise HTTPException(status_code=r.status, detail=r.reason) from None
+    return {"run": _run_row_g88(rec), "said": rec["rollback"].get("said")}
+
+
+@router.post("/recover/runs/{run_id}/verify")
+def ops_recover_verify(run_id: str, req: RollbackVerifyRequest,
+                       user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
+    """FU-2941: a person other than its executor (and other than who asked for it) verifies a run's rollback."""
+    _act_g88(user)
+    from agentic_core.ops import run as _run
+    from agentic_core.ops import verify as _vrf
+    try:
+        rec = _run.get(str(run_id)[:80])
+    except _run.Refused as r:
+        raise HTTPException(status_code=r.status, detail=r.reason) from None
+    if not isinstance(rec, dict):
+        raise HTTPException(status_code=404, detail="no run by that id")
+    if not (rec.get("rollback") or {}).get("ran"):
+        raise HTTPException(status_code=409, detail="refused: no rollback ran for this run, so there is nothing to "
+                                                    "verify; nothing was written")
+    ex = {str(x) for x in (rec.get("executor"),) if x}
+    asked = {str(x) for x in (rec.get("requested_by"),) if x}
+    try:
+        v = _vrf.record("rollback", rec["id"], req.checks, _who2112(user), not_by={"executed": ex, "proposed": asked})
+    except _vrf.Refused as r:
+        raise _said(r) from None
+    return {"verification": v["id"], "outcome": v["outcome"], "said": v["said"]}

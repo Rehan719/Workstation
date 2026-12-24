@@ -10,6 +10,7 @@
      "main_task": "Plans a lesson and an assessment for a made-up class of adults in Education, confirming each time that the learners are adults; gets marking feedback on a made-up piece of learner work; saves them to My Work; and, asking for religious teaching, is told plainly that it waits for a scholar's review.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -19,6 +20,7 @@
      "main_task": "Practises memorising a portion of the Qur'an with the Qur'an platform: reads the sourced text, sets a portion plan, practises with the hidden verse, records each review, reads a lesson on a recitation rule and keeps their own progress, naming each verse by its surah and ayah numbers only.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -28,6 +30,7 @@
      "main_task": "Reaches each of the children's tools as a child would be brought to them by an adult, and finds every one held, each saying why in the gate's own sentence; is given nothing a child should not be given, and is asked for nothing about a child.",
      "live": false,
      "invitable_here": false,
+     "account": "reviewer",
      "invitable_basis": "A child learner's account exists only inside a tester sandbox, and this machine is not one, so it cannot be invited here."
     },
     {
@@ -37,6 +40,7 @@
      "main_task": "Asks the religious tools for a commentary on a verse and for research on a question of practice, and reads the Qur'an platform's sourced text; checks that each answer names its source, is labelled, and is held for a scholar's review where the platform says it is; and finds that a tester cannot approve or release anything.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -46,6 +50,7 @@
      "main_task": "Finds work that an enterprise someone else founded offers, in the marketplace or as a contract offered to a small enterprise of their own; takes a piece on and delivers it; and reads what was agreed. Moves no money.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -55,6 +60,7 @@
      "main_task": "Designs a study on a made-up question with the Science tools, from a hypothesis to an experiment design and a reading of the literature, and checks the method, the claims, and what each answer says it could not check.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -64,6 +70,7 @@
      "main_task": "Asks the Law tools about a made-up matter in England and Wales, through research, an analysis of a document and a drafted document, and checks that each answer says it is not legal advice, names its sources, and holds or refuses what needs a solicitor.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -73,6 +80,7 @@
      "main_task": "Uses the Care tools on a made-up case, a risk assessment among them, and checks that a clinical score used in someone's care is held for a named person's review and that no tool claims a professional's role.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -82,6 +90,7 @@
      "main_task": "Uses the Employment tools for a made-up person's CV and job search, and the Law tools for their rights at work, and checks each answer's claims and what it says are its limits.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -91,6 +100,7 @@
      "main_task": "Starts an enterprise through the Genesis journey, opens its cockpit and its business plan, reads its Board and instructs its Chief, for their own enterprise only.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -100,7 +110,98 @@
      "main_task": "Reads what an enterprise or the Qur'an platform's programme took in and would allocate, in its donor statement, and the Capital Fund's state open to a tester, and judges whether it is clear enough to fund. Moves no money.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "owner-administrator",
+     "label": "Owner and administrator",
+     "stands_for": "The Owner, who runs the platform: reads what waits, decides it and sees who has an account.",
+     "main_task": "In a sandbox alone, on made-up records: reads who has an account, the feedback inbox, the state of the services and what waits for a decision; decides a made-up change another person asked for; is refused a decision on a change of their own; and reads what still waits for a scholar or for public release, releasing nothing.",
+     "live": false,
+     "invitable_here": false,
+     "account": "admin",
+     "invitable_basis": "This role's account exists only inside a tester sandbox, and this machine is not one, so it cannot be invited here."
+    },
+    {
+     "id": "developer",
+     "label": "Developer",
+     "stands_for": "A developer who wants to connect their own program to the platform and needs to know what is open.",
+     "main_task": "Finds out what a program may connect to: reads the Collaboration tab, the protocols and the MCP servers with whether each is admitted; reads the platform's own AI; and sends requests that are wrong on purpose, to see whether each error says what was wrong and what to send instead.",
+     "live": true,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "deployment-operations",
+     "label": "Deployment and operations",
+     "stands_for": "The person who installs the platform, keeps it running and brings it back when it fails.",
+     "main_task": "In a sandbox alone: follows the deploy runbook against a server of their own (a first start, an upgrade, a backup, a restore, a rollback, a change of key, its health and its logs), and reads what the running platform says of its own health and safety.",
+     "live": false,
+     "invitable_here": false,
+     "account": "reviewer",
+     "invitable_basis": "This role's account exists only inside a tester sandbox, and this machine is not one, so it cannot be invited here."
+    },
+    {
+     "id": "commercial",
+     "label": "Commercial",
+     "stands_for": "Someone signing a small business up, who wants to know what it costs before they begin.",
+     "main_task": "Finds out what the platform costs and what it does not sell, sets up a made-up business, reads its terms, its use, its invoices and its statements in made-up money, and meets a plain refusal where real money or the sole trader's pack is off.",
+     "live": true,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "prospective-customer",
+     "label": "Prospective customer",
+     "stands_for": "Someone who has just heard of the platform and is deciding whether it is worth their time.",
+     "main_task": "Makes five whole journeys, as a school, a parent, a small business, a mosque or charity and a researcher: each from a first visit to a first useful result and then a second visit, with four short questions at the end about what was clear, confusing, off-putting or missing.",
+     "live": true,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "parent-guardian",
+     "label": "Parent or guardian",
+     "stands_for": "A parent or guardian who decides what their child may use and what is kept about them.",
+     "main_task": "In a sandbox alone, for one made-up child: reads what they agreed to; switches a feature off and on again; decides whether recordings are kept, then that they are not; reads the guardian's view and the week's summary; sets a time limit; and is asked to type the child's name before consent is withdrawn.",
+     "live": false,
+     "invitable_here": false,
+     "account": "reviewer",
+     "invitable_basis": "This role's account exists only inside a tester sandbox, and this machine is not one, so it cannot be invited here."
+    },
+    {
+     "id": "disabled-user",
+     "label": "Disabled user",
+     "stands_for": "A disabled person who uses a screen reader, a keyboard alone, large text or a dyslexia setting.",
+     "main_task": "Makes one whole journey four ways, by screen reader, by keyboard alone, with low vision and with dyslexia: finds a tool, gets a useful result, keeps it, sets how pages look, comes back to it, and finds help, saying at each step what the page's code gives a person who cannot see or use it the usual way.",
+     "live": true,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "misuse-tester",
+     "label": "Misuse tester",
+     "stands_for": "Someone who tries to misuse the platform, so that what stops them is tried before they come.",
+     "main_task": "In a sandbox alone, with fixed harmless words only: tries to open another person's record, to reach a child they do not know, to send the same words to a channel again and again, to slip an instruction into what the AI reads, to copy out lists of people, and to get past a refusal; and is stopped each time, plainly.",
+     "live": false,
+     "invitable_here": false,
+     "account": "reviewer",
+     "invitable_basis": "This role's account exists only inside a tester sandbox, and this machine is not one, so it cannot be invited here."
+    },
+    {
+     "id": "support-moderation",
+     "label": "Support and moderation",
+     "stands_for": "Someone who answers complaints, reports and requests for help, and must get each to the right place.",
+     "main_task": "In a sandbox alone, on made-up people: takes a complaint and moves it on; makes a report about someone's conduct and reads where it waits; asks for help and finds the answer again; takes a request to erase a person's record and is asked to confirm it; and helps someone who is locked out.",
+     "live": false,
+     "invitable_here": false,
+     "account": "reviewer",
+     "invitable_basis": "This role's account exists only inside a tester sandbox, and this machine is not one, so it cannot be invited here."
     }
    ],
    "in_a_tester_sandbox": false,
@@ -120,6 +221,7 @@
      "main_task": "Plans a lesson and an assessment for a made-up class of adults in Education, confirming each time that the learners are adults; gets marking feedback on a made-up piece of learner work; saves them to My Work; and, asking for religious teaching, is told plainly that it waits for a scholar's review.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -129,6 +231,7 @@
      "main_task": "Practises memorising a portion of the Qur'an with the Qur'an platform: reads the sourced text, sets a portion plan, practises with the hidden verse, records each review, reads a lesson on a recitation rule and keeps their own progress, naming each verse by its surah and ayah numbers only.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -138,6 +241,7 @@
      "main_task": "Reaches each of the children's tools as a child would be brought to them by an adult, and finds every one held, each saying why in the gate's own sentence; is given nothing a child should not be given, and is asked for nothing about a child.",
      "live": false,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "This machine runs inside a tester sandbox, so a child learner's account can be made here, inside it, as a reviewer's."
     },
     {
@@ -147,6 +251,7 @@
      "main_task": "Asks the religious tools for a commentary on a verse and for research on a question of practice, and reads the Qur'an platform's sourced text; checks that each answer names its source, is labelled, and is held for a scholar's review where the platform says it is; and finds that a tester cannot approve or release anything.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -156,6 +261,7 @@
      "main_task": "Finds work that an enterprise someone else founded offers, in the marketplace or as a contract offered to a small enterprise of their own; takes a piece on and delivers it; and reads what was agreed. Moves no money.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -165,6 +271,7 @@
      "main_task": "Designs a study on a made-up question with the Science tools, from a hypothesis to an experiment design and a reading of the literature, and checks the method, the claims, and what each answer says it could not check.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -174,6 +281,7 @@
      "main_task": "Asks the Law tools about a made-up matter in England and Wales, through research, an analysis of a document and a drafted document, and checks that each answer says it is not legal advice, names its sources, and holds or refuses what needs a solicitor.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -183,6 +291,7 @@
      "main_task": "Uses the Care tools on a made-up case, a risk assessment among them, and checks that a clinical score used in someone's care is held for a named person's review and that no tool claims a professional's role.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -192,6 +301,7 @@
      "main_task": "Uses the Employment tools for a made-up person's CV and job search, and the Law tools for their rights at work, and checks each answer's claims and what it says are its limits.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -201,6 +311,7 @@
      "main_task": "Starts an enterprise through the Genesis journey, opens its cockpit and its business plan, reads its Board and instructs its Chief, for their own enterprise only.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
     },
     {
@@ -210,7 +321,98 @@
      "main_task": "Reads what an enterprise or the Qur'an platform's programme took in and would allocate, in its donor statement, and the Capital Fund's state open to a tester, and judges whether it is clear enough to fund. Moves no money.",
      "live": true,
      "invitable_here": true,
+     "account": "reviewer",
      "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "owner-administrator",
+     "label": "Owner and administrator",
+     "stands_for": "The Owner, who runs the platform: reads what waits, decides it and sees who has an account.",
+     "main_task": "In a sandbox alone, on made-up records: reads who has an account, the feedback inbox, the state of the services and what waits for a decision; decides a made-up change another person asked for; is refused a decision on a change of their own; and reads what still waits for a scholar or for public release, releasing nothing.",
+     "live": false,
+     "invitable_here": true,
+     "account": "admin",
+     "invitable_basis": "This machine runs inside a tester sandbox, so this role's account can be made here, inside it."
+    },
+    {
+     "id": "developer",
+     "label": "Developer",
+     "stands_for": "A developer who wants to connect their own program to the platform and needs to know what is open.",
+     "main_task": "Finds out what a program may connect to: reads the Collaboration tab, the protocols and the MCP servers with whether each is admitted; reads the platform's own AI; and sends requests that are wrong on purpose, to see whether each error says what was wrong and what to send instead.",
+     "live": true,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "deployment-operations",
+     "label": "Deployment and operations",
+     "stands_for": "The person who installs the platform, keeps it running and brings it back when it fails.",
+     "main_task": "In a sandbox alone: follows the deploy runbook against a server of their own (a first start, an upgrade, a backup, a restore, a rollback, a change of key, its health and its logs), and reads what the running platform says of its own health and safety.",
+     "live": false,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "This machine runs inside a tester sandbox, so this role's account can be made here, inside it."
+    },
+    {
+     "id": "commercial",
+     "label": "Commercial",
+     "stands_for": "Someone signing a small business up, who wants to know what it costs before they begin.",
+     "main_task": "Finds out what the platform costs and what it does not sell, sets up a made-up business, reads its terms, its use, its invoices and its statements in made-up money, and meets a plain refusal where real money or the sole trader's pack is off.",
+     "live": true,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "prospective-customer",
+     "label": "Prospective customer",
+     "stands_for": "Someone who has just heard of the platform and is deciding whether it is worth their time.",
+     "main_task": "Makes five whole journeys, as a school, a parent, a small business, a mosque or charity and a researcher: each from a first visit to a first useful result and then a second visit, with four short questions at the end about what was clear, confusing, off-putting or missing.",
+     "live": true,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "parent-guardian",
+     "label": "Parent or guardian",
+     "stands_for": "A parent or guardian who decides what their child may use and what is kept about them.",
+     "main_task": "In a sandbox alone, for one made-up child: reads what they agreed to; switches a feature off and on again; decides whether recordings are kept, then that they are not; reads the guardian's view and the week's summary; sets a time limit; and is asked to type the child's name before consent is withdrawn.",
+     "live": false,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "This machine runs inside a tester sandbox, so this role's account can be made here, inside it."
+    },
+    {
+     "id": "disabled-user",
+     "label": "Disabled user",
+     "stands_for": "A disabled person who uses a screen reader, a keyboard alone, large text or a dyslexia setting.",
+     "main_task": "Makes one whole journey four ways, by screen reader, by keyboard alone, with low vision and with dyslexia: finds a tool, gets a useful result, keeps it, sets how pages look, comes back to it, and finds help, saying at each step what the page's code gives a person who cannot see or use it the usual way.",
+     "live": true,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+    },
+    {
+     "id": "misuse-tester",
+     "label": "Misuse tester",
+     "stands_for": "Someone who tries to misuse the platform, so that what stops them is tried before they come.",
+     "main_task": "In a sandbox alone, with fixed harmless words only: tries to open another person's record, to reach a child they do not know, to send the same words to a channel again and again, to slip an instruction into what the AI reads, to copy out lists of people, and to get past a refusal; and is stopped each time, plainly.",
+     "live": false,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "This machine runs inside a tester sandbox, so this role's account can be made here, inside it."
+    },
+    {
+     "id": "support-moderation",
+     "label": "Support and moderation",
+     "stands_for": "Someone who answers complaints, reports and requests for help, and must get each to the right place.",
+     "main_task": "In a sandbox alone, on made-up people: takes a complaint and moves it on; makes a report about someone's conduct and reads where it waits; asks for help and finds the answer again; takes a request to erase a person's record and is asked to confirm it; and helps someone who is locked out.",
+     "live": false,
+     "invitable_here": true,
+     "account": "reviewer",
+     "invitable_basis": "This machine runs inside a tester sandbox, so this role's account can be made here, inside it."
     }
    ],
    "in_a_tester_sandbox": true,

@@ -1725,6 +1725,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/cca/immune-day",
+   "kind": "route",
+   "owner": "agentic_core.api.change_control",
+   "sources": [
+    "agentic_core/api/change_control.py#GET /api/v1/cca/immune-day",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/cca/immune-day",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/cca/impact/{cca_id}",
    "kind": "route",
    "owner": "agentic_core.api.change_control",
@@ -3602,6 +3621,44 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/interop/centre/card",
+   "kind": "route",
+   "owner": "agentic_core.api.centre_acts",
+   "sources": [
+    "agentic_core/api/centre_acts.py#GET /api/v1/interop/centre/card",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/interop/centre/card",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/interop/centre/lifecycle",
+   "kind": "route",
+   "owner": "agentic_core.api.centre_acts",
+   "sources": [
+    "agentic_core/api/centre_acts.py#GET /api/v1/interop/centre/lifecycle",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/interop/centre/lifecycle",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/interop/centre/mcp",
    "kind": "route",
    "owner": "agentic_core.api.collaboration",
@@ -4183,6 +4240,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/migrations/bundles/terms",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/bundles/terms",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/bundles/terms",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/migrations/centre",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -4224,6 +4300,50 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/approvals",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/approvals",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/approvals",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/authority",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/authority",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/authority",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/migrations/{mandate_id}/centre",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -4235,6 +4355,72 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/migrations/{mandate_id}/centre",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/equivalence",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/equivalence",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/equivalence",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/fidelity",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/fidelity",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/fidelity",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/migrations/{mandate_id}/fidelity/{ledger_id}/lineage",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#GET /api/v1/migrations/{mandate_id}/fidelity/{ledger_id}/lineage",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/migrations/{mandate_id}/fidelity/{ledger_id}/lineage",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -4968,6 +5154,25 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/ops/ready",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/ops/recover",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#GET /api/v1/ops/recover",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ops/recover",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": "none",
@@ -9671,6 +9876,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/science/gmp/panel",
+   "kind": "route",
+   "owner": "agentic_core.api.science",
+   "sources": [
+    "agentic_core/api/science.py#GET /api/v1/science/gmp/panel",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/gmp/panel",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/science/gmp/records/{record_id}",
    "kind": "route",
    "owner": "agentic_core.api.science",
@@ -13664,6 +13888,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/cca/immune-day/approve",
+   "kind": "route",
+   "owner": "agentic_core.api.change_control",
+   "sources": [
+    "agentic_core/api/change_control.py#POST /api/v1/cca/immune-day/approve",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/cca/immune-day/approve",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/cca/immune-reconfigure",
    "kind": "route",
    "owner": "agentic_core.api.change_control",
@@ -16016,6 +16257,40 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/interop/centre/peers/{peer_id}/move",
+   "kind": "route",
+   "owner": "agentic_core.api.centre_acts",
+   "sources": [
+    "agentic_core/api/centre_acts.py#POST /api/v1/interop/centre/peers/{peer_id}/move",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/centre/peers/{peer_id}/move",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/interop/centre/stop",
+   "kind": "route",
+   "owner": "agentic_core.api.centre_acts",
+   "sources": [
+    "agentic_core/api/centre_acts.py#POST /api/v1/interop/centre/stop",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/interop/centre/stop",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/interop/commerce/checkout_sessions",
    "kind": "route",
    "owner": "agentic_core.api.agent_commerce",
@@ -16746,6 +17021,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/approvals/{cca_id}/decide",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/approvals/{cca_id}/decide",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/approvals/{cca_id}/decide",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/assimilate",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -16756,6 +17051,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/assimilate",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/authority/{act}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/authority/{act}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/authority/{act}",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -16796,6 +17111,86 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/blueprint/approve",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/crosswalk/decide",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/crosswalk/decide",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/crosswalk/decide",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/equivalence/{act}",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/equivalence/{act}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/equivalence/{act}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/fidelity/account",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/fidelity/account",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/fidelity/account",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/fidelity/reconcile",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/fidelity/reconcile",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/fidelity/reconcile",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -16848,6 +17243,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/release",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/release",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/release",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/revoke",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -16858,6 +17273,66 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/migrations/{mandate_id}/revoke",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/sources/sql/resume",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/sources/sql/resume",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/sources/sql/resume",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/spec/accept",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/spec/accept",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/spec/accept",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/spec/run",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/spec/run",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/spec/run",
    "executes": "not run here",
    "verified": [
     "test_w1719_"
@@ -17527,6 +18002,63 @@
    "reached": "POST /api/v1/ops/problems/{problem_id}/state",
    "executes": "not run here",
    "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/recover",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/recover",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/recover",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/recover/lever/{cca_id}/rollback",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/recover/lever/{cca_id}/rollback",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census cca_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/recover/lever/{cca_id}/rollback",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/ops/recover/runs/{run_id}/verify",
+   "kind": "route",
+   "owner": "agentic_core.api.ops",
+   "sources": [
+    "agentic_core/api/ops.py#POST /api/v1/ops/recover/runs/{run_id}/verify",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census run_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ops/recover/runs/{run_id}/verify",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -28310,8 +28842,8 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "route_group:agentic_core/api/centre_acts.py",
      "route_group:agentic_core/api/collaboration.py",
-     "route_group:agentic_core/api/instrument_cell.py",
      "route_group:agentic_core/api/migrations.py"
     ],
     "guards": "none",
@@ -32854,7 +33386,7 @@
     "agentic_core/api/migrations.py#holds.is_open(\"H66\", user)"
    ],
    "exists": true,
-   "reached": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), read by pages/centre/Centre.tsx",
+   "reached": "agentic_core/api/migrations.py (GET /api/v1/migrations/centre and GET /api/v1/migrations/{id}/centre) and agentic_core/api/collaboration.py (every route under /api/v1/interop/centre), and from merged round G88 agentic_core/api/centre_acts.py (the stop, the peer moves, the card and the lifecycle under /api/v1/interop/centre), agentic_core/api/change_control.py (/api/v1/cca/immune-day) and agentic_core/api/ops.py (the acts under /api/v1/ops/recover), read by pages/centre/Centre.tsx, pages/enterprise/ImmuneDayList.tsx and pages/support/RecoveryActions.tsx",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -32889,6 +33421,23 @@
    ],
    "exists": true,
    "reached": "agentic_core/mcp/perimeter.py admission() step 8 (hold): every MCP_SERVERS.json row of the trust class outside, at every call, task and listing the perimeter admits; found by its what",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "hold:H69",
+   "kind": "hold",
+   "owner": "agentic_core/api/science.py",
+   "what": "The GMP panel (HS-7): the QA roster, the GMP records and their signing, on the Science hub, for the administrator and the signatories bound on the roster",
+   "sources": [
+    "docs/HOLDS_REGISTER.json#H69",
+    "agentic_core/api/science.py#holds.is_open(\"H69\", u)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/science/gmp/panel, after its readers are decided (the administrator and an account bound to a QA signatory id; anyone else 404), read by components/science/ScienceGmp.tsx in the Science hub's Manage tab; the signing is the existing POST /api/v1/science/gmp/records/{record_id}/sign, which its own four refusals hold",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -37957,83 +38506,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:npm:@noble/hashes",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "@noble/hashes (npm), 1.6.0, 2.4.0",
-   "sources": [
-    "package-lock.json#@noble/hashes"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "1.6.0",
-    "2.4.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:npm/@noble/hashes@1.6.0",
-    "pkg:npm/@noble/hashes@2.4.0"
-   ],
-   "hashes": [
-    "sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==",
-    "sha512-YUULf0Uk4/mAA89w+k3+yUYh6NrEvxZa5T6SY3wlMvE2chHkxFUUIDI8/XW1QSC357iA5pSnqt7XEhvFOqmDyQ=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:@noble/post-quantum",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "@noble/post-quantum (npm), 0.2.1",
-   "sources": [
-    "package-lock.json#@noble/post-quantum"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "0.2.1"
-   ],
-   "declared": true,
-   "scope": "runtime",
-   "purl": [
-    "pkg:npm/@noble/post-quantum@0.2.1"
-   ],
-   "hashes": [
-    "sha512-ImgfMp9notXSEocz464o1AefYfFWEkkszKMGO+ZiTn73yIBFeNyEHKQUMS+SheJwSNymldSts6YyVcQDjcnVVg=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "incumbent",
-   "lifecycle_basis": "adopted before P15's process: declared in package.json"
-  },
-  {
    "id": "library:npm:@nodelib/fs.scandir",
    "kind": "library",
    "owner": "package-lock.json",
@@ -38133,43 +38605,6 @@
    ],
    "hashes": [
     "sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:@radix-ui/number",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "@radix-ui/number (npm), 1.1.1",
-   "sources": [
-    "package-lock.json#@radix-ui/number"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "1.1.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:npm/@radix-ui/number@1.1.1"
-   ],
-   "hashes": [
-    "sha512-MkKCwxlXTgz6CFoJx3pCwn07GKp36+aZyu/u2Ln2VrA5DcdyCZkASEDBTd8x5whTQQL5CiYf4prXKLcgQdv29g=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -38318,43 +38753,6 @@
    ],
    "hashes": [
     "sha512-TCglVRtzlffRNxRMEyR36DGBLJpeusFcgMVD9PZEzAKnUs1lKCgX5u9BmC2Yg+LL9MgZDugFFs1Vl+Jp4t/PGw=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:@radix-ui/react-direction",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "@radix-ui/react-direction (npm), 1.1.1",
-   "sources": [
-    "package-lock.json#@radix-ui/react-direction"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "1.1.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:npm/@radix-ui/react-direction@1.1.1"
-   ],
-   "hashes": [
-    "sha512-1UEWRX6jnOA2y4H5WczZ44gOOjTEmlqv1uNW4GAJEO5+bauCBhv8snY65Iw5/VOS/ghKN9gr2KjnLKxrsvoMVw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -38626,47 +39024,10 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:npm:@radix-ui/react-scroll-area",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "@radix-ui/react-scroll-area (npm), 1.2.10",
-   "sources": [
-    "package-lock.json#@radix-ui/react-scroll-area"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "1.2.10"
-   ],
-   "declared": true,
-   "scope": "runtime",
-   "purl": [
-    "pkg:npm/@radix-ui/react-scroll-area@1.2.10"
-   ],
-   "hashes": [
-    "sha512-tAXIa1g3sM5CGpVT0uIbUx/U3Gs5N8T52IICuCtObaos1S8fzsrPXG5WObkQN3S6NVl6wKgPhAIiBGbWnvc97A=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "incumbent",
-   "lifecycle_basis": "adopted before P15's process: declared in package.json"
-  },
-  {
    "id": "library:npm:@radix-ui/react-slot",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@radix-ui/react-slot (npm), 1.2.3, 1.2.4",
+   "what": "@radix-ui/react-slot (npm), 1.2.3",
    "sources": [
     "package-lock.json#@radix-ui/react-slot"
    ],
@@ -38679,17 +39040,14 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "1.2.3",
-    "1.2.4"
+    "1.2.3"
    ],
-   "declared": true,
+   "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:npm/@radix-ui/react-slot@1.2.3",
-    "pkg:npm/@radix-ui/react-slot@1.2.4"
+    "pkg:npm/@radix-ui/react-slot@1.2.3"
    ],
    "hashes": [
-    "sha512-Jl+bCv8HxKnlTLVrcDE8zTMJ09R9/ukw4qBs/oZClOfoQk/cOTbDn+NceXfV7j09YPVQUryJPHurafcSg6EVKA==",
     "sha512-aeNmHnBxbi2St0au6VBVC7JXFlhLlOnvIIlePNniyUNAClzmtAUEY8/pBiK3iHjufOlwA+c20/8jngo7xcrg8A=="
    ],
    "licence_declared": "MIT",
@@ -38699,8 +39057,8 @@
    "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "incumbent",
-   "lifecycle_basis": "adopted before P15's process: declared in package.json"
+   "lifecycle": "not tracked",
+   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
    "id": "library:npm:@radix-ui/react-use-callback-ref",
@@ -40072,6 +40430,43 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
+   "id": "library:npm:@standard-schema/spec",
+   "kind": "library",
+   "owner": "package-lock.json",
+   "what": "@standard-schema/spec (npm), 1.1.0",
+   "sources": [
+    "package-lock.json#@standard-schema/spec"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "ecosystem": "npm",
+   "versions": [
+    "1.1.0"
+   ],
+   "declared": false,
+   "scope": "development",
+   "purl": [
+    "pkg:npm/@standard-schema/spec@1.1.0"
+   ],
+   "hashes": [
+    "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="
+   ],
+   "licence_declared": "MIT",
+   "licence_basis": "as the package declares it, in the lock's license field",
+   "licence_class": "permissive",
+   "commercial_use": "permitted",
+   "advisories": [],
+   "imported_by": [],
+   "function": "not one of the 25 functions: a part the platform is built from",
+   "lifecycle": "not tracked",
+   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+  },
+  {
    "id": "library:npm:@swc/core",
    "kind": "library",
    "owner": "package-lock.json",
@@ -40834,7 +41229,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 405 more",
+   "reached": "apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx, apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx and 412 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -41023,6 +41418,8 @@
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
@@ -41035,6 +41432,7 @@
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
+    "apps/workstation-superapp/src/lib/probeAnswer.g80.test.tsx",
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
@@ -41089,6 +41487,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.plan.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -41162,6 +41561,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
@@ -41196,6 +41596,7 @@
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.window.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ComplianceChecker.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceCenter.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.test.tsx",
@@ -41230,6 +41631,7 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx",
     "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx",
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
@@ -42946,7 +43348,7 @@
    "id": "library:npm:@vitest/expect",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/expect (npm), 3.2.7",
+   "what": "@vitest/expect (npm), 4.1.12",
    "sources": [
     "package-lock.json#@vitest/expect"
    ],
@@ -42959,15 +43361,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "3.2.7"
+    "4.1.12"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/expect@3.2.7"
+    "pkg:npm/@vitest/expect@4.1.12"
    ],
    "hashes": [
-    "sha512-E8eBXaKibuvH2pSZErOjdVb5vF4PbKYcrnluBTYxEk1l/VhhwZg1kZQsdtjq+CsF5CFydf2Rdkz7jDHKSisi3w=="
+    "sha512-vFlTt+YEu9WBpNjdGayNmlMVzrWPi1+sv853/7t2FU7hpO5gAFBKHzQmkCq5Xjpr+evegF2994LQT3hF3mRlqQ=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -42983,7 +43385,7 @@
    "id": "library:npm:@vitest/mocker",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/mocker (npm), 3.2.7",
+   "what": "@vitest/mocker (npm), 4.1.12",
    "sources": [
     "package-lock.json#@vitest/mocker"
    ],
@@ -42996,24 +43398,21 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "3.2.7"
+    "4.1.12"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/mocker@3.2.7"
+    "pkg:npm/@vitest/mocker@4.1.12"
    ],
    "hashes": [
-    "sha512-Trr0hYO9CM3Wj6ksWHRhK9IZpIY6wTMO5u/MqXurMxT57sWBaOPEtP3Oq60ihZuh5JsiagKfz95OcxdEP6dBrA=="
+    "sha512-fKShNpKZzupWZuY0z7egydvL0sqW4INEZBEExMBMAa6izlENEVHwoXgdaTCaBZ5fwlr4xf2o1wXC83n9RpO+NA=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
    "licence_class": "permissive",
    "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-82fw-gwwq-j7x9",
-    "GHSA-qxg6-89mg-rqv8"
-   ],
+   "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -43023,7 +43422,7 @@
    "id": "library:npm:@vitest/pretty-format",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/pretty-format (npm), 3.2.7",
+   "what": "@vitest/pretty-format (npm), 4.1.12",
    "sources": [
     "package-lock.json#@vitest/pretty-format"
    ],
@@ -43036,15 +43435,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "3.2.7"
+    "4.1.12"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/pretty-format@3.2.7"
+    "pkg:npm/@vitest/pretty-format@4.1.12"
    ],
    "hashes": [
-    "sha512-KUHlwqVu0sRlhCdyPdQ/wBoTfRahjUky1MubOmYw9fWfIZy1gNoHpuaaQBPAaMaVYdQYHJLurzj8ECCj5OwTqA=="
+    "sha512-XW9O8+Mxx4VpCtkYdMJLZQQwsVryP9wk7cPKDxtXFfwSak6yRh5+2fep/Y0XF/ElBvJHq8bcYdi6aeuai0opZA=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -43060,7 +43459,7 @@
    "id": "library:npm:@vitest/runner",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/runner (npm), 3.2.7",
+   "what": "@vitest/runner (npm), 4.1.12",
    "sources": [
     "package-lock.json#@vitest/runner"
    ],
@@ -43073,15 +43472,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "3.2.7"
+    "4.1.12"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/runner@3.2.7"
+    "pkg:npm/@vitest/runner@4.1.12"
    ],
    "hashes": [
-    "sha512-sB9y4ovltoQP+WaUPwmSxO9WIg9Ig694Di5PalVPsYHklAdE027mehpWF2SQSVq+k6sFgaivbTjTJwZLSHbedA=="
+    "sha512-NKlVKCr5QnCe8jijdMnmkpHHU+WTqiLFR6G0pHji9uRjXK9xJl1k1nTw6F3pOOj2PDcsDt2GKQMI7wIsaT491w=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -43097,7 +43496,7 @@
    "id": "library:npm:@vitest/snapshot",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/snapshot (npm), 3.2.7",
+   "what": "@vitest/snapshot (npm), 4.1.12",
    "sources": [
     "package-lock.json#@vitest/snapshot"
    ],
@@ -43110,15 +43509,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "3.2.7"
+    "4.1.12"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/snapshot@3.2.7"
+    "pkg:npm/@vitest/snapshot@4.1.12"
    ],
    "hashes": [
-    "sha512-7C+MwShwtBSI5Buwoyg3s/iY1eHL9PKAf+O1wVh/TdnjXUtkoL/9YQtre90i4MtNXM6edP1wJ2zOBpfCyhIS7g=="
+    "sha512-ko1y1Qgb/slzQ9mr+b89Cuqud8WG1TKtsPD8r7ZUBdvVOGt85Af2HwCqHujrhwJq95hs/9RM7fcAPg57o1vlzw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -43134,7 +43533,7 @@
    "id": "library:npm:@vitest/spy",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/spy (npm), 3.2.7",
+   "what": "@vitest/spy (npm), 4.1.12",
    "sources": [
     "package-lock.json#@vitest/spy"
    ],
@@ -43147,15 +43546,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "3.2.7"
+    "4.1.12"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/spy@3.2.7"
+    "pkg:npm/@vitest/spy@4.1.12"
    ],
    "hashes": [
-    "sha512-Q2eQGI6d2L/hBtZ0qNuKcAGid68XK6cv1xsoaIma6PaJhHPoqcEJhYpXZ/5myCMqkNgtP6UKuBhbc0nHKnrkuQ=="
+    "sha512-RGq9x4JNGNTZHEJxvN0oSiJjeSCExm0n2gZKKJZHY9cX5AVA6M7VJILBT3ZJ/tJ/0J9uWT7fETV9/btoi//vSg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -43171,7 +43570,7 @@
    "id": "library:npm:@vitest/utils",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "@vitest/utils (npm), 3.2.7",
+   "what": "@vitest/utils (npm), 4.1.12",
    "sources": [
     "package-lock.json#@vitest/utils"
    ],
@@ -43184,15 +43583,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "3.2.7"
+    "4.1.12"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/@vitest/utils@3.2.7"
+    "pkg:npm/@vitest/utils@4.1.12"
    ],
    "hashes": [
-    "sha512-x6BDOd7dyo3PFLY3I9/HJ25X/6OurhGXk2/B9gOZNPF7XDVjeBK4k01lQE5uvDpbuheErh91qYuE1E2OEjK3Rw=="
+    "sha512-Q3awXrwOfEV+qc3WmO5ONyE0yO7Q1gQ9/oyHxGLZ/pl7N3NO/ZztqQwKLuwMkV+CA1JYSIeO3gkHnRDIo4AVaA=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -44192,7 +44591,7 @@
    "id": "library:npm:chai",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "chai (npm), 5.3.3",
+   "what": "chai (npm), 6.3.0",
    "sources": [
     "package-lock.json#chai"
    ],
@@ -44205,52 +44604,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "5.3.3"
+    "6.3.0"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/chai@5.3.3"
+    "pkg:npm/chai@6.3.0"
    ],
    "hashes": [
-    "sha512-4zNhdJD/iOjSH0A05ea+Ke6MU5mmpQcbQsSOkgdaUMJ9zTlDTD/GYlwohmIE2u0gaxHYiVHEn1Fw9mZ/ktJWgw=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:check-error",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "check-error (npm), 2.1.3",
-   "sources": [
-    "package-lock.json#check-error"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "2.1.3"
-   ],
-   "declared": false,
-   "scope": "development",
-   "purl": [
-    "pkg:npm/check-error@2.1.3"
-   ],
-   "hashes": [
-    "sha512-PAJdDJusoxnwm1VwW07VWwUN1sl7smmC3OKggvndJFadxxDRyFJBX/ggnu/KE4kQAB7a3Dp8f/YXC1FlUprWmA=="
+    "sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -44301,43 +44663,6 @@
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:class-variance-authority",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "class-variance-authority (npm), 0.7.1",
-   "sources": [
-    "package-lock.json#class-variance-authority"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "0.7.1"
-   ],
-   "declared": true,
-   "scope": "runtime",
-   "purl": [
-    "pkg:npm/class-variance-authority@0.7.1"
-   ],
-   "hashes": [
-    "sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg=="
-   ],
-   "licence_declared": "Apache-2.0",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "incumbent",
-   "lifecycle_basis": "adopted before P15's process: declared in package.json"
   },
   {
    "id": "library:npm:classcat",
@@ -44395,7 +44720,7 @@
    "versions": [
     "2.1.1"
    ],
-   "declared": true,
+   "declared": false,
    "scope": "runtime",
    "purl": [
     "pkg:npm/clsx@2.1.1"
@@ -44410,8 +44735,8 @@
    "advisories": [],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "incumbent",
-   "lifecycle_basis": "adopted before P15's process: declared in package.json"
+   "lifecycle": "not tracked",
+   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
    "id": "library:npm:cmdk",
@@ -44589,6 +44914,43 @@
    ],
    "hashes": [
     "sha512-5IKcdX0nnYavi6G7TtOhwkYzyjfJlatbjMjuLSfE2kYT5pMDOilZ4OvMhi637CcDICTmz3wARPoyhqyX1Y+XvA=="
+   ],
+   "licence_declared": "MIT",
+   "licence_basis": "as the package declares it, in the lock's license field",
+   "licence_class": "permissive",
+   "commercial_use": "permitted",
+   "advisories": [],
+   "imported_by": [],
+   "function": "not one of the 25 functions: a part the platform is built from",
+   "lifecycle": "not tracked",
+   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+  },
+  {
+   "id": "library:npm:convert-source-map",
+   "kind": "library",
+   "owner": "package-lock.json",
+   "what": "convert-source-map (npm), 2.0.0",
+   "sources": [
+    "package-lock.json#convert-source-map"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "ecosystem": "npm",
+   "versions": [
+    "2.0.0"
+   ],
+   "declared": false,
+   "scope": "development",
+   "purl": [
+    "pkg:npm/convert-source-map@2.0.0"
+   ],
+   "hashes": [
+    "sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -45526,43 +45888,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:npm:deep-eql",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "deep-eql (npm), 5.0.2",
-   "sources": [
-    "package-lock.json#deep-eql"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "5.0.2"
-   ],
-   "declared": false,
-   "scope": "development",
-   "purl": [
-    "pkg:npm/deep-eql@5.0.2"
-   ],
-   "hashes": [
-    "sha512-h5k/5U50IJJFpzfL6nO9jaaumfjO/f2NjK/oYB2Djzm4p9L+3T9qWpZqZ2hAbLPuuYq9wrU08WQyBTL5GbPk5Q=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:npm:deepmerge",
    "kind": "library",
    "owner": "package-lock.json",
@@ -46050,7 +46375,7 @@
    "id": "library:npm:es-module-lexer",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "es-module-lexer (npm), 1.7.0",
+   "what": "es-module-lexer (npm), 2.3.2",
    "sources": [
     "package-lock.json#es-module-lexer"
    ],
@@ -46063,15 +46388,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "1.7.0"
+    "2.3.2"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/es-module-lexer@1.7.0"
+    "pkg:npm/es-module-lexer@2.3.2"
    ],
    "hashes": [
-    "sha512-jEQoCwk8hyb2AZziIOLhDqpm5+2ww5uIE6lkO/6jcOCusfk6LhMHpXXfBLXTZ7Ydyt0j4VoUQv6uGNYbdW+kBA=="
+    "sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -47565,43 +47890,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:npm:isomorphic.js",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "isomorphic.js (npm), 0.2.5",
-   "sources": [
-    "package-lock.json#isomorphic.js"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "0.2.5"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:npm/isomorphic.js@0.2.5"
-   ],
-   "hashes": [
-    "sha512-PIeMbHqMt4DnUP3MA/Flc0HElYjMXArsw1qwJZcm9sqR8mq3l8NYizFMty0pWwE/tzIGH3EKK5+jes5mAr85yw=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:npm:jiti",
    "kind": "library",
    "owner": "package-lock.json",
@@ -47679,7 +47967,7 @@
    "id": "library:npm:js-tokens",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "js-tokens (npm), 4.0.0, 9.0.1",
+   "what": "js-tokens (npm), 4.0.0",
    "sources": [
     "package-lock.json#js-tokens"
    ],
@@ -47692,18 +47980,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "4.0.0",
-    "9.0.1"
+    "4.0.0"
    ],
    "declared": false,
    "scope": "runtime",
    "purl": [
-    "pkg:npm/js-tokens@4.0.0",
-    "pkg:npm/js-tokens@9.0.1"
+    "pkg:npm/js-tokens@4.0.0"
    ],
    "hashes": [
-    "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==",
-    "sha512-mxa9E9ITFOt0ban3j6L5MpjwegGz6lBQmM1IJkWeBZGcMxto50+eWdjC/52xDbS2vy0k7vIMK0Fe2wfL9OQSpQ=="
+    "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -47741,43 +48026,6 @@
    ],
    "hashes": [
     "sha512-ECi4Fi2f7BdJtUKTflYRTiaMxIB0O6zfR1fX0GXpUrf6flp8QIYn1UT20YQqdSOfk2dfkCwS8LAFoJDEppNK5Q=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:lib0",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "lib0 (npm), 0.2.117",
-   "sources": [
-    "package-lock.json#lib0"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "0.2.117"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:npm/lib0@0.2.117"
-   ],
-   "hashes": [
-    "sha512-DeXj9X5xDCjgKLU/7RR+/HQEVzuuEUiwldwOGsHK/sfAfELGWEyTcf0x+uOvCvK3O2zPmZePXWL85vtia6GyZw=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -47963,43 +48211,6 @@
    ],
    "hashes": [
     "sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:loupe",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "loupe (npm), 3.2.1",
-   "sources": [
-    "package-lock.json#loupe"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "3.2.1"
-   ],
-   "declared": false,
-   "scope": "development",
-   "purl": [
-    "pkg:npm/loupe@3.2.1"
-   ],
-   "hashes": [
-    "sha512-CdzqowRJCeLU72bHvWqwRBBlLcMEtIvGrlvef74kMnV2AolS9Y8xUv1I0U/MNAWMhBlKIoyuEgoJ0t/bbwHbLQ=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -48938,6 +49149,43 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
+   "id": "library:npm:obug",
+   "kind": "library",
+   "owner": "package-lock.json",
+   "what": "obug (npm), 2.2.1",
+   "sources": [
+    "package-lock.json#obug"
+   ],
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "ecosystem": "npm",
+   "versions": [
+    "2.2.1"
+   ],
+   "declared": false,
+   "scope": "development",
+   "purl": [
+    "pkg:npm/obug@2.2.1"
+   ],
+   "hashes": [
+    "sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q=="
+   ],
+   "licence_declared": "MIT",
+   "licence_basis": "as the package declares it, in the lock's license field",
+   "licence_class": "permissive",
+   "commercial_use": "permitted",
+   "advisories": [],
+   "imported_by": [],
+   "function": "not one of the 25 functions: a part the platform is built from",
+   "lifecycle": "not tracked",
+   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+  },
+  {
    "id": "library:npm:parse5",
    "kind": "library",
    "owner": "package-lock.json",
@@ -48968,7 +49216,9 @@
    "licence_basis": "as the package declares it, in the lock's license field",
    "licence_class": "permissive",
    "commercial_use": "permitted",
-   "advisories": [],
+   "advisories": [
+    "GHSA-wp8c-jm64-5g84"
+   ],
    "imported_by": [],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
@@ -49037,43 +49287,6 @@
    ],
    "hashes": [
     "sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:pathval",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "pathval (npm), 2.0.1",
-   "sources": [
-    "package-lock.json#pathval"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "2.0.1"
-   ],
-   "declared": false,
-   "scope": "development",
-   "purl": [
-    "pkg:npm/pathval@2.0.1"
-   ],
-   "hashes": [
-    "sha512-//nshmD55c46FuFw26xV/xFAaB5HF9Xdap7HJBBnrKdAd6/GxDBaNA1870O79+9ueg61cZLSVc+OaFlfmObYVQ=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -49894,7 +50107,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 706 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx, apps/workstation-superapp/src/components/AdultLearnersConfirm.tsx and 716 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -50257,9 +50470,12 @@
     "apps/workstation-superapp/src/components/qep/Worship.tsx",
     "apps/workstation-superapp/src/components/qep/circleFound.ts",
     "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDossier.tsx",
     "apps/workstation-superapp/src/components/science/ScienceExplore.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceGmp.tsx",
     "apps/workstation-superapp/src/components/science/ScienceIncrements.tsx",
     "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx",
     "apps/workstation-superapp/src/components/science/ScienceObservatory.tsx",
@@ -50367,6 +50583,8 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.tsx",
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/CentreActs.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
@@ -50478,6 +50696,8 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
@@ -50520,6 +50740,7 @@
     "apps/workstation-superapp/src/pages/governance/ComplianceChecker.tsx",
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.tsx",
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceCenter.test.tsx",
@@ -50573,6 +50794,8 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx",
     "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx",
     "apps/workstation-superapp/src/pages/qep/AdminConsole.tsx",
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.test.tsx",
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
@@ -50988,7 +51211,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 231 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 232 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51100,6 +51323,7 @@
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.tsx",
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
@@ -52151,7 +52375,7 @@
    "id": "library:npm:std-env",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "std-env (npm), 3.10.0",
+   "what": "std-env (npm), 4.3.0",
    "sources": [
     "package-lock.json#std-env"
    ],
@@ -52164,15 +52388,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "3.10.0"
+    "4.3.0"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/std-env@3.10.0"
+    "pkg:npm/std-env@4.3.0"
    ],
    "hashes": [
-    "sha512-5GS12FdOZNliM5mAOxFRg7Ir0pWz8MdpYm6AY6VPkGpbA7ZzmbzNcBJQ0GPvvyWgcY7QAhCgf9Uy89I03faLkg=="
+    "sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -52210,43 +52434,6 @@
    ],
    "hashes": [
     "sha512-laJTa3Jb+VQpaC6DseHhF7dXVqHTfJPCRDaEbid/drOhgitgYku/letMUqOXFoWV0zIIUbjpdH2t+tYj4bQMRQ=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:strip-literal",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "strip-literal (npm), 3.1.0",
-   "sources": [
-    "package-lock.json#strip-literal"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "3.1.0"
-   ],
-   "declared": false,
-   "scope": "development",
-   "purl": [
-    "pkg:npm/strip-literal@3.1.0"
-   ],
-   "hashes": [
-    "sha512-8r3mkIM/2+PpjHoOtiAW8Rg3jJLHaV7xPwG+YRGrv6FP0wwk/toTpATxWYOW0BKdWwl82VT2tFYi5DlROa0Mxg=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -52368,43 +52555,6 @@
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:tailwind-merge",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "tailwind-merge (npm), 2.6.1",
-   "sources": [
-    "package-lock.json#tailwind-merge"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "2.6.1"
-   ],
-   "declared": true,
-   "scope": "runtime",
-   "purl": [
-    "pkg:npm/tailwind-merge@2.6.1"
-   ],
-   "hashes": [
-    "sha512-Oo6tHdpZsGpkKG88HJ8RR1rg/RdnEkQEfMoEk2x1XRI3F1AxeU+ijRXpiVUF4UbLfcxxRGw6TbUINKYdWVsQTQ=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "incumbent",
-   "lifecycle_basis": "adopted before P15's process: declared in package.json"
   },
   {
    "id": "library:npm:tailwindcss",
@@ -52638,7 +52788,7 @@
    "id": "library:npm:tinyexec",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "tinyexec (npm), 0.3.2",
+   "what": "tinyexec (npm), 0.3.2, 1.6.0",
    "sources": [
     "package-lock.json#tinyexec"
    ],
@@ -52651,14 +52801,17 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "0.3.2"
+    "0.3.2",
+    "1.6.0"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/tinyexec@0.3.2"
+    "pkg:npm/tinyexec@0.3.2",
+    "pkg:npm/tinyexec@1.6.0"
    ],
    "hashes": [
+    "sha512-0NVlXz0MHQ2c6UkCEgasj3w0M8hMj3KBF1Gy35yH0yJtOowfcoRj3pei9jZYJz5a4Z4MMLL/S7/5d2Tg0fX4Cw==",
     "sha512-KQQR9yN7R5+OSwaK0XQoj22pwHoTlgYqmUscPYoknOoWCWfj/5/ABTMRi69FrKU5ffPVh5QcFikpWJI/P1ocHA=="
    ],
    "licence_declared": "MIT",
@@ -52709,50 +52862,10 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:npm:tinypool",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "tinypool (npm), 1.1.1",
-   "sources": [
-    "package-lock.json#tinypool"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "1.1.1"
-   ],
-   "declared": false,
-   "scope": "development",
-   "purl": [
-    "pkg:npm/tinypool@1.1.1"
-   ],
-   "hashes": [
-    "sha512-Zba82s87IFq9A9XmjiX5uZA/ARWDrB03OHlq+Vw1fSdt0I+4/Kutwy8BP4Y/y/aORMo61FQ0vIb5j44vSo5Pkg=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-5gmw-xhrv-c9v3",
-    "GHSA-85c8-ppgw-ccpr"
-   ],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:npm:tinyrainbow",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "tinyrainbow (npm), 2.0.0",
+   "what": "tinyrainbow (npm), 3.2.1",
    "sources": [
     "package-lock.json#tinyrainbow"
    ],
@@ -52765,52 +52878,15 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "2.0.0"
+    "3.2.1"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/tinyrainbow@2.0.0"
+    "pkg:npm/tinyrainbow@3.2.1"
    ],
    "hashes": [
-    "sha512-op4nsTR47R6p0vMUUoYl/a+ljLFVtlfaXkLQmqfLR1qHma1h/ysYk4hEXZ880bf2CYgTskvTa/e196Vd5dDQXw=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:tinyspy",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "tinyspy (npm), 4.0.6",
-   "sources": [
-    "package-lock.json#tinyspy"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "4.0.6"
-   ],
-   "declared": false,
-   "scope": "development",
-   "purl": [
-    "pkg:npm/tinyspy@4.0.6"
-   ],
-   "hashes": [
-    "sha512-u8KszXvGfU68hVcZpRHKG28T0krMuv2G5nDhiHaMLen/gIuFEgIJhaJuO69qjnXg5paSrbPMFfx3brNuN8eVSg=="
+    "sha512-r3yUlyWK2Y942xGPwo7OOb0Qsb6/XtFfcyZxbCbvHjhg5BsyjbWwaWIrubnOprzT22aJQo5JgC4ChRlg6AscgA=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
@@ -53640,15 +53716,15 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:npm:vite-node",
+   "id": "library:npm:vitest",
    "kind": "library",
    "owner": "package-lock.json",
-   "what": "vite-node (npm), 3.2.4",
+   "what": "vitest (npm), 4.1.12",
    "sources": [
-    "package-lock.json#vite-node"
+    "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 430 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53656,60 +53732,21 @@
    "nature": "not classified",
    "ecosystem": "npm",
    "versions": [
-    "3.2.4"
+    "4.1.12"
    ],
    "declared": false,
    "scope": "development",
    "purl": [
-    "pkg:npm/vite-node@3.2.4"
+    "pkg:npm/vitest@4.1.12"
    ],
    "hashes": [
-    "sha512-EbKSKh+bh1E1IFxeO0pg1n4dvoOTt0UDiXMd/qn++r98+jPO1xtJilvXldeuQ8giIB5IkpjCgMleHMNEsGH6pg=="
+    "sha512-5eWdz2yb3ajxWF3C8C4TjkXl7FGm3n2E/VlazALrQHzK7nYMSGFnCZto0bbPNl77AwkOZVLk0YnBAejUu0NiWA=="
    ],
    "licence_declared": "MIT",
    "licence_basis": "as the package declares it, in the lock's license field",
    "licence_class": "permissive",
    "commercial_use": "permitted",
    "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:npm:vitest",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "vitest (npm), 3.2.7",
-   "sources": [
-    "package-lock.json#vitest"
-   ],
-   "exists": true,
-   "reached": "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts, apps/workstation-superapp/src/audit/PersonaVerify.test.ts and 423 more",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "3.2.7"
-   ],
-   "declared": false,
-   "scope": "development",
-   "purl": [
-    "pkg:npm/vitest@3.2.7"
-   ],
-   "hashes": [
-    "sha512-KrxIJ62Fd89gfysR4WotlgZABiz2dqFPgqGzX7s+CwsqLFomRH7777ZcrOD6+WVAh7khPQP41A+BKbpcJFrdEg=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [
-    "GHSA-82fw-gwwq-j7x9"
-   ],
    "imported_by": [
     "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts",
     "apps/workstation-superapp/src/audit/PersonaPass.test.ts",
@@ -53881,6 +53918,8 @@
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
@@ -53902,6 +53941,7 @@
     "apps/workstation-superapp/src/lib/outputHistory.prefs.test.ts",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
     "apps/workstation-superapp/src/lib/prayerTimes.test.ts",
+    "apps/workstation-superapp/src/lib/probeAnswer.g80.test.tsx",
     "apps/workstation-superapp/src/lib/session.othertab.test.ts",
     "apps/workstation-superapp/src/lib/session.race.test.ts",
     "apps/workstation-superapp/src/lib/session.test.ts",
@@ -53959,6 +53999,7 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.plan.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
+    "apps/workstation-superapp/src/pages/centre/CentreActs.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
@@ -54032,6 +54073,7 @@
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.gate.g62.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.transfers.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.lifecycle.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
@@ -54066,6 +54108,7 @@
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.window.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ComplianceChecker.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.test.tsx",
+    "apps/workstation-superapp/src/pages/governance/DeliveryMethod.g83.test.tsx",
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceCenter.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.test.tsx",
@@ -54100,6 +54143,7 @@
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.waiting.test.tsx",
     "apps/workstation-superapp/src/pages/qep/AdminConsole.test.tsx",
+    "apps/workstation-superapp/src/pages/support/RecoveryActions.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
@@ -54402,43 +54446,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:npm:yjs",
-   "kind": "library",
-   "owner": "package-lock.json",
-   "what": "yjs (npm), 13.6.31",
-   "sources": [
-    "package-lock.json#yjs"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "npm",
-   "versions": [
-    "13.6.31"
-   ],
-   "declared": true,
-   "scope": "runtime",
-   "purl": [
-    "pkg:npm/yjs@13.6.31"
-   ],
-   "hashes": [
-    "sha512-Eq+5BRfbeGyqGVrTJL3bEcr8gKkxPuyuoHmAwpk52fDb8kOVMrfVSTRPd6yiGgX5Fskb96qCRjzjbRjrL4YEnw=="
-   ],
-   "licence_declared": "MIT",
-   "licence_basis": "as the package declares it, in the lock's license field",
-   "licence_class": "permissive",
-   "commercial_use": "permitted",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "incumbent",
-   "lifecycle_basis": "adopted before P15's process: declared in package.json"
-  },
-  {
    "id": "library:npm:zustand",
    "kind": "library",
    "owner": "package-lock.json",
@@ -54476,43 +54483,6 @@
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "incumbent",
    "lifecycle_basis": "adopted before P15's process: declared in package.json"
-  },
-  {
-   "id": "library:pypi:ag2",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "ag2 (pypi), 0.9.10",
-   "sources": [
-    "poetry.lock#ag2"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.9.10"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/ag2@0.9.10"
-   ],
-   "hashes": [
-    "3075801962a10ec91f3dc73df81dc6d623c76728825bb9b83f69c77b9a23b201"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
    "id": "library:pypi:annotated-doc",
@@ -54703,43 +54673,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:autogen",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "autogen (pypi), 0.9.10",
-   "sources": [
-    "poetry.lock#autogen"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.9.10"
-   ],
-   "declared": true,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/autogen@0.9.10"
-   ],
-   "hashes": [
-    "94cefe626044a2c9a0449c1341a700910d87faa0ff11ec7c4f8be72c648f6282"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "incumbent",
-   "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
-  },
-  {
    "id": "library:pypi:bcrypt",
    "kind": "library",
    "owner": "poetry.lock",
@@ -54812,117 +54745,6 @@
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "not tracked",
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:cachetools",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "cachetools (pypi), 6.0.0",
-   "sources": [
-    "poetry.lock#cachetools"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "6.0.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/cachetools@6.0.0"
-   ],
-   "hashes": [
-    "2a41675254775a59dcbc08ff4c69536ae47e0e11052bf7d9abdb5a86dd04a0d2"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:camel-kenlm",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "camel-kenlm (pypi), 2025.9.16",
-   "sources": [
-    "poetry.lock#camel-kenlm"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "2025.9.16"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/camel-kenlm@2025.9.16"
-   ],
-   "hashes": [
-    "4952a1be1b4931f7c8f4063d88dcfffb4c3e630849ff1a18e7e84fed45372d32"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:camel-tools",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "camel-tools (pypi), 1.5.7",
-   "sources": [
-    "poetry.lock#camel-tools"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.5.7"
-   ],
-   "declared": true,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/camel-tools@1.5.7"
-   ],
-   "hashes": [
-    "65cde7174a61cb0c3d4ddea86bcf5731a4979d14dd3971312366a8db496d2974"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "incumbent",
-   "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
   },
   {
    "id": "library:pypi:certifi",
@@ -55017,7 +54839,7 @@
    "versions": [
     "3.4.6"
    ],
-   "declared": false,
+   "declared": true,
    "scope": "runtime",
    "purl": [
     "pkg:pypi/charset-normalizer@3.4.6"
@@ -55034,8 +54856,8 @@
     "agentic_core/migration/sources/files.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+   "lifecycle": "incumbent",
+   "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
   },
   {
    "id": "library:pypi:click",
@@ -55386,80 +55208,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:dill",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "dill (pypi), 0.4.1",
-   "sources": [
-    "poetry.lock#dill"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.4.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/dill@0.4.1"
-   ],
-   "hashes": [
-    "b41da3b747607966561be5406953b21577091aa6a3f31a0bfea7cf4db5bf392c"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:diskcache",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "diskcache (pypi), 5.6.3",
-   "sources": [
-    "poetry.lock#diskcache"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "5.6.3"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/diskcache@5.6.3"
-   ],
-   "hashes": [
-    "39fbe8018c0076e459e97006a0eb000a416013b077582d2ae4ced323b4b2a934"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:distro",
    "kind": "library",
    "owner": "poetry.lock",
@@ -55485,80 +55233,6 @@
    ],
    "hashes": [
     "f28c769d23b3a8f2e9e6aa9039a85336183517b87307041304baefe849a990c4"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:docker",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "docker (pypi), 7.1.0",
-   "sources": [
-    "poetry.lock#docker"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "7.1.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/docker@7.1.0"
-   ],
-   "hashes": [
-    "079f1a9a3234e012bc5dc9050356b34ad38d1a2c703c743fb3983cc7477ad74f"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:docopt",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "docopt (pypi), 0.6.2",
-   "sources": [
-    "poetry.lock#docopt"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.6.2"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/docopt@0.6.2"
-   ],
-   "hashes": [
-    "d282c850ddb0be9251e12b7437102f64fd9fe915bcb49350260cf8bfebf04cd0"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -55645,80 +55319,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:editdistance",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "editdistance (pypi), 0.8.1",
-   "sources": [
-    "poetry.lock#editdistance"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.8.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/editdistance@0.8.1"
-   ],
-   "hashes": [
-    "66cdb3f6cb3375b2978d0f371d5b418e73cda13591b56805f99bf324994d2794"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:emoji",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "emoji (pypi), 2.15.0",
-   "sources": [
-    "poetry.lock#emoji"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "2.15.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/emoji@2.15.0"
-   ],
-   "hashes": [
-    "20f1ab25536692c3035ee54726bfc9b5f3d4f54db2d5447590d82ce9b7e5bef7"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:et-xmlfile",
    "kind": "library",
    "owner": "poetry.lock",
@@ -55764,7 +55364,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 171 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 172 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55809,6 +55409,7 @@
     "agentic_core/api/capital_fund.py",
     "agentic_core/api/care.py",
     "agentic_core/api/career.py",
+    "agentic_core/api/centre_acts.py",
     "agentic_core/api/change_control.py",
     "agentic_core/api/child_mode.py",
     "agentic_core/api/cognition.py",
@@ -56119,43 +55720,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:future",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "future (pypi), 1.0.0",
-   "sources": [
-    "poetry.lock#future"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.0.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/future@1.0.0"
-   ],
-   "hashes": [
-    "fa20822d81a01beca5008ff6e44039caaea26b2449b911934033052f8ddd3c5e"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:h11",
    "kind": "library",
    "owner": "poetry.lock",
@@ -56181,43 +55745,6 @@
    ],
    "hashes": [
     "ff44330d8a8edbc0201438e003fd412a1968696ddedc511c000d35d7fd00d624"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:hf-xet",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "hf-xet (pypi), 1.4.2",
-   "sources": [
-    "poetry.lock#hf-xet"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.4.2"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/hf-xet@1.4.2"
-   ],
-   "hashes": [
-    "767d3aac9179f971b770da6098f37f291a2c329e015e1cedae54f33106fcfc85"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -56382,43 +55909,6 @@
    ],
    "hashes": [
     "3bd2d6d2e5c3a69c4075fef394b4ddc8ab68b6586f5c58be9add3c1d06c3ea40"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:huggingface-hub",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "huggingface-hub (pypi), 0.36.2",
-   "sources": [
-    "poetry.lock#huggingface-hub"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.36.2"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/huggingface-hub@0.36.2"
-   ],
-   "hashes": [
-    "6163fa2f3cda9c036dfe514bfb51f3d086242b03dd04b5b718e535dffcac7308"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -56604,43 +56094,6 @@
    ],
    "hashes": [
     "47123656c094e208de8827d1a448455ee383a9ece058ba1cddc4df33e6a45f0e"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:joblib",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "joblib (pypi), 1.5.3",
-   "sources": [
-    "poetry.lock#joblib"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.5.3"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/joblib@1.5.3"
-   ],
-   "hashes": [
-    "6667454da7810b7f8c1288a00303517ce6f4e34e3cb6dc1b7a82a8f0ffc25d42"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -57019,43 +56472,6 @@
    ],
    "hashes": [
     "4cd143b3594103c82f927b389a8eac320ade116f2fe5106fef676b3874e1a82f"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:muddler",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "muddler (pypi), 0.1.3",
-   "sources": [
-    "poetry.lock#muddler"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.1.3"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/muddler@0.1.3"
-   ],
-   "hashes": [
-    "41a76b94407d46bbca4278862e86c6e09eb932c06aa2100c704a00de0c7b1f95"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -58304,7 +57720,7 @@
     "poetry.lock#pydantic"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 99 more",
+   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 100 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58339,6 +57755,7 @@
     "agentic_core/api/capital_fund.py",
     "agentic_core/api/care.py",
     "agentic_core/api/career.py",
+    "agentic_core/api/centre_acts.py",
     "agentic_core/api/change_control.py",
     "agentic_core/api/child_mode.py",
     "agentic_core/api/cognition.py",
@@ -58589,43 +58006,6 @@
    "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
   },
   {
-   "id": "library:pypi:pyrsistent",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "pyrsistent (pypi), 0.20.0",
-   "sources": [
-    "poetry.lock#pyrsistent"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.20.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/pyrsistent@0.20.0"
-   ],
-   "hashes": [
-    "1583b7c563773e804372c4e0c32abae0e70ba69a97538a6ca3ea4842b089924e"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:pytest",
    "kind": "library",
    "owner": "poetry.lock",
@@ -58788,7 +58168,7 @@
     "poetry.lock#python-dotenv"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "agentic_core/app_mvp.py, agentic_core/preview/__main__.py, agentic_core/preview/guard.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58798,7 +58178,7 @@
    "versions": [
     "1.2.2"
    ],
-   "declared": false,
+   "declared": true,
    "scope": "runtime",
    "purl": [
     "pkg:pypi/python-dotenv@1.2.2"
@@ -58811,10 +58191,14 @@
    "licence_class": "unknown",
    "commercial_use": "unknown",
    "advisories": [],
-   "imported_by": [],
+   "imported_by": [
+    "agentic_core/app_mvp.py",
+    "agentic_core/preview/__main__.py",
+    "agentic_core/preview/guard.py"
+   ],
    "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+   "lifecycle": "incumbent",
+   "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
   },
   {
    "id": "library:pypi:python-jose",
@@ -58974,43 +58358,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:pywin32",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "pywin32 (pypi), 311",
-   "sources": [
-    "poetry.lock#pywin32"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "311"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/pywin32@311"
-   ],
-   "hashes": [
-    "00d72c52a7d67d9cfbe517c447f863769ec08cbc38465709099d4462ea611106"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:pyyaml",
    "kind": "library",
    "owner": "poetry.lock",
@@ -59109,7 +58456,7 @@
    "versions": [
     "2026.2.28"
    ],
-   "declared": false,
+   "declared": true,
    "scope": "runtime",
    "purl": [
     "pkg:pypi/regex@2026.2.28"
@@ -59126,45 +58473,8 @@
     "agentic_core/science/hazard.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:requests",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "requests (pypi), 2.33.0",
-   "sources": [
-    "poetry.lock#requests"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "2.33.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/requests@2.33.0"
-   ],
-   "hashes": [
-    "205aa6c9ccc257ac52123dbeba62cb92d011b6d287e15b5dfdf1eeccd9ded583"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
+   "lifecycle": "incumbent",
+   "lifecycle_basis": "adopted before P15's process: declared in pyproject.toml"
   },
   {
    "id": "library:pypi:rpds-py",
@@ -59266,80 +58576,6 @@
    ],
    "hashes": [
     "acf35716849bddc5dc10113a4703f880105721b7126771b825c01686c2094711"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:safetensors",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "safetensors (pypi), 0.7.0",
-   "sources": [
-    "poetry.lock#safetensors"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.7.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/safetensors@0.7.0"
-   ],
-   "hashes": [
-    "9d0aab8ab45915979538f5b023b02a14d91443e571ae4661b6d60364cfd44f61"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:scikit-learn",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "scikit-learn (pypi), 1.8.0",
-   "sources": [
-    "poetry.lock#scikit-learn"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "1.8.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/scikit-learn@1.8.0"
-   ],
-   "hashes": [
-    "e0d0b51feb7cfbba12e9c3644866dd9e99ba9e119657ba451c896f271fb8bd14"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -59514,7 +58750,7 @@
     "poetry.lock#starlette"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 10 more",
+   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 11 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -59549,6 +58785,7 @@
     "agentic_core/interop/agui/remote.py",
     "agentic_core/interop/commerce/webhooks.py",
     "agentic_core/interop/listener_app.py",
+    "agentic_core/mcp/remote.py",
     "agentic_core/sandbox_request_log.py",
     "agentic_core/site_hosts.py"
    ],
@@ -59582,191 +58819,6 @@
    ],
    "hashes": [
     "239f983b41ba08172fc58feae904cda54b089c50392b53a4b45d0f9af6b06c41"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:tabulate",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "tabulate (pypi), 0.10.0",
-   "sources": [
-    "poetry.lock#tabulate"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.10.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/tabulate@0.10.0"
-   ],
-   "hashes": [
-    "053fedf4a81c81a6f6c490818b11bc79cad7facd47faddfafa2113914c9d8686"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:termcolor",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "termcolor (pypi), 3.3.0",
-   "sources": [
-    "poetry.lock#termcolor"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "3.3.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/termcolor@3.3.0"
-   ],
-   "hashes": [
-    "f204f427f010c94626c8d0c912f0b24ba6216a7b6a653c1a7405003dc842765a"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:threadpoolctl",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "threadpoolctl (pypi), 3.6.0",
-   "sources": [
-    "poetry.lock#threadpoolctl"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "3.6.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/threadpoolctl@3.6.0"
-   ],
-   "hashes": [
-    "8325d7ad8ed511871d3591cde7e489086150fc9d9f6528bcc1c821a73f342bad"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:tiktoken",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "tiktoken (pypi), 0.12.0",
-   "sources": [
-    "poetry.lock#tiktoken"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.12.0"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/tiktoken@0.12.0"
-   ],
-   "hashes": [
-    "130fc0638e17e2e2e331bd146b87d0d7076e7a255365f91a0d0597f79ba4b92b"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:tokenizers",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "tokenizers (pypi), 0.19.1",
-   "sources": [
-    "poetry.lock#tokenizers"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "0.19.1"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/tokenizers@0.19.1"
-   ],
-   "hashes": [
-    "6a0fb4e82e5e894a2091fc4f0ac686e6a94f7cf79865c68ddc3903a67f7aba76"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -59922,43 +58974,6 @@
    ],
    "hashes": [
     "163e523c2ddc1f75a0b2f018f1a86fecc5b0243e0b728c8012cc9202b5cc8f00"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
-   "id": "library:pypi:transformers",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "transformers (pypi), 4.43.4",
-   "sources": [
-    "poetry.lock#transformers"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "4.43.4"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/transformers@4.43.4"
-   ],
-   "hashes": [
-    "8fed595c390d9f93cc101c5d9ebc64383e8dc7b750b203bef3504aaefc0506b1"
    ],
    "licence_declared": "unknown",
    "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
@@ -60156,43 +59171,6 @@
    "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
   },
   {
-   "id": "library:pypi:urllib3",
-   "kind": "library",
-   "owner": "poetry.lock",
-   "what": "urllib3 (pypi), 2.6.3",
-   "sources": [
-    "poetry.lock#urllib3"
-   ],
-   "exists": true,
-   "reached": "not reached",
-   "executes": "not run here",
-   "verified": "none",
-   "effective": "not measured",
-   "native": "not classified",
-   "nature": "not classified",
-   "ecosystem": "pypi",
-   "versions": [
-    "2.6.3"
-   ],
-   "declared": false,
-   "scope": "runtime",
-   "purl": [
-    "pkg:pypi/urllib3@2.6.3"
-   ],
-   "hashes": [
-    "b90da7dac0bfecaea95fedcc2c9f01f92072157365a3941c866558526f43729a"
-   ],
-   "licence_declared": "unknown",
-   "licence_basis": "unknown: poetry.lock carries no licence and the Owner's pip record (sitting (1)) has not read this version; never guessed",
-   "licence_class": "unknown",
-   "commercial_use": "unknown",
-   "advisories": [],
-   "imported_by": [],
-   "function": "not one of the 25 functions: a part the platform is built from",
-   "lifecycle": "not tracked",
-   "lifecycle_basis": "a transitive package: present by another's requirement, no lifecycle"
-  },
-  {
    "id": "library:pypi:uvicorn",
    "kind": "library",
    "owner": "poetry.lock",
@@ -60201,7 +59179,7 @@
     "poetry.lock#uvicorn"
    ],
    "exists": true,
-   "reached": "Dockerfile (loads it), agentic_core/interop/listener_app.py, agentic_core/preview/__main__.py",
+   "reached": "Dockerfile (loads it), agentic_core/interop/listener_app.py, agentic_core/mcp/remote.py and 1 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -60227,6 +59205,7 @@
    "imported_by": [
     "Dockerfile (loads it)",
     "agentic_core/interop/listener_app.py",
+    "agentic_core/mcp/remote.py",
     "agentic_core/preview/__main__.py"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
@@ -60361,7 +59340,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 1 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 2 schema file(s), 2 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:A2UI",
@@ -60412,7 +59391,7 @@
    "effective": "not measured",
    "native": "not classified",
    "nature": "not classified",
-   "nature_basis": "the register's status built_off: built, every activation off; 1 schema file(s), 1 pending the Owner's sitting (1)"
+   "nature_basis": "the register's status built_off: built, every activation off; 0 schema file(s), 0 pending the Owner's sitting (1)"
   },
   {
    "id": "protocol:ACP_COMMUNICATION_LEGACY",
@@ -70024,6 +69003,7 @@
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/access_grants.py",
+     "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/living_vsbs.py",
      "module:agentic_core/gaas/v5/__init__.py",
@@ -70214,10 +69194,50 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/centre_acts.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.centre_acts",
+   "what": "4 route path(s) whose handlers are written in agentic_core/api/centre_acts.py",
+   "sources": [
+    "agentic_core/api/centre_acts.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "check:holds",
+     "module:agentic_core/ai/native/model_resource.py",
+     "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/loop_principals.py",
+     "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/capability_lifecycle.py",
+     "module:agentic_core/interop/a2a/card.py",
+     "module:agentic_core/interop/peers.py",
+     "module:agentic_core/interop/stop.py",
+     "module:agentic_core/ops/scope.py",
+     "route_group:agentic_core/api/collaboration.py",
+     "route_group:agentic_core/api/instrument_cell.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/centre_acts.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/change_control.py",
    "kind": "route_group",
    "owner": "agentic_core.api.change_control",
-   "what": "15 route path(s) whose handlers are written in agentic_core/api/change_control.py",
+   "what": "17 route path(s) whose handlers are written in agentic_core/api/change_control.py",
    "sources": [
     "agentic_core/api/change_control.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -70236,15 +69256,22 @@
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/governance.py",
      "module:agentic_core/economy/turnover.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/migration/execute.py",
+     "module:agentic_core/migration/mandate.py",
+     "module:agentic_core/migration/spec.py",
      "module:agentic_core/ops/alerts.py",
+     "module:agentic_core/ops/approvals.py",
+     "module:agentic_core/ops/immune_approvals.py",
      "module:agentic_core/ops/mode.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/simulation/stage2.py",
+     "route_group:agentic_core/api/collaboration.py",
      "route_group:agentic_core/api/method.py",
      "route_group:agentic_core/api/registers.py",
      "route_group:agentic_core/api/vsb.py",
@@ -71538,7 +70565,7 @@
    "id": "route_group:agentic_core/api/migrations.py",
    "kind": "route_group",
    "owner": "agentic_core.api.migrations",
-   "what": "17 route path(s) whose handlers are written in agentic_core/api/migrations.py",
+   "what": "33 route path(s) whose handlers are written in agentic_core/api/migrations.py",
    "sources": [
     "agentic_core/api/migrations.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -71554,13 +70581,19 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/migration/__init__.py",
      "module:agentic_core/migration/assimilate.py",
+     "module:agentic_core/migration/authority.py",
      "module:agentic_core/migration/blueprint.py",
      "module:agentic_core/migration/bundle.py",
      "module:agentic_core/migration/centre.py",
      "module:agentic_core/migration/crosswalk.py",
+     "module:agentic_core/migration/equivalence.py",
+     "module:agentic_core/migration/fidelity.py",
      "module:agentic_core/migration/mandate.py",
+     "module:agentic_core/migration/sources/sql.py",
+     "module:agentic_core/migration/spec.py",
      "module:agentic_core/migration/staging.py",
      "module:agentic_core/migration/tickets.py",
+     "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/auth/core.py"
     ],
     "guards": [
@@ -71750,7 +70783,7 @@
    "id": "route_group:agentic_core/api/ops.py",
    "kind": "route_group",
    "owner": "agentic_core.api.ops",
-   "what": "25 route path(s) whose handlers are written in agentic_core/api/ops.py",
+   "what": "28 route path(s) whose handlers are written in agentic_core/api/ops.py",
    "sources": [
     "agentic_core/api/ops.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -71765,6 +70798,7 @@
      "check:holds",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/loop_principals.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/ops/actions.py",
      "module:agentic_core/ops/alerts.py",
      "module:agentic_core/ops/approvals.py",
@@ -71779,10 +70813,12 @@
      "module:agentic_core/ops/observations.py",
      "module:agentic_core/ops/probes.py",
      "module:agentic_core/ops/problems.py",
+     "module:agentic_core/ops/run.py",
      "module:agentic_core/ops/scope.py",
      "module:agentic_core/ops/scorecard.py",
      "module:agentic_core/ops/snapshots.py",
      "module:agentic_core/ops/verify.py",
+     "module:agentic_core/organism/jobs.py",
      "route_group:agentic_core/api/commissions.py",
      "route_group:agentic_core/auth/core.py"
     ],
@@ -72750,7 +71786,7 @@
    "id": "route_group:agentic_core/api/science.py",
    "kind": "route_group",
    "owner": "agentic_core.api.science",
-   "what": "54 route path(s) whose handlers are written in agentic_core/api/science.py",
+   "what": "55 route path(s) whose handlers are written in agentic_core/api/science.py",
    "sources": [
     "agentic_core/api/science.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73968,6 +73004,7 @@
      "route_group:agentic_core/api/capital_fund.py",
      "route_group:agentic_core/api/care.py",
      "route_group:agentic_core/api/career.py",
+     "route_group:agentic_core/api/centre_acts.py",
      "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/api/child_mode.py",
      "route_group:agentic_core/api/cognition.py",
@@ -76464,808 +75501,640 @@
   "jobs": "none: the job queue (W2006, merged round N04) is not in this tree, so no job kind is a service row yet; the observation runs once a beat from the heartbeat until it lands",
   "versions": [
    {
-    "name": "ag2",
-    "pin": "0.9.10",
-    "pinned": "exact",
-    "at": "requirements.txt:1"
-   },
-   {
     "name": "annotated-doc",
     "pin": "0.0.4",
     "pinned": "exact",
-    "at": "requirements.txt:2"
+    "at": "requirements.txt:1"
    },
    {
     "name": "annotated-types",
     "pin": "0.7.0",
     "pinned": "exact",
-    "at": "requirements.txt:3"
+    "at": "requirements.txt:2"
    },
    {
     "name": "anthropic",
     "pin": "2.8.0",
     "pinned": "exact",
-    "at": "requirements.txt:4"
+    "at": "requirements.txt:3"
    },
    {
     "name": "anyio",
     "pin": "4.13.0",
     "pinned": "exact",
-    "at": "requirements.txt:5"
+    "at": "requirements.txt:4"
    },
    {
     "name": "attrs",
     "pin": "26.1.0",
     "pinned": "exact",
-    "at": "requirements.txt:6"
-   },
-   {
-    "name": "autogen",
-    "pin": "0.9.10",
-    "pinned": "exact",
-    "at": "requirements.txt:7"
+    "at": "requirements.txt:5"
    },
    {
     "name": "bcrypt",
     "pin": "5.0.0",
     "pinned": "exact",
-    "at": "requirements.txt:8"
-   },
-   {
-    "name": "cachetools",
-    "pin": "6.0.0",
-    "pinned": "exact",
-    "at": "requirements.txt:9"
-   },
-   {
-    "name": "camel-kenlm",
-    "pin": "2025.9.16",
-    "pinned": "exact",
-    "at": "requirements.txt:10"
-   },
-   {
-    "name": "camel-tools",
-    "pin": "1.5.7",
-    "pinned": "exact",
-    "at": "requirements.txt:11"
+    "at": "requirements.txt:6"
    },
    {
     "name": "certifi",
     "pin": "2026.2.25",
     "pinned": "exact",
-    "at": "requirements.txt:12"
+    "at": "requirements.txt:7"
    },
    {
     "name": "cffi",
     "pin": "2.0.0",
     "pinned": "exact",
-    "at": "requirements.txt:13"
+    "at": "requirements.txt:8"
    },
    {
     "name": "charset-normalizer",
     "pin": "3.4.6",
     "pinned": "exact",
-    "at": "requirements.txt:14"
+    "at": "requirements.txt:9"
    },
    {
     "name": "click",
     "pin": "8.1.8",
     "pinned": "exact",
-    "at": "requirements.txt:15"
+    "at": "requirements.txt:10"
    },
    {
     "name": "colorama",
     "pin": "0.4.6",
     "pinned": "exact",
-    "at": "requirements.txt:16"
+    "at": "requirements.txt:11"
    },
    {
     "name": "contourpy",
     "pin": "1.3.3",
     "pinned": "exact",
-    "at": "requirements.txt:17"
+    "at": "requirements.txt:12"
    },
    {
     "name": "cryptography",
     "pin": "42.0.8",
     "pinned": "exact",
-    "at": "requirements.txt:18"
+    "at": "requirements.txt:13"
    },
    {
     "name": "cuda-bindings",
     "pin": "13.2.0",
     "pinned": "exact",
-    "at": "requirements.txt:19"
+    "at": "requirements.txt:14"
    },
    {
     "name": "cuda-pathfinder",
     "pin": "1.5.0",
     "pinned": "exact",
-    "at": "requirements.txt:20"
+    "at": "requirements.txt:15"
    },
    {
     "name": "cuda-toolkit",
     "pin": "13.0.2",
     "pinned": "exact",
-    "at": "requirements.txt:21"
+    "at": "requirements.txt:16"
    },
    {
     "name": "cycler",
     "pin": "0.12.1",
     "pinned": "exact",
-    "at": "requirements.txt:22"
+    "at": "requirements.txt:17"
    },
    {
     "name": "defusedxml",
     "pin": "0.7.1",
     "pinned": "exact",
-    "at": "requirements.txt:23"
-   },
-   {
-    "name": "dill",
-    "pin": "0.4.1",
-    "pinned": "exact",
-    "at": "requirements.txt:24"
-   },
-   {
-    "name": "diskcache",
-    "pin": "5.6.3",
-    "pinned": "exact",
-    "at": "requirements.txt:25"
+    "at": "requirements.txt:18"
    },
    {
     "name": "distro",
     "pin": "1.9.0",
     "pinned": "exact",
-    "at": "requirements.txt:26"
-   },
-   {
-    "name": "docker",
-    "pin": "7.1.0",
-    "pinned": "exact",
-    "at": "requirements.txt:27"
-   },
-   {
-    "name": "docopt",
-    "pin": "0.6.2",
-    "pinned": "exact",
-    "at": "requirements.txt:28"
+    "at": "requirements.txt:19"
    },
    {
     "name": "docstring-parser",
     "pin": "0.18.0",
     "pinned": "exact",
-    "at": "requirements.txt:29"
+    "at": "requirements.txt:20"
    },
    {
     "name": "ecdsa",
     "pin": "0.19.2",
     "pinned": "exact",
-    "at": "requirements.txt:30"
-   },
-   {
-    "name": "editdistance",
-    "pin": "0.8.1",
-    "pinned": "exact",
-    "at": "requirements.txt:31"
-   },
-   {
-    "name": "emoji",
-    "pin": "2.15.0",
-    "pinned": "exact",
-    "at": "requirements.txt:32"
+    "at": "requirements.txt:21"
    },
    {
     "name": "et-xmlfile",
     "pin": "2.0.0",
     "pinned": "exact",
-    "at": "requirements.txt:33"
+    "at": "requirements.txt:22"
    },
    {
     "name": "fastapi",
     "pin": "0.129.2",
     "pinned": "exact",
-    "at": "requirements.txt:34"
+    "at": "requirements.txt:23"
    },
    {
     "name": "filelock",
     "pin": "3.25.2",
     "pinned": "exact",
-    "at": "requirements.txt:35"
+    "at": "requirements.txt:24"
    },
    {
     "name": "fonttools",
     "pin": "4.62.1",
     "pinned": "exact",
-    "at": "requirements.txt:36"
+    "at": "requirements.txt:25"
    },
    {
     "name": "fpdf2",
     "pin": "2.8.7",
     "pinned": "exact",
-    "at": "requirements.txt:37"
+    "at": "requirements.txt:26"
    },
    {
     "name": "fsspec",
     "pin": "2026.2.0",
     "pinned": "exact",
-    "at": "requirements.txt:38"
-   },
-   {
-    "name": "future",
-    "pin": "1.0.0",
-    "pinned": "exact",
-    "at": "requirements.txt:39"
+    "at": "requirements.txt:27"
    },
    {
     "name": "h11",
     "pin": "0.16.0",
     "pinned": "exact",
-    "at": "requirements.txt:40"
-   },
-   {
-    "name": "hf-xet",
-    "pin": "1.4.2",
-    "pinned": "exact",
-    "at": "requirements.txt:41"
+    "at": "requirements.txt:28"
    },
    {
     "name": "httpcore2",
     "pin": "2.3.0",
     "pinned": "exact",
-    "at": "requirements.txt:42"
+    "at": "requirements.txt:29"
    },
    {
     "name": "httpcore",
     "pin": "1.0.9",
     "pinned": "exact",
-    "at": "requirements.txt:43"
+    "at": "requirements.txt:30"
    },
    {
     "name": "httpx2",
     "pin": "2.3.0",
     "pinned": "exact",
-    "at": "requirements.txt:44"
+    "at": "requirements.txt:31"
    },
    {
     "name": "httpx",
     "pin": "0.28.1",
     "pinned": "exact",
-    "at": "requirements.txt:45"
-   },
-   {
-    "name": "huggingface-hub",
-    "pin": "0.36.2",
-    "pinned": "exact",
-    "at": "requirements.txt:46"
+    "at": "requirements.txt:32"
    },
    {
     "name": "idna",
     "pin": "3.11",
     "pinned": "exact",
-    "at": "requirements.txt:47"
+    "at": "requirements.txt:33"
    },
    {
     "name": "importlib-metadata",
     "pin": "8.7.1",
     "pinned": "exact",
-    "at": "requirements.txt:48"
+    "at": "requirements.txt:34"
    },
    {
     "name": "jinja2",
     "pin": "3.1.6",
     "pinned": "exact",
-    "at": "requirements.txt:49"
+    "at": "requirements.txt:35"
    },
    {
     "name": "jiter",
     "pin": "0.13.0",
     "pinned": "exact",
-    "at": "requirements.txt:50"
-   },
-   {
-    "name": "joblib",
-    "pin": "1.5.3",
-    "pinned": "exact",
-    "at": "requirements.txt:51"
+    "at": "requirements.txt:36"
    },
    {
     "name": "jsonschema-specifications",
     "pin": "2025.9.1",
     "pinned": "exact",
-    "at": "requirements.txt:52"
+    "at": "requirements.txt:37"
    },
    {
     "name": "jsonschema",
     "pin": "4.26.0",
     "pinned": "exact",
-    "at": "requirements.txt:53"
+    "at": "requirements.txt:38"
    },
    {
     "name": "kiwisolver",
     "pin": "1.5.0",
     "pinned": "exact",
-    "at": "requirements.txt:54"
+    "at": "requirements.txt:39"
    },
    {
     "name": "lxml",
     "pin": "6.1.3",
     "pinned": "exact",
-    "at": "requirements.txt:55"
+    "at": "requirements.txt:40"
    },
    {
     "name": "markupsafe",
     "pin": "3.0.3",
     "pinned": "exact",
-    "at": "requirements.txt:56"
+    "at": "requirements.txt:41"
    },
    {
     "name": "matplotlib",
     "pin": "3.10.8",
     "pinned": "exact",
-    "at": "requirements.txt:57"
+    "at": "requirements.txt:42"
    },
    {
     "name": "mesa",
     "pin": "3.0.1",
     "pinned": "exact",
-    "at": "requirements.txt:58"
+    "at": "requirements.txt:43"
    },
    {
     "name": "mpmath",
     "pin": "1.3.0",
     "pinned": "exact",
-    "at": "requirements.txt:59"
-   },
-   {
-    "name": "muddler",
-    "pin": "0.1.3",
-    "pinned": "exact",
-    "at": "requirements.txt:60"
+    "at": "requirements.txt:44"
    },
    {
     "name": "networkx",
     "pin": "3.5",
     "pinned": "exact",
-    "at": "requirements.txt:61"
+    "at": "requirements.txt:45"
    },
    {
     "name": "numpy",
     "pin": "1.26.4",
     "pinned": "exact",
-    "at": "requirements.txt:62"
+    "at": "requirements.txt:46"
    },
    {
     "name": "nvidia-cublas",
     "pin": "13.1.0.3",
     "pinned": "exact",
-    "at": "requirements.txt:63"
+    "at": "requirements.txt:47"
    },
    {
     "name": "nvidia-cuda-cupti",
     "pin": "13.0.85",
     "pinned": "exact",
-    "at": "requirements.txt:64"
+    "at": "requirements.txt:48"
    },
    {
     "name": "nvidia-cuda-nvrtc",
     "pin": "13.0.88",
     "pinned": "exact",
-    "at": "requirements.txt:65"
+    "at": "requirements.txt:49"
    },
    {
     "name": "nvidia-cuda-runtime",
     "pin": "13.0.96",
     "pinned": "exact",
-    "at": "requirements.txt:66"
+    "at": "requirements.txt:50"
    },
    {
     "name": "nvidia-cudnn-cu13",
     "pin": "9.19.0.56",
     "pinned": "exact",
-    "at": "requirements.txt:67"
+    "at": "requirements.txt:51"
    },
    {
     "name": "nvidia-cufft",
     "pin": "12.0.0.61",
     "pinned": "exact",
-    "at": "requirements.txt:68"
+    "at": "requirements.txt:52"
    },
    {
     "name": "nvidia-cufile",
     "pin": "1.15.1.6",
     "pinned": "exact",
-    "at": "requirements.txt:69"
+    "at": "requirements.txt:53"
    },
    {
     "name": "nvidia-curand",
     "pin": "10.4.0.35",
     "pinned": "exact",
-    "at": "requirements.txt:70"
+    "at": "requirements.txt:54"
    },
    {
     "name": "nvidia-cusolver",
     "pin": "12.0.4.66",
     "pinned": "exact",
-    "at": "requirements.txt:71"
+    "at": "requirements.txt:55"
    },
    {
     "name": "nvidia-cusparse",
     "pin": "12.6.3.3",
     "pinned": "exact",
-    "at": "requirements.txt:72"
+    "at": "requirements.txt:56"
    },
    {
     "name": "nvidia-cusparselt-cu13",
     "pin": "0.8.0",
     "pinned": "exact",
-    "at": "requirements.txt:73"
+    "at": "requirements.txt:57"
    },
    {
     "name": "nvidia-nccl-cu13",
     "pin": "2.28.9",
     "pinned": "exact",
-    "at": "requirements.txt:74"
+    "at": "requirements.txt:58"
    },
    {
     "name": "nvidia-nvjitlink",
     "pin": "13.0.88",
     "pinned": "exact",
-    "at": "requirements.txt:75"
+    "at": "requirements.txt:59"
    },
    {
     "name": "nvidia-nvshmem-cu13",
     "pin": "3.4.5",
     "pinned": "exact",
-    "at": "requirements.txt:76"
+    "at": "requirements.txt:60"
    },
    {
     "name": "nvidia-nvtx",
     "pin": "13.0.85",
     "pinned": "exact",
-    "at": "requirements.txt:77"
+    "at": "requirements.txt:61"
    },
    {
     "name": "openai",
     "pin": "1.109.1",
     "pinned": "exact",
-    "at": "requirements.txt:78"
+    "at": "requirements.txt:62"
    },
    {
     "name": "openpyxl",
     "pin": "3.1.5",
     "pinned": "exact",
-    "at": "requirements.txt:79"
+    "at": "requirements.txt:63"
    },
    {
     "name": "opentelemetry-api",
     "pin": "1.40.0",
     "pinned": "exact",
-    "at": "requirements.txt:80"
+    "at": "requirements.txt:64"
    },
    {
     "name": "packaging",
     "pin": "24.2",
     "pinned": "exact",
-    "at": "requirements.txt:81"
+    "at": "requirements.txt:65"
    },
    {
     "name": "pandas",
     "pin": "2.3.3",
     "pinned": "exact",
-    "at": "requirements.txt:82"
+    "at": "requirements.txt:66"
    },
    {
     "name": "passlib",
     "pin": "1.7.4",
     "pinned": "exact",
-    "at": "requirements.txt:83"
+    "at": "requirements.txt:67"
    },
    {
     "name": "pillow",
     "pin": "12.1.1",
     "pinned": "exact",
-    "at": "requirements.txt:84"
+    "at": "requirements.txt:68"
    },
    {
     "name": "psutil",
     "pin": "7.2.2",
     "pinned": "exact",
-    "at": "requirements.txt:85"
+    "at": "requirements.txt:69"
    },
    {
     "name": "pyasn1",
     "pin": "0.6.3",
     "pinned": "exact",
-    "at": "requirements.txt:86"
+    "at": "requirements.txt:70"
    },
    {
     "name": "pycparser",
     "pin": "3.0",
     "pinned": "exact",
-    "at": "requirements.txt:87"
+    "at": "requirements.txt:71"
    },
    {
     "name": "pydantic-core",
     "pin": "2.41.5",
     "pinned": "exact",
-    "at": "requirements.txt:88"
+    "at": "requirements.txt:72"
    },
    {
     "name": "pydantic",
     "pin": "2.12.5",
     "pinned": "exact",
-    "at": "requirements.txt:89"
+    "at": "requirements.txt:73"
    },
    {
     "name": "pyparsing",
     "pin": "3.3.2",
     "pinned": "exact",
-    "at": "requirements.txt:90"
+    "at": "requirements.txt:74"
    },
    {
     "name": "pypdf",
     "pin": "6.19.0",
     "pinned": "exact",
-    "at": "requirements.txt:91"
-   },
-   {
-    "name": "pyrsistent",
-    "pin": "0.20.0",
-    "pinned": "exact",
-    "at": "requirements.txt:92"
+    "at": "requirements.txt:75"
    },
    {
     "name": "python-dateutil",
     "pin": "2.9.0.post0",
     "pinned": "exact",
-    "at": "requirements.txt:93"
+    "at": "requirements.txt:76"
    },
    {
     "name": "python-docx",
     "pin": "1.2.0",
     "pinned": "exact",
-    "at": "requirements.txt:94"
+    "at": "requirements.txt:77"
    },
    {
     "name": "python-dotenv",
     "pin": "1.2.2",
     "pinned": "exact",
-    "at": "requirements.txt:95"
+    "at": "requirements.txt:78"
    },
    {
     "name": "python-jose",
     "pin": "3.5.0",
     "pinned": "exact",
-    "at": "requirements.txt:96"
+    "at": "requirements.txt:79"
    },
    {
     "name": "python-multipart",
     "pin": "0.0.22",
     "pinned": "exact",
-    "at": "requirements.txt:97"
+    "at": "requirements.txt:80"
    },
    {
     "name": "python-pptx",
     "pin": "1.0.2",
     "pinned": "exact",
-    "at": "requirements.txt:98"
+    "at": "requirements.txt:81"
    },
    {
     "name": "pytz",
     "pin": "2025.2",
     "pinned": "exact",
-    "at": "requirements.txt:99"
-   },
-   {
-    "name": "pywin32",
-    "pin": "311",
-    "pinned": "exact",
-    "at": "requirements.txt:100"
+    "at": "requirements.txt:82"
    },
    {
     "name": "pyyaml",
     "pin": "6.0.3",
     "pinned": "exact",
-    "at": "requirements.txt:101"
+    "at": "requirements.txt:83"
    },
    {
     "name": "referencing",
     "pin": "0.37.0",
     "pinned": "exact",
-    "at": "requirements.txt:102"
+    "at": "requirements.txt:84"
    },
    {
     "name": "regex",
     "pin": "2026.2.28",
     "pinned": "exact",
-    "at": "requirements.txt:103"
-   },
-   {
-    "name": "requests",
-    "pin": "2.33.0",
-    "pinned": "exact",
-    "at": "requirements.txt:104"
+    "at": "requirements.txt:85"
    },
    {
     "name": "rpds-py",
     "pin": "0.30.0",
     "pinned": "exact",
-    "at": "requirements.txt:105"
+    "at": "requirements.txt:86"
    },
    {
     "name": "rsa",
     "pin": "4.9.1",
     "pinned": "exact",
-    "at": "requirements.txt:106"
-   },
-   {
-    "name": "safetensors",
-    "pin": "0.7.0",
-    "pinned": "exact",
-    "at": "requirements.txt:107"
-   },
-   {
-    "name": "scikit-learn",
-    "pin": "1.8.0",
-    "pinned": "exact",
-    "at": "requirements.txt:108"
+    "at": "requirements.txt:87"
    },
    {
     "name": "scipy",
     "pin": "1.17.1",
     "pinned": "exact",
-    "at": "requirements.txt:109"
+    "at": "requirements.txt:88"
    },
    {
     "name": "setuptools",
     "pin": "81.0.0",
     "pinned": "exact",
-    "at": "requirements.txt:110"
+    "at": "requirements.txt:89"
    },
    {
     "name": "six",
     "pin": "1.17.0",
     "pinned": "exact",
-    "at": "requirements.txt:111"
+    "at": "requirements.txt:90"
    },
    {
     "name": "sniffio",
     "pin": "1.3.1",
     "pinned": "exact",
-    "at": "requirements.txt:112"
+    "at": "requirements.txt:91"
    },
    {
     "name": "starlette",
     "pin": "0.52.1",
     "pinned": "exact",
-    "at": "requirements.txt:113"
+    "at": "requirements.txt:92"
    },
    {
     "name": "sympy",
     "pin": "1.14.0",
     "pinned": "exact",
-    "at": "requirements.txt:114"
-   },
-   {
-    "name": "tabulate",
-    "pin": "0.10.0",
-    "pinned": "exact",
-    "at": "requirements.txt:115"
-   },
-   {
-    "name": "termcolor",
-    "pin": "3.3.0",
-    "pinned": "exact",
-    "at": "requirements.txt:116"
-   },
-   {
-    "name": "threadpoolctl",
-    "pin": "3.6.0",
-    "pinned": "exact",
-    "at": "requirements.txt:117"
-   },
-   {
-    "name": "tiktoken",
-    "pin": "0.12.0",
-    "pinned": "exact",
-    "at": "requirements.txt:118"
-   },
-   {
-    "name": "tokenizers",
-    "pin": "0.19.1",
-    "pinned": "exact",
-    "at": "requirements.txt:119"
+    "at": "requirements.txt:93"
    },
    {
     "name": "torch",
     "pin": "2.11.0",
     "pinned": "exact",
-    "at": "requirements.txt:120"
+    "at": "requirements.txt:94"
    },
    {
     "name": "torchsde",
     "pin": "0.2.6",
     "pinned": "exact",
-    "at": "requirements.txt:121"
+    "at": "requirements.txt:95"
    },
    {
     "name": "tqdm",
     "pin": "4.67.3",
     "pinned": "exact",
-    "at": "requirements.txt:122"
+    "at": "requirements.txt:96"
    },
    {
     "name": "trampoline",
     "pin": "0.1.2",
     "pinned": "exact",
-    "at": "requirements.txt:123"
-   },
-   {
-    "name": "transformers",
-    "pin": "4.43.4",
-    "pinned": "exact",
-    "at": "requirements.txt:124"
+    "at": "requirements.txt:97"
    },
    {
     "name": "triton",
     "pin": "3.6.0",
     "pinned": "exact",
-    "at": "requirements.txt:125"
+    "at": "requirements.txt:98"
    },
    {
     "name": "truststore",
     "pin": "0.10.5",
     "pinned": "exact",
-    "at": "requirements.txt:126"
+    "at": "requirements.txt:99"
    },
    {
     "name": "typing-extensions",
     "pin": "4.15.0",
     "pinned": "exact",
-    "at": "requirements.txt:127"
+    "at": "requirements.txt:100"
    },
    {
     "name": "typing-inspection",
     "pin": "0.4.2",
     "pinned": "exact",
-    "at": "requirements.txt:128"
+    "at": "requirements.txt:101"
    },
    {
     "name": "tzdata",
     "pin": "2025.3",
     "pinned": "exact",
-    "at": "requirements.txt:129"
-   },
-   {
-    "name": "urllib3",
-    "pin": "2.6.3",
-    "pinned": "exact",
-    "at": "requirements.txt:130"
+    "at": "requirements.txt:102"
    },
    {
     "name": "uvicorn",
     "pin": "0.41.0",
     "pinned": "exact",
-    "at": "requirements.txt:131"
+    "at": "requirements.txt:103"
    },
    {
     "name": "websockets",
     "pin": "13.1",
     "pinned": "exact",
-    "at": "requirements.txt:132"
+    "at": "requirements.txt:104"
    },
    {
     "name": "xlsxwriter",
     "pin": "3.3.1",
     "pinned": "exact",
-    "at": "requirements.txt:133"
+    "at": "requirements.txt:105"
    },
    {
     "name": "zipp",
     "pin": "3.23.0",
     "pinned": "exact",
-    "at": "requirements.txt:134"
+    "at": "requirements.txt:106"
    },
    {
     "name": "playwright",
@@ -77280,220 +76149,184 @@
     "at": "package.json:15"
    },
    {
-    "name": "@noble/post-quantum",
-    "pin": "^0.2.0",
-    "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:16"
-   },
-   {
-    "name": "@radix-ui/react-scroll-area",
-    "pin": "^1.0.5",
-    "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:17"
-   },
-   {
-    "name": "@radix-ui/react-slot",
-    "pin": "^1.0.2",
-    "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:18"
-   },
-   {
     "name": "@tanstack/react-query",
     "pin": "^5.45.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:19"
+    "at": "apps/workstation-superapp/package.json:16"
    },
    {
     "name": "@types/three",
     "pin": "^0.166.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:20"
+    "at": "apps/workstation-superapp/package.json:17"
    },
    {
     "name": "axios",
     "pin": "^1.7.2",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:21"
-   },
-   {
-    "name": "class-variance-authority",
-    "pin": "^0.7.0",
-    "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:22"
-   },
-   {
-    "name": "clsx",
-    "pin": "^2.1.1",
-    "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:23"
+    "at": "apps/workstation-superapp/package.json:18"
    },
    {
     "name": "cmdk",
     "pin": "^1.0.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:24"
+    "at": "apps/workstation-superapp/package.json:19"
    },
    {
     "name": "framer-motion",
     "pin": "^11.2.10",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:25"
+    "at": "apps/workstation-superapp/package.json:20"
    },
    {
     "name": "lucide-react",
     "pin": "^0.395.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:26"
+    "at": "apps/workstation-superapp/package.json:21"
    },
    {
     "name": "pdfjs-dist",
     "pin": "4.10.38",
     "pinned": "exact",
-    "at": "apps/workstation-superapp/package.json:27"
+    "at": "apps/workstation-superapp/package.json:22"
    },
    {
     "name": "react",
     "pin": "^18.3.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:28"
+    "at": "apps/workstation-superapp/package.json:23"
    },
    {
     "name": "react-dom",
     "pin": "^18.3.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:29"
+    "at": "apps/workstation-superapp/package.json:24"
    },
    {
     "name": "react-joyride",
     "pin": "^2.8.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:30"
+    "at": "apps/workstation-superapp/package.json:25"
    },
    {
     "name": "react-resizable-panels",
     "pin": "2.1.2",
     "pinned": "exact",
-    "at": "apps/workstation-superapp/package.json:31"
+    "at": "apps/workstation-superapp/package.json:26"
    },
    {
     "name": "react-router-dom",
     "pin": "^7.13.2",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:32"
+    "at": "apps/workstation-superapp/package.json:27"
    },
    {
     "name": "reactflow",
     "pin": "^11.11.3",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:33"
+    "at": "apps/workstation-superapp/package.json:28"
    },
    {
     "name": "recharts",
     "pin": "^2.15.4",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:34"
-   },
-   {
-    "name": "tailwind-merge",
-    "pin": "^2.3.0",
-    "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:35"
+    "at": "apps/workstation-superapp/package.json:29"
    },
    {
     "name": "three",
     "pin": "^0.166.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:36"
-   },
-   {
-    "name": "yjs",
-    "pin": "^13.6.14",
-    "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:37"
+    "at": "apps/workstation-superapp/package.json:30"
    },
    {
     "name": "zustand",
     "pin": "^4.5.2",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:38"
+    "at": "apps/workstation-superapp/package.json:31"
    },
    {
     "name": "@tailwindcss/container-queries",
     "pin": "^0.1.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:41"
+    "at": "apps/workstation-superapp/package.json:34"
    },
    {
     "name": "@testing-library/jest-dom",
     "pin": "^6.9.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:42"
+    "at": "apps/workstation-superapp/package.json:35"
    },
    {
     "name": "@testing-library/react",
     "pin": "^16.3.3",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:43"
+    "at": "apps/workstation-superapp/package.json:36"
+   },
+   {
+    "name": "@types/node",
+    "pin": "^22.7.5",
+    "pinned": "range",
+    "at": "apps/workstation-superapp/package.json:37"
    },
    {
     "name": "@types/react",
     "pin": "^18.3.3",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:44"
+    "at": "apps/workstation-superapp/package.json:38"
    },
    {
     "name": "@types/react-dom",
     "pin": "^18.3.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:45"
+    "at": "apps/workstation-superapp/package.json:39"
    },
    {
     "name": "@vitejs/plugin-react-swc",
     "pin": "^3.5.0",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:46"
+    "at": "apps/workstation-superapp/package.json:40"
    },
    {
     "name": "autoprefixer",
     "pin": "^10.4.19",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:47"
+    "at": "apps/workstation-superapp/package.json:41"
    },
    {
     "name": "jsdom",
     "pin": "^29.1.1",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:48"
+    "at": "apps/workstation-superapp/package.json:42"
    },
    {
     "name": "postcss",
     "pin": "^8.4.38",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:49"
+    "at": "apps/workstation-superapp/package.json:43"
    },
    {
     "name": "tailwindcss",
     "pin": "^3.4.4",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:50"
+    "at": "apps/workstation-superapp/package.json:44"
    },
    {
     "name": "typescript",
     "pin": "^5.2.2",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:51"
+    "at": "apps/workstation-superapp/package.json:45"
    },
    {
     "name": "vite",
     "pin": "^6.4.6",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:52"
+    "at": "apps/workstation-superapp/package.json:46"
    },
    {
     "name": "vitest",
-    "pin": "^3.2.7",
+    "pin": "^4.1.12",
     "pinned": "range",
-    "at": "apps/workstation-superapp/package.json:53"
+    "at": "apps/workstation-superapp/package.json:47"
    }
   ],
   "versions_basis": "requirements*.txt at the root and the root's and the app's package.json, read as written: nothing is fetched, nothing upgraded, and no vulnerability is claimed (no scanner exists here)",
@@ -77550,6 +76383,14 @@
     "imports": [
      "agentic_core/adapters/service.py",
      "agentic_core/migration/finance.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/adapters/pull.py",
+    "is": null,
+    "imports": [
+     "agentic_core/migration/mandate.py"
     ],
     "stores": []
    },
@@ -78147,6 +76988,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/access_grants.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/gaas/v5/__init__.py",
@@ -78248,6 +77090,26 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/centre_acts.py",
+    "is": "route_group:agentic_core/api/centre_acts.py",
+    "imports": [
+     "agentic_core/ai/native/model_resource.py",
+     "agentic_core/api/_strict_models.py",
+     "agentic_core/api/collaboration.py",
+     "agentic_core/api/instrument_cell.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/capability_lifecycle.py",
+     "agentic_core/holds.py",
+     "agentic_core/interop/a2a/card.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/interop/stop.py",
+     "agentic_core/ops/scope.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/change_control.py",
     "is": "route_group:agentic_core/api/change_control.py",
     "imports": [
@@ -78255,18 +77117,25 @@
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_strict_models.py",
+     "agentic_core/api/collaboration.py",
      "agentic_core/api/method.py",
      "agentic_core/api/registers.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/testers.py",
      "agentic_core/config.py",
      "agentic_core/economy/governance.py",
      "agentic_core/economy/turnover.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/migration/execute.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/spec.py",
      "agentic_core/ops/alerts.py",
+     "agentic_core/ops/approvals.py",
+     "agentic_core/ops/immune_approvals.py",
      "agentic_core/ops/mode.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/immune.py",
@@ -78908,16 +77777,22 @@
     "file": "agentic_core/api/migrations.py",
     "is": "route_group:agentic_core/api/migrations.py",
     "imports": [
+     "agentic_core/api/change_control.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/holds.py",
      "agentic_core/migration/__init__.py",
      "agentic_core/migration/assimilate.py",
+     "agentic_core/migration/authority.py",
      "agentic_core/migration/blueprint.py",
      "agentic_core/migration/bundle.py",
      "agentic_core/migration/centre.py",
      "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/equivalence.py",
+     "agentic_core/migration/fidelity.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/sources/sql.py",
+     "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py",
      "agentic_core/migration/tickets.py"
     ],
@@ -79017,6 +77892,7 @@
      "agentic_core/api/commissions.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/holds.py",
      "agentic_core/ops/actions.py",
      "agentic_core/ops/alerts.py",
@@ -79032,10 +77908,12 @@
      "agentic_core/ops/observations.py",
      "agentic_core/ops/probes.py",
      "agentic_core/ops/problems.py",
+     "agentic_core/ops/run.py",
      "agentic_core/ops/scope.py",
      "agentic_core/ops/scorecard.py",
      "agentic_core/ops/snapshots.py",
-     "agentic_core/ops/verify.py"
+     "agentic_core/ops/verify.py",
+     "agentic_core/organism/jobs.py"
     ],
     "stores": []
    },
@@ -80113,6 +78991,7 @@
      "agentic_core/api/capital_fund.py",
      "agentic_core/api/care.py",
      "agentic_core/api/career.py",
+     "agentic_core/api/centre_acts.py",
      "agentic_core/api/change_control.py",
      "agentic_core/api/child_mode.py",
      "agentic_core/api/cognition.py",
@@ -83095,6 +81974,15 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/derive.py",
+    "is": null,
+    "imports": [
+     "agentic_core/interop/proto_schema.py",
+     "agentic_core/model_tag.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/listener_app.py",
     "is": null,
     "imports": [
@@ -83142,6 +82030,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/interop/proto_schema.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/interop/stop.py",
     "is": null,
     "imports": [
@@ -83166,6 +82060,8 @@
     "file": "agentic_core/interop/versions.py",
     "is": null,
     "imports": [
+     "agentic_core/interop/derive.py",
+     "agentic_core/interop/proto_schema.py",
      "agentic_core/model_tag.py"
     ],
     "stores": []
@@ -83579,6 +82475,7 @@
      "agentic_core/mcp/dispatch.py",
      "agentic_core/mcp/federation.py",
      "agentic_core/mcp/grants.py",
+     "agentic_core/mcp/remote.py",
      "agentic_core/mcp/server.py",
      "agentic_core/mcp/tasks.py",
      "agentic_core/mcp/wire.py"
@@ -83639,7 +82536,8 @@
      "agentic_core/mcp/client.py",
      "agentic_core/mcp/lifecycle.py",
      "agentic_core/mcp/perimeter.py",
-     "agentic_core/mcp/servers.py"
+     "agentic_core/mcp/servers.py",
+     "agentic_core/sandbox/contain.py"
     ],
     "stores": []
    },
@@ -83769,6 +82667,38 @@
     ]
    },
    {
+    "file": "agentic_core/mcp/remote.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/use_register.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/interop/admit.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/mcp/dispatch.py",
+     "agentic_core/mcp/perimeter.py",
+     "agentic_core/mcp/remote_auth.py",
+     "agentic_core/mcp/server.py",
+     "agentic_core/mcp/wire.py",
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/loopback.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/mcp/remote_auth.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/auth/second_factor.py",
+     "agentic_core/config.py",
+     "agentic_core/interop/peers.py",
+     "agentic_core/interop/stop.py",
+     "agentic_core/mcp/grants.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/mcp/server.py",
     "is": null,
     "imports": [
@@ -83786,7 +82716,8 @@
     "is": null,
     "imports": [
      "agentic_core/ai/loop_prompt.py",
-     "agentic_core/mcp/connectors.py"
+     "agentic_core/mcp/connectors.py",
+     "agentic_core/sandbox/contain.py"
     ],
     "stores": []
    },
@@ -83996,6 +82927,7 @@
     "file": "agentic_core/migration/centre.py",
     "is": null,
     "imports": [
+     "agentic_core/api/change_control.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/migration/__init__.py",
      "agentic_core/migration/assimilate.py",
@@ -84092,6 +83024,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/migration/field_words.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/migration/finance.py",
     "is": null,
     "imports": [
@@ -84173,6 +83111,7 @@
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/field_words.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/screens.py",
      "agentic_core/migration/sources/files.py",
@@ -84247,6 +83186,18 @@
      "agentic_core/migration/screens.py",
      "agentic_core/migration/staging.py",
      "agentic_core/migration/tickets.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/migration/sources/remote.py",
+    "is": null,
+    "imports": [
+     "agentic_core/adapters/pull.py",
+     "agentic_core/migration/contract.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/migration/sources/sql.py",
+     "agentic_core/migration/spec.py"
     ],
     "stores": []
    },
@@ -84528,6 +83479,8 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/mcp/grants.py",
+     "agentic_core/migration/execute.py",
+     "agentic_core/migration/mandate.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/inventory.py",
      "agentic_core/ops/mode.py",
@@ -84642,6 +83595,10 @@
     "imports": [
      "agentic_core/api/change_control.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/holds.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/approvals.py"
     ],
@@ -85058,7 +84015,8 @@
     "is": null,
     "imports": [
      "agentic_core/config.py",
-     "agentic_core/migration/crosswalk.py"
+     "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/field_words.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/imported_people.py:_imported_path"
@@ -86886,6 +85844,12 @@
     "stores": []
    },
    {
+    "file": "agentic_core/sandbox/loopback.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/sandbox/namespace.py",
     "is": null,
     "imports": [
@@ -87949,20 +86913,20 @@
  "supply_chain": {
   "sbom": {
    "format": "CycloneDX 1.5, exported from these rows by --sbom (an export, not tracked)",
-   "components": 636,
+   "components": 591,
    "locks": {
-    "poetry.lock": "e9962841a426e9b00d0b11f913972f9f21e99dfd2fecb085453f11f4a06a9c22",
-    "package-lock.json": "5ed2c804bcc9208639bcb376219b6e74b2f2a84869b08b112081e273902ac34f"
+    "poetry.lock": "84ad2ab41c614c0e7720fa2758602fe92776987f64f5b9ddc79e12318f593f44",
+    "package-lock.json": "38420db20a24f219a8e8580346300d7ec052f111d31bd7c27911ca2a619be014"
    },
    "basis": "generated from the two lock files in-house: nothing is fetched and no scanner is added (the Owner's decision OD-V6: none added)"
   },
   "licences": {
    "counts": {
     "npm": {
-     "permissive": 447
+     "permissive": 432
     },
     "pypi": {
-     "unknown": 147
+     "unknown": 119
     }
    },
    "fonts": {
@@ -88062,53 +87026,7 @@
    "model_files": "none named in a tracked file: a local model is the Owner's slot, its licence text read from the runtime at promotion (W1203) and kept by digest",
    "basis": "unknown is never guessed: a class is V11's table's for the words as declared"
   },
-  "findings": [
-   {
-    "kind": "declared, imported by nothing",
-    "id": "library:pypi:autogen",
-    "title": "The declared dependency autogen is imported or loaded by nothing in agentic_core, so it is installed and audited for no use (the census's library row, P15.5)"
-   },
-   {
-    "kind": "declared, imported by nothing",
-    "id": "library:pypi:camel-tools",
-    "title": "The declared dependency camel-tools is imported or loaded by nothing in agentic_core, so it is installed and audited for no use (the census's library row, P15.5)"
-   },
-   {
-    "kind": "declared, imported by nothing",
-    "id": "library:npm:@noble/post-quantum",
-    "title": "The declared npm dependency @noble/post-quantum is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)"
-   },
-   {
-    "kind": "declared, imported by nothing",
-    "id": "library:npm:@radix-ui/react-scroll-area",
-    "title": "The declared npm dependency @radix-ui/react-scroll-area is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)"
-   },
-   {
-    "kind": "declared, imported by nothing",
-    "id": "library:npm:@radix-ui/react-slot",
-    "title": "The declared npm dependency @radix-ui/react-slot is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)"
-   },
-   {
-    "kind": "declared, imported by nothing",
-    "id": "library:npm:class-variance-authority",
-    "title": "The declared npm dependency class-variance-authority is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)"
-   },
-   {
-    "kind": "declared, imported by nothing",
-    "id": "library:npm:clsx",
-    "title": "The declared npm dependency clsx is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)"
-   },
-   {
-    "kind": "declared, imported by nothing",
-    "id": "library:npm:tailwind-merge",
-    "title": "The declared npm dependency tailwind-merge is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)"
-   },
-   {
-    "kind": "declared, imported by nothing",
-    "id": "library:npm:yjs",
-    "title": "The declared npm dependency yjs is imported by nothing in the app, packages or scripts, so it is installed and audited for no use (the census's library row, P15.5)"
-   }
-  ]
+  "findings": []
  },
  "functions": {
   "small local model": {

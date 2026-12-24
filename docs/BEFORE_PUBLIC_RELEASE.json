@@ -502,6 +502,16 @@
    ]
   },
   {
+   "what": "The GMP panel (HS-7): the QA roster, the GMP records and their signing, on the Science hub, for the administrator and the signatories bound on the roster",
+   "where": "GET /api/v1/science/gmp/panel (hold H69, numbered at G83's landing; merged round G83, FU-2820), read by components/science/ScienceGmp.tsx in the Science hub's Manage tab; the signing is the existing POST /api/v1/science/gmp/records/{record_id}/sign",
+   "condition": "never to the public: only the administrator and the accounts bound on the QA roster read it; it opens for them on the Owner's engagement of a QA signatory and the Owner's dated release",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H69"
+   ]
+  },
+  {
    "what": "a critical advisory open on the npm package tinypool",
    "kind": "supply_chain",
    "where": "docs/DEPENDENCY_AUDIT.json (npm entries: tinypool)",

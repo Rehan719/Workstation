@@ -1,29 +1,29 @@
 {
  "profile": "github",
- "product": "GitHub (issues export)",
+ "product": "GitHub (account export: one .tar.gz of JSON files)",
  "kind": "code",
  "source": "file",
- "fixture_basis": "from memory; the export shape is unverified",
+ "fixture_basis": "read from the-Owners-own-GitHub-account-export on 2026-12-23",
  "verified": "not verified against the live service",
  "built_on": "built on fixtures only (invented records); no account, API call or vendor sandbox was used",
  "exports": [
   {
-   "export": "issues",
-   "file": "github/issues.json",
-   "object_type": "issue",
+   "export": "pull_requests",
+   "file": "github/pull_requests.json",
+   "object_type": "pull_request",
    "person_fields": [
     "user.login"
    ],
    "company_fields": [],
    "spec": {
-    "spec_id": "github-issues",
+    "spec_id": "github-pull-requests",
     "version": 1,
-    "dataset": "issues",
+    "dataset": "pull_requests",
     "lines": [
      {
       "line_id": "l1",
       "op": "rename",
-      "from": "number",
+      "from": "url",
       "to": "external_id"
      },
      {
@@ -35,29 +35,35 @@
      {
       "line_id": "l3",
       "op": "rename",
-      "from": "state",
-      "to": "status"
-     },
-     {
-      "line_id": "l4",
-      "op": "rename",
       "from": "user",
       "to": "author"
      },
      {
-      "line_id": "l5",
+      "line_id": "l4",
       "op": "rename",
       "from": "created_at",
       "to": "created_as_stated"
      },
      {
+      "line_id": "l5",
+      "op": "rename",
+      "from": "merged_at",
+      "to": "merged_as_stated"
+     },
+     {
       "line_id": "l6",
+      "op": "rename",
+      "from": "closed_at",
+      "to": "closed_as_stated"
+     },
+     {
+      "line_id": "l7",
       "op": "rename",
       "from": "labels",
       "to": "labels"
      },
      {
-      "line_id": "l7",
+      "line_id": "l8",
       "op": "rename",
       "from": "body",
       "to": "body"
@@ -73,8 +79,9 @@
       "field": "external_id"
      }
     ],
-    "digest": "sha256:5c00ee1c315279d25a850ae95a03fc5fcf5a44be571eaf7a81996fbb592448ae"
+    "digest": "sha256:fd869442ffee5a9eafb0ab253624639509ff3076c5116872e131adbc318af2be"
    }
   }
- ]
+ ],
+ "note": "G92 (2026-12-23): checked against a real export, the Owner's own GitHub account export of 2026-12-23 (reported by kind only; the files deleted): one .tar.gz holding JSON files (users, bots, repositories, pull_requests, pull_request_reviews, issue_comments, issue_events, releases, repository_files, and schema) plus folders of git repositories, release files and repository files; every JSON file a list of objects except the schema, one object. Corrected: the profile read an issues file keyed by number and state, which that export does not have; it now reads the pull requests, keyed by url, with the top-level fields the export listed (integration_tests/fixtures/migration/make.py GITHUB_EXPORT_FIELDS); its fixture is remade with made-up values. LIMITS, the report's: only the record kinds that account had (no issues, milestones, teams or organisations file), so an issues export is not profiled until an export holding one is read; issue comments and issue events there point to a pull request; nested objects' fields were not listed, so the user's login the profile reads is from memory. The archive's file names were not reported: the fixture file is named by its record kind. Still \"not verified against the live service\": no API was called (FU-2846)"
 }

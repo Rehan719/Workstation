@@ -85,10 +85,15 @@ def template() -> Dict[str, Any]:
 
 
 def from_template(row_id: str, module: str, tools: Iterable[Dict[str, Any]], *, credential_ref: Optional[str] = None,
-                  publisher: str, licence: str) -> Dict[str, Any]:
+                  publisher: str, licence: str, credential: bool = False) -> Dict[str, Any]:
     """A connector row from the template: outside, proposed, each tool unappraised (null pins), checked by servers.check
-    exactly as the file's rows are."""
+    exactly as the file's rows are. merged round G85 (FU-3022): credential=True fills credential_ref with the one name
+    the launch hands from, contain.credential_name(row_id) (WS_MCP_CREDENTIAL_<ROW ID>); a credential_ref given by
+    hand must be that name, or servers.check refuses the row."""
     from agentic_core.mcp import servers
+    from agentic_core.sandbox import contain
+    if credential:
+        credential_ref = contain.credential_name(row_id)
     t = copy.deepcopy(template())
     row = {k: t[k] for k in servers.ROW_KEYS if k in t}
     row.update(id=row_id, module=module, publisher=publisher, licence=licence, credential_ref=credential_ref,
@@ -123,13 +128,24 @@ def _contact_admission(row_id: str) -> Dict[str, Any]:
     return row
 
 
-def _quarantined(row_id: str, tools: Dict[str, str], how: str) -> Dict[str, Any]:
+def resume_note(row: Dict[str, Any]) -> str:
+    """G85 (FU-3022) - the Owner's note for resuming a quarantined row: what a person writes, and, for a row that
+    names a credential, the ONE machine variable to set on the Owner's machine before reinstating it (its value never
+    in the tree, never typed here)."""
+    said = ("listed once; quarantined until a person writes each tool's pinned description, pins its class "
+            "(a write's shape is S4) and its live digest, and reinstates the row at the terminal")
+    if row.get("credential_ref"):
+        said += (f"; before reinstating, set the machine variable {row['credential_ref']} on the Owner's machine "
+                 "(its value is never written into the tree)")
+    return said
+
+
+def _quarantined(row_id: str, tools: Dict[str, str], how: str, row: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     from agentic_core.mcp import lifecycle
     lifecycle.quarantine(row_id, FIRST_CONTACT + f" ({how})")
     return {"row": row_id, "quarantined": True, "live_digests": dict(sorted(tools.items())),
             "shapes": {n: shape_class(n) for n in sorted(tools)},
-            "said": "listed once; quarantined until a person writes each tool's pinned description, pins its class "
-                    "(a write's shape is S4) and its live digest, and reinstates the row at the terminal"}
+            "said": resume_note(row or {})}
 
 
 def first_contact(row_id: Any) -> Dict[str, Any]:
@@ -148,7 +164,7 @@ def first_contact(row_id: Any) -> Dict[str, Any]:
     if not got["ok"]:
         lifecycle.quarantine(row["id"], FIRST_CONTACT + " (its listing could not be read)")
         return {"row": row["id"], "quarantined": True, "live_digests": {}, "why": got["why"]}
-    return _quarantined(row["id"], got["tools"], "listed by its contained server")
+    return _quarantined(row["id"], got["tools"], "listed by its contained server", row)
 
 
 def first_contact_recorded(row_id: Any, recording_path: Any) -> Dict[str, Any]:
@@ -162,7 +178,7 @@ def first_contact_recorded(row_id: Any, recording_path: Any) -> Dict[str, Any]:
     tools = (body or {}).get("tools") if status == 200 and isinstance(body, dict) else None
     if not isinstance(tools, list) or not all(isinstance(t, dict) and isinstance(t.get("name"), str) for t in tools):
         raise Refused("the recording's tools/list answer is not a list of tools")
-    return _quarantined(row["id"], {t["name"]: client.tool_digest(t) for t in tools}, "read from its recording")
+    return _quarantined(row["id"], {t["name"]: client.tool_digest(t) for t in tools}, "read from its recording", row)
 
 
 def recorded_answer(recording_path: Any, tool: str, arguments: Dict[str, Any]) -> List[str]:

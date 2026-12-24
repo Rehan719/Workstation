@@ -1,0 +1,92 @@
+{
+ "claim": {
+  "created_at": "2026-12-23T00:00:00Z",
+  "evidence_type": "not_assessed",
+  "id": "clm-g83-1",
+  "interpretation": "not_assessed",
+  "kind": "finding",
+  "origin": {
+   "account": null,
+   "kind": "person"
+  },
+  "text": "a made-up finding g83",
+  "verification": {
+   "A": "not_assessed",
+   "B": "not_assessed",
+   "C": "not_assessed",
+   "D": "not_assessed",
+   "E": "not_assessed",
+   "F": "not_assessed",
+   "G": "not_assessed"
+  },
+  "versions": [],
+  "vsb_id": null
+ },
+ "links": [
+  {
+   "at": "2026-12-23T00:00:00Z",
+   "claim_id": "clm-g83-1",
+   "id": "lnk-g83-2",
+   "made_by": {
+    "account": null,
+    "kind": "person"
+   },
+   "relation": "supports",
+   "span": {
+    "created_at": "2026-12-23T00:00:00Z",
+    "id": "spn-g83-3",
+    "length": 22,
+    "origin": "entered_by_person",
+    "source_id": "src-g83-4",
+    "text": "a made-up abstract g83",
+    "text_basis": "the source's rights allow its text to be kept",
+    "text_digest": "7631066c7876625bad8b24befdab66213bdb37d99c17efc6e3a8394a990acd04",
+    "text_kept": true,
+    "vsb_id": null,
+    "where": {
+     "end": null,
+     "kind": "abstract",
+     "page": null,
+     "section": null,
+     "start": null
+    }
+   },
+   "span_id": "spn-g83-3",
+   "vsb_id": null
+  },
+  {
+   "at": "2026-12-23T00:00:00Z",
+   "automated": true,
+   "automated_said": "made by a model (a made-up model), automated: no person made or checked this link",
+   "claim_id": "clm-g83-1",
+   "id": "lnk-g83-5",
+   "made_by": {
+    "kind": "model",
+    "served_by": "a made-up model"
+   },
+   "relation": "partly_supports",
+   "span": {
+    "created_at": "2026-12-23T00:00:00Z",
+    "id": "spn-g83-3",
+    "length": 22,
+    "origin": "entered_by_person",
+    "source_id": "src-g83-4",
+    "text": "a made-up abstract g83",
+    "text_basis": "the source's rights allow its text to be kept",
+    "text_digest": "7631066c7876625bad8b24befdab66213bdb37d99c17efc6e3a8394a990acd04",
+    "text_kept": true,
+    "vsb_id": null,
+    "where": {
+     "end": null,
+     "kind": "abstract",
+     "page": null,
+     "section": null,
+     "start": null
+    }
+   },
+   "span_id": "spn-g83-3",
+   "vsb_id": null
+  }
+ ],
+ "what_this_is": "A claim as it was recorded, with where it came from. Its evidence type and engineering maturity are a person's words (the claim's origin, or the version that changed them, names the account), its interpretations are people's own words with their account ids, and its verification is the verification check's; each reads not_assessed until it is assessed. Nothing here says the claim is right."
+}

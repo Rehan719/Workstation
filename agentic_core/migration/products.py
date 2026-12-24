@@ -59,7 +59,7 @@ import uuid
 import zipfile
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from agentic_core.migration import mandate as M
+from agentic_core.migration import field_words as FW, mandate as M
 
 API = "products/1"
 PROFILES_DIR = pathlib.Path(__file__).resolve().parent / "profiles"
@@ -73,12 +73,10 @@ FILE_NAME = re.compile(r"^[A-Za-z0-9_-]{1,60}(?:/[A-Za-z0-9_.-]{1,80}){0,2}\.[a-
 DISPOSITIONS = ("dropped by the profile", "renamed by the profile", "normalised by the profile",
                 "written by the profile")
 UNACCOUNTED = "unaccounted: no line of the profile explains this difference"
-#  the field refusals (the same families as BM-11's people writer: merged round G38, now org/imported_people.py)
-PAY_WORDS = ("salary", "salaries", "salaried", "pay", "paid", "payroll", "payrate", "payslip", "wage", "wages", "rate",
-             "rates", "hourly", "remuneration", "compensation", "bonus", "bonuses", "stipend", "earnings", "overtime",
-             "commission")
-PERFORMANCE_WORDS = ("performance", "rating", "ratings", "rated", "appraisal", "appraisals", "score", "scores",
-                     "ranking", "rank", "kpi", "grade", "productivity")
+#  the field refusals: the ONE pay and performance list (migration/field_words.py, merged round G89 FU-2847), read
+#  by BM-11's people writer too (org/imported_people.py), its digits drawn like letters read as letters (FU-2850)
+PAY_WORDS, PERFORMANCE_WORDS = FW.PAY_WORDS, FW.PERFORMANCE_WORDS
+PAY_STEMS, PERFORMANCE_STEMS, LOOKALIKES = FW.PAY_STEMS, FW.PERFORMANCE_STEMS, FW.LOOKALIKES
 PAY_REFUSED = "a pay field is never imported ({name}): pay history arrives only as finance records (BM-12)"
 PERFORMANCE_REFUSED = "no performance score or inference is imported ({name})"
 RELIGIOUS_REFUSED = "religious content is never imported into a business's records ({name})"
@@ -86,14 +84,8 @@ RELIGIOUS_REFUSED = "religious content is never imported into a business's recor
 #  stems read inside a glued name ("basesalary", "performancescore", "userpassword"): long enough to name only these
 RELIGIOUS_WORDS = ("religion", "religions", "religious", "faith", "faiths", "denomination", "worship", "creed",
                    "church", "mosque", "synagogue", "temple", "gurdwara", "sect")
-PAY_STEMS = ("salar", "payroll", "payslip", "payrate", "paygrade", "wages", "remunerat", "compensation", "stipend",
-             "hourlyrate", "overtime")
-PERFORMANCE_STEMS = ("performance", "appraisal", "perfscore", "perfrating", "productivity")
 RELIGIOUS_STEMS = ("religio", "denomination")
 SECRET_STEMS = ("password", "passwd", "passphrase", "apikey", "privatekey", "accesstoken", "authtoken", "secretkey")
-#  letters drawn like Latin ones (Cyrillic and Greek), read as the Latin letter: "ѕalary" is a salary field
-LOOKALIKES = str.maketrans("аеіјорсухѕԁһӏԛԝ" "αεικνορτυχ" "АВЕНІЈКМОРСТУХЅ" "ΑΒΕΗΙΚΜΝΟΡΤΥΧΖ",
-                           "aeijopcyxsdhlqw" "aeiknoptux" "ABEHIJKMOPCTYXS" "ABEHIKMNOPTYXZ")
 ERASED = "(erased)"
 
 
@@ -118,20 +110,8 @@ def _now() -> str:
 
 # ── the field refusals ───────────────────────────────────────────────────────────────────────────────────────────
 
-def _field_words(name: str) -> List[str]:
-    w = re.sub(r"([a-z])([A-Z])", r"\1_\2", str(name))
-    parts = [x for x in re.split(r"[^a-z0-9]+", w.lower()) if x]
-    return parts + [a + b for a, b in zip(parts, parts[1:])]
-
-
-def _folded(name: str) -> str:
-    """Review 1 of G39: the name as the refusals read it: compatibility forms folded (NFKC), invisible format
-    characters removed, letters drawn like Latin ones read as Latin, accents dropped."""
-    import unicodedata
-    s = unicodedata.normalize("NFKC", str(name))
-    s = "".join(c for c in s if unicodedata.category(c) != "Cf").translate(LOOKALIKES)
-    s = unicodedata.normalize("NFKD", s)
-    return "".join(c for c in s if not unicodedata.combining(c))
+_field_words = FW.field_words
+_folded = FW.folded
 
 
 def name_refusal(name: Any) -> Optional[str]:
@@ -140,16 +120,18 @@ def name_refusal(name: Any) -> Optional[str]:
     do not hide one (review 1 of G39)."""
     from agentic_core.migration.crosswalk import _secret_name
     n = str(name)
-    f = _folded(n)
-    words = _field_words(f)
-    glued = re.sub(r"[^a-z0-9]+", "", f.lower())
-    if any(w in PAY_WORDS for w in words) or any(s in glued for s in PAY_STEMS):
+    kind = FW.pay_or_performance(n)
+    if kind == "pay":
         return PAY_REFUSED.format(name=n[:40])
-    if any(w in PERFORMANCE_WORDS for w in words) or any(s in glued for s in PERFORMANCE_STEMS):
+    if kind == "performance":
         return PERFORMANCE_REFUSED.format(name=n[:40])
-    if any(w in RELIGIOUS_WORDS for w in words) or any(s in glued for s in RELIGIOUS_STEMS):
-        return RELIGIOUS_REFUSED.format(name=n[:40])
-    if _secret_name(n) or _secret_name(f) or any(s in glued for s in SECRET_STEMS):
+    for f in FW.readings(n):                            # G89 (FU-2850): "r3ligion", "p4ssword" read as letters
+        words = _field_words(f)
+        glued = re.sub(r"[^a-z0-9]+", "", f.lower())
+        if any(w in RELIGIOUS_WORDS for w in words) or any(s in glued for s in RELIGIOUS_STEMS):
+            return RELIGIOUS_REFUSED.format(name=n[:40])
+    if _secret_name(n) or any(_secret_name(f) or any(s in re.sub(r"[^a-z0-9]+", "", f.lower()) for s in SECRET_STEMS)
+                              for f in FW.readings(n)):
         return f"a field named like a password, hash or token is never imported ({n[:40]})"
     return None
 

@@ -20,9 +20,9 @@ type Invited = {
   replaced_an_unused_link?: boolean;
   tester_role?: string | null; synthetic?: boolean;   // W1673 - said only for a tester's invitation
 };
-//  W1673 - THE ELEVEN TESTER ROLES, as GET /api/v1/auth/tester-roles lists them for this machine. A tester role names
+//  W1673 - THE TESTER ROLES (twenty since G103), as GET /api/v1/auth/tester-roles lists them for this machine. A tester role names
 //  what the account tests and grants nothing (every tester is a reviewer); the page offers only the roles the route
-//  says can be invited here, so the child learner only inside a tester sandbox. A synthetic AI tester's account, made
+//  says can be invited here, so the sandbox-only roles only inside a tester sandbox. A synthetic AI tester's account, made
 //  up for a test, and every record it makes are labelled AI-simulated. The server decides both.
 type TesterRole = {
   id: string; label: string; stands_for: string; main_task: string; live: boolean;

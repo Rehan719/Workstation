@@ -47,6 +47,17 @@ TOOL_NAME = re.compile(r"^[a-z0-9_]{1,64}$")
 ROW_ID = re.compile(r"^[a-z0-9_]{1,64}$")
 MODULE = re.compile(r"^(?:agentic_core\.mcp\.ref|integration_tests\.fixtures\.mcp_ref)(?:\.[a-z_][a-z0-9_]*)+$")
 CREDENTIAL_NAME = re.compile(r"^[A-Z][A-Z0-9_]{2,63}$")
+_CREDENTIAL_SHAPE = re.compile(r"WS_MCP_CREDENTIAL_[A-Z0-9_]{1,46}")
+
+
+def _credential_name(row_id: str) -> str:
+    """G85 (FU-3022): contain.credential_name(row_id), the only credential_ref a row may name; "" for an id it refuses
+    (then no credential_ref is accepted for the row)."""
+    from agentic_core.sandbox import contain
+    try:
+        return contain.credential_name(row_id)
+    except contain.Refused:
+        return ""
 #  never in the file, at any depth: what would let it admit, rest on terms, or launch something of its own
 FORBIDDEN_KEYS = ("admission", "admitted", "admission_decision", "terms", "argv", "args", "command", "cmd", "url",
                   "endpoint", "env", "credential", "secret", "token", "api_key", "password")
@@ -83,6 +94,11 @@ def _walk(v: Any, where: str) -> None:
                                 "launcher builds the argv; a credential is named, never held)")
             if k == "live_digest" and (x is None or (isinstance(x, str) and LIVE_DIGEST.fullmatch(x))):
                 continue                         # a sha256 in hex is a digest, never a key's value
+            if k == "credential_ref" and isinstance(x, str) and _CREDENTIAL_SHAPE.fullmatch(x):
+                #  G85 (FU-3022): the one name a row may hand from, WS_MCP_CREDENTIAL_<ROW ID>, is a name and never a
+                #  key's value; a row id of 14 characters or more made it 32 or longer, which the screen below read as
+                #  a key. check() holds it to exactly the row's own name (and the id itself is screened)
+                continue
             _walk(x, f"{where}.{k}")
     elif isinstance(v, list):
         for i, x in enumerate(v):
@@ -149,6 +165,11 @@ def check(doc: Any) -> Dict[str, Dict[str, Any]]:
         if cref is not None and not (isinstance(cref, str) and CREDENTIAL_NAME.fullmatch(cref)):
             raise Malformed(f"{where}: credential_ref names an environment variable (A-Z, 0-9, _) or is null; it "
                             "never holds a value")
+        if cref is not None and cref != _credential_name(rid):
+            #  merged round G85 (FU-3022, P14.13): the launch hands a row's credential from ONE variable only
+            #  (contain.hand_credential, G72's FU-2681), so the reader refuses any other name, not the launch alone
+            raise Malformed(f"{where}: credential_ref is null or exactly {_credential_name(rid) or 'none'} (the one "
+                            "machine variable a row's credential is handed from: contain.credential_name)")
         _text(r["publisher"], f"{where}.publisher")
         _text(r["licence"], f"{where}.licence")
         for key, names in (("timeouts", TIMEOUT_KEYS), ("caps", CAP_KEYS)):

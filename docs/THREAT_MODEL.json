@@ -224,12 +224,13 @@
    "id": "mcp-client-server",
    "from": "an MCP client or server",
    "to": "the platform",
-   "crosses": "tool calls and projections; the read-only local server's reads under a grant",
+   "crosses": "tool calls and projections; the read-only local server's reads under a grant; and, off by default, one signed-in person's own records read over HTTP on a loopback port (G95)",
    "threats": [
     "a tool call that creates, updates or sends without a person",
     "a projection naming another entity's data",
     "a grant reaching another entity's or a person's records",
-    "the server started without the Owner's dated decision or inside an agent session"
+    "the server started without the Owner's dated decision or inside an agent session",
+    "remote access left on, or a token reaching another person's, another client's or another resource's records"
    ],
    "controls": [
     "agentic_core/mcp/servers.py (held rows; admission is the PERMITTED_USE row's alone)",
@@ -238,14 +239,18 @@
     "agentic_core/mcp/material.py (an MCP result fenced with a random tag; recall and keep_text off; G23 W2906)",
     "agentic_core/mcp/tasks.py (tasks only a person starts; never retried when the outcome is not known; G23 W2913)",
     "agentic_core/mcp/apps.py (Apps of the two metadata classes only, off unless MCP_APPS; G23 W2913)",
-    "agentic_core/mcp/connectors.py (a write's shape is S4 and refused; a first contact quarantines; G23 W2914)"
+    "agentic_core/mcp/connectors.py (a write's shape is S4 and refused; a first contact quarantines; G23 W2914)",
+    "agentic_core/mcp/remote.py (Streamable HTTP, off: MCP_HTTP, sign-in and the Owner's dated row, each read at every request; the Origin list; G95, FU-2325)",
+    "agentic_core/mcp/remote_auth.py (the platform's own sign-in: a code with PKCE S256 for a listed client; a token of one person's own grant; G95, FU-2325)"
    ],
    "guards": [
     "test_w2901_",
     "test_w2903_",
     "test_w2906_",
     "test_w2913_",
-    "test_w2914_"
+    "test_w2914_",
+    "test_w2911_",
+    "test_w2916_"
    ],
    "attack_census": {
     "partition": "MCP_ATTACKS",
@@ -280,7 +285,17 @@
      "MCP-31",
      "MCP-32",
      "MCP-34",
-     "MCP-35"
+     "MCP-35",
+     "MCP-36",
+     "MCP-37",
+     "MCP-38",
+     "MCP-39",
+     "MCP-40",
+     "MCP-41",
+     "MCP-42",
+     "MCP-43",
+     "MCP-44",
+     "MCP-45"
     ]
    },
    "crosswalk": [
@@ -1680,6 +1695,45 @@
    },
    "crosswalk": [
     "OWASP API Security Top 10 (2023): API5 Broken Function Level Authorization"
+   ]
+  },
+  {
+   "id": "migration-pull",
+   "from": "a customer's own system: a REST API, an SFTP folder, a PostgreSQL or MySQL/MariaDB database",
+   "to": "a migration's pulled sources (agentic_core/migration/sources/remote.py) and the mandate's polling store",
+   "crosses": "a page of JSON, a file's rows, a query's rows; the source's schema; a named credential's value, outward only",
+   "threats": [
+    "a pull with the switch off, from a test or a contained process past the loopback, or to a host off the mandate's list",
+    "a redirect or a next page that leaves the mandate's list, or carries the credential to a second host",
+    "a credential's value in a config, a record, a log, a refusal or a bundle",
+    "a write statement or a read-write session reaching a database driver",
+    "a schema drift or a backwards cursor taken silently, or said with a record's value",
+    "a driver library entering the product's lock or process (G96: none is registered: FU-3042)"
+   ],
+   "controls": [
+    "agentic_core/adapters/pull.py (G96: the one pull gate; MIGRATION_PULL_ENABLED off; the mandate's host list; loopback only in tests; redirects by hand; credentials by name; drivers only in their own environments)",
+    "agentic_core/migration/sources/remote.py (G96: opens nothing itself; read-only sessions; one checked SELECT; drift and regression pause for a person)",
+    "agentic_core/migration/sources/sql.py (statement(): one SELECT before the driver; the polling store)"
+   ],
+   "guards": [
+    "test_g96_"
+   ],
+   "attack_census": {
+    "partition": "MIGRATION_ATTACKS",
+    "built_in": "G96",
+    "legs": [
+     "MIG-22",
+     "MIG-23",
+     "MIG-24",
+     "MIG-25",
+     "MIG-26",
+     "MIG-27"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API7 Server Side Request Forgery",
+    "OWASP API Security Top 10 (2023): API10 Unsafe Consumption of APIs",
+    "OWASP ASVS 4.0: V5 Validation, Sanitization and Encoding"
    ]
   }
  ]

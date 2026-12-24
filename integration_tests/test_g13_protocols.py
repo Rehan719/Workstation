@@ -213,6 +213,12 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
         assert V.schema(ns).is_file()
     assert V.sha256_lf(b"a\r\nb\n") == V.sha256_lf(b"a\nb\n")
     root = _copy_tree(tmp_path)
+    #  G85 (FU-2867): A2A's entries are now a proto and the JSON generated from it (test_g85_ holds them); these legs
+    #  vendor a plain JSON entry, so the copy's A2A row is given the one plain entry it had before
+    reg = json.loads((root / V.REGISTER_REL).read_text(encoding="utf-8"))
+    a2a = next(r for r in reg["rows"] if r["namespace"] == "A2A")
+    a2a["schema_files"] = [{k: v for k, v in a2a["schema_files"][0].items() if k != "derived_from"}]
+    (root / V.REGISTER_REL).write_text(json.dumps(reg, indent=2) + "\n", encoding="utf-8")
     src = tmp_path / "upstream.json"
     good = json.dumps({"title": "A test schema", "type": "object",
                        "properties": {"id": {"type": "string"}}}).encode("utf-8")

@@ -298,7 +298,11 @@ def test_w2906_both_mcp_plants_show_in_their_kits_and_the_completion_record_stat
     assert [i for i in planted_x.listable(ids) if i.startswith("form_rel_")], "the kept-form plant does not show"
 
     text = (ROOT / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-    block = text[text.index(" P14.9 MCP IN THE FINAL AUDIT'S CENSUS"):text.index(" P14.10 REMOTE ACCESS")]
+    #  CHANGED ON PURPOSE (batch-2 landing): G85 closed P14.8, P14.9 and P14.13 under W3427, so their titles read
+    #  "✅ DONE W3427" and they leave PLAN NOW's order; the record is read from P14.9's block either way, and each of the
+    #  three still open must come before P5.22 (a done one must say so in its title and be gone from the order).
+    start = re.search(r"^ P14\.9 (?:✅ DONE W\d+ )?MCP IN THE FINAL AUDIT'S CENSUS", text, re.M).start()
+    block = text[start:re.search(r"^ P14\.10 (?:✅ DONE W\d+ )?REMOTE ACCESS", text, re.M).start()]
     rec = " ".join(block[block.index("COMPLETION RECORD (G23"):].split())
     for state in ("built:", "verified by guards:", "conformance:", "admitted:", "the outbound client:", "remote:"):
         assert state in rec, state
@@ -307,9 +311,15 @@ def test_w2906_both_mcp_plants_show_in_their_kits_and_the_completion_record_stat
     at = text.index("PLAN NOW — generated")
     plan = text[at:at + 20000]
     order = plan[plan.index("Then, in order"):]
-    pos = {i: re.search(r"(?<![\d.])" + re.escape(i) + r" \d+/\d+", order).start()
+    pos = {i: (m.start() if (m := re.search(r"(?<![\d.])" + re.escape(i) + r" \d+/\d+", order)) else None)
            for i in ("P14.8", "P14.9", "P14.13", "P5.22")}
-    assert max(pos[i] for i in ("P14.8", "P14.9", "P14.13")) < pos["P5.22"], pos
+    assert pos["P5.22"] is not None, "P5.22 is not in PLAN NOW's order"
+    for i in ("P14.8", "P14.9", "P14.13"):
+        done = re.search(rf"^ {re.escape(i)} ✅ DONE W\d+ ", text, re.M)
+        if done:
+            assert pos[i] is None, (i, "is done and still in PLAN NOW's order")
+        else:
+            assert pos[i] is not None and pos[i] < pos["P5.22"], (i, "is open and not before P5.22", pos)
     assert " P14.12 ✅ DONE W2913 TASKS AND APPS, BUILT AND OFF." in text          # closed by this round
 
 
@@ -547,9 +557,12 @@ def test_w2914_no_credential_value_is_in_a_tracked_file_and_a_connector_row_come
     planted = '{"credential_ref": "WS_MCP_DOCS",\n "api_key": "' + "q" * 6 + "Z9" * 10 + '"}\n'
     assert X.credential_scan({"planted.json": planted}) == [{"path": "planted.json", "line": 2}]
     tools = [{"name": "list_items", "input_schema": {"type": "object", "properties": {}}}]
-    row = X.from_template("conn_tracker", "agentic_core.mcp.ref.tracker", tools, credential_ref="WS_MCP_TRACKER",
-                          publisher="a made-up publisher", licence="unread")
-    assert row["trust_class"] == "outside" and row["lifecycle"] == "proposed" and row["credential_ref"] == "WS_MCP_TRACKER"
+    #  G85 (FU-3022): the one name the launch hands from, WS_MCP_CREDENTIAL_<ROW ID>
+    row = X.from_template("conn_tracker", "agentic_core.mcp.ref.tracker", tools,
+                          credential_ref="WS_MCP_CREDENTIAL_CONN_TRACKER", publisher="a made-up publisher",
+                          licence="unread")
+    assert row["trust_class"] == "outside" and row["lifecycle"] == "proposed" and \
+        row["credential_ref"] == "WS_MCP_CREDENTIAL_CONN_TRACKER"
     with pytest.raises(SV.Malformed):
         X.from_template("conn_x", "agentic_core.mcp.ref.x", tools, credential_ref="sk-" + "a1" * 12,
                         publisher="p", licence="l")

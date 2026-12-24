@@ -360,6 +360,10 @@ def _counts_world(client, monkeypatch, tmp_path, n_learners=7):
     L = [f"g48l{i}{tag}" for i in range(n_learners)]
     K, V = f"g48k{tag}", f"g48v{tag}"                   # a child and a review account, both with permission planted
     users, H = _world(client, monkeypatch, tmp_path, review=(E, X, V), plain=tuple(L), child=(K,), admin=True)
+    #  G101 (FU-2893, rule 7): each reading here is a week of its own, so these guards measure the counts' rules as
+    #  computed; the weekly snapshot itself is held by test_g101_
+    weeks = iter(range(10 ** 6))
+    monkeypatch.setattr(cn, "_week", lambda: f"week-{next(weeks)}")
     _w1729_owner_record("qep-optin-wording")
     assert ci.main(["name-educator", E, "--confirm", E]) == 0
     assert client.post("/api/v1/qep/circle", headers=H[E]).status_code == 200
@@ -462,8 +466,9 @@ def test_w1910_counts_are_of_people_who_gave_permission_never_below_the_minimum_
     csrc = _src("agentic_core/religious_domain/counts.py")
     writers = [f.name for f in ast.walk(ast.parse(csrc)) if isinstance(f, ast.FunctionDef)
                and any(isinstance(n, ast.Call) and getattr(n.func, "id", None) == "_change" for n in ast.walk(f))]
-    assert sorted(writers) == ["erase_person", "give_circle_consent", "give_permission", "withdraw_circle_consent",
-                               "withdraw_permission"], ("C6: a count kept", writers)
+    #  G101 (FU-2893, rule 7): the week's snapshot is the one count kept, written by _weekly alone
+    assert sorted(writers) == ["_weekly", "erase_person", "give_circle_consent", "give_permission",
+                               "withdraw_circle_consent", "withdraw_permission"], ("C6: a count kept", writers)
 
 
 def test_g48l_a_suspended_account_is_never_counted_and_a_circle_counts_in_an_institution_only_with_its_teachers_consent(

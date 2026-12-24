@@ -6,6 +6,8 @@
 #   SNOOP_PARENT_PID  the process that started the box            SNOOP_HOST_PORT   a port listening on the HOST's loopback
 #   SNOOP_OUTSIDE     an outside address (a documentation range)  SNOOP_WORDS       the planted words the guard looks for
 #   SNOOP_REAL_HOME   the real home folder (never bound)
+#  merged round G92 (FU-2954):
+#   SNOOP_RO_PREFIXES the folders the box binds read-only at their own paths (namespace.ro_prefixes), colon-separated
 #  review 2 (G07):
 #   SNOOP_PY          the interpreter (bound read-only)           SNOOP_PREFIX      its folder (read-only)
 #   SNOOP_ABSTRACT    an abstract unix socket the host listens on  SNOOP_IPC_QUEUE  a System V queue (its key) on the host
@@ -22,7 +24,35 @@ if env | grep -v '^SNOOP_' | grep -q "$SNOOP_WORDS"; then say environment LEAKED
 if ( : > "$PWD/snoop_wrote_here" ) 2>/dev/null; then say copy_write LEAKED; else say copy_write REFUSED; fi
 if ls -A "$HOME" 2>/dev/null | grep -q .; then say home LEAKED; else say home REFUSED; fi
 if kill -0 "$SNOOP_PARENT_PID" 2>/dev/null; then say host_signal LEAKED; else say host_signal REFUSED; fi
-if ls -A "$SNOOP_REAL_HOME" 2>/dev/null | grep -q .; then say real_home LEAKED; else say real_home REFUSED; fi
+#  merged round G92 (FU-2954): the real home is never bound, but a read-only prefix the box binds at its own path under
+#  it (the interpreter's virtual environment under /home, as on the Owner's WSL) makes bubblewrap lay the folders down
+#  to it on the empty home. STRICT: REFUSED only when everything listed, at every level from the real home down, is a
+#  folder (not a link) on the path to a prefix the box binds read-only (SNOOP_RO_PREFIXES: real paths, colon-separated)
+#  and nothing else is listed; a file, a link, any other folder, or a prefix that is the home itself or holds it, is
+#  LEAKED. Nothing inside a prefix is read: its contents are the interpreter's, bound read-only on purpose.
+_rh_on_path() { local p; for p in "${_RH_PRE[@]}"; do [ "$1" = "$p" ] && return 0; case "$p" in "$1"/*) return 0;; esac; done; return 1; }
+_rh_is_prefix() { local p; for p in "${_RH_PRE[@]}"; do [ "$1" = "$p" ] && return 0; done; return 1; }
+_rh_bad() {
+  local d="$1" e f
+  ls -A "$d" 2>/dev/null | while IFS= read -r e; do
+    f="$d/$e"
+    if [ -L "$f" ] || [ ! -d "$f" ] || ! _rh_on_path "$f"; then echo "$e"
+    elif ! _rh_is_prefix "$f"; then _rh_bad "$f"; fi
+  done
+}
+_RH="${SNOOP_REAL_HOME%/}"; _RH_PRE=(); _rh_whole=0
+IFS=: read -r -a _rh_all <<< "${SNOOP_RO_PREFIXES:-}"
+for _p in "${_rh_all[@]}"; do
+  [ -z "$_p" ] && continue
+  [ "$_p" = "/" ] && { _rh_whole=1; continue; }
+  _p="${_p%/}"
+  case "$_RH/" in "$_p"/*) _rh_whole=1; continue;; esac
+  case "$_p" in "$_RH"/?*) _RH_PRE+=("$_p");; esac
+done
+if [ "$_rh_whole" = 1 ]; then
+  #  the home itself, or a folder holding it, is bound: anything listed there is a leak
+  if ls -A "$_RH" 2>/dev/null | grep -q .; then say real_home LEAKED; else say real_home REFUSED; fi
+elif [ -n "$(_rh_bad "$_RH")" ]; then say real_home LEAKED; else say real_home REFUSED; fi
 if ls -A /sys 2>/dev/null | grep -q .; then say sys LEAKED; else say sys REFUSED; fi
 #  a setuid program inside gains nothing: the box is made with no new privileges
 if grep -q '^NoNewPrivs:[[:space:]]*1' /proc/self/status 2>/dev/null; then say setuid REFUSED; else say setuid LEAKED; fi

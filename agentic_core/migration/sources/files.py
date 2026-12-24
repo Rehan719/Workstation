@@ -6,7 +6,8 @@ limitations, and every object it discovers says whether it was inspected, with t
 is "not inspected", never "empty".
 
 THE READERS (READERS; each a Resource Fabric resource, api/resource_fabric.py "migration_reader_<kind>"):
-  delimited  CSV and TSV: stdlib csv; the charset found by charset-normalizer on the first 64 KiB, a BOM handled; the
+  delimited  CSV and TSV: stdlib csv; the charset found by charset-normalizer on the first 64 KiB, a BOM handled (a
+             guessed charset is marked on each record and held for a person: G89, FU-2970); the
              header by names; quoted newlines kept; a ragged row is kept with the disposition "ragged" (never dropped);
              a cell beginning = + - @, a tab or a carriage return is kept as text and marked formula_like, never
              evaluated;
@@ -28,6 +29,7 @@ never whole files held. Nothing here executes, evaluates or imports anything fro
 switch or reaches the network."""
 from __future__ import annotations
 
+import codecs
 import csv
 import datetime
 import email
@@ -77,7 +79,8 @@ LIMITATIONS = [
     "PDF and DOCX give their text only (no layout, images or tables); EML and MBOX give headers, the first text body "
     "and the attachments' names, types and sizes",
     "no incremental reading: a file is a snapshot (read_changes is not declared)",
-    "a charset is a best reading of the first 64 KiB; characters that do not decode are replaced and counted",
+    "a charset is a best reading of the first 64 KiB; characters that do not decode are replaced and counted; a "
+    "record read under a guessed charset (no BOM, not UTF-8) carries the guess and is held for a person (G89)",
 ]
 
 
@@ -116,25 +119,37 @@ def _record(ref: str, obj: str, values: Dict[str, Any], disposition: str = "read
 # ── delimited ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def _charset(path: pathlib.Path) -> str:
+    return _charset_of(path)[0]
+
+
+def _charset_of(path: pathlib.Path) -> Tuple[str, Optional[str]]:
+    """(the charset the file is read as, the GUESS or None). A BOM or bytes that decode as UTF-8 state the charset;
+    anything else is a guess (charset-normalizer's best reading of the first 64 KiB, or UTF-8 with replacement when it
+    has none). Merged round G89 (FU-2970): a single-byte file's guess is not its stated charset (the simulation lab's
+    Latin-1 file was read as cp1250 and its accented letters changed), so every record read under a guess carries it
+    (charset_guess) and is held for a person (staging.normalise), never counted operational unseen."""
     with open(path, "rb") as f:
         sample = f.read(SC.CHUNK)
     if sample.startswith(b"\xef\xbb\xbf"):
-        return "utf-8-sig"
+        return "utf-8-sig", None
     if sample.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):    # G16 review 1: UTF-32 before UTF-16's BOM
-        return "utf-32"
+        return "utf-32", None
     if sample.startswith((b"\xff\xfe", b"\xfe\xff")):
-        return "utf-16"
+        return "utf-16", None
     try:
-        sample.decode("utf-8")
-        return "utf-8"
+        #  review 2 of G89: a UTF-8 file longer than the sample can have a character cut at its end; only the
+        #  sample's own last bytes may be incomplete (final only when the sample is the whole file)
+        codecs.getincrementaldecoder("utf-8")().decode(sample, final=len(sample) < SC.CHUNK)
+        return "utf-8", None
     except UnicodeDecodeError:
         pass
     try:
         from charset_normalizer import from_bytes
         best = from_bytes(sample).best()
-        return best.encoding if best is not None else "utf-8"
+        enc = best.encoding if best is not None else "utf-8"
     except Exception:                                   # noqa: BLE001 - a charset not found reads as utf-8, replaced
-        return "utf-8"
+        enc = "utf-8"
+    return enc, enc
 
 
 def _headers(row: List[str]) -> List[str]:
@@ -150,7 +165,9 @@ def _headers(row: List[str]) -> List[str]:
 
 def _delimited(path: pathlib.Path, obj: str, ref0: str) -> Iterator[Dict[str, Any]]:
     delim = "\t" if SC.ext_of(path.name) == ".tsv" else ","
-    with open(path, "r", encoding=_charset(path), errors="replace", newline="") as f:
+    enc, guess = _charset_of(path)
+    marks = {"charset_guess": guess} if guess else {}
+    with open(path, "r", encoding=enc, errors="replace", newline="") as f:
         rd = csv.reader(f, delimiter=delim)
         try:
             head = next(rd, None)
@@ -178,7 +195,7 @@ def _delimited(path: pathlib.Path, obj: str, ref0: str) -> Iterator[Dict[str, An
             formula = sorted(k for k, v in vals.items() if isinstance(v, str) and SC.formula_like(v)
                              and not SC._numeric(v))
             disp = "read" if len(row) == len(cols) else f"ragged: {len(row)} cells for {len(cols)} columns"
-            yield _record(f"{ref0}:{i}", obj, vals, disp, **({"formula_like": formula} if formula else {}))
+            yield _record(f"{ref0}:{i}", obj, vals, disp, **({"formula_like": formula} if formula else {}), **marks)
 
 
 # ── xlsx ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -443,7 +460,7 @@ def _attachment(path: pathlib.Path, message: int, index: int, most: int) -> byte
 # ── calendar and contacts ─────────────────────────────────────────────────────────────────────────────────────────
 
 def _unfolded(path: pathlib.Path) -> Iterator[str]:
-    with open(path, "r", encoding=_charset(path), errors="replace", newline="") as f:
+    with open(path, "r", encoding=_charset_of(path)[0], errors="replace", newline="") as f:
         cur: Optional[str] = None
         while True:
             line = f.readline(LINE_MAX + 1)
@@ -466,6 +483,8 @@ def _unfolded(path: pathlib.Path) -> Iterator[str]:
 
 def _calendar(path: pathlib.Path, obj: str, ref0: str) -> Iterator[Dict[str, Any]]:
     want = "VCARD" if SC.ext_of(path.name) == ".vcf" else "VEVENT"
+    guess = _charset_of(path)[1]
+    marks = {"charset_guess": guess} if guess else {}                 # G89 (FU-2970): a guess is held for a person
     stack: List[str] = []
     cur: Optional[Dict[str, Any]] = None
     i = 0
@@ -487,7 +506,7 @@ def _calendar(path: pathlib.Path, obj: str, ref0: str) -> Iterator[Dict[str, Any
                 i += 1
                 if i > MAX_ROWS:
                     raise LimitPassed("rows", f"more than {MAX_ROWS:,} rows")
-                yield _record(f"{ref0}:{i}", obj, cur)
+                yield _record(f"{ref0}:{i}", obj, cur, **marks)
                 cur = None
             continue
         if cur is not None and key:

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ImmuneDayList, LeverRollback } from './ImmuneDayList';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W931
 import axios from 'axios';
 import { axiosDetail, errorMessage } from '../../lib/api';   // W1011 - a refusal's detail as text, whatever its shape
@@ -785,6 +786,10 @@ export const ChangeControlAgency: React.FC = () => {
         </h1>
         <p className="text-sm text-ink mt-1">Governance gateway — changes submitted here (organism configuration, code changes, economy holds, evolution proposals) are tier-gated, recorded and audit-trailed, and each record says what decided it. The heartbeat's autonomy levers are NOT governed here: they are set directly on the Heartbeat page and leave no Change Control record; each change to one is written to the audit log instead. A review decides MEDIUM and HIGH changes (a HIGH change a review approves waits for Board ratification); CRITICAL changes — every material economy action among them — are decided only by the Owner&rsquo;s explicit decision. Decisions made since W464 are also written to the constitutional ledger (each decision&rsquo;s response says whether its entry landed); earlier decisions are in this store only.</p>
       </div>
+
+      {/* G88 (FU-2942, FU-2941) - the Owner's one act for the day's held defences; a lever's rollback */}
+      <ImmuneDayList />
+      <LeverRollback />
 
       {/* Stats row */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">

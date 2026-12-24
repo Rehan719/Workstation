@@ -540,6 +540,21 @@ def _revoked(rec: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return next((e for e in rec.get("events") or [] if isinstance(e, dict) and e.get("event") == "revoked"), None)
 
 
+def lapsed(rec: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Review 1 of G87 - why a mandate no longer stands (revoked, expired, its business exited), read NOW; None while it
+    stands. A representative of a mandate that has lapsed decides nothing for it (as check() refuses every step)."""
+    if not isinstance(rec, dict) or not rec.get("versions"):
+        return "no such mandate"
+    if _revoked(rec):
+        return "the mandate is revoked"
+    exp = _parse(rec["versions"][-1].get("doc", {}).get("expires_at"))
+    if exp is None or _now() >= exp:
+        return "the mandate has expired"
+    if exited(entity_of(rec)):
+        return EXITED
+    return None
+
+
 def revoke(mandate_id: str, *, by: Any, reason: str) -> Dict[str, Any]:
     """Revocation, appended. Queued steps stop at their next check."""
     from agentic_core.config import store_lock

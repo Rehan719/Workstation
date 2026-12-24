@@ -16,7 +16,8 @@ at the Owner's live run are made here too, under ../services/load/ (merged round
 and every company's domain an https URL under example.com (G69);
 a recording's basis is "from memory" unless the Owner's live run kept a run record that read whole against it
 (agentic_core/adapters/shapes.py), so it is never changed by hand. Every shape is from memory, unverified against the live product
-or service, as each profile and recording says. Bytes are written with LF line ends on every machine, and read
+or service, as each profile and recording says, except GitHub's top-level fields and file layout, read from the
+Owner's own account export of 2026-12-23 (merged round G92, GITHUB_EXPORT_FIELDS; its values are still made up). Bytes are written with LF line ends on every machine, and read
 back (compared and digested) in their LF form, so a Windows checkout that wrote CRLF compares as made."""
 from __future__ import annotations
 
@@ -38,6 +39,35 @@ SERVICES = HERE.parent / "services"
 MANIFEST = "MANIFEST.json"
 NOTHING = "examined nothing"
 TOWNS = ("Exampletown", "Sampleford", "Mockbury", "Fixton", "Placeham")
+
+
+#  merged round G92 (FU-2846): the top-level fields of each JSON file of GitHub's account export, in order, as the
+#  Owner's own export of 2026-12-23 listed them (only the record kinds that account had: no issues, milestones, teams
+#  or organisations file; issue comments and issue events there point to a pull request; nested objects' fields not
+#  listed). The schema file is one object; every other file is a list of objects.
+GITHUB_EXPORT_FIELDS = {
+    "users": ("type", "url", "avatar_url", "login", "name", "bio", "company", "website", "location", "emails",
+              "social_accounts", "billing_plan", "created_at"),
+    "bots": ("type", "url", "avatar_url", "login", "name", "bio", "company", "website", "location", "emails",
+             "social_accounts", "billing_plan", "created_at"),
+    "repositories": ("type", "url", "owner", "name", "description", "website", "private", "has_issues", "has_wiki",
+                     "has_downloads", "is_archived", "labels", "collaborators", "created_at", "git_url",
+                     "default_branch", "webhooks", "page", "public_keys", "repository_topics",
+                     "security_and_analysis", "autolinks", "general_settings", "actions_general_settings"),
+    "pull_requests": ("type", "url", "user", "repository", "title", "body", "base", "head", "assignee", "assignees",
+                      "milestone", "labels", "reactions", "review_requests", "close_issue_references",
+                      "work_in_progress", "merged_at", "closed_at", "created_at", "merge_commit_sha"),
+    "pull_request_reviews": ("type", "url", "pull_request", "user", "body", "head_sha", "formatter", "state",
+                             "reactions", "created_at", "submitted_at"),
+    "issue_comments": ("type", "url", "pull_request", "user", "body", "formatter", "reactions", "created_at"),
+    "issue_events": ("type", "url", "pull_request", "actor", "event", "commit_id", "created_at", "commit_repository",
+                     "ref", "before_commit_oid", "after_commit_oid", "title_was", "title_is"),
+    "releases": ("type", "url", "repository", "user", "name", "tag_name", "body", "state", "pending_tag", "prerelease",
+                 "target_commitish", "release_assets", "reactions", "published_at", "created_at", "mentions"),
+    "repository_files": ("type", "url", "repository", "user", "file_name", "file_content_type", "file_url",
+                         "created_at"),
+    "schema": ("version", "github_sha"),
+}
 
 
 def person(i: int) -> dict:
@@ -180,12 +210,20 @@ def products() -> dict:
         [[t, ("Not started", "In progress", "Done")[i % 3], P[13 + i % 3]["full"],
           f"November {3 + i}, 2026 10:00 AM", "made-up"]
          for i, t in enumerate(("Price list review", "Window display", "Order labels", "Staff rota"))])
-    out["github/issues.json"] = js([{"number": i + 1, "title": t, "state": ("open", "closed")[i % 2],
-                                     "user": {"login": P[14 + i % 2]["handle"].replace(".", "-")},
-                                     "created_at": f"2026-11-{4 + i:02d}T12:00:00Z",
-                                     "labels": [{"name": "made-up"}], "body": f"Made-up issue {i + 1}."}
-                                    for i, t in enumerate(("Fix the stock export", "Add a delivery note",
-                                                           "Tidy the price table"))])
+    #  merged round G92 (FU-2846): GitHub's account export, as the Owner's own export of 2026-12-23 laid it out (one
+    #  .tar.gz of JSON files, each a list of objects, the schema file one object): a pull request carries exactly the
+    #  top-level fields the export listed, in its order (GITHUB_EXPORT_FIELDS). The values are made up; the nested
+    #  objects' fields were not listed, so a nested object the profile does not read is null or an empty list, and the
+    #  user's login (the one nested field the profile reads) is from memory, as before
+    out["github/pull_requests.json"] = js([{
+        "type": "pull_request", "url": f"https://example.invalid/made-up-org/made-up-repo/pull/{i + 1}",
+        "user": {"login": P[14 + i % 2]["handle"].replace(".", "-")}, "repository": None, "title": t,
+        "body": f"Made-up pull request {i + 1}.", "base": None, "head": None, "assignee": None, "assignees": [],
+        "milestone": None, "labels": [], "reactions": [], "review_requests": [], "close_issue_references": [],
+        "work_in_progress": False, "merged_at": (f"2026-11-{5 + i:02d}T12:00:00Z" if i % 2 == 0 else None),
+        "closed_at": (f"2026-11-{5 + i:02d}T12:00:00Z" if i % 2 == 0 else None),
+        "created_at": f"2026-11-{4 + i:02d}T12:00:00Z", "merge_commit_sha": None}
+        for i, t in enumerate(("Fix the stock export", "Add a delivery note", "Tidy the price table"))])
     return out
 
 

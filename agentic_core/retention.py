@@ -269,6 +269,10 @@ PROCESS_MEMORY = {
                                                                "answers another account's id as an unknown one, an "
                                                                "administrator reads all, and with sign-in off the one "
                                                                "person's"),
+    #  G96 (FU-3042) - the pull gate's driver slot: a registered driver factory per kind (none in this tree)
+    "agentic_core/adapters/pull.py:_DRIVERS": _pm(False, "the pull gate's registered driver factories, one per "
+                                                         "kind (none registered in this tree; a test's stand-in "
+                                                         "only); no person's data"),
     "agentic_core/ai/ceo/autonomy_pipelines.py:autonomy_pipelines": _pm(False, "the platform's autonomy pipelines' "
                                                                               "introspection; no person's words"),
     "agentic_core/ai/ceo/memory_v01.py:meeting_log": _pm(True, "per owner and per scope (W1713: each entry carries "
@@ -280,12 +284,17 @@ PROCESS_MEMORY = {
     #  W3302 (AP-03; merged round G13) - the listener's rate: per listed outside caller, its last minute's requests
     "agentic_core/interop/peer_auth.py:_RATE": _pm(False, "per listed outside caller (a server-made peer id), the "
                                                           "instants of its requests in the last minute; " + _COUNTS),
+    #  G95 (P14.10) - the ports of the remote MCP listeners serving now (off by default, so none)
+    "agentic_core/mcp/remote.py:LIVE": _pm(False, "the port numbers of the remote MCP listeners this process serves "
+                                                  "now; no person's data"),
     #  W2917 (MCP-B04; merged round G34) - a person's proof at the terminal, spent by one grant or gone in five minutes
     "agentic_core/mcp/grants.py:_PROOFS": _pm(True, "per account (W2917): one single-use proof (a random token) -> that "
                                                     "account's id and the instant it was proved, spent by one grant "
                                                     "or dropped after five minutes; held in the terminal's process "
                                                     "only, never written"),
     "agentic_core/ai/improvement_engine.py:improvement_engine": _pm(False, _PLATFORM),
+    #  G83 (FU-2231) - the former model aliases, empty since they are refused
+    "agentic_core/ai/model_roles.py:ALIASES": _pm(False, "empty: the former model-setting aliases, refused (FU-2231)"),
     "agentic_core/ai/native/orchestrator.py:LOCAL_REQUEST_OPTIONS": _pm(False, "the local model's request options"),
     #  W2001 (P7.4) - the registers' last reading per file, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/ai/use_register.py:_CACHE": _pm(False, "the permitted-use and provider-feature registers' last "
@@ -367,6 +376,10 @@ PROCESS_MEMORY = {
     #  W2005 (P7.6) - the protected-path register's last reading, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/api/change_control.py:_PROTECTED_CACHE": _pm(False, "the protected-path register's last reading; "
                                                                        "the platform's own file, no person's data"),
+    #  G83 (FU-2994) - the plan register's read, kept per the digest of the three plan files, and its per-digest locks
+    "agentic_core/api/living_plan.py:_READ_CACHE": _pm(False, "the follow-up register's read and the plan's counts, "
+                                                              "the platform's own files; no person's data"),
+    "agentic_core/api/living_plan.py:_READ_LOCKS": _pm(False, "one lock per plan-file digest being read; no data"),
     "agentic_core/api/native_ai.py:_BLOCKS_COUNTED": _pm(False, _COUNTS),
     "agentic_core/api/native_ai.py:_LEVEL_STATED": _pm(False, _COUNTS),
     "agentic_core/api/native_ai.py:_RIGOR_BY_ACCOUNT": _pm(False, "per account: a rigour setting, no words"),

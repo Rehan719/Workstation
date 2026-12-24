@@ -1053,9 +1053,10 @@ W1976_HELD = (
      "an objective the Chief could not deliver says so under that objective, and again when pressed again",
      ("cockpit-plan-action-plan", "cockpit-plan-action-plan-absent")),
     ("test_w824_the_science_selects_read_the_methodology_list_and_the_gmp_gate_is_said_absent",
-     "pages/domains/ScienceHub.test.tsx",
-     "the hypotheses answer carries the novelty sentence the page says",
-     ("science-gmp-absent",)),
+     #  G83 (FU-2820) - the stated absence gave way to the GMP panel itself, rendered by its own test
+     "pages/domains/ScienceHub.tabs.test.tsx",
+     "the Manage tab carries the GMP panel, drawn from its route",
+     ("science-gmp",)),
     ("test_w825_the_law_and_care_selects_read_the_api_lists_and_the_employment_tabs_match_its_services",
      "pages/domains/LawHub.test.tsx",
      "the templates held for a qualified read are said on the draft tab",

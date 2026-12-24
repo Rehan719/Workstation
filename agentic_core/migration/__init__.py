@@ -32,7 +32,11 @@ Rules every module here keeps (the phase block in docs/FABLE_DELIVERY_PROMPT.md,
     controller-processor contract, UK GDPR Art 28, among them); no real customer record is imported by any round;
   * no module here imports the AI gateway or the orchestrator, and nothing here sets a switch (the guards read every
     module under this folder);
-  * nothing is deleted: a version, an event, a step and a ticket are appended or marked, never removed.
+  * nothing is deleted: a version, an event, a step and a ticket are appended or marked, never removed;
+  * THE KEY HOLDER'S LIMIT (merged round G89, FU-2746; accepted): a keyed digest or seal (fidelity.keyed, under the
+    mandate's key on the server) of a short customer id can be matched by whoever holds the server's key, who already
+    holds the records; the digests are never called anonymous. The one pay and performance refusal list is
+    field_words.py (G89, FU-2847), read by products.py and org/imported_people.py.
 """
 
 SENTENCE = ("A digital representation of your business for planning and operation; not a company, a transfer of "

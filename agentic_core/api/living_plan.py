@@ -185,6 +185,70 @@ def _files_not_checked_here(fu, reg) -> Dict[str, Any]:
                                        f"the full tree is held, the check looks for them." if files else None)}
 
 
+#  G83 (FU-2994, P4.5) - THE REGISTER'S READ, SERVED FROM ITS DIGEST. Under the release machine's sustained CPU share the
+#  whole register's read (parse, check, schedule, forecast, batches, bundles) took over a minute, and a caller that gave
+#  up left the one worker busy while the next callers queued behind a second and third copy of the same work. The answer
+#  is a function of the three files it reads (the register, the delivery prompt and the living plan) and of the tree the
+#  check looks in, so it is kept in this process keyed on the three files' SHA-256 digests (the bytes read, never their
+#  dates) for at most READ_CACHE_SECONDS (a file the open rows name may leave the tree without a plan doc changing):
+#  - a changed byte in any of the three is a new key, computed afresh (a write in progress included: the lockstep re-read
+#    below is unchanged);
+#  - ONE computation per key: a caller that arrives while it runs waits for that one (single flight), so a caller that
+#    leaves does not leave copies of the work behind; the work it started finishes once and serves whoever asks next;
+#  - every answer says whether it was served from the kept copy and when that copy was computed (`read`).
+#  An answer that says the register is not available is never kept.
+READ_CACHE_SECONDS = 600
+_READ_CACHE: Dict[str, Any] = {}
+_READ_LOCKS: Dict[str, Any] = {}
+_READ_GUARD = __import__("threading").Lock()
+
+
+def _plan_digest(fu) -> str:
+    """The three files' digest, read as bytes; raises as the read would (OSError, FileNotFoundError)."""
+    import hashlib
+    h = hashlib.sha256()
+    for path in (fu.REGISTER, fu.PROMPT, fu.LIVING):
+        h.update(hashlib.sha256(Path(path).read_bytes()).digest())
+    return h.hexdigest()
+
+
+def _served(name: str, compute, fu) -> Dict[str, Any]:
+    """COMPUTE's answer for the files as they are now, from the kept copy when their digest is the one it was
+    computed on (and it is younger than READ_CACHE_SECONDS); one computation per name and digest at a time."""
+    try:
+        digest = _plan_digest(fu)
+    except (OSError, ValueError):
+        return compute()                      # the read says why, as it always has; nothing is kept
+    #  what the read runs is part of the key too: a module attribute replaced (a test's stand-in, a reload) is another
+    #  computation, never the copy the earlier one kept
+    import hashlib
+    digest = hashlib.sha256((digest + repr(sorted((k, id(v)) for k, v in vars(fu).items()))).encode()).hexdigest()
+    key = f"{name}:{digest}"
+    with _READ_GUARD:
+        lock = _READ_LOCKS.setdefault(key, __import__("threading").Lock())
+    with lock:
+        now = time.monotonic()
+        held = _READ_CACHE.get(name)
+        if held and held["digest"] == digest and now - held["at"] < READ_CACHE_SECONDS:
+            return {**held["answer"], "read": {"served_from": "the kept copy", "computed_at": held["computed_at"],
+                                               "digest": digest[:16], "basis": READ_BASIS}}
+        answer = compute()
+        computed_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        if answer.get("available", True) is not False:
+            with _READ_GUARD:
+                _READ_CACHE[name] = {"digest": digest, "at": time.monotonic(), "computed_at": computed_at,
+                                     "answer": answer}
+                for k in [k for k in _READ_LOCKS if k.startswith(name + ":") and k != key]:
+                    _READ_LOCKS.pop(k, None)
+    return {**answer, "read": {"served_from": "computed now", "computed_at": computed_at, "digest": digest[:16],
+                               "basis": READ_BASIS}}
+
+
+READ_BASIS = ("computed from the register, the delivery prompt and the living plan as their bytes are now (their "
+              "SHA-256 digest, the first 16 characters shown), and kept in this process for at most "
+              f"{READ_CACHE_SECONDS} s: a changed byte in any of the three is read afresh")
+
+
 @router.get("/followups")
 def get_followups():
     """W462 — the follow-up register: every task a round found and did not do, slotted into the delivery
@@ -194,7 +258,15 @@ def get_followups():
     never a 500. A plain `def`: the check runs `git ls-files`, which must not block the event loop. The
     image copies docs/ (the Dockerfile's COPY docs ./docs; .dockerignore leaves out only docs/fidelity_runs/), so a
     deployed backend reads the register; a plan doc missing from this server's files is said as unavailable,
-    never as an empty register (W1240: this said the docs are not copied into the image)."""
+    never as an empty register (W1240: this said the docs are not copied into the image).
+    G83 (FU-2994): served from the copy kept for the three files' digest (_served); _followups_read below is the read
+    itself, unchanged."""
+    from agentic_core import plan_followups as fu
+    return _served("followups", _followups_read, fu)
+
+
+def _followups_read():
+    """The register's read itself (W462 onward), as get_followups served it before G83."""
     from agentic_core import plan_followups as fu
     base = {"register": "docs/FOLLOWUPS.json"}
     try:
@@ -263,6 +335,15 @@ def get_followups():
 
 def _followup_summary() -> Dict[str, Any]:
     # GET /api/v1/plan must never fail because of the register — it only carries the counts
+    #  G83 (FU-2994) - served from the copy kept for the three files' digest, as the register's read is
+    try:
+        from agentic_core import plan_followups as fu
+        return _served("summary", _followup_summary_read, fu)
+    except Exception as exc:
+        return {"available": False, "reason": type(exc).__name__, "api": "/api/v1/plan/followups"}
+
+
+def _followup_summary_read() -> Dict[str, Any]:
     try:
         from agentic_core import plan_followups as fu
         reg, prompt = fu.load(fu.REGISTER), fu.read_doc(fu.PROMPT)

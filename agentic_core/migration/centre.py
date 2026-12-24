@@ -82,6 +82,13 @@ BASIS = {
                       "act is held for a person, which this page does not measure",
     "approval_blueprint": "the blueprint's current version waits for a person's approval",
     "approval_step": "step {id} is blocked, waiting for a person's approval",
+    #  G87 (FU-2973): a Change Control migration approval bound to this mandate and not yet decided
+    "approval_change": "change {id} of kind {id} waits in Change Control for a person's decision",
+    "approval_change_rep": "change {id} of kind {id} waits in Change Control: a MEDIUM step the representative "
+                           "decides, the payload's digest typed back",
+    "approval_change_board": "change {id} of kind {id} waits in Change Control: a HIGH step a person approves and "
+                             "the Board ratifies",
+    "approvals_unread": "Change Control's pending approvals could not be read whole, so they are not shown",
     "ledger_basis": "the sum over {n} ledger(s), by identity",
     "matrix_basis": "the fixed table of business functions, in its own order; never ordered by a measure",
     "sources_basis": "each upload's verdict and its objects' inspection; an object not inspected is never empty",
@@ -97,7 +104,7 @@ WORDS = frozenset(
                      "stopped_by_authority", "draft", "rehearsing", "verifying", "accepted", "superseded",
                      "passed", "refused", "held", "quarantine", "raw", "normalised", "validated", "imported",
                      "inspected", "not inspected", "source", "workstation", "federated", "forward", "revert",
-                     "blueprint", "step", "staging", "crosswalk"])
+                     "blueprint", "step", "staging", "crosswalk", "change", "medium", "high"])
 _ID = re.compile(r"^(?:[0-9a-f-]{36}|vsb-[0-9a-f]{10}|(?:fl|xw|xe|up|bp|st)-[0-9a-f]{6,32}|[a-z][a-z0-9_.:-]{0,63}"
                  r"|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z|[0-9a-f]{16,64}|[A-Z][A-Z_]{1,31})\Z")
 #  the percentage check: "%" anywhere, or a ratio/progress word as a key or a value
@@ -238,6 +245,7 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
     for sid, s in sorted((ex.get("steps") or {}).items()):
         if isinstance(s, dict) and s.get("state") == "blocked":
             waiting.append({"kind": "step", "id": sid, "basis": _basis("approval_step", id_=sid)})
+    waiting.extend(read(lambda: pending(mandate_id), "change_control", []))
     by_disp: Dict[str, int] = {d: 0 for d in FI.DISPOSITIONS}
     for lg in ledgers:
         for d in FI.DISPOSITIONS:
@@ -280,6 +288,20 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
         "unread": unread,
         "sentence": SENTENCE, "operator_sentence": OPERATOR_SENTENCE,
     }
+    return out
+
+
+def pending(mandate_id: str) -> List[Dict[str, Any]]:
+    """G87 (FU-2973): each Change Control migration approval bound to this mandate and not yet decided (read through
+    Change Control's own listing), with its id, its kind, its tier word, its payload's digest and its basis."""
+    from agentic_core.api import change_control as CC
+    out = []
+    for r in CC.migration_pending(mandate_id):
+        key = "approval_change_rep" if r["tier"] == "medium" else "approval_change_board" if r["tier"] == "high" \
+            else "approval_change"
+        out.append({"kind": "change", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"],
+                    "payload_sha256": r["payload_sha256"],
+                    "basis": BASIS[key].replace("{id}", r["cca_id"], 1).replace("{id}", r["kind"], 1)})
     return out
 
 

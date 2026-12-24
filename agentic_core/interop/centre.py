@@ -32,7 +32,7 @@ STATES = ("built", "connected", "enabled", "native", "live", "verified", "author
 WORDS = {True: "true", False: "false", None: "not run"}
 #  the namespaces' own switches (each exactly "true" to turn on; all off by default)
 SWITCHES = {"A2A": ("A2A_LISTEN", "A2A_OUTBOUND", "A2A_PUSH"), "AG_UI": ("AGUI_LISTEN",), "A2UI": (),
-            "MCP": ("MCP_CLIENT", "MCP_APPS"), "ACP_CLIENT": ("ACP_AGENT",), "ACP_COMMERCE": ("COMMERCE_WEBHOOKS",),
+            "MCP": ("MCP_CLIENT", "MCP_APPS", "MCP_HTTP"), "ACP_CLIENT": ("ACP_AGENT",), "ACP_COMMERCE": ("COMMERCE_WEBHOOKS",),
             "AP2": ()}
 #  the namespaces a peer record may list (peers.PROTOCOLS)
 PEERED = ("A2A", "AG_UI", "ACP_CLIENT", "MCP")
