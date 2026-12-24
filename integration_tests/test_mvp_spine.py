@@ -185659,6 +185659,9 @@ _W3024_BRIEFS = {
     "P16.35": {"W3125"}, "P16.36": {"W3126"}, "P16.37": {"W3127"}, "P16.38": {"W3128"},
 }
 _W3024_COUNTS = {"P14": 17, "P15": 23, "P16": 38}
+#  the wave-3 merged rounds that marked a Phase 14-16 item at their landing (round id: the items), batch 2 of 24 Dec
+_W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W3431": ("P16.17",),
+                 "W3434": ("P14.16",)}
 #  the Owner's activation items: never a round's, never holding the audit, listed after it
 _W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
                       "P16.29", "P16.30", "P16.31")
@@ -185700,6 +185703,11 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
         #  register records that round closing the item's own row
         if i["slot"] in _W3024_OWNER_ITEMS and not _W3024_BRIEFS.get(i["slot"]):
             own = i.get("done_by") == "W3421" and (i["slot"], "W3421") in closed_in_reg
+        #  CHANGED ON PURPOSE (batch 2's landing, 2026-12-24): the wave-3 merged rounds carry no brief of the item; each
+        #  is given its round id at its landing and closes the item's last rows under it, so an item may be marked by
+        #  one of these named merged rounds, and only when the register records that round closing the item's own row
+        if i["slot"] in _W3024_MERGED.get(i.get("done_by"), ()):
+            own = (i["slot"], i.get("done_by")) in closed_in_reg
         if i["slot"].split(".")[0] != i["phase"] or i["delivered_by"] != "build" or (i["done"] and not own):
             out.append(f"{i['slot']}: phase {i['phase']}, kind {i['delivered_by']}, done {i['done']}")
         if i["malformed_done"] or i["held_until"] or i["hold_problem"]:
