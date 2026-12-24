@@ -182,7 +182,12 @@ def test_g93_pins_the_programs_own_checksum_passes_and_the_release_files_never_d
             assert re.fullmatch(r"[0-9a-f]{64}", p["release_sha256"]) and p["release_sha256"] != p["program_sha256"], n
     assert pins["grok_build"]["status"] == "pending" and pins["grok_build"]["release_sha256"] is None
     assert pins["openhands"]["fetched_on"] is None and pins["openhands"]["program_sha256"] is None
-    lock = (ROOT / "locks/worker/openhands.txt").read_text(encoding="utf-8")
+    #  G93 review 2: the bundle's other files are checked by nothing yet, and the pin's own words say so (FU-3055)
+    rows = {r["id"]: r for r in _json("docs/FOLLOWUPS.json")["items"]}
+    if rows["FU-3055"]["status"] == "open":
+        why = pins["gemini_cli"]["why"]
+        assert "FU-3055" in why and "nothing checks an unpacked folder" in why and "checked before" not in why, why
+    lock =(ROOT / "locks/worker/openhands.txt").read_text(encoding="utf-8")
     assert "# status: pending" in lock
     prog, archive = tmp_path / "opencode", tmp_path / "opencode.tar.gz"
     prog.write_bytes(b"a made-up program\n")
