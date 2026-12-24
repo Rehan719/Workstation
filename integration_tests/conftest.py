@@ -367,6 +367,8 @@ def _the_suite_calls_no_outside_service():
 #  loopback. A test that stands its own connect in place of this one (test_g19_peers.py) is unaffected, and this one is
 #  back when its patch is undone.
 SUITE_DEAD_PROXY = "http://127.0.0.1:47"           # a port nothing serves and no test names
+CHILD_GUARD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_child_socket_guard")   # G80 (FU-3006)
+CHILD_RECORD = {"path": None}        # the file a test's Python child writes each refused attempt to (G80, FU-3006)
 SUITE_REFUSED_SOCKETS = []           # (test id, address) of each refused socket attempt, for a guard to read
 _SOCKET_TEST = {"id": "(outside any test)"}
 _PROXY_KEYS = ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "http_proxy", "all_proxy")
@@ -435,6 +437,18 @@ def _no_test_opens_a_socket_to_another_machine():
     for k in ("NO_PROXY", "no_proxy"):
         have = [h for h in (os.environ.get(k) or "").split(",") if h.strip()]
         mp.setenv(k, ",".join(have + [h for h in ("localhost", "127.0.0.1", "::1") if h not in have]))
+    #  G80 (FU-3006) - A PYTHON CHILD A TEST STARTS IS INSIDE THIS GUARD TOO: the folder of a sitecustomize that checks
+    #  the child's own sockets the same way (integration_tests/_child_socket_guard/sitecustomize.py) goes first on
+    #  PYTHONPATH, with the proxies refused here and a record file the child writes each refusal to; the test running
+    #  when a child wrote one fails at its teardown (_this_test_opened_no_socket_to_another_machine)
+    import tempfile as _tf
+    rec_dir = _tf.mkdtemp(prefix="ws-child-sockets-")
+    CHILD_RECORD["path"] = os.path.join(rec_dir, "refused.jsonl")
+    open(CHILD_RECORD["path"], "w", encoding="utf-8").close()
+    mp.setenv("WORKSTATION_SUITE_CHILD_RECORD", CHILD_RECORD["path"])
+    mp.setenv("WORKSTATION_SUITE_CHILD_PROXIES", ";".join(f"{h}|{p}" for h, p in sorted(proxies, key=str) if p))
+    have_path = [x for x in (os.environ.get("PYTHONPATH") or "").split(os.pathsep) if x]
+    mp.setenv("PYTHONPATH", os.pathsep.join([CHILD_GUARD_DIR] + [x for x in have_path if x != CHILD_GUARD_DIR]))
     real_connect, real_connect_ex, real_sendto = _so.socket.connect, _so.socket.connect_ex, _so.socket.sendto
 
     #  before refusing, the call's own audit event is raised, as the C call would raise it first: an in-process block a
@@ -555,6 +569,38 @@ def _no_test_opens_a_socket_to_another_machine():
         yield
     finally:
         mp.undo()
+        CHILD_RECORD["path"] = None
+        import shutil as _sh
+        _sh.rmtree(rec_dir, ignore_errors=True)
+
+
+def child_refusals_since(offset):
+    """G80 (FU-3006): the refused attempts a test's Python children wrote from byte `offset` on, and the end offset."""
+    path = CHILD_RECORD["path"]
+    if not path:
+        return [], offset
+    try:
+        with open(path, "rb") as f:
+            f.seek(offset)
+            data = f.read()
+    except OSError:
+        return [], offset
+    whole = data[:data.rfind(b"\n") + 1]               # a line still being written is read at the next look
+    out = []
+    for line in whole.decode("utf-8", "replace").splitlines():
+        try:
+            out.append("child: " + str(json.loads(line).get("address")))
+        except ValueError:
+            out.append("child: (an unreadable record)")
+    return out, offset + len(whole)
+
+
+def child_record_end():
+    path = CHILD_RECORD["path"]
+    try:
+        return os.path.getsize(path) if path else 0
+    except OSError:
+        return 0
 
 
 def socket_refusal_verdict(test_id, since=0):
@@ -571,7 +617,10 @@ def socket_refusal_verdict(test_id, since=0):
 def _this_test_opened_no_socket_to_another_machine(request, _no_test_opens_a_socket_to_another_machine):
     _SOCKET_TEST["id"] = request.node.nodeid
     before = len(SUITE_REFUSED_SOCKETS)
+    child_from = child_record_end()
     yield
+    #  G80 (FU-3006) - what this test's Python children were refused counts as this test's own attempts
+    SUITE_REFUSED_SOCKETS.extend((request.node.nodeid, a) for a in child_refusals_since(child_from)[0])
     _SOCKET_TEST["id"] = "(outside any test)"
     verdict = socket_refusal_verdict(request.node.nodeid, before)
     if verdict:

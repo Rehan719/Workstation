@@ -111,7 +111,9 @@ if (process.env.SMOKE_PARSE_ONLY === "1") {
   process.exit(0);
 }
 const { chromium } = await import('playwright');
-const browser = await chromium.launch();
+//  G80 (FU-3005) - its own Chromium connects nowhere outside this machine (scripts/check_browser_launch.mjs)
+const { checkBrowserLaunch } = await import('./check_browser_launch.mjs');
+const browser = await chromium.launch(checkBrowserLaunch());
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 //  W-OUT (FU-3360) - the Qur'an text routes are answered in this browser from the app's own captures, so the smoke asks
 //  no outside source through the backend (scripts/qep_text_stood_in.mjs)

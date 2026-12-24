@@ -6,6 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { whoami } from './auth';
+import { forgetProbeAnswer } from './auth';   // G80 (FU-2256)
 
 const reply = (status: number, body: unknown) => ({ ok: status < 400, status, json: async () => body });
 const serve = (r: unknown) => vi.stubGlobal('fetch', vi.fn(async () => r));
@@ -55,6 +56,7 @@ const at = (pathname: string) => {
 
 describe('a signed-out visitor is sent to the sign-in page (W1233)', () => {
   afterEach(() => {
+    forgetProbeAnswer();          // G80 (FU-2256): the probe's answer is kept for the first screen; each case is a new one
     vi.unstubAllGlobals();
     localStorage.clear();
   });

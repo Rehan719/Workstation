@@ -71127,7 +71127,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (W-OUT review 1, FU-3360): a module the browser smoke and appearance checks import, not a
         #  census: it answers the Qur'an text routes in their own browser from the app's captured answers
         "scripts/qep_text_stood_in.mjs": "answers the Qur'an text routes in the browser checks' own browser from the "
-                                         "app's captured answers (a 503 for a reference no capture holds)"}
+                                         "app's captured answers (a 503 for a reference no capture holds)",
+        #  CHANGED ON PURPOSE (merged round G80, FU-3005, 2026-12-23): a module the three browser checks import, not a
+        #  census: the launch options of their own Chromium (its proxy a closed port here, its background services off)
+        "scripts/check_browser_launch.mjs": "the launch options of the browser checks' own Chromium: its proxy a closed "
+                                            "port on this machine, its background services off"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
