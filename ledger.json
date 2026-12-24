@@ -278,13 +278,56 @@
    "turns": 132,
    "subtype": "success",
    "nudges": 0
+  },
+  {
+   "run": "g99-r1",
+   "round": "G99",
+   "kind": "review1",
+   "cap": 12.0,
+   "state": "done",
+   "start": "2026-12-24T18:38:30Z",
+   "end": "2026-12-24T19:04:57Z",
+   "cost": 3.6202,
+   "turns": 66,
+   "subtype": "success",
+   "nudges": 0
+  },
+  {
+   "run": "g99-r2",
+   "round": "G99",
+   "kind": "review2",
+   "cap": 12.0,
+   "state": "done",
+   "start": "2026-12-24T19:06:02Z",
+   "end": "2026-12-24T20:04:10Z",
+   "cost": 6.7415,
+   "turns": 60,
+   "subtype": "success",
+   "nudges": 0
+  },
+  {
+   "run": "g99-fix",
+   "round": "G99",
+   "kind": "fix",
+   "cap": 8.0,
+   "state": "done",
+   "start": "2026-12-24T20:04:54Z",
+   "end": "2026-12-24T20:29:05Z",
+   "cost": 3.1009,
+   "turns": 33,
+   "subtype": "success",
+   "nudges": 0
   }
  ],
- "total_since_2026_12_21": 153.1482,
- "committed_incl_running_caps": 153.1482,
- "updated": "2026-12-24T18:35:41Z",
+ "total_since_2026_12_21": 166.6108,
+ "committed_incl_running_caps": 166.6108,
+ "updated": "2026-12-24T20:29:05Z",
  "rule_no_result": "a run without an SDK result counts its token-based estimate x1.5, marked estimated",
  "stopped_at_previously": "2026-12-24T11:07Z",
  "restarted": "2026-12-24 on the Owner word relayed by the coordinator",
- "stop_for_good_no_later_than": "2026-12-31T23:00:00Z"
+ "stop_for_good_no_later_than": "2026-12-31T23:00:00Z",
+ "stopped_for_good": true,
+ "stopped_at": "2026-12-24T20:30Z",
+ "stop_reason": "G99 and its reviews and fix run done; the coordinator asked for no further run",
+ "console_check": "Console dev-lane read by the Owner 24 Dec ~20:14 UTC: $164.76 with the fix run under way"
 }
