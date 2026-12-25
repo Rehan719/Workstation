@@ -53162,16 +53162,21 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3459",
       "note": "",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G110a (W3459, landed 2026-12-25): built, both reviews in (review 2 PASS); its ACCEPT held by test_g110a_fu3149_fu3152_ and test_g110a_fu3149_fu3150_ (blinds B1, B2 seen red, S/plan/G110a.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3150",
       "title": "The owner opens an AI seat's assignment: one job of the existing kind entity.commission, admitted at the act, the claim and the run",
-      "why": "G110a (P18.4 clause 3; wave4 FU-4161): POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run, the entity's owner only (a machine or a service identity 403, anyone else 404): the assignment's commission is authorised as the entity's Board and moved to in_progress naming one entity.commission job (no new kind, no second queue, its switch the Owner's and off) carrying the entity's service identity (G111), the seat, the act, the capabilities and the budget. jobs.claim and jobs.run read role_run.job_refusal beside G111's identity check. ACCEPT: the switch off runs nothing; a role made latent after the act, a budget lowered after it, and another entity's identity are each refused at the claim or the run and never run; red when the latent or the identity check is removed.",
+      "why": "G110a (P18.4 clause 3; wave4's draft row 4161): POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/run, the entity's owner only (a machine or a service identity 403, anyone else 404): the assignment's commission is authorised as the entity's Board and moved to in_progress naming one entity.commission job (no new kind, no second queue, its switch the Owner's and off) carrying the entity's service identity (G111), the seat, the act, the capabilities and the budget. jobs.claim and jobs.run read role_run.job_refusal beside G111's identity check. ACCEPT: the switch off runs nothing; a role made latent after the act, a budget lowered after it, and another entity's identity are each refused at the claim or the run and never run; red when the latent or the identity check is removed.",
       "source": "G110a (P18.4 part 1, Every active role runs)",
       "found": "2026-12-25",
       "files": [
@@ -53182,16 +53187,21 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3459",
       "note": "",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G110a (W3459, landed 2026-12-25): built, both reviews in (review 2 PASS); its ACCEPT held by test_g110a_fu3149_fu3150_, test_g110a_fu3150_fu3151_fu3153_ and test_g110ar1_ (blinds B1, B4) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3151",
       "title": "The seat's run: on the native floor as the entity's identity, its draft on the assignment with provenance and the Instrument Cell's check; honest status",
-      "why": "G110a (P18.4; wave4 FU-4162 in part, FU-4164): role_run.run_job runs commissions.run_entity_job (native floor, the entity's own records, as its service identity), then records the draft on the assignment with its provenance (job, commission, seat, identity account id, served_by, is_external, evidence level, bounds digest) and instrument_cell.assess's check against the criterion (free text is not assessed, never met; the check moves nothing). The assignment's run status says what executed apart from what was only recorded (the admitted capabilities, which a draft run does not call). ACCEPT: the outside switch on in-process still gives served_by native and is_external false; the state is delivered, never accepted; the status reads queued, never executed, or executed from the job store.",
+      "why": "G110a (P18.4; wave4's draft row 4162 in part, draft row 4164): role_run.run_job runs commissions.run_entity_job (native floor, the entity's own records, as its service identity), then records the draft on the assignment with its provenance (job, commission, seat, identity account id, served_by, is_external, evidence level, bounds digest) and instrument_cell.assess's check against the criterion (free text is not assessed, never met; the check moves nothing). The assignment's run status says what executed apart from what was only recorded (the admitted capabilities, which a draft run does not call). ACCEPT: the outside switch on in-process still gives served_by native and is_external false; the state is delivered, never accepted; the status reads queued, never executed, or executed from the job store.",
       "source": "G110a (P18.4 part 1, Every active role runs)",
       "found": "2026-12-25",
       "files": [
@@ -53201,16 +53211,21 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3459",
       "note": "",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G110a (W3459, landed 2026-12-25): built, both reviews in (review 2 PASS); its ACCEPT held by test_g110a_fu3150_fu3151_fu3153_an_active_seat_runs_through_the_one_path_and_only_the_person_accepts Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3152",
       "title": "An active role with nothing executable is refused: at its run, and at the owner's activation",
-      "why": "G110a (P18.4 clause 2; wave4 FU-4166): role_run.refusal refuses a role whose plays hold nothing executable in the census; design.act refuses a move to active for such a role (it stays latent or pooled). A pooled role runs only within its pool's bounds (a pool holds it, no two roles kept apart, one run of the pool at a time); a latent one never. ACCEPT: red when the design.act check is removed (ivva_chief_verification_officer, which plays nothing).",
+      "why": "G110a (P18.4 clause 2; wave4's draft row 4166): role_run.refusal refuses a role whose plays hold nothing executable in the census; design.act refuses a move to active for such a role (it stays latent or pooled). A pooled role runs only within its pool's bounds (a pool holds it, no two roles kept apart, one run of the pool at a time); a latent one never. ACCEPT: red when the design.act check is removed (ivva_chief_verification_officer, which plays nothing).",
       "source": "G110a (P18.4 part 1, Every active role runs)",
       "found": "2026-12-25",
       "files": [
@@ -53220,11 +53235,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3459",
       "note": "",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G110a (W3459, landed 2026-12-25): built, both reviews in (review 2 PASS); its ACCEPT held by test_g110a_fu3152_activation_refuses_a_role_with_nothing_executable (blind B6) and test_g110a_fu3149_fu3152_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3153",
@@ -53238,16 +53258,21 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3459",
       "note": "",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G110a (W3459, landed 2026-12-25): built, both reviews in (review 2 PASS); its ACCEPT held by test_g110a_fu3150_fu3151_fu3153_ and test_g110a_fu3153_the_seat_that_works_never_reviews_and_nothing_goes_outward (blinds B3, B5) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3154",
       "title": "P18.4's remainder after G110a, left to G110b: the seat's own composition, standing duties, the hub, IVVA findings, the threat-model rows",
-      "why": "G110a (P18.4 part 1) departures, named so that G110b takes them: (a) the run composes on the native floor over the commission's need, not through the fabric resources the seat plays (at most _MAX_AGENTS_PER_RUN, each with served_by; wave4 FU-4162's rest, the role's lessons as material); the seat's admitted capabilities are recorded only, and its status says so; (b) clause 1, each active role's standing duties enqueued by the heartbeat on their cadence as commissions of kind organisation with source role_duty, while the Owner's switch is on; (c) the Agent Hub handoff filed by a person as an assignment, nothing executing a hub record by itself; (d) clause 6, an IVVA finding as an assignment to its owning role, which cannot close it; (e) THREAT_MODEL's LLM01 and LLM06 rows for this path and the attack census legs; (f) the review seat the catalogue names (G110a keeps it a person's seat; no catalogue field names one); (g) the budget is a declared token reservation (role_run.SEAT_BUDGET), the native floor not metering tokens. ACCEPT: G110b lands (a)-(e) with each clause driven red by its guard; (f) and (g) built or recorded as the Owner rules.",
+      "why": "G110a (P18.4 part 1) departures, named so that G110b takes them: (a) the run composes on the native floor over the commission's need, not through the fabric resources the seat plays (at most _MAX_AGENTS_PER_RUN, each with served_by; wave4's draft row 4162's rest, the role's lessons as material); the seat's admitted capabilities are recorded only, and its status says so; (b) clause 1, each active role's standing duties enqueued by the heartbeat on their cadence as commissions of kind organisation with source role_duty, while the Owner's switch is on; (c) the Agent Hub handoff filed by a person as an assignment, nothing executing a hub record by itself; (d) clause 6, an IVVA finding as an assignment to its owning role, which cannot close it; (e) THREAT_MODEL's LLM01 and LLM06 rows for this path and the attack census legs; (f) the review seat the catalogue names (G110a keeps it a person's seat; no catalogue field names one); (g) the budget is a declared token reservation (role_run.SEAT_BUDGET), the native floor not metering tokens. ACCEPT: G110b lands (a)-(e) with each clause driven red by its guard; (f) and (g) built or recorded as the Owner rules.",
       "source": "G110a review 2",
       "found": "2026-12-25",
       "files": [

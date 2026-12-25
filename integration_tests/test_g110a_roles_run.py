@@ -67,7 +67,7 @@ def _history(ea):
 
 
 # ══ FU-3150, FU-3151, FU-3153: the one path, a draft with its provenance, accepted only by the named person ════════
-def test_g110a_fu5301_fu5302_fu5304_an_active_seat_runs_through_the_one_path_and_only_the_person_accepts(
+def test_g110a_fu3150_fu3151_fu3153_an_active_seat_runs_through_the_one_path_and_only_the_person_accepts(
         client, monkeypatch, tmp_path):
     from agentic_core.org import comms
     from agentic_core.api import commissions as cm
@@ -152,7 +152,7 @@ def test_g110a_fu5301_fu5302_fu5304_an_active_seat_runs_through_the_one_path_and
 
 
 # ══ FU-3149, FU-3152: a latent role, a pooled one beyond its bounds, or one with nothing executable runs nothing ════
-def test_g110a_fu5300_fu5303_a_latent_or_pooled_beyond_bounds_role_runs_nothing(client, monkeypatch, tmp_path):
+def test_g110a_fu3149_fu3152_a_latent_or_pooled_beyond_bounds_role_runs_nothing(client, monkeypatch, tmp_path):
     from agentic_core.org import assignments as A, design, role_run
     W, jobs = _w(client, monkeypatch, tmp_path, "g110a2")
     H, ea = W["H"], W["ea"]
@@ -192,7 +192,7 @@ def test_g110a_fu5300_fu5303_a_latent_or_pooled_beyond_bounds_role_runs_nothing(
         _done(W)
 
 
-def test_g110a_fu5303_activation_refuses_a_role_with_nothing_executable(monkeypatch):
+def test_g110a_fu3152_activation_refuses_a_role_with_nothing_executable(monkeypatch):
     from agentic_core.api import swarm
     from agentic_core.org import design, role_run
     seat = next(s for s in swarm.catalogue() if s["seat_id"] == "ivva_chief_verification_officer")
@@ -211,7 +211,7 @@ def test_g110a_fu5303_activation_refuses_a_role_with_nothing_executable(monkeypa
 
 
 # ══ FU-3149, FU-3150: over budget, the wrong identity and another entity's job ═════════════════════════════════════
-def test_g110a_fu5300_fu5301_over_budget_and_the_wrong_identity_never_run(client, monkeypatch, tmp_path):
+def test_g110a_fu3149_fu3150_over_budget_and_the_wrong_identity_never_run(client, monkeypatch, tmp_path):
     from agentic_core.org import assignments as A, role_run
     W, jobs = _w(client, monkeypatch, tmp_path, "g110a3")
     H, ea, eb = W["H"], W["ea"], W["eb"]
@@ -250,7 +250,7 @@ def test_g110a_fu5300_fu5301_over_budget_and_the_wrong_identity_never_run(client
         _done(W)
 
 
-def test_g110a_fu5304_the_seat_that_works_never_reviews_and_nothing_goes_outward(client, monkeypatch, tmp_path):
+def test_g110a_fu3153_the_seat_that_works_never_reviews_and_nothing_goes_outward(client, monkeypatch, tmp_path):
     W, jobs = _w(client, monkeypatch, tmp_path, "g110a4")
     try:
         r = client.post(f"/api/v1/org/{W['ea']}/assignments", headers=W["H"]["ann"], json={
