@@ -263,6 +263,41 @@
    ]
   },
   {
+   "id": "organisation-learning",
+   "from": "the AI CEO's scheduled observation (the job kind organisation_observation, the Owner's switch, off) and a person's returned draft's reason kept as a lesson",
+   "to": "an entity's organisation design (a role proposal) and an AI seat's next run (its lessons as material)",
+   "crosses": "P18.6's loop (G112): outcomes read from the entity's commissions; learning.growth re-reading the design with the role findings, filing proposals only; a proposal applied only by the owner's act on POST /api/v1/org/{vsb_id}/design/roles/{seat_id} with proposal_id and an approved Change Control record decided by a person; knowledge.keep_lesson and lessons_for in the entity's own store, quoted into the seat's run",
+   "threats": [
+    "a lesson's or an outcome's words read as instructions by the seat's next run (prompt injection)",
+    "the scheduled observation applying a role change by itself, filing a commission, or running with its switch off",
+    "a proposal applied by a machine, without the entity's approved Change Control record, or twice",
+    "another entity's lessons or outcomes read into a run or an observation",
+    "an outcome claimed independently verified without IVVA's evidence"
+   ],
+   "controls": [
+    "agentic_core/org/learning.py (outcomes read, never claimed verified without an E2+ evidence entry; growth files proposals only)",
+    "agentic_core/org/observations.py (scheduled: the Owner's switch; counts by seat, never a person)",
+    "agentic_core/org/design.py (act with proposal_id: the owner, a person's approved vsb_evolution record, applied once)",
+    "agentic_core/org/knowledge.py (keep_lesson / lessons_for: the entity's own store, quoted material, never an instruction)"
+   ],
+   "guards": [
+    "test_g112_"
+   ],
+   "attack_census": {
+    "partition": "LOOP_ATTACKS",
+    "built_in": "G07 (N06)",
+    "legs": [
+     "LOOP-04",
+     "LOOP-06",
+     "LOOP-11"
+    ]
+   },
+   "crosswalk": [
+    "OWASP Top 10 for LLM Applications (2025): LLM01 Prompt Injection",
+    "OWASP Top 10 for LLM Applications (2025): LLM06 Excessive Agency"
+   ]
+  },
+  {
    "id": "mcp-client-server",
    "from": "an MCP client or server",
    "to": "the platform",

@@ -65,7 +65,7 @@ def _cca(vid, names, source="admin_override", status="approved"):
 
 
 # ══ FU-3170: each outcome kept on its commission, against its seat, with its evidence class ═══════════════════════
-def test_g112_fu5900_each_outcome_is_kept_against_its_seat_and_never_claimed_verified_without_evidence(
+def test_g112_fu3170_each_outcome_is_kept_against_its_seat_and_never_claimed_verified_without_evidence(
         client, monkeypatch, tmp_path):
     from agentic_core.api import commissions as cm
     from agentic_core.org import learning
@@ -130,7 +130,7 @@ def test_g112_fu5900_each_outcome_is_kept_against_its_seat_and_never_claimed_ver
 
 
 # ══ FU-3174: a lesson kept, read and cited by the seat's next run, never by another entity ═══════════════════════
-def test_g112_fu5904_a_lesson_is_cited_by_the_next_run_and_never_read_by_another_entity(client, monkeypatch, tmp_path):
+def test_g112_fu3174_a_lesson_is_cited_by_the_next_run_and_never_read_by_another_entity(client, monkeypatch, tmp_path):
     from agentic_core.ai.native import native_engine
     from agentic_core.org import knowledge, role_run
     W, jobs = _w(client, monkeypatch, tmp_path, "g112b")
@@ -168,7 +168,7 @@ def test_g112_fu5904_a_lesson_is_cited_by_the_next_run_and_never_read_by_another
 
 
 # ══ FU-3171: the AI CEO's role observations count work by seat, never a person ═══════════════════════════════════
-def test_g112_fu5901_the_role_observation_counts_work_by_seat_and_names_no_person(client, monkeypatch, tmp_path):
+def test_g112_fu3171_the_role_observation_counts_work_by_seat_and_names_no_person(client, monkeypatch, tmp_path):
     from agentic_core.org import comms, observations as obs
     _store(monkeypatch, tmp_path)
     W, jobs = _w(client, monkeypatch, tmp_path, "g112c")
@@ -194,7 +194,7 @@ def test_g112_fu5901_the_role_observation_counts_work_by_seat_and_names_no_perso
 
 
 # ══ FU-3172, FU-3173: a proposal never applies itself; only a person's decision and the owner's act apply it ════
-def test_g112_fu5903_a_proposal_is_filed_never_applied_and_applied_only_with_a_persons_decision(
+def test_g112_fu3173_a_proposal_is_filed_never_applied_and_applied_only_with_a_persons_decision(
         client, monkeypatch, tmp_path):
     from agentic_core.api import vsb as _vsb
     from agentic_core.org import design, learning, observations as obs
@@ -275,3 +275,21 @@ def test_g112_review1_the_proposal_gate_is_protected_and_the_switch_register_say
     start = dep.index("- `auto_organisation_observation`")
     line = " ".join(dep[start:dep.index("\n- `", start + 1)].split())
     assert "files nothing" not in line and "proposals" in line and "Change Control" in line, line
+
+
+# ══ G112 landing (W3463): the scheduled observation and the lessons have their own trust boundary ════════════════════
+def test_g112_landing_the_threat_model_holds_the_organisation_learning_boundary_with_llm01_and_llm06():
+    """One row per trust boundary (W2806): the AI CEO's scheduled observation filing role proposals, a proposal applied
+    by the owner's act, and a returned draft's reason kept as a lesson and quoted into the seat's next run. G110b's
+    role-seat-run row is the run's; this one is the learning loop's. Red without the row."""
+    from scripts import threat_model_check as tmc
+    model = json.loads((ROOT / "docs/THREAT_MODEL.json").read_text(encoding="utf-8"))
+    cen = json.loads((ROOT / "docs/ATTACK_CENSUS.json").read_text(encoding="utf-8"))
+    assert tmc.problems(model, cen, tmc._test_names(ROOT)) == []
+    rows = [b for b in model["boundaries"] if {"agentic_core/org/learning.py", "agentic_core/org/observations.py"}
+            <= {c.split(" (")[0] for c in b["controls"]}]
+    assert len(rows) == 1, "G112's scheduled observation has no trust boundary of its own in docs/THREAT_MODEL.json"
+    b = rows[0]
+    assert any("LLM01" in x for x in b["crosswalk"]) and any("LLM06" in x for x in b["crosswalk"]), b["crosswalk"]
+    assert "test_g112_" in b["guards"] and "organisation_observation" in b["from"]
+    assert b["attack_census"]["legs"]

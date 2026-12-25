@@ -4491,7 +4491,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 7
+   "open_rows": 2
   },
   {
    "id": "P18.7",
@@ -5212,7 +5212,7 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 46,
+   "boundaries": 47,
    "census": "a value",
    "crosswalk_basis": "a value",
    "partitions_planned": 15
