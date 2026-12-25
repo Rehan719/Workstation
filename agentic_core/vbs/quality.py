@@ -387,6 +387,26 @@ def _substantive(content: str) -> bool:
     return len((content or "").strip()) >= _MIN_SUBSTANTIVE
 
 
+def _own_immune_view(status: Dict[str, Any], label: str) -> Dict[str, Any]:
+    """PR 500 (FU-3198) - A DELIVERY'S RECORD NAMES NO OTHER DELIVERY'S ENDPOINT. immune.status() is the platform's
+    whole window, and its hot endpoint is whichever surface failed most in the last five minutes - on a busy platform
+    another entity's (compliance:vsb:<its id>). Written into an entity's quality record it went into that entity's
+    repository manifest, which then carried another entity's id. The counts are kept whole; an endpoint is named
+    only when it is this delivery's own (compliance:<label>), and the record says how many names it withheld."""
+    own = f"compliance:{label}"
+    out = dict(status)
+    names = [status.get("hot_endpoint")] + list(status.get("hot_endpoint_tied") or [])
+    withheld = sorted({n for n in names if n and n != own})
+    if status.get("hot_endpoint") and status["hot_endpoint"] != own:
+        out["hot_endpoint"] = None
+    out["hot_endpoint_tied"] = [n for n in (status.get("hot_endpoint_tied") or []) if n == own]
+    out["endpoint_names_withheld"] = len(withheld)
+    out["endpoint_names_basis"] = ("the platform's immune window is shared by every entity, so an endpoint is named "
+                                   "here only when it is this delivery's own; the counts are the platform's whole "
+                                   f"window, and {len(withheld)} other endpoint name(s) were withheld")
+    return out
+
+
 async def assure_delivery(content: str, required_sections: Optional[List[str]] = None,
                           label: str = "delivery",
                           evidence: Optional[Dict[str, Any]] = None,
@@ -731,7 +751,7 @@ async def assure_delivery(content: str, required_sections: Optional[List[str]] =
     try:
         from agentic_core.organism.immune import immune
         from agentic_core.organism.biobus import _circadian_cycle, biobus
-        biomimetic["immune"] = immune.status()
+        biomimetic["immune"] = _own_immune_view(immune.status(), label)
         biomimetic["circadian"] = _circadian_cycle()
         biomimetic["layers"].append("Immune")   # the only layer that contributes a measured value
         # The organism senses every recorded quality outcome (homeostatic feedback). W1197 (FU-1841) - a preview
