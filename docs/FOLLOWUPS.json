@@ -55303,10 +55303,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3475",
       "note": "",
-      "slot_source": "P18.16 is G124's and G128's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.16 is G124's and G128's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G124 (W3475, landed 2026-12-25): the narrowest outside questions (agentic_core/ivva/outside_review.py, the Outside Review Preparer seat): one per regulatory row naming a professional, one per hold and professional, G128's IP questions; what IVVA established stated by class; an E2+ fact restated is flagged; guards test_g124_fu3241_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3242",
@@ -55321,10 +55326,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3475",
       "note": "",
-      "slot_source": "P18.16 is G124's and G128's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.16 is G124's and G128's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G124 (W3475, landed 2026-12-25): P13.18's dossier generator built once (scripts/dossier.py): per professional kind, the solicitor first and alone before launch, DRAFT headed, claim words, names, hosts and pound figures refused; a pack bound to an exact clean commit; review: the solicitor's pack states FU-3161's two LICENSE commits; guards test_g124_fu3242_, test_g124_review_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3243",
@@ -55339,10 +55349,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3475",
       "note": "",
-      "slot_source": "P18.16 is G124's and G128's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.16 is G124's and G128's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G124 (W3475, landed 2026-12-25): the states prepared, sent, answered, recorded: the Owner's command only (owner_records outside-review), sent refused before every Phase 18 item is done, a service identity and an AI session refused; review: the Owner's summary refuses a capitalised name and the professional's own voice; guards test_g124_fu3243_, test_g124_review_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3244",
@@ -55358,10 +55373,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3475",
       "note": "",
-      "slot_source": "P18.16 is G124's and G128's item (chartered by G106); placeholder id, renumbered at the landing"
+      "slot_source": "P18.16 is G124's and G128's item (chartered by G106); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G124 (W3475, landed 2026-12-25): there is no send: outside_review.send and dossier.py send refuse always; a pack shown as sent is red; the registered check outside_review; guards test_g124_fu3244_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3245",
@@ -55414,6 +55434,23 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P13.18 is the dossier generator's item; G124 built it as progress (the wave 4 replan); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3248",
+      "title": "the Owner's summary of a professional's answer still accepts a person's name typed all in lower case",
+      "why": "Found by G124's review (W3475): outside_review.summary_problems refuses a capitalised word that neither the prepared questions nor the registers use (a bare 'Jane Smith', 'Smith & Partners', 'J Smith') and the professional's own voice, but a person's name typed wholly in lower case ('jane smith') passes the screen and is kept in the Owner's outside-review record (store owner_outside_review_states.json), where no field should hold a name. ACCEPT: a summary naming a person in lower case is refused before anything is written, the register's own words and ordinary lower-case prose still pass, and a guard drives it red.",
+      "source": "wave 4 batch F landing (G124's review, W3475)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/outside_review.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.16's own: the Owner's recorded summary is part of the item's recorded state"
     }
   ],
   "routes": [
