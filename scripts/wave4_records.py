@@ -204,6 +204,17 @@ WORK = {
     "FU-3261": ("AI", 0.5), "FU-3262": ("AI", 0.5), "FU-3255": ("AI", 1.0), "FU-3263": ("AI", 1.0), "FU-3256": ("AI", 0.75),
 }
 OWNERS = ("AI", "the Owner", "a professional", "hardware")
+#  G131 review: the Owner's pending acts that are not register rows (the coordinator's own reminders), said in the
+#  briefing beside the rows: the setting the API lane needed, the switch of the coding session's model the Owner asked
+#  for before the audit, and the laptop sitting brought forward before the audit. No model is named here.
+OWNER_ACTS = (
+    "Switch OFF the setting that allows API keys and sign-ins from other organisations: the API lane has stopped "
+    "for good.",
+    "Before the audit (G44, G45) starts: switch this coding session's model, as you asked; the audit starts only "
+    "after you confirm the switch.",
+    "Before the audit: the laptop sitting brought forward (sitting H; docs/OWNER_SITTINGS.md, Sitting 2, holds its "
+    "commands).",
+)
 #  rows outside Phase 18's slots that the wave-4 items' statements lean on (P18.17's slow plan read)
 LEANS_ON = {"FU-2994": "P18.17", "FU-3131": "P18.17"}
 WAVE4 = re.compile(r"\b(G1(0[6-9]|[12][0-9]|3[0-5])[abc]?|wave 4)\b", re.I)
@@ -233,6 +244,16 @@ def guards_defined(tests: Path = TESTS) -> set:
     return out
 
 
+def accept_clauses(text: str, slot: str) -> list:
+    """G131 review: the numbered clauses of a plan item's ACCEPT, as the plan words them (none when unreadable)."""
+    m = re.search(r"(?ms)^ " + re.escape(slot) + r" .*?^\s+ACCEPT:(.*?)^\s+DEPENDS:", text)
+    if not m:
+        return []
+    body = " ".join(m.group(1).split())
+    body = body.split(" Each clause is driven red", 1)[0]
+    return [c.strip().rstrip(";.").strip() for c in re.split(r"\(\d{1,2}\)", body)[1:]]
+
+
 def facts(prompt_text: str | None = None, register: dict | None = None, holds: dict | None = None,
           tests: Path = TESTS) -> dict:
     """Everything the pages say, computed: the plan's P18 items, the register's rows, the holds."""
@@ -259,6 +280,7 @@ def facts(prompt_text: str | None = None, register: dict | None = None, holds: d
         "items": items, "open_on": open_on, "rows": rows, "by_id": by_id, "wave4": wave4, "open4": open4,
         "done4": [r for r in wave4 if r["status"] == "done"], "dropped4": [r for r in wave4 if r["status"] == "dropped"],
         "defined": defined, "wave_tests": wave_tests, "n_guards": n_guards,
+        "accept": {i["slot"]: accept_clauses(text, i["slot"]) for i in items},
         "holds": len(h), "released": sum(1 for x in h if x.get("released_on")),
     }
 
@@ -364,7 +386,9 @@ def render_worklist(f: dict) -> str:
             for u in RECORDS[it["slot"]]["unbuilt"]:
                 L.append(f"- not built: {u}.")
         else:
-            L.append("- read in its own record and P18.8's (G114's pass).")
+            L.append("- read in its own record and P18.8's (G114's pass), not by this records pass; its ACCEPT's clauses:")
+            L += [f"- ({k}) {c}." for k, c in enumerate(f["accept"].get(it["slot"]) or [], 1)] or \
+                ["- (its ACCEPT could not be read from the plan)"]
         L.append("")
     L += ["## 3. Wave 4's six IVVA riders", "", "| Draft row | Round | What | State | Built by | Held by |",
           "|---|---|---|---|---|---|"]
@@ -405,6 +429,7 @@ def render_briefing(f: dict) -> str:
          "## Your own pending acts from wave 4", "",
          "Each is yours alone; nothing waits on a round, and no round does it for you.", ""]
     L += [f"- {r['id']}: {r['title']}" for r in owners] or ["- None."]
+    L += ["", f"And {len(OWNER_ACTS)} that are not register rows:", ""] + [f"- {x}" for x in OWNER_ACTS]
     L += ["", "Nothing in this page turns a switch on, sends anything or marks anything done.", ""]
     return "\n".join(L)
 
@@ -426,6 +451,9 @@ def problems(prompt_text: str | None = None, register: dict | None = None, workl
     out = mark_problems(text, f["defined"])
     marked = {i["slot"] for i in f["items"] if i["done"]}
     for slot in RECORDS:
+        if len(f["accept"].get(slot) or []) != len(RECORDS[slot]["clauses"]):         # G131 review
+            out.append(f"{slot}: the record reads {len(RECORDS[slot]['clauses'])} clause(s), its ACCEPT has "
+                       f"{len(f['accept'].get(slot) or [])}")
         for c in clause_state(slot, f["defined"]):
             out += [f"{slot}: the record cites {g}, which the suite does not hold" for g in c["missing"]]
         if slot in marked and not markable(slot, f):

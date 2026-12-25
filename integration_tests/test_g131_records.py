@@ -154,6 +154,26 @@ def test_g131_fu3259_every_open_wave4_row_is_on_the_worklist_once_with_who_acts_
 
 
 # ══ FU-3260: the briefing, every count computed ════════════════════════════════════════════════════════════════════
+def test_g131_review_the_worklist_lists_every_open_items_accept_clauses_and_a_record_missing_one_is_red(tree):
+    #  G131 review: "every Phase 18 clause" - P18.4, P18.6 and P18.7 (read in G114's pass) listed no clause at all
+    f = tree["f"]
+    page = (ROOT / "docs" / "assurance" / "REASSESSMENT_WORKLIST.md").read_text(encoding="utf-8")
+    sec = page.split("## 2.", 1)[1].split("## 3.", 1)[0]
+    for it in (i for i in f["items"] if not i["done"]):
+        block = sec.split(f"### {it['slot']} ", 1)[1].split("\n### ", 1)[0]
+        n = len(re.findall(r"(?m)^- \(\d{1,2}\) ", block))
+        assert n == len(f["accept"][it["slot"]]) >= 2, (it["slot"], n)
+    #  the plan's own words, the numbered clauses only ("(403)" is not a clause)
+    assert len(f["accept"]["P18.5"]) == 5 and len(f["accept"]["P18.4"]) == 6
+    #  a record that drops a clause of its item's ACCEPT is red
+    clauses = W.RECORDS["P18.10"]["clauses"]
+    try:
+        W.RECORDS["P18.10"]["clauses"] = clauses[:-1]
+        assert any("P18.10: the record reads 2 clause(s), its ACCEPT has 3" in p for p in W.problems())
+    finally:
+        W.RECORDS["P18.10"]["clauses"] = clauses
+
+
 def test_g131_fu3260_the_briefing_counts_are_computed_and_a_typed_one_is_red(tree):
     f = tree["f"]
     page = (ROOT / "docs" / "WAVE4_BRIEFING.md").read_text(encoding="utf-8")
@@ -164,6 +184,13 @@ def test_g131_fu3260_the_briefing_counts_are_computed_and_a_typed_one_is_red(tre
     #  the Owner's own pending acts are the open wave-4 rows the Owner acts on, each once
     acts = re.findall(r"(?m)^- (FU-\d{4}): ", page.split("## Your own pending acts", 1)[1])
     assert sorted(acts) == sorted(r["id"] for r in f["open4"] if W.WORK[r["id"]][0] == "the Owner")
+    #  G131 review: and the Owner's acts that are not rows - the other-organisations setting OFF, the model switch
+    #  before the audit and the laptop sitting before it - each said once
+    tail = page.split("## Your own pending acts", 1)[1]
+    for x in W.OWNER_ACTS:
+        assert tail.count(f"- {x}") == 1, x
+    said = " ".join(W.OWNER_ACTS)
+    assert "other organisations" in said and "OFF" in said and "model" in said and "sitting H" in said
     #  no price, no valuation, no address, no host
     assert not re.search(r"£|\bvaluation\b|@|https?:|www\.", page, re.I)
     #  a typed count: one figure changed by hand is red

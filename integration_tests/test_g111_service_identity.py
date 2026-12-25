@@ -108,6 +108,9 @@ def test_g111_fu3123_fu3124_the_owner_makes_one_account_with_no_password_and_no_
         with _cl.redirect_stderr(_err):
             assert set_password.main([acct["username"]]) == 1
         assert "no account named" not in _err.getvalue() and "refused" in _err.getvalue(), _err.getvalue()
+        #  G131 review: the refusal is the service identity's own, not any other one met first (a blind refusing
+        #  every account as if its hasher were missing, with G111's refusal removed, stayed green)
+        assert es.NO_PASSWORD in " ".join(_err.getvalue().split()), _err.getvalue()
         assert "hashed_password" not in _acct(ea)
         with pytest.raises(Exception) as e:
             asyncio.run(core.require_admin(acct))
