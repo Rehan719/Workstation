@@ -54204,6 +54204,102 @@
       "note": "",
       "slot_source": "the item whose statement names the sources; P18.11 stays open until they are read or ruled",
       "tier": 2
+    },
+    {
+      "id": "FU-3194",
+      "title": "The app's own tests in the entity's repository, run from P5.4's clean clone in the namespace box with the network none",
+      "why": "G116 (P18.10; wave4.md G116 draft row 4221 and draft row 4225): every entity repository carries tests/app.test.mjs and tests/repository.test.mjs, written by agentic_core/vbs/entity_repo.py, the same bytes for every entity. app.test.mjs is the kits' rendered workflow test (EntityKits.test.ts, G115b) adapted to run from the repository alone: Node.js's own test runner, a small stand-in for the parts of a page the kit's script uses, the page's own data and the kit's own script; for each app surface carrying a kit it checks connect-src 'none' and no outbound call, that the tabs are exactly the kit's modules, and completes one workflow of the kit (booking, order, adults-only enrolment by the 18-or-over declaration, brief and document, request moved on) that survives a reload with no network call. entity_repo.run_tests_in_box runs `node --test tests/app.test.mjs tests/repository.test.mjs` in agentic_core/sandbox/namespace.py's box (network none, the clone read-only), on a worker only; off a worker it refuses and never runs the tests outside the box. DEPARTURE: the item said tests/ per kit; one test file reads which kit each page carries, so its bytes are the same for every entity (reproducibility), and it runs only the workflows of the kit present. jsdom is not used: it would be a third-party dependency of the entity's repository. ACCEPT: a clean clone of each of five kits' repositories passes its own tests in the box; a planted defect in a clone's kit script turns them red; off a worker the run is refused.",
+      "source": "G116 (P18.10)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/entity_repo.py",
+        "agentic_core/api/vsb.py",
+        "agentic_core/sandbox/namespace.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.10 is G116's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3195",
+      "title": "The entity's dependencies declared and pinned: package.json, .node-version, DEPENDENCIES.md and sbom.json, with no third-party component and no host",
+      "why": "G116 (P18.10; wave4.md G116 draft row 4222): package.json declares no dependency and no devDependency, the test command and engines node 22.x; .node-version pins the test runner's Node.js major; DEPENDENCIES.md says the app uses nothing from outside the repository; sbom.json is CycloneDX 1.5 listing the app and no component, with no timestamp and no serial number (so its bytes are reproducible). entity_repo.sbom refuses (409, nothing written) a third-party component and a host anywhere in the SBOM (a scheme, a domain name or a network address); package.json is checked the same way. DEPARTURE: the SBOM is rendered here, not by scripts' sbom.py (wave4's G126 design names one renderer, sbom.py, which is G126's and unbuilt); G126 may move it. An entity whose name is a domain name is refused its repository with that reason until it is renamed. ACCEPT: no dependency, no component, no host; a planted component and a host in the SBOM each refused with the repository on disk and its HEAD as they were.",
+      "source": "G116 (P18.10)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/entity_repo.py",
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.10 is G116's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3196",
+      "title": "DEPLOY.md: how to serve the entity's app statically; not hosted by the platform; the platform's planned hosting named as a plan; no secret, no account",
+      "why": "G116 (P18.10; wave4.md G116 draft row 4223 and draft row 4226): DEPLOY.md says every surface is static files with no server-side app and no build step, served by any static file server from the repository's folder (python3 -m http.server for one's own computer), the phone app installable from the browser and never a store app; that the repository is not hosted by the platform and nothing in it is deployed, published or hosted; that serving needs no secret, no key and no account and none is kept; and that the platform plans to offer static hosting on Google Cloud, a plan, not done. The README lists tests/, DEPENDENCIES.md, DEPLOY.md, sbom.json and SHA256SUMS and still names no licence (FU-1880); package.json carries no licence field. The manifest's parts name each new file (layout; SHA256SUMS a record) and the kit's script a generated part of the app. ACCEPT: the sentences are on disk; Google Cloud only in the plan sentence; no licence named; the parts as said.",
+      "source": "G116 (P18.10)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/entity_repo.py",
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.10 is G116's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3197",
+      "title": "Reproducible bytes: SHA256SUMS and a build digest, the same for two builds of one entity",
+      "why": "G116 (P18.10; wave4.md G116 draft row 4224): after every file is written the generator writes SHA256SUMS (sha256sum's own format, sorted by path) of every file but .git and the records of a generation (entity_repo.BUILD_RECORDS: manifest.json, VERSION, CHANGELOG.md, compliance/QUALITY.md, web/site.json, webapp/app.json, mobile/app.json, the two coverage.json and SHA256SUMS itself, each carrying when it was made); the manifest's build.digest is the sha256 of SHA256SUMS. tests/repository.test.mjs checks SHA256SUMS against the files from the repository alone. DEPARTURE: the records of a generation keep their time and are left out of the digest rather than given a fixed time; W936's version still compares every file but its own four records, so a regeneration that changed only a surface's record still moves the version (as before G116). ACCEPT: the same entity built twice, and built again from nothing (its repository folder removed in the test's own data root), gives the same digest and byte-identical files.",
+      "source": "G116 (P18.10)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/entity_repo.py",
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.10 is G116's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3198",
+      "title": "Nothing of another entity's or of the platform's own in an entity's repository: scanned before it is written and before it is committed",
+      "why": "G116 (P18.10; the outside mandate's point that an entity depends on no undocumented access to another entity's records): entity_repo.foreign scans every file the repository will hold for another entity's id (every id in the entity store), the platform's own folders (its data root, its source tree), a home folder, an email address, a network address other than loopback and the platform's private registers; generate_vsb_repo refuses 409 before anything is written and again before the commit (nothing committed, the platform's record not updated), naming each file and kind and never the value. The repository's copies of manifest.json, web/site.json, webapp/app.json and mobile/app.json no longer carry repo_root (the platform's own path); the platform's copies and the responses keep it. DEPARTURE: another entity's name is not scanned (names are ordinary words and would refuse an ordinary entity); a surface record written before G116 still carries repo_root until that surface is generated again, and the repository is refused until then, saying which file. ACCEPT: two entities' repositories carry nothing of each other's or the platform's; a planted id, data-root path, email and address are each refused with nothing committed.",
+      "source": "G116 (P18.10)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/entity_repo.py",
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.10 is G116's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

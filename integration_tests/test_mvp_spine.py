@@ -81225,10 +81225,11 @@ def test_w936_p54_the_entity_repository_carries_a_version_a_changelog_and_the_ma
         r = subprocess.run(["git", "clone", "-q", str(root), str(clone)], capture_output=True, text=True, timeout=120)
         assert r.returncode == 0, r.stderr[:300]
         carried = json.loads((clone / "manifest.json").read_text(encoding="utf-8"))
-        assert carried == {k: v for k, v in m3.items() if k != "version_control"}, (
+        #  G116 (FU-3198): the repository's copy names no folder of the platform's own, so repo_root is the platform's only
+        assert carried == {k: v for k, v in m3.items() if k not in ("version_control", "repo_root")}, (
             "the clone's manifest is not the one the platform holds for this generation",
             sorted(k for k in set(carried) | set(m3) if carried.get(k) != m3.get(k)))
-        assert "version_control" not in carried and "cannot be written inside that commit" in carried["version_control_basis"]
+        assert "repo_root" not in carried and "version_control" not in carried and "cannot be written inside that commit" in carried["version_control_basis"]
         assert (clone / "VERSION").read_text(encoding="utf-8") == "2\n"
         assert (clone / "CHANGELOG.md").read_text(encoding="utf-8") == cl3
 
@@ -116596,6 +116597,10 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  root, inside it or above it (as the image's /app is) is not read and is not a demo, and a missing or
         #  unreadable manifest is read as no demo (it fails closed), so nothing it reaches need be held
         "agentic_core/api/waiting.py::demo_store": [],
+        #  CHANGED ON PURPOSE (G116, P18.10, 2026-12-25): the entity repository's scan names the tree's own root and the
+        #  data root as strings to look for in the files it will write (agentic_core/vbs/entity_repo.py foreign); it
+        #  opens nothing there, so nothing it names need be held
+        "agentic_core/vbs/entity_repo.py::_platform_paths": [],
         #  CHANGED ON PURPOSE (G04, W3001, 2026-12-11): the model tag's key and sidecar refuse a place git would track:
         #  git check-ignore runs in the tree's root on a path under the data root; it opens no file of the tree, and
         #  no route reaches it (only the Owner's search on the Owner's machine)
