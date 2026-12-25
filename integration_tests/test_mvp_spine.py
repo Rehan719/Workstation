@@ -195663,7 +195663,10 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
     #  E hold by hold (the Owner's ruling B1, OD-V11, FU-2310): an unsigned item on ANOTHER hold does not refuse this
     #  one; its own unsigned item, an item naming no hold, or an unreadable list does
     from agentic_core import holds as H
-    table = {"H1": {"what": "g02 one"}, "H2": {"what": "g02 two"}}
+    #  CHANGED ON PURPOSE (wave 4 batch E landing, 25 Dec 2026): a hold with no census facts is refused itself, so the
+    #  made-up holds carry census facts (empty ones)
+    cen = {"shares_between_people": False, "data_classes": [], "activities": []}
+    table = {"H1": {"what": "g02 one", "census": cen}, "H2": {"what": "g02 two", "census": cen}}
     lists = {"s": [], "o": [{"what": "g02 one", "status": H.SIGNED_OFF}, {"what": "g02 two", "status": "open"}]}
     monkeypatch.setattr(H, "rows", lambda: table)
     monkeypatch.setattr(H, "_items", lambda p: lists["s"] if p == H.SCHOLAR_LIST else lists["o"])
