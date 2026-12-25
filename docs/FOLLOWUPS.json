@@ -55740,10 +55740,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3481",
       "note": "BUILT (G131, 2026-12-25) - to close at G131's landing under its round id. No item newly marked: each open item's rows are named in docs/assurance/REASSESSMENT_WORKLIST.md. Guard: test_g131_fu3257_ (blinds red).",
-      "slot_source": "G131 files it on P18.19, the item whose statement it builds"
+      "slot_source": "G131 files it on P18.19, the item whose statement it builds",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G131 (W3481, landed in wave 4 batch H 2026-12-25; review PASS with three fixes): built and guarded by test_g131_fu3257_ (blinds red, S/plan/G131.notes.md); green on the landed tree. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3258",
@@ -55758,10 +55763,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3481",
       "note": "BUILT (G131, 2026-12-25) - to close at G131's landing under its round id. Guard: test_g131_fu3258_ (blind red).",
-      "slot_source": "G131 files it on P18.19, the item whose statement it builds"
+      "slot_source": "G131 files it on P18.19, the item whose statement it builds",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G131 (W3481, landed in wave 4 batch H 2026-12-25; review PASS with three fixes): built and guarded by test_g131_fu3258_ (blinds red, S/plan/G131.notes.md); green on the landed tree. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3259",
@@ -55777,10 +55787,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3481",
       "note": "BUILT (G131, 2026-12-25) - to close at G131's landing under its round id. Guard: test_g131_fu3259_ (blinds red).",
-      "slot_source": "G131 files it on P18.19, the item whose statement it builds"
+      "slot_source": "G131 files it on P18.19, the item whose statement it builds",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G131 (W3481, landed in wave 4 batch H 2026-12-25; review PASS with three fixes): built and guarded by test_g131_fu3259_ (blinds red, S/plan/G131.notes.md); green on the landed tree. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3260",
@@ -55797,10 +55812,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3481",
       "note": "BUILT (G131, 2026-12-25) - to close at G131's landing under its round id. Guard: test_g131_fu3260_ (blinds red).",
-      "slot_source": "G131 files it on P18.19, the item whose statement it builds"
+      "slot_source": "G131 files it on P18.19, the item whose statement it builds",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G131 (W3481, landed in wave 4 batch H 2026-12-25; review PASS with three fixes): built and guarded by test_g131_fu3260_ (blinds red, S/plan/G131.notes.md); green on the landed tree. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3261",
@@ -55853,10 +55873,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3481",
       "note": "",
-      "slot_source": "G131 files it on P18.8, the item it holds open"
+      "slot_source": "G131 files it on P18.8, the item it holds open",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built by G135's review 2 fix (landed in W3479, batch H; G135.fix.patch): the duties job reads each scope once and files in one pass - the duty run 605.8 s -> 15.1 s with 45 entities, due() calls 1039 -> 50, a scope at a time with a fair resume; test_g114_fu3249_ green 3 of 3 (G131's reviewer) and again twice on the landed batch H tree. P18.8 stays open on its other items (P18.4, 6, 7, 11, 20). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

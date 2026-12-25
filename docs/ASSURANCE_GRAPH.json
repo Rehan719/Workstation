@@ -4509,7 +4509,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P18.9",
@@ -4598,7 +4598,7 @@
    "guards": [
     "test_w2807_"
    ],
-   "open_rows": 5
+   "open_rows": 1
   },
   {
    "id": "P18.20",
