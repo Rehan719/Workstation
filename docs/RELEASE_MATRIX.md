@@ -6,7 +6,7 @@ Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold
 
 | Row | Jurisdiction | Status | Every hold | Holds | Also |
 | --- | --- | --- | --- | --- | --- |
-| uk-osa-user-to-user | UK | unresolved | no | H04, H05, H06, H11, H12, H14, H15, H17, H21, H28, H32, H35, H38, H44, H45, H48, H50, H55, H58, H59, H60, H63, H64, H65, H67 | - |
+| uk-osa-user-to-user | UK | unresolved | no | H04, H05, H06, H11, H12, H14, H15, H17, H21, H22, H28, H32, H35, H38, H44, H45, H48, H50, H55, H58, H59, H60, H63, H64, H65, H67 | - |
 | uk-childrens-code | UK | unresolved | yes | H01, H02, H03, H17, H21, H24, H58, H63 | - |
 | uk-dp-fee | UK | unresolved | yes | - | - |
 | uk-dp-dpia | UK | unresolved | no | H01, H02, H03, H04, H05, H06, H07, H08, H09, H11, H12, H13, H14, H15, H16, H17, H18, H19, H20, H21, H22, H23, H24, H27, H28, H29, H30, H32, H34, H35, H37, H42, H43, H51, H52, H53, H54, H55, H58, H61, H62, H63, H64, H65 | - |
@@ -50,7 +50,7 @@ Rendered by `scripts/touch_census.py` from `docs/HOLDS_REGISTER.json` (each hold
 | H19 | no | religious | - | uk-dp-dpia |
 | H20 | no | religious, money | money:investment | uk-dp-dpia, uk-money-investment |
 | H21 | yes | religious, children, recording | - | uk-osa-user-to-user, uk-dp-dpia |
-| H22 | no | religious, posted_words | - | uk-dp-dpia |
+| H22 | yes | religious, posted_words | - | uk-osa-user-to-user, uk-dp-dpia |
 | H23 | no | religious, posted_words | - | uk-dp-dpia |
 | H24 | no | children | - | uk-dp-dpia |
 | H25 | no | money | money:real | uk-money-subscription, uk-money-marketplace, uk-money-custody, uk-money-investment, uk-money-tokenisation, uk-money-swf, uk-incorporation-trigger-1 |

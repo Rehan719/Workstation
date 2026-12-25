@@ -52243,8 +52243,8 @@
     },
     {
       "id": "FU-3109",
-      "title": "Twenty-three user-to-user holds' own release conditions do not name the Online Safety row",
-      "why": "G121's census puts 25 holds on uk-osa-user-to-user (each shares content between people: circles, channels, boards, events, moderation, live sessions, listings, a teacher's link to a child, notices of what others wrote, a review's screeners, an entity's library, the translator workflow). Only H64's and H65's own conditions now name the row (the re-plan's draft row 4336). The others' conditions (opens_to_the_public_when) still read without it, so a release record read from a hold's own condition would not show the illegal-content and children's access assessments. Each row is still gated: every regulatory item names no hold and so gates every hold until G123. ACCEPT: each hold the census puts on the row names the row in its condition, the release list's condition and every page that quotes the condition (the navigation registry for H44) move with it, and a guard reads the census and fails for a hold that does not.",
+      "title": "Twenty-four user-to-user holds' own release conditions do not name the Online Safety row",
+      "why": "G121's census puts 26 holds on uk-osa-user-to-user (each shares content between people: circles, channels, boards, events, moderation, live sessions, listings, a teacher's link to a child, notices of what others wrote, a review's screeners, an entity's library, the translator workflow; H22, Ask-a-Scholar, added at G123's landing: users' questions and scholars' answers shared between people). Only H64's and H65's own conditions now name the row (the re-plan's draft row 4336). The others' conditions (opens_to_the_public_when) still read without it, so a release record read from a hold's own condition would not show the illegal-content and children's access assessments. Each row is still gated: since G123 the Online Safety item is scoped to the row's holds and the holds they gate, and still refuses each of them while open. ACCEPT: each hold the census puts on the row names the row in its condition, the release list's condition and every page that quotes the condition (the navigation registry for H44) move with it, and a guard reads the census and fails for a hold that does not.",
       "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
       "found": "2026-12-24",
       "files": [
@@ -52727,7 +52727,7 @@
     {
       "id": "FU-3132",
       "title": "A non-UK regulatory row has no jurisdiction exit: the EU rows gate every hold even for a release with no audience there",
-      "why": "G123 scoped each regulatory item from the matrix and left the two EU rows (eu-ai-act, eu-cyber-resilience) gating every hold and the core, as their rows say (for an EU audience only). Wave 4b's FU-4352 (decision D-W4b-1) adds an exit for non-UK rows only: a current release manifest of the Owner's naming no jurisdiction where the row applies. It is not built here: G123 only refuses, and an exit is the one change that lets an item stop refusing without a professional's answer. ACCEPT: holds.hold_release_refusals and core_release_refusals read a non-UK row as answered only when the Owner's current signed manifest names no jurisdiction of the row; never for a UK row or the children's code; a guard drives the manifest naming the EU and sees it refused, with a blind.",
+      "why": "G123 scoped each regulatory item from the matrix and left the two EU rows (eu-ai-act, eu-cyber-resilience) gating every hold and the core, as their rows say (for an EU audience only). Wave 4b's draft row 4352 (decision D-W4b-1) adds an exit for non-UK rows only: a current release manifest of the Owner's naming no jurisdiction where the row applies. It is not built here: G123 only refuses, and an exit is the one change that lets an item stop refusing without a professional's answer. ACCEPT: holds.hold_release_refusals and core_release_refusals read a non-UK row as answered only when the Owner's current signed manifest names no jurisdiction of the row; never for a UK row or the children's code; a guard drives the manifest naming the EU and sees it refused, with a blind.",
       "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
       "found": "2026-12-25",
       "files": [
@@ -52736,17 +52736,17 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P13.16",
+      "slot": "P18.14",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P13.16's register (P18.14 is chartered by G106; the landing re-slots to P18.14)",
+      "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
       "tier": 2
     },
     {
       "id": "FU-3133",
       "title": "The two activation items have no configuration exit: they gate every hold even when external AI is off in the image",
-      "why": "Wave 4b's FU-4353 (decision D-W4b-1): the two activation items (the outside model's first live run, its runtime role) may stop gating a release whose manifest's configuration fingerprint proves the external-AI switch off, read from the image. G123 did not build it (the round only refuses; an exit loosens). Both items keep hold_ids empty and gate every hold. ACCEPT: the exit reads the fingerprint from the image's own configuration, not from the manifest's words; a manifest whose configuration has external AI on is refused; a guard and a blind.",
+      "why": "Wave 4b's draft row 4353 (decision D-W4b-1): the two activation items (the outside model's first live run, its runtime role) may stop gating a release whose manifest's configuration fingerprint proves the external-AI switch off, read from the image. G123 did not build it (the round only refuses; an exit loosens). Both items keep hold_ids empty and gate every hold. ACCEPT: the exit reads the fingerprint from the image's own configuration, not from the manifest's words; a manifest whose configuration has external AI on is refused; a guard and a blind.",
       "source": "G123 (P18.14 clauses 3-4, the gate reads the matrix; the un-held core under the gate; 2026-12-25)",
       "found": "2026-12-25",
       "files": [
@@ -52755,11 +52755,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P13.16",
+      "slot": "P18.14",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P13.16's register (P18.14 is chartered by G106; the landing re-slots to P18.14)",
+      "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
       "tier": 2
     },
     {
@@ -52774,11 +52774,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P13.16",
+      "slot": "P18.14",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P13.16's register (P18.14 is chartered by G106; the landing re-slots to P18.14)",
+      "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
       "tier": 2
     },
     {
@@ -52793,11 +52793,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P13.16",
+      "slot": "P18.14",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P13.16's register (P18.14 is chartered by G106; the landing re-slots to P18.14)",
+      "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
       "tier": 2
     },
     {
@@ -52831,11 +52831,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P13.16",
+      "slot": "P18.14",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P13.16's register (P18.14 is chartered by G106; the landing re-slots to P18.14)",
+      "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
       "tier": 2
     }
   ],

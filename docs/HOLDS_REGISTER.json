@@ -645,13 +645,14 @@
    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
    "delivery": "religious",
    "census": {
-    "shares_between_people": false,
+    "shares_between_people": true,
     "data_classes": [
      "religious",
      "posted_words"
     ],
     "activities": [],
     "why": {
+     "shares_between_people": "users' questions and scholars' answers shared between people",
      "religious": "a person's use of the Quran platform records their religious practice"
     },
     "not": {}

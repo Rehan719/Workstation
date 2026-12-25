@@ -53,6 +53,11 @@
      "reason": "a recitation result inside a circle's event is read by its educator (a teacher's optional spot-check)"
     },
     {
+     "hold": "H22",
+     "because": "shares_between_people",
+     "reason": "users' questions and scholars' answers shared between people"
+    },
+    {
      "hold": "H28",
      "because": "shares_between_people",
      "reason": "the teaching circle: assignments, the share record and the shared recording between an educator and learners"
@@ -1075,13 +1080,14 @@
   },
   {
    "hold": "H22",
-   "shares_between_people": false,
+   "shares_between_people": true,
    "data_classes": [
     "religious",
     "posted_words"
    ],
    "activities": [],
    "rows": [
+    "uk-osa-user-to-user",
     "uk-childrens-code",
     "uk-dp-fee",
     "uk-dp-dpia",
@@ -1999,6 +2005,7 @@
     "H15",
     "H17",
     "H21",
+    "H22",
     "H23",
     "H24",
     "H25",
@@ -2031,6 +2038,7 @@
     "H15",
     "H17",
     "H21",
+    "H22",
     "H28",
     "H32",
     "H35",

@@ -420,8 +420,8 @@ def test_g123_m9_a_row_item_whose_kind_was_edited_does_not_escape_the_matrix(mon
 
 # ── M10 (review 2; review 1 holds M8 and M9) ──────────────────────────────────────────────────────────────────────────
 def test_g123_m10_the_reviewer_checklist_and_ac02_name_the_core_gate():
-    """wave4.md's draft row 4356 (G123): the reviewer checklist and the AC02 defeaters move with the gate. Review 2 found the
-    checklist (docs/OUTSIDE_REVIEWER_CHECKLIST.md) and AC02 unchanged."""
+    """wave4.md's draft row 4356 (G123): the reviewer checklist and the AC02 defeaters move with the gate. Review 2
+    found the checklist (docs/OUTSIDE_REVIEWER_CHECKLIST.md) and AC02 unchanged."""
     check = (DOCS / "OUTSIDE_REVIEWER_CHECKLIST.md").read_text(encoding="utf-8")
     stays = " ".join(check.split("## What stays as it is", 1)[1].split())
     assert stays.startswith("Self-serve sign-up stays off. Even switched on, it is refused while the release gate "

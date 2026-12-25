@@ -572,7 +572,7 @@
    "kind": "regulatory",
    "where": "docs/REGULATORY_APPLICABILITY.json (row uk-osa-user-to-user: features where people share content with each other (circles, organisation channels, Ask a Scholar by people, forums))",
    "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
-   "holds": "H04, H05, H06, H11, H12, H14, H15, H17, H21, H28, H32, H35, H38, H44, H45, H48, H50, H55, H58, H59, H60, H63, H64, H65, H67: held at launch (decision B2)",
+   "holds": "H04, H05, H06, H11, H12, H14, H15, H17, H21, H22, H28, H32, H35, H38, H44, H45, H48, H50, H55, H58, H59, H60, H63, H64, H65, H67: held at launch (decision B2)",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -588,6 +588,7 @@
     "H15",
     "H17",
     "H21",
+    "H22",
     "H23",
     "H24",
     "H25",

@@ -20,7 +20,7 @@
    "covers": [
     "children:online-safety"
    ],
-   "touches": "H04, H05, H06, H11, H12, H14, H15, H17, H21, H28, H32, H35, H38, H44, H45, H48, H50, H55, H58, H59, H60, H63, H64, H65, H67: held at launch (decision B2)",
+   "touches": "H04, H05, H06, H11, H12, H14, H15, H17, H21, H22, H28, H32, H35, H38, H44, H45, H48, H50, H55, H58, H59, H60, H63, H64, H65, H67: held at launch (decision B2)",
    "holds": [
     "H04",
     "H05",
@@ -31,6 +31,7 @@
     "H15",
     "H17",
     "H21",
+    "H22",
     "H28",
     "H32",
     "H35",
