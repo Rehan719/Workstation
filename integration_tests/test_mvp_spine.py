@@ -7361,6 +7361,11 @@ from agentic_core.app_mvp import app
 #  turns it off for the older guards in the test process and retention_drive.py in its own
 from agentic_core.auth import second_factor as _sf1900
 _sf1900.REQUIRED_ENFORCED = False
+#  G123 (P18.14 clause 4): the admin's register of alice and bob reads the un-held core's gate, refused while its rows
+#  are open; this child is one of the older guards, so the gate is off here as the conftest fixture turns it off for
+#  them (the child is its own process, so it does not inherit that fixture)
+from agentic_core import holds as _h123
+_h123.CORE_GATE_ENFORCED = False
 c = TestClient(app)
 out = {}
 
