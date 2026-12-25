@@ -320,7 +320,7 @@
      "seat_id": "coe_business_development",
      "title": "Business Development Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -543,7 +543,7 @@
      "seat_id": "coe_revenue",
      "title": "Revenue Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -618,7 +618,7 @@
      "seat_id": "coe_marketing",
      "title": "Marketing Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -658,7 +658,7 @@
      "seat_id": "coe_customer",
      "title": "Customer Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -772,7 +772,7 @@
      "seat_id": "coe_product",
      "title": "Product Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -806,7 +806,7 @@
      "seat_id": "coe_design",
      "title": "Design Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -824,8 +824,8 @@
    "capability": "in the tree",
    "now": "SEAT",
    "executes": {
-    "how": "charter only",
-    "path": null
+    "how": "advises on request",
+    "path": "route:POST /api/v1/swarm/cascade"
    },
    "default_state": "A",
    "activation": null,
@@ -846,7 +846,7 @@
      "seat_id": "coe_engineering",
      "title": "Engineering Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "runs as its officer's centre"
     }
    ],
    "code": [
@@ -916,7 +916,7 @@
      "seat_id": "coe_quality",
      "title": "Quality Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -956,7 +956,7 @@
      "seat_id": "coe_operations",
      "title": "Operations Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "runs as its officer's centre"
     }
    ],
    "code": [
@@ -991,7 +991,7 @@
      "seat_id": "coe_security",
      "title": "Security Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -1070,7 +1070,7 @@
      "seat_id": "coe_data",
      "title": "Data Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -1110,7 +1110,7 @@
      "seat_id": "coe_native_ai",
      "title": "Native AI Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -1150,7 +1150,7 @@
      "seat_id": "coe_science",
      "title": "Science Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -1184,7 +1184,7 @@
      "seat_id": "coe_integration",
      "title": "Integration Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -1202,8 +1202,8 @@
    "capability": "in the tree",
    "now": "SEAT",
    "executes": {
-    "how": "charter only",
-    "path": null
+    "how": "advises on request",
+    "path": "route:POST /api/v1/swarm/cascade"
    },
    "default_state": "P",
    "activation": null,
@@ -1224,7 +1224,7 @@
      "seat_id": "coe_finance",
      "title": "Finance Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "runs as its officer's centre"
     }
    ],
    "code": [
@@ -1353,7 +1353,7 @@
      "seat_id": "coe_legal",
      "title": "Legal Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "runs as its officer's centre"
     }
    ],
    "code": [
@@ -1393,7 +1393,7 @@
      "seat_id": "coe_compliance",
      "title": "Compliance Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "runs as its officer's centre"
     }
    ],
    "code": [
@@ -1525,7 +1525,7 @@
      "seat_id": "coe_people_operations",
      "title": "People Operations Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -1599,7 +1599,7 @@
      "seat_id": "coe_people_operations",
      "title": "People Operations Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -1617,8 +1617,8 @@
    "capability": "in the tree",
    "now": "SEAT",
    "executes": {
-    "how": "charter only",
-    "path": null
+    "how": "advises on request",
+    "path": "route:POST /api/v1/swarm/cascade"
    },
    "default_state": "A",
    "activation": null,
@@ -1633,7 +1633,7 @@
      "seat_id": "coe_knowledge",
      "title": "Knowledge Centre of Excellence",
      "tier": "coe",
-     "executes": "charter only"
+     "executes": "advises on request"
     }
    ],
    "code": [
@@ -1646,8 +1646,8 @@
    "capability": "in the tree",
    "now": "SEAT",
    "executes": {
-    "how": "charter only",
-    "path": null
+    "how": "advises on request",
+    "path": "route:POST /api/v1/swarm/cascade"
    },
    "default_state": "A",
    "activation": null,

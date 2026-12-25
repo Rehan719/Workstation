@@ -2459,7 +2459,8 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
             "CTO": _facts1830.C_SUITE_REMITS["CTO"],
             "CMO": "Go-to-market and demand generation",
             "CLO": _facts1830.C_SUITE_REMITS["CLO"],
-            "CoE": list(_facts1830.COE_UNITS),
+            #  G107 review - the centres it was born with, and the catalogue's others LATENT (swarm.entity_coe_template)
+            **_entity_coe107(_facts1830.COE_UNITS),
         },
         "genesis_blueprint": {
             "concept": req.concept,
@@ -3366,3 +3367,9 @@ async def genesis_established_activate(req: ActivateRequest, user: dict | None =
         if e.status == 404:
             raise HTTPException(status_code=404, detail=ESTABLISHED_NOT_FOUND) from None
         raise HTTPException(status_code=e.status, detail=str(e)) from None
+
+
+def _entity_coe107(units) -> dict:
+    """G107 review: a new entity's centres - the active ones its template gave it, the catalogue's others latent."""
+    from agentic_core.api.swarm import entity_coe_template
+    return entity_coe_template(units)

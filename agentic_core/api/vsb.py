@@ -4652,7 +4652,8 @@ async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_u
             "CTO":  _facts1830.C_SUITE_REMITS["CTO"],
             "CMO":  f"Marketing strategy for {req.domain} solution",
             "CLO":  _facts1830.C_SUITE_REMITS["CLO"],
-            "CoE":  list(_facts1830.COE_UNITS),
+            #  G107 review - the centres it was born with, and the catalogue's others LATENT (swarm.entity_coe_template)
+            **_entity_coe107(_facts1830.COE_UNITS),
         }
         # W617 (FU-498, M2 v8 R4.5) — the hierarchy is a FIXED TEMPLATE with the domain name substituted, and
         # the event now says so, as the cascade's "(fixed markers)" event beside it already does.
@@ -5416,3 +5417,9 @@ async def apply_evolution_endpoint(vsb_id: str, user: dict | None = Depends(get_
     Refuses honestly while the change request is still awaiting review."""
     _refuse_gated(_require_vsb_access(vsb_id, user), "evolution apply")   # W452 — Mode 3 gates gate
     return apply_approved_evolution(vsb_id)
+
+
+def _entity_coe107(units) -> dict:
+    """G107 review: a new entity's centres - the active ones its template gave it, the catalogue's others latent."""
+    from agentic_core.api.swarm import entity_coe_template
+    return entity_coe_template(units)

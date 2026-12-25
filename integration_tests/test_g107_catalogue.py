@@ -148,7 +148,9 @@ def test_g107_what_runs_for_a_seat_is_measured_from_the_code(monkeypatch):
     by = {s["seat_id"]: s["executes"]["how"] for s in seats}
     assert by["cascade_cfo"] == "runs" and by["chief"] == "runs" and by["cascade_ceo"] == "runs"
     assert by["cascade_cbdo"] == "advises on request" and by["dir_finance"] == "runs as the Board body"
-    assert by["coe_business_development"] == "charter only" and by["ivva_reproducer"] == "charter only"
+    #  CHANGED ON PURPOSE (G107 review): a centre's tier runs with its officer (_run_officer), so the BD centre
+    #  advises on request with the CBDO, as the CBDO does
+    assert by["coe_business_development"] == "advises on request" and by["ivva_reproducer"] == "charter only"
     assert by["bto_programme_office"] == "charter only" and by["bto_build_to_order"] == "runs"
     #  the measure follows the code: put the CBDO in the cascade's default set and it runs; take the build route's
     #  census row away and Build-to-Order is a charter
@@ -313,3 +315,121 @@ def test_g107_fu4402_a_reading_that_examined_nothing_is_refused(monkeypatch, cap
     from agentic_core.api import swarm
     monkeypatch.setattr(swarm, "FUNCTIONS", ())
     assert oc.main(["--check"]) == 2 and "examined nothing" in capsys.readouterr().out
+
+
+# ══ G107 review: defects found and fixed, each guard red without its fix ══════════════════════════════════════════
+def test_g107r_a_pair_kept_apart_is_not_joined_through_a_third_seat(monkeypatch, tmp_path):
+    """The CFO held with the CTO, then the CTO with the CRAO: one AI would hold the CFO and the CRAO, whose duties stay
+    apart. The second change is refused and the roster names whoever finally holds each seat."""
+    from agentic_core.api import people
+    path = tmp_path / "platform_roster.json"
+    monkeypatch.setattr(people, "_platform_roster_path", lambda: path)
+    a = _record(tmp_path, names=["platform_roster:cascade_cfo:hold_with"])
+    people.change_platform_roster("cascade_cfo", "hold_with", a, holder="cascade_cto")
+    b = _record(tmp_path, names=["platform_roster:cascade_cto:hold_with"])
+    with pytest.raises(people.RosterRefused) as e:
+        people.change_platform_roster("cascade_cto", "hold_with", b, holder="cascade_crao")
+    assert "cascade_cfo and cascade_crao, whose duties stay apart" in str(e.value)
+    c = _record(tmp_path, names=["platform_roster:cascade_crao:hold_with"])          # the other way round, too
+    with pytest.raises(people.RosterRefused):
+        people.change_platform_roster("cascade_crao", "hold_with", c, holder="cascade_cfo")
+    d = _record(tmp_path, names=["platform_roster:cascade_cto:hold_with"])          # a loop back is refused
+    with pytest.raises(people.RosterRefused, match="already held with"):
+        people.change_platform_roster("cascade_cto", "hold_with", d, holder="cascade_cfo")
+    e2 = _record(tmp_path, names=["platform_roster:cascade_cmo:hold_with"])
+    people.change_platform_roster("cascade_cmo", "hold_with", e2, holder="cascade_cfo")
+    held = {s["seat_id"]: s["holder"] for s in people.platform_roster_seats()}
+    assert held["cascade_cmo"] == held["cascade_cfo"] == "cascade_cto"
+    assert len(json.loads(path.read_text(encoding="utf-8"))) == 2
+
+
+def test_g107r_a_record_filed_for_an_entity_does_not_change_workstations_roster(monkeypatch, tmp_path):
+    from agentic_core.api import change_control as cca, people
+    monkeypatch.setattr(people, "_platform_roster_path", lambda: tmp_path / "platform_roster.json")
+    cid = _record(tmp_path, names=["platform_roster:coe_design:retire"])
+    c = cca._load_change(cid)
+    cca._save_change({**c, "vsb_id": "vsb-madeup0001"})
+    with pytest.raises(people.RosterRefused, match="not for Workstation itself"):
+        people.change_platform_roster("coe_design", "retire", cid)
+    assert not (tmp_path / "platform_roster.json").exists()
+
+
+@pytest.mark.parametrize("body", [
+    {"task": "check the plan", "agent_ids": ["ivva_adversarial_refuter"]},
+    {"task": "check the plan", "agent_ids": ["CFO", "Adversarial Refuter"]},
+    {"task": "check the plan", "agent_ids": ["IVVA"]},
+])
+def test_g107r_the_ai_ceos_delegation_cannot_instruct_an_ivva_seat(client, body):
+    r = client.post("/api/v1/swarm/delegate", json=body)
+    assert r.status_code == 403 and "IVVA agency" in r.text and "Nothing ran" in r.text, r.text[:300]
+
+
+def test_g107r_the_ai_ceos_cascade_cannot_run_an_ivva_seat_as_a_centre(client):
+    for body in ({"mission": "made-up mission", "coe_specialisms": ["Reproducer"]},
+                 {"mission": "made-up mission", "csuite_roles": ["ivva_release_readiness"]}):
+        r = client.post("/api/v1/swarm/cascade", json=body)
+        assert r.status_code == 403 and "IVVA agency" in r.text, r.text[:300]
+    from agentic_core.api import swarm
+    assert not any(swarm.names_ivva_seat(c) for c in swarm._AGENTS)
+    assert not any(swarm.names_ivva_seat(c) for c in __import__("agentic_core.facts").facts.COE_UNITS)
+
+
+def test_g107r_a_new_entity_is_born_with_its_centres_and_the_catalogues_others_latent():
+    """The catalogue's 19 centres are not every new entity's active centres: an entity carries the centres its
+    template gave it before G107 (named as the catalogue names them) and the others latent, until a person activates
+    one (G109). The repository cascade's re-run reads only the active list."""
+    from agentic_core import facts
+    from agentic_core.api import genesis, swarm, vsb
+    for mod in (genesis, vsb):
+        t = mod._entity_coe107(facts.COE_UNITS)
+        assert t["CoE"] == list(swarm.ENTITY_TEMPLATE_COE) and set(t["CoE"]) <= set(facts.COE_UNITS)
+        assert set(t["CoE"]) | set(t["CoE_latent"]) == set(facts.COE_UNITS)
+        assert not set(t["CoE"]) & set(t["CoE_latent"]) and "latent" in t["CoE_latent_basis"]
+        src = pathlib.Path(mod.__file__).read_text(encoding="utf-8")
+        assert "list(_facts1830.COE_UNITS)" not in src and "**_entity_coe107(_facts1830.COE_UNITS)," in src
+    assert len(swarm.ENTITY_TEMPLATE_COE) < len(facts.COE_UNITS)
+    assert "Business Development" not in swarm.ENTITY_TEMPLATE_COE        # G109 activates it, on a person's word
+
+
+def test_g107r_a_non_owner_and_a_child_cannot_approve_or_ratify_a_roster_change(client, monkeypatch, tmp_path):
+    from agentic_core.api import people
+    from test_g60_heavy_tools import _people
+    monkeypatch.setattr(people, "_platform_roster_path", lambda: tmp_path / "platform_roster.json")
+    full, sign_in = _people(client, monkeypatch, tmp_path, "g107r", users=("a", "kid"), admins=("rep",))
+    store = tmp_path / "g107r_users.json"
+    d = json.loads(store.read_text(encoding="utf-8"))
+    d[full["kid"]]["child"] = {"display_name": "made-up child", "age_band": "8-12", "guardian": "admin"}
+    d[full["kid"]]["review_mode"] = "child"
+    store.write_text(json.dumps(d), encoding="utf-8")
+    H = {"a": sign_in("a")}
+    t = client.post("/api/v1/auth/token", data={"username": full["kid"], "password": f"g107r a made-up password "
+                                                 f"{full['kid'].rsplit('-', 1)[1]}"})
+    H["kid"] = {"Authorization": f"Bearer {t.json()['access_token']}"} if t.status_code == 200 else {}
+    r = client.post("/api/v1/cca/submit", headers=H["a"], json={
+        "title": "made-up roster change", "change_type": "platform_roster", "description": "made-up",
+        "affected_systems": ["platform_roster:coe_design:retire"]})
+    assert r.status_code == 200 and r.json()["impact_tier"] == "HIGH", r.text[:300]
+    cid = r.json()["cca_id"]
+    for who in ("a", "kid"):
+        r = client.post(f"/api/v1/cca/{cid}/review", headers=H[who], json={
+            "override_decision": "approved", "reviewer_notes": "made-up", "board_ratification_requested": True})
+        assert r.status_code in (401, 403, 404), (who, r.status_code, r.text[:200])
+        r = client.post(f"/api/v1/board/ratifications/{cid}", headers=H[who],
+                        json={"decision": "ratify", "notes": "made-up", "on_owner_direction": True})
+        assert r.status_code in (401, 403), (who, r.status_code, r.text[:200])
+    with pytest.raises(people.RosterRefused, match="not approved by a person"):
+        people.change_platform_roster("coe_design", "retire", cid)
+    assert not (tmp_path / "platform_roster.json").exists()
+
+
+def test_g107r_a_centre_whose_officer_runs_in_every_cascade_is_not_a_charter(monkeypatch):
+    """The cascade's CoE tier reporting to each default officer runs in every cascade naming no roles: those centres
+    are not "charter only" (their own work is not claimed either: runs stays false)."""
+    swarm, seats = _cat()
+    by = {s["seat_id"]: s["executes"] for s in seats}
+    for sid in ("coe_engineering", "coe_finance", "coe_operations", "coe_legal", "coe_compliance"):
+        assert by[sid]["how"] == "runs as its officer's centre" and by[sid]["runs"] is False, sid
+    assert all(by[s["seat_id"]]["how"] != "charter only" for s in seats if s["tier"] == "coe")
+    monkeypatch.setattr(swarm, "_DEFAULT_CSUITE", [k for k in swarm._DEFAULT_CSUITE if k != "CTO"])
+    assert swarm.executes_now(next(s for s in seats if s["seat_id"] == "coe_engineering"))["how"] == "advises on request"
+    assert sum(1 for s in seats if s["executes"]["how"] == "charter only") == 26

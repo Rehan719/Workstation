@@ -140,6 +140,9 @@ async def delegate_task(req: DelegateRequest, user: dict | None = Depends(get_cu
     #  W659 - a request for a religious ruling is refused at this door as it is at the engines', before anything runs
     from agentic_core.religious_domain.composed_text import refuse_faith_ruling
     refuse_faith_ruling(f"{req.task} {req.context}", "delegation")
+    #  G107 review (FU-3122) - THE AI CEO CANNOT INSTRUCT IVVA: a caller-named agent is no longer run under the CEO's
+    #  delegation when it names an IVVA seat (its id or its title), before anything runs
+    refuse_ivva_under_ceo(req.agent_ids, "delegation")
     #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs: no run is kept
     from agentic_core.legal import specialist as _sp1744
     _help1744 = _sp1744.reserved_help(("the task", req.task), ("the context", req.context))
@@ -701,6 +704,8 @@ async def cascade_orchestration(req: CascadeRequest,
     #  carried a jurisprudence role and nothing between the request and the tiers asked what was being asked.
     from agentic_core.religious_domain.composed_text import refuse_faith_ruling as _refuse_ruling659
     _refuse_ruling659(req.mission, "mission")
+    #  G107 review (FU-3122) - no IVVA seat runs as an officer or a centre under the AI CEO's cascade
+    refuse_ivva_under_ceo(list(req.csuite_roles or []) + list(req.coe_specialisms or []), "cascade")
     #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs: a route's
     #  call only (an in-code cascade passes no user, W829, and carries an entity's own mission)
     if user is None or isinstance(user, dict):
@@ -1911,6 +1916,49 @@ _IVVA_SEATS: tuple = (
 _IVVA_APART = {"ivva_adversarial_refuter": ["ivva_slice_assessor"], "ivva_reproducer": ["ivva_slice_assessor"],
                "ivva_calibration_steward": ["ivva_slice_assessor", "ivva_adversarial_refuter"]}
 
+
+def names_ivva_seat(name) -> bool:
+    """G107 review (FU-3122): whether a caller-named agent or centre names the IVVA agency or one of its seats (its id,
+    or its title before any bracket, case and spacing ignored)."""
+    n = " ".join(str(name or "").replace("_", " ").split()).lower()
+    if not n:
+        return False
+    names = {IVVA_AGENCY}
+    for sid, title, _d, _i in _IVVA_SEATS:
+        names.add(sid.replace("_", " "))
+        names.add(" ".join(title.split(" (")[0].split()).lower())
+    return n in names or n.startswith(IVVA_AGENCY + " ")
+
+
+def refuse_ivva_under_ceo(names, where: str) -> None:
+    """The AI CEO cannot instruct IVVA (the Owner's decision 6 of 24 Dec): a delegation or a cascade that names an IVVA
+    seat is refused with 403 before anything runs."""
+    hit = next((str(x) for x in (names or []) if names_ivva_seat(x)), None)
+    if hit:
+        raise HTTPException(status_code=403, detail=(
+            f"'{hit[:60]}' names a seat of the IVVA agency, which reports to the Owner and the Board at arm's length: the "
+            f"AI CEO's {where} cannot instruct it. Nothing ran."))
+
+
+#  G107 review: WHAT A NEW ENTITY'S SWARM TEMPLATE CARRIES. The catalogue names 19 centres (facts.COE_UNITS); an entity
+#  is born with only the centres its template already gave it before G107 (Research is the Science centre and
+#  Commercial the Revenue centre), and every other centre of the catalogue LATENT: present, running nothing, until a
+#  person activates it (G109 designs each entity's organisation; pooled, latent and active roles). The repository
+#  cascade's re-run reads only the active list.
+ENTITY_TEMPLATE_COE: tuple = ("Science", "Design", "Engineering", "Revenue", "Compliance")
+ENTITY_LATENT_BASIS = ("latent: in the catalogue, running nothing for this entity until a person activates it (G109 "
+                       "designs each entity's organisation)")
+
+
+def entity_coe_template(units=None) -> dict:
+    """The CoE part of a new entity's swarm template, from the catalogue's centres (facts.COE_UNITS, which the caller
+    passes): the active centres and the catalogue's other centres, latent."""
+    from agentic_core import facts as _f
+    units = tuple(_f.COE_UNITS if units is None else units)
+    active = [c for c in ENTITY_TEMPLATE_COE if c in units]
+    return {"CoE": active, "CoE_latent": [c for c in units if c not in active],
+            "CoE_latent_basis": ENTITY_LATENT_BASIS}
+
 #  THE FUNCTIONS (the coverage matrix's rows): (n, function, group, owner seats, code in the tree, default, activation,
 #  ruling). The owner seats are the catalogue's; `code` names the tree's files, each measured for existence and for the
 #  census rows it owns. An EXCL row names no owner and carries its ruling; an H row is reserved to a person.
@@ -2015,6 +2063,20 @@ def executes_now(seat: dict) -> dict:
                     "basis": "in the cascade's default set: it and the CoE it drives run in every cascade naming no roles"}
         return {"runs": False, "how": "advises on request", "path": "route:POST /api/v1/swarm/delegate",
                 "basis": "engaged only when a person names it in a cascade or a delegation; no standing work runs"}
+    #  G107 review - a centre's tier runs with its officer: the cascade's "Centre of Excellence reporting to" an officer
+    #  (_run_officer) speaks for that officer's centres, in every cascade for the default set and when a person names
+    #  any other officer; no code engages a centre by its own key, so its own work is not claimed
+    if tier == "coe":
+        okey = next((a for a in _AGENTS if f"cascade_{a.lower()}" == seat.get("sponsor")), None)
+        if okey in _DEFAULT_CSUITE:
+            return {"runs": False, "how": "runs as its officer's centre", "path": "route:POST /api/v1/swarm/cascade",
+                    "basis": (f"the cascade's CoE tier reporting to the {_AGENTS[okey]['role']} runs in every cascade "
+                              "naming no roles and speaks for that officer's centres; no code engages this centre by "
+                              "its own key, so no work of its own runs")}
+        if okey:
+            return {"runs": False, "how": "advises on request", "path": "route:POST /api/v1/swarm/cascade",
+                    "basis": (f"the CoE tier reporting to the {_AGENTS[okey]['role']} runs only when a person names "
+                              "that officer in a cascade; no code engages this centre by its own key")}
     run = seat.get("runs_path")
     if run and run in _census_ids():
         return {"runs": True, "how": "runs", "path": run,

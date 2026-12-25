@@ -271,11 +271,28 @@ def _roster_changes() -> List[Dict[str, Any]]:
     return [c for c in read_json_strict(_platform_roster_path(), list, expect=list) if isinstance(c, dict)]
 
 
+def _resolve_holder(raw: Dict[str, str], seat_id: str) -> str:
+    """G107 review: the AI that finally holds a seat - a seat held with another seat is held by whoever holds that one
+    (A held with B, B held with C: one AI holds A, B and C), followed until it stops or repeats."""
+    cur, seen = seat_id, {seat_id}
+    while raw.get(cur) and raw[cur] not in seen:
+        cur = raw[cur]
+        seen.add(cur)
+    return cur
+
+
+def _raw_holders() -> Dict[str, str]:
+    holder: Dict[str, str] = {}
+    for c in _roster_changes():
+        if c.get("op") == "hold_with" and c.get("holder"):
+            holder[str(c.get("seat_id") or "")] = str(c["holder"])
+    return holder
+
+
 def platform_roster_seats() -> List[Dict[str, Any]]:
     """Workstation's own seats, read now from the one catalogue with the recorded roster changes applied in order:
     (seat_id, title, mandate, source, default kind, holder, state, executes)."""
     from agentic_core.api import swarm as _swarm
-    holder: Dict[str, str] = {}
     retired: set = set()
     for c in _roster_changes():
         sid = str(c.get("seat_id") or "")
@@ -283,11 +300,10 @@ def platform_roster_seats() -> List[Dict[str, Any]]:
             retired.add(sid)
         elif c.get("op") == "restore":
             retired.discard(sid)
-        elif c.get("op") == "hold_with" and c.get("holder"):
-            holder[sid] = str(c["holder"])
+    holder = _raw_holders()
     return [{"seat_id": s["seat_id"], "title": s["title"], "mandate": s["remit"], "source": "catalogue",
              "default": "platform_resource", "tier": s["tier"], "reporting_line": s["reporting_line"],
-             "holder": holder.get(s["seat_id"], s["seat_id"]),
+             "holder": _resolve_holder(holder, s["seat_id"]),
              "state": "retired" if s["seat_id"] in retired else s["default_state"],
              "executes": s["executes"]["how"]} for s in _swarm.catalogue()]
 
@@ -298,6 +314,8 @@ def _ratified_record(cca_id: str, seat_id: str, op: str) -> Dict[str, Any]:
     why = None
     if not isinstance(c, dict):
         why = f"No Change Control record '{str(cca_id)[:40]}' is kept."
+    elif c.get("vsb_id"):
+        why = f"Record {cca_id} is filed for the entity {str(c.get('vsb_id'))[:40]}, not for Workstation itself."
     elif c.get("change_type") != ROSTER_CHANGE_TYPE:
         why = f"Record {cca_id} is a {c.get('change_type')} change, not a platform_roster change."
     elif _cca.effective_tier(c) not in ("HIGH", "CRITICAL"):
@@ -331,8 +349,13 @@ def change_platform_roster(seat_id: str, op: str, cca_id: str, holder: Optional[
         if any(c.get("cca_id") == cca_id for c in changes):
             raise RosterRefused(f"Record {cca_id} was already applied to the roster. Nothing was written.")
         if op == "hold_with":
-            now = {s["seat_id"]: s["holder"] for s in platform_roster_seats()}
-            now[seat_id] = now.get(holder, holder)
+            #  G107 review - the whole chain: every seat whoever finally holds it, with this change made (a seat already
+            #  holding others brings them along), so a pair kept apart is never joined through a third seat
+            raw = _raw_holders()
+            if _resolve_holder(raw, holder) == seat_id:
+                raise RosterRefused(f"{holder} is already held with {seat_id}. Nothing was written.")
+            raw[seat_id] = holder
+            now = {i: _resolve_holder(raw, i) for i in ids}
             apart = _swarm.holders_apart(now, seats)
             if apart:
                 raise RosterRefused(f"{apart[0]}. Nothing was written.")

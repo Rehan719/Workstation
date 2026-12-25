@@ -61137,7 +61137,7 @@
     "agentic_core/api/swarm.py#catalogue coe_business_development"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61145,7 +61145,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "A"
   },
   {
@@ -61157,7 +61157,7 @@
     "agentic_core/api/swarm.py#catalogue coe_compliance"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61165,7 +61165,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "runs as its officer's centre",
    "default_state": "A"
   },
   {
@@ -61197,7 +61197,7 @@
     "agentic_core/api/swarm.py#catalogue coe_customer"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61205,7 +61205,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "A"
   },
   {
@@ -61237,7 +61237,7 @@
     "agentic_core/api/swarm.py#catalogue coe_data"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61245,7 +61245,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "L"
   },
   {
@@ -61257,7 +61257,7 @@
     "agentic_core/api/swarm.py#catalogue coe_design"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61265,7 +61265,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "A"
   },
   {
@@ -61277,7 +61277,7 @@
     "agentic_core/api/swarm.py#catalogue coe_engineering"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61285,7 +61285,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "runs as its officer's centre",
    "default_state": "A"
   },
   {
@@ -61297,7 +61297,7 @@
     "agentic_core/api/swarm.py#catalogue coe_finance"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61305,7 +61305,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "runs as its officer's centre",
    "default_state": "A"
   },
   {
@@ -61337,7 +61337,7 @@
     "agentic_core/api/swarm.py#catalogue coe_integration"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61345,7 +61345,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "P"
   },
   {
@@ -61357,7 +61357,7 @@
     "agentic_core/api/swarm.py#catalogue coe_knowledge"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61365,7 +61365,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "A"
   },
   {
@@ -61377,7 +61377,7 @@
     "agentic_core/api/swarm.py#catalogue coe_legal"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61385,7 +61385,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "runs as its officer's centre",
    "default_state": "A"
   },
   {
@@ -61417,7 +61417,7 @@
     "agentic_core/api/swarm.py#catalogue coe_marketing"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61425,7 +61425,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "A"
   },
   {
@@ -61437,7 +61437,7 @@
     "agentic_core/api/swarm.py#catalogue coe_native_ai"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61445,7 +61445,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "A"
   },
   {
@@ -61457,7 +61457,7 @@
     "agentic_core/api/swarm.py#catalogue coe_operations"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61465,7 +61465,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "runs as its officer's centre",
    "default_state": "A"
   },
   {
@@ -61477,7 +61477,7 @@
     "agentic_core/api/swarm.py#catalogue coe_people_operations"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61485,7 +61485,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "L"
   },
   {
@@ -61517,7 +61517,7 @@
     "agentic_core/api/swarm.py#catalogue coe_product"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61525,7 +61525,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "A"
   },
   {
@@ -61537,7 +61537,7 @@
     "agentic_core/api/swarm.py#catalogue coe_quality"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61545,7 +61545,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "A"
   },
   {
@@ -61557,7 +61557,7 @@
     "agentic_core/api/swarm.py#catalogue coe_revenue"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61565,7 +61565,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "L"
   },
   {
@@ -61577,7 +61577,7 @@
     "agentic_core/api/swarm.py#catalogue coe_science"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61585,7 +61585,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "L"
   },
   {
@@ -61597,7 +61597,7 @@
     "agentic_core/api/swarm.py#catalogue coe_security"
    ],
    "exists": true,
-   "reached": "not reached",
+   "reached": "POST /api/v1/swarm/cascade",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61605,7 +61605,7 @@
    "nature": "not classified",
    "tier": "coe",
    "reporting_line": "executive",
-   "role_executes": "charter only",
+   "role_executes": "advises on request",
    "default_state": "L"
   },
   {
@@ -72298,6 +72298,7 @@
      "route_group:agentic_core/api/intelligence.py",
      "route_group:agentic_core/api/pricing.py",
      "route_group:agentic_core/api/resource_fabric.py",
+     "route_group:agentic_core/api/swarm.py",
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/interop/agui/adapter.py",
@@ -79828,6 +79829,7 @@
      "agentic_core/api/intelligence.py",
      "agentic_core/api/pricing.py",
      "agentic_core/api/resource_fabric.py",
+     "agentic_core/api/swarm.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
