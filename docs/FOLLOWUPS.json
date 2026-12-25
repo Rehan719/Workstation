@@ -53243,6 +53243,24 @@
       "note": "",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2
+    },
+    {
+      "id": "FU-3154",
+      "title": "P18.4's remainder after G110a, left to G110b: the seat's own composition, standing duties, the hub, IVVA findings, the threat-model rows",
+      "why": "G110a (P18.4 part 1) departures, named so that G110b takes them: (a) the run composes on the native floor over the commission's need, not through the fabric resources the seat plays (at most _MAX_AGENTS_PER_RUN, each with served_by; wave4 FU-4162's rest, the role's lessons as material); the seat's admitted capabilities are recorded only, and its status says so; (b) clause 1, each active role's standing duties enqueued by the heartbeat on their cadence as commissions of kind organisation with source role_duty, while the Owner's switch is on; (c) the Agent Hub handoff filed by a person as an assignment, nothing executing a hub record by itself; (d) clause 6, an IVVA finding as an assignment to its owning role, which cannot close it; (e) THREAT_MODEL's LLM01 and LLM06 rows for this path and the attack census legs; (f) the review seat the catalogue names (G110a keeps it a person's seat; no catalogue field names one); (g) the budget is a declared token reservation (role_run.SEAT_BUDGET), the native floor not metering tokens. ACCEPT: G110b lands (a)-(e) with each clause driven red by its guard; (f) and (g) built or recorded as the Owner rules.",
+      "source": "G110a review 2",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/role_run.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

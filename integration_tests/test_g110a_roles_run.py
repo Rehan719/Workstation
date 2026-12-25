@@ -305,3 +305,14 @@ def test_g110ar1_an_opener_whose_access_is_revoked_after_the_open_runs_nothing(c
         assert A.read_all(ea)[0]["output"] is None
     finally:
         _done(W)
+
+
+# ══ G110a review 2: what G110a leaves to G110b is named in an open row of P18.4, never only in a commit message ═══
+def test_g110a_review2_the_remainder_left_to_g110b_is_an_open_row():
+    reg = json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    rows = [r for r in reg["items"] if isinstance(r, dict) and r.get("slot") == "P18.4" and r.get("status") == "open"
+            and "G110b" in str(r.get("title")) + str(r.get("why"))]
+    said = " ".join(str(r.get("why")) for r in rows)
+    for word in ("_MAX_AGENTS_PER_RUN", "role_duty", "Agent Hub", "IVVA finding", "LLM01", "LLM06",
+                 "recorded only", "review seat the catalogue names", "SEAT_BUDGET"):
+        assert word in said, f"P18.4's remainder after G110a does not name {word!r} in an open row"
