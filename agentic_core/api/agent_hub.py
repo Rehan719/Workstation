@@ -1295,7 +1295,11 @@ def _handoff_file(handoff_id: str, user) -> Path | None:
                 return None                      # another person's work-order is one that does not exist
             #  G110b review 1 - an administrator reads every work-order, but files only their own as an assignment: one
             #  another person filed (or a legacy record of sign-in off) is, to this op, one that does not exist
-            if auth_enabled() and (owner is None or not isinstance(user, dict) or owner != user.get("username")):
+            #  PR 500 (W3101 H1): the filer is read by account id from the name the record carries, at the time it was
+            #  made (auth/owner_ids.py), never by comparing the name by hand
+            from agentic_core.auth.owner_ids import account_for_name, account_id_of
+            _filer = account_for_name(owner, rec.get("created_at") or f.stat().st_mtime)[0] if owner else None
+            if auth_enabled() and (_filer is None or not isinstance(user, dict) or _filer != account_id_of(user)):
                 return None
             return f
     return None
