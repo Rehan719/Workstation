@@ -51665,10 +51665,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3458",
       "note": "",
-      "slot_source": "G106 charters P18.3 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.3 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G109 (W3458, landed 2026-12-25): every ACCEPT clause of P18.3 is driven red by G109's guards with a blind seen red: (1) test_g109_fu3142_two_concepts_ and test_g109_fu3145_ (B1, B6, B16); (2) test_g109_fu3142_the_same_record_ (B2); (3) test_g109_fu3147_a_machine_is_refused_403_ and test_g109r1_ (B12); (4) test_g109_a_religion_domain_entity_keeps_a8s_executive_board_ (B15, B17); (5) test_g109_fu3144_an_entity_made_before_reads_unchanged (B9) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3079",
@@ -52988,11 +52993,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3458",
       "note": "",
       "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G109 (W3458, landed 2026-12-25): built, both reviews in; its ACCEPT held by test_g109_fu3142_ (four guards; blinds B1-B4 seen red, S/plan/G109.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3143",
@@ -53006,11 +53016,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3458",
       "note": "",
       "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G109 (W3458, landed 2026-12-25): built, both reviews in; its ACCEPT held by test_g109_fu3143_three_states_defined_once_and_pools_never_hold_a_pair_kept_apart (blind B5); the item's pooled-run clause is G110's, as the row says Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3144",
@@ -53027,11 +53042,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3458",
       "note": "",
       "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G109 (W3458, landed 2026-12-25): built, both reviews in; its ACCEPT held by test_g109_fu3144_ (three guards; blinds B6-B9, B18-B20) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3145",
@@ -53046,11 +53066,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3458",
       "note": "",
       "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G109 (W3458, landed 2026-12-25): built, both reviews in; its ACCEPT held by test_g109_fu3145_the_delivery_stages_are_composed_for_the_entity_not_the_fixed_four (blinds B6, B16) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3146",
@@ -53066,11 +53091,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3458",
       "note": "",
       "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G109 (W3458, landed 2026-12-25): built, both reviews in; its ACCEPT held by test_g109_fu3146_ and test_g109_review2_a_person_filling_a_seat_through_the_route_ (blind B10; review 2's blind) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3147",
@@ -53085,16 +53115,21 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3458",
       "note": "",
       "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G109 (W3458, landed 2026-12-25): built, both reviews in; its ACCEPT held by test_g109_fu3147_ and test_g109r1_ (blinds B11-B13) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3148",
       "title": "A role made latent is kept with its history, never deleted; the registers hold the design's routes and store",
-      "why": "G109 (P18.3): no act removes a role from a design; the Board is the entity's own record and is not moved (A.8's executive board kept for a Religion-domain entity; the religion role advises and gives no ruling); the three routes are census rows and org/organisation_designs.json is in the retention register. ACCEPT: after active, pooled and latent the role is present with three history entries; the census and retention checks pass. DEPARTURE (review 2): retiring a role through P3.26's turnover (wave 4's FU-4156) is not built here; a role is kept with its history instead.",
+      "why": "G109 (P18.3): no act removes a role from a design; the Board is the entity's own record and is not moved (A.8's executive board kept for a Religion-domain entity; the religion role advises and gives no ruling); the three routes are census rows and org/organisation_designs.json is in the retention register. ACCEPT: after active, pooled and latent the role is present with three history entries; the census and retention checks pass. DEPARTURE (review 2): retiring a role through P3.26's turnover (wave 4's draft row 4156) is not built here; a role is kept with its history instead.",
       "source": "G109 (P18.3, Organisation 5)",
       "found": "2026-12-25",
       "files": [
@@ -53104,11 +53139,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.3",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3458",
       "note": "",
       "slot_source": "P18.3 is G109's item (chartered by G106, which lands first); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G109 (W3458, landed 2026-12-25): built, both reviews in; its ACCEPT held by test_g109_fu3147_a_role_is_activated_only_by_the_owners_act_with_its_record (blind B14) and the census and retention checks Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

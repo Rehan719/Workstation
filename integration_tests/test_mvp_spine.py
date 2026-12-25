@@ -66397,7 +66397,7 @@ def test_w707_the_journey_the_stream_and_the_change_record_say_what_their_siblin
     swarm = [e for e in events if e.get("stage") == "swarm"]
     assert len(swarm) == 1, [e.get("stage") for e in events]
     #  CHANGED ON PURPOSE (round G109, P18.3, 2026-12-25): the stream's swarm is composed for the entity now, and its
-    #  event says so; the fixed-stages sentence stays for a birth the designer could not read (test_g109_fu5103_)
+    #  event says so; the fixed-stages sentence stays for a birth the designer could not read (test_g109_fu3145_)
     assert swarm[0]["data"]["swarm_is_template"] is False and swarm[0]["data"]["cascade_id"], swarm[0]
     assert "composed for this entity from its own record" in swarm[0]["content"], swarm[0]["content"]
     assert swarm[0]["data"]["design_digest"]
@@ -105087,8 +105087,8 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  asset of that entity only (test_g132_ drives another entity's asset id and another person's entity to 404)
     HELD_G132 = {("POST", "/api/v1/assets/entities/{vsb_id}/{asset_id}/records"): ("test_g132",)}
     #  CHANGED ON PURPOSE (2026-12-25, round G109, P18.3): the owner's act on one role of an entity's organisation
-    #  design, behind the entity's owner check (test_g109_fu5105_ drives another person's 404 and a machine's 403)
-    HELD_G109 = {("POST", "/api/v1/org/{vsb_id}/design/roles/{seat_id}"): ("test_g109_fu5105",)}
+    #  design, behind the entity's owner check (test_g109_fu3147_ drives another person's 404 and a machine's 403)
+    HELD_G109 = {("POST", "/api/v1/org/{vsb_id}/design/roles/{seat_id}"): ("test_g109_fu3147",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109))
     assert mixed == HELD_ALL, (

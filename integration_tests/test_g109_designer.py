@@ -70,7 +70,7 @@ def store(monkeypatch, tmp_path):
 
 
 # ══ FU-3142: the designer reads the record and the catalogue ═════════════════════════════════════════════════════
-def test_g109_fu5100_two_concepts_yield_measurably_different_structures():
+def test_g109_fu3142_two_concepts_yield_measurably_different_structures():
     from agentic_core.api import swarm
     from agentic_core.org import design
     a, b = design.design(_rec(BAKERY)), design.design(_rec(TUTORS))
@@ -89,7 +89,7 @@ def test_g109_fu5100_two_concepts_yield_measurably_different_structures():
     assert {"cascade_cto", "cascade_caio", "cascade_education"} <= _active(b) and "cascade_cfo" not in _active(b)
 
 
-def test_g109_fu5100_the_same_record_gives_the_same_design_and_digest():
+def test_g109_fu3142_the_same_record_gives_the_same_design_and_digest():
     from agentic_core.org import design
     one, two = design.design(_rec(BAKERY)), design.design(_rec(BAKERY))
     assert one == two and one["digest"] == two["digest"] == design.digest(one)
@@ -99,7 +99,7 @@ def test_g109_fu5100_the_same_record_gives_the_same_design_and_digest():
     assert one["model"] is None and "no model is called" in one["how"]
 
 
-def test_g109_fu5100_every_reason_is_the_records_own_and_silence_is_not_stated():
+def test_g109_fu3142_every_reason_is_the_records_own_and_silence_is_not_stated():
     from agentic_core.org import design
     for c in (BAKERY, TUTORS):
         rec = _rec(c)
@@ -121,7 +121,7 @@ def test_g109_fu5100_every_reason_is_the_records_own_and_silence_is_not_stated()
     assert "not stated" in bare["stages"][-1]["instruction"]
 
 
-def test_g109_fu5100_the_design_names_no_person_and_carries_no_contact_detail():
+def test_g109_fu3142_the_design_names_no_person_and_carries_no_contact_detail():
     import re
     from agentic_core.org import design
     blob = json.dumps(design.design(_rec(BAKERY)))
@@ -129,7 +129,7 @@ def test_g109_fu5100_the_design_names_no_person_and_carries_no_contact_detail():
 
 
 # ══ FU-3143: the three states, and pooling never across a pair kept apart ═════════════════════════════════════════
-def test_g109_fu5101_three_states_defined_once_and_pools_never_hold_a_pair_kept_apart():
+def test_g109_fu3143_three_states_defined_once_and_pools_never_hold_a_pair_kept_apart():
     from agentic_core.api import swarm
     from agentic_core.org import design
     seats = swarm.catalogue()
@@ -154,7 +154,7 @@ def test_g109_fu5101_three_states_defined_once_and_pools_never_hold_a_pair_kept_
 
 
 # ══ FU-3144: birth writes the design; the roster and the cascade read it ══════════════════════════════════════════
-def test_g109_fu5102_birth_writes_the_design_and_the_roster_and_swarm_config_read_it(client):
+def test_g109_fu3144_birth_writes_the_design_and_the_roster_and_swarm_config_read_it(client):
     from agentic_core.api import people
     vid = _establish(client, BAKERY)
     e = _load(vid)
@@ -179,7 +179,7 @@ def test_g109_fu5102_birth_writes_the_design_and_the_roster_and_swarm_config_rea
     assert g["designed"] is True and g["design"]["digest"] == d["digest"]
 
 
-def test_g109_fu5102_a_cascade_scoped_to_the_entity_engages_its_active_officers(client, monkeypatch):
+def test_g109_fu3144_a_cascade_scoped_to_the_entity_engages_its_active_officers(client, monkeypatch):
     from agentic_core.api import swarm
     vid = _establish(client, TUTORS)
     seen = {}
@@ -202,7 +202,7 @@ def test_g109_fu5102_a_cascade_scoped_to_the_entity_engages_its_active_officers(
     assert seen["roles"] == ["CFO"]
 
 
-def test_g109_fu5102_an_entity_made_before_reads_unchanged(client, store):
+def test_g109_fu3144_an_entity_made_before_reads_unchanged(client, store):
     from agentic_core.api import board, people, swarm, vsb
     from agentic_core.org import design
     vid = f"vsb-g109-old-{uuid.uuid4().hex[:6]}"
@@ -224,7 +224,7 @@ def test_g109_fu5102_an_entity_made_before_reads_unchanged(client, store):
 
 
 # ══ FU-3145: the delivery stages composed for the entity ══════════════════════════════════════════════════════════
-def test_g109_fu5103_the_delivery_stages_are_composed_for_the_entity_not_the_fixed_four(client):
+def test_g109_fu3145_the_delivery_stages_are_composed_for_the_entity_not_the_fixed_four(client):
     from agentic_core.api import resource_fabric as rf
     fixed = [(s["role"], s["instruction"]) for s in rf.PLATFORM_DELIVERY_STAGES]
     got = []
@@ -247,7 +247,7 @@ def test_g109_fu5103_the_delivery_stages_are_composed_for_the_entity_not_the_fix
 
 
 # ══ FU-3146: the growth re-read proposes, never applies ═══════════════════════════════════════════════════════════
-def test_g109_fu5104_a_reread_on_a_recorded_change_proposes_and_applies_nothing(client, store, monkeypatch, tmp_path):
+def test_g109_fu3146_a_reread_on_a_recorded_change_proposes_and_applies_nothing(client, store, monkeypatch, tmp_path):
     from agentic_core.api import people
     from agentic_core.org import design
     vid = _establish(client, BAKERY)
@@ -289,7 +289,7 @@ def _cca(vid, seat, change_type="vsb_evolution", status="approved", entity=None,
     return cid
 
 
-def test_g109_fu5105_a_role_is_activated_only_by_the_owners_act_with_its_record(client, store):
+def test_g109_fu3147_a_role_is_activated_only_by_the_owners_act_with_its_record(client, store):
     from agentic_core.org import design
     vid = _establish(client, BAKERY)
     url = f"/api/v1/org/{vid}/design/roles/cascade_chro"
@@ -323,7 +323,7 @@ def test_g109_fu5105_a_role_is_activated_only_by_the_owners_act_with_its_record(
     assert swarm.holders_apart(holders) == []
 
 
-def test_g109_fu5105_a_machine_is_refused_403_and_another_persons_entity_is_404(client, store, monkeypatch):
+def test_g109_fu3147_a_machine_is_refused_403_and_another_persons_entity_is_404(client, store, monkeypatch):
     from agentic_core.auth import core, review_accounts as ra
     from agentic_core.org import design
     from agentic_core.auth import loop_principals as lp
@@ -432,11 +432,11 @@ def test_g109r1_an_issued_key_is_refused_403_even_the_owners(client, store, monk
 def test_g109_review2_each_departure_from_the_item_is_said_on_its_row():
     rows = {r["id"]: r for r in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
             if r.get("id") in ("FU-3143", "FU-3146", "FU-3148")}
-    #  wave4 FU-4152's ACCEPT (a pooled role's run writes only to the requesting entity): no pooled run exists yet
+    #  wave4's draft row 4152's ACCEPT (a pooled role's run writes only to the requesting entity): no pooled run exists yet
     assert "not built here" in rows["FU-3143"]["why"] and "G110" in rows["FU-3143"]["why"], rows["FU-3143"]["why"]
-    #  wave4 FU-4154: a proposal filed as a commission, by a periodic job kind
+    #  wave4's draft row 4154: a proposal filed as a commission, by a periodic job kind
     assert "not a commission" in rows["FU-3146"]["why"], rows["FU-3146"]["why"]
-    #  wave4 FU-4156: retiring a role through P3.26's turnover
+    #  wave4's draft row 4156: retiring a role through P3.26's turnover
     assert "P3.26" in rows["FU-3148"]["why"] and "not built here" in rows["FU-3148"]["why"], rows["FU-3148"]["why"]
 
 
