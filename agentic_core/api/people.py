@@ -313,7 +313,7 @@ def _raw_holders() -> Dict[str, str]:
 def platform_roster_seats() -> List[Dict[str, Any]]:
     """Workstation's own seats, read now from the one catalogue with the recorded roster changes applied in order:
     (seat_id, title, mandate, source, default kind, holder, state, executes)."""
-    from agentic_core.api import swarm as _swarm
+    from agentic_core.org import design as _design_once      # the one catalogue (read once in a duties run)
     retired: set = set()
     for c in _roster_changes():
         sid = str(c.get("seat_id") or "")
@@ -326,7 +326,7 @@ def platform_roster_seats() -> List[Dict[str, Any]]:
              "default": "platform_resource", "tier": s["tier"], "reporting_line": s["reporting_line"],
              "holder": _resolve_holder(holder, s["seat_id"]),
              "state": "retired" if s["seat_id"] in retired else s["default_state"],
-             "executes": s["executes"]["how"]} for s in _swarm.catalogue()]
+             "executes": s["executes"]["how"]} for s in _design_once.catalogue_now()]
 
 
 def _ratified_record(cca_id: str, seat_id: str, op: str) -> Dict[str, Any]:

@@ -168,8 +168,7 @@ def role_states(vsb: Dict[str, Any]) -> Dict[str, Optional[str]]:
     rec = _design.current(vsb) if isinstance(vsb, dict) else None
     if rec is not None:
         return {r["seat_id"]: r.get("state") for r in rec.get("roles") or []}
-    from agentic_core.api import swarm as _swarm
-    return {s["seat_id"]: DEFAULT_STATE.get(s.get("default_state")) for s in _swarm.catalogue()}
+    return {s["seat_id"]: DEFAULT_STATE.get(s.get("default_state")) for s in _design.catalogue_now()}
 
 
 def _day(at: Any) -> str:

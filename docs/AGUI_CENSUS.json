@@ -71,7 +71,7 @@
  "totals": {
   "yes": 13,
   "no": 0,
-  "not_streaming": 347
+  "not_streaming": 349
  },
  "religion_children": {
   "about": "P17.16 ACCEPT (2): the religion, Qur'an and children's pages, each held to the label, Arabic and interrupt rules (see the script); 'applies when built': no page of the set streams today",
@@ -176,6 +176,7 @@
   {"path": "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/CustomersPanel.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/enterprise/EntityAssetsPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/EntityBooksView.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/FundingPanel.tsx", "agui": "not_streaming"},
@@ -185,6 +186,7 @@
   {"path": "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/PostingReversal.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/enterprise/ServiceIdentityPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/governance/CommissionTrace.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/governance/LoopPanel.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/immersive/Articulation.tsx", "agui": "not_streaming"},
