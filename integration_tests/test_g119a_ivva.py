@@ -353,3 +353,54 @@ def test_g119ar1_auto_ivva_is_turned_on_by_the_owners_session_never_by_an_issued
     assert client.post("/api/v1/heartbeat/configure", headers=K,
                        json={"job_switches": {"auto_ivva": False}}).status_code == 200
     assert heartbeat.job_switch("auto_ivva") is False
+
+
+# ══ G119a review 2: the answer files, the class table and the acceptance rule are reused, never retyped ══════════════
+def test_g119a_review2_a_packet_never_carries_any_answer_file_and_the_rules_are_the_registers_own(iv, monkeypatch,
+                                                                                                  tmp_path):
+    """A packet listing ANY of the audit's answer files (scripts/tester_sandbox.py ANSWER_FILES, their one tuple) is
+    refused: three of eleven were held, so a calibration's results, the tester set or an instrument's holdouts passed.
+    A sealed record's class is kept by evidence_index's own CLASS_FROM (E7 only for a certifying outside document), and
+    the acceptance check reads the assurance graph's own rule, not a looser copy of it."""
+    import importlib.util
+    from agentic_core.ivva import requests as R
+    from agentic_core.ivva import worker
+    spec = importlib.util.spec_from_file_location("_g119ar2_sb", ROOT / "scripts" / "tester_sandbox.py")
+    sb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sb)
+    assert tuple(a.rstrip("/") for a in R.ANSWER_FILES) == tuple(a.rstrip("/") for a in sb.ANSWER_FILES)
+    head = "c" * 40
+    for a in sb.ANSWER_FILES:
+        for rel in (a, a.rstrip("/") + "/x.json"):
+            with pytest.raises(R.RequestRefused):
+                R.validate({"kind": "assess", "commit": head, "slices": ["ivva"], "packet": [rel]})
+    R.validate({"kind": "assess", "commit": head, "slices": ["ivva"], "packet": ["docs/IVVA_ACCEPTANCE.json"]})
+    #  a sealed record: its class by the index's own table
+    monkeypatch.setattr(worker, "returns_dir", lambda: tmp_path / "returns")
+    (tmp_path / "returns").mkdir()
+
+    def sealed(rec):
+        raw = json.dumps({**rec, "commit": head}).encode()
+        dg = hashlib.sha256(raw).hexdigest()
+        (tmp_path / "returns" / f"{dg}.json").write_bytes(raw)
+        return dg
+    assert worker.ingest(sealed({"record_kind": "attack_census", "class": "E2"}))["class"] == "E2"
+    assert worker.ingest(sealed({"record_kind": "external_document", "class": "E7",
+                                 "doc_kind": "certificate"}))["class"] == "E7"
+    for rec in ({"record_kind": "external_document", "class": "E7", "doc_kind": "letter"},
+                {"record_kind": "guard", "class": "E3"}, {"record_kind": "no_such_kind", "class": "E1"}):
+        with pytest.raises(R.RequestRefused):
+            worker.ingest(sealed(rec))
+    #  the acceptance check: the graph's own rule (a test naming no negative is found)
+    root = tmp_path / "root"
+    (root / "scripts").mkdir(parents=True)
+    (root / "docs").mkdir()
+    shutil.copy(ROOT / "scripts" / "assurance_graph.py", root / "scripts" / "assurance_graph.py")
+    shutil.copy(ROOT / "docs" / "FOLLOWUPS.json", root / "docs" / "FOLLOWUPS.json")
+    (root / "integration_tests").symlink_to(ROOT / "integration_tests", target_is_directory=True)
+    doc = json.loads((ROOT / "docs" / "IVVA_ACCEPTANCE.json").read_text(encoding="utf-8"))
+    assert worker.acceptance_owned(ROOT) == []                     # the tree, as the graph reads it
+    doc["tests"][0]["negative"] = ""
+    (root / "docs" / "IVVA_ACCEPTANCE.json").write_text(json.dumps(doc), encoding="utf-8")
+    found = worker.acceptance_owned(root)
+    assert [f for f in found if "names no negative" in f["detail"]], found

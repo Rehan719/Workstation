@@ -85419,6 +85419,7 @@
     "file": "agentic_core/ivva/worker.py",
     "is": null,
     "imports": [
+     "agentic_core/api/registers.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
      "agentic_core/ivva/agency.py",

@@ -55,6 +55,14 @@ NOT_IN_THE_IMAGE = {
     "scripts/tester_sandbox.py": ("the lab runs only on a development worker, never the release machine "
                                   "(agentic_core/lab/runner.py refuses before anything is made); without it _script says "
                                   "this installation does not hold it, and no arm is made"),
+    #  G119a review 2 (P18.12) - IVVA's worker, the Owner's command on a development machine, reads the assurance graph's
+    #  acceptance rule and the evidence index's class table from their scripts (reused, never retyped); the server runs
+    #  no IVVA job, so the image holds neither
+    "scripts/assurance_graph.py": ("IVVA's worker runs only on a development machine (python -m agentic_core.ivva."
+                                   "worker); without it _script says this installation does not hold it, and the "
+                                   "ivva_acceptance check is said not run"),
+    "scripts/evidence_index.py": ("IVVA's worker runs only on a development machine; without it _script says this "
+                                  "installation does not hold it, and an ingest is refused with no class kept"),
     #  W1502 - probed from the working folder; the route already said it in words
     "_archive": ("the archive of retired code and documents is not shipped (.dockerignore leaves _archive/ out); GET "
                  "/api/v154/constitution/articles says the canon was moved to the archive, and parses nothing"),

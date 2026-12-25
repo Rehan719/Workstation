@@ -76,34 +76,30 @@ def run_script(root: pathlib.Path, rel: str, args) -> List[Dict[str, Any]]:
         {"title": f"{rel} failed and printed no line", "detail": done.stderr.strip()[-600:]}]
 
 
+def _held(load):
+    """A script read as a module through the one loader (agentic_core/api/registers.py _script), here on the development
+    machine (G119a review 2: the registers' own rules are reused, never retyped)."""
+    from agentic_core.api import registers as _reg
+    try:
+        return load(_reg)
+    except _reg.NotHeld as e:
+        raise C.NotRun(f"{e}, so the check did not run")
+
+
 def acceptance_owned(root: pathlib.Path) -> List[Dict[str, Any]]:
-    """docs/IVVA_ACCEPTANCE.json's 25 tests: each owned (its guards existing in integration_tests/, or a round, the
-    suite, or an after-launch move with its trigger), as the assurance graph's rule reads them."""
+    """docs/IVVA_ACCEPTANCE.json's 25 tests, each owned, by the assurance graph's own rule
+    (scripts/assurance_graph.py acceptance_problems, the census's one reading): each problem it names is a finding."""
     p = root / "docs" / "IVVA_ACCEPTANCE.json"
     if not p.is_file():
         raise C.NotRun("docs/IVVA_ACCEPTANCE.json is not on this machine, so the check did not run")
-    tests = (json.loads(p.read_text(encoding="utf-8")) or {}).get("tests") or []
-    names = set()
-    for f in sorted((root / "integration_tests").glob("*.py")):
-        names |= set(re.findall(r"^\s*(?:async\s+)?def (test_\w+)\s*\(", f.read_text(encoding="utf-8",
-                                                                                   errors="ignore"), re.M))
-    out = []
-    if len(tests) != 25:
-        out.append({"title": f"IVVA_ACCEPTANCE holds {len(tests)} tests, not 25",
-                    "detail": "the 25 IVVA acceptance tests are the agency's own; one went or one was added"})
-    for t in tests:
-        o = t.get("owner") or {}
-        guards = [g for g in (o.get("guards") or []) if isinstance(g, str)]
-        missing = [g for g in guards if not any(n.startswith(g) for n in names)]
-        owned = bool(guards) or o.get("round") is not None or str(o.get("suite") or "").strip() != "" or \
-            (o.get("after_launch") is not None and str(o.get("trigger") or "").strip() != "")
-        if not owned or missing:
-            out.append({"title": f"IVVA acceptance test {t.get('n')} is not owned"
-                                 + (" by a guard that exists" if missing else ""),
-                        "detail": f"test {t.get('n')} ({str(t.get('test'))[:120]}): "
-                                  + (f"its guards {missing} name no test function" if missing else
-                                     "it names no guard, round, suite or after-launch trigger")})
-    return out
+    g = _held(lambda r: r._script("assurance_graph"))
+    try:
+        register = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+        doc = json.loads(p.read_text(encoding="utf-8")) or {}
+    except (OSError, ValueError) as e:
+        raise C.NotRun(f"the acceptance census or the register could not be read ({e.__class__.__name__})")
+    return [{"title": f"IVVA acceptance: {pr}"[:200], "detail": pr[:600]}
+            for pr in g.acceptance_problems(doc, g.guard_names(root), register)]
 
 
 READS = {"acceptance_owned": acceptance_owned}
@@ -167,9 +163,17 @@ def ingest(digest: Any) -> Dict[str, Any]:
     except (UnicodeDecodeError, ValueError):
         raise R.RequestRefused("the sealed record is not JSON")
     cls, kind = rec.get("class"), rec.get("record_kind")
-    if cls not in CLASSES or kind not in R.MAY_CARRY or cls not in R.MAY_CARRY[kind]:
+    try:
+        ei = _held(lambda r: r._script("evidence_index"))     # CLASS_FROM, the index's one table (G119a review 2)
+    except C.NotRun:
+        raise R.RequestRefused("scripts/evidence_index.py is not on this machine, so no class is kept")
+    may = (ei.CLASS_FROM.get(kind) or {}).get("classes") or () if isinstance(kind, str) else ()
+    if cls not in CLASSES or cls not in may:
         raise R.RequestRefused(f"a {kind!r} record may not carry {cls!r} (E4 only from a reproduction, E5 a "
                                f"calibration result, E6-E7 the Owner's outside document)")
+    if kind == "external_document" and (cls == "E7") != any(
+            k in str(rec.get("doc_kind") or "").lower() for k in ei.CERTIFYING_KINDS):
+        raise R.RequestRefused("E7 only for a certifying kind of outside document; any other outside document is E6")
     at = rec.get("commit")
     if not isinstance(at, str) or not COMMIT.fullmatch(at):
         raise R.RequestRefused("a sealed record names the exact commit it measured")

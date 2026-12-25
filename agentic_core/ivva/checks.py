@@ -35,7 +35,8 @@ CHECKS: Dict[str, Dict[str, Any]] = {
     "organisation_coverage": {"what": "every function of the coverage matrix is owned and the matrix is current "
                                       "(scripts/organisation_coverage.py --check)", "seat": "ivva_slice_assessor",
                               "class": "E1", "script": ("scripts/organisation_coverage.py", ("--check",))},
-    "ivva_acceptance": {"what": "each of IVVA_ACCEPTANCE's 25 tests is owned, its guards existing",
+    "ivva_acceptance": {"what": "each of IVVA_ACCEPTANCE's 25 tests is owned, its guards existing "
+                                "(scripts/assurance_graph.py's own rule)",
                         "seat": "ivva_chief_verification_officer", "class": "E1", "reads": "acceptance_owned"},
 }
 
