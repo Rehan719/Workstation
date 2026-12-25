@@ -1981,7 +1981,7 @@ def _entity_appdata(vsb: dict) -> dict:
     # Phone app, which are public surfaces exactly like the website.
     concept = _public_prose(concept)
     challenge = _public_prose(challenge)
-    return {
+    out = {
         "name": name, "domain": domain, "realm": realm, "challenge": challenge,
         "concept": concept[:1500],
         #  W615 (FU-486) — vision / mission only when the Owner wrote them; the problem statement is named as one
@@ -2007,6 +2007,10 @@ def _entity_appdata(vsb: dict) -> dict:
                         f"repository."),
         **_kit_appdata(vsb),
     }
+    #  G116 review 2 - data.json is served beside the kit's page, so it leaves out what the page leaves out of the
+    #  record whoever wrote it: children named in an adults-only courses app, clinical content in a care-type app
+    from agentic_core.vbs import kits as _kits
+    return _kits.omit_left_out(vsb, out)
 
 
 def _kit_appdata(vsb: dict) -> dict:

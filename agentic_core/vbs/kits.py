@@ -304,6 +304,22 @@ def left_out(vsb: Dict[str, Any], text: str, status: str) -> Optional[str]:
     return None
 
 
+def omit_left_out(vsb: Dict[str, Any], data: Any, skip: tuple = ("kit",)) -> Any:
+    """G116 review 2 - the record's prose as an app's data file carries it (data.json, served beside the kit's page),
+    without the sentences no app of this entity shows whoever wrote them (left_out's first two rules: clinical content
+    in a care-type app, children named in an adults-only courses app). A text with no such sentence is unchanged."""
+    from agentic_core.org import design as _d
+    if isinstance(data, dict):
+        return {k: (v if k in skip else omit_left_out(vsb, v, ())) for k, v in data.items()}
+    if isinstance(data, list):
+        return [omit_left_out(vsb, v, ()) for v in data]
+    if isinstance(data, str):
+        ss = _d._sentences(data)
+        if any(left_out(vsb, s, APPROVED) for s in ss):
+            return " ".join(s for s in ss if not left_out(vsb, s, APPROVED))
+    return data
+
+
 def _looks_floor(text: str) -> bool:
     from agentic_core.api.vsb import _looks_like_floor
     low = (text or "").lower()

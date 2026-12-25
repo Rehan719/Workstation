@@ -285,3 +285,46 @@ def test_g116_fu3198_the_repository_carries_nothing_of_another_entity_or_of_the_
         assert _head(a) == head, "a refused generation was committed"
     _edit_record(a, lambda r: r.update(challenge=CONCEPTS["appointments"]["problem"]))
     assert client.post(f"/api/v1/vsb/{a}/repo").status_code == 200
+
+
+# ── G116 review 2 ─────────────────────────────────────────────────────────────────────────────────────────────────
+def test_g116_review2_an_adults_only_courses_apps_folder_carries_no_childrens_sentence_and_asks_no_age(client):
+    """G116 review 2. G115b's reviews left a sentence offering a course to children out of an adults-only courses
+    app's page, but the app's folders (webapp/, mobile/) also carry data.json, the record as the template app reads
+    it, served with the page: it still held the founder's sentence naming children. The repository's app folders now
+    carry none of it, and still ask no age (the learner ticks "I am 18 or over")."""
+    from agentic_core.api import vsb
+    vid = _establish(client, "courses")
+    e = vsb._load_vsb(vid)
+    e["genesis_blueprint"]["concept"] = "Evening bookkeeping courses. We also run maths tutoring for children aged 8 to 11."
+    e["concept_source"] = "founder"
+    vsb._save_vsb(e)
+    _build(client, vid)
+    root = _root(vid)
+    for app in ("webapp", "mobile"):
+        for p in sorted((root / app).rglob("*")):
+            if p.is_file():
+                t = p.read_text(encoding="utf-8", errors="replace")
+                assert "tutoring for children" not in t and "aged 8" not in t, p.relative_to(root).as_posix()
+        js = (root / app / "kit.js").read_text(encoding="utf-8")
+        assert 'id="en-adult" type="checkbox"' in js and "en-age" not in js, app
+        data = json.loads((root / app / "data.json").read_text(encoding="utf-8"))
+        assert data["concept"] == "Evening bookkeeping courses.", data["concept"]
+
+
+def test_g116_review2_an_ipv6_address_is_refused_like_any_other_network_address(client):
+    """G116 review 2. foreign() refused an IPv4 address other than loopback but not an IPv6 one: a record naming
+    one was committed into the entity's repository. It is refused 409 now, naming the file and the kind; loopback
+    (::1) and times of day are not addresses."""
+    from agentic_core.vbs import entity_repo
+    assert entity_repo.foreign({"a.md": "Open 10:30:45 till late; ::1 is here; a::before {}"}, "x", []) == []
+    vid = _establish(client, "appointments")
+    _build(client, vid)
+    head = _head(vid)
+    value = ":".join(("2001", "db8", "", "7"))
+    _edit_record(vid, lambda r: r.update(challenge=f"We can be found at {value} too."))
+    r = client.post(f"/api/v1/vsb/{vid}/repo")
+    assert r.status_code == 409, r.text[:300]
+    det = r.json()["detail"]
+    assert any(f["kind"] == "a network address other than loopback" for f in det["findings"]), det
+    assert value not in json.dumps(det) and _head(vid) == head

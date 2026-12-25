@@ -194,6 +194,9 @@ def sums(root) -> Dict[str, Any]:
 # ── nothing of another entity's or the platform's own ─────────────────────────────────────────────────────────────
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 IPV4 = re.compile(r"(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\d.])")
+#  G116 review 2 - an IPv6 address (full, or shortened with "::" and holding a digit), other than loopback (::1)
+IPV6 = re.compile(r"(?i)(?<![\w:])(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(?=[0-9a-f:]*\d)(?:[0-9a-f]{1,4}:){1,7}:"
+                  r"(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6})?|::(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})(?![\w:])")
 HOME = re.compile(r"(?:/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|[A-Za-z]:\\\\?Users\\\\?)")
 REGISTERS = ("FOLLOWUPS.json", "FABLE_DELIVERY_PROMPT", "WORKSTATION_IDBO_LIVING_PLAN", "owner_records",
              "users.json", "vsb_entities/")
@@ -230,7 +233,7 @@ def foreign(texts: Dict[str, str], own_id: str, other_ids: Iterable[str]) -> Lis
         if EMAIL.search(t):
             kinds.append("an email address")
         if any(m.group(1) != "127" and m.group(0) != "0.0.0.0" and all(int(g) < 256 for g in m.groups())
-               for m in IPV4.finditer(t)):
+               for m in IPV4.finditer(t)) or any(m.group(0) != "::1" for m in IPV6.finditer(t)):
             kinds.append("a network address other than loopback")
         if any(r in t for r in REGISTERS):
             kinds.append("a register of the platform's own")
