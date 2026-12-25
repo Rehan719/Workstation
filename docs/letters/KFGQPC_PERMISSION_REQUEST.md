@@ -22,8 +22,9 @@ modified, its rights are preserved and the font is credited to it; no commercial
 settled: the recitations are not mentioned; no usage policy could be found on the site; it does not say whether paid
 services elsewhere on Workstation matter, or whether a font may be installed on our server. A reply is drafted for
 the Owner to send (no round sends it): it promises that the Quran tools stay free and that no paid service will use
-the Complex's releases, and asks the open questions. FU-3039, the Owner's row, stays open until the reply is sent
-and the answers are held. Until then nothing from the Complex is used: the register row still permits nothing.
+the Complex's releases, and asks the open questions. The Owner sent the reply on 2026-12-23. The Complex answered on 2026-12-24, answering none of the questions and
+referring back to its first reply. On 2026-12-25 the Owner decided to keep the Complex's fonts and recitations
+unused and closed FU-3039 (W3482). Nothing from the Complex is used: the register row permits nothing.
 
 ---
 

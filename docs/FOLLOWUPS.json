@@ -50809,11 +50809,15 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3482",
       "note": "",
       "slot_source": "the reply goes out in the Owner's name and only the Owner sends it; the answers are the Complex's to give",
-      "tier": 3
+      "tier": 3,
+      "because": "performed_not_assessable",
+      "because_means": "the work was performed and its answer is NOT ASSESSABLE, with a basis",
+      "close_note": "The Owner sent the reply on 2026-12-23. The Complex answered on 2026-12-24 (summary only: the email is confidential and the repository public): it answered none of the three questions, referred back to its first reply as a full statement and asked that it be followed; not a refusal. The first reply stands as recorded in W3418. The Owner's decision of 2026-12-25: keep the Complex's fonts and recitations unused, and close this row (the Owner's word: 'Close'). The source row kfgqpc-recitations-fonts goes on permitting nothing and the source check goes on refusing the Complex's address; the Quran tools stay free and no paid service uses the Complex's releases; no further letter is planned.",
+      "closed_on": "2026-12-25"
     },
     {
       "id": "FU-3040",
