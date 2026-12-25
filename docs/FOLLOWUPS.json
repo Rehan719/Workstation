@@ -54219,11 +54219,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3467",
       "note": "",
       "slot_source": "P18.10 is G116's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G116 (W3467, landed 2026-12-25): the app's own tests (node --test, no dependency) carried in the repository and run from a clean clone in the namespace box, network none; guard test_g116_fu3194_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3195",
@@ -54238,11 +54243,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3467",
       "note": "",
       "slot_source": "P18.10 is G116's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G116 (W3467, landed 2026-12-25): package.json, .node-version, DEPENDENCIES.md and sbom.json with no component and no host; a host refused; guard test_g116_fu3195_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3196",
@@ -54257,11 +54267,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3467",
       "note": "",
       "slot_source": "P18.10 is G116's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G116 (W3467, landed 2026-12-25): DEPLOY.md: static serving, not hosted by the platform, no secret or account; guard test_g116_fu3196_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3197",
@@ -54276,11 +54291,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3467",
       "note": "",
       "slot_source": "P18.10 is G116's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G116 (W3467, landed 2026-12-25): SHA256SUMS and the manifest's build digest, the same for two builds of one entity; guard test_g116_fu3197_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3198",
@@ -54295,11 +54315,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3467",
       "note": "",
       "slot_source": "P18.10 is G116's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G116 (W3467, landed 2026-12-25): another entity's ids, platform folders, emails and addresses (IPv6 too, review 2) refused before writing and committing; data.json and (at the landing) the website leave out what the apps leave out; guards test_g116_fu3198_, test_g116_review2_, test_g116_landing_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

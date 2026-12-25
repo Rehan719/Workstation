@@ -1471,6 +1471,13 @@ def _build_website_files(vsb: dict, copy: dict) -> dict:
     hero, about, solution = copy.get("hero", ""), copy.get("about", ""), copy.get("solution", "")
     _note670 = str(copy.get("_template_note") or "")        # W670 (R2.8) - set by the route, empty for any other caller
     challenge = str(challenge or "")
+    #  G116 landing (W3467) - the website leaves out what the entity's apps leave out of the record, whoever wrote it
+    #  (kits.omit_left_out, the kit's rule as G115b's reviews and G116 review 2 apply it to the pages and data.json):
+    #  children named in an adults-only courses entity, clinical content in a care-type one. Text with no such
+    #  sentence is unchanged.
+    from agentic_core.vbs import kits as _kits116
+    challenge, concept, design, commercial, hero, about, solution = (
+        _kits116.omit_left_out(vsb, str(t or "")) for t in (challenge, concept, design, commercial, hero, about, solution))
     f: dict = {}
     #  W2411 (G14; P11.19 clause 1): the colours come from the platform's tokens, both schemes, with the entity's accent
     #  where it clears its floors (agentic_core/design_tokens.py); the rules below name no colour

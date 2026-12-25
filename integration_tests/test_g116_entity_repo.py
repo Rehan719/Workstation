@@ -328,3 +328,31 @@ def test_g116_review2_an_ipv6_address_is_refused_like_any_other_network_address(
     det = r.json()["detail"]
     assert any(f["kind"] == "a network address other than loopback" for f in det["findings"]), det
     assert value not in json.dumps(det) and _head(vid) == head
+
+
+# ── G116 landing (W3467) ──────────────────────────────────────────────────────────────────────────────────────────
+def test_g116_landing_an_adults_only_courses_website_carries_no_childrens_sentence(client):
+    """G116 landing. G115b's reviews and G116 review 2 left a sentence offering a course to children out of an
+    adults-only courses entity's app pages and data.json, but the entity's WEBSITE (web/index.html, about.html,
+    solution.html) still printed the founder's sentence. The website now leaves out what the apps leave out
+    (kits.omit_left_out), and keeps the rest of the founder's words."""
+    from agentic_core.api import vsb
+    vid = _establish(client, "courses")
+    e = vsb._load_vsb(vid)
+    e["challenge"] = "Adults who missed bookkeeping at school. We also run maths tutoring for children aged 8 to 11."
+    e["genesis_blueprint"]["concept"] = "Evening bookkeeping courses. We also run maths tutoring for children aged 8 to 11."
+    e["concept_source"] = "founder"
+    vsb._save_vsb(e)
+    _build(client, vid, ("website",))
+    root = _root(vid)
+    pages = sorted((root / "web").rglob("*"))
+    assert any(p.name == "about.html" for p in pages), [p.name for p in pages]
+    seen = ""
+    for p in pages:
+        if p.is_file():
+            t = p.read_text(encoding="utf-8", errors="replace")
+            seen += t
+            assert "tutoring for children" not in t and "aged 8" not in t, p.relative_to(root).as_posix()
+    assert "Evening bookkeeping courses." in seen and "missed bookkeeping" in seen
+    r = client.get(f"/api/v1/vsb/{vid}/website/page/about")
+    assert r.status_code == 200 and "tutoring for children" not in r.text
