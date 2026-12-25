@@ -275,7 +275,9 @@ def sw_hash() -> str:
 
 
 def inline_json(data: Dict[str, Any]) -> str:
-    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")
+    #  every "<" as the JSON escape \u003c: the page's data can close no script and open no comment, and it stays
+    #  JSON that JSON.parse reads ("<\\!--" was not: \! is no JSON escape - G115a review 2)
+    return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
 
 
 def kit_index(head: str, data: Dict[str, Any], links: str, phone: bool) -> str:
@@ -311,7 +313,8 @@ RENDERER = "R.{m} = function"
 
 def measure(root, surface: str, vsb: Dict[str, Any]) -> Dict[str, Any]:
     """Which of the archetype's required modules exist in the app as written under root/surface: a module exists
-    when the written data carries it AND the written script renders it AND the written page loads that script."""
+    when the written page's own data carries it AND the written script renders it AND the written page loads that
+    script."""
     from pathlib import Path
     base = Path(root) / surface
     arch = archetype(vsb)
@@ -323,8 +326,12 @@ def measure(root, surface: str, vsb: Dict[str, Any]) -> Dict[str, Any]:
             b = p.read_bytes()
             read[name] = b.decode("utf-8", "replace")
             digests[f"{surface}/{name}"] = hashlib.sha256(b).hexdigest()
+    #  the data the page itself carries and the script reads (its inline appdata), never the data.json beside it:
+    #  a kit's page does not load data.json, so that file says nothing of what the app renders (G115a review 2)
+    inline = re.search(r'<script type="application/json" id="appdata">(.*?)</script>', read.get("index.html", ""),
+                       re.S)
     try:
-        data = json.loads(read.get("data.json") or "{}")
+        data = json.loads(inline.group(1)) if inline else {}
     except ValueError:
         data = {}
     mods = ((data.get("kit") or {}).get("modules") or {}) if isinstance(data, dict) else {}
@@ -343,8 +350,8 @@ def measure(root, surface: str, vsb: Dict[str, Any]) -> Dict[str, Any]:
             "covered": f"{len(present)} of {len(arch['required'])}",
             "ratio": round(len(present) / len(arch["required"]), 3) if arch["required"] else 0.0,
             "measured_from": digests, "measured_by": KITS_MODULE + " measure",
-            "basis": ("measured from the bytes written: a module exists when the written data file carries it, the "
-                      "written kit script renders it and the written page loads that script")}
+            "basis": ("measured from the bytes written: a module exists when the written page's own data carries it, "
+                      "the written kit script renders it and the written page loads that script")}
 
 
 # ── the kit's client-side runtime ─────────────────────────────────────────────────────────────────────────────────

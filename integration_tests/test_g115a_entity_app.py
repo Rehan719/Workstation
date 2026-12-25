@@ -239,3 +239,30 @@ def test_g115a_one_entitys_app_holds_nothing_of_anothers(client):
     #  each app's device store is its own, and an import of another entity's file is refused by the script
     js = (_repo(a) / "webapp" / "kit.js").read_text(encoding="utf-8")
     assert "v.entity === K.entity" in js and "v.entity !== K.entity" in js
+
+
+# ══ G115a review 2: coverage is read from the page's own data, and that data is JSON the page can parse ═══════════
+def test_g115a_review2_coverage_reads_the_pages_own_data_which_stays_json(tmp_path):
+    from agentic_core.api import vsb
+    from agentic_core.vbs import kits
+    rec = dict(_rec(STUDIO, "vsb-g115a-r2", "Review Two Studio"))
+    rec["genesis_blueprint"] = dict(rec["genesis_blueprint"],
+                                    concept=STUDIO["concept"] + " Our sessions end </script><!-- before six.")
+    files = vsb._build_webapp_files(rec)
+    for k, v in files.items():
+        (tmp_path / k).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / k).write_text(v, encoding="utf-8")
+    idx = (tmp_path / "webapp" / "index.html").read_text(encoding="utf-8")
+    raw = re.search(r'<script type="application/json" id="appdata">(.*?)</script>', idx, re.S).group(1)
+    assert "</script" not in raw and "<!--" not in raw
+    assert json.loads(raw) == json.loads(files["webapp/data.json"])     # what JSON.parse reads: the data, whole
+    assert kits.measure(tmp_path, "webapp", rec)["covered"] == "6 of 6"
+    #  the page's data lost a module: the app no longer renders it, so coverage says so (data.json is not read)
+    d = json.loads(raw)
+    del d["kit"]["modules"]["reporting"]
+    (tmp_path / "webapp" / "index.html").write_text(idx.replace(raw, kits.inline_json(d)), encoding="utf-8")
+    assert kits.measure(tmp_path, "webapp", rec)["missing"] == ["reporting"]
+    #  the kit's page never loads data.json: without it the app renders every module still
+    (tmp_path / "webapp" / "index.html").write_text(idx, encoding="utf-8")
+    (tmp_path / "webapp" / "data.json").unlink()
+    assert kits.measure(tmp_path, "webapp", rec)["covered"] == "6 of 6"
