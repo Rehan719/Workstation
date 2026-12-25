@@ -189,16 +189,30 @@ def _entities() -> List[str]:
     return observations._entities()
 
 
-def _order(after: Optional[str] = None) -> List[str]:
-    """Every scope the job reads, in its one fixed order (the entities' ids sorted, then Workstation's own), turned so
-    that `after`'s scope - the first one the last run did not reach - comes first (fair: none waits behind the same
-    ones twice)."""
+def _fixed_order() -> List[str]:
+    """Every scope the job reads, in its one fixed order: the entities' ids sorted, then Workstation's own."""
     from agentic_core.org import platform_org
-    order = [*_entities(), platform_org.PLATFORM]
+    return [*_entities(), platform_org.PLATFORM]
+
+
+def _order(resume_at: Optional[str] = None) -> List[str]:
+    """THE order a run reads its scopes in - the one function scheduled() and every reader of the run's order use: the
+    fixed order turned so that the resume scope comes first (fair: none waits behind the same ones twice). The resume
+    scope is `resume_at` when given, else the one the last finished run's own record named first not reached
+    (_last_resume). PR 501 CI fix: the run once applied the last run's record and this did not, so what the run said
+    it had not reached could disagree with the order it actually took."""
+    order = _fixed_order()
+    after = resume_at if resume_at is not None else _last_resume()
     if after in order:
         i = order.index(after)
         order = order[i:] + order[:i]
     return order
+
+
+def _clock() -> float:
+    """The run's own clock for its share of the job's seconds (PR 501 CI fix: read here alone, so a test's clock for
+    the run is not advanced by any other reader of time.monotonic in the process, a background thread's included)."""
+    return time.monotonic()
 
 
 def _scope(vid: str):
@@ -232,7 +246,7 @@ def _due_now(vid: str, shared: Dict[str, Any]):
 def _each_due(shared: Optional[Dict[str, Any]] = None):
     from agentic_core.org import design as _design
     shared = shared if shared is not None else shared_reads()
-    for vid in _order():
+    for vid in _fixed_order():                          # whether any is due: the order is not read here
         try:
             with _design.read_once(shared.get("catalogue")):     # the run's one catalogue; the scope's design once
                 v, _here, _rows, _k, due_rows = _due_now(vid, shared)
@@ -300,8 +314,8 @@ def scheduled(check: Any = None, budget_seconds: Optional[float] = None, resume_
     from agentic_core.organism import jobs as J
     if budget_seconds is None:
         budget_seconds = RUN_SHARE * float(J.JOB_KINDS[JOB_KIND]["limits"]["seconds"])
-    started = time.monotonic()
-    order = _order(resume_at if resume_at is not None else _last_resume())
+    started = _clock()
+    order = _order(resume_at)
     shared = shared_reads()
     out: Dict[str, Any] = {}
     filed = 0
@@ -311,7 +325,7 @@ def scheduled(check: Any = None, budget_seconds: Optional[float] = None, resume_
             raise J.JobStopped(observations.STOPPED)
         if check is not None:
             check()
-        if time.monotonic() - started > budget_seconds:
+        if _clock() - started > budget_seconds:
             not_reached = order[n:]
             break
         try:
@@ -334,7 +348,7 @@ def scheduled(check: Any = None, budget_seconds: Optional[float] = None, resume_
                      ", ".join(not_reached))
     said = {"resume_at": not_reached[0] if not_reached else None, "not_reached": not_reached,
             "filed_count": filed, "opened": 0, "accepted": 0,
-            "seconds": round(time.monotonic() - started, 1), "filed": out}
+            "seconds": round(_clock() - started, 1), "filed": out}
     return json.dumps(said)[:4000]
 
 
