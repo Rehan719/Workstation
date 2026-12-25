@@ -334,8 +334,12 @@ def test_g123_m6_it_only_ever_refuses(monkeypatch, tmp_path):
     #  nothing in the tree outside the older guards' fixture turns the gate off
     files = subprocess.run(["git", "grep", "--untracked", "-l", "CORE_GATE_ENFORCED"], cwd=ROOT, capture_output=True,
                            text=True).stdout.split()
+    #  CHANGED ON PURPOSE (wave 4 part 1 CI fix): test_mvp_spine.py's W366 auth-on child is an older guard in its own
+    #  process, which the conftest fixture cannot reach; it turns the gate off there exactly as the fixture does
     assert set(files) == {"agentic_core/holds.py", "integration_tests/conftest.py",
-                          "integration_tests/test_g123_gate_matrix.py"}, files
+                          "integration_tests/test_g123_gate_matrix.py", "integration_tests/test_mvp_spine.py"}, files
+    assert subprocess.run(["git", "grep", "-c", "CORE_GATE_ENFORCED", "--", "integration_tests/test_mvp_spine.py"],
+                          cwd=ROOT, capture_output=True, text=True).stdout.strip().endswith(":1")
     assert re.search(r"(?m)^CORE_GATE_ENFORCED = True$", (ROOT / "agentic_core/holds.py").read_text(encoding="utf-8"))
     #  the switches stay off in the tree (W297, W2702): never flipped here
     for f in (".env.example", "docker-compose.yml", "Dockerfile", "startup.sh"):

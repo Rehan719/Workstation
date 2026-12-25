@@ -552,7 +552,10 @@ def test_w2916_c5_the_default_apps_route_table_has_no_authorize_consent_token_or
               "/api/v1/qep/consent", "/api/v1/support/entity/{vsb_id}/consent",
               "/api/v1/org/{vsb_id}/meetings/{meeting_id}/records/{record_id}/consent",
               "/api/v1/migrations/{mandate_id}/revoke", "/api/v1/access-grants/{grant_id}/consent",
-              "/api/v1/access-grants/{grant_id}/revoke"}
+              "/api/v1/access-grants/{grant_id}/revoke",
+              #  CHANGED ON PURPOSE (merged round G111, FU-3126, wave 4): the entity's owner revokes its service
+              #  identity (an account record, typing the entity's id back); no OAuth token, no remote sign-in
+              "/api/v1/org/{vsb_id}/service-identity/revoke"}
 
     def table():
         paths = [str(getattr(r, "path", "")) for r in app.routes]
