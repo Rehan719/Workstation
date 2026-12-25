@@ -1771,13 +1771,15 @@ SELF_SERVE_MARK = "self_serve_signup"
 
 def is_owners_own_name(username) -> bool:
     """G123 - whether an account under this name is the Owner's own: the configured single-user owner's name (W864:
-    the one name only the Owner's own account, made by an admin, may hold), matched as W864 matches it."""
+    the one name only the Owner's own account, made by an admin, may hold), written exactly as configured."""
     from agentic_core.config import single_user_owner
     who = single_user_owner()
     if who.get("source") != "configured":        # the role word names no one: no name is the Owner's by it
         return False
-    owner = str(who.get("owner_id") or "").casefold()
-    return bool(owner) and " ".join(str(username or "").split()).casefold() == owner
+    owner = str(who.get("owner_id") or "")
+    #  review 1 - the name exactly as configured: W864's folded match is a REFUSAL of others; as an exemption it let
+    #  "Owner" (or " owner ") through the gate as a second, ordinary account beside the Owner's own "owner"
+    return bool(owner) and str(username or "") == owner
 
 
 def core_gate_refusal(*, review: bool, owner_own: bool = False) -> str:

@@ -357,3 +357,62 @@ def test_g123_m7_gate_e_reads_the_core_and_the_writer_takes_its_name(monkeypatch
     assert not any(r.startswith("the core: ") for r in e["reasons"]), e["reasons"]
     src = (ROOT / "agentic_core" / "owner_records.py").read_text(encoding="utf-8")
     assert 'set(fields["holds"]) - set(H.rows()) - {H.CORE_SCOPE}' in src
+
+
+# ── M8 (review 1) ───────────────────────────────────────────────────────────────────────────────────────────────────
+def test_g123_m8_no_way_round_the_core_gate_and_no_hold_without_census(client, monkeypatch, tmp_path):
+    """Review 1: (a) a reviewer's account (let through register and invite) made an ordinary one by the admin console's
+    role change reads the core's gate; (b) the Owner's own name is the configured one exactly, not a case or blank
+    variant of it beside the Owner's own account; (c) a hold with no census facts, while a scoped item is open, refuses
+    every hold (it would escape every scoped row)."""
+    from agentic_core import holds as H
+    ac, adm = _accounts(client, monkeypatch, tmp_path)
+    r = client.post("/api/v1/auth/register", headers=adm, json={"username": "g123-rv8", "password": PW,
+                                                                "role": "reviewer"})
+    assert r.status_code == 200, r.text[:200]
+    r = client.post("/api/v1/qep/admin/accounts/g123-rv8/role", headers=adm, json={"role": "user"})
+    assert r.status_code == 403 and "uk-dp-dpia" in r.json()["detail"], (r.status_code, r.text[:200])
+    assert ac._load_users()["g123-rv8"]["role"] == "reviewer"
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", "g123-own8")
+    r = client.post("/api/v1/auth/register", headers=adm, json={"username": "g123-own8", "password": PW,
+                                                                "role": "user"})
+    assert r.status_code == 200, r.text[:200]
+    for variant in ("G123-Own8", " g123-own8", "g123-own8 "):
+        r = client.post("/api/v1/auth/register", headers=adm, json={"username": variant, "password": PW,
+                                                                    "role": "user"})
+        assert r.status_code == 403, (variant, r.status_code)
+    assert set(ac._load_users()) == {"g123-adm", "g123-rv8", "g123-own8"}
+    #  the gate clear: the role change answers as before
+    _copies(monkeypatch, tmp_path, reg=_resolved(_load("REGULATORY_APPLICABILITY.json")))
+    monkeypatch.setattr(H, "manifest_allows", lambda h: True)
+    r = client.post("/api/v1/qep/admin/accounts/g123-rv8/role", headers=adm, json={"role": "user"})
+    assert r.status_code == 200, r.text[:200]
+    #  (c) a new board-like hold without census facts, its own item signed, the Online Safety item open
+    bpr, hreg = _load("BEFORE_PUBLIC_RELEASE.json"), _load("HOLDS_REGISTER.json")
+    osa = _item(bpr, "uk-osa-user-to-user")["what"]
+    new = copy.deepcopy(next(h for h in hreg["holds"] if h["id"] == "H64"))
+    new.update(id="H70", what="a made-up new board")
+    del new["census"]
+    hreg["holds"].append(new)
+    bpr["items"].append({"what": "a made-up new board", "status": "signed-off", "hold_ids": []})
+    H, _, _ = _copies(monkeypatch, tmp_path, bpr=bpr, open_={osa})
+    (tmp_path / "h.json").write_text(json.dumps(hreg), encoding="utf-8")
+    monkeypatch.setattr(H, "REGISTER", tmp_path / "h.json")
+    for hid in ("H70", "H41"):
+        assert H.CENSUS_MISSING.format(ids="H70") in H.hold_release_refusals([hid]), hid
+    #  with every item signed off, the census adds nothing
+    H, _, _ = _copies(monkeypatch, tmp_path, bpr=bpr)
+    monkeypatch.setattr(H, "REGISTER", tmp_path / "h.json")
+    assert H.hold_release_refusals(["H70", "H41"]) == []
+
+
+def test_g123_m9_a_row_item_whose_kind_was_edited_does_not_escape_the_matrix(monkeypatch, tmp_path):
+    """Review 1: the Online Safety row's item with its kind edited away from "regulatory" and H64 dropped from its hold
+    ids is still read against its row: open, it refuses every hold (H64 and H41 alike)."""
+    bpr = _load("BEFORE_PUBLIC_RELEASE.json")
+    it = _item(bpr, "uk-osa-user-to-user")
+    it["kind"] = "other"
+    it["hold_ids"] = [h for h in it["hold_ids"] if h != "H64"]
+    H, _, _ = _copies(monkeypatch, tmp_path, bpr=bpr, open_={it["what"]})
+    for hid in ("H64", "H41"):
+        assert any(it["what"] in w for w in H.hold_release_refusals([hid])), hid

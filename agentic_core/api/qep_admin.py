@@ -400,6 +400,12 @@ async def console_set_role(username: str, req: RoleRequest, admin: dict = Depend
         was = acct.get("role")
         if was == req.role:
             return None, was, was, {"already": True}, False
+        #  G123 review 1 - a reviewer's account made an ordinary one is an account for someone other than the Owner
+        #  made past the core's gate (register and invite let a reviewer's through): it reads the same gate
+        if was == core.REVIEWER_ROLE:
+            why = core.core_gate_refusal(review=False, owner_own=core.is_owners_own_name(username))
+            if why:
+                raise HTTPException(status_code=403, detail=why)
         acct["role"] = req.role
         return "role changed", {"role": was}, {"role": req.role}, {"already": False}, True
     acct, line, extra = _act_on_account(username, admin, mutate)

@@ -241,7 +241,10 @@ def item_gates(item: dict, table: dict, matrix: dict = None):
     named = list(item.get(ITEM_HOLDS) or [])
     if [h for h in named if h not in table]:
         return None
-    if named and item.get("kind") == MATRIX_KIND:
+    #  review 1 - a row's release item is read against its row whatever its kind says: an item whose kind was edited
+    #  away from "regulatory" does not escape the matrix
+    if named and (item.get("kind") == MATRIX_KIND or (isinstance(matrix, dict) and any(
+            isinstance(x, dict) and x.get("release_item") == item.get("what") for x in matrix.values()))):
         if not isinstance(matrix, dict):
             return None
         r = next((x for x in matrix.values() if x.get("release_item") == item.get("what")), None)
@@ -249,6 +252,24 @@ def item_gates(item: dict, table: dict, matrix: dict = None):
             return None
     out = set(named) | {k for k, r in table.items() if isinstance(r, dict) and r.get("what") == item.get("what")}
     return out or None
+
+
+CENSUS_MISSING = ("a hold of the register has no census facts ({ids}), so no row's scoped item can be shown to reach "
+                  "it: every hold is refused")
+
+
+def census_refusals(unsigned: list, table: dict, matrix: dict) -> list:
+    """G123 review 1 - a scoped regulatory item gates only the holds its row's census names, so a hold the census has
+    no facts for (a hold added without them) would escape every scoped row: while any scoped item is open, such a hold
+    refuses every hold (fail closed; scripts/touch_census.py --check is red for it too)."""
+    row_items = {x.get("release_item") for x in matrix.values() if isinstance(x, dict)}
+    if not any(i.get(ITEM_HOLDS) and (i.get("kind") == MATRIX_KIND or i.get("what") in row_items) for i in unsigned):
+        return []
+    bare = sorted(k for k, r in table.items() if not (
+        isinstance(r, dict) and isinstance(r.get("census"), dict)
+        and isinstance(r["census"].get("shares_between_people"), bool)
+        and isinstance(r["census"].get("data_classes"), list) and isinstance(r["census"].get("activities"), list)))
+    return [CENSUS_MISSING.format(ids=", ".join(bare))] if bare else []
 
 
 def hold_release_refusals(hold_ids) -> list:
@@ -268,6 +289,7 @@ def hold_release_refusals(hold_ids) -> list:
     whats = {str(r.get("what")) for r in table.values() if isinstance(r, dict)}
     unsigned = [i for i in scholar + other if i.get("status") != SIGNED_OFF]
     out, seen, gated = matrix_refusals(scholar + other, matrix), set(), {}
+    out += census_refusals(unsigned, table, matrix)
     for i in unsigned:
         g = item_gates(i, table, matrix)
         if g is None:
