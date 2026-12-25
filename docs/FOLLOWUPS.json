@@ -52554,7 +52554,7 @@
     {
       "id": "FU-3123",
       "title": "An entity's service identity is an account of account_kind entity_service in the one users store: no password, no sign-in, never an administrator, never counted as a person",
-      "why": "G111 (P18.5 clause 1; decision 12; wave4.md FU-4171): agentic_core/auth/entity_service.py, modelled on loop_principals.py; core refuses to start a sign-in for it, to issue a token or to answer a token or key that names it (SIGN_IN_REFUSED); set_password refuses it; GET /api/v1/auth/users lists it as a service identity with counted_as_person false and counts people without it; owner_ids.NOT_PERSON_KINDS and person_refusal refuse it; the people register refuses it in a seat. ACCEPT: set_password refuses it; a planted password signs nothing in; no administrator check accepts it; it is never counted as a person.",
+      "why": "G111 (P18.5 clause 1; decision 12; wave4.md's draft row 4171): agentic_core/auth/entity_service.py, modelled on loop_principals.py; core refuses to start a sign-in for it, to issue a token or to answer a token or key that names it (SIGN_IN_REFUSED); set_password refuses it; GET /api/v1/auth/users lists it as a service identity with counted_as_person false and counts people without it; owner_ids.NOT_PERSON_KINDS and person_refusal refuse it; the people register refuses it in a seat. ACCEPT: set_password refuses it; a planted password signs nothing in; no administrator check accepts it; it is never counted as a person.",
       "source": "G111 (P18.5, each entity's service identity)",
       "found": "2026-12-25",
       "files": [
@@ -52576,7 +52576,7 @@
     {
       "id": "FU-3124",
       "title": "Made only by the entity owner's act, typed back; Workstation's by the Owner's command; one per entity",
-      "why": "G111 (FU-4172): POST /api/v1/org/{vsb_id}/service-identity, the entity's owner (a person at their own session) typing the entity's id back; anyone else answered as for no entity; scope platform only by python -m agentic_core.auth.entity_service make platform. ACCEPT: a second make is refused, a revoked one included; a machine, a loop principal and another person are refused.",
+      "why": "G111 (wave4.md's draft row 4172): POST /api/v1/org/{vsb_id}/service-identity, the entity's owner (a person at their own session) typing the entity's id back; anyone else answered as for no entity; scope platform only by python -m agentic_core.auth.entity_service make platform. ACCEPT: a second make is refused, a revoked one included; a machine, a loop principal and another person are refused.",
       "source": "G111 (P18.5, each entity's service identity)",
       "found": "2026-12-25",
       "files": [
@@ -52595,7 +52595,7 @@
     {
       "id": "FU-3125",
       "title": "An entity's jobs carry its identity's account id and are validated at the claim and before running",
-      "why": "G111 (FU-4173): jobs.IDENTITY_KINDS (entity.commission); the founder's route enqueues with the live identity or refuses NO_SERVICE_IDENTITY; claim() ends a job without one, naming another entity's, a person's or a revoked one, failed with the reason; run() reads it again and runs the job as it (entity_service.running_as); run_entity_job refuses unless it runs as the commission's own entity's identity. ACCEPT: a job naming another entity's identity is refused; so is a revoked one.",
+      "why": "G111 (wave4.md's draft row 4173): jobs.IDENTITY_KINDS (entity.commission); the founder's route enqueues with the live identity or refuses NO_SERVICE_IDENTITY; claim() ends a job without one, naming another entity's, a person's or a revoked one, failed with the reason; run() reads it again and runs the job as it (entity_service.running_as); run_entity_job refuses unless it runs as the commission's own entity's identity. ACCEPT: a job naming another entity's identity is refused; so is a revoked one.",
       "source": "G111 (P18.5, each entity's service identity)",
       "found": "2026-12-25",
       "files": [
@@ -52614,7 +52614,7 @@
     {
       "id": "FU-3126",
       "title": "Revocation stops the entity's jobs from their next claim; erasure and retention cover the account",
-      "why": "G111 (FU-4174): the owner's POST /api/v1/org/{vsb_id}/service-identity/revoke (typed back), an administrator's revoke and the Owner's command each call core.revoke_access; the account is kept so what it did stays attributed; erase_person refuses it (not a person); docs/RETENTION_REGISTER.json names it. ACCEPT: the revoke guard; the erasure refusal.",
+      "why": "G111 (wave4.md's draft row 4174): the owner's POST /api/v1/org/{vsb_id}/service-identity/revoke (typed back), an administrator's revoke and the Owner's command each call core.revoke_access; the account is kept so what it did stays attributed; erase_person refuses it (not a person); docs/RETENTION_REGISTER.json names it. ACCEPT: the revoke guard; the erasure refusal.",
       "source": "G111 (P18.5, each entity's service identity)",
       "found": "2026-12-25",
       "files": [
@@ -52633,7 +52633,7 @@
     {
       "id": "FU-3127",
       "title": "org/view.py lists the entity's service identities and the loop's principals by role, never as seats",
-      "why": "G111 (FU-4175): view.service_identities() reads the one users store; the stale 'not built' sentence goes. ACCEPT: the view lists 'service identity: entity' and 'service identity: ivva', and no seat names the account.",
+      "why": "G111 (wave4.md's draft row 4175): view.service_identities() reads the one users store; the stale 'not built' sentence goes. ACCEPT: the view lists 'service identity: entity' and 'service identity: ivva', and no seat names the account.",
       "source": "G111 (P18.5, each entity's service identity)",
       "found": "2026-12-25",
       "files": [
@@ -52651,7 +52651,7 @@
     {
       "id": "FU-3128",
       "title": "Every deciding writer refuses a service identity, and the ivva identity per scope holds read-only grants",
-      "why": "G111 (FU-4176, FU-4177): entity_service.DECIDING_WRITERS - Change Control's decisions and the Board's ratifications (refuse_loop_principal), a standing approval and the console (ops/approvals.py), a person's act (owner_ids.person_refusal), the Owner's records (owner_records.record: every release and hold release) and a scholar's decision - each refuses the account and any act made while a job runs as it; the ivva identity (account_kind ivva_service, role ivva) reads only IVVA_GRANTS in its own scope and writes nothing. ACCEPT: a refusal per deciding writer; isolation by entity.",
+      "why": "G111 (wave4.md's draft rows 4176, 4177): entity_service.DECIDING_WRITERS - Change Control's decisions and the Board's ratifications (refuse_loop_principal), a standing approval and the console (ops/approvals.py), a person's act (owner_ids.person_refusal), the Owner's records (owner_records.record: every release and hold release) and a scholar's decision - each refuses the account and any act made while a job runs as it; the ivva identity (account_kind ivva_service, role ivva) reads only IVVA_GRANTS in its own scope and writes nothing. ACCEPT: a refusal per deciding writer; isolation by entity.",
       "source": "G111 (P18.5, each entity's service identity)",
       "found": "2026-12-25",
       "files": [
@@ -52685,6 +52685,24 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3130",
+      "title": "A revoked entity service identity is never re-made, so that entity's jobs stop for good",
+      "why": "Found by G111's review 1 (landed W3453, 2026-12-25): entity_service.make refuses a second make for an entity, a revoked identity included (FU-3124's ACCEPT), and revocation keeps the account so what it did stays attributable (FU-3126); so once an entity's service identity is revoked, no act makes it a new one and the entity's jobs are refused for good. ACCEPT: the entity owner's typed-back act makes a new identity for an entity whose identity is revoked (the revoked account kept, never re-activated), and that entity's jobs run as the new one; a second live identity is still refused.",
+      "source": "G111 review 1 (W3453)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/auth/entity_service.py",
+        "agentic_core/api/org.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
       "tier": 2
     }
   ],

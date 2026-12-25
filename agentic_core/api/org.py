@@ -66,7 +66,7 @@ async def organisation_view(vsb_id: str, user: dict | None = Depends(get_current
     return view.view(vid, vsb, people._viewer(vsb, u))
 
 
-#  ══ G111 (P18.5; FU-4172, FU-4174) - THE ENTITY OWNER'S ACT THAT MAKES (AND REVOKES) ITS SERVICE IDENTITY ═══════════
+#  ══ G111 (P18.5; FU-3124, FU-3126) - THE ENTITY OWNER'S ACT THAT MAKES (AND REVOKES) ITS SERVICE IDENTITY ═══════════
 #  agentic_core/auth/entity_service.py: one per entity, in the one users store, no password and no sign-in, never a
 #  person. Only the entity's owner, a person at their own session, typing the entity's id back (w1797's pattern);
 #  anyone else is answered as for an id that names no entity (404). Workstation's own ("platform") is the Owner's
@@ -119,14 +119,14 @@ def _service_identity_act(vsb_id: str, req: ServiceIdentityIn, user, act: str) -
 
 @router.post("/{vsb_id}/service-identity")
 async def make_service_identity(vsb_id: str, req: ServiceIdentityIn, user: dict | None = Depends(get_current_user)):
-    """G111 (FU-4172) - the entity's owner makes its service identity (kind entity) or its ivva identity (kind ivva,
+    """G111 (FU-3124) - the entity's owner makes its service identity (kind entity) or its ivva identity (kind ivva,
     read-only grants), typing the entity's id back. One per kind per entity: a second make is refused (409)."""
     return _service_identity_act(vsb_id, req, user, "make")
 
 
 @router.post("/{vsb_id}/service-identity/revoke")
 async def revoke_service_identity(vsb_id: str, req: ServiceIdentityIn, user: dict | None = Depends(get_current_user)):
-    """G111 (FU-4174) - the entity's owner revokes it (core.revoke_access), typing the entity's id back; the entity's
+    """G111 (FU-3126) - the entity's owner revokes it (core.revoke_access), typing the entity's id back; the entity's
     jobs stop from their next claim and the account is kept."""
     return _service_identity_act(vsb_id, req, user, "revoke")
 

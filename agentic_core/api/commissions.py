@@ -833,7 +833,7 @@ async def start_entity_job(commission_id: str, req: EntityJobRequest, user: dict
         raise r.http() from None
     if ENTITY_JOB_KIND in CODE_KINDS:                   # never: the kind is fixed, and it is not code
         raise HTTPException(status_code=500, detail="the entity's job kind is a code kind; nothing was queued")
-    #  G111 (P18.5; FU-4173) - the job carries the entity's live service identity, or nothing is queued
+    #  G111 (P18.5; FU-3125) - the job carries the entity's live service identity, or nothing is queued
     from agentic_core.auth import entity_service as _es111
     try:
         carried = _es111.job_payload(str(c["scope"]))

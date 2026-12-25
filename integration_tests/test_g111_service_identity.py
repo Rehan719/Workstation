@@ -4,7 +4,7 @@ administrator, never a person), FU-3124 (made only by the entity owner's act, ty
 command; one per entity), FU-3125 (an entity's jobs carry and validate it; another entity's, a person's, none or a
 revoked one is refused), FU-3126 (revocation stops the jobs from their next claim; erasure and retention), FU-3127
 (org/view.py lists it, never as a seat) and FU-3128 (every deciding writer refuses it, and the ivva identity per scope
-with read-only grants, FU-4177).
+with read-only grants).
 
 Made-up records only, in this test's own data root; sign-in is set by monkeypatch in this process only. Nothing
 connects outward, decides, releases a hold or deletes an entity."""
@@ -54,7 +54,7 @@ def _authorised(client, W):
 
 
 # ══ FU-3123, FU-3124: one account per entity, made by its owner's act; no password, no sign-in ════════════════════
-def test_g111_fu5000_fu5001_the_owner_makes_one_account_with_no_password_and_no_sign_in(client, monkeypatch, tmp_path):
+def test_g111_fu3123_fu3124_the_owner_makes_one_account_with_no_password_and_no_sign_in(client, monkeypatch, tmp_path):
     from agentic_core.auth import core, entity_service as es, set_password
     W = _world(client, monkeypatch, tmp_path, "g111a")
     H, N, ea = W["H"], W["N"], W["ea"]
@@ -109,7 +109,7 @@ def test_g111_fu5000_fu5001_the_owner_makes_one_account_with_no_password_and_no_
 
 
 # ══ FU-3125, FU-3126: an entity's jobs run as its identity, and are refused otherwise ═════════════════════════════
-def test_g111_fu5002_fu5003_a_job_runs_as_its_entitys_identity_and_is_refused_otherwise(client, monkeypatch, tmp_path):
+def test_g111_fu3125_fu3126_a_job_runs_as_its_entitys_identity_and_is_refused_otherwise(client, monkeypatch, tmp_path):
     from agentic_core.auth import entity_service as es
     W, cm, jobs = _entity_world(client, monkeypatch, tmp_path, "g111j")
     H, N, ea, eb = W["H"], W["N"], W["ea"], W["eb"]
@@ -174,8 +174,8 @@ def test_g111_fu5002_fu5003_a_job_runs_as_its_entitys_identity_and_is_refused_ot
         _done(W)
 
 
-# ══ FU-3128 (FU-4177): no service identity decides; the ivva identity reads its own scope only ═════════════════════
-def test_g111_fu5005_every_deciding_writer_refuses_a_service_identity_and_ivva_reads_only(client, monkeypatch,
+# ══ FU-3128 (wave4.md's draft row 4177): no service identity decides; the ivva identity reads its own scope only ═════════════════════
+def test_g111_fu3128_every_deciding_writer_refuses_a_service_identity_and_ivva_reads_only(client, monkeypatch,
                                                                                          tmp_path):
     from fastapi import HTTPException
     from agentic_core import owner_records
@@ -229,7 +229,7 @@ def test_g111_fu5005_every_deciding_writer_refuses_a_service_identity_and_ivva_r
 
 
 # ══ FU-3123, FU-3126, FU-3127: never counted as a person; erasure; the organisation view ═══════════════════════════
-def test_g111_fu5004_a_service_identity_is_never_counted_as_a_person_nor_a_seat(client, monkeypatch, tmp_path):
+def test_g111_fu3127_a_service_identity_is_never_counted_as_a_person_nor_a_seat(client, monkeypatch, tmp_path):
     from agentic_core.auth import core, entity_service as es, erase_person
     W = _world(client, monkeypatch, tmp_path, "g111p")
     H, N, ea = W["H"], W["N"], W["ea"]
@@ -275,7 +275,8 @@ def test_g111_the_registers_name_the_service_identity():
             "route:POST /api/v1/org/{vsb_id}/service-identity/revoke"} <= ids
     fu = json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
     rows = {r["id"]: r for r in fu["items"]}
-    assert all(f"FU-{n}" in rows and rows[f"FU-{n}"]["slot"] == "P18.5" for n in range(5000, 5006))
+    #  the landing (W3453) numbered the placeholder rows FU-5000..5005 as FU-3123..3128
+    assert all(f"FU-{n}" in rows and rows[f"FU-{n}"]["slot"] == "P18.5" for n in range(3123, 3129))
 
 
 # ══ G111 review 1: the owner's erasure takes their account id out of the identity; the console never makes it a person

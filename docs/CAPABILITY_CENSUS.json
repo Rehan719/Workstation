@@ -73473,6 +73473,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/names.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
@@ -80473,6 +80474,7 @@
     "is": "route_group:agentic_core/api/qep_admin.py",
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
      "agentic_core/auth/names.py",
      "agentic_core/auth/second_factor.py",
      "agentic_core/auth/testers.py",

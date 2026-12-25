@@ -25,7 +25,7 @@ and again before it runs, job_refusal() reads the users store whole and checks t
 service identity and live: a job without one, naming another entity's, a person's or a revoked one, is refused and
 ends failed with the reason. So an entity's work stops until its owner makes one.
 
-THE IVVA IDENTITY (FU-4177; wave 4's IVVA, at arm's length): one per scope (the platform, or an entity), account_kind
+THE IVVA IDENTITY (FU-3128; wave 4's IVVA, at arm's length): one per scope (the platform, or an entity), account_kind
 ivva_service, role ivva, made the same way. It holds READ-ONLY grants (IVVA_GRANTS: the stores it may read, by name,
 never a write) for its own scope only, and every approving writer refuses it as it refuses an entity's identity.
 
@@ -58,7 +58,7 @@ PREFIX = {ENTITY_KIND: "svc-", IVVA_KIND: "ivva-"}
 SAID_AS = {ENTITY_KIND: "service identity: entity", IVVA_KIND: "service identity: ivva"}
 PLATFORM = "platform"                               # Workstation's own scope: made by the Owner's command only
 SCOPE_RE = re.compile(r"[A-Za-z0-9_-]{1,80}")
-#  the stores the ivva identity may READ in its own scope; it writes none (FU-4177)
+#  the stores the ivva identity may READ in its own scope; it writes none (FU-3128)
 IVVA_GRANTS = ("change_control", "commissions", "jobs", "assurance", "release_lists", "holds", "capability_census",
                "followups", "organisation_view")
 OWNER_BY = "the Owner's command on the machine (entity_service)"

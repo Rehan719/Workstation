@@ -115,7 +115,7 @@ def _role_key(seat: Dict[str, Any]) -> str:
 
 
 def service_identities(vsb_id: str) -> List[Dict[str, Any]]:
-    """G111 (FU-4175) - the entity's service identities and the loop's principals, by kind or role, never a seat: no
+    """G111 (FU-3127) - the entity's service identities and the loop's principals, by kind or role, never a seat: no
     name, no account id. A users store not read whole lists none and says so."""
     from agentic_core.auth import core, entity_service as es, loop_principals as lp
     try:

@@ -184,7 +184,7 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
 PROTOCOL_KINDS = {"a2a.task": "A2A", "a2a.push": "A2A", "agui.run": "AG_UI", "acp.turn": "ACP_CLIENT",
                   "commerce.op": "ACP_COMMERCE", "ap2.flow": "AP2"}
 SWITCHES = tuple(sorted({k["switch"] for k in JOB_KINDS.values()}))
-#  G111 (P18.5; FU-4173, FU-4174) - THE KINDS THAT RUN AS AN ENTITY'S SERVICE IDENTITY (agentic_core/auth/
+#  G111 (P18.5; FU-3125, FU-3126) - THE KINDS THAT RUN AS AN ENTITY'S SERVICE IDENTITY (agentic_core/auth/
 #  entity_service.py): each job carries the identity's account id and its entity in its payload ("as", "vsb_id"); at its
 #  claim and again before it runs, the identity is read from the users store whole and must be that entity's own and
 #  live. A job without one, or naming another entity's, a person's or a revoked one, ends failed with the reason and
