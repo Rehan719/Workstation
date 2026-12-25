@@ -51648,10 +51648,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3470",
       "note": "",
-      "slot_source": "G106 charters P18.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.2 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108c (W3470, landed 2026-12-25): P18.2's six ACCEPT clauses held by G108a's, G108b's and G108c's guards with blinds seen red; P18.2 marked done W3470 with its completion record Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3078",
@@ -54087,11 +54092,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3470",
       "note": "G108c: BUILT, wholly met. /establish keeps `business_development_plan` on the entity: BDP's eight stages, read from the bdp engine's own stage table (intelligence._BDP_STAGES), each played by its Business Development Centre unit, a draft read word for word from the record ('not stated' where it is silent), served_by the deterministic rules (no model is called, so nothing is invented; no figure supposed), opening no commission and contacting no one; read back by the entity's owner through GET /api/v1/org/{vsb_id}/bd (another person, a Board member, an administrator 404). Clause 2 (a CBDO duty moving a step) is driven end to end. Guards: integration_tests/test_g108c_bdp.py (each blind seen red). To close at G108c's landing under its round id.",
       "slot_source": "P18.2's ACCEPT clause (1), left by G108a to G108b and built by neither",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108c (W3470, landed 2026-12-25): Genesis keeps BDP's eight stages on a new entity, from the bdp engine's own stage table, each a draft quoted from the record with served_by, read back by its owner alone; a CBDO duty moves a BD step it leads, never past the owner's authorisation; guards test_g108c_fu3189_, test_g108c_a_cbdo_duty_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G117 (P18.11, an entity's vital signs from its own records)",
@@ -54629,11 +54639,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3470",
       "note": "",
       "slot_source": "the queue FU-3037 rides (an AI door's wording against the Owner's rulings); not P18.2, which closes at G108c's landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G108c (W3470, landed 2026-12-25): at the landing (the coordinator's word, the Owner's ruling of 22 Nov): the bdp engine's stage table and prompts no longer ask for an investor-ready summary, an investor-grade analysis, a raise, a use of funds or a figure if funded; the BD measures say no investor; the Intelligence Lab's captured stream re-captured; guard test_g108c_landing_no_generated_bd_or_bdp_text_says_investor Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

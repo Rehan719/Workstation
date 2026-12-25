@@ -1033,7 +1033,7 @@
    "guards": [
     "test_w639_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P3.31",
@@ -4458,9 +4458,11 @@
   {
    "id": "P18.2",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 2
+   "done_by": "W3470",
+   "guards": [
+    "test_w1207_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.3",

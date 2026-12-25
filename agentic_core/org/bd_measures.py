@@ -309,7 +309,7 @@ def measures(scope: str, user: Any) -> Dict[str, Any]:
              if isinstance(r, dict) and r.get("kind") == "benchmark"]
     out = {"scope": scope, "measures": rows, "benchmarks": marks, "labels": list(LABELS), "not_measured": NO_FACT,
            "forecasts": NO_FORECAST, "your_plan": plan_of(scope, user),
-           "no_money": "no money moves and no valuation is made: no figure here is a valuation or investor material",
+           "no_money": "no money moves and no valuation is made: no figure here values the business or asks for funding",
            "served_by": _bd().SERVED_BY}
     bad = unlabelled(out)
     if bad:                                              # never shown: a figure must say what it is

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import pathlib
 import socket
 import sys
@@ -198,3 +199,29 @@ def test_g108c_review_the_engines_investor_wording_left_unchanged_is_held_on_an_
     held = [r for r in rows if r.get("status") == "open" and "agentic_core/api/intelligence.py" in (r.get("files") or [])
             and "investor-ready" in r.get("title", "") + r.get("why", "") and r.get("slot") != "P18.2"]
     assert held, "the bdp engine's investor wording is left unchanged with no open row holding it"
+
+
+# ══ G108c landing (W3470; FU-3212): no generated BD or BDP text says "investor" (the Owner's ruling of 22 Nov) ══════
+def test_g108c_landing_no_generated_bd_or_bdp_text_says_investor(client, stores, monkeypatch):
+    """The ruling of 22 Nov bars investor material. G108c titled the entity's eighth stage "Executive summary" but the
+    bdp engine itself still asked for an "investor-ready executive summary", an "investor-grade market analysis" and
+    "The Ask & Use of Funds ... if funded", and the BD measures' answer named "investor material". None of it is
+    asked for or said now: the engine's stage table and prompts, its stream for a made-up challenge, the captured
+    stream the Intelligence Lab's rendered test plays, an entity's Genesis plan, its BD listing and its measures."""
+    from agentic_core.api import intelligence as I
+    bad = re.compile(r"investor|use of funds|if funded", re.I)
+    for k, label, desc in I._BDP_STAGES:
+        assert not bad.search(label + " " + desc), (k, desc)
+    for k, prompt in I._BDP_PROMPTS.items():
+        assert not bad.search(prompt), (k, bad.search(prompt).group(0))
+    r = client.post("/api/v1/intelligence/bdp", json={"challenge": "G108c landing made up: a village bakery's delivery",
+                                                      "domain": "enterprise", "rigor": "standard", "focus": "balanced"})
+    assert r.status_code == 200 and "executive_summary" in r.text, r.text[:300]
+    assert not bad.search(r.text), bad.search(r.text).group(0)
+    fx = (ROOT / "apps/workstation-superapp/src/pages/IntelligenceLab.fixture.json").read_text(encoding="utf-8")
+    assert not bad.search(fx), "the captured BDP stream still says it"
+    vid = _establish(client, BAKERY)
+    assert not bad.search(json.dumps(_load(vid).get("business_development_plan")))
+    for u in (f"/api/v1/org/{vid}/bd", f"/api/v1/org/{vid}/bd/measures"):
+        got = client.get(u)
+        assert got.status_code == 200 and not bad.search(got.text), (u, got.status_code, got.text[:300])
