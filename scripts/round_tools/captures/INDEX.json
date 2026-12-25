@@ -503,6 +503,14 @@
     "w1687_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/org/OrganisationHierarchy.fixture.json": {
+   "written_by": [
+    "W3471"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/g113_org_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/org/OrganisationView.fixture.json": {
    "written_by": [
     "W2202"

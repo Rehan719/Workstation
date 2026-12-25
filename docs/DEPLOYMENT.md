@@ -1290,7 +1290,7 @@ CAPACITY AS AN IVVA CHECK (G127, P18.17 clause 4; FU-3226, FU-3227), 2026-12-25:
 (POST /api/v1/ivva/start {"kind": "check", "check": "capacity"}, then the worker, `python -m agentic_core.ivva.worker`),
 or run directly: `python -m agentic_core.ivva.capacity --out docs/capacity_<date>.json` (as root on Linux). It reuses
 `scripts/release_caps_measure.py` and adds the drill: it makes a memory group of 1 GiB with no swap beyond it and a CPU
-group of 0.25 of one CPU, starts the tree's own uvicorn on 127.0.0.1 inside them in a fresh temporary data root (the
+group of 0.25 of one CPU, starts the tree's own uvicorn on the local loopback address inside them in a fresh temporary data root (the
 floor only), asks four callers at once on the first read of the register and of the plan, runs the instrument (the
 routes five times each, the ramp 1/2/4/8/16), starts the server again and asks one caller alone on each first read,
 then removes the groups and the root. Where no group can be made nothing is measured, and it says so. Its figures are
