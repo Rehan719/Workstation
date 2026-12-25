@@ -52703,7 +52703,8 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "tier": 2
+      "tier": 2,
+      "slot_source": "P18.5 is G111's item (each entity's service identity); G111 review 1's gap, added at its landing (W3453)"
     },
     {
       "id": "FU-3131",
