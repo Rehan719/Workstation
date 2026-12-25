@@ -682,6 +682,12 @@ def test_fu2205_the_self_report_route_tells_an_account_its_own_sockets_only(clie
     P, H = _people(client, monkeypatch, tmp_path, owners=("a", "b"), admins=("adm1",), plain=())
     full = {k: v["username"] for k, v in P.items()}
     socks = [object(), object(), object()]
+    #  the app's vitals loop broadcasts every 5 s on the client's loop; a stand-in cannot be sent to, so a tick that
+    #  fell inside this test dropped all three as dead and the counts read 0 on some runs. The stand-ins are only
+    #  counted here, so the broadcast is held off them for the test (the count is what is checked, not the stream).
+    async def _no_broadcast(payload, for_listener=None):
+        return None
+    monkeypatch.setattr(A._ws, "broadcast", _no_broadcast)
     monkeypatch.setattr(A._ws, "connections", list(socks))
     monkeypatch.setattr(A._ws, "_held", {id(socks[0]): {"sub": full["a"]}, id(socks[1]): {"sub": full["a"]},
                                          id(socks[2]): {"sub": "someone-else"}})

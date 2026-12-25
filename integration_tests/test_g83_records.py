@@ -347,6 +347,13 @@ def test_g83_p1025_the_gmp_panel_reads_for_the_administrator_and_bound_signatori
     from agentic_core import holds
     from agentic_core.science import gmp_signoff as _gmp
     monkeypatch.setattr(_gmp, "_p", lambda name: tmp_path / f"g83_gmp_{name}.json")
+    #  the store's one clock, fixed: the panel orders records by their submission second, then owner; on a real clock
+    #  the two records below landed in one second (owner order) or, when a second ticked between them, in two (time
+    #  order), so the fixture compared red on some runs. Fixed, the order is the owner tie-break every time.
+    import time as _time
+    import types as _types
+    monkeypatch.setattr(_gmp, "time", _types.SimpleNamespace(strftime=_time.strftime,
+                                                             gmtime=lambda *a: _time.gmtime(1797984000)))
     sign_in = _gmp_people(client, monkeypatch, tmp_path)
     monkeypatch.setenv("AUTH_ENABLED", "true")
     H = {n: sign_in(n) for n in ("g83-adm", "g83-qa", "g83-other", "g83-rev")}
