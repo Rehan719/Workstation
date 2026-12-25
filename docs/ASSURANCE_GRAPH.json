@@ -4484,9 +4484,11 @@
   {
    "id": "P18.5",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 1
+   "done_by": "W3481",
+   "guards": [
+    "test_w1075_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.6",
@@ -4507,7 +4509,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P18.9",
@@ -4521,9 +4523,12 @@
   {
    "id": "P18.10",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 1
+   "done_by": "W3481",
+   "guards": [
+    "test_w936_",
+    "test_w938_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.11",
@@ -4559,9 +4564,11 @@
   {
    "id": "P18.15",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 1
+   "done_by": "W3481",
+   "guards": [
+    "test_w749_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.16",
@@ -4575,7 +4582,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P18.18",
@@ -4588,8 +4595,10 @@
    "id": "P18.19",
    "phase": "P18",
    "done_by": null,
-   "guards": [],
-   "open_rows": 1
+   "guards": [
+    "test_w2807_"
+   ],
+   "open_rows": 5
   },
   {
    "id": "P18.20",
@@ -4603,7 +4612,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 2
   }
  ],
  "holds": [

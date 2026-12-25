@@ -96,7 +96,18 @@ def test_g111_fu3123_fu3124_the_owner_makes_one_account_with_no_password_and_no_
         assert json.dumps(core._load_users_strict(), sort_keys=True) == users_before
         #  set_password refuses it; no administrator check accepts it
         monkeypatch.setattr("getpass.getpass", lambda *_a, **_k: pytest.fail("a password was asked for"))
-        assert set_password.main([acct["username"]]) == 1
+        #  CHANGED ON PURPOSE (G131, 2026-12-25, the records pass): the command reads the users store through
+        #  config.data_path; pointed at the store this test wrote, so the refusal is the service identity's own and not
+        #  "no account named" (a blind removing the refusal stayed green before)
+        import pathlib as _pl
+        monkeypatch.setattr("agentic_core.config.data_path",
+                            lambda name, *_a, **_k: _pl.Path(core._USER_STORE) if name == "users.json" else _pl.Path(name))
+        import contextlib as _cl
+        import io as _io
+        _err = _io.StringIO()
+        with _cl.redirect_stderr(_err):
+            assert set_password.main([acct["username"]]) == 1
+        assert "no account named" not in _err.getvalue() and "refused" in _err.getvalue(), _err.getvalue()
         assert "hashed_password" not in _acct(ea)
         with pytest.raises(Exception) as e:
             asyncio.run(core.require_admin(acct))

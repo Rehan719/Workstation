@@ -71096,7 +71096,11 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/organisation_coverage.py",
                     #  CHANGED ON PURPOSE (round G117, P18.11, 2026-12-25): the unused regulators' archive refuses a walk
                     #  that reached nothing past its roots ("examined nothing", exit 2, nothing written)
-                    "scripts/unused_regulators_archive.py"]
+                    "scripts/unused_regulators_archive.py",
+                    #  CHANGED ON PURPOSE (round G131, P18.19, 2026-12-25): the records pass, the worklist and the
+                    #  briefing refuse a plan with no Phase 18 item or a register with no row ("examined nothing",
+                    #  exit 2, nothing written)
+                    "scripts/wave4_records.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -133659,6 +133663,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  W3311 (merged round G94, 2026-12-24), ON PURPOSE: G94's entry (Phase 17's private mesh) is above G36's, later too
     #  G106 (2026-12-24), ON PURPOSE: G106's entry (Phase 18 chartered) is above G94's, later too
     #  G114 (W3476, 2026-12-25), ON PURPOSE: G114's entry (P18.8, wave 4's last round) is above G106's, later too
+    #  G131 (2026-12-25), ON PURPOSE: G131's entry (P18.19, wave 4b's last round) is above G114's, later too
+    #  G135 (2026-12-25), ON PURPOSE (merged with G131 on the closing rounds' tree): G135's entry is above G114's too
     assert all("(W1949)" in h or "(W2600)" in h or "(W2822)" in h or "(W3024)" in h or "(W3401)" in h
                or "(W3402)" in h or "(W3301, W3302; merged round G13)" in h
                or "(W3303, W3304, W3305; merged round G19)" in h
@@ -133670,6 +133676,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(W3311; merged round G94)" in h
                or "(G106; Phase 18 chartered)" in h
                or "(G114; P18.8, the last round of wave 4)" in h
+               or "(G131; P18.19, the records pass for Phase 18's IVVA items, the last round of wave 4b)" in h
+               or "(G135; P18.4 and P18.8, a wave 4 gap round)" in h
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")

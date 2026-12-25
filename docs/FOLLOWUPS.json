@@ -51709,10 +51709,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3481",
       "note": "",
-      "slot_source": "G106 charters P18.5 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.5 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G131's records pass (2026-12-25): P18.5's ACCEPT read clause by clause, each clause held by a guard with a blind seen red, no other row open on it; P18.5 marked done W3481 (its completion record cites the guards and blinds). W3481 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3081",
@@ -51799,10 +51804,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3481",
       "note": "",
-      "slot_source": "G106 charters P18.10 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.10 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G131's records pass (2026-12-25): P18.10's ACCEPT read clause by clause, each clause held by a guard with a blind seen red, no other row open on it; P18.10 marked done W3481 (its completion record cites the guards and blinds). W3481 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3086",
@@ -51889,10 +51899,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3481",
       "note": "",
-      "slot_source": "G106 charters P18.15 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.15 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G131's records pass (2026-12-25): P18.15's ACCEPT read clause by clause, each clause held by a guard with a blind seen red, no other row open on it; P18.15 marked done W3481 (its completion record cites the guards and blinds). W3481 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3091",
@@ -51959,7 +51974,7 @@
       "slot": "P18.19",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G131 (2026-12-25): the records pass, the reviewer checklist's dossier link, the worklist and the briefing are built (FU-3257..FU-3260); the item stays open: its ACCEPT clause 2 holds only once every other Phase 18 item is marked, and the round's one review has not run.",
       "slot_source": "G106 charters P18.19 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -55710,6 +55725,138 @@
       "note": "",
       "slot_source": "P18.6 is G112's item (the organisation learns; its loop proposes role changes); G135 files Workstation's remainder on it",
       "tier": 2
+    },
+    {
+      "id": "FU-3257",
+      "title": "The records pass for P18.10-P18.21 and wave 4's six IVVA riders, read clause by clause (G64's method)",
+      "why": "G131 (wave 4's draft row 4433; P18.19's statement): each of P18.10-P18.21 read clause by clause against its guards (scripts/wave4_records.py RECORDS: the guards that hold each ACCEPT clause and where its blind is recorded; what the statement asks that is not built), and each of the six riders (draft rows 4137, 4157, 4167, 4177, 4187, 4195) against the rows that built it and the rows that hold its rest; a mark only where every clause is held by a guard and a blind, nothing in the statement is unbuilt and no row rides the item; otherwise the item's open rows named. The pass is stated in P18.19's record (RECORDS PASS (G131)) in words. check refuses a Phase 18 item marked done whose record cites no guard the suite holds or names no blind (P18.19 ACCEPT 1), and an item marked that the pass does not find met. ACCEPT: test_g131_fu3257_ red on a planted mark without a guard and on one without a blind; every cited guard held; the gate guard (test_g106_) and test_w3024_ green.",
+      "source": "G131 (P18.19, the records pass for P18.10-P18.21 and wave 4's six riders; the worklist; the briefing; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "scripts/wave4_records.py",
+        "integration_tests/test_g131_records.py",
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G131, 2026-12-25) - to close at G131's landing under its round id. No item newly marked: each open item's rows are named in docs/assurance/REASSESSMENT_WORKLIST.md. Guard: test_g131_fu3257_ (blinds red).",
+      "slot_source": "G131 files it on P18.19, the item whose statement it builds"
+    },
+    {
+      "id": "FU-3258",
+      "title": "The outside reviewer's checklist starts from the reviewer's expiring, scoped access and links the dossier the generator writes",
+      "why": "G131 (wave 4's draft row 4432): docs/OUTSIDE_REVIEWER_CHECKLIST.md's before-the-day steps begin with FU-2666 (the reviewer's account carries an expiry and a scope, outside which every route answers as for no account; the Owner's revoke ends it at once) and link the dossier G124 built (scripts/dossier.py render and check; docs/assurance/REVIEW_REQUESTS.md and the reviewer's own pack docs/assurance/outside_review/pack-named-reviewer.md), which only the Owner sends, outside the platform. The checklist stays one page and names no one. ACCEPT: test_g131_fu3258_ reads FU-2666 first and the dossier's outputs, each of which exists; the checklist's W1670 guard green.",
+      "source": "G131 (P18.19, the records pass for P18.10-P18.21 and wave 4's six riders; the worklist; the briefing; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "docs/OUTSIDE_REVIEWER_CHECKLIST.md",
+        "integration_tests/test_g131_records.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G131, 2026-12-25) - to close at G131's landing under its round id. Guard: test_g131_fu3258_ (blind red).",
+      "slot_source": "G131 files it on P18.19, the item whose statement it builds"
+    },
+    {
+      "id": "FU-3259",
+      "title": "The re-assessment's worklist: every open wave-4 row and Phase 18 clause, with who acts and its size, for the audit to start from",
+      "why": "G131 (the wave 4 re-plan: keep the re-assessment's worklist): docs/assurance/REASSESSMENT_WORKLIST.md, generated by scripts/wave4_records.py render and held by its check: one ordered list of every open wave-4 row (rows on Phase 18's slots, rows whose source is a wave-4 round, and the two P4.5 rows P18.17's statement leans on), each with who acts (AI, the Owner, a professional, hardware) and its size in builder-days (a judgement), then each open Phase 18 item clause by clause (held by a guard with a blind, guarded with no blind on record, or open), then the six riders' states. check is red when an open wave-4 row has no owner and size, and when the page is not what render writes. ACCEPT: test_g131_fu3259_ red on an unassigned row and on a hand-edited page.",
+      "source": "G131 (P18.19, the records pass for P18.10-P18.21 and wave 4's six riders; the worklist; the briefing; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "scripts/wave4_records.py",
+        "docs/assurance/REASSESSMENT_WORKLIST.md",
+        "integration_tests/test_g131_records.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G131, 2026-12-25) - to close at G131's landing under its round id. Guard: test_g131_fu3259_ (blinds red).",
+      "slot_source": "G131 files it on P18.19, the item whose statement it builds"
+    },
+    {
+      "id": "FU-3260",
+      "title": "The briefing: what wave 4 and 4b delivered, measured, what stays open and why, and the Owner's own pending acts",
+      "why": "G131 (wave 4's draft row 4434): docs/WAVE4_BRIEFING.md, a short plain page generated by scripts/wave4_records.py render from the plan, the register and the holds register: the Phase 18 items marked, wave 4's rows closed, dropped and open, the wave-4 rounds' test files and their tests, the riders' states, the holds, who acts on the open rows, and the Owner's own pending acts from wave 4 by row; no name and no money figure. Every count is computed; check is red when the page differs from the render (a typed count). WHOLE_VISION section 5 carries G131's status line, also rendered and checked. ACCEPT: test_g131_fu3260_ red on a typed count, on a name or pound figure, and on a stale vision line.",
+      "source": "G131 (P18.19, the records pass for P18.10-P18.21 and wave 4's six riders; the worklist; the briefing; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "scripts/wave4_records.py",
+        "docs/WAVE4_BRIEFING.md",
+        "docs/WORKSTATION_IDBO_WHOLE_VISION.md",
+        "integration_tests/test_g131_records.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "BUILT (G131, 2026-12-25) - to close at G131's landing under its round id. Guard: test_g131_fu3260_ (blinds red).",
+      "slot_source": "G131 files it on P18.19, the item whose statement it builds"
+    },
+    {
+      "id": "FU-3261",
+      "title": "P18.17's clauses 2, 3 and 5 have no blind on record and clause 5 no guard; its statement's slow plan read is still slow",
+      "why": "Found by G131's records pass: P18.17's only open row is its charter row, but its ACCEPT is not wholly held: clause 1 (G126's B1, B6) and clause 4 (G127's blind 6) are; clause 2 (an unclassed licence is red) is guarded by test_w2807_unknown_licences_are_never_guessed_ (P13.22's, W2807) and clause 3 (four callers give one computation; a new row seen at once) by test_fu2994_four_callers_at_once_ and test_fu2994_a_change_to_any_file_read_, with no blind recorded in a wave-4 round's notes; clause 5 (no lock changes) has no guard of G126's or G127's (G134 changed the lock afterwards, by the Owner's word). The statement's slow plan read (decision 3) is computed once per digest and single flight, but its first read still takes over half a minute at the release machine's share (rows on P4.5). ACCEPT: a blind for clauses 2 and 3 seen red and recorded; a guard and a blind for clause 5 (P18.17's rounds changed no lock, read from git); and the slow read's rows closed, or the Owner's word that P18.17's statement asks only the single flight; then P18.17 is marked by its records.",
+      "source": "G131 (P18.19, the records pass for P18.10-P18.21 and wave 4's six riders; the worklist; the briefing; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "scripts/wave4_records.py",
+        "integration_tests/test_fu2994_plan_read.py",
+        "integration_tests/test_g04_capability_register.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G131 files it on P18.17, the item it holds open"
+    },
+    {
+      "id": "FU-3262",
+      "title": "P18.21's statement closes on a printed move command, and the script prints a dry-run manifest only; G133's blinds are not recorded clause by clause",
+      "why": "Found by G131's records pass: P18.21's ACCEPT (1)-(4) are guarded (test_g133_each_rule_gives_its_class_, test_g133_the_manifest_is_a_dry_run_, test_g133_nothing_in_the_tree_changes_, test_g133_a_personal_file_is_named_by_its_path_only), and G133's commit says 25 planted defects were each seen red, but no blinds note names which clause each drove. Its statement says the item closes on the list and the printed command, the move being the Owner's act 'by the command the script prints, with its SHA-256 manifest'; scripts/archive_classify.py --manifest prints each file's path, SHA-256 and original commit and no command. ACCEPT: the script prints the Owner's move command beside the manifest, running nothing (a guard that it is printed, never run, and moves nothing); a blind per ACCEPT clause recorded; then P18.21 is marked by its records. The Owner's decision and move stay their own row and never hold the audit.",
+      "source": "G131 (P18.19, the records pass for P18.10-P18.21 and wave 4's six riders; the worklist; the briefing; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "scripts/archive_classify.py",
+        "integration_tests/test_g133_archive_classified.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G131 files it on P18.21, the item it holds open"
+    },
+    {
+      "id": "FU-3263",
+      "title": "The standing-duty beat for two entities and Workstation can run past its 300-second limit, and then a scope's duties are not filed: the end-to-end scenario guard went red once",
+      "why": "Found by G131's records pass, on the tree with the closing rounds G135 and G136a-c applied: test_g114_fu3249_ (P18.8's scenario guard) failed once in three runs at its duties stage ('courses': no duty filed, the set of filed seats empty) and passed on the two other runs (one on G135 alone, 449 s; one on the combined tree, 793 s). In the passing combined run the org.role_duties job itself still ended 'failed' after filing: the job (agentic_core/organism/jobs.py, _limits(300, ...)) files every due duty of every scope in one run, about twenty per scope since G135 gave every activatable role a duty, and on this machine that can outlast its 300 seconds, so whether a scope is filed depends on the machine's load. P18.8's clauses are each held by that guard with blinds, but a guard that is red by timing does not hold a mark. ACCEPT: the beat files each scope's due duties within its limit on the release machine's share (a measured bound), or files them a scope at a time and resumes; the job never ends 'failed' after a full filing; test_g114_fu3249_ green three runs out of three under the caps; then P18.8 is marked by its records.",
+      "source": "G131 (P18.19, the records pass for P18.10-P18.21 and wave 4's six riders; the worklist; the briefing; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/role_duties.py",
+        "agentic_core/organism/jobs.py",
+        "integration_tests/test_g114_end_to_end.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.8",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "G131 files it on P18.8, the item it holds open"
     }
   ],
   "routes": [

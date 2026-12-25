@@ -9,6 +9,11 @@ tell the cloud session to go, in January. No round sends an invitation, and the 
 
 ## Before the day: each of these is already true
 
+First, the reviewer's own access (FU-2666, built): the account you make carries an expiry and a scope; past either,
+every route answers as for no account, and your revoke ends it at once. Then the dossier: `python scripts/dossier.py
+render` writes the questions and packs (docs/assurance/REVIEW_REQUESTS.md; the reviewer's pack,
+docs/assurance/outside_review/pack-named-reviewer.md), `check` holds them, and only you send one, outside the platform.
+
 1. Your live retest has passed. The November live-test gaps are fixed first (the silent sign-out, W1253; the
    sidebar's Sign in, W1237; the Care page's 503, W1251; a model serving real answers, W1242, W1242c and W1258 with
    your own steps for the external model; a refresh token retired on use, W1503), then you walk the site again. The
