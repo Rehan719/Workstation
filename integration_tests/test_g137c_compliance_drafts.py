@@ -115,3 +115,18 @@ def test_g137c_fu3245_the_render_refuses_whole_when_a_draft_carries_a_problem(O,
         if rel.endswith("LAW_BOUNDARY_DRAFT.md") else real(rel, root, text)))
     with pytest.raises(ValueError, match="LAW_BOUNDARY_DRAFT"):
         O.outputs(O.build())
+
+
+def test_g137c_review_each_draft_names_every_hold_the_childrens_code_row_names_and_cites_what_it_says(O):
+    """G137c review: the drafts named five of the children's holds as if all; the register's children's code row
+    names eight. And a sentence saying the regulator's guidance is under review cites a row that says so."""
+    import json
+    import re
+    reg = json.loads(_text("docs/REGULATORY_APPLICABILITY.json"))
+    kids = next(r for r in reg["rows"] if r["id"] == "uk-childrens-code")["holds"]
+    says = {r["id"]: str(r.get("says") or "") for r in json.loads(_text("docs/SOURCES.json"))["rows"]}
+    for rel, _ in O.DRAFTS:
+        t = " ".join(_text(rel).split())
+        assert all(h in t for h in kids), (rel, [h for h in kids if h not in t])
+        for m in re.finditer(r"under review[^.]*?((?:\[row: [a-z0-9-]+\]\s*)+)", t):
+            assert all("under review" in says[r] for r in O._CITE_ROW.findall(m.group(1))), (rel, m.group(0)[:80])

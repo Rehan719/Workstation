@@ -13,8 +13,10 @@ so that the intended purpose can be read; it does not say whether any tool is a 
 How to read it. Every statement about the platform cites the file it is read from, after the word file; every
 statement about the law or guidance cites a dated row of docs/SOURCES.json, after the word row
 [file: docs/SOURCES.json]. Where the records are silent: "not stated in the records — for the professional to
-answer". The jurisdiction is the UK. Customers are adults only; children's features are held behind their own holds
-(H01, H03, H17, H24, H63) [file: docs/HOLDS_REGISTER.json].
+answer". The jurisdiction is the UK. Customers are adults only:
+the eight holds the children's code row names (H01, H02, H03, H17, H21, H24, H58 and H63) are held at
+launch (decision E1), and the launch is adults only (decision E2) [file: docs/REGULATORY_APPLICABILITY.json]
+[file: docs/HOLDS_REGISTER.json].
 
 ## Standing notes (the 28 Nov rule, FU-1817 and FU-2752)
 
@@ -31,9 +33,11 @@ answer". The jurisdiction is the UK. Customers are adults only; children's featu
 - The Care tools the code lists: a care plan, a published score (NEWS2) computed with nothing composed, a
   safeguarding concern triaged by the Care Act 2014's process guidance, and a clinical handover document
   [file: agentic_core/api/care.py].
-- A clinical score for someone's direct care is computed and held for a named reviewer: the answer carries no score,
-  band or summary until a reviewer on the roster releases it; a score for training with made-up observations is
-  labelled as training (the Owner's ruling of 2026-11-27, decision 14) [file: agentic_core/care/hold.py].
+- A clinical score for someone's direct care (and any score whose purpose is not answered) is held: the answer
+  carries no score, band or summary. With sign-in on and a reviewer on the roster named, it is kept for that
+  reviewer to release or decline; otherwise nothing typed is kept and no score is shown. A score for training with
+  made-up observations is labelled as training (the Owner's ruling of 2026-11-27, decision 14)
+  [file: agentic_core/care/hold.py].
 - The score's bands and thresholds match the published charts as read [row: rcp-news2]
   [file: agentic_core/care/scoring.py].
 - The wellbeing record (H07) is held until the solicitor has read its assessment and the Owner releases it

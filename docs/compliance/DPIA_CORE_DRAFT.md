@@ -12,9 +12,10 @@ nothing: every lawful basis, condition, retention period and outcome below is a 
 How to read it. Every statement about the platform cites, in square brackets after the word file, the file of the
 repository it is read from. Every statement about the law cites, after the word row, a row of docs/SOURCES.json read
 with a date [file: docs/SOURCES.json]. Where the records are silent the draft says "not stated in the records — for
-the professional to answer". The jurisdiction is the UK. Customers are adults only: the children's tools and child
-accounts are held behind their own holds (H01, H03, H17, H24, H63) and are not opened by anything this draft
-describes [file: docs/HOLDS_REGISTER.json].
+the professional to answer". The jurisdiction is the UK. Customers are adults only:
+the eight holds the children's code row names (H01, H02, H03, H17, H21, H24, H58 and H63) are held at
+launch (decision E1), and the launch is adults only (decision E2) [file: docs/REGULATORY_APPLICABILITY.json]
+[file: docs/HOLDS_REGISTER.json]; nothing this draft describes opens them.
 
 ## Standing notes (the 28 Nov rule, FU-1817 and FU-2752)
 
@@ -92,10 +93,12 @@ not stated in the records — for the professional to answer.
 - Whether the regulator is consulted first on a remaining high risk [row: ico-dpia-how]: for the professional.
 - The data protection officer: see docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md
   [file: docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md].
-- The regulator's guidance is under review because of the Data (Use and Access) Act 2025 [row: ico-duaa-2025]; a
-  statement here may need re-reading when the revised guidance is published.
+- The regulator's DPIA guidance is under review because of the Data (Use and Access) Act [row: ico-dpia-when]
+  [row: ico-dpia-how]; a statement here may need re-reading when the revised guidance is published.
 
 ## Source reads still needed
 
-None of the three rows this draft rests on is marked not read [file: docs/SOURCES.json]. The nine rows FU-2754 names
-with no primary source read are listed for the Owner's laptop in docs/FOLLOWUPS.json [file: docs/FOLLOWUPS.json].
+None of the three rows this draft rests on is marked not read [file: docs/SOURCES.json]. FU-2754 named nine rows with
+no primary source read; its note records some read since (the data protection fee Regulations, the EU cyber
+resilience rules) and others still not read (the medical devices regulator's guidance, the simulated WST and
+subscription rows' sources) [file: docs/FOLLOWUPS.json].

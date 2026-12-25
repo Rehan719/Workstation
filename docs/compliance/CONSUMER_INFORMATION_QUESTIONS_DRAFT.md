@@ -12,7 +12,10 @@ answers: this draft words no cancellation or refund term.
 How to read it. Every statement about the platform cites the file it is read from, after the word file; every
 statement about the law cites a dated row of docs/SOURCES.json, after the word row [file: docs/SOURCES.json]. Where
 the records are silent: "not stated in the records — for the professional to answer". The jurisdiction is the UK.
-Customers are adults only; child accounts are held (H24) [file: docs/HOLDS_REGISTER.json].
+Customers are adults only: child accounts are held (H24), and
+the eight holds the children's code row names (H01, H02, H03, H17, H21, H24, H58 and H63) are held at
+launch (decision E1), and the launch is adults only (decision E2) [file: docs/REGULATORY_APPLICABILITY.json]
+[file: docs/HOLDS_REGISTER.json].
 
 ## Standing notes (the 28 Nov rule, FU-1817 and FU-2752)
 
@@ -28,15 +31,17 @@ Customers are adults only; child accounts are held (H24) [file: docs/HOLDS_REGIS
   before one is made; status unresolved [file: docs/REGULATORY_APPLICABILITY.json].
 - The source read: Part 2 of the Consumer Rights Act 2015, on unfair terms; a term is unfair if, contrary to good
   faith, it causes a significant imbalance to the consumer's detriment, and an unfair term does not bind the consumer
-  [row: cra-2015-part-2]. Liability for death or personal injury from negligence cannot be excluded or restricted
-  [row: ucta-1977-part-1].
+  [row: cra-2015-part-2]. The Unfair Contract Terms Act 1977's Part I, which bars excluding liability for death or
+  personal injury from negligence, no longer covers consumer contracts since 1 October 2016, as the row reads it
+  [row: ucta-1977-part-1]; the Consumer Rights Act 2015's own rule on such terms is not read.
 - No real money moves: real-money operation is held behind its own authorisation (H25)
   [file: docs/HOLDS_REGISTER.json]; the platform's currency is virtual and simulated, with no real value (row
-  uk-money-simulated-wst) [file: docs/REGULATORY_APPLICABILITY.json]; no setting opens a real-money path
+  uk-money-simulated-wst) [file: docs/REGULATORY_APPLICABILITY.json]; a funding record never counts money as
+  received while money is virtual, whatever any setting says, REAL_MONEY_ENABLED among them
   [file: agentic_core/economy/funding.py].
 - Sign-up by the public is off by default; the switch is the Owner's [file: agentic_core/auth/core.py].
-- The register's row uk-money-subscription: a subscription through an established payment provider, off at launch
-  (decision D1) [file: docs/REGULATORY_APPLICABILITY.json].
+- The register's row uk-money-subscription: a subscription through an established payment provider; real-money
+  operation and any real charge are off at launch (decision D1) [file: docs/REGULATORY_APPLICABILITY.json].
 - The commercial terms stated from the backend (the pricing page, the estimator, an entity's terms) are held (H36)
   [file: docs/HOLDS_REGISTER.json].
 

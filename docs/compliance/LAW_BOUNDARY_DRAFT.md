@@ -12,7 +12,8 @@ How to read it. Every statement about the platform cites the file it is read fro
 statement about the law cites a dated row of docs/SOURCES.json, after the word row [file: docs/SOURCES.json]. Where
 the records are silent: "not stated in the records — for the professional to answer". The jurisdiction is England
 and Wales for the reserved activities, within the UK [file: docs/REGULATORY_APPLICABILITY.json]. Customers are
-adults only; children's features are held behind their own holds (H01, H03, H17, H24, H63)
+adults only: the eight holds the children's code row names (H01, H02, H03, H17, H21, H24, H58 and H63) are held at
+launch (decision E1), and the launch is adults only (decision E2) [file: docs/REGULATORY_APPLICABILITY.json]
 [file: docs/HOLDS_REGISTER.json].
 
 ## Standing notes (the 28 Nov rule, FU-1817 and FU-2752)
@@ -37,8 +38,8 @@ adults only; children's features are held behind their own holds (H01, H03, H17,
   naming one is recognised by its words and nothing composes an answer to it [file: agentic_core/legal/boundaries.py].
 - The live legal matter's folder is never sent to any outside service (the Owner's ruling of 2026-10-03)
   [file: agentic_core/ai/data_class.py].
-- Rights and relationships guidance as scholar-reviewed texts is held (H54) [file: docs/HOLDS_REGISTER.json].
-- Research read: a survey of adults expects a minimum accuracy, no consequential action without informed consent,
+- Rights and relationships guidance, as texts a scholar on the roster signs off one by one, is held (H54) [file: docs/HOLDS_REGISTER.json].
+- Research, known only through a fetch that summarised the page and not re-read: a survey of adults expects a minimum accuracy, no consequential action without informed consent,
   some human oversight, access to redress and protection of personal data [row: lsb-ai-consumer-expectations-2026];
   the professional body's guide on generative AI says it is not legal advice [row: law-society-genai].
 

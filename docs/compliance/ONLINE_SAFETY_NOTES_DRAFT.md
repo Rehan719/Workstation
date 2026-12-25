@@ -12,7 +12,9 @@ How to read it. Every statement about the platform cites the file it is read fro
 statement about the law cites a dated row of docs/SOURCES.json, after the word row [file: docs/SOURCES.json]. Where
 the records are silent: "not stated in the records — for the professional to answer". The jurisdiction is the UK.
 Customers are adults only: the children's tools, child accounts, the guardian link and a teacher's link to a child
-are held behind their own holds (H01, H03, H17, H24, H63) [file: docs/HOLDS_REGISTER.json].
+are among the held features: the eight holds the children's code row names (H01, H02, H03, H17, H21, H24, H58 and H63) are held at
+launch (decision E1), and the launch is adults only (decision E2) [file: docs/REGULATORY_APPLICABILITY.json]
+[file: docs/HOLDS_REGISTER.json].
 
 ## Standing notes (the 28 Nov rule, FU-1817 and FU-2752)
 
@@ -32,7 +34,8 @@ are held behind their own holds (H01, H03, H17, H24, H63) [file: docs/HOLDS_REGI
   content is not covered [row: ofcom-ai-chatbots].
 - The held sharing features include organisation channels (H44), community boards (H64), community events (H65), two
   entities' own channel (H67), Ask a Scholar by people (H14) and AI Ask-a-Scholar drafts (H22); each opens only on the
-  row resolved by a professional's answer and the Owner's dated release [file: docs/HOLDS_REGISTER.json].
+  row resolved by a professional's answer, and no row is released to the public without the Owner's dated release
+  in it [file: docs/HOLDS_REGISTER.json].
 - Human moderation (H58) is held: it needs a roster of at least two people other than the Owner's own accounts, and
   the Owner's answer to who moderates at public release [file: docs/HOLDS_REGISTER.json]. The flag-only AI assist
   (H59) is held behind H58 [file: docs/HOLDS_REGISTER.json].
@@ -59,6 +62,6 @@ are held behind their own holds (H01, H03, H17, H24, H63) [file: docs/HOLDS_REGI
 
 ## Source reads still needed
 
-The only row of docs/SOURCES.json that names the online safety statute is the regulator's chatbot page
-[file: docs/SOURCES.json]; the statute's own text and the regulator's codes are not read. The other fourteen standards of the children's code are not read
+The one row of docs/SOURCES.json read on the online safety statute is the regulator's chatbot page; another row
+names the statute and the regulator's codes only as not read [file: docs/SOURCES.json]: the statute's own text and the codes are not read. The other fourteen standards of the children's code are not read
 [row: ico-childrens-code-3].

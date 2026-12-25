@@ -6,12 +6,14 @@
 
 Written 2026-12-25 by round G137c on the Owner's ruling of that day, for the solicitor's review within the pack
 [file: docs/assurance/outside_review/pack-solicitor.md]. It lists the outside parties the records show may touch a
-person's data, and asks; it names no processor agreement, because the records hold none.
+person's data, and asks; it names no processor agreement: whether any exists is not stated in the records — for the professional to answer.
 
 How to read it. Every statement about the platform cites the file it is read from, after the word file; every
 statement about the law cites a dated row of docs/SOURCES.json, after the word row [file: docs/SOURCES.json]. Where
 the records are silent: "not stated in the records — for the professional to answer". The jurisdiction is the UK.
-Customers are adults only; children's features are held behind their own holds (H01, H03, H17, H24, H63)
+Customers are adults only:
+the eight holds the children's code row names (H01, H02, H03, H17, H21, H24, H58 and H63) are held at
+launch (decision E1), and the launch is adults only (decision E2) [file: docs/REGULATORY_APPLICABILITY.json]
 [file: docs/HOLDS_REGISTER.json].
 
 ## Standing notes (the 28 Nov rule, FU-1817 and FU-2752)
@@ -60,5 +62,5 @@ and permitted uses are registered row by row [file: docs/PROVIDER_FEATURES.json]
 
 The UK GDPR's articles on processors, transfers and the data protection officer are not rows of
 docs/SOURCES.json [file: docs/SOURCES.json]; Articles 9 and 35 are [row: uk-gdpr-article-9] [row: uk-gdpr-article-35]. The data protection
-fee row's primary source is read [row: dp-charges-regulations-2018]; the other rows FU-2754 lists are on the Owner's
+fee row's primary source is read in part, its provisions' own words not quoted [row: dp-charges-regulations-2018]; the other rows FU-2754 lists are on the Owner's
 laptop list [file: docs/FOLLOWUPS.json].
