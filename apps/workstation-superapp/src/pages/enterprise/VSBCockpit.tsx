@@ -20,6 +20,8 @@ import { domainLabel } from '../../lib/taxonomy';                 // P3.30 (ledg
 import { EntitySpecialists } from '../../components/EntitySpecialists';   // W933 (P5.15 clause 6, FU-1178)
 import { EntityWorkReview } from '../../components/EntityWorkReview';     // W935 (P5.15 clauses 5-6, FU-1178)
 import { SeatsPanel } from '../../components/enterprise/SeatsPanel';       // W1800 (P5.8 clause 1)
+import { EntityAssetsPanel } from '../../components/enterprise/EntityAssetsPanel';     // G136c (FU-3141) - an entity's assets, read
+import { ServiceIdentityPanel } from '../../components/enterprise/ServiceIdentityPanel';   // G136c (FU-3129) - the owner's make act
 import { PayRunsPanel } from '../../components/enterprise/PayRunsPanel';   // W1801 (P5.8 clause 2)
 import { PostingReversal } from '../../components/enterprise/PostingReversal';         // W1803 (P5.9 clause 3)
 import { EntityProfilePanel } from '../../components/enterprise/EntityProfilePanel';   // W1803 (P5.9 clause 1)
@@ -974,6 +976,8 @@ export const VSBCockpit: React.FC = () => {
           {tab === 'org' && (
             <div className="space-y-4">
               {selected && <Card className="p-6"><SeatsPanel vsbId={selected} /></Card>}{/* W1800 (P5.8 clause 1) */}
+              {selected && <Card className="p-6"><EntityAssetsPanel vsbId={selected} /></Card>}{/* G136c (FU-3141) */}
+              {selected && <Card className="p-6"><ServiceIdentityPanel vsbId={selected} /></Card>}{/* G136c (FU-3129) */}
               <Card className="p-6 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <h3 className="text-lg font-black text-ink">{detail.name}{detail.name_pending && <span className="ml-2 align-middle text-xs font-semibold px-1.5 py-0.5 rounded bg-warn/15 text-warn" title="a working slug from the founder's words — name it on the Genesis page">working name — pending the founder's</span>}</h3>

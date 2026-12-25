@@ -5,7 +5,10 @@
 //      active after it: a person decides the record in Change Control.
 //   2. (an entity) apply an approved record: POST /api/v1/org/{vsb_id}/design/roles/{seat_id} with the record's id, the
 //      owner's own act, which the server refuses for a machine and for an approval no person made.
-// This page approves, implements and applies nothing by itself; Workstation's roster change has no applying route yet.
+//   2. (Workstation, G136c; FU-3217 (a)) apply a ratified record: POST /api/v1/org/platform/roster/{seat_id} with the
+//      change, the record's id and the seat's id typed back - the Owner's own act at their own session, which the
+//      server refuses for a machine, a service identity and an issued key, and which applies a record once.
+// This page approves, ratifies and implements nothing, and applies nothing by itself: every write is a person's click.
 import React, { useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
 
@@ -49,9 +52,15 @@ export const RoleActs: React.FC<{ scope: string; seatId: string; title: string; 
     if (!act || typed !== seatId || !record.trim()) return;
     setBusy(true); setSaid(''); setRefused('');
     try {
-      await apiJson(`/api/v1/org/${encodeURIComponent(scope)}/design/roles/${encodeURIComponent(seatId)}`, { method: 'POST', body: {
-        to: act.act, reason: reason.trim(), cca_id: record.trim() } });
-      setSaid(`Applied with record ${record.trim()}: the role is ${act.act}.`);
+      if (platform) {
+        const r = await apiJson<{ said: string }>(`/api/v1/org/platform/roster/${encodeURIComponent(seatId)}`, { method: 'POST', body: {
+          op: act.act, cca_id: record.trim(), typed } });
+        setSaid(r.said);
+      } else {
+        await apiJson(`/api/v1/org/${encodeURIComponent(scope)}/design/roles/${encodeURIComponent(seatId)}`, { method: 'POST', body: {
+          to: act.act, reason: reason.trim(), cca_id: record.trim() } });
+        setSaid(`Applied with record ${record.trim()}: the role is ${act.act}.`);
+      }
       onApplied();
     } catch (e) { setRefused(errorMessage(e)); }
     setBusy(false);
@@ -84,17 +93,16 @@ export const RoleActs: React.FC<{ scope: string; seatId: string; title: string; 
           <input id="role-act-typed" data-testid="role-act-typed" value={typed} onChange={e => setTyped(e.target.value)}
             autoComplete="off" className={field} />
           <button type="submit" data-testid="role-act-file" disabled={!ready} className={go}>File the Change Control request</button>
-          {!platform && (
-            <div className="space-y-2 pt-2 border-t border-subtle">
+          <div className="space-y-2 pt-2 border-t border-subtle">
               <label htmlFor="role-act-record" className="block text-xs text-ink-secondary">
-                Once a person has approved it: the record's id
+                {platform ? 'Once a person has approved it and the Board has ratified it: the record\'s id'
+                  : 'Once a person has approved it: the record\'s id'}
               </label>
               <input id="role-act-record" data-testid="role-act-record" value={record} onChange={e => setRecord(e.target.value)}
                 autoComplete="off" className={field} />
               <button type="button" data-testid="role-act-apply" disabled={!ready || !record.trim()} onClick={() => { void apply(); }}
                 className={go}>Apply the approved record</button>
-            </div>
-          )}
+          </div>
         </form>
       )}
       {said && <p data-testid="role-act-said" role="status" className="text-xs text-ink-secondary">{said}</p>}

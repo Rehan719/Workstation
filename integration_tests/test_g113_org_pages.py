@@ -261,7 +261,9 @@ def test_g113_fu3216_the_page_only_starts_the_act_and_only_a_persons_record_acti
         acts = src["components/org/RoleActs.tsx"]
         assert "'/api/v1/cca/submit'" in acts and "/design/roles/" in acts
         posts = re.findall(r"apiJson[^(]*\(\s*([^,]+),\s*\{\s*method:\s*'POST'", "".join(src.values()))
-        assert len(posts) == 2 and all("cca/submit" in x or "design/roles" in x for x in posts), posts
+        #  CHANGED ON PURPOSE (G136c, FU-3217 (a)): the third is Workstation's roster record applied by the Owner
+        assert len(posts) == 3 and all("cca/submit" in x or "design/roles" in x or "/platform/roster/" in x
+                                       for x in posts), posts
         #  the seat's id typed back first: the button waits for it, and each act refuses to send without it
         assert "typed === seatId && !busy" in acts
         assert "    if (!act || typed !== seatId) return;\n" in acts

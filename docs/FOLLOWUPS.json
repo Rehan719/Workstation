@@ -52756,11 +52756,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3480",
       "note": "",
       "slot_source": "P18.5 is G111's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136c (W3480, a placeholder round id; the landing renumbers): components/enterprise/ServiceIdentityPanel.tsx on the Cockpit's Organisation tab shows the entity's identity state from the view route in G111's words and files exactly G111's make route with the kind and the entity's id typed back; no revoke; the server refuses an issued key (the owner's and an administrator's), a loop principal and a service identity, and a child's account; light and dark at their contrast floors; axe-clean in vitest. Guards test_g136c_fu3129_ and ServiceIdentityPanel.test.tsx Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3130",
@@ -53017,11 +53022,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3480",
       "note": "",
       "slot_source": "P18.20 is G132's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136c (W3480, a placeholder round id; the landing renumbers): SeatsPanel offers the server's own word list (the seats answer's new engagements key) with not stated as the default and sends no word for it, draws a person's one word only when the server's list holds it, and draws the server's employees count beside its basis; components/enterprise/EntityAssetsPanel.tsx lists an entity's assets and records from GET /api/v1/assets/entities/{vsb_id} with the answer's own sentences, read only; light and dark at their contrast floors. Guards test_g136c_fu3141_, SeatsPanel.engagement.test.tsx and EntityAssetsPanel.test.tsx Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3160",
@@ -54827,15 +54837,15 @@
       "slot": "P18.7",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G136c (2026-12-25): (a) built - the Owner applies a ratified platform_roster record from the role's page through POST /api/v1/org/platform/roster/{seat_id}, the seat's id typed back, into people.change_platform_roster (an issued key, a machine, a loop principal and a service identity refused 403; a child's account refused); (b) built - the tree's IVVA node reads IVVA's runs, findings and readiness reports read only (G119's status read, an entity's own IVVA); the organisation view draws each service identity in G111's words. Guards test_g136c_fu3217a_, test_g136c_fu3217b_. (e) was a statement, not work: the assignment pages carry those acts.",
       "slot_source": "P18.7 is G113's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
       "id": "FU-3217",
-      "title": "P18.7's remainder after G113: Workstation's roster change applied from the page, IVVA's runs on the tree, server-side typed-back on the design act, a latent platform seat's activation, 320px",
-      "why": "G113 departures, named so that a round takes them: (a) a ratified platform_roster record is applied only by agentic_core/api/people.py change_platform_roster, which no route calls: the page files the request and says so; (b) IVVA's runs, findings and readiness reports show once G119's status read (GET /api/v1/ivva/status, wave4's draft row 4311) exists - the tree's IVVA node reads it then; (c) the seat's id is typed back on the page; G109's design route does not read a typed field, so the server's guard is the approved record alone; (d) Workstation's roster has no op that activates a latent seat (ROSTER_OPS: retire, restore, hold_with), so its latent seats offer only retire; (e) wave4's draft row 4194's 'file an assignment, open the work, accept' acts are the existing assignment pages', not repeated here; (f) the 320px check of the appearance step was not run in a browser here (vitest and the contrast census were).",
+      "title": "P18.7's remainder after G113 and G136c: server-side typed-back on the design act, a latent platform seat's activation, 320px",
+      "why": "G113 departures, named so that a round takes them; G136c built (a) and (b) and (e) needs no act, so what is left is: (c) the seat's id is typed back on the page; G109's design route (POST /api/v1/org/{vsb_id}/design/roles/{seat_id}) does not read a typed field, so the server's guard is the approved record alone; (d) Workstation's roster has no op that activates a latent seat (ROSTER_OPS: retire, restore, hold_with), so its latent seats offer only retire; (f) the 320px check of the appearance step was not run in a browser for the Organisation tab (vitest and the contrast census were).",
       "files": [
+        "agentic_core/api/org.py",
         "agentic_core/api/people.py",
-        "agentic_core/org/hierarchy.py",
         "apps/workstation-superapp/src/components/org/RoleActs.tsx"
       ]
     },

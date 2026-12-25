@@ -75,6 +75,21 @@ describe('OrganisationTree, rendered against the tree route', () => {
     }
   });
 
+  it("draws IVVA's runs, findings and readiness reports as the server read them, with no control (G136c)", async () => {
+    const ivva_runs = { read_from: 'GET /api/v1/ivva/status (G119)', switch_on: false, open_requests: 1, rows_filed: ['FU-9001'],
+      runs: [{ check: 'made_up_check', state: 'done', finished_at: '2026-12-25T00:00:00Z', said: 'made-up: nothing found' }],
+      readiness_reports: [{ read_from: 'GET /api/v1/ivva/readiness (G122)', counts: { holds: 3 } }],
+      read_only: true, directs: false, said: captured.tree.beside_the_board.runs };
+    serve(200, { ...captured.tree, beside_the_board: { ...captured.tree.beside_the_board, ivva_runs } });
+    render(<OrganisationTree scope="platform" onOpen={() => undefined} />);
+    const list = await waitFor(() => screen.getByTestId('tree-ivva-run-list'));
+    expect(list.textContent).toContain('Read from GET /api/v1/ivva/status (G119); its switch is off; 1 open request');
+    expect(list.textContent).toContain('made_up_check: done, 2026-12-25T00:00:00Z — made-up: nothing found');
+    expect(list.textContent).toContain('Findings filed as rows: FU-9001');
+    expect(list.textContent).toContain('Readiness report (GET /api/v1/ivva/readiness (G122)): holds: 3');
+    expect(list.querySelectorAll('button, input, select, textarea, a')).toHaveLength(0);
+  });
+
   it('says a refusal in the server\'s own words and draws no tree', async () => {
     serve(404, { detail: 'No entity was found by that id.' });
     render(<OrganisationTree scope="vsb-not-mine" onOpen={() => undefined} />);

@@ -2,7 +2,7 @@
 // typed back and a reason given; the first step files a Change Control request (POST /api/v1/cca/submit, the change
 // the role's page names) and says nothing has changed; the second (an entity's) applies an approved record through the
 // design route, and a refusal (a machine, an approval no person made) is said in the server's words. Workstation's act
-// has no applying step. No violation of G105's rules.
+// is applied by the Owner through the roster route, the seat's id typed back (G136c). No violation of G105's rules.
 import axe from 'axe-core';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
@@ -74,13 +74,26 @@ describe('RoleActs, rendered: the page only starts the act', () => {
     expect(asked[0].body).toEqual({ to: 'active', reason: 'made-up', cca_id: 'CCA-MADEUP2' });
   });
 
-  it("Workstation's act files the HIGH record and offers no applying step", async () => {
-    serve(() => ({ status: 200, body: { cca_id: 'CCA-MADEUP3', status: 'submitted', impact_tier: 'HIGH' } }));
+  it("Workstation's act files the HIGH record, then the Owner applies the ratified record by the roster route (G136c)", async () => {
+    const asked = serve(url => (url.includes('/roster/')
+      ? { status: 200, body: { said: 'Applied with record CCA-MADEUP4: cascade_cfo retire.' } }
+      : { status: 200, body: { cca_id: 'CCA-MADEUP3', status: 'submitted', impact_tier: 'HIGH' } }));
     render(<RoleActs scope="platform" seatId="cascade_cfo" title="Chief Financial Officer"
       acts={captured.role_platform.acts} onApplied={() => undefined} />);
     fireEvent.click(screen.getByTestId('role-act-retire'));
-    expect(screen.getByTestId('role-act-needs').textContent).toContain('no route applies it yet');
-    expect(screen.queryByTestId('role-act-apply')).toBeNull();
+    expect(screen.getByTestId('role-act-needs').textContent).toContain('/api/v1/org/platform/roster/');
+    const apply = screen.getByTestId('role-act-apply') as HTMLButtonElement;
+    fireEvent.change(screen.getByLabelText('Your reason'), { target: { value: 'made-up' } });
+    fireEvent.change(screen.getByLabelText(/the record's id/), { target: { value: 'CCA-MADEUP4' } });
+    fireEvent.change(screen.getByLabelText(/Type the seat's id/), { target: { value: 'cascade_cf' } });
+    expect(apply.disabled).toBe(true);
+    fireEvent.click(apply);
+    expect(asked).toEqual([]);
+    fireEvent.change(screen.getByLabelText(/Type the seat's id/), { target: { value: 'cascade_cfo' } });
+    fireEvent.click(apply);
+    await waitFor(() => expect(screen.getByTestId('role-act-said').textContent).toContain('Applied with record CCA-MADEUP4'));
+    expect(asked.map(a => [a.method, a.url])).toEqual([['POST', '/api/v1/org/platform/roster/cascade_cfo']]);
+    expect(asked[0].body).toEqual({ op: 'retire', cca_id: 'CCA-MADEUP4', typed: 'cascade_cfo' });
   });
 
   it('shows no violation of the rule engine', async () => {

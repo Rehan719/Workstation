@@ -1509,6 +1509,56 @@ async def organisation_role(vsb_id: str, seat_id: str, user: dict | None = Depen
         raise HTTPException(status_code=404, detail=f"No role '{str(seat_id)[:64]}' is in this organisation's tree.")
 
 
+#  ══ G136c (P18.7; FU-3217 (a)) - WORKSTATION'S ROSTER CHANGE APPLIED FROM THE ROLE'S PAGE, BY A PERSON ══════════════
+#  The one applying writer stays people.change_platform_roster, with its ratified platform_roster record (HIGH, a
+#  person's approval, the Board's ratification on the Owner's direction, naming exactly this change): this route only
+#  lets the Owner, a person at their own session, ask it to apply that record, typing the seat's id back. Anyone but an
+#  administrator is answered as for Workstation's tree (404); a machine, a loop principal, a service identity, a job
+#  running as one, or a request made with an issued key (an administrator's key included, G114 review 1) is refused
+#  403 before anything is read; a child's account is refused before any of this (core.child_may_call). The record is
+#  applied once; nothing activates by itself, and the page never approves or ratifies.
+from pydantic import BaseModel as _BM136c, ConfigDict as _CD136c, Field as _F136c   # noqa: E402
+
+ROSTER_TYPED_REFUSED = "Type the seat's id back to confirm: what was typed is not it. Nothing was written."
+
+
+class RosterApplyIn(_BM136c):
+    model_config = _CD136c(extra="forbid")
+    op: _Lit111["retire", "restore", "hold_with"]
+    cca_id: str = _F136c(..., min_length=1, max_length=40)
+    holder: str | None = _F136c(None, max_length=64)
+    typed: str = _F136c(..., max_length=64)
+
+
+@router.post("/platform/roster/{seat_id}")
+async def apply_platform_roster(seat_id: str, body: RosterApplyIn, user: dict | None = Depends(get_current_user)):
+    """G136c (FU-3217 (a)) - the Owner applies one ratified platform_roster record to Workstation's own roster."""
+    from agentic_core.api import people
+    from agentic_core.auth import entity_service as es, loop_principals, owner_ids
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import hierarchy
+    _hierarchy_scope113(hierarchy.PLATFORM, user)              # an administrator, else 404 as for the tree
+    u = user if isinstance(user, dict) else None
+    if es.refusal(u) or loop_principals.acting() is not None:
+        raise HTTPException(status_code=403, detail=es.DECIDE_REFUSAL)
+    why = owner_ids.person_refusal(u)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    sid = str(seat_id)[:64]
+    if body.typed != sid:
+        raise HTTPException(status_code=422, detail=ROSTER_TYPED_REFUSED)
+    try:
+        rec = people.change_platform_roster(sid, body.op, body.cca_id, body.holder,
+                                            by="the Owner, a person at their own session")
+    except people.RosterRefused as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+    return {"applied": rec, "said": (f"Applied with record {rec['cca_id']}: {sid} {body.op}"
+                                     f"{' ' + str(body.holder) if body.op == 'hold_with' else ''}. The roster reads "
+                                     "this change from now on; the record applies once.")}
+
+
 @router.get("/{vsb_id}/ivva")
 def entity_ivva_card(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """The entity's own IVVA for its owner: its seat-set, records, switch, runs, its evidence (E0-E3, labelled), its

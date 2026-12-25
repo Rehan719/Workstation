@@ -138,7 +138,8 @@ FILL_KEYS = {"platform_resource": ("kind", "said"), "none": ("kind", "said"),
                         "state", "history")}
 PAST_KEYS = ("label", "account_id", "engagement", "entered_by", "entered_at", "state", "history")
 FACT_KEYS = ("fact", "on", "by", "reason_kind")
-SEATS_ANSWER_KEYS = ("vsb_id", "seats", "vacant", "employees", "basis", "boundary")
+#  G136c (FU-3141) - the answer names the fixed list too, so the page offers only the server's words and types none
+SEATS_ANSWER_KEYS = ("vsb_id", "seats", "vacant", "employees", "engagements", "basis", "boundary")
 LINE_KEYS = ("seat_id", "title", "label", "amount_wst")
 RUN_KEYS = ("run_id", "vsb_id", "lines", "total_wst", "currency", "status", "cca_id", "composed_by", "composed_at",
             "postings", "released_at", "note", "real_money_moved")
@@ -500,7 +501,7 @@ def _seats_answer(vsb_id: str, seats: List[Dict[str, Any]], vsb: Optional[Dict[s
                   ) -> Dict[str, Any]:
     return {"vsb_id": vsb_id, "seats": seats, "vacant": sum(1 for s in seats if s["fill"]["kind"] == "none"),
             "employees": employees_of(vsb_id, vsb) if isinstance(vsb, dict) else 0,
-            "basis": SEATS_BASIS, "boundary": BOUNDARY}
+            "engagements": list(ENGAGEMENTS), "basis": SEATS_BASIS, "boundary": BOUNDARY}
 
 
 @router.get("/{vsb_id}/seats")

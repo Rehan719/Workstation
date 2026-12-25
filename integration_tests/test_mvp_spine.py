@@ -176647,7 +176647,11 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   #  CHANGED ON PURPOSE (2026-12-25, G130, P18.18): the entity's own IVVA's routes are its owner's,
                   #  held by integration_tests/test_g130_entity_ivva.py (another person's, another entity's owner's and
                   #  an administrator's 404; a machine's 403)
-                  and not __import__("re").search(r"/ivva(/|$)", x["path"])}
+                  and not __import__("re").search(r"/ivva(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G136c, FU-3217 (a)): Workstation's own roster applied by the
+                  #  Owner, held by integration_tests/test_g136c_cockpit_org.py (every account but an administrator 404;
+                  #  an issued key, a machine and a service identity 403)
+                  and not x["path"].startswith("/api/v1/org/platform/roster/")}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),
