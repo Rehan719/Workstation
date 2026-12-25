@@ -3806,6 +3806,44 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/ivva/agency",
+   "kind": "route",
+   "owner": "agentic_core.api.ivva",
+   "sources": [
+    "agentic_core/api/ivva.py#GET /api/v1/ivva/agency",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ivva/agency",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/ivva/status",
+   "kind": "route",
+   "owner": "agentic_core.api.ivva",
+   "sources": [
+    "agentic_core/api/ivva.py#GET /api/v1/ivva/status",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ivva/status",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/kept/{page}",
    "kind": "route",
    "owner": "agentic_core.api.kept",
@@ -5408,6 +5446,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/org/{vsb_id}/bd/measures",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/bd/measures",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/bd/measures",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/org/{vsb_id}/between/{other}",
    "kind": "route",
    "owner": "agentic_core.api.comms",
@@ -6049,6 +6109,28 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/org/{vsb_id}/view",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/vitals",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/vitals",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/vitals",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -16739,6 +16821,23 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/ivva/start",
+   "kind": "route",
+   "owner": "agentic_core.api.ivva",
+   "sources": [
+    "agentic_core/api/ivva.py#POST /api/v1/ivva/start",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/ivva/start",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/law/analyse",
    "kind": "route",
    "owner": "agentic_core.api.law",
@@ -18601,6 +18700,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/org/{vsb_id}/bd/plan",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/bd/plan",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/bd/plan",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/org/{vsb_id}/bd/{commission_id}/move",
    "kind": "route",
    "owner": "agentic_core.api.org",
@@ -18611,6 +18730,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/bd/{commission_id}/move",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/bd/{commission_id}/records",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/bd/{commission_id}/records",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/bd/{commission_id}/records",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -19659,6 +19798,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/service-identity/revoke",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/vitals/setpoints",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/vitals/setpoints",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/vitals/setpoints",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -56241,7 +56400,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 174 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 175 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56312,6 +56471,7 @@
     "agentic_core/api/instrument_cell.py",
     "agentic_core/api/integration_surface.py",
     "agentic_core/api/intelligence.py",
+    "agentic_core/api/ivva.py",
     "agentic_core/api/kept.py",
     "agentic_core/api/law.py",
     "agentic_core/api/living_plan.py",
@@ -64609,6 +64769,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:computed:agentic_core/organism/vitals.py:_setpoints_path",
+   "kind": "store",
+   "owner": "agentic_core/organism/vitals.py",
+   "what": "a store under the data root (computed)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#computed:agentic_core/organism/vitals.py:_setpoints_path"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/organism/vitals.py:_setpoints_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:computed:agentic_core/religious_domain/consent.py:_path",
    "kind": "store",
    "owner": "agentic_core/religious_domain/consent.py",
@@ -66432,6 +66623,68 @@
     "writers": [
      "agentic_core/store_paths.py:<module>",
      "agentic_core/store_paths.py:INTERACTIONS_DB"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ivva/returns",
+   "kind": "store",
+   "owner": "agentic_core/ivva/worker.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ivva/returns"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ivva/worker.py:returns_dir"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:ivva/runs.json",
+   "kind": "store",
+   "owner": "agentic_core/ivva/agency.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#ivva/runs.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ivva/agency.py:store_path"
     ]
    },
    "exists": true,
@@ -72186,6 +72439,7 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/interop/acp_client/cascade.py",
+     "module:agentic_core/org/bd_measures.py",
      "module:agentic_core/organism/jobs.py",
      "module:agentic_core/organism/loop_stop.py",
      "module:agentic_core/retention.py",
@@ -72781,6 +73035,7 @@
     "depends_on": [
      "heartbeat",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/organism/jobs.py",
      "module:agentic_core/organism/loop_stop.py",
@@ -72963,6 +73218,35 @@
    },
    "exists": true,
    "reached": "the routes whose handlers are written in agentic_core/api/intelligence.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "route_group:agentic_core/api/ivva.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.ivva",
+   "what": "3 route path(s) whose handlers are written in agentic_core/api/ivva.py",
+   "sources": [
+    "agentic_core/api/ivva.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/ivva/agency.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/ivva.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -73592,7 +73876,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "64 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "69 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73612,6 +73896,7 @@
      "module:agentic_core/org/ai_participant.py",
      "module:agentic_core/org/assignments.py",
      "module:agentic_core/org/bd.py",
+     "module:agentic_core/org/bd_measures.py",
      "module:agentic_core/org/challenges.py",
      "module:agentic_core/org/comms.py",
      "module:agentic_core/org/design.py",
@@ -73628,6 +73913,7 @@
      "module:agentic_core/org/role_duties.py",
      "module:agentic_core/org/role_run.py",
      "module:agentic_core/org/view.py",
+     "module:agentic_core/organism/vitals.py",
      "route_group:agentic_core/api/agent_hub.py",
      "route_group:agentic_core/api/commissions.py",
      "route_group:agentic_core/api/comms.py",
@@ -75566,6 +75852,7 @@
      "module:agentic_core/science/gmp_signoff.py",
      "module:agentic_core/taxonomy.py",
      "module:agentic_core/vbs/dcms.py",
+     "module:agentic_core/vbs/entity_repo.py",
      "module:agentic_core/vbs/kits.py",
      "module:agentic_core/vbs/quality.py",
      "module:agentic_core/vbs/registry.py",
@@ -75804,6 +76091,7 @@
      "route_group:agentic_core/api/instrument_cell.py",
      "route_group:agentic_core/api/integration_surface.py",
      "route_group:agentic_core/api/intelligence.py",
+     "route_group:agentic_core/api/ivva.py",
      "route_group:agentic_core/api/kept.py",
      "route_group:agentic_core/api/law.py",
      "route_group:agentic_core/api/living_plan.py",
@@ -80034,6 +80322,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/interop/acp_client/cascade.py",
+     "agentic_core/org/bd_measures.py",
      "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py",
      "agentic_core/retention.py"
@@ -80349,6 +80638,7 @@
     "imports": [
      "agentic_core/api/_strict_models.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/jobs.py",
@@ -80442,6 +80732,15 @@
      "agentic_core/auth/core.py",
      "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/api/ivva.py",
+    "is": "route_group:agentic_core/api/ivva.py",
+    "imports": [
+     "agentic_core/auth/core.py",
+     "agentic_core/ivva/agency.py"
     ],
     "stores": []
    },
@@ -80772,6 +81071,7 @@
      "agentic_core/org/ai_participant.py",
      "agentic_core/org/assignments.py",
      "agentic_core/org/bd.py",
+     "agentic_core/org/bd_measures.py",
      "agentic_core/org/challenges.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/design.py",
@@ -80787,7 +81087,8 @@
      "agentic_core/org/pathways.py",
      "agentic_core/org/role_duties.py",
      "agentic_core/org/role_run.py",
-     "agentic_core/org/view.py"
+     "agentic_core/org/view.py",
+     "agentic_core/organism/vitals.py"
     ],
     "stores": []
    },
@@ -81753,6 +82054,7 @@
      "agentic_core/science/gmp_signoff.py",
      "agentic_core/taxonomy.py",
      "agentic_core/vbs/dcms.py",
+     "agentic_core/vbs/entity_repo.py",
      "agentic_core/vbs/kits.py",
      "agentic_core/vbs/quality.py",
      "agentic_core/vbs/registry.py"
@@ -81875,6 +82177,7 @@
      "agentic_core/api/instrument_cell.py",
      "agentic_core/api/integration_surface.py",
      "agentic_core/api/intelligence.py",
+     "agentic_core/api/ivva.py",
      "agentic_core/api/kept.py",
      "agentic_core/api/law.py",
      "agentic_core/api/living_plan.py",
@@ -85057,6 +85360,109 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ivva/__init__.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/agency.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/swarm.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/evidence.py",
+     "agentic_core/ivva/requests.py",
+     "agentic_core/ivva/triggers.py",
+     "agentic_core/organism/heartbeat.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": [
+     "store:ivva/runs.json"
+    ]
+   },
+   {
+    "file": "agentic_core/ivva/audit_intake.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/evidence.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/checks.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/evidence.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/findings.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/evidence.py",
+     "agentic_core/vbs/registry.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/requests.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/evidence.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/triggers.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/evidence.py",
+     "agentic_core/organism/heartbeat.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/worker.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/registers.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/config.py",
+     "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/audit_intake.py",
+     "agentic_core/ivva/checks.py",
+     "agentic_core/ivva/evidence.py",
+     "agentic_core/ivva/findings.py",
+     "agentic_core/ivva/requests.py",
+     "agentic_core/ivva/triggers.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": [
+     "store:ivva/returns"
+    ]
+   },
+   {
     "file": "agentic_core/lab/__init__.py",
     "is": null,
     "imports": [],
@@ -86988,14 +87394,27 @@
     "is": null,
     "imports": [
      "agentic_core/api/commissions.py",
+     "agentic_core/api/intelligence.py",
      "agentic_core/api/people.py",
      "agentic_core/api/swarm.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/customers/records.py",
      "agentic_core/economy/price_catalogue.py",
+     "agentic_core/org/bd_measures.py",
      "agentic_core/org/design.py",
      "agentic_core/org/role_run.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/org/bd_measures.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/org/bd.py"
     ],
     "stores": []
    },
@@ -87253,6 +87672,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/org/assignments.py",
+     "agentic_core/org/bd.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/design.py",
      "agentic_core/org/knowledge.py",
@@ -87386,6 +87806,7 @@
      "agentic_core/interop/acp_client/cascade.py",
      "agentic_core/interop/agui/remote.py",
      "agentic_core/interop/delegation.py",
+     "agentic_core/ivva/agency.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/mcp/tasks.py",
      "agentic_core/migration/execute.py",
@@ -87469,6 +87890,20 @@
      "agentic_core/organism/reconfiguration.py"
     ],
     "stores": []
+   },
+   {
+    "file": "agentic_core/organism/vitals.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/config.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/design.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": [
+     "store:computed:agentic_core/organism/vitals.py:_setpoints_path"
+    ]
    },
    {
     "file": "agentic_core/owner_records.py",
@@ -89944,6 +90379,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/vbs/entity_repo.py",
+    "is": null,
+    "imports": [
+     "agentic_core/sandbox/contain.py",
+     "agentic_core/sandbox/namespace.py",
+     "agentic_core/store_paths.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/vbs/kits.py",
     "is": null,
     "imports": [
@@ -89958,6 +90403,7 @@
     "file": "agentic_core/vbs/qms.py",
     "is": null,
     "imports": [
+     "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
      "agentic_core/vbs/dcms.py"
     ],

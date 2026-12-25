@@ -36,6 +36,10 @@ GENESIS (FU-3162) carries the path for a new entity's concept as drafts (genesis
 that seat's state in the entity's design, and a draft read word for word from the record ("not stated" where it is
 silent), on the entity as `business_development`. Birth opens no commission and writes no other store.
 
+BDP'S EIGHT STAGES (G108c, FU-3189): Genesis also keeps the Business Development Plan - BDP's eight stages, read from the
+bdp engine's own stage table, each played by its unit and drafted from the record the same way - on the entity as
+`business_development_plan` (genesis_bdp), read back through the listing by the entity's owner only.
+
 Deterministic: no model is called. Nothing decides: a person authorises and acts.
 """
 from __future__ import annotations
@@ -97,6 +101,9 @@ NO_CONTACT = ("Evidence carries no contact detail (an address, a telephone numbe
 TYPED_BACK = "Type the opportunity's commission id back to authorise it: what was typed is not it. Nothing was written."
 MACHINE = ("The owner's authorisation is a person's act: a machine, a loop principal, an AI account or a service "
            "identity never makes it. Nothing was written.")
+SEAT_JOB_BOUND = ("A seat's job moves its opportunity one step forward, a step its seat leads, before the owner's "
+                  "authorisation and never past it: the authorisation and every step after it are a person's to "
+                  "record. Nothing was written.")
 PERSON_ONLY = ("Only a person opens an opportunity, returns it to an earlier step or withdraws it. Nothing was "
                "written.")
 NOT_AUTHORISED = ("No person's authorisation stands on this opportunity's path as it is now, so nothing after the "
@@ -299,7 +306,8 @@ def open_opportunity(scope: str, vsb: Optional[Dict[str, Any]], what: Any, evide
 
 
 def move(scope: str, vsb: Optional[Dict[str, Any]], cid: str, from_step: str, to: str, seat_id: Any, evidence: Any,
-         user: Any, typed: Any = None, customer_ids: Any = None, inline: Any = None) -> Dict[str, Any]:
+         user: Any, typed: Any = None, customer_ids: Any = None, inline: Any = None,
+         via: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """One move of an opportunity's path, recorded with its evidence; refused with nothing written when the step read
     is not the step now, the move is not the next step (or a person's return or withdrawal), the seat is not the step's
     lead or its officer, the seat is not active or pooled here, the owner's authorisation is not a person's typed-back
@@ -324,6 +332,9 @@ def move(scope: str, vsb: Optional[Dict[str, Any]], cid: str, from_step: str, to
             raise Refused(409, "WITHDRAWN", "The opportunity was withdrawn; it is kept, and moves no further. Nothing "
                                             "was written.")
         i = STEP_IDS.index(now)
+        if via is not None and not (to in STEP_IDS and i + 1 == STEP_IDS.index(to) < AUTH_AT):
+            #  G108b (FU-3188) - a seat's job moves one step forward, before the owner's authorisation, never past it
+            raise Refused(403, "SEAT_JOB_PAST_AUTHORISATION", SEAT_JOB_BOUND)
         rec: Dict[str, Any] = {"from": now, "to": to, "at": _now(), "evidence": ev, "parties": ps,
                                "principal_id": account_id_of(user) if isinstance(user, dict) else None}
         if to == WITHDRAWN or (to in STEP_IDS and STEP_IDS.index(to) <= i):
@@ -358,6 +369,8 @@ def move(scope: str, vsb: Optional[Dict[str, Any]], cid: str, from_step: str, to
                                    **({"outbound": NO_OUTBOUND} if s["after_authorisation"] else {})})
                 if to == "pricing_unit_economics" and scope != PLATFORM:
                     rec["reads"] = _price_terms(scope)
+                if via is not None:
+                    rec["via"] = {k: str(via.get(k) or "")[:40] for k in ("job_id", "assignment_id", "commission_id")}
         else:
             raise Refused(409, "TRANSITION_NOT_ALLOWED", (
                 f"From {now} the path goes to {STEP_IDS[i + 1] if i + 1 < len(STEP_IDS) else 'nowhere further'} "
@@ -381,7 +394,37 @@ def shown(c: Dict[str, Any]) -> Dict[str, Any]:
     return {"commission_id": c.get("id"), "scope": c.get("scope"), "what": (c.get("need") or {}).get("what"),
             "step": bd.get("step"), "next": _next(bd.get("step")), "history": list(bd.get("history") or []),
             "authorised": authorisation(c) is not None, "commission_state": c.get("state"),
-            "outbound": bd.get("outbound"), "made_up_only": True}
+            "outbound": bd.get("outbound"), "made_up_only": True, "records": _bdm().records_of(c)}
+
+
+def _bdm():
+    from agentic_core.org import bd_measures
+    return bd_measures
+
+
+def seat_step_refusal(scope: str, vsb: Optional[Dict[str, Any]], seat_id: str, link: Any) -> Optional[str]:
+    """G108b (FU-3188) - why a seat's job (G110a's path) may not move this opportunity's step now, or None: the
+    opportunity is the scope's, at the step the link read, the next step is one this seat leads (or is the officer of),
+    before the owner's authorisation (never it, never past it), and the seat is active or pooled here."""
+    from agentic_core.api import commissions as cm
+    if not isinstance(link, dict):
+        return "the business development step is not named"
+    c = cm.read_all()["commissions"].get(str(link.get("commission_id") or ""))
+    if not isinstance(c, dict) or c.get("scope") != scope or not isinstance(c.get("bd"), dict):
+        return "the opportunity is not this entity's"
+    frm, to = link.get("from_step"), link.get("to")
+    if c["bd"].get("step") != frm:
+        return f"the opportunity is at {c['bd'].get('step')}, not {str(frm)[:40]}"
+    if frm not in STEP_IDS or to not in STEP_IDS or STEP_IDS.index(to) != STEP_IDS.index(frm) + 1:
+        return "a seat's job moves its opportunity to the next step only"
+    if STEP_IDS.index(to) >= AUTH_AT:
+        return ("a seat's job never makes the owner's authorisation and never moves past it: those are a person's "
+                "to record")
+    if not may_move(seat_id, to):
+        return f"{str(seat_id)[:40]} does not lead {to} (the role split)"
+    if seat_state(scope, vsb, seat_id) not in MOVING_STATES:
+        return f"{str(seat_id)[:40]} is not active or pooled here"
+    return None
 
 
 def _next(now: Any) -> Optional[Dict[str, Any]]:
@@ -399,6 +442,9 @@ def listing(scope: str, vsb: Optional[Dict[str, Any]]) -> Dict[str, Any]:
            "opportunities": rows, "outbound": NO_OUTBOUND, "made_up_only": MADE_UP_ONLY.split(":")[0]}
     if scope != PLATFORM and isinstance(vsb, dict) and isinstance(vsb.get("business_development"), dict):
         out["genesis_path"] = vsb["business_development"]
+    #  G108c (FU-3189) - BDP's eight stages, drafted at birth, read back by the entity's owner here only
+    if scope != PLATFORM and isinstance(vsb, dict) and isinstance(vsb.get("business_development_plan"), dict):
+        out["business_development_plan"] = vsb["business_development_plan"]
     return out
 
 
@@ -434,4 +480,53 @@ def genesis_path(entity: Dict[str, Any]) -> Dict[str, Any]:
         out.append(row)
     return {"path": out, "cbdo_state": roles.get("cascade_cbdo"), "label": DRAFT, "served_by": SERVED_BY,
             "opens": "nothing: the entity's owner opens an opportunity (a commission) when they choose",
+            "outbound": NO_OUTBOUND, "made_up_only": True}
+
+
+# ── Genesis: BDP's eight stages for a new entity's concept, as drafts (G108c; P18.2 clause 1; FU-3189) ─────────────
+#  The Business Development Plan is BDP's own eight stages, read from the engine's stage table
+#  (agentic_core/api/intelligence.py, _BDP_STAGES - the bdp resource's engine), each bound to the Business Development
+#  Centre's unit that plays it (wave 4's draft row 4141 matrix). At birth each stage is a DRAFT read word for word from the
+#  entity's own record ("not stated" where it is silent): no model is called, so no fact, figure or party is invented,
+#  and the drafts are labelled so. Kept on the entity as `business_development_plan`; read back by its owner through
+#  GET /api/v1/org/{vsb_id}/bd (another person meets the unknown id's 404). Birth opens no commission and contacts no one.
+BDP_PLAYED_BY = {"market_analysis": "coe_bd_market_intelligence", "value_proposition": "coe_bd_opportunity",
+                 "customer_discovery": "coe_bd_opportunity", "business_model": "coe_bd_venture",
+                 "go_to_market": "coe_bd_gtm", "financial_model": "coe_bd_proposals",
+                 "risk_assessment": "cascade_cbdo", "executive_summary": "coe_bd_proposals"}
+#  the risk stage is shared with the CRAO (draft row 4141); the CBDO answers for it in business development
+BDP_SHARED_WITH = {"risk_assessment": "cascade_crao"}
+#  (stage -> the facets of the designer's reading of the record whose first quote is its draft)
+_BDP_FACETS = {"market_analysis": ("industry", "geography"), "value_proposition": ("products", "objectives"),
+               "customer_discovery": ("customers",), "business_model": ("model", "resources"),
+               "go_to_market": ("geography", "customers"), "financial_model": ("resources", "model"),
+               "risk_assessment": ("risk", "compliance"), "executive_summary": ("objectives",)}
+#  the eighth stage's name (the 22 Nov ruling, draft row 4143): an executive summary, never an investor's document
+BDP_TITLES = {"executive_summary": "Executive summary"}
+BDP_FIGURES = "none: no figure is supposed at birth; a figure is a person's, marked actual, forecast, assumed or simulated"
+
+
+def bdp_stages() -> List[tuple]:
+    """BDP's eight stages (id, title), in the engine's order, read from the bdp resource's own stage table."""
+    from agentic_core.api.intelligence import _BDP_STAGES
+    return [(k, BDP_TITLES.get(k, label)) for k, label, _desc in _BDP_STAGES]
+
+
+def genesis_bdp(entity: Dict[str, Any]) -> Dict[str, Any]:
+    """The Business Development Plan for a new entity's concept: BDP's eight stages, each a draft read from its own
+    record with the unit that plays it and that unit's state in the design. Opens no commission; contacts no one."""
+    from agentic_core.org import design as _design
+    concept = _design.read_concept(entity)
+    roles = {r.get("seat_id"): r.get("state") for r in ((entity.get("organisation_design") or {}).get("roles") or [])}
+    out = []
+    for sid, title in bdp_stages():
+        e = _design._stated(concept, *_BDP_FACETS.get(sid, ()))
+        unit = BDP_PLAYED_BY.get(sid)
+        out.append({"stage": sid, "title": title, "played_by": unit, "played_by_state": roles.get(unit),
+                    **({"shared_with": BDP_SHARED_WITH[sid]} if sid in BDP_SHARED_WITH else {}),
+                    "draft": ({"label": DRAFT, "text": e["quote"][:300], "from": e["field"]} if e else
+                              {"label": DRAFT, "text": _design.NOT_STATED, "from": None}),
+                    "served_by": SERVED_BY, "sent": False})
+    return {"stages": out, "engine": "bdp", "label": DRAFT, "said": DRAFT_SAID, "served_by": SERVED_BY,
+            "figures": BDP_FIGURES, "opens": "nothing: the entity's owner opens an opportunity when they choose",
             "outbound": NO_OUTBOUND, "made_up_only": True}

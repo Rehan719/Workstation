@@ -662,6 +662,17 @@ def add_release_items(record: dict, bpr_path: pathlib.Path) -> int:
 
 def accept(record: dict, eco: str, package: str, advisory: str, reason: str, today: str, typed: str) -> dict:
     """The Owner's acceptance of one advisory, recorded on its entry; refused unless the id is typed again."""
+    #  G119a (P18.12) - never inside an IVVA run (it prepares, it never accepts), nor while a job runs as a service
+    #  identity (G111's rule)
+    import os as _os119
+    if _os119.environ.get("WORKSTATION_IVVA_RUN"):
+        raise Refused("refused: IVVA never accepts an advisory; the Owner does (G119a). Nothing was written")
+    try:
+        from agentic_core.auth import entity_service as _es119
+        if _es119.refusal(None):
+            raise Refused("refused: " + _es119.DECIDE_REFUSAL)
+    except ImportError:
+        pass
     if typed.strip() != advisory:
         raise Refused("refused: the advisory id typed again does not match; nothing was written")
     if not reason.strip():

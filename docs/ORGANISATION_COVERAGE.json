@@ -292,7 +292,7 @@
     {
      "path": "agentic_core/organism",
      "exists": true,
-     "census_rows": 65
+     "census_rows": 66
     }
    ],
    "capability": "in the tree",

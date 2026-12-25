@@ -442,6 +442,13 @@ def _build_repo_files(vsb: dict) -> dict:
         "- `OUTPUTS.md` — the entity's outputs by kind: product, service and platform (W1924)\n"
         "- `resources/cascades.json` — native AI-swarm cascades (reconfigurable, re-runnable)\n"
         "- `compliance/QUALITY.md` — live compliance + quality record (see `manifest.json`)\n"
+        #  G116 (P18.10) - the repository's own tests, dependency record, deploy notes and digests
+        "- `tests/` — the app's own tests: `node --test tests/app.test.mjs tests/repository.test.mjs` (Node.js's own "
+        "test runner, nothing installed; see `DEPENDENCIES.md`)\n"
+        "- `DEPENDENCIES.md` · `package.json` · `.node-version` · `sbom.json` — what the app and its tests depend on: "
+        "no third-party component\n"
+        "- `DEPLOY.md` — how to serve it as static files; it is not hosted by the platform\n"
+        "- `SHA256SUMS` — the sha256 of every file but the records of a generation (reproducible bytes)\n"
         #  W635 (FU-578) - said where the reader is sent: the download does not carry these two
         "- NOTE: a downloaded archive carries the declared files only. `manifest.json` and the version history "
         "(`.git`) stay in the platform's copy of this repository, so the pointers to `manifest.json` here "
@@ -941,7 +948,7 @@ _PACK_PER_ASSEMBLY = ("generated_at", "unchanged", "quality_assurance", "narrati
 def _repo_part(path: str, generated: Dict[str, bool], body_is_template: bool, board_version: Any) -> Dict[str, str]:
     """Which part of the repository one file is, and the sentence that says so."""
     top = path.split("/", 1)[0]
-    if path in _GENERATION_RECORDS:
+    if path in _GENERATION_RECORDS or path == "SHA256SUMS":     # G116 (FU-3197) - the digest list is a record too
         part = "record"
     elif path == "board/BOARD_PACK.json":
         part = "board_pack"
@@ -953,7 +960,7 @@ def _repo_part(path: str, generated: Dict[str, bool], body_is_template: bool, bo
         part = "template" if body_is_template else "own"
     elif path in _OWN_FILES:
         part = "own"
-    elif path in _LAYOUT_FILES:
+    elif path in _LAYOUT_FILES or path in _er116.LAYOUT:        # G116 - tests, dependencies, deploy notes
         part = "layout"
     else:
         part = "unknown"
@@ -979,6 +986,21 @@ def _manifest_history(vsb_id: str, kind: str = "manifest") -> list:
                  "qms_gate_passed": ((prior.get("quality_assurance") or {}).get("quality") or {}).get("qms_gate_passed"),
                  "version_control": (prior.get("version_control") or {}).get("commit")})
     return hist[-20:]
+
+
+#  G116 (P18.10; FU-3198) - NOTHING OF ANOTHER ENTITY'S OR THE PLATFORM'S OWN IN AN ENTITY'S REPOSITORY
+from agentic_core.vbs import entity_repo as _er116      # noqa: E402
+
+
+def _refuse_foreign116(vsb_id: str, texts: Dict[str, str], said: str) -> None:
+    """409 when a file the repository would hold carries another entity's id or anything of the platform's own; the
+    detail names each file and kind, never the value."""
+    others = [p.stem for p in _VSB_STORE.glob("*.json")] if _VSB_STORE.is_dir() else []
+    found = _er116.foreign(texts, vsb_id, others)
+    if found:
+        raise HTTPException(status_code=409, detail={
+            "refused": f"the entity's repository would carry what is not its own, so {said}",
+            "findings": found[:40], "basis": _er116.MODULE + " foreign"})
 
 
 @router.post("/{vsb_id}/repo")
@@ -1050,6 +1072,14 @@ async def generate_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current
         + "".join(f"- {v['framework']}: {v['status']} — {' '.join(str(v['reason']).split())}\n"
                   for v in (_comp.get("verdicts") or []))
         + "\nRe-screened continuously when the organism's auto_compliance beat is enabled (W288).\n")
+    #  G116 (P18.10; FU-3194..FU-3196) - the app's own tests, its dependency record and the deploy notes, the same bytes
+    #  for the same record. A dependency record listing a component or naming a host is refused, nothing written
+    try:
+        files.update(_er116.repo_files(vsb, _generated, _repo_slug(vsb.get("name") or vsb_id)))
+    except _er116.Refused as _r116:
+        raise HTTPException(status_code=_r116.status, detail=_r116.detail)
+    _refuse_foreign116(vsb_id, _er116.tree_texts(root, {**files, "manifest.json": ""}),   # rewritten below
+                       "nothing was written")
     written = []
     for path, content in files.items():
         fp = root / path
@@ -1082,6 +1112,10 @@ async def generate_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current
             _board937 = {"in_repository": False, "says": (
                 f"the latest board pack could not be read ({type(_e937).__name__}), so the repository's copy was "
                 f"not written this generation")}
+    #  G116 (FU-3197) - REPRODUCIBLE BYTES: the sha256 of every file but the records of a generation, and the digest of
+    #  that list, which is the same each time the same entity is generated
+    _build116 = _er116.sums(root)
+    _replace_bytes(root / _er116.SUMS, _build116["text"].encode("utf-8"))
     #  W936 (P5.4) - A VERSION AND A CHANGELOG FROM WHAT ACTUALLY CHANGED, written before the tree is counted and
     #  before the commit, so the repository and any clone of it carry them
     _prior936 = _prior_repo_manifest(vsb_id, root)
@@ -1146,6 +1180,16 @@ async def generate_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current
                         "the platform's layout or template filled from its record, a generated surface, a scaffold, "
                         "the board pack, a record of this generation, or not known"),
         "manifest_history": _history,
+        #  G116 (P18.10) - the reproducible bytes, the tests and what the repository depends on
+        "build": {"digest": _build116["digest"], "sums_file": _er116.SUMS, "file_count": _build116["file_count"],
+                  "records_left_out": _build116["records_left_out"], "basis": _build116["basis"],
+                  "tests": {"files": list(_er116.TEST_FILES), "command": _er116.TEST_COMMAND,
+                            "node": _er116.NODE_MAJOR + ".x"},
+                  "dependencies": {"components": 0, "hosts": 0, "sbom": "sbom.json"},
+                  "deploy": "DEPLOY.md: " + _er116.NOT_HOSTED, "isolation": (
+                      "every file was scanned before it was written and again before the commit: no other entity's "
+                      "id, no folder of the platform's own, no home folder, email or network address other than "
+                      "loopback, and no register of the platform's own")},
         #  W2411 (G14; P11.19 clause 3): the tokens this generation drew from. A repository already established keeps
         #  its files until its founder next generates it: nothing re-renders one by migration
         "design_tokens_version": _dt2411.version(),
@@ -1177,7 +1221,12 @@ async def generate_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current
     manifest["version_control_basis"] = ("the commit that carries this manifest is the repository's HEAD; a commit's "
                                          "id cannot be written inside that commit, so the platform's copy of this "
                                          "manifest records it (version_control)")
-    (root / "manifest.json").write_bytes(json.dumps(manifest, indent=2).encode("utf-8"))
+    #  G116 (FU-3198) - the repository's copy names no folder of the platform's own (repo_root stays in the platform's
+    #  copy), and the whole tree is scanned once more before it is committed
+    _carried116 = json.dumps({k: v for k, v in manifest.items() if k != "repo_root"}, indent=2)
+    _refuse_foreign116(vsb_id, _er116.tree_texts(root, {"manifest.json": _carried116}),
+                       "nothing was committed and the platform's record of the repository was not updated")
+    (root / "manifest.json").write_bytes(_carried116.encode("utf-8"))
     manifest["version_control"] = _version_control_commit(root, vsb_id, "repo", qa)   # W289 — a real commit per generation
     _REPO_STORE.mkdir(parents=True, exist_ok=True)
     atomic_write_json(_REPO_STORE / f"{vsb_id}.manifest.json", manifest)   # W1517 (FU-1916) - written whole by replace
@@ -1422,6 +1471,13 @@ def _build_website_files(vsb: dict, copy: dict) -> dict:
     hero, about, solution = copy.get("hero", ""), copy.get("about", ""), copy.get("solution", "")
     _note670 = str(copy.get("_template_note") or "")        # W670 (R2.8) - set by the route, empty for any other caller
     challenge = str(challenge or "")
+    #  G116 landing (W3467) - the website leaves out what the entity's apps leave out of the record, whoever wrote it
+    #  (kits.omit_left_out, the kit's rule as G115b's reviews and G116 review 2 apply it to the pages and data.json):
+    #  children named in an adults-only courses entity, clinical content in a care-type one. Text with no such
+    #  sentence is unchanged.
+    from agentic_core.vbs import kits as _kits116
+    challenge, concept, design, commercial, hero, about, solution = (
+        _kits116.omit_left_out(vsb, str(t or "")) for t in (challenge, concept, design, commercial, hero, about, solution))
     f: dict = {}
     #  W2411 (G14; P11.19 clause 1): the colours come from the platform's tokens, both schemes, with the entity's accent
     #  where it clears its floors (agentic_core/design_tokens.py); the rules below name no colour
@@ -1786,7 +1842,9 @@ async def generate_vsb_website(vsb_id: str, user: dict | None = Depends(get_curr
                  "deployed/hosted."),
         "copy_basis": dict(copy_basis), "template_note": copy["_template_note"],     # W670 (R2.8) - new fields
     }
-    atomic_write_json(root / "web" / "site.json", manifest)   # W1517 (FU-1916) - written whole by replace
+    #  G116 (FU-3198) - the repository's copy names no folder of the platform's own: repo_root stays in the platform's
+    #  copy and the response
+    atomic_write_json(root / "web" / "site.json", {k: v for k, v in manifest.items() if k != "repo_root"})   # W1517 (FU-1916) - written whole by replace
     _REPO_STORE.mkdir(parents=True, exist_ok=True)
     manifest["version_control"] = _version_control_commit(root, vsb_id, "website", qa)   # W289
     manifest["manifest_history"] = _manifest_history(vsb_id, "website")
@@ -1930,7 +1988,7 @@ def _entity_appdata(vsb: dict) -> dict:
     # Phone app, which are public surfaces exactly like the website.
     concept = _public_prose(concept)
     challenge = _public_prose(challenge)
-    return {
+    out = {
         "name": name, "domain": domain, "realm": realm, "challenge": challenge,
         "concept": concept[:1500],
         #  W615 (FU-486) — vision / mission only when the Owner wrote them; the problem statement is named as one
@@ -1956,6 +2014,10 @@ def _entity_appdata(vsb: dict) -> dict:
                         f"repository."),
         **_kit_appdata(vsb),
     }
+    #  G116 review 2 - data.json is served beside the kit's page, so it leaves out what the page leaves out of the
+    #  record whoever wrote it: children named in an adults-only courses app, clinical content in a care-type app
+    from agentic_core.vbs import kits as _kits
+    return _kits.omit_left_out(vsb, out)
 
 
 def _kit_appdata(vsb: dict) -> dict:
@@ -2129,7 +2191,9 @@ async def generate_vsb_webapp(vsb_id: str, user: dict | None = Depends(get_curre
         manifest["note"] = ("This business's own web app: the " + str(_kit.get("kit")).replace("_", " ") + " kit's modules, filled "
                             "from its own record, generated client-side (vanilla HTML/CSS/JS, no build). An installable "
                             "web app, not a store app; not deployed or hosted by the platform.")
-    atomic_write_json(root / "webapp" / "app.json", manifest)   # W1517 (FU-1916) - written whole by replace
+    #  G116 (FU-3198) - the repository's copy names no folder of the platform's own: repo_root stays in the platform's
+    #  copy and the response
+    atomic_write_json(root / "webapp" / "app.json", {k: v for k, v in manifest.items() if k != "repo_root"})   # W1517 (FU-1916) - written whole by replace
     _REPO_STORE.mkdir(parents=True, exist_ok=True)
     manifest["version_control"] = _version_control_commit(root, vsb_id, "webapp", qa)   # W289
     manifest["manifest_history"] = _manifest_history(vsb_id, "webapp")
@@ -2308,7 +2372,9 @@ async def generate_vsb_mobile(vsb_id: str, user: dict | None = Depends(get_curre
         manifest["note"] = ("This business's own phone app: the " + str(_kit.get("kit")).replace("_", " ") + " kit's modules, filled "
                             "from its own record, generated client-side (vanilla HTML/CSS/JS, no build). An installable "
                             "web app, not a store app; not deployed or hosted by the platform.")
-    atomic_write_json(root / "mobile" / "app.json", manifest)   # W1517 (FU-1916) - written whole by replace
+    #  G116 (FU-3198) - the repository's copy names no folder of the platform's own: repo_root stays in the platform's
+    #  copy and the response
+    atomic_write_json(root / "mobile" / "app.json", {k: v for k, v in manifest.items() if k != "repo_root"})   # W1517 (FU-1916) - written whole by replace
     _REPO_STORE.mkdir(parents=True, exist_ok=True)
     manifest["version_control"] = _version_control_commit(root, vsb_id, "mobile", qa)   # W289
     manifest["manifest_history"] = _manifest_history(vsb_id, "mobile")

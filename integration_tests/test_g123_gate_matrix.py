@@ -404,10 +404,14 @@ def test_g123_m8_no_way_round_the_core_gate_and_no_hold_without_census(client, m
     monkeypatch.setattr(H, "REGISTER", tmp_path / "h.json")
     for hid in ("H70", "H41"):
         assert H.CENSUS_MISSING.format(ids="H70") in H.hold_release_refusals([hid]), hid
-    #  with every item signed off, the census adds nothing
+    #  CHANGED ON PURPOSE (wave 4 batch E landing, G122 review 1's finding): with every item signed off, the hold with
+    #  no census facts is still refused itself (it was released by the lists alone); another hold is not
     H, _, _ = _copies(monkeypatch, tmp_path, bpr=bpr)
     monkeypatch.setattr(H, "REGISTER", tmp_path / "h.json")
-    assert H.hold_release_refusals(["H70", "H41"]) == []
+    assert H.hold_release_refusals(["H70", "H41"]) == [H.HOLD_CENSUS_MISSING.format(hid="H70")]
+    assert H.hold_release_refusals(["H41"]) == []
+    gate = H.release_gate()
+    assert gate["refused"] is True and gate["no_census"] == ["H70"] and gate["open"] == 0, gate["said"]
 
 
 def test_g123_m9_a_row_item_whose_kind_was_edited_does_not_escape_the_matrix(monkeypatch, tmp_path):

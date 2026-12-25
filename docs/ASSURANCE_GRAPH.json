@@ -4458,9 +4458,11 @@
   {
    "id": "P18.2",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 1
+   "done_by": "W3470",
+   "guards": [
+    "test_w1207_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.3",
@@ -4528,21 +4530,24 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P18.12",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 1
+   "done_by": "W3469",
+   "guards": [
+    "test_w1502_",
+    "test_w2006_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.13",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P18.14",
@@ -5094,7 +5099,7 @@
   },
   {
    "id": "governance",
-   "routes": 40,
+   "routes": 43,
    "pages": 3
   },
   {
@@ -5124,7 +5129,7 @@
   },
   {
    "id": "organisation-and-generated-enterprise",
-   "routes": 83,
+   "routes": 88,
    "pages": 0
   },
   {
@@ -5174,7 +5179,7 @@
   }
  ],
  "census": {
-  "routes": 1320,
+  "routes": 1328,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5196,10 +5201,10 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1320,
-   "route_group": 149,
+   "route": 1328,
+   "route_group": 150,
    "step": 29,
-   "store": 283,
+   "store": 286,
    "volume": 1
   }
  },
@@ -5226,7 +5231,7 @@
   }
  },
  "retention": {
-  "rows": 283,
+  "rows": 286,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -5239,6 +5244,7 @@
    "g111_service_identities",
    "ingestion_adapter",
    "interop_commerce",
+   "ivva/runs.json",
    "mcp",
    "migration_bundles",
    "ops_action_runs.json",

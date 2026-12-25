@@ -372,6 +372,19 @@ def main() -> int:
     fc.add_argument("--window", type=int, default=6, help="build rounds to measure the rate over")
     args = ap.parse_args()
 
+    #  G119a (P18.12; FU-3202) - IVVA REGISTERS, IT NEVER CLOSES. The agency's runs call this writer with
+    #  WORKSTATION_IVVA_RUN set (agentic_core/ivva/findings.py): under it every act but `add` and the read-only queries
+    #  is refused - a close, a drop, a reopen, a reslot, a batch, a done - so IVVA sets no status but open and never
+    #  closes its own finding or any row; and no one closes or drops a row in IVVA's name (--by IVVA ...). The owning
+    #  role closes a finding; IVVA re-verifies on the fix's landing (G119b).
+    _reads = ("check", "list", "schedule", "routes", "priority", "forecast", "batches", "bundles", "satisfied")
+    if os.environ.get("WORKSTATION_IVVA_RUN") and args.cmd not in ("add",) + _reads:
+        sys.exit(f"REFUSED - an IVVA run registers findings (add) and never {args.cmd}s a row: the owning role closes "
+                 "a finding, and IVVA re-verifies it on the fix's landing (G119a, P18.12). Nothing was changed")
+    if args.cmd in ("close", "drop", "reopen") and str(getattr(args, "by", "") or "").strip().upper().startswith("IVVA"):
+        sys.exit(f"REFUSED - IVVA never {args.cmd}s a row, so no {args.cmd} is made in its name (--by "
+                 f"{str(args.by)[:30]}); the owning role acts (G119a, P18.12). Nothing was changed")
+
     # W519 (FU-255 rider) - "bundles" was MISSING from this tuple while its handler sits INSIDE the
     # block, so the handler was unreachable: the command printed nothing and fell through to the
     # mutating path, which RE-RENDERS both watched plan documents. A query that writes is a trap for

@@ -441,7 +441,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "kept": "the loop's record of what it was asked to do, on what authority and with what outcome (W2004): platform state, the loop's role names and, on each move, the account id of the account that made it (an administrator written as \"administrator\", never by name), kept as the record of who moved it; no person's name. An entity's commission (W2013, merged round G07) also holds the words its founder wrote (the need's what and evidence) and the founder's account id (opened_by, and on each move they made): erased with them by the erasure's hook table (row \"commissions.json\"), never deleted, as the entity is never deleted G112 (P18.6, FU-3170): an entity's commission also keeps its AI seat's run outcomes (run_outcomes: the kind, the seat id, the assignment, job and lesson ids, the evidence level and class, a failed run's error in the platform's words, when; never an account id or a person's words)",
+   "kept": "G108b (FU-3184, FU-3186): a business development opportunity's records (made-up parties, interaction drafts, evidence and benchmarks with source and date: the words of the person who typed them, and their account id) and, under the store's bd_plans key, each person's own planning figures by their account id: erased with them by the same hook row (records' words become \"[erased]\", a planning document emptied), never deleted otherwise. the loop's record of what it was asked to do, on what authority and with what outcome (W2004): platform state, the loop's role names and, on each move, the account id of the account that made it (an administrator written as \"administrator\", never by name), kept as the record of who moved it; no person's name. An entity's commission (W2013, merged round G07) also holds the words its founder wrote (the need's what and evidence) and the founder's account id (opened_by, and on each move they made): erased with them by the erasure's hook table (row \"commissions.json\"), never deleted, as the entity is never deleted G112 (P18.6, FU-3170): an entity's commission also keeps its AI seat's run outcomes (run_outcomes: the kind, the seat id, the assignment, job and lesson ids, the evidence level and class, a failed run's error in the platform's words, when; never an account id or a person's words)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -3603,6 +3603,7 @@
     "$.board.owner",
     "$.board.vision_summary",
     "$.business_development.path[*].draft.text",
+    "$.business_development_plan.stages[*].draft.text",
     "$.challenge",
     "$.genome_spec.problem",
     "$.name",
@@ -6227,6 +6228,72 @@
    "why_not_reached": "not reached by the drive: none of the drive's flows acts on an entity's organisation design or files a re-read (its writer is named above); G109's guards drive it on their own roots",
    "holds": "each entity's organisation design acts and proposals (G109, FU-3146/FU-3147): a seat id of the catalogue, the state it moved from and to, the owner's reason as typed, 'the entity's owner', when, and the Change Control record's id; a proposal's seat id, state, why and the change it was filed on; no account id, label or other detail of a person G112 (P18.6, FU-3171..FU-3173): a proposal also carries its id, its source (a re-read or the AI CEO's role observation, with that observation's counts of work by seat), the Change Control record it needs, and - once the owner applies it - the record's id",
    "kept": "an act is the entity's record of its own organisation, beside the Change Control record that approved an activation: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "ivva/runs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ivva/agency.py:store_path"
+   ],
+   "lives": [
+    "ivva/runs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's made-up person is not an administrator, and only the Owner (an administrator) starts an IVVA run (the ivva router's mount); G119a's guard drives the store and the hook",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"ivva/runs.json\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/ivva/agency.py erase_hook): the starting person's account id taken out (\"an erased account\"); every run is kept (G119a)",
+    "key": "the account's id (started_by.account)"
+   },
+   "holds": "IVVA's runs (G119a, P18.12): per run its id, kind (check, request, ingest), the check's name, the person who started it (an account id only), when, its job id, the commit it measured, its findings' row and QMS ids, classes and commits, a request's commit, slices and packet digest (digests only, never the packet), an ingested record's digest and class. No name, no text a person typed, no secret"
+  },
+  {
+   "store": "ivva/returns",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ivva/worker.py:returns_dir"
+   ],
+   "lives": [
+    "ivva/returns/"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: nothing a person does on a page writes here; a sealed record is placed by the Owner from a separate verification session (decision 7), and IVVA only reads it by its digest",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "none needed: a sealed verification record names a commit, its record kind, its class and its findings of the platform's code, never a person",
+    "key": "none: no person's data"
+   },
+   "holds": "sealed verification records returned from a separate session (G119a): each named by its sha256 digest; a commit, a record kind and a class; no person's data"
+  },
+  {
+   "store": "computed:agentic_core/organism/vitals.py:_setpoints_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/organism/vitals.py:_setpoints_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/vital_setpoints.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows states an entity's vital-sign setpoint (its writer is named above); G117's guards drive it on their own roots",
+   "holds": "each entity's stated vital-sign setpoints (G117, FU-3191): a sign's name, the low and high ends, the owner's reason as typed, 'the entity's owner' and when, with the history of each statement; no account id, label or other detail of a person",
+   "kept": "a setpoint is the entity's record of the range its owner stated; a cleared one stays in the history: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

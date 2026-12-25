@@ -265,11 +265,23 @@ def census_refusals(unsigned: list, table: dict, matrix: dict) -> list:
     row_items = {x.get("release_item") for x in matrix.values() if isinstance(x, dict)}
     if not any(i.get(ITEM_HOLDS) and (i.get("kind") == MATRIX_KIND or i.get("what") in row_items) for i in unsigned):
         return []
-    bare = sorted(k for k, r in table.items() if not (
+    bare = census_bare(table)
+    return [CENSUS_MISSING.format(ids=", ".join(bare))] if bare else []
+
+
+def census_bare(table: dict) -> list:
+    """The holds of the register with no census facts (shares_between_people, data_classes, activities), sorted."""
+    return sorted(k for k, r in table.items() if not (
         isinstance(r, dict) and isinstance(r.get("census"), dict)
         and isinstance(r["census"].get("shares_between_people"), bool)
         and isinstance(r["census"].get("data_classes"), list) and isinstance(r["census"].get("activities"), list)))
-    return [CENSUS_MISSING.format(ids=", ".join(bare))] if bare else []
+
+
+#  Wave 4 batch E landing (G122 review 1's finding) - a hold with no census facts is refused ITSELF, whatever the lists
+#  say: with every item signed off, census_refusals adds nothing, and such a hold (no row's scope can be shown to reach
+#  it) was released by the lists alone. The draft could name it; the gate now refuses it.
+HOLD_CENSUS_MISSING = ("{hid} has no census facts (who it shares with, its data classes, its activities), so no row of "
+                       "the release matrix can be shown to reach it: it is refused until it has them")
 
 
 def hold_release_refusals(hold_ids) -> list:
@@ -311,6 +323,8 @@ def hold_release_refusals(hold_ids) -> list:
         if not isinstance(r, dict):
             out.append(f"{hid} is not a hold of the register")
             continue
+        if hid in census_bare({hid: r}):
+            out.append(HOLD_CENSUS_MISSING.format(hid=hid))
         what = r.get("what")
         if what not in {i["what"] for i in (scholar if religious_delivery(r) else scholar + other)}:
             out.append(f"{hid} is not on " + ("the scholar review list" if religious_delivery(r) else "either list"))
@@ -337,9 +351,13 @@ def release_gate() -> dict:
     missing = sorted(str(r.get("what")) for r in table.values() if isinstance(r, dict) and (
         r.get("what") not in listed or (religious_delivery(r) and r.get("what") not in on_scholar)))
     still = [i for i in scholar + other if i["status"] != SIGNED_OFF]
-    refused = bool(still or missing)
+    bare = census_bare(table)                   # batch E landing - a hold with no census facts refuses, signed or not
+    refused = bool(still or missing or bare)
+    said = GATE_REFUSED.format(n=len(still), m=len(missing)) if refused else GATE_CLEAR
+    if bare:
+        said += " " + CENSUS_MISSING.format(ids=", ".join(bare)).replace("every hold is refused", "each is refused")
     out.update(scholar_review=scholar, before_public_release=other, open=len(still), not_listed=missing,
-               refused=refused, said=GATE_REFUSED.format(n=len(still), m=len(missing)) if refused else GATE_CLEAR)
+               no_census=bare, refused=refused, said=said)
     return out
 
 

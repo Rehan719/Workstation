@@ -252,7 +252,7 @@ def refusal(vsb: Dict[str, Any], seat_id: str, act: str, uses: List[str], budget
 
 # ── the owner's act: open the work (FU-3150) ────────────────────────────────────────────────────────────────────────
 def open_work(vsb: Dict[str, Any], assignment_id: str, me: str, here, user: Any, act: str, uses: List[str],
-              budget_tokens: int) -> Dict[str, Any]:
+              budget_tokens: int, bd_step: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     from agentic_core.api import commissions as cm
     from agentic_core.auth import entity_service as es
     from agentic_core.org import assignments as A
@@ -279,6 +279,12 @@ def open_work(vsb: Dict[str, Any], assignment_id: str, me: str, here, user: Any,
         raise Refused(409, "Refused: a standing duty works through the capabilities its record names ("
                            + ", ".join(duty.get("uses") or []) + "). Nothing was queued.")
     why = refusal(vsb, seat_id, act, list(uses or []), budget_tokens)
+    link = _bd_link(bd_step)
+    if not why and link is not None:
+        #  G108b (FU-3188) - the work may move a business development step its seat leads, before the owner's
+        #  authorisation and never past it; read here, at the claim and again when the run ends
+        from agentic_core.org import bd as _bd
+        why = _bd.seat_step_refusal(vid, vsb, seat_id, link)
     if why:
         raise Refused(409, f"Refused: {why}. Nothing was queued.")
     try:
@@ -294,7 +300,7 @@ def open_work(vsb: Dict[str, Any], assignment_id: str, me: str, here, user: Any,
         b = bounds(vsb, seat_id)
         job = J.enqueue(JOB_KIND, commission_id=c["id"], limits={"tokens": budget_tokens},
                         payload={**carried, "seat_id": seat_id, "assignment_id": a["assignment_id"], "act": act,
-                                 "budget_tokens": budget_tokens})
+                                 "budget_tokens": budget_tokens, **({"bd_step": link} if link else {})})
         cm.transition(c["id"], "authorised", "in_progress", {"job_id": job["id"]}, user)
     except cm.Refused as r:
         raise Refused(r.status, f"Refused ({r.word}): {r.said}. The job, if one was queued, does not run: its "
@@ -304,7 +310,7 @@ def open_work(vsb: Dict[str, Any], assignment_id: str, me: str, here, user: Any,
            "uses": [{k: x.get(k) for k in ("id", "contract_version", "schema_digest", "side_effect_class",
                                             "trust_class")} for x in caps],
            "budget_tokens": budget_tokens, "bounds_digest": b["digest"], "opened_by": me, "opened_at": _now(),
-           "as": carried["as"]}
+           "as": carried["as"], **({"bd_step": link} if link else {})}
     from agentic_core.config import store_lock
     with store_lock(_commissions_path()):
         d = cm.read_all()
@@ -318,6 +324,12 @@ def open_work(vsb: Dict[str, Any], assignment_id: str, me: str, here, user: Any,
     A._change(vid, a["assignment_id"], me, here, put)
     _log.info("role run: opened %s/%s as job %s", vid, a["assignment_id"], job["id"])
     return {"run": run, "status": QUEUED, "bounds": b}
+
+
+def _bd_link(x: Any) -> Optional[Dict[str, str]]:
+    if not isinstance(x, dict):
+        return None
+    return {k: str(x.get(k) or "")[:40] for k in ("commission_id", "from_step", "to")}
 
 
 def _commissions_path():
@@ -383,6 +395,12 @@ def job_refusal(job: Dict[str, Any]) -> Optional[str]:
     #  G110a review 1 - read again now: the seat still an AI seat (a fill changed to a person, or vacated, after the
     #  work was opened runs nothing), and the person who opened it still the entity's owner, with access not revoked
     why = why or opener_refusal(vid, seat_id, str((a.get("run") or {}).get("opened_by") or ""))
+    link = (a.get("run") or {}).get("bd_step")
+    if not why and (link or p.get("bd_step")):
+        #  G108b (FU-3188) - the step the run moves is the one the owner opened it for, still next, still the seat's
+        from agentic_core.org import bd as _bd
+        why = ("the business development step the job carries is not the one its work was opened for"
+               if link != p.get("bd_step") else _bd.seat_step_refusal(vid, vsb, seat_id, link))
     return f"refused: {why}" if why else None
 
 
@@ -488,7 +506,38 @@ def run_job(job: Dict[str, Any]) -> str:
         A._write(vid, rows)
     from agentic_core.org import learning as _l112
     _l112.on_delivered(vid, a)                          # G112 (FU-3170) - the delivered outcome, on its commission
-    return f"{said}; the draft is on assignment {aid}, a draft until the named person checks it"
+    moved = _bd_move(job, me)
+    return f"{said}; the draft is on assignment {aid}, a draft until the named person checks it{moved}"
+
+
+def _bd_move(job: Dict[str, Any], me: Dict[str, Any]) -> str:
+    """G108b (FU-3188) - the seat's job records its business development step's move, as the entity's service identity
+    (a machine: bd.move never lets it make the owner's authorisation or move past it). A refusal is kept on the
+    assignment, said; the draft stays."""
+    p = job.get("payload") or {}
+    link = p.get("bd_step")
+    if not isinstance(link, dict):
+        return ""
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.org import assignments as A
+    from agentic_core.org import bd as _bd
+    vid, aid = p["vsb_id"], p["assignment_id"]
+    who = {"service_identity": True, "account_kind": "entity_service_identity", "user_id": me.get("account_id")}
+    try:
+        got = _bd.move(vid, _vsb._load_vsb(vid), link["commission_id"], link["from_step"], link["to"], p.get("seat_id"),
+                       f"the seat's run delivered its draft on its assignment ({DRAFT_LABEL[:40]})", who,
+                       via={"job_id": job.get("id"), "assignment_id": aid, "commission_id": job.get("commission_id")})
+        note = {"moved": True, "to": got["step"], "commission_id": link["commission_id"]}
+    except _bd.Refused as e:
+        note = {"moved": False, "refused": e.word, "said": e.said[:300]}
+    with A._lock(vid):
+        rows = A.read_all(vid)
+        a = next((x for x in rows if x.get("assignment_id") == aid), None)
+        if a is not None:
+            a["bd_step"] = dict(note, at=_now())
+            A._write(vid, rows)
+    return (f"; its business development step moved to {note['to']}" if note["moved"] else
+            f"; its business development step did not move ({note['refused']})")
 
 
 def status(a: Dict[str, Any]) -> Optional[Dict[str, Any]]:

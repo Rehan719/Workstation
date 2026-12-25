@@ -71087,7 +71087,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/archive_classify.py",
                     #  CHANGED ON PURPOSE (round G107, P18.1, 2026-12-24): the coverage matrix refuses a reading with no
                     #  function row or no seat ("examined nothing", exit 2, nothing written)
-                    "scripts/organisation_coverage.py"]
+                    "scripts/organisation_coverage.py",
+                    #  CHANGED ON PURPOSE (round G117, P18.11, 2026-12-25): the unused regulators' archive refuses a walk
+                    #  that reached nothing past its roots ("examined nothing", exit 2, nothing written)
+                    "scripts/unused_regulators_archive.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -81222,10 +81225,11 @@ def test_w936_p54_the_entity_repository_carries_a_version_a_changelog_and_the_ma
         r = subprocess.run(["git", "clone", "-q", str(root), str(clone)], capture_output=True, text=True, timeout=120)
         assert r.returncode == 0, r.stderr[:300]
         carried = json.loads((clone / "manifest.json").read_text(encoding="utf-8"))
-        assert carried == {k: v for k, v in m3.items() if k != "version_control"}, (
+        #  G116 (FU-3198): the repository's copy names no folder of the platform's own, so repo_root is the platform's only
+        assert carried == {k: v for k, v in m3.items() if k not in ("version_control", "repo_root")}, (
             "the clone's manifest is not the one the platform holds for this generation",
             sorted(k for k in set(carried) | set(m3) if carried.get(k) != m3.get(k)))
-        assert "version_control" not in carried and "cannot be written inside that commit" in carried["version_control_basis"]
+        assert "repo_root" not in carried and "version_control" not in carried and "cannot be written inside that commit" in carried["version_control_basis"]
         assert (clone / "VERSION").read_text(encoding="utf-8") == "2\n"
         assert (clone / "CHANGELOG.md").read_text(encoding="utf-8") == cl3
 
@@ -105110,9 +105114,12 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  commission's founder check (test_g108a_isolation_ drives another person's, a seat holder's and an administrator's
     #  404, and another scope's commission id)
     HELD_G108A = {("POST", "/api/v1/org/{vsb_id}/bd/{commission_id}/move"): ("test_g108a_isolation",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G108b, P18.2): a person's record on a business development opportunity,
+    #  behind the same founder check (test_g108b_fu3184_ drives another entity's 404 for the commission id)
+    HELD_G108B = {("POST", "/api/v1/org/{vsb_id}/bd/{commission_id}/records"): ("test_g108b_fu3184",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109)
-                | set(HELD_G110A) | set(HELD_G108A))
+                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -105127,12 +105134,13 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g132_people_assets.py"),
                                                            here.with_name("test_g109_designer.py"),
                                                            here.with_name("test_g110a_roles_run.py"),
-                                                           here.with_name("test_g108a_bd.py")))
+                                                           here.with_name("test_g108a_bd.py"),
+                                                           here.with_name("test_g108b_bd_measures.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
                                                   *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values(),
-                                                  *HELD_G110A.values(), *HELD_G108A.values())
+                                                  *HELD_G110A.values(), *HELD_G108A.values(), *HELD_G108B.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -116589,6 +116597,10 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  root, inside it or above it (as the image's /app is) is not read and is not a demo, and a missing or
         #  unreadable manifest is read as no demo (it fails closed), so nothing it reaches need be held
         "agentic_core/api/waiting.py::demo_store": [],
+        #  CHANGED ON PURPOSE (G116, P18.10, 2026-12-25): the entity repository's scan names the tree's own root and the
+        #  data root as strings to look for in the files it will write (agentic_core/vbs/entity_repo.py foreign); it
+        #  opens nothing there, so nothing it names need be held
+        "agentic_core/vbs/entity_repo.py::_platform_paths": [],
         #  CHANGED ON PURPOSE (G04, W3001, 2026-12-11): the model tag's key and sidecar refuse a place git would track:
         #  git check-ignore runs in the tree's root on a path under the data root; it opens no file of the tree, and
         #  no route reaches it (only the Owner's search on the Owner's machine)
@@ -176584,7 +176596,10 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   and not __import__("re").search(r"/bd(/|$)", x["path"])
                   #  CHANGED ON PURPOSE (2026-12-25, G110b): the standing duties' routes and the Agent Hub work-order's
                   #  filing are the entity owner's, held by integration_tests/test_g110b_duties.py (another person's 404)
-                  and not __import__("re").search(r"/(duties|hub-handoffs)(/|$)", x["path"])}
+                  and not __import__("re").search(r"/(duties|hub-handoffs)(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G117): an entity's vital signs and its owner's setpoints are held
+                  #  by integration_tests/test_g117_vital_signs.py (another entity's owner and a person with no seat 404)
+                  and not __import__("re").search(r"/vitals(/|$)", x["path"])}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),
@@ -195648,7 +195663,10 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
     #  E hold by hold (the Owner's ruling B1, OD-V11, FU-2310): an unsigned item on ANOTHER hold does not refuse this
     #  one; its own unsigned item, an item naming no hold, or an unreadable list does
     from agentic_core import holds as H
-    table = {"H1": {"what": "g02 one"}, "H2": {"what": "g02 two"}}
+    #  CHANGED ON PURPOSE (wave 4 batch E landing, 25 Dec 2026): a hold with no census facts is refused itself, so the
+    #  made-up holds carry census facts (empty ones)
+    cen = {"shares_between_people": False, "data_classes": [], "activities": []}
+    table = {"H1": {"what": "g02 one", "census": cen}, "H2": {"what": "g02 two", "census": cen}}
     lists = {"s": [], "o": [{"what": "g02 one", "status": H.SIGNED_OFF}, {"what": "g02 two", "status": "open"}]}
     monkeypatch.setattr(H, "rows", lambda: table)
     monkeypatch.setattr(H, "_items", lambda p: lists["s"] if p == H.SCHOLAR_LIST else lists["o"])
