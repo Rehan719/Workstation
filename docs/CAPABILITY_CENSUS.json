@@ -74195,6 +74195,7 @@
      "module:agentic_core/org/mentoring.py",
      "module:agentic_core/org/observations.py",
      "module:agentic_core/org/pathways.py",
+     "module:agentic_core/org/platform_org.py",
      "module:agentic_core/org/role_duties.py",
      "module:agentic_core/org/role_run.py",
      "module:agentic_core/org/view.py",
@@ -75401,6 +75402,7 @@
      "module:agentic_core/gaas/v5/__init__.py",
      "module:agentic_core/legal/specialist.py",
      "module:agentic_core/org/design.py",
+     "module:agentic_core/org/duty_drafts.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/religious_domain/composed_text.py",
      "module:agentic_core/ueg/registry.py",
@@ -81377,6 +81379,7 @@
      "agentic_core/org/mentoring.py",
      "agentic_core/org/observations.py",
      "agentic_core/org/pathways.py",
+     "agentic_core/org/platform_org.py",
      "agentic_core/org/role_duties.py",
      "agentic_core/org/role_run.py",
      "agentic_core/org/view.py",
@@ -81971,6 +81974,7 @@
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/legal/specialist.py",
      "agentic_core/org/design.py",
+     "agentic_core/org/duty_drafts.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/ueg/registry.py",
@@ -87848,6 +87852,24 @@
     ]
    },
    {
+    "file": "agentic_core/org/duty_drafts.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/change_control.py",
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/people.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/knowledge.py",
+     "agentic_core/org/learning.py",
+     "agentic_core/org/platform_org.py",
+     "agentic_core/org/role_run.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/org/envelope.py",
     "is": null,
     "imports": [
@@ -88016,6 +88038,7 @@
      "agentic_core/org/knowledge.py",
      "agentic_core/org/learning.py",
      "agentic_core/org/meetings.py",
+     "agentic_core/org/platform_org.py",
      "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py"
     ],
@@ -88036,6 +88059,23 @@
     ]
    },
    {
+    "file": "agentic_core/org/platform_org.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/board.py",
+     "agentic_core/api/people.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/learning.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/org/role_duties.py",
     "is": null,
     "imports": [
@@ -88046,6 +88086,7 @@
      "agentic_core/org/comms.py",
      "agentic_core/org/design.py",
      "agentic_core/org/observations.py",
+     "agentic_core/org/platform_org.py",
      "agentic_core/org/role_run.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/jobs.py"
@@ -88058,6 +88099,7 @@
     "imports": [
      "agentic_core/api/commissions.py",
      "agentic_core/api/instrument_cell.py",
+     "agentic_core/api/people.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/swarm.py",
      "agentic_core/api/vsb.py",
@@ -88069,8 +88111,11 @@
      "agentic_core/org/bd.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/design.py",
+     "agentic_core/org/duty_drafts.py",
      "agentic_core/org/knowledge.py",
      "agentic_core/org/learning.py",
+     "agentic_core/org/platform_org.py",
+     "agentic_core/org/role_duties.py",
      "agentic_core/organism/jobs.py"
     ],
     "stores": []

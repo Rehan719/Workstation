@@ -127,7 +127,47 @@ def seat_kind(vsb_id: str, here, seat: str) -> Optional[str]:
     except Exception:                                   # noqa: BLE001 - a store not read names no AI seat
         return None
     s = next((x for x in seats if x.get("seat_id") == seat), None)
+    if s is None and here.vsb:
+        #  G135 (FU-3254) - a role the entity's design has active or pooled that its people roster does not list (a
+        #  centre, a unit, the BTO: no person can fill it there) is an AI seat: every active role does its duty
+        from agentic_core.org import design as _d135
+        rec = _d135.current(here.vsb) if _d135.designed(here.vsb) else None
+        r = next((x for x in (rec or {}).get("roles") or [] if x.get("seat_id") == seat), None)
+        return "ai" if r and r.get("state") in (_d135.ACTIVE, _d135.POOLED) else None
     return "ai" if s and (s.get("fill") or {}).get("kind") == "platform_resource" else None
+
+
+def seat_kinds(vsb_id: str, here) -> Dict[str, Optional[str]]:
+    """G135 - seat_kind for every seat at once (one read of the seats and the design): {seat_id: "person" | "ai" |
+    None}, "owner" included. The same answers as seat_kind, read once for a list of duties."""
+    from agentic_core.api import people
+    out: Dict[str, Optional[str]] = {"owner": "person" if here.owner_id else None}
+    try:
+        seats = people.seats_now(vsb_id, here.vsb or {}, {"owner": False, "account_id": None})
+    except Exception:                                   # noqa: BLE001 - a store not read names no AI seat
+        seats = []
+    for s in seats:
+        out[s["seat_id"]] = "ai" if (s.get("fill") or {}).get("kind") == "platform_resource" else None
+    if here.vsb:
+        from agentic_core.org import design as _d135
+        rec = _d135.current(here.vsb) if _d135.designed(here.vsb) else None
+        for r in (rec or {}).get("roles") or []:
+            if r.get("seat_id") not in out:
+                out[r["seat_id"]] = "ai" if r.get("state") in (_d135.ACTIVE, _d135.POOLED) else None
+    return _KindsNow(out, here)
+
+
+class _KindsNow(dict):
+    """seat_kinds' answer: a person who holds a seat now is read at the lookup (here.account_for_seat), as seat_kind."""
+
+    def __init__(self, d, here):
+        super().__init__(d)
+        self._here = here
+
+    def get(self, seat, default=None):
+        if seat != "owner" and self._here.account_for_seat(seat):
+            return "person"
+        return super().get(seat, default)
 
 
 def _readers(a: Dict[str, Any], here) -> set:

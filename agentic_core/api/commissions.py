@@ -119,6 +119,19 @@ ENTITY_RECORDS = ("plan", "compliance_screens", "deliverables", "books_read_only
 #  W2013 - the loop's code kinds, never a job of an entity's commission
 CODE_KINDS = ("loop_sandbox_build", "loop_verify", "loop_review", "loop_replay")
 ENTITY_FOUNDER = "entity founder"
+#  G135 (P18.8; FU-3253) - WORKSTATION'S OWN ORGANISATION'S WORK. An assignment of Workstation's own
+#  organisation (agentic_core/org/platform_org.py: scope "platform", its roles' standing duties) proposes a commission of
+#  kind "organisation" in the platform's scope. It is NOT the loop's work: it is moved as an entity's is (authorised by
+#  Workstation's own Board - an administrator, a person, never a loop principal - its work on its own records only,
+#  never code), runs as Workstation's own service identity, and keeps its run outcomes. Every other platform commission
+#  is the loop's, unchanged.
+PLATFORM_ORG_BOARD = "Workstation's own Board (an administrator, a person)"
+
+
+def org_platform(c: Any) -> bool:
+    """Whether this commission is Workstation's own organisation's work (G135), not the loop's."""
+    return isinstance(c, dict) and c.get("scope") == "platform" and c.get("kind") == "organisation" \
+        and (c.get("source") or {}).get("kind") == "organisation_assignment"
 ERASED = "an erased account"
 MOVES = {"proposed": ("authorised", "deferred", "dormant"), "authorised": ("in_progress", "deferred"),
          "in_progress": ("delivered", "failed", "deferred"), "delivered": ("verified", "failed")}
@@ -250,8 +263,10 @@ def propose(*, source_kind: str, source_ref: Any, need: Dict[str, Any], criteria
         raise ValueError("a commission names a lead by its lead id (lead_...), never a model's name")
     if max_exposure is not None and (isinstance(max_exposure, bool) or not isinstance(max_exposure, int)):
         raise ValueError("max_exposure is an integer")
-    if kind is not None and (kind not in KINDS or not scope or scope == "platform"):
-        raise ValueError(f"a commission's kind is one of {KINDS}, and only for an entity's scope")
+    if kind is not None and (kind not in KINDS or not scope or (scope == "platform" and not (
+            kind == "organisation" and source_kind == "organisation_assignment"))):
+        raise ValueError(f"a commission's kind is one of {KINDS}, and only for an entity's scope (or Workstation's own "
+                         "organisation's assignment, G135)")
     from agentic_core.config import store_lock
     criteria = list(criteria or [])
     digest = digest_of(source_kind, need, criteria, str(scope or "platform"))
@@ -350,6 +365,14 @@ def for_entity(vsb_id: str) -> List[Dict[str, Any]]:
             and str(vsb_id) != "platform"]
 
 
+def for_organisation(vsb_id: str) -> List[Dict[str, Any]]:
+    """G135 (FU-3253) - an organisation's own commissions: an entity's (for_entity), or, for "platform", Workstation's
+    own organisation's (org_platform), never the loop's."""
+    if str(vsb_id) != "platform":
+        return for_entity(vsb_id)
+    return [c for c in read_all()["commissions"].values() if org_platform(c)]
+
+
 def scope_of(cid: Any) -> Optional[str]:
     """W2013 - the scope a commission id names, read whole (None when it names none). Raises the store's 503 when it
     cannot be read (the money ledger refuses then: fail closed)."""
@@ -371,7 +394,7 @@ def record_run_outcome(cid: str, scope: str, row: Dict[str, Any]) -> Dict[str, A
     with store_lock(_store()):
         d = read_all()
         c = d["commissions"].get(str(cid))
-        if not isinstance(c, dict) or c.get("scope") != str(scope) or str(scope) == "platform":
+        if not isinstance(c, dict) or c.get("scope") != str(scope) or (str(scope) == "platform" and not org_platform(c)):
             raise ValueError("no commission of this entity by that id; no outcome was kept")
         rows = [x for x in (c.get("run_outcomes") or []) if isinstance(x, dict)]
         c["run_outcomes"] = (rows + [dict(row)])[-RUN_OUTCOMES_CAP:]
@@ -520,7 +543,7 @@ def _first(a: Dict[str, Any], state: str) -> Optional[Dict[str, Any]]:
 def _prerequisite(c: Dict[str, Any], to: str, ev: Dict[str, Any]) -> Dict[str, Any]:
     """What the move's prerequisite read (kept on the history line), or Refused naming the one not met."""
     if to == "authorised":
-        if c.get("scope") != "platform":
+        if c.get("scope") != "platform" or org_platform(c):     # G135 - Workstation's own organisation's: its Board
             #  W2013 (P7.14 clause 1) - an entity's authority is its own Board's ratification, made by its founder
             if ev.get("board_ratified") is not True:
                 raise Refused("AUTHORITY_AWAITS_RATIFICATION", (
@@ -546,7 +569,7 @@ def _prerequisite(c: Dict[str, Any], to: str, ev: Dict[str, Any]) -> Dict[str, A
         if not job or job.get("commission_id") != c.get("id") or job.get("state") not in ("queued", "leased", "done"):
             raise Refused("NO_JOB", ("the job named is not this commission's in the job store (unknown, another "
                                      "commission's, or failed or abandoned), so the work has not started"))
-        if c.get("scope") != "platform" and job.get("kind") in CODE_KINDS:
+        if (c.get("scope") != "platform" or org_platform(c)) and job.get("kind") in CODE_KINDS:
             raise Refused("ENTITY_NO_CODE", ("an entity's commission works on its own records only, never code: a job of "
                                              "the loop's code kinds is not its work"))
         return {"job_id": str(ev["job_id"])[:120], "job_kind": job.get("kind")}
@@ -589,6 +612,13 @@ def _who(c: Dict[str, Any], to: str, user) -> Dict[str, Any]:
     if not auth_enabled():
         return {"by_principal": "single-user-mode", "principal_id": None, "role": None}
     pid = principal_id(user)
+    if org_platform(c):
+        #  G135 (FU-3253) - Workstation's own organisation's work is moved by its Board: an administrator, a person;
+        #  never a loop principal (it is not the loop's work)
+        if is_loop_principal(user) or not _admin(user):
+            raise Refused("PRINCIPAL_NOT_NAMED", ("this move is made by Workstation's own Board, an administrator; "
+                                                  "nothing was changed"), status=403)
+        return {"by_principal": PLATFORM_ORG_BOARD, "principal_id": pid, "role": "founder"}
     if c.get("scope") != "platform":
         #  W2013 (P7.14) - an entity's commission is moved by its founder only (a person: the entity's loop runs on the
         #  floor and its Board is its founder); may_see already answered anyone else as an id that names nothing
@@ -790,7 +820,8 @@ def run_entity_job(job: Dict[str, Any]) -> str:
     cid = str(job.get("commission_id") or "")
     c = read_all()["commissions"].get(cid)
     started = next((h for h in reversed((c or {}).get("history") or []) if h.get("to") == "in_progress"), None)
-    if (not c or c.get("scope") in (None, "platform") or c.get("state") != "in_progress" or not started
+    if (not c or (c.get("scope") in (None, "platform") and not org_platform(c)) or c.get("state") != "in_progress"
+            or not started
             or (started.get("evidence") or {}).get("job_id") != job.get("id")):
         raise ValueError("this job is not the work of an entity's commission in progress (its commission, scope, "
                          "state or job does not match); nothing was composed")

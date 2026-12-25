@@ -16,7 +16,9 @@ no earlier duty assignment of the seat is still open or delivered (one at a time
 why, and filed by nobody.
 
 WHO FILES ONE: a person, by hand, at any time (the entity's owner: POST /api/v1/org/{vsb_id}/duties/file), whatever the
-switch says. BY ITSELF only while the Owner's switch auto_role_duties is on: the job kind org.role_duties
+switch says. G135 (FU-3253): Workstation's own organisation (scope "platform", agentic_core/org/platform_org.py) is read
+and filed the same way, its owner an administrator (a person); every role of the catalogue that can be active carries a
+duty (FU-3254), drafted from the scope's own records (agentic_core/org/duty_drafts.py). BY ITSELF only while the Owner's switch auto_role_duties is on: the job kind org.role_duties
 (agentic_core/organism/jobs.py, periodic, OFF by default, its switch set only by the Owner through the heartbeat's
 configure, an administrator's) files each due duty on the beat. Even then it OPENS nothing, authorises nothing and
 accepts nothing: an entity's commission is moved by its founder alone (W2013), so the filed assignment waits for a
@@ -83,21 +85,27 @@ def _from_duty(a: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return f if isinstance(f, dict) else None
 
 
-def due(vsb: Dict[str, Any], here, rows: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
-    """Every recurring duty of the catalogue read for this entity now: due, filed, waiting (with why) or not active."""
+def due(vsb: Dict[str, Any], here, rows: Optional[List[Dict[str, Any]]] = None,
+        only: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Every recurring duty of the catalogue read for this entity now: due, filed, waiting (with why) or not active.
+    G135: the states and the seats' holders read once for every duty; `only` reads one duty's seat alone."""
     from agentic_core.api import swarm as _swarm
     from agentic_core.org import assignments as A
     from agentic_core.org import role_run
     vid = str(vsb.get("vsb_id") or "")
     rows = A.read_all(vid) if rows is None else rows
+    states = role_run.role_states(vsb)
+    kinds = A.seat_kinds(vid, here)
     out = []
     for seat in _swarm.catalogue():
+        if only is not None and not only.startswith(seat["seat_id"] + "#"):
+            continue
         duties = recurring(seat)
         if not duties:
             continue
         sid = seat["seat_id"]
-        st = role_run.role_state(vsb, sid).get("state")
-        holder = A.seat_kind(vid, here, sid)
+        st = states.get(sid)
+        holder = kinds.get(sid)
         pending = [a for a in rows if (_from_duty(a) or {}).get("seat_id") == sid
                    and a.get("state") in ("open", "delivered")]
         for d in duties:
@@ -118,7 +126,7 @@ def due(vsb: Dict[str, Any], here, rows: Optional[List[Dict[str, Any]]] = None) 
             elif pending:
                 row.update(state="waiting", why=(f"one at a time per role: {pending[0].get('assignment_id')} is still "
                                                  f"{pending[0].get('state')}"))
-            elif d["review_seat"] == sid or A.seat_kind(vid, here, str(d["review_seat"] or "")) != "person":
+            elif d["review_seat"] == sid or kinds.get(str(d["review_seat"] or "")) != "person":
                 row.update(state="waiting", why=(f"the review seat the catalogue names ({d['review_seat']}) is not "
                                                  "held by a person now, so no one could accept the draft"))
             else:
@@ -140,7 +148,7 @@ def file(vsb: Dict[str, Any], duty_key: str, me: str, here, user: Any = None, *,
         if me != here.owner_id:
             raise A.Refused(403, NOT_OWNER)
     vid = str(vsb.get("vsb_id") or "")
-    row = next((r for r in due(vsb, here) if r["duty_key"] == duty_key), None)
+    row = next((r for r in due(vsb, here, only=str(duty_key)) if r["duty_key"] == duty_key), None)
     if row is None or row["state"] != "due":
         raise A.Refused(409, NOT_DUE.format(why=(row or {}).get("why") or (row or {}).get("state")
                                             or "no recurring duty of the catalogue has that key"))
@@ -175,6 +183,16 @@ def _each_due():
             yield v, here, [r for r in due(v, here) if r["state"] == "due"]
         except Exception as e:                          # noqa: BLE001 - an entity not read files nothing; said
             yield {"vsb_id": vid, "_unread": type(e).__name__}, None, []
+    #  G135 (FU-3253) - Workstation's own organisation, on its own records: its owner is its administrators (persons)
+    #  for the switch's filing; with none, nothing of Workstation's is filed
+    from agentic_core.org import platform_org
+    try:
+        here = platform_org.switch_here()
+        if here.owner_id:
+            v = platform_org.record()
+            yield v, here, [r for r in due(v, here) if r["state"] == "due"]
+    except Exception as e:                              # noqa: BLE001 - not read: files nothing; said
+        yield {"vsb_id": platform_org.PLATFORM, "_unread": type(e).__name__}, None, []
 
 
 def any_due() -> bool:

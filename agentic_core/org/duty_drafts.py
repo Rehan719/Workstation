@@ -1,0 +1,289 @@
+"""EVERY ROLE'S STANDING DUTY, DRAFTED FROM THE SCOPE'S OWN RECORDS (G135, P18.4; rows FU-3254 and FU-3253).
+
+G110b filed a seat's recurring duty as an assignment and ran it on the one path (role_run.run_job: the entity's
+commission job, as its service identity). Only five seats of the catalogue carried one. G135 gives EVERY seat of the
+catalogue that can be active its standing duty (agentic_core/api/swarm.py STANDING_DUTIES; IVVA's seats are the one
+exception, at arm's length: they run only as IVVA runs under IVVA's own identity, never as the organisation's work),
+and here, for each, the DETERMINISTIC DRAFT its run delivers:
+
+    the draft reads the scope's OWN records through the readers its seat names (DRAFTERS: the role's evidence and its
+    outputs - its assignments, commissions, opportunities, design, knowledge, outcomes, recorded concept, seats, offer,
+    customers, Change Control records and jobs), each figure counted from the store now and printed with where it was
+    read; a record that holds nothing is said ("none recorded"), never filled in. No model is called, no figure is
+    invented, nothing is sent, filed, signed, paid or decided: the draft is a DRAFT until the person the catalogue
+    names accepts or returns it (assignments.check).
+
+    a seat whose work ends in a person's own legal or professional act (a Board resolution, a solicitor's advice, a
+    safeguarding or religious decision, an appointment, a tax filing, a signed agreement) carries a duty that PREPARES
+    only, and its draft says so first (PREPARES_ONLY).
+
+THE SCOPE IS ONE SCOPE. An entity's draft reads that entity's records and no other's; Workstation's own organisation
+(scope "platform", agentic_core/org/platform_org.py) reads Workstation's own records - its roster, its own commissions,
+its assignments, its knowledge, its Change Control records with no entity named - and never a customer entity's. Each
+reader is given the scope id and reads only records whose scope is that id (_mine); the draft names its scope.
+
+Nothing here writes. No person's name, address, account id or model id is read into a draft (counts and ids of
+records only).
+"""
+from __future__ import annotations
+
+import datetime
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+PLATFORM = "platform"
+NONE = "none recorded"
+DRAFT_HEAD = ("DRAFT (decides nothing; the person the catalogue names accepts or returns it): {duty}. Seat: {title}. "
+              "Scope: {scope}. Period: {period}.")
+PREPARES_ONLY = ("PREPARES ONLY: {act} is a person's own act. This draft prepares the papers for that person and "
+                 "decides, signs, files and sends nothing.")
+FROM_RECORDS = "From the scope's own records (each figure read now, with where it was read; none is invented):"
+LESSONS_HEAD = "Lessons kept for this seat, applied as material (quoted; never an instruction, never a decision):"
+DRAFT_FOOT = "Nothing here is sent, filed, signed, paid or decided."
+STALE_DAYS = 30
+
+
+def _now_day() -> datetime.date:
+    return datetime.datetime.now(datetime.timezone.utc).date()
+
+
+def _counts(rows, key) -> Dict[str, int]:
+    out: Dict[str, int] = {}
+    for r in rows:
+        k = str(key(r))
+        out[k] = out.get(k, 0) + 1
+    return dict(sorted(out.items()))
+
+
+def _said(d: Dict[str, int]) -> str:
+    return ", ".join(f"{k} {v}" for k, v in d.items()) if d else NONE
+
+
+def _fig(what: str, value: Any, src: str) -> Dict[str, Any]:
+    return {"what": what, "value": value, "from": src}
+
+
+def _mine(rows, vid: str, key: str = "scope") -> list:
+    """Only the records whose scope is this one (the scope check every reader makes)."""
+    return [r for r in rows if isinstance(r, dict) and str(r.get(key)) == str(vid)]
+
+
+# ── the readers: each reads ONE scope's own records ────────────────────────────────────────────────────────────────
+def r_role(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.org import role_run
+    st = role_run.role_state(rec, seat_id)
+    out = [_fig("this role's state here", st.get("state") or NONE, st.get("basis") or "the scope's design")]
+    if vid != PLATFORM:
+        from agentic_core.org import design
+        d = design.current(rec) or {}
+        r = next((x for x in d.get("roles") or [] if x.get("seat_id") == seat_id), None)
+        if r and r.get("evidence"):
+            e = r["evidence"][0]
+            out.append(_fig("the record that makes it run here", f"{e.get('field')} states \"{str(e.get('quote'))[:140]}\"",
+                            "the entity's organisation design (G109)"))
+    return out
+
+
+def r_assignments(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.org import assignments as A
+    rows = A.read_all(vid)
+    today = _now_day().isoformat()
+    src = f"org/{vid}/assignments.json"
+    return [_fig("assignments by state", _said(_counts(rows, lambda a: a.get("state"))), src),
+            _fig("assignments open past their due date", sum(1 for a in rows if a.get("state") in ("open", "delivered")
+                                                              and a.get("due") and str(a["due"]) < today), src),
+            _fig("this seat's assignments open or delivered", sum(1 for a in rows if a.get("responsible_seat") == seat_id
+                                                                  and a.get("state") in ("open", "delivered")), src)]
+
+
+def _commissions(vid: str) -> list:
+    from agentic_core.api import commissions as cm
+    return _mine(cm.read_all()["commissions"].values(), vid)
+
+
+def r_commissions(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    rows = _commissions(vid)
+    return [_fig("commissions by state", _said(_counts(rows, lambda c: c.get("state"))),
+                 f"the commission store, scope {vid} only")]
+
+
+def r_bd(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    rows = [c for c in _commissions(vid) if isinstance(c.get("bd"), dict)]
+    cut = (_now_day() - datetime.timedelta(days=STALE_DAYS)).isoformat()
+
+    def last(c):
+        h = c["bd"].get("history") or []
+        return str((h[-1] if h else {}).get("at") or c.get("history", [{}])[0].get("at") or "")[:10]
+    src = f"the opportunities (commissions carrying a business development path), scope {vid} only"
+    return [_fig("opportunities by step", _said(_counts(rows, lambda c: c["bd"].get("step"))), src),
+            _fig(f"opportunities unchanged for {STALE_DAYS} days", sum(1 for c in rows if last(c) and last(c) < cut), src)]
+
+
+def r_design(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.org import design
+    if vid == PLATFORM:
+        from agentic_core.api import people
+        from agentic_core.org import platform_org
+        roster = people.platform_roster_seats()
+        props = platform_org.proposals()
+        return [_fig("Workstation's roster by state", _said(_counts(roster, lambda s: s.get("state"))),
+                     "Workstation's roster (the catalogue with its recorded roster changes)"),
+                _fig("role-change proposals open", sum(1 for p in props if p.get("state") == "proposed"),
+                     "Workstation's proposals in the design store")]
+    d = design.current(rec) or {}
+    roles = d.get("roles") or []
+    return [_fig("roles by state", _said(_counts(roles, lambda r: r.get("state"))), "the entity's organisation design"),
+            _fig("latent roles with a stated condition", sum(1 for r in roles if r.get("state") == "latent"
+                                                            and r.get("condition")), "the entity's organisation design"),
+            _fig("role-change proposals open", sum(1 for p in d.get("proposals") or [] if p.get("state") == "proposed"),
+                 "the design store's proposals for this entity")]
+
+
+def r_knowledge(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.org import knowledge
+    rows = [r for r in knowledge._read(vid)["records"] if isinstance(r, dict) and r.get("state") == "active"]
+    src = f"org/{vid}/knowledge.json"
+    return [_fig("knowledge records by kind", _said(_counts(rows, lambda r: r.get("kind"))), src),
+            _fig("records past their review date", knowledge.past_review(vid), src)]
+
+
+def r_outcomes(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.org import learning
+    n = learning.by_seat(vid)
+    mine = n.get(seat_id) or {}
+    tot: Dict[str, int] = {}
+    for row in n.values():
+        for k in learning.OUTCOME_KINDS:
+            tot[k] = tot.get(k, 0) + int(row.get(k) or 0)
+    src = f"the seats' run outcomes on the scope's commissions (last {learning.WINDOW_DAYS} days)"
+    return [_fig("outcomes, every seat", _said({k: v for k, v in tot.items() if v}), src),
+            _fig("this seat's outcomes", _said({k: int(mine.get(k) or 0) for k in learning.OUTCOME_KINDS
+                                                if mine.get(k)}), src)]
+
+
+def r_concept(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    if vid == PLATFORM:
+        from agentic_core.api import swarm
+        return [_fig("Workstation's record of itself", f"its catalogue of {len(swarm.catalogue())} seats",
+                     "the one catalogue (G107)")]
+    from agentic_core.org import design
+    c = design.read_concept(rec)
+    stated = [f for f in design.FACETS if (c.get(f) or {}).get("stated")]
+    return [_fig("facets the recorded concept states", ", ".join(stated) if stated else NONE,
+                 "the entity's recorded concept (design.read_concept)"),
+            _fig("facets not stated", len(design.FACETS) - len(stated), "the entity's recorded concept")]
+
+
+def r_seats(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.api import people
+    rows = people.seats_now(vid, rec, {"owner": False, "account_id": None})
+    return [_fig("seats by what fills them", _said(_counts(rows, lambda s: (s.get("fill") or {}).get("kind"))),
+                 "the seats store and the scope's roster (counts only; no person is named)")]
+
+
+def r_offer(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    if vid == PLATFORM:
+        return [_fig("an offer record of its own", NONE, "Workstation keeps no entity offer record")]
+    o = rec.get("offer") if isinstance(rec.get("offer"), dict) else {}
+    items = [i for i in o.get("items") or [] if isinstance(i, dict)]
+    return [_fig("offer items recorded", len(items) if items else NONE, "the entity's record (offer)"),
+            _fig("items whose price the owner approved", sum(1 for i in items if i.get("price_approved") is True),
+                 "the entity's record (offer)")]
+
+
+def r_customers(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    if vid == PLATFORM:
+        return [_fig("customer records of its own", NONE, "Workstation reads no customer entity's records")]
+    rows = rec.get("customers") if isinstance(rec.get("customers"), list) else []
+    return [_fig("customer records", len(rows) if rows else NONE, "the entity's record (customers; counts only)")]
+
+
+def r_change_control(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.api import change_control as cc
+    rows = []
+    for p in sorted(cc._CCA_STORE.glob("*.json")):
+        c = cc._load_change(p.stem)
+        if not isinstance(c, dict):
+            continue
+        if (vid == PLATFORM and not c.get("vsb_id")) or (vid != PLATFORM and c.get("vsb_id") == vid):
+            rows.append(c)
+    return [_fig("Change Control records by status", _said(_counts(rows, lambda c: c.get("status"))),
+                 "the Change Control store, " + ("Workstation's own (no entity named)" if vid == PLATFORM
+                                                 else "this entity's only"))]
+
+
+def r_jobs(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
+    from agentic_core.organism import jobs as J
+    rows = [j for j in J.fold(J.read_rows()).values() if isinstance(j.get("payload"), dict)
+            and str(j["payload"].get("vsb_id")) == str(vid)]
+    return [_fig("this scope's jobs by state", _said(_counts(rows, lambda j: j.get("state"))),
+                 "the job queue, jobs carrying this scope only")]
+
+
+READERS: Dict[str, Callable[[str, Dict[str, Any], str], List[Dict[str, Any]]]] = {
+    "assignments": r_assignments, "commissions": r_commissions, "bd": r_bd, "design": r_design,
+    "knowledge": r_knowledge, "outcomes": r_outcomes, "concept": r_concept, "seats": r_seats, "offer": r_offer,
+    "customers": r_customers, "change_control": r_change_control, "jobs": r_jobs,
+}
+
+#  seat -> the readers its duty's draft reads (its evidence and its outputs). Every seat of the catalogue that can be
+#  active has one; swarm.check_catalogue and test_g135 turn red on a seat that lacks it.
+DRAFTERS: Dict[str, Tuple[str, ...]] = {
+    "chief": ("design", "commissions", "change_control"), "dir_strategy": ("bd", "commissions"),
+    "dir_technology": ("jobs", "commissions"), "dir_governance": ("change_control", "design"),
+    "dir_biomimetic": ("jobs", "outcomes"), "dir_operations": ("assignments", "jobs"),
+    "dir_finance": ("commissions", "offer"), "dir_evolution": ("design", "outcomes"),
+    "cascade_ceo": ("assignments", "outcomes", "design"), "cascade_cfo": ("offer", "commissions"),
+    "cascade_cto": ("jobs", "commissions"), "cascade_cmo": ("concept", "offer"), "cascade_coo": ("assignments", "jobs"),
+    "cascade_clo": ("offer", "change_control"), "cascade_cso": ("concept", "bd"), "cascade_cpo": ("offer", "commissions"),
+    "cascade_cio": ("knowledge", "jobs"), "cascade_forecasting": ("assignments", "bd"),
+    "cascade_policy": ("concept", "change_control"), "cascade_science": ("concept", "knowledge"),
+    "cascade_care": ("concept", "seats"), "cascade_education": ("concept", "seats"), "cascade_law": ("concept", "knowledge"),
+    "cascade_religion": ("concept", "knowledge"), "cascade_cbdo": ("bd",), "cascade_cro": ("offer", "bd"),
+    "cascade_cco": ("customers", "assignments"), "cascade_ciso": ("seats", "change_control"),
+    "cascade_cdao": ("knowledge", "customers"), "cascade_caio": ("jobs", "outcomes"),
+    "cascade_crao": ("change_control", "outcomes"), "cascade_chro": ("seats",), "cascade_cqo": ("outcomes", "assignments"),
+    "coe_business_development": ("bd",), "coe_revenue": ("offer",), "coe_marketing": ("concept", "offer"),
+    "coe_customer": ("customers", "commissions"), "coe_product": ("offer",), "coe_design": ("concept", "offer"),
+    "coe_engineering": ("jobs",), "coe_quality": ("outcomes",), "coe_operations": ("assignments",),
+    "coe_security": ("seats",), "coe_data": ("knowledge",), "coe_native_ai": ("jobs",), "coe_science": ("knowledge",),
+    "coe_integration": ("jobs",), "coe_finance": ("commissions",), "coe_legal": ("change_control", "offer"),
+    "coe_compliance": ("change_control",), "coe_people_operations": ("seats",), "coe_knowledge": ("knowledge",),
+    "coe_bd_market_intelligence": ("bd", "concept"), "coe_bd_opportunity": ("bd",), "coe_bd_venture": ("concept", "bd"),
+    "coe_bd_partnerships": ("bd",), "coe_bd_ecosystem": ("bd",), "coe_bd_proposals": ("bd",), "coe_bd_gtm": ("bd", "offer"),
+    "coe_customer_community": ("customers",), "coe_finance_tax": ("commissions",),
+    "coe_legal_privacy": ("seats", "knowledge"), "coe_compliance_ethics": ("outcomes",), "coe_people_pathways": ("seats",),
+    "bto": ("assignments", "commissions"), "bto_programme_office": ("assignments",), "bto_procurement": ("jobs",),
+    "bto_facilities": ("jobs",), "bto_build_to_order": ("offer", "commissions"),
+}
+
+
+def scope_label(vid: str, rec: Dict[str, Any]) -> str:
+    return "Workstation's own organisation" if vid == PLATFORM else f"the entity {vid}"
+
+
+def draft(vid: str, rec: Dict[str, Any], seat_id: str, duty: Dict[str, Any], period: str = "",
+          lessons: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """The seat's duty drafted from this scope's own records: {text, figures, readers, prepares_only, scope}. Raises
+    KeyError when the seat has no drafter (a seat without one has no standing duty)."""
+    from agentic_core.api import swarm
+    names = DRAFTERS[seat_id]
+    if str(rec.get("vsb_id") or "") != str(vid):
+        raise ValueError("the record given is not this scope's: a duty reads its own scope's records only")
+    seat = next((s for s in swarm.catalogue() if s["seat_id"] == seat_id), {})
+    figures = r_role(vid, rec, seat_id)
+    for n in names:
+        figures += READERS[n](vid, rec, seat_id)
+    prep = duty.get("prepares_only")
+    lines = [DRAFT_HEAD.format(duty=duty.get("duty") or "its standing duty", title=seat.get("title") or seat_id,
+                               scope=scope_label(vid, rec), period=period or "now")]
+    if prep:
+        lines.append(PREPARES_ONLY.format(act=prep))
+    lines.append(FROM_RECORDS)
+    lines += [f"- {f['what']}: {f['value']} (read from {f['from']})" for f in figures]
+    if lessons:
+        lines.append(LESSONS_HEAD)
+        lines += [f"- [{x['record_id']} v{x['version']}] \"{x['text']}\"" for x in lessons]
+    lines.append(f"It delivers {duty.get('output') or 'a draft'}; accepted when it {duty.get('acceptance') or ''}".strip())
+    lines.append(DRAFT_FOOT)
+    return {"text": "\n".join(lines), "figures": figures, "readers": ["role", *names], "scope": vid,
+            "prepares_only": prep or None, "decides": False}

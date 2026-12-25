@@ -4479,7 +4479,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P18.5",
@@ -4493,21 +4493,21 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P18.7",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P18.8",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P18.9",
@@ -5938,7 +5938,8 @@
   {
    "slice": "agents-and-swarm",
    "requirements": [
-    "P3.25"
+    "P3.25",
+    "P18.4"
    ],
    "configurations": {
     "floor": "E3: not run (no counted audit run record)",

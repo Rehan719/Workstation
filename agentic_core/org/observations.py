@@ -223,6 +223,18 @@ def scheduled(check: Any = None) -> str:
             keep_scheduled(vid, out[vid])               # FU-2945 (G71): kept in the entity's own store, counts only
         except Exception as e:                          # noqa: BLE001 - a reading not kept is said in the result
             out[vid]["kept"] = f"not kept ({type(e).__name__})"
+    #  G135 (FU-3253) - Workstation's own organisation: its seats' outcomes read, a roster change PROPOSED (never
+    #  applied: the Owner applies it with a person's Change Control record); its own records only
+    if _stopped():
+        from agentic_core.organism import jobs
+        raise jobs.JobStopped(STOPPED)
+    try:
+        from agentic_core.org import platform_org as _po135
+        n = len(_po135.propose())
+        proposed["filed"] += n
+        proposed["workstation"] = n
+    except Exception as e:                              # noqa: BLE001 - said in the result, never skipped silently
+        proposed["workstation"] = f"not re-read ({type(e).__name__})"
     return _json.dumps({"observed": out, "filed": 0, "proposed": proposed}, sort_keys=True)[:2000]
 
 

@@ -167,7 +167,7 @@ def outcomes(vid: str, window_days: Optional[int] = None, today: Optional[str] =
         day = datetime.date.fromisoformat(today) if today else datetime.date.today()
         since = (day - datetime.timedelta(days=int(window_days))).isoformat()
     out: List[Dict[str, Any]] = []
-    for c in cm.for_entity(vid):
+    for c in cm.for_organisation(vid):                  # G135 - Workstation's own organisation's too
         for o in c.get("run_outcomes") or []:
             if not isinstance(o, dict) or o.get("kind") not in OUTCOME_KINDS:
                 continue

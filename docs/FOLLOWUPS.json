@@ -55641,10 +55641,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3479",
       "note": "",
-      "slot_source": "G114 files it on P18.8, the item whose statement it reads"
+      "slot_source": "G114 files it on P18.8, the item whose statement it reads",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "test_g135_fu3253_ and test_g114_fu3249_ (blinds B6-B13): Workstation's own organisation runs the entities' machinery under the scope platform on its own records only - its active roles' duties filed (switch off by default), opened by an administrator, run as its own service identity; a lesson cited by the next run; the AI CEO's observation proposes a roster change applied only with a person's ratified record; its IVVA identity separate Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3254",
@@ -55658,10 +55663,53 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.4",
+      "status": "done",
+      "closed_by": "W3479",
+      "note": "",
+      "slot_source": "G114 files it on P18.4, the item whose statement it reads",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "test_g135_fu3254_ (blinds B1-B5, B14): every seat of the catalogue that can be active carries a standing duty with a drafter that reads its scope's own records; check_catalogue is red on one without; every active role of a fresh Owner-only entity reaches delivered, never accepted; test_g114_fu3249_ reads a delivered duty for every active role an AI holds Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3255",
+      "title": "Workstation's own organisation at work has no page: its duties, assignments and roster proposals are read and acted on by route or in process only",
+      "why": "Found by G135 (FU-3253): Workstation's own roles' duties, assignments and checks answer an administrator on the existing routes under the scope 'platform' (/api/v1/org/platform/duties, /assignments...), and the AI CEO's roster proposals are applied by the Owner's act in process (agentic_core/org/platform_org.py apply, as G113's roster change), but no page of the app shows them or offers the acts. ACCEPT: the administrator's organisation page reads Workstation's duties and assignments and opens, checks and returns them through those routes, and shows each roster proposal with the Change Control record it needs; nothing applies itself.",
+      "source": "G135 (P18.4 and P18.8, a wave 4 gap round: every role does its duty; Workstation's own organisation at work; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/platform_org.py",
+        "agentic_core/api/org.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.7",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "G114 files it on P18.4, the item whose statement it reads"
+      "slot_source": "P18.7 is G113's item (Workstation's roster changed from the page); G135 files the page's remainder on it",
+      "tier": 3
+    },
+    {
+      "id": "FU-3256",
+      "title": "Workstation's loop proposes only a retirement: its roster has no latent or pooled move, so a pooled role's good record proposes nothing",
+      "why": "Found by G135 (FU-3253): an entity's role observation proposes latent (mostly sent back) or active (a pooled seat accepted throughout) through G109's design; Workstation's roster (agentic_core/api/people.py change_platform_roster) knows only retire, restore and hold_with, so its loop proposes retire for a seat whose drafts were mostly sent back and nothing for a pooled seat with a clean record. ACCEPT: Workstation's roster carries the three states as moves decided by a person's ratified record, and its loop proposes each as an entity's does; or the Owner rules that retire and restore are Workstation's only moves.",
+      "source": "G135 (P18.4 and P18.8, a wave 4 gap round: every role does its duty; Workstation's own organisation at work; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/platform_org.py",
+        "agentic_core/api/people.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.6 is G112's item (the organisation learns; its loop proposes role changes); G135 files Workstation's remainder on it",
+      "tier": 2
     }
   ],
   "routes": [
