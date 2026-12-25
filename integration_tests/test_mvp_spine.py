@@ -170435,7 +170435,9 @@ def test_w1975_a_read_of_the_evolution_proposals_mirrors_a_decided_change_in_its
     tag = uuid.uuid4().hex[:6]
     ids = {k: f"ep-w1975{k}{tag}" for k in ("ok", "no", "held")}
     ccas = {k: f"cca-w1975{k}{tag}" for k in ids}
-    for k, (status, tier, src) in {"ok": ("approved", "LOW", "owner_decision"), "no": ("rejected", "LOW", "owner_decision"),
+    #  G113 review (FU-3218): a person's decision is a source a person's path writes (admin_override); a made-up word
+    #  ("owner_decision", which nothing writes) reads as no person's now and waits, as it must
+    for k, (status, tier, src) in {"ok": ("approved", "LOW", "admin_override"), "no": ("rejected", "LOW", "admin_override"),
                                    "held": ("approved", "HIGH", "model_decision_marker")}.items():
         atomic_write_json(CC._cca_path(ccas[k]), {
             "cca_id": ccas[k], "title": f"W1975 made-up change {k}", "change_type": "capability_add",
