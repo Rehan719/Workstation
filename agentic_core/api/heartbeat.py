@@ -93,8 +93,9 @@ _LEVERS = ("interval_seconds", "auto_evolve", "auto_economy", "auto_align", "aut
 
 #  Wave 4 batch E landing (W3468) - the job switches wave 4 landed, each turned ON only by the Owner, a person at their own
 #  session (G119a review 1's rule for auto_ivva): G110b's standing duties, the organisation's observation that G112's
-#  growth re-reads ride, and G119a's IVVA. A wave that lands a switch adds it here; test_g119a_landing_ lists them
-PERSON_ONLY_SWITCHES = ("auto_role_duties", "auto_organisation_observation", "auto_ivva")
+#  growth re-reads ride, G119a's IVVA and G119b's IVVA cadence. A wave that lands a switch adds it here;
+#  test_g119a_landing_ lists them
+PERSON_ONLY_SWITCHES = ("auto_role_duties", "auto_organisation_observation", "auto_ivva", "auto_ivva_cadence")
 
 
 @router.post("/configure")
@@ -107,7 +108,8 @@ async def configure(req: ConfigureRequest, user: dict | None = Depends(get_curre
     #  G119a review 1 (P18.12; decision 6) - IVVA's switch is turned ON only by the Owner, a person at their own session:
     #  never an issued key, a loop principal, a service identity or a job running as one (as POST /api/v1/ivva/start
     #  refuses them). Turning it off is anyone's who may configure. Nothing of a refused call is applied.
-    #  Wave 4 batch E landing (W3468) - the same for every switch wave 4 landed (PERSON_ONLY_SWITCHES)
+    #  Wave 4 batch E landing (W3468) - the same for every switch wave 4 landed (PERSON_ONLY_SWITCHES),
+    #  G119b's cadence switch auto_ivva_cadence among them (IVVA's triggers file only while switches a person set are on)
     _on = sorted(k for k in PERSON_ONLY_SWITCHES if (req.job_switches or {}).get(k) is True)
     if _on:
         from agentic_core.auth import owner_ids as _oi119

@@ -14,6 +14,7 @@ RUNS lives in agentic_core/ivva/worker.py, the Owner's command on a development 
 from __future__ import annotations
 
 import pathlib
+import re
 from typing import Any, Dict, List
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -38,7 +39,13 @@ CHECKS: Dict[str, Dict[str, Any]] = {
     "ivva_acceptance": {"what": "each of IVVA_ACCEPTANCE's 25 tests is owned, its guards existing "
                                 "(scripts/assurance_graph.py's own rule)",
                         "seat": "ivva_chief_verification_officer", "class": "E1", "reads": "acceptance_owned"},
+    #  G119b (P18.12 part 2; FU-3204) - the check of ONE slice, the one the on-change trigger files for a slice a landed
+    #  commit touched: each module and page folder docs/AUDIT_SLICES.json gives the slice is there at the commit
+    "slice_inspection": {"what": "one slice of docs/AUDIT_SLICES.json: each module and page folder it names is there "
+                                 "at the commit", "seat": "ivva_slice_assessor", "class": "E1",
+                         "reads": "slice_inspection", "slice": True},
 }
+SLICE = re.compile(r"[a-z0-9_-]{1,60}")
 
 
 def registered(check_id: Any) -> bool:
@@ -46,4 +53,5 @@ def registered(check_id: Any) -> bool:
 
 
 def listing() -> List[Dict[str, Any]]:
-    return [{"id": k, "what": v["what"], "seat": v["seat"], "class": v["class"]} for k, v in CHECKS.items()]
+    return [{"id": k, "what": v["what"], "seat": v["seat"], "class": v["class"], "of_one_slice": bool(v.get("slice"))}
+            for k, v in CHECKS.items()]

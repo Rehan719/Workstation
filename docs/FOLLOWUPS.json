@@ -54447,6 +54447,122 @@
       "close_note": "G119a (W3468, landed 2026-12-25): the registers: PROTECTED_PATHS, DEPLOYMENT.md, retention and erasure of ivva/runs.json, AUDIT_SLICES, NOT_IN_THE_IMAGE, capability census; guard test_g119a_fu3203_ Learned: nothing new was learned",
       "closed_on": "2026-12-25",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3204",
+      "title": "IVVA's on-change trigger: a landed commit touching a slice IVVA has checked files that slice's check, and only while the Owner's switch is on",
+      "why": "G119b (P18.12 clause 5; wave4's draft row 4314; decision 5): agentic_core/ivva/triggers.py file() writes a run record (started_by kind trigger) and queues its one ivva.check job; it runs, files or prepares nothing itself. The Owner's landing command, python -m agentic_core.ivva.worker triggers --since <old HEAD> [--head REV], reads the diff, maps each file to slices by scripts/assurance_stale.py's table and files one slice_inspection check (a new registered check of one slice: each module and page folder docs/AUDIT_SLICES.json names is there at the commit) per touched slice IVVA has checked before (a file marking every slice files every checked slice); a check already waiting is not filed twice; at most 10 a landing. With auto_ivva off nothing is read or filed and it says so; a triggered run found queued with the switch off again is refused at its claim (agency.job_refusal reads triggers.refusal). The status shows the stale slices (filed, not yet run) and each trigger's state. The tracked STALE_MARKS.json is not written by a trigger (a person's mark stays the audit's). ACCEPT: a commit to one slice's module files that slice only; red when a trigger files with the switch off.",
+      "source": "G119b (P18.12 part 2 and P18.13, IVVA triggers, re-verification, session requests, the audit's records read in)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/triggers.py",
+        "agentic_core/ivva/worker.py",
+        "agentic_core/ivva/checks.py",
+        "agentic_core/ivva/agency.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3205",
+      "title": "IVVA re-verifies a fix against the commit that fixed it and records the result; it closes no row",
+      "why": "G119b (P18.12 clause 5; wave4's draft row 4314, draft row 4315): the on-fix trigger (the same landing command) files, for each row IVVA found (ivva-key in its why) that the owning role closed as fixed (open at the old HEAD, done by the new), the finding's own check again, against the first commit of the range at which the row reads closed; a person may ask for the same through POST /api/v1/ivva/start (check, reverify: row, key, fixed_at). The worker runs it on a detached read-only copy of exactly that commit (worker.pinned) and records reverified: not found again, or still found - then a NEW open row through the one writer's add and a QMS record cite the row. IVVA closes, reopens and changes no row's status: the owning role closes the row, citing the re-verification's run; the status lists each re-verification. ACCEPT: red when IVVA closes a row; the run measures the fixing commit.",
+      "source": "G119b (P18.12 part 2 and P18.13, IVVA triggers, re-verification, session requests, the audit's records read in)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/worker.py",
+        "agentic_core/ivva/triggers.py",
+        "agentic_core/ivva/agency.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3206",
+      "title": "IVVA's cadence, behind its own switch as well, off: it only files the registered checks; the switches turned on only by the Owner's session",
+      "why": "G119b (P18.12 clause 6; decision 5): jobs.JOB_KINDS registers ivva.cadence under auto_ivva_cadence (OFF), periodic, never claimed by the beat (IVVA_KINDS); its DUE (triggers.cadence_due) needs auto_ivva and auto_ivva_cadence on and no cadence filed within IVVA_CADENCE days (7 by default). The Owner's worker claims it (read again at the claim: both switches on, the platform ivva identity live) and its runner only files each registered whole-repository check as a triggered run. POST /api/v1/heartbeat/configure refuses (403) turning auto_ivva or auto_ivva_cadence on unless the caller is a person at their own session (G119a review 1, extended to the cadence's switch), so no trigger arms on an issued key's word. ACCEPT: the cadence runs nothing while its switch is off; an issued key cannot arm a trigger.",
+      "source": "G119b (P18.12 part 2 and P18.13, IVVA triggers, re-verification, session requests, the audit's records read in)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/organism/jobs.py",
+        "agentic_core/ivva/triggers.py",
+        "agentic_core/api/heartbeat.py",
+        "docs/DEPLOYMENT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3207",
+      "title": "A request for a separate verification session: prepared by IVVA, started by the Owner, refused when it names the session that built the work",
+      "why": "G119b (P18.12 clause 7; wave4's draft row 4316; decision 7): a request (a person's start only; a trigger never files one, refused at its claim) carries what to check (registered checks), the slices, the exact commit and its packet (free of answer files and completion claims, G119a); the worker records the packet's digest and the digests of the sessions that built the work, read from the trailers of the commit and of the last commit touching each packet file (only digests kept). A request naming one of them as its verifier is refused; the Owner's record of starting the session (python -m agentic_core.ivva.worker session-started RUN SESSION, requests.record_session_start) is refused for a builder's session, for a commit whose builders could not be read, and under an IVVA run, a service identity or a loop principal. IVVA starts no session and nothing reaches outward. docs/assurance/IVVA_SESSION.md is the protocol. ACCEPT: red when a request naming the builder's session is recorded.",
+      "source": "G119b (P18.12 part 2 and P18.13, IVVA triggers, re-verification, session requests, the audit's records read in)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/requests.py",
+        "agentic_core/ivva/worker.py",
+        "docs/assurance/IVVA_SESSION.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3208",
+      "title": "The audit's E3, E4 and E5 records read into the evidence index by class, invalidated on change, the cases re-graded - idle until the audit has run",
+      "why": "G119b (P18.13, G120 reshaped: the audit G44/G45 runs after wave 4): agentic_core/ivva/audit_intake.py (the Owner's worker audit-intake [--write]) appends, by IVVA, a pointer and digest per counted audit run record on environment B (E3; one not on B or rooted in a worktree refused), per finding a reproduction record says was reproduced (E4) and per fingerprint with a passing calibration and holdout carrying the Owner's burn mark (E5; without it refused). An entry of IVVA's whose digest moved, or whose slice changed after its measured commit (assurance_stale's table; no slice named: every slice), gets an appended invalidation and counts for nothing. A case citing a record (evidence kind record, ref an index entry id) resolves in scripts/assurance_graph.py only while it is counted, and is re-graded. With no record: no audit records yet. scripts/evidence_index.py add accepts by IVVA. Not built: ENVIRONMENTS.json, the prompt builders' completion-claim screen and the fingerprint's re-calibration (P18.13 clauses 2 and 4). ACCEPT: red when evidence counts after its slice changed.",
+      "source": "G119b (P18.12 part 2 and P18.13, IVVA triggers, re-verification, session requests, the audit's records read in)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/audit_intake.py",
+        "scripts/evidence_index.py",
+        "scripts/assurance_graph.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.13 (G120, merged into G119b by the re-plan of 24 Dec 2026: only reading the audit's records afterwards remains); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3209",
+      "title": "G119b's registers: the cadence's switch, the session protocol, the worker-only modules, the census",
+      "why": "G119b (wave4's draft row 4317, in part): DEPLOYMENT.md names auto_ivva's triggers and auto_ivva_cadence (off); docs/assurance/IVVA_SESSION.md; the server reaches neither the worker, findings.py nor audit_intake.py, and triggers.py runs no script; PROTECTED_PATHS' agentic_core/ivva/** covers the new modules; the runs store gains trigger provenance and session digests only (no person's data; its retention row stands); capability census and assurance graph regenerated. The AC06 and AC08 defeaters and IVVA_ACCEPTANCE's re-owning (draft row 4318) are not built. ACCEPT: the guard reads each register.",
+      "source": "G119b (P18.12 part 2 and P18.13, IVVA triggers, re-verification, session requests, the audit's records read in)",
+      "found": "2026-12-25",
+      "files": [
+        "docs/DEPLOYMENT.md",
+        "docs/assurance/IVVA_SESSION.md",
+        "integration_tests/test_g119b_ivva_triggers.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.12 is G119a's and G119b's item (chartered by G106); placeholder id, renumbered at the landing"
     }
   ],
   "routes": [

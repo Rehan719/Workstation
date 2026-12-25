@@ -4535,14 +4535,14 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 6
   },
   {
    "id": "P18.13",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P18.14",

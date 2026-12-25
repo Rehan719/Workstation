@@ -154,6 +154,12 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
                           "session (G119a)", dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES),
     "ivva.ingest": _kind("auto_ivva", "a sealed record taken back by its digest, for a run a person started (G119a)",
                          dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES),
+    #  G119b (P18.12 part 2; FU-3206) - IVVA's CADENCE, the last of its triggers (decision 5: allowed, its switch OFF
+    #  until the Owner turns it on): periodic, enqueued by the beat only when due (DUE below: auto_ivva AND
+    #  auto_ivva_cadence on, and no cadence filed within IVVA_CADENCE days); never claimed by the beat (IVVA_KINDS); its
+    #  runner, in the Owner's worker, only FILES the registered checks as runs (agentic_core/ivva/triggers.py)
+    "ivva.cadence": _kind("auto_ivva_cadence", "IVVA's cadence: files its registered checks as runs, nothing else "
+                          "(G119b)", dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES, periodic=True),
     #  W2111 (merged round A06, P8.10) - the recovery lane: a recovery kind may use the reserve (admit() below); ATS's
     #  diagnosis (W2109) is registered here as ordinary work, refused the reserve. Both OFF, with no runner yet
     "ops.recover": _kind("auto_ops_recover", "a typed recovery action under a person's standing approval (W2111)",
@@ -212,7 +218,7 @@ IDENTITY_KINDS = ("entity.commission",)
 #  Owner's command on a development machine runs them, and registers their runners): at the claim and before running,
 #  agentic_core/ivva/agency.py job_refusal() reads the run's record (a person started it, and is still the Owner with
 #  access) and the identity (the platform's ivva, live); a job a machine queued is ended with the reason and runs nothing
-IVVA_KINDS = ("ivva.check", "ivva.request", "ivva.ingest")
+IVVA_KINDS = ("ivva.check", "ivva.request", "ivva.ingest", "ivva.cadence")      # G119b - and its cadence
 _LOCK = threading.Lock()                   # this process's own, inside the file lock every process takes
 
 
@@ -1165,7 +1171,9 @@ DUE: Dict[str, Callable[[], bool]] = {"ops.morning_brief": _brief_due, "ops.snap
                                       "science_observe": _observe_due,
                                       "organisation_observation": _org_observation_due,
                                       "notifications.digest": _digest_due,
-                                      "org.role_duties": _role_duties_due}
+                                      "org.role_duties": _role_duties_due,
+                                      "ivva.cadence": lambda: __import__("agentic_core.ivva.triggers",
+                                                                         fromlist=["cadence_due"]).cadence_due()}
 
 
 #  FU-2540 (merged round G59; P8.8, P2.40) - A KIND THE BEAT FEEDS, with its switch on: each payload its feeder names

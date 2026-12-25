@@ -20,8 +20,9 @@ returned record is the worker's (agentic_core/ivva/worker.py), on a development 
 """
 from __future__ import annotations
 
+import hashlib
 import re
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from agentic_core.ivva.evidence import COMMIT
 
@@ -80,5 +81,70 @@ def validate(spec: Dict[str, Any]) -> Dict[str, Any]:
     probs = packet_problems(spec.get("packet"))
     if probs:
         raise RequestRefused("the packet is refused: " + "; ".join(probs[:4]))
-    return {"kind": kind, "commit": commit, "slices": list(slices),
-            "packet": [str(f).replace("\\", "/").strip() for f in spec["packet"]]}
+    out = {"kind": kind, "commit": commit, "slices": list(slices),
+           "packet": [str(f).replace("\\", "/").strip() for f in spec["packet"]]}
+    checks = spec.get("checks")
+    if checks is not None:                              # G119b - what the session is asked to check
+        from agentic_core.ivva import checks as C
+        if not isinstance(checks, list) or not checks or not all(C.registered(c) for c in checks):
+            raise RequestRefused("a request's checks are registered IVVA checks")
+        out["checks"] = list(checks)
+    if spec.get("verifier_session") is not None:        # G119b - kept as its digest only
+        d = session_digest(spec["verifier_session"])
+        if d is None:
+            raise RequestRefused("a verification session is named by its session id (session_ and letters or digits)")
+        out["verifier_session_digest"] = d
+    elif spec.get("verifier_session_digest") is not None:   # the kept request read again by the worker
+        if not DIGEST.fullmatch(str(spec["verifier_session_digest"])):
+            raise RequestRefused("a verification session is kept as its sha256 digest")
+        out["verifier_session_digest"] = spec["verifier_session_digest"]
+    return out
+
+
+# ── G119b (P18.12 part 2; FU-3207): the request for a separate verification session, which the Owner starts ──────
+#  Decision 7 of 24 Dec 2026: IVVA asks for a separate verification session as a REQUEST the Owner starts - never by
+#  itself, and never in the session that built the work. The request (prepared by the worker from a person's start, never
+#  by a trigger) carries what to check, the exact commit and the packet's digest (free of completion claims, above), and
+#  the digests of the sessions that built the work (read from the commits' own trailers at preparation). A request that
+#  names one of them as its verifier is refused, and so is the Owner's record of starting one.
+SESSION = re.compile(r"session_[A-Za-z0-9]{6,80}")
+BUILDERS_UNREAD = ("refused: the sessions that built the work could not be read from its commits here, so no "
+                   "verification session is recorded for it (decision 7: never the session that built it). Nothing "
+                   "was recorded.")
+BUILDER = ("refused: the verification session named is the session that built the work; a separate session verifies "
+           "it, never the one that built it (decision 7). Nothing was recorded.")
+
+
+def session_digest(text: Any) -> Optional[str]:
+    """sha256 of the session id a text names (a bare id, or a trailer's value ending in one); None when it names none."""
+    m = SESSION.findall(str(text or ""))
+    return hashlib.sha256(m[-1].encode("ascii")).hexdigest() if m else None
+
+
+def record_session_start(run_id: Any, session: Any, who: str = "the Owner, at the machine") -> Dict[str, Any]:
+    """The Owner's record that they started the separate verification session a prepared request asks for. IVVA never
+    calls this and never starts a session. Raises RequestRefused (nothing written)."""
+    from agentic_core.auth import entity_service as es, loop_principals
+    from agentic_core.ivva import agency as A
+    import os
+    if es.acting() is not None or loop_principals.acting() is not None or os.environ.get("WORKSTATION_IVVA_RUN"):
+        raise RequestRefused("refused: a verification session is started by the Owner, never by IVVA, a service "
+                             "identity or a machine (decision 7). Nothing was recorded.")
+    run = A.run_of(run_id)
+    if run is None or run.get("kind") != "request":
+        raise RequestRefused("no request of IVVA's has that id")
+    if (run.get("started_by") or {}).get("kind") != "person":
+        raise RequestRefused("refused: a request for a verification session is a person's start, never a trigger's")
+    if run.get("state") != "prepared":
+        raise RequestRefused(f"the request is {run.get('state')!r}, not prepared: nothing to start")
+    d = session_digest(session)
+    if d is None:
+        raise RequestRefused("a verification session is named by its session id (session_ and letters or digits)")
+    req = run.get("request") or {}
+    if req.get("built_in_read") is not True:
+        raise RequestRefused(BUILDERS_UNREAD)
+    if d in (req.get("built_in") or []):
+        raise RequestRefused(BUILDER)
+    rec = {"by": who, "session_digest": d, "at": A._now(), "commit": req.get("commit")}
+    A._update(run["id"], state="session started", session_started=rec)
+    return rec

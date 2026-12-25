@@ -1344,6 +1344,14 @@ never in the environment. Each is off by default, and no round turns one on.
   the server's beat never claims one.
   Off, a started run waits queued and the agency's status says so. The ivva identity is made by the Owner's command
   (`python -m agentic_core.auth.entity_service make platform --ivva`).
+- `auto_ivva` also arms IVVA's triggers (G119b, FU-3204, FU-3205; decision 5): on a change, the Owner's landing
+  command (`python -m agentic_core.ivva.worker triggers --since <old HEAD>`) FILES one slice check for each slice a
+  landed commit touched that IVVA has checked; on a fix, it FILES the re-verification of each row IVVA found that the
+  owning role closed as fixed, against the commit that fixed it. Each only files a check (a run record and its one job);
+  off, nothing files itself. A trigger never files a request for a verification session: the Owner starts one.
+- `auto_ivva_cadence` (job kind `ivva.cadence`, G119b, FU-3206): IVVA's cadence, behind auto_ivva as well; with both on
+  the beat enqueues one cadence every `IVVA_CADENCE` days (7 by default), which the Owner's worker claims and which only
+  files each registered whole-repository check as a run. Off (the default), nothing is filed on a schedule.
 - `auto_ops_diagnose` (job kind `ops.diagnose`, FU-2540): with it on, the beat enqueues one native diagnosis for each
   open incident whose diagnosis reads "cause not established".
 - `auto_ops_recover` (job kind `ops.recover`, W2110): a typed recovery action a job names, run only under a person's

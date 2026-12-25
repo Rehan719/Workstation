@@ -99,7 +99,7 @@ def test_g119a_fu3199_the_agency_record_is_the_catalogues_with_its_line_to_the_o
 # ══ FU-3200: on the one queue, switch off, started by a person, refused otherwise ═════════════════════════════════
 def test_g119a_fu3200_the_switch_off_claims_nothing_and_says_so_and_an_unregistered_check_is_refused(client, iv):
     jobs = iv["jobs"]
-    for k in jobs.IVVA_KINDS:
+    for k in ("ivva.check", "ivva.request", "ivva.ingest"):        # G119b's cadence is its own (test_g119b)
         spec = jobs.JOB_KINDS[k]
         assert spec["switch"] == "auto_ivva" and not spec["default_on"] and not spec["periodic"]
         assert k not in jobs.DUE and k not in jobs.FEEDERS, "an IVVA kind is scheduled or fed"
@@ -411,7 +411,8 @@ def test_g119a_review2_a_packet_never_carries_any_answer_file_and_the_rules_are_
 #  A wave that lands a switch adds it here and to agentic_core/api/heartbeat.py PERSON_ONLY_SWITCHES.
 WAVE4_SWITCHES = {"org.role_duties": "auto_role_duties",                    # G110b, standing duties
                   "organisation_observation": "auto_organisation_observation",  # G112, the growth re-reads
-                  "ivva.check": "auto_ivva", "ivva.request": "auto_ivva", "ivva.ingest": "auto_ivva"}   # G119a
+                  "ivva.check": "auto_ivva", "ivva.request": "auto_ivva", "ivva.ingest": "auto_ivva",   # G119a
+                  "ivva.cadence": "auto_ivva_cadence"}                          # G119b
 
 
 def test_g119a_landing_every_wave4_switch_is_turned_on_only_by_the_owners_session(client, monkeypatch, tmp_path):

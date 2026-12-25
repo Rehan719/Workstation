@@ -155,7 +155,22 @@ def _ref_ok(e: Dict[str, Any], root: Path, names: Set[str], slots: Set[str]) -> 
         return ref in slots
     if k in ("register", "code"):
         return (root / ref).exists()
+    if k == "record":                                   # G119b (FU-3208) - an evidence index entry, counted now
+        return ref in counted_records(root)
     return False
+
+
+def counted_records(root: Path) -> Set[str]:
+    """G119b (P18.13 ACCEPT 5) - the ids of the platform evidence index's entries counted now (live, digest unmoved):
+    a case citing a record that is not counted (invalidated, its digest moved, or never there) does not resolve."""
+    try:
+        if str(root) not in sys.path:
+            sys.path.insert(0, str(root))
+        from scripts import evidence_index as ei
+        idx = root / "docs" / "assurance" / "EVIDENCE_INDEX.json"
+        return {e["id"] for e in ei.current(ei.load(idx), root)}
+    except Exception:                                   # noqa: BLE001 - an index not read whole counts nothing
+        return set()
 
 
 def strength(case: Dict[str, Any]) -> str:

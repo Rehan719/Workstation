@@ -20,18 +20,22 @@ its record kind may carry it. Nothing is sent, published, approved, released, si
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import json
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from typing import Any, Dict, List, Optional, Tuple
 
 from agentic_core.ivva import agency as A
 from agentic_core.ivva import checks as C
 from agentic_core.ivva import findings as F
 from agentic_core.ivva import requests as R
+from agentic_core.ivva import triggers as T
 from agentic_core.ivva.evidence import CLASSES, COMMIT, verified_word
 
 SCRIPT_SECONDS = 240                       # one script's check, at most (the job's own seconds bound the run)
@@ -102,18 +106,103 @@ def acceptance_owned(root: pathlib.Path) -> List[Dict[str, Any]]:
             for pr in g.acceptance_problems(doc, g.guard_names(root), register)]
 
 
-READS = {"acceptance_owned": acceptance_owned}
+def slice_inspection(root: pathlib.Path, slice_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    """G119b (FU-3204) - one slice of docs/AUDIT_SLICES.json: each module and page folder it names is there."""
+    try:
+        slices = json.loads((root / "docs" / "AUDIT_SLICES.json").read_text(encoding="utf-8"))
+        table = json.loads((root / "docs" / "AUDIT_STALENESS.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise C.NotRun("docs/AUDIT_SLICES.json or docs/AUDIT_STALENESS.json is not here whole, so the check did not run")
+    s = next((x for x in slices.get("slices") or [] if x.get("id") == slice_id), None)
+    if s is None:
+        return [{"title": f"slice {slice_id} is not in docs/AUDIT_SLICES.json", "detail": "a check names a slice "
+                 "the slices file does not hold"}]
+    out = []
+    for mod in s.get("modules") or []:
+        base = mod.replace(".", "/")
+        if not ((root / (base + ".py")).is_file() or (root / base / "__init__.py").is_file()):
+            out.append({"title": f"slice {slice_id}: module {mod} is not there", "detail": f"{base}.py is missing"})
+    proot = str(table.get("pages_root") or "")
+    for pg in s.get("pages") or []:
+        if pg == "inline":
+            continue
+        folder = proot + (pg[2:] if pg.startswith("./") else pg)
+        if not (root / folder).is_dir():
+            out.append({"title": f"slice {slice_id}: page folder {pg} is not there", "detail": f"{folder} is missing"})
+    return out
 
 
-def run_check(spec: Dict[str, Any], root: pathlib.Path) -> List[Dict[str, Any]]:
+READS = {"acceptance_owned": acceptance_owned, "slice_inspection": slice_inspection}
+
+
+def run_check(spec: Dict[str, Any], root: pathlib.Path, run: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    one = (run or {}).get("slice") if spec.get("slice") else None
     if callable(spec.get("run")):                       # a guard's made-up check
-        return spec["run"](root)
+        return spec["run"](root, one) if spec.get("slice") else spec["run"](root)
     if spec.get("script"):
         rel, args = spec["script"]
         return run_script(root, rel, args)
     if spec.get("reads") in READS:
-        return READS[spec["reads"]](root)
+        return READS[spec["reads"]](root, one) if spec.get("slice") else READS[spec["reads"]](root)
     raise C.NotRun("the check names nothing this worker runs")
+
+
+# ── G119b (FU-3205): a re-verification, against the commit that fixed the finding ──────────────────────────────
+@contextlib.contextmanager
+def pinned(commit_id: str):
+    """A read-only copy of the repository at exactly this commit (a detached worktree in a temporary folder, removed
+    afterwards); C.NotRun when it cannot be made."""
+    if not isinstance(commit_id, str) or not COMMIT.fullmatch(commit_id):
+        raise C.NotRun("a re-verification names the exact commit that fixed the finding")
+    where = pathlib.Path(tempfile.mkdtemp(prefix="ivva-pinned-"))
+    try:
+        made = subprocess.run(["git", "-C", str(C.ROOT), "worktree", "add", "--detach", str(where / "at"), commit_id],
+                              capture_output=True, text=True, timeout=600)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        shutil.rmtree(where, ignore_errors=True)
+        raise C.NotRun(f"the fixing commit could not be read here ({e.__class__.__name__}), so nothing was measured")
+    if made.returncode != 0:
+        shutil.rmtree(where, ignore_errors=True)
+        raise C.NotRun("the fixing commit is not in this repository, so nothing was measured")
+    try:
+        yield where / "at"
+    finally:
+        subprocess.run(["git", "-C", str(C.ROOT), "worktree", "remove", "--force", str(where / "at")],
+                       capture_output=True, text=True, timeout=300)
+        shutil.rmtree(where, ignore_errors=True)
+
+
+def _title(f: Dict[str, Any]) -> str:
+    return " ".join(str((f or {}).get("title") or "").split())[:200]
+
+
+def _reverify(run: Dict[str, Any], spec: Dict[str, Any], tick) -> Dict[str, Any]:
+    """The finding's own check run again on the commit that fixed it. Passing: recorded, the row left as the owning
+    role has it. Still found: recorded, and a NEW open row (the one writer's add) and QMS record citing the row. IVVA
+    closes, reopens and changes no row's status (the owning role closes it, citing this run)."""
+    rv = run["reverify"]
+    try:
+        with pinned(rv["fixed_at"]) as root:
+            found = run_check(spec, root, run)
+    except C.NotRun as e:
+        return {"state": "not run", "commit": rv["fixed_at"], "said": str(e)}
+    tick()
+    still = rv["key"] in {F.key_of(run["check"], _title(f)) for f in found}
+    result = {"row": rv["row"], "fixed_at": rv["fixed_at"], "check": run["check"],
+              "result": "still found at the fixing commit" if still else "not found again at the fixing commit",
+              "closes": "nothing: the owning role closes the row, citing this re-verification (run "
+                        f"{run['id']}); IVVA changes no row's status"}
+    if still:
+        try:
+            got = F.file_finding(run["id"], run["check"], {
+                "title": f"re-verification of {rv['row']} failed at {rv['fixed_at'][:12]}: the finding is still found",
+                "detail": f"the finding of {rv['row']} (ivva-key {rv['key']}) is still found by {run['check']} at the "
+                          f"commit that fixed it, {rv['fixed_at']}"}, rv["fixed_at"], spec["class"])
+            result.update(new_row=got["row"], qms=got["qms"])
+        except F.FindingRefused as e:
+            result["not_filed"] = str(e)[:300]
+    return {"state": "ran", "commit": rv["fixed_at"], "class": spec["class"], "seat": spec["seat"],
+            "reverified": result, "found": len(found), "said": result["result"] + "; " + verified_word(spec["class"])}
 
 
 # ── a request's packet, and a sealed record taken back ─────────────────────────────────────────────────────────
@@ -135,10 +224,40 @@ def prepare(req: Dict[str, Any]) -> Dict[str, Any]:
     digest, missing = packet_digest(C.ROOT, v["packet"])
     if missing:
         raise R.RequestRefused(f"the packet names files not in the repository: {', '.join(m[:60] for m in missing[:3])}")
+    built, read = builder_sessions(v["commit"], v["packet"])    # G119b - the sessions that built the work, as digests
+    if v.get("verifier_session_digest") and (not read or v["verifier_session_digest"] in built):
+        raise R.RequestRefused(R.BUILDER if read else R.BUILDERS_UNREAD)
     return {"kind": v["kind"], "commit": v["commit"], "slices": v["slices"], "packet_digest": digest,
-            "packet_files": len(v["packet"]), "state": "prepared",
+            "packet_files": len(v["packet"]), "state": "prepared", "built_in": sorted(built), "built_in_read": read,
+            **({"checks": v["checks"]} if v.get("checks") else {}),
+            **({"verifier_session_digest": v["verifier_session_digest"]} if v.get("verifier_session_digest") else {}),
+            "started_by": "the Owner starts the session; IVVA never does",
             "session": "a separate verification session is started only by the Owner, never by IVVA and never in the "
                        "session that built the work (decision 7); nothing was started or sent"}
+
+
+def builder_sessions(at: str, packet: List[str]) -> Tuple[set, bool]:
+    """G119b - the digests of the sessions that built the work: each session id in the trailers of the commit named
+    and of the last commit to touch each packet file at or before it (git log; nothing kept but digests); and whether
+    they could be read (a commit not in this repository: not read, and no session may then be recorded for it)."""
+    msgs = []
+    for extra in ([],) + tuple(["--", rel] for rel in packet[:R.PACKET_CAP]):
+        try:
+            got = subprocess.run(["git", "-C", str(C.ROOT), "log", "-1", "--format=%B", at, *extra],
+                                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            return set(), False
+        if got.returncode != 0:
+            return set(), False
+        msgs.append(got.stdout)
+    out = set()
+    for m in msgs:
+        for line in m.splitlines():
+            if re.match(r"^\s*[A-Za-z-]*Session:\s*\S", line):
+                d = R.session_digest(line)
+                if d:
+                    out.add(d)
+    return out, True
 
 
 def returns_dir() -> pathlib.Path:
@@ -186,11 +305,13 @@ def _check_run(run: Dict[str, Any], tick) -> Dict[str, Any]:
     spec = C.CHECKS.get(run.get("check"))
     if spec is None:
         return {"state": "refused", "said": "not a registered IVVA check; nothing ran"}
+    if run.get("reverify"):
+        return _reverify(run, spec, tick)
     at, how = commit()
     if at is None:
         return {"state": "not measured", "commit": None, "said": how}
     try:
-        found = run_check(spec, C.ROOT)
+        found = run_check(spec, C.ROOT, run)
     except C.NotRun as e:
         return {"state": "not run", "commit": at, "said": str(e)}
     tick()
@@ -229,6 +350,9 @@ async def run_job(job: Dict[str, Any], check) -> str:
     a = es.acting()
     if not a or a.get("kind") != es.IVVA_KIND:
         raise RuntimeError("an IVVA job runs only as the platform's ivva identity")
+    if job.get("kind") == T.CADENCE_KIND:                 # G119b - the cadence only files checks
+        out = T.cadence()
+        return f"cadence: {len(out['filed'])} check(s) filed; {out['said']}"[:300]
     run = A.run_of((job.get("payload") or {}).get("run"))
     if run is None:
         raise RuntimeError("its run record is gone")
@@ -239,25 +363,136 @@ async def run_job(job: Dict[str, Any], check) -> str:
 
 def _register() -> None:
     from agentic_core.organism import jobs
-    for k in A.IVVA_KINDS:
+    for k in A.ALL_KINDS:
         jobs.RUNNERS[k] = run_job
 
 
 _register()
 
 
+# ── G119b (FU-3204, FU-3205): the landing's triggers - on a change, and on a fix ─────────────────────────────────
+def _stale_module():
+    if str(C.ROOT) not in sys.path:
+        sys.path.insert(0, str(C.ROOT))
+    from scripts import assurance_stale
+    return assurance_stale
+
+
+def _git(*args: str, timeout: int = 120) -> str:
+    try:
+        got = subprocess.run(["git", "-C", str(C.ROOT), *args], capture_output=True, text=True, encoding="utf-8",
+                             errors="replace", timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise ValueError(f"git could not be read here ({e.__class__.__name__})")
+    if got.returncode != 0:
+        raise ValueError(f"git {args[0]} refused: {got.stderr.strip()[-160:]}")
+    return got.stdout
+
+
+def changed_files(since: str, head: str) -> List[str]:
+    return [x for x in _git("diff", "--name-only", f"{since}..{head}").splitlines() if x.strip()]
+
+
+def _register_at(rev: str) -> Dict[str, Dict[str, Any]]:
+    try:
+        items = json.loads(_git("show", f"{rev}:docs/FOLLOWUPS.json")).get("items") or []
+    except (ValueError, AttributeError):
+        return {}
+    return {r["id"]: r for r in items if isinstance(r, dict) and r.get("id")}
+
+
+def closed_findings(since: str, head: str) -> List[Dict[str, Any]]:
+    """Each row IVVA found (ivva-key in its why) that was open at `since` and closed as fixed (status done, never
+    dropped) by `head`, with the first commit of the range at which it reads closed: the commit that fixed it."""
+    before = _register_at(since)
+    found = {}
+    for rid, r in before.items():
+        m = re.search(r"ivva-key:([0-9a-f]{16})", str(r.get("why") or ""))
+        c = re.match(r"^IVVA check (\S+)", str(r.get("source") or ""))
+        if r.get("status") == "open" and m and c and C.registered(c.group(1)):
+            found[rid] = {"row": rid, "key": m.group(1), "check": c.group(1)}
+            one = re.search(r": slice ([a-z0-9_-]{1,60}):", str(r.get("title") or ""))
+            if (C.CHECKS[c.group(1)] or {}).get("slice"):
+                if not one:
+                    del found[rid]
+                    continue
+                found[rid]["slice"] = one.group(1)
+    if not found:
+        return []
+    out = []
+    for c in _git("rev-list", "--reverse", f"{since}..{head}", "--", "docs/FOLLOWUPS.json").split()[:60]:
+        reg = _register_at(c)
+        for rid in [r for r in found if r not in {o["row"] for o in out}]:
+            if (reg.get(rid) or {}).get("status") == "done":
+                out.append({**found[rid], "fixed_at": c})
+    return out
+
+
+def on_landing(since: str, head: str = "HEAD", changed=None, closed=None) -> Dict[str, Any]:
+    """The Owner's landing command's two triggers. With auto_ivva off, NOTHING is read or filed, and it says so."""
+    ok, why = T.armed("on_change")
+    if not ok:
+        return {"filed": [], "said": why}
+    files = list(changed(since, head) if changed else changed_files(since, head))
+    st = _stale_module()
+    hit, every = set(), False
+    for f in files:
+        got = st.slices_for(f)
+        if got == st.EVERY:
+            every = True
+        elif got:
+            hit |= set(got)
+    #  a CHECKED slice: one IVVA's slice check has run on
+    checked = {r.get("slice") for r in A.runs() if r.get("check") == "slice_inspection" and r.get("slice")
+               and r.get("state") == "ran"}
+    targets = sorted(checked if every else hit & checked)
+    cause = {"since": since[:40], "head": head[:40], "files": len(files)}
+    filed = [T.file("on_change", "slice_inspection", {"slice": s}, cause) for s in targets[:T.FILE_CAP]]
+    rows = list(closed(since, head) if closed else closed_findings(since, head))
+    filed += [T.file("on_fix", r["check"], {"reverify": {"row": r["row"], "key": r["key"], "fixed_at": r["fixed_at"]},
+                                            **({"slice": r["slice"]} if r.get("slice") else {})},
+                     {"row": r["row"]}) for r in rows[:T.FILE_CAP]]
+    return {"filed": [f["filed"] for f in filed if f.get("filed")], "touched": sorted(hit) + (["every"] if every else []),
+            "checked": sorted(checked), "fixed_rows": [r["row"] for r in rows],
+            "said": "; ".join(sorted({f["said"] for f in filed})) or "no slice IVVA has checked was touched and no row "
+                                                                      "it found was closed: nothing was filed"}
+
+
+USAGE = ("usage: python -m agentic_core.ivva.worker [--once] | triggers --since OLD [--head REV] | "
+         "session-started RUN SESSION | audit-intake [--write]")
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     from agentic_core.organism import jobs
     args = list(sys.argv[1:] if argv is None else argv)
+    if args[:1] == ["triggers"] and len(args) in (3, 5) and args[1] == "--since" and \
+            (len(args) == 3 or args[3] == "--head"):
+        try:
+            print(json.dumps(on_landing(args[2], args[4] if len(args) == 5 else "HEAD"), indent=1))
+        except ValueError as e:
+            print(f"nothing was filed: {e}", file=sys.stderr)
+            return 1
+        return 0
+    if args[:1] == ["session-started"] and len(args) == 3:
+        try:
+            print(json.dumps(R.record_session_start(args[1], args[2]), indent=1))
+        except R.RequestRefused as e:
+            print(str(e), file=sys.stderr)
+            return 1
+        return 0
+    if args[:1] == ["audit-intake"] and args[1:] in ([], ["--write"]):
+        from agentic_core.ivva import audit_intake
+        print(json.dumps(audit_intake.intake(write=args[1:] == ["--write"]), indent=1))
+        return 0
     if args not in ([], ["--once"]):
-        print("usage: python -m agentic_core.ivva.worker [--once]", file=sys.stderr)
+        print(USAGE, file=sys.stderr)
         return 2
     if not A.switch_on():
         print(A.OFF_SAID + ". Nothing was claimed.")
         return 0
     ran = 0
     while True:
-        j = jobs.claim(A.IVVA_KINDS)
+        j = jobs.claim(A.ALL_KINDS)
         if j is None:
             break
         out = asyncio.run(jobs.run(j))

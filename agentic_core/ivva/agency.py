@@ -40,6 +40,7 @@ from agentic_core.ivva import requests as R
 SWITCH = "auto_ivva"
 KIND_OF = {"check": "ivva.check", "request": "ivva.request", "ingest": "ivva.ingest"}
 IVVA_KINDS = tuple(KIND_OF.values())
+ALL_KINDS = IVVA_KINDS + ("ivva.cadence",)     # G119b - the cadence's own job, which only files checks
 REPORTS_TO = ("owner", "board")
 MAY = ("find", "register", "hold", "prepare")
 NEVER = ("approve", "release", "sign", "decide", "close")
@@ -162,8 +163,10 @@ def record() -> Dict[str, Any]:
             "may": list(MAY), "never": list(NEVER),
             "seats": [{k: s.get(k) for k in pick if k in s} for s in seats], "seat_count": len(seats),
             "identity": identity(), "job_kinds": list(IVVA_KINDS), "switch": SWITCH,
-            "started_by": "a person only, the Owner (POST /api/v1/ivva/start); no schedule, feeder or trigger in this "
-                          "round",
+            "started_by": "a person, the Owner (POST /api/v1/ivva/start); or one of IVVA's triggers (on a change, on "
+                          "a fix, on a cadence: G119b), each only FILING a check, and only while the Owner's switch "
+                          "auto_ivva is on (the cadence also auto_ivva_cadence); a request for a verification "
+                          "session only ever by a person",
             "checks": C.listing(), "source": "agentic_core/api/swarm.py catalogue() (G107), never a second registry"}
 
 
@@ -198,7 +201,7 @@ def status() -> Dict[str, Any]:
             "open_requests": [{k: r.get(k) for k in ("id", "state", "request")} for r in rs
                               if r.get("kind") == "request" and r.get("state") in ("queued", "prepared")],
             "rows_filed": sorted({f["row"] for r in rs for f in (r.get("findings") or []) if f.get("row")}),
-            "stale_slices": None, "stale_slices_said": "on-change stale marks arrive with G119b's triggers",
+            **_g119b_status(rs),
             "readiness_reports": [], "identity": identity(),
             "verified": F.NOT_INDEPENDENT + ": no IVVA outcome here is E4 or above",
             "directing_acts": [], "directing_acts_said": "nothing here directs IVVA; a status read changes nothing"}
@@ -237,6 +240,14 @@ def start(user: Any, body: Dict[str, Any]) -> Dict[str, Any]:
             raise Refused(422, f"{str(body.get('check'))[:60]!r} is not a registered IVVA check "
                                f"({', '.join(C.CHECKS)}). Nothing was started.")
         rec["check"] = body["check"]
+        #  G119b - a check of one slice names it; a person may ask for a finding's re-verification against its fix
+        from agentic_core.ivva import triggers as T
+        scope = {k: body[k] for k in ("slice", "reverify") if k in body}
+        why = T.scope_problem(body["check"], scope)
+        if why:
+            raise Refused(422, f"{why}. Nothing was started.")
+        if scope:
+            rec.update(scope, scope=scope)
     elif kind == "request":
         try:
             rec["request"] = R.validate(body.get("request") or {})
@@ -268,11 +279,20 @@ def job_refusal(job: Dict[str, Any]) -> Tuple[Optional[str], Optional[dict]]:
     """(why, None) when this IVVA job may not run; else (None, the platform's ivva account to run as)."""
     from agentic_core.auth import core, entity_service as es
     p = job.get("payload") if isinstance(job, dict) else None
+    if isinstance(job, dict) and job.get("kind") == "ivva.cadence":        # G119b - the cadence: both switches on
+        from agentic_core.ivva import triggers as T
+        why = T.cadence_job_refusal(job)
+        return (why, None) if why else _ivva_identity((es.live(es.PLATFORM, es.IVVA_KIND) or {}).get("user_id")
+                                                      or "no live ivva identity")
     if not isinstance(p, dict) or not p.get("as") or not p.get("run") or not p.get("started_by") \
             or p.get("scope") != es.PLATFORM:
         return "refused: an IVVA job carries its run, the person who started it and the ivva identity; it runs nothing", None
     run = run_of(p["run"])
     sb = (run or {}).get("started_by") or {}
+    if run is not None and sb.get("kind") == "trigger":                    # G119b - filed by a trigger, armed now
+        from agentic_core.ivva import triggers as T
+        why = T.refusal(run, job)
+        return (why, None) if why else _ivva_identity(p["as"])
     if run is None or KIND_OF.get(run.get("kind")) != job.get("kind") or sb.get("kind") != "person" \
             or sb.get("account") != p["started_by"] or run.get("job") not in (None, job.get("id")):
         return "refused: no person started this IVVA run (a job a machine queued runs nothing)", None
@@ -288,9 +308,39 @@ def job_refusal(job: Dict[str, Any]) -> Tuple[Optional[str], Optional[dict]]:
         person = next((a for a in users.values() if isinstance(a, dict) and a.get("user_id") == sb["account"]), None)
         if person is None or not es.is_person(person) or core.access_revoked(person) or person.get("role") != "admin":
             return "refused: the person who started this run is no longer the Owner with access; it runs nothing", None
-    acct = next((a for a in users.values() if isinstance(a, dict) and a.get("user_id") == p["as"]), None)
+    return _ivva_identity(p["as"], users)
+
+
+def _ivva_identity(as_id: str, users: Optional[dict] = None) -> Tuple[Optional[str], Optional[dict]]:
+    """(None, the platform's ivva account) when the job's identity is it, live."""
+    from agentic_core.auth import core, entity_service as es
+    if users is None:
+        try:
+            users = core._load_users_strict()
+        except Exception:                               # noqa: BLE001 - not read whole: nothing runs
+            return "refused: the users store could not be read whole, so the run's identity is not checked", None
+    acct = next((a for a in users.values() if isinstance(a, dict) and a.get("user_id") == as_id), None)
     if acct is None or not es.is_ivva(acct) or acct.get("vsb_id") != es.PLATFORM:
         return "refused: the job's identity is not the platform's ivva identity; it runs nothing", None
     if es.access_revoked(acct):
         return "refused: the platform's ivva identity was revoked; it runs nothing", None
     return None, acct
+
+
+# ── G119b: what the status adds (read-only) ────────────────────────────────────────────────────────────────────
+def _g119b_status(rs: List[Dict[str, Any]]) -> Dict[str, Any]:
+    from agentic_core.ivva import triggers as T
+    stale = sorted({r.get("slice") for r in rs if r.get("slice") and r.get("state") == "queued"
+                    and (r.get("started_by") or {}).get("trigger") == "on_change"})
+    rev = [{"run": r.get("id"), "row": (r.get("reverify") or {}).get("row"),
+            "fixed_at": (r.get("reverify") or {}).get("fixed_at"), "state": r.get("state"),
+            "result": (r.get("reverified") or {}).get("result")} for r in rs if r.get("reverify")]
+    sessions = [{"run": r.get("id"), "state": r.get("state"),
+                 "session_started": bool(r.get("session_started")),
+                 "started_by": "the Owner" if r.get("session_started") else "not started: the Owner starts it"}
+                for r in rs if r.get("kind") == "request" and r.get("state") in ("prepared", "session started")]
+    return {"stale_slices": stale,
+            "stale_slices_said": ("slices a landed change touched, their checks filed and not yet run" if stale else
+                                  "no slice IVVA has checked was touched by a landing since its check"),
+            "triggers": T.state(), "reverifications": rev, "session_requests": sessions,
+            "closes": "nothing: the owning role closes a row, citing IVVA's re-verification"}
