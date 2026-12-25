@@ -149535,8 +149535,9 @@ def test_w1676b_the_verifiers_confirm_only_what_reproduced_and_the_live_pass_sta
     refused_for(doc, "the base is loopback", b="https://localhost")
     refused_for(doc, "no budget of model-served answers is given", bud=None)
     refused_for(doc, "no budget of model-served answers is given", bud={"per_persona": 10})
-    refused_for(doc, "over the ruled 10 model-served answers per persona and 100 in all", bud={"per_persona": 11, "total": 100})
-    refused_for(doc, "over the ruled 10", bud={"per_persona": 10, "total": 101})
+    #  G137b (FU-3049; the Owner's ruling 2026-12-25): the total is 140, for the fourteen live roles
+    refused_for(doc, "over the ruled 10 model-served answers per persona and 140 in all", bud={"per_persona": 11, "total": 100})
+    refused_for(doc, "over the ruled 10", bud={"per_persona": 10, "total": 141})
     ran = copy.deepcopy(doc)
     ran["live"]["pass"] = {"date": "2026-12-23"}
     refused_for(ran, "the live pass has already run (2026-12-23)")

@@ -51031,10 +51031,15 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3484",
       "note": "",
-      "slot_source": "OWNER (the Owner's own act): how much the live pass may spend is the Owner's"
+      "slot_source": "OWNER (the Owner's own act): how much the live pass may spend is the Owner's",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G137b (W3484, landed 2026-12-25): the Owner's ruling of 2026-12-25 (follow recommendations) recorded in scripts/tester_live.py (LIMITS_BASIS): the live pass's total raised by 14/10 to 140 for the fourteen live roles; the per-persona 10 and the own-run stop at 8 are per role and stay; the switch refuses when the total does not cover every live role. Guard: test_g137b_fu3049_ (red on the old 100). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3050",
@@ -52250,7 +52255,7 @@
     },
     {
       "id": "FU-3107",
-      "title": "A regulatory row's intended purpose, customer group, data classes and decision owner are not yet fields of the row",
+      "title": "A regulatory row's intended purpose, customer group, data classes and decision owner are drafted; the Owner confirms",
       "why": "G121 made each row's touched holds data (holds, every, surfaces, basis; touches rendered from them, scripts/touch_census.py). Wave 4b's draft row 4331 (the re-plan's own numbering, never a register row) also asked for intended_purpose, customer_group, data_classes and decision_owner on each row, so that an entity's own rows (G130) can be matched to its archetype, data and customers. They are not written: each is a statement about the product's intended use that the Owner or a professional makes, and no round should guess one. ACCEPT: the four fields on every row, each from the Owner's word or a dated record, rendered into the release matrix, and a guard that a row lacking one is red.",
       "source": "G121 (P18.14 clauses 1-2, the touch census; 2026-12-24)",
       "found": "2026-12-24",
@@ -52263,7 +52268,7 @@
       "slot": "P18.14",
       "status": "open",
       "closed_by": null,
-      "note": "G136a (2026-12-25) looked and left it open: each of the four fields is a statement of the product's intended use that only the Owner's word or a dated record may give; no round writes one.",
+      "note": "G136a (2026-12-25) looked and left it open: each of the four fields is a statement of the product's intended use that only the Owner's word or a dated record may give; no round writes one. G137b (2026-12-25, on the Owner's ruling of that day, \"follow recommendations\": the AI drafts all four for every row, the Owner confirms or corrects them in one pass): narrowed to the Owner's confirmation. Each row of docs/REGULATORY_APPLICABILITY.json now carries the four fields, each drafted by scripts/touch_census.py from the census and the platform's own records, with status \"drafted, awaiting the Owner's confirmation\" and its source; a row lacking one is red (touch_census --check). The Owner's list is docs/OWNER_CONFIRM_REGULATORY_FIELDS.md; confirmation only by the Owner at their own session (agentic_core/holds.py confirm_field). The gate reads a field only once confirmed and reads none today. Stays open until the Owner confirms every field; then rendered into the release matrix (ACCEPT).",
       "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
       "tier": 2
     },
@@ -55909,6 +55914,25 @@
       "note": "",
       "slot_source": "P18.16 is G124's item; the drafts are the solicitor's pack's bodies; placeholder id, renumbered at the landing",
       "tier": 2
+    },
+    {
+      "id": "FU-3265",
+      "title": "The Owner's confirmation of a regulatory row's four drafted fields has no page or route of its own: confirm_field is the one way, and nothing calls it yet",
+      "why": "G137b drafted each regulatory row's intended purpose, customer group, data classes and decision owner (FU-3107, the Owner's ruling of 2026-12-25) and gave the Owner a one-sitting list (docs/OWNER_CONFIRM_REGULATORY_FIELDS.md) and agentic_core/holds.py confirm_field, which refuses anyone but the Owner signed in at their own session. No route or page calls confirm_field and writes the confirmed field to the register, so the Owner's confirmation can today only be given on the list and carried in by a records round on the Owner's dated record. ACCEPT: a route or page at which the Owner, at their own session, confirms or corrects each field (owner_ids.person_refusal; never a model, machine or key), in the entity census with its typed outcomes, its guard red when a model or a key confirms.",
+      "source": "G137b (FU-3107's drafted fields; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/holds.py",
+        "docs/OWNER_CONFIRM_REGULATORY_FIELDS.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.14",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.14 (G121's touch census), the item FU-3107 rides",
+      "tier": 3
     }
   ],
   "routes": [

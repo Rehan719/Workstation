@@ -8,7 +8,7 @@
     python scripts/tester_passes.py report
     python scripts/tester_passes.py redeploy --commit C --date D --said "the Owner's words"     (W1676b)
     python scripts/tester_passes.py owner-go --date D --said "the Owner's words"                (W1676b)
-    python scripts/tester_passes.py live-check --base URL --per-persona 10 --total 100         (W1676b)
+    python scripts/tester_passes.py live-check --base URL --per-persona 10 --total 140         (W1676b)
     python scripts/tester_passes.py record-live COUNTED.json --root RUN --commit C --date D      (W1676b)
 
 THE RUN SHEET (one pass; W1675 to W1676b build every step, and nothing runs before the Owner's order allows: the
@@ -32,7 +32,7 @@ countable). A pass is DRY when complete, holding no serious finding (new, standi
 TWO IN A ROW: the ledger's last two sandbox passes are both dry; a pass that is not dry sets the count back to 0. Pass 0
 is never counted. The live pass's place (the switch, the redeploy, the Owner's go, the live check) is W1676b's
 (built in M20: scripts/tester_live.py): redeploy and owner-go record the Owner's words in the ledger's live place, each
-refused before two dry passes; live-check answers allowed with the ten live personas, or every reason it is refused.
+refused before two dry passes; live-check answers allowed with the live personas, or every reason it is refused.
 The ledger starts with the place empty, and nothing here can turn the live pass on: only the ledger's state, written
 by records rounds on the Owner's word, can.
 W2800 (V01, P13.1): a calibration run is recorded only with its sandbox (--sandbox R), and only when that sandbox was

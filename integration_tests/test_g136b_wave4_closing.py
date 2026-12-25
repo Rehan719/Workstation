@@ -68,7 +68,7 @@ def test_g136b_fu3106_every_worker_and_heavy_tool_pin_has_a_licence_row_outside_
 # ══ FU-3108: the touch census's check, registered on the Regulatory Applicability Analyst's seat ════════════════
 TOUCH_DOCS = ("HOLDS_REGISTER.json", "REGULATORY_APPLICABILITY.json", "BEFORE_PUBLIC_RELEASE.json",
               "SCHOLAR_REVIEW_LIST.json", "DEPENDENCY_AUDIT.json", "FOLLOWUPS.json", "TOUCH_CENSUS.json",
-              "RELEASE_MATRIX.md")
+              "RELEASE_MATRIX.md", "OWNER_CONFIRM_REGULATORY_FIELDS.md")       # G137b: the Owner's list, rendered
 
 
 def _tree_with(tmp: pathlib.Path, change=None) -> pathlib.Path:

@@ -46,7 +46,9 @@ ROW_KEYS = ("id", "activity", "jurisdiction", "obligation_class", "sources", "pr
             "touches", "note", "release_item")
 OPTIONAL_KEYS = ("trigger", "owner_record",
                  #  G121 (P18.14 clauses 1-2): the touched holds as data; scripts/touch_census.py derives and checks them
-                 "holds", "every", "surfaces", "basis")
+                 "holds", "every", "surfaces", "basis",
+                 #  G137b (FU-3107): drafted for the Owner's confirmation; scripts/touch_census.py drafts and checks them
+                 "intended_purpose", "customer_group", "data_classes", "decision_owner")
 REFUSED_WORDS = re.compile(r"(?i)\bnot[\s-]+(?:required|applicable)\b")
 CLAIM = re.compile(r"(?i)\b(?:complian(?:t|ce)|complies|certified|certification|lawful|accredited|"
                    r"meets (?:the|all) (?:requirements|obligations))\b")

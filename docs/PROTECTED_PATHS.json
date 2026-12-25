@@ -978,6 +978,10 @@
    "why": "the release matrix (G121), rendered by scripts/touch_census.py from the holds' census facts and the regulatory register"
   },
   {
+   "glob": "docs/OWNER_CONFIRM_REGULATORY_FIELDS.md",
+   "why": "the Owner's one-sitting list of each regulatory row's four drafted fields (G137b, FU-3107), rendered by scripts/touch_census.py: a loop that could edit it could show a field as confirmed that the Owner never confirmed"
+  },
+  {
    "glob": "agentic_core/organism/vitals.py",
    "why": "an entity's vital signs from its own records only, 'not measured' where none measures them, and setpoints only as its owner states them (G117, P18.11): a loop that could edit it could read another entity's records into a sign, show a figure nothing measured, or infer a setpoint"
   },

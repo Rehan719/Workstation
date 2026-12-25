@@ -783,9 +783,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3048 (G103): the Science reviewer among the AI testers cannot do its main task until a qualified reviewer sets
     up the hazard screen. Have that done first, or rule that its composing steps are left out of the passes until then.
     Default if you say nothing: the screen stays closed and that role's task counts as not done.
-  - FU-3049 (G103): the live pass's request limits were set for ten roles, and fourteen may now run live. Recommended:
-    keep the hundred requests and lower a live role's own stop from eight to seven, or run it over two days. Default if
-    you say nothing: the limits stay, and the live pass may stop before its last roles.
   - FU-3105 (G128): the pip record has not been made, so all 119 Python packages read "licence unknown" in the
     solicitor's pack (docs/IP_LICENCE_PACK.md). At your next sitting run `python scripts/dependency_audit.py --write-pip
     --online` (G04's step above; only package names and versions leave this machine). Default if you say nothing: they
