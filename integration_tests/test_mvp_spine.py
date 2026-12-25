@@ -81195,7 +81195,9 @@ def test_w936_p54_the_entity_repository_carries_a_version_a_changelog_and_the_ma
         "concept": "c", "design": "d", "commercialisation": "m", "ship_output": False})
     assert est.status_code == 200, est.text[:300]
     vid = est.json()["vsb_id"]
-    m1 = client.post(f"/api/v1/vsb/{vid}/repo").json()
+    _r = client.post(f"/api/v1/vsb/{vid}/repo")  # PR 500: say what the route answered, on any OS
+    assert _r.status_code == 200, (_r.status_code, _r.text[:1500])
+    m1 = _r.json()
     root = pathlib.Path(m1["repo_root"])
     records = {"manifest.json", "VERSION", "CHANGELOG.md", "compliance/QUALITY.md"}
     assert (m1["version"], m1["version_moved"]) == (1, True), (m1.get("version"), m1.get("version_moved"))
@@ -81262,7 +81264,9 @@ def test_w937_p54_the_board_pack_is_in_the_repository_and_the_manifest_says_whic
         return r.json()["vsb_id"]
 
     vid = entity("W937 Pack", concept="a tool library that lends to one street", design="d", commercialisation="m")
-    m0 = client.post(f"/api/v1/vsb/{vid}/repo").json()
+    _r = client.post(f"/api/v1/vsb/{vid}/repo")  # PR 500: say what the route answered, on any OS
+    assert _r.status_code == 200, (_r.status_code, _r.text[:1500])
+    m0 = _r.json()
     assert m0["board_pack"]["in_repository"] is False and "no board pack has been assembled" in m0["board_pack"]["says"]
     assert not any(p["path"].startswith("board/") for p in m0["parts"])
     pack = client.post(f"/api/v1/vsb/{vid}/board-pack").json()
