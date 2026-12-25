@@ -276,3 +276,45 @@ def test_g111_the_registers_name_the_service_identity():
     fu = json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
     rows = {r["id"]: r for r in fu["items"]}
     assert all(f"FU-{n}" in rows and rows[f"FU-{n}"]["slot"] == "P18.5" for n in range(5000, 5006))
+
+
+# ══ G111 review 1: the owner's erasure takes their account id out of the identity; the console never makes it a person
+def test_g111r1_the_owners_erasure_takes_their_id_out_and_the_console_never_makes_one_a_person(client, monkeypatch,
+                                                                                                tmp_path):
+    from fastapi import HTTPException
+    from agentic_core.api import qep_admin as qa
+    from agentic_core.auth import core, entity_service as es, erase_person
+    W = _world(client, monkeypatch, tmp_path, "g111r")
+    H, N, ea = W["H"], W["N"], W["ea"]
+    try:
+        _got(_make(client, H["ann"], ea))
+        _got(_make(client, H["ann"], ea, kind="ivva"))
+        _got(client.post(f"/api/v1/org/{ea}/service-identity/revoke", headers=H["ann"], json={"typed": ea}))
+        uid = N["ann_id"]
+        assert uid in json.dumps(_acct(ea)) and uid in json.dumps(_acct(ea, es.IVVA_KIND))
+        #  THE ADMIN CONSOLE: listed as a service identity, not among the people; its role is never a person's
+        adm = core._load_users_strict()["admin"]
+        got = asyncio.run(qa.console_accounts(adm))
+        rows = [r for r in got["accounts"] if r.get("service_identity")]
+        assert len(rows) == 2 and all(r["counted_as_person"] is False for r in rows), got["accounts"]
+        assert got["service_identities"] == 2 and got["people"] == got["total"] - 2
+        assert all("service_identity" not in r for r in got["accounts"] if r["username"] in (N["ann"], N["bo"]))
+        before = json.dumps(core._load_users_strict(), sort_keys=True)
+        for kind in (es.ENTITY_KIND, es.IVVA_KIND):
+            with pytest.raises(HTTPException) as e:
+                asyncio.run(qa.console_set_role(_acct(ea, kind)["username"], qa.RoleRequest(role="user"), adm))
+            assert e.value.status_code == 409 and e.value.detail == qa.ROLE_IS_THE_COMMANDS
+        assert json.dumps(core._load_users_strict(), sort_keys=True) == before
+        #  THE OWNER'S ERASURE (the hook table's row): their account id leaves the identity; the identity is kept
+        assert "g111_service_identities" in erase_person.HOOKS
+        n = erase_person.run_hook(erase_person.HOOKS["g111_service_identities"][2], N["ann"],
+                                  core._load_users_strict()[N["ann"]])
+        assert n == 2
+        for kind in (es.ENTITY_KIND, es.IVVA_KIND):
+            kept = _acct(ea, kind)
+            assert kept is not None and uid not in json.dumps(kept) and es.ERASED in kept["made_by_account"]
+        assert es.ERASED in _acct(ea)["access_revoked"]["by"] and _acct(ea).get("access_revoked")
+        assert erase_person.run_hook(erase_person.HOOKS["g111_service_identities"][2], N["bo"],
+                                     core._load_users_strict()[N["bo"]]) == 0
+    finally:
+        _done(W)

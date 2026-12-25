@@ -3505,9 +3505,9 @@
     "$.*.unsuspended_at",
     "$.*.unsuspended_by"
    ],
-   "holds": "G111 (P18.5): beside the people's accounts, each entity's service identity and the ivva identity per scope (agentic_core/auth/entity_service.py, account_kind entity_service or ivva_service): its kind, role, scope (an entity id or platform), the account id of the owner who made it (or the Owner's command), when, the ivva identity's read-only grants and its revocation; no password, no name of a person, no contact detail. A service identity is not a person: it is never erased (erase_person refuses it); it is revoked and kept, so what it did stays attributed to it, and it goes with its entity (decision 19)",
+   "holds": "G111 (P18.5): beside the people's accounts, each entity's service identity and the ivva identity per scope (agentic_core/auth/entity_service.py, account_kind entity_service or ivva_service): its kind, role, scope (an entity id or platform), the account id of the owner who made it (or the Owner's command; taken out at that owner's erasure), when, the ivva identity's read-only grants and its revocation; no password, no name of a person, no contact detail. A service identity is not a person: it is never erased (erase_person refuses it); it is revoked and kept, so what it did stays attributed to it, and it goes with its entity (decision 19)",
    "erasure": {
-    "method": "agentic_core.retention.erase, last: remove_account.remove (the name recorded as removed in the names' history, W1711, and refused to anyone else)",
+    "method": "agentic_core.retention.erase, last: remove_account.remove (the name recorded as removed in the names' history, W1711, and refused to anyone else); before it, the hook table's row \"g111_service_identities\" (agentic_core/auth/erase_person.py HOOKS): the erased account's id taken out of each service identity's maker and revocation (\"an erased account\"), the identity kept (G111 review 1)",
     "key": "the account's name"
    },
    "period": {

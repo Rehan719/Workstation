@@ -260,6 +260,11 @@ HOOKS = {
                             "keeps none of the administrator's typed reason, here or in the admin actions history's "
                             "line of it (G58 review 1); every offer is kept (G58)", "the account's id",
                             "agentic_core.auth.record_returns:erase_hook"),
+    #  G111 review 1: a service identity is never erased, but the account id of the owner who made or revoked it is
+    "g111_service_identities": ("each entity's service identity and ivva identity in the users store: the account id "
+                                "of the owner who made or revoked it becomes \"an erased account\"; the identity is "
+                                "kept, never erased (G111)", "the account's id",
+                                "agentic_core.auth.entity_service:erase_hook"),
 }
 #  merged round G16 (FU-2712, G16's own; P16.32) - A DATA SUBJECT'S ROWS of the one table. A customer's data subject in
 #  a migration mandate is no account: its row is keyed by the mandate's id and the subject's source references (ids

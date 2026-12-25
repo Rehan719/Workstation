@@ -5231,6 +5231,7 @@
    "customers",
    "economy_funding",
    "economy_obligations",
+   "g111_service_identities",
    "ingestion_adapter",
    "interop_commerce",
    "mcp",

@@ -265,6 +265,38 @@ def revoke(scope: str, kind: str = ENTITY_KIND, by: str = OWNER_BY) -> Tuple[Opt
     return out, None
 
 
+ERASED = "an erased account"
+
+
+def erase_hook(name: str, acct: Any) -> int:
+    """G111 review 1 - the erasure's row (erase_person.HOOKS["g111_service_identities"]): the service identity is
+    never erased (it is not a person), but the account id of the person who made or revoked it is, at that person's
+    erasure: each service identity's maker and revocation that name the erased account's id say "an erased account"
+    instead; the identity, its scope and its revocation are kept. How many records changed."""
+    from agentic_core.auth import core
+    uid = str((acct or {}).get("user_id") or "") if isinstance(acct, dict) else ""
+    if not uid:
+        return 0
+    n = 0
+    with core._users_mutation():
+        users = core._load_users_strict()
+        for rec in users.values():
+            if not looks_like(rec):
+                continue
+            hit = False
+            if uid in str(rec.get("made_by_account") or ""):
+                rec["made_by_account"] = str(rec["made_by_account"]).replace(uid, ERASED)
+                hit = True
+            rv = rec.get(core.REVOKED)
+            if isinstance(rv, dict) and uid in str(rv.get("by") or ""):
+                rv["by"] = str(rv["by"]).replace(uid, ERASED)
+                hit = True
+            n += hit
+        if n:
+            core._save_users(users)
+    return n
+
+
 def owner_refusal(vsb_id: str, user: Any) -> Optional[str]:
     """Why this caller may not make or revoke an entity's identity, or None: only the entity's owner, a person at
     their own session (never a machine, a loop principal, a key, nor a service identity)."""
