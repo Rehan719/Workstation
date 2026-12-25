@@ -401,6 +401,35 @@ def test_g109r1_a_machine_approved_record_never_activates_a_role(client, store):
         assert not store.exists()                                           # nothing written
 
 
+def test_g113_review_fu3218_an_unknown_decision_source_is_never_a_persons_approval(client, store):
+    """G113 review (FU-3218) - FAIL CLOSED: an approval whose decision_source is a word no person's decision path writes
+    (or an empty one) counts as no person's, at Change Control's ratification gate (which the implement gate, G109's
+    activation, G112's apply, commissions and the VSB claim read) and at G109's activation; the four person sources
+    are unchanged; G109 review 1's machine refusal still holds."""
+    from agentic_core.api import change_control as cca
+    vid = _establish(client, BAKERY)
+    url = f"/api/v1/org/{vid}/design/roles/cascade_chro"
+    for src in ("a_person_said_so", "owner", "cca_ai", "model_decision_marker", ""):
+        cid = _cca(vid, "cascade_chro", source=src or None)
+        rec = cca._load_change(cid)
+        assert cca.machine_approval(rec) and cca.awaiting_board_ratification(rec), src
+        for tier in ("LOW", "HIGH"):
+            assert cca.awaiting_board_ratification({**rec, "impact_tier": tier}), (src, tier)
+        r = client.post(url, json={"to": "active", "reason": "fu3218 an unknown source", "cca_id": cid})
+        assert r.status_code == 409 and "not by a person" in r.json()["detail"], (src, r.text[:300])
+        imp = {**rec, "status": "implemented"}
+        assert cca.machine_approval(imp), src
+        assert not store.exists()
+    from agentic_core.ops import approvals as _A, immune_approvals as _IA
+    assert set(cca.person_approval_sources()) == {"admin_override", _A.CONSOLE_SOURCE, _IA.SOURCE, _IA.SIGNED_IN_SOURCE,
+                                                _A.REPRESENTATIVE_SOURCE}
+    for src in (_IA.SOURCE, _IA.SIGNED_IN_SOURCE, _A.REPRESENTATIVE_SOURCE):
+        rec = cca._load_change(_cca(vid, "cascade_chro", source=src))
+        assert not cca.machine_approval(rec) and not cca.awaiting_board_ratification(rec), src
+    r = client.post(url, json={"to": "active", "reason": "fu3218 a person", "cca_id": _cca(vid, "cascade_chro")})
+    assert r.status_code == 200, r.text[:300]
+
+
 def test_g109r1_an_issued_key_is_refused_403_even_the_owners(client, store, monkeypatch):
     import secrets
     from agentic_core.auth import core, review_accounts as ra

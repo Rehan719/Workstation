@@ -285,6 +285,12 @@ def ceiling(agent: Any = None, at: Any = None) -> Optional[Dict[str, Any]]:
     if used["micro_usd"] >= lim["limit_micro_usd"]:
         return {"vsb_id": vid, "month": month, "kept": True, "why": USED.format(month=month), "version": t["version"],
                 "used_micro_usd": used["micro_usd"], "limit_micro_usd": lim["limit_micro_usd"]}
+    #  G127 (G129 merged; FU-3230) - FAIR USE IN UNITS beside the limit: past the entity's included outside-model calls
+    #  or tokens (units.ALLOWANCE, unruled) its own work falls back to the native floor, said; never billed, never refused
+    from agentic_core.economy import units as _units
+    kept = _units.units_ceiling(vid, month)
+    if kept:
+        return {**kept, "version": t["version"]}
     return None
 
 
@@ -324,6 +330,9 @@ def usage_of(vsb_id: str, month: Optional[str] = None, admin: bool = False) -> D
     except TallyUnread as e:
         out["tally"] = NOT_READ
         out["tally_says"] = f"the tally could not be read ({str(e)[:160]}); it is not read as 0"
+    #  G127 (G129 merged; FU-3230) - the month's fair use in units, and what happens past it: the native floor, said
+    from agentic_core.economy import units as _units
+    out["fair_use"] = _units.fair_use(vsb_id, m)
     al = out.get("allowance")
     out["said"] = (f"this month's AI work could not be read for {m} (UTC); it is not read as 0" if out["tally"] == NOT_READ
                    else f"{out['tally']['micro_usd']} of {al['limit_micro_usd']} micro-units of a US dollar of included "

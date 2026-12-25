@@ -1285,6 +1285,33 @@ the 22 December run (that machine was busy with other work); before and after ar
 - `/health` asked while the plan's first read ran: one answer in 6.7347 s before (the computation held the event loop, so
   nothing else was answered), the slowest of 13 answers 0.19 s after.
 
+CAPACITY AS AN IVVA CHECK (G127, P18.17 clause 4; FU-3226, FU-3227), 2026-12-25: the capped run is now IVVA's check
+`capacity` (agentic_core/ivva/capacity.py; class E3, seat ivva_release_readiness), started only by the Owner
+(POST /api/v1/ivva/start {"kind": "check", "check": "capacity"}, then the worker, `python -m agentic_core.ivva.worker`),
+or run directly: `python -m agentic_core.ivva.capacity --out docs/capacity_<date>.json` (as root on Linux). It reuses
+`scripts/release_caps_measure.py` and adds the drill: it makes a memory group of 1 GiB with no swap beyond it and a CPU
+group of 0.25 of one CPU, starts the tree's own uvicorn on 127.0.0.1 inside them in a fresh temporary data root (the
+floor only), asks four callers at once on the first read of the register and of the plan, runs the instrument (the
+routes five times each, the ramp 1/2/4/8/16), starts the server again and asks one caller alone on each first read,
+then removes the groups and the root. Where no group can be made nothing is measured, and it says so. Its figures are
+THIS MACHINE's, never the release machine's: every record says so, and the release machine's own run stays the Owner's.
+The record `docs/capacity_2026-12-25.json` (a round's machine; real kernel caps, cgroup v1, read back 1024 MiB and 0.25;
+no OOM kill; memory at most 339.8 MiB; the working tree of G127 on its base):
+- the register's read once computed: a median of 0.0675 s; 16 callers at once not refused, the slowest 1.1476 s;
+- the first read of a server just started: four callers at once 48.09 to 48.11 s (one computation), one caller alone
+  48.59 s; the plan's 11.41 s and 9.11 s; /health answered all 86 asks meanwhile, the slowest 0.35 s;
+- every bound G127 stated held (the kept copy within 2 s; 16 callers, none refused, within 10 s; one computation; four
+  within twice one; every first-read caller answered before the 120 s timeout). They are G127's own: FU-2994's ACCEPT
+  asks for "a stated bound" and names none, so the verdict does not judge it met, and FU-2994 stays open with FU-3131
+  until a person states the register read's bound. The first read's 48 s is reported, not hidden.
+
+COST PER ENTITY AND FAIR USE, IN UNITS (G127 with G129 merged; FU-3228..FU-3231): agentic_core/economy/units.py measures
+an entity's cost in units (tokens and model calls by provider class from the one tally, its jobs, its stored bytes) and
+never in pounds unless a person recorded a dated source price in `docs/UNIT_PRICES.json` (empty: no price is recorded).
+Fair use: an entity's included outside-model work a UTC month (units.ALLOWANCE, 100 calls and 250,000 tokens, UNRULED:
+the Owner rules them, FU-3231); past it, with the Owner's outside-model switch on, its own work falls back to the native
+floor with the sentence; nothing is billed, nothing owed, nothing blocked. IVVA's check `entity_units` reads both.
+
 ## The Owner's acts at the first deploy of the finished build (G101)
 
 Each is the Owner's own dated act on the release machine at the first deploy of the finished build; no round, script or

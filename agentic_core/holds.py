@@ -808,12 +808,15 @@ def running_commit():
     return v if _is_hex(v, 40, 40) else None
 
 
-def configuration_fingerprint() -> str:
+def configuration_fingerprint(env=None) -> str:
     """The running configuration's fingerprint: sha256 of the protected switches (sandbox/contain.SWITCHES) and the
-    environment's name, each as this process reads it (stripped, lower case; unset is empty), as canonical JSON."""
+    environment's name, each as this process reads it (stripped, lower case; unset is empty), as canonical JSON. G122 -
+    given `env` (a mapping), the same fingerprint of that configuration instead (IVVA's manifest draft names the one
+    with every protected switch off); the running one is unchanged."""
     import hashlib
     from agentic_core.sandbox.contain import SWITCHES
-    state = {k: (os.environ.get(k) or "").strip().lower() for k in sorted(set(SWITCHES) | {"ENVIRONMENT"})}
+    src = os.environ if env is None else env
+    state = {k: (src.get(k) or "").strip().lower() for k in sorted(set(SWITCHES) | {"ENVIRONMENT"})}
     canon = json.dumps(state, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
     return "cfg-" + hashlib.sha256(canon.encode("utf-8")).hexdigest()
 

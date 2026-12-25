@@ -885,6 +885,21 @@ REVIEW_DECISION_SOURCES = ("model_decision_marker", "health_threshold_rule")
 #  approved for itself waits for a person, as every other machine's approval does.
 MACHINE_APPROVAL_SOURCES = REVIEW_DECISION_SOURCES + ("low_tier_auto_approval", "unrecorded_decision",
                                                       "immune_defence_reflex")
+#  G113 review (FU-3218) - FAIL CLOSED. The list above names the machines it knows; a source it does not know (a word
+#  no writer here sets, a record written by hand or by a later writer, a typo) used to read as a PERSON'S approval at
+#  every reader (the implement gate, G109's activation, G112's apply, commissions, the VSB claim). Only these sources -
+#  each written by a person's own decision path - count as a person's: an override (admin_override), the Owner's
+#  console (owner_console), the Owner's day list at the console or signed in (ops/immune_approvals, its two sources,
+#  named there and read from there: that module stays their one writer) and a mandate's representative
+#  (mandate_representative). Anything else, missing or unknown, is not a person's approval.
+def person_approval_sources() -> tuple:
+    from agentic_core.ops import immune_approvals as _ia
+    return ("admin_override", CONSOLE_DECISION_SOURCE, _ia.SOURCE, _ia.SIGNED_IN_SOURCE, REPRESENTATIVE_SOURCE)
+
+
+def machine_approval(c: dict) -> bool:
+    """G113 review (FU-3218) - True unless the record's approval_source is one a person's decision writes."""
+    return approval_source(c) not in person_approval_sources()
 
 
 def effective_tier(c: dict) -> str:
@@ -997,7 +1012,7 @@ def awaiting_board_ratification(c: dict) -> bool:
     #  is; nothing acts on it until a person (the Board, on the Owner's direction) ratifies it or refuses it.
     #  FU-2476 (G59): the immune-defence reflex's own approval is in this list now (the Owner's decision C1).
     if (_TIER_RANK[effective_tier(c)] < _TIER_RANK["HIGH"]
-            and approval_source(c) not in MACHINE_APPROVAL_SOURCES):
+            and not machine_approval(c)):                          # G113 review (FU-3218) - unknown: not a person
         return False
     #  W2101 (P8.2; ATS Q5) - a change to ATS's mode waits for the Board whatever approved it, the Owner's override too:
     #  a stop needs no approval, and a resume needs a Board-ratified change
@@ -1006,6 +1021,8 @@ def awaiting_board_ratification(c: dict) -> bool:
         return True
     _src = approval_source(c)
     if _src in MACHINE_APPROVAL_SOURCES:       # W3000 review 2 - the LOW-tier auto-approval too, at any tier
+        return True
+    if machine_approval(c):                    # G113 review (FU-3218) - a source no person's path writes: held
         return True
     #  W2111 item 10 - a HIGH record the Owner approved at the console waits for the Board's ratification (a second
     #  console act, ops/approvals.py console_ratify) before anything acts on it

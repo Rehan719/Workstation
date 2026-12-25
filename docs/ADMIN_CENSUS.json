@@ -237,7 +237,7 @@
    "function": "immune_reconfigure",
    "kind": "admin_route",
    "n": 1,
-   "line": 2153,
+   "line": 2170,
    "class": "platform_op",
    "why": "the immune system's configuration: the platform's own"
   },
@@ -246,7 +246,7 @@
    "function": "immune_reconfigure_revert",
    "kind": "admin_route",
    "n": 1,
-   "line": 2170,
+   "line": 2187,
    "class": "platform_op",
    "why": "the immune system's configuration: the platform's own"
   },
@@ -255,7 +255,7 @@
    "function": "immune_day_list",
    "kind": "admin_route",
    "n": 1,
-   "line": 2203,
+   "line": 2220,
    "class": "platform_op",
    "why": "the day's held immune defences (G88, FU-2942): the immune system's configuration levers, the platform's own"
   },
@@ -264,7 +264,7 @@
    "function": "immune_day_approve",
    "kind": "admin_route",
    "n": 1,
-   "line": 2227,
+   "line": 2244,
    "class": "platform_op",
    "why": "the Owner's one act over the day's held immune defences (G88, FU-2942): the immune system's configuration, the platform's own"
   },
@@ -273,7 +273,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 1,
-   "line": 2566,
+   "line": 2583,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -282,7 +282,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 2,
-   "line": 2589,
+   "line": 2606,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -291,7 +291,7 @@
    "function": "review_change",
    "kind": "role_test",
    "n": 3,
-   "line": 2728,
+   "line": 2745,
    "class": "platform_op",
    "why": "an administrator's decision in Change Control's own administration"
   },
@@ -300,7 +300,7 @@
    "function": "implement_change",
    "kind": "role_test",
    "n": 1,
-   "line": 3017,
+   "line": 3034,
    "class": "platform_op",
    "why": "implementing a decided change: Change Control's own administration"
   },
@@ -309,7 +309,7 @@
    "function": "implement_change",
    "kind": "role_test",
    "n": 2,
-   "line": 3018,
+   "line": 3035,
    "class": "platform_op",
    "why": "implementing a decided change: Change Control's own administration"
   },
@@ -1132,7 +1132,7 @@
    "n": 12,
    "line": 761,
    "class": "platform_op",
-   "why": "IVVA's router (G119a): the agency's own record, its status (its jobs, runs and the rows it filed) and the Owner's start of a platform-scoped run; no customer entity's record"
+   "why": "G119a: the IVVA agency's router (its record, status and the Owner's start of a run) mounted for the administrator: the platform's own assurance runs, no business or person's record"
   },
   {
    "file": "agentic_core/app_mvp.py",
@@ -1456,7 +1456,7 @@
    "function": "is_open",
    "kind": "role_test",
    "n": 1,
-   "line": 1042,
+   "line": 1045,
    "class": "platform_op",
    "why": "whether a held feature opens for an account: the platform's holds"
   },
@@ -1528,18 +1528,18 @@
    "function": "_starter",
    "kind": "role_test",
    "n": 1,
-   "line": 218,
+   "line": 224,
    "class": "platform_op",
-   "why": "IVVA's start (G119a): only the Owner starts a platform-scoped run; it reads and writes no customer entity's record"
+   "why": "G119a: only the Owner (an administrator) starts a platform IVVA run; it reads no business or person's record"
   },
   {
    "file": "agentic_core/ivva/agency.py",
    "function": "job_refusal",
    "kind": "role_test",
    "n": 1,
-   "line": 310,
+   "line": 319,
    "class": "platform_op",
-   "why": "an IVVA job runs only while the person who started it is still the Owner with access; a platform-scoped run, no customer entity's record"
+   "why": "G119a: a platform IVVA job runs only while the person who started it is still the Owner with access; no business record is read"
   },
   {
    "file": "agentic_core/lab/record.py",

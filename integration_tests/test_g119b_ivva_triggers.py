@@ -244,8 +244,15 @@ def test_g119b_fu3207_a_session_request_naming_the_builders_session_is_refused(c
     st = client.get("/api/v1/ivva/status").json()
     assert any(s["run"] == run["id"] and s["session_started"] for s in st["session_requests"])
     #  nothing in the agency starts a session or reaches outward
+    #  CHANGED ON PURPOSE (wave 4 batch F landing): G127's capacity check (agentic_core/ivva/capacity.py) asks the
+    #  machine for a free port on 127.0.0.1 for the server of its own it measures (_free_port binds 127.0.0.1:0 and
+    #  connects nowhere); that one function is read here to bind the loopback only, and the rest of the file as before
     for f in sorted((ROOT / "agentic_core" / "ivva").glob("*.py")):
         src = f.read_text(encoding="utf-8")
+        if f.name == "capacity.py":
+            fp = re.search(r"\ndef _free_port\(\)[^\n]*\n((?:    [^\n]*\n|\n)+)", src)
+            assert fp and 's.bind(("127.0.0.1", 0))' in fp.group(1) and "connect" not in fp.group(1), f
+            src = src.replace(fp.group(0), "\n")
         assert not re.search(r"\b(requests\.post|httpx|urllib\.request|socket\.)", src), f
 
 
