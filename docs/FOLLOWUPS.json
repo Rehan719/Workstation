@@ -54094,8 +54094,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3466",
       "note": "",
       "slot_source": "P18.11 is G117's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -54105,7 +54105,12 @@
       "files": [
         "agentic_core/organism/vitals.py",
         "agentic_core/api/org.py"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G117 (W3466, landed 2026-12-25): seven signs of one entity from its own assignments, commissions, jobs and errors, each naming its records; 'not measured' where none measures it; no score; guards test_g117_fu3190_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G117 (P18.11, an entity's vital signs from its own records)",
@@ -54113,8 +54118,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3466",
       "note": "",
       "slot_source": "P18.11 is G117's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -54125,7 +54130,12 @@
         "agentic_core/organism/vitals.py",
         "agentic_core/api/org.py",
         "docs/RETENTION_REGISTER.json"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G117 (W3466, landed 2026-12-25): setpoints stated by the entity's owner with a reason, 'not set' by default, never inferred; guard test_g117_fu3191_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G117 (P18.11, an entity's vital signs from its own records)",
@@ -54133,8 +54143,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3466",
       "note": "",
       "slot_source": "P18.11 is G117's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -54144,7 +54154,12 @@
       "files": [
         "scripts/unused_regulators_archive.py",
         "docs/UNUSED_REGULATORS_ARCHIVE.json"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G117 (W3466, landed 2026-12-25): scripts/unused_regulators_archive.py and docs/UNUSED_REGULATORS_ARCHIVE.json: the unreached regulators listed with reason and digest, moved nowhere; guards test_g117_fu3192_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "source": "G117 (P18.11, an entity's vital signs from its own records)",
@@ -54152,8 +54167,8 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.11",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3466",
       "note": "",
       "slot_source": "P18.11 is G117's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2,
@@ -54165,7 +54180,30 @@
         "docs/ASSURANCE_GRAPH.json",
         "docs/RETENTION_REGISTER.json",
         "docs/PROTECTED_PATHS.json"
-      ]
+      ],
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G117 (W3466, landed 2026-12-25): the registers: capability census, assurance graph, entity census, retention, PROTECTED_PATHS; spine w2204 and w749 changed on purpose Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3210",
+      "title": "P18.11's remainder after G117: the statement's other sources, the item's review",
+      "why": "G117 departures (P18.11, W3466; opened at the landing so the item's remaining work is on a row): GET /api/v1/org/{vsb_id}/vitals reads the entity's assignments, commissions, the jobs of those commissions and its recorded errors (FU-3190). P18.11's statement also names the economy, the screen, tickets, requests, business development by stage (G108b's measures, FU-3185) and role duties by outcome as sources; G117 does not read them (they are not counted as zero: a sign not read is absent). The route is under /api/v1/org, not the statement's /api/v1/vsb/{id}/vitals (vsb.py was G115b's). Not built: regulation.py behind WORKSTATION_REGULATION (wave4's draft row 4233), the Cockpit panel (draft row 4235). P18.11 names G117 with one review; none has landed. ACCEPT: each named source read into a sign with its measured_from, or recorded as the Owner rules; G117's review landed; then P18.11 is marked done with its completion record (FU-3086).",
+      "source": "G117 (P18.11 landing, W3466)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/organism/vitals.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.11",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item whose statement names the sources; P18.11 stays open until they are read or ruled",
+      "tier": 2
     }
   ],
   "routes": [
