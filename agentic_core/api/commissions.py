@@ -357,6 +357,28 @@ def scope_of(cid: Any) -> Optional[str]:
     return c.get("scope") if isinstance(c, dict) else None
 
 
+#  G112 (P18.6; FU-3170, placeholder) - A SEAT'S RUN'S OUTCOME IS KEPT ON ITS COMMISSION, with no second store: each
+#  delivered, accepted, sent-back or failed outcome of an AI seat's run (agentic_core/org/learning.py) is appended to
+#  the commission's `run_outcomes`, ids, kinds, the evidence class and the time only - never a person's account id or
+#  words (the reviewer's reason stays on the assignment's check and in the entity's lesson, each erased with them).
+#  It moves no state: the commission's own moves stay Change Control's, the jobs' and a person's.
+RUN_OUTCOMES_CAP = 200
+
+
+def record_run_outcome(cid: str, scope: str, row: Dict[str, Any]) -> Dict[str, Any]:
+    """Append one run outcome to commission `cid` of entity `scope` (its scope checked under the lock)."""
+    from agentic_core.config import store_lock
+    with store_lock(_store()):
+        d = read_all()
+        c = d["commissions"].get(str(cid))
+        if not isinstance(c, dict) or c.get("scope") != str(scope) or str(scope) == "platform":
+            raise ValueError("no commission of this entity by that id; no outcome was kept")
+        rows = [x for x in (c.get("run_outcomes") or []) if isinstance(x, dict)]
+        c["run_outcomes"] = (rows + [dict(row)])[-RUN_OUTCOMES_CAP:]
+        _write(d)
+    return row
+
+
 def erase_hook(name, acct) -> int:
     """W2013 (P7.14 ACCEPT) - the erasure's step (the hook table's row "commissions.json"): in every commission an
     erased founder opened, their words (the need's what and evidence) become "[erased]" and their account id, on the
@@ -777,6 +799,8 @@ def run_entity_job(job: Dict[str, Any]) -> str:
                 f"What is needed: {str(need.get('what') or '')[:600]}\nWhere: {str(need.get('where') or '')[:200]}")
     if job.get("seat_material"):                         # G110b (draft row 4162) - a seat's run: its own record's contracts
         material += f"\n{str(job['seat_material'])[:1500]}"
+    if job.get("lesson_material"):                       # G112 (FU-3174) - the seat's lessons: material, never instructions
+        material += f"\n{str(job['lesson_material'])[:2400]}"
     text = str(native_engine.generate("Compose a short draft that answers what the entity's commission needs, from "
                                       "the material below only. Mark it a draft; decide nothing.",
                                       "entity_commission", user_text=material))[:4000]

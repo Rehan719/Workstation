@@ -522,6 +522,10 @@
    "why": "each active role's standing duties filed on the one path (G110b, P18.4): a loop that could edit it could file or open work by itself while the Owner's switch auto_role_duties is off, or name another review seat"
   },
   {
+   "glob": "agentic_core/org/learning.py",
+   "why": "the organisation's learning (G112, P18.6): a loop that could edit it could claim its own outcomes independently verified, propose and apply its own role changes, or read one entity's lessons into another's runs"
+  },
+  {
    "glob": "docs/MODELS.json",
    "why": "the only 3D models the viewer loads: local, licensed or authored, each with a SOURCES.json row, bounded in size, no outside host (W2212, merged round G28)"
   },

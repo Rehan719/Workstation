@@ -151,6 +151,8 @@ class DesignActIn(_BM109):
     to: str = _F109(..., max_length=12)
     reason: str = _F109(..., min_length=1, max_length=300)
     cca_id: str | None = _F109(None, max_length=40)
+    #  G112 (FU-3173) - the filed proposal the owner applies: it needs its approved Change Control record, any state
+    proposal_id: str | None = _F109(None, max_length=20)
 
 
 class RereadIn(_BM109):
@@ -204,12 +206,13 @@ async def organisation_design(vsb_id: str, user: dict | None = Depends(get_curre
 async def organisation_design_act(vsb_id: str, seat_id: str, body: DesignActIn,
                                   user: dict | None = Depends(get_current_user)):
     """G109 (FU-3147) - the entity's owner moves one role to active (with its approved Change Control record), pooled
-    or latent, with a reason; kept in the design's history, never deleted."""
+    or latent, with a reason; kept in the design's history, never deleted. G112 (FU-3173): naming a filed proposal,
+    the move is that proposal's and needs its approved Change Control record whatever the state."""
     from agentic_core.config import StoreUnavailable
     from agentic_core.org import design
     vsb, u = _design_owner109(vsb_id, user)
     try:
-        rec = design.act(vsb, str(seat_id)[:64], body.to, body.reason, u, body.cca_id)
+        rec = design.act(vsb, str(seat_id)[:64], body.to, body.reason, u, body.cca_id, body.proposal_id)
     except design.Refused as e:
         raise HTTPException(status_code=e.status, detail=e.detail)
     except StoreUnavailable as e:

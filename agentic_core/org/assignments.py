@@ -188,9 +188,22 @@ def shown(a: Dict[str, Any], vsb_id: str, me: str, here) -> Dict[str, Any]:
         #  G110b - where it came from: a seat's standing duty (the catalogue's) or an Agent Hub work-order
         "from_duty": a.get("from_duty"), "from_hub": a.get("from_hub"),
         "provenance": (out.get("provenance") if out else None),
+        #  G112 (FU-3170) - the seat's run's outcomes kept on its commission, each saying whether it is independently
+        #  verified (only IVVA's evidence at E2 or above makes it so)
+        "outcomes": _outcomes(vsb_id, a),
         "you_review": here.account_for_seat(a.get("review_seat") or "") == me,
         "you_are_responsible": here.account_for_seat(a.get("responsible_seat") or "") == me,
     }
+
+
+def _outcomes(vsb_id: str, a: Dict[str, Any]) -> List[Dict[str, Any]]:
+    if not isinstance(a.get("run"), dict):
+        return []
+    from agentic_core.org import learning
+    try:
+        return learning.of_assignment(vsb_id, a["assignment_id"])
+    except Exception as e:                              # noqa: BLE001 - said, never guessed
+        return [{"kind": None, "said": f"the outcomes could not be read ({type(e).__name__})"}]
 
 
 def _run_status(a: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -430,7 +443,12 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
         a.setdefault("checks", []).append({"met": bool(met), "note": note, "by": me, "at": _now(),
                                            "criterion": a.get("acceptance_criterion")})
         a["state"] = "accepted" if met else "open"
-    return _change(vsb_id, assignment_id, me, here, act)
+    done = _change(vsb_id, assignment_id, me, here, act)
+    #  G112 (P18.6; FU-3170, FU-3174) - a seat's draft accepted or sent back is an outcome on its commission, and a
+    #  reason for sending it back is kept as the entity's lesson for that seat (agentic_core/org/learning.py)
+    from agentic_core.org import learning as _l112
+    _l112.on_check(vsb_id, done, me, bool(met), note)
+    return done
 
 
 def fail(vsb_id: str, assignment_id: str, me: str, here, error: str) -> Dict[str, Any]:

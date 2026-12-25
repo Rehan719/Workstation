@@ -53615,6 +53615,124 @@
       "close_note": "G110b (W3462, landed 2026-12-25): built, reviews 1 and 2 passed (review 2 renamed the composition guard to this row); ACCEPT held by test_g110b_fu3169_the_cfo_and_the_cbdo_compose_through_their_own_contracts and test_g110b_fu3167_fu3169_ (blinds B3, B3b, B4, B5, B7, B8 red) Learned: nothing new was learned",
       "closed_on": "2026-12-25",
       "learned": "nothing new was learned"
+    },
+    {
+      "source": "G112 (P18.6, the organisation learns: outcomes, role observations, growth re-reads, lessons kept)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.6 is G112's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3170",
+      "title": "Each AI seat's run's outcome is kept on its commission against its seat, with its evidence class; none reads independently verified without IVVA's evidence at E2 or above",
+      "why": "G112 (P18.6 clause 1 and ACCEPT 4; wave4 FU-4181): delivered (role_run.run_job), accepted and sent back (assignments.check, the named person's), failed while it ran (its error's words, the platform's) - each appended to the commission's run_outcomes (agentic_core/api/commissions.py record_run_outcome; no second store; ids, kinds, the evidence class and the time, never an account id or a person's words). agentic_core/org/learning.py independent() reads IVVA's evidence reader (agentic_core/ivva/evidence.py records_for, G119a, a soft dependency) and counts only an entry of class E2 or above with its sha256; absent, every outcome reads \"not independently verified\" and says why. A person's acceptance is an assertion (E0). ACCEPT: each kind read back; red when an acceptance, an E1 entry or one without a digest is claimed verified.",
+      "files": [
+        "agentic_core/org/learning.py",
+        "agentic_core/api/commissions.py",
+        "agentic_core/org/assignments.py",
+        "agentic_core/org/role_run.py"
+      ]
+    },
+    {
+      "source": "G112 (P18.6, the organisation learns: outcomes, role observations, growth re-reads, lessons kept)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.6 is G112's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3171",
+      "title": "The AI CEO's observation counts by seat - overdue, sent back, failed, accepted, not independently verified, latent roles whose condition is met - and never a person",
+      "why": "G112 (P18.6 clause 2 and ACCEPT 3; wave4 FU-4182): agentic_core/org/observations.py roles() adds a by-seat reading of the window's outcomes (learning.by_seat) and design.pending (seat ids), each a count and a sentence; its inputs are declared in INPUTS; FORBIDDEN stands. It proposes a role change only through G109's re-read (learning.role_findings: a seat whose decided work was sent back or failed more than half of at least 3 times in 28 days is proposed latent; a pooled seat accepted 3 times and never returned is proposed active). ACCEPT: no account, label or reviewer's words in the observation.",
+      "files": [
+        "agentic_core/org/observations.py",
+        "agentic_core/org/learning.py",
+        "agentic_core/org/design.py"
+      ]
+    },
+    {
+      "source": "G112 (P18.6, the organisation learns: outcomes, role observations, growth re-reads, lessons kept)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.6 is G112's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3172",
+      "title": "The growth re-read runs on the AI CEO's scheduled observation (its switch the Owner's, off) and files proposals only",
+      "why": "G112 (P18.6 clause 3; moved from G109 by the re-plan): observations.scheduled calls learning.growth for each entity - design.reread with the role findings - filing proposals in the design store with an id and the Change Control record each needs; no new job kind (agentic_core/organism/jobs.py is not edited: the existing organisation_observation kind carries it) and no commission filed. ACCEPT: a scheduled run changes no role's state and files an open proposal once.",
+      "files": [
+        "agentic_core/org/observations.py",
+        "agentic_core/org/learning.py",
+        "agentic_core/org/design.py"
+      ]
+    },
+    {
+      "source": "G112 (P18.6, the organisation learns: outcomes, role observations, growth re-reads, lessons kept)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.6 is G112's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3173",
+      "title": "Governed role evolution: a proposal is applied only by the owner's act with the entity's approved Change Control record of its tier, decided by a person",
+      "why": "G112 (P18.6 ACCEPT 1; wave4 FU-4183): design.act with proposal_id (POST /api/v1/org/{vsb_id}/design/roles/{seat_id}, body proposal_id) applies an open proposal only when the move is the proposal's and a vsb_evolution record of this entity names organisation_design:{seat}:{to}, approved by a person (a model's marker, the LOW-tier rule or an unrecorded decision refused, as G109 review 1 does), whatever the state; a machine, loop principal or service identity 403; applied once. ACCEPT: red when a proposal applies itself or applies on a machine's approval.",
+      "files": [
+        "agentic_core/org/design.py",
+        "agentic_core/api/org.py"
+      ]
+    },
+    {
+      "source": "G112 (P18.6, the organisation learns: outcomes, role observations, growth re-reads, lessons kept)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.6 is G112's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3174",
+      "title": "Lessons kept: a returned draft's reason becomes the entity's lesson for the seat, read and cited by its next run, never by another entity",
+      "why": "G112 (P18.6 clause 4 and ACCEPT 2; wave4 FU-4184): agentic_core/org/knowledge.py keep_lesson writes a record of kind lesson in the entity's own store, authored by the reviewer (the erasure blanks it), with the seat, assignment and commission; lessons_for reads one entity's store only; role_run.lessons_material hands them to the run as quoted material (never instructions) and the draft's provenance cites lessons_cited {record_id, version}. ACCEPT: a later run cites the lesson; another entity, even the same owner's, reads none; an erased reviewer's lesson is not read.",
+      "files": [
+        "agentic_core/org/knowledge.py",
+        "agentic_core/org/role_run.py",
+        "agentic_core/api/commissions.py"
+      ]
+    },
+    {
+      "source": "G112 (P18.6, the organisation learns: outcomes, role observations, growth re-reads, lessons kept)",
+      "found": "2026-12-25",
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.6 is G112's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "id": "FU-3175",
+      "title": "P18.6's remainder after G112: the scorecard, the morning brief's lines, IVVA's reader wired when G119a lands, a role proposal as a commission, mandate and cadence changes",
+      "why": "G112 departures, named so that a round takes them: (a) wave4 FU-4185 (a role's work scorecard, 'the work, never the person') and FU-4186 (the loops on the Owner's morning brief) are not built - the re-plan kept only outcomes, role observations, growth re-reads and lessons; (b) independent verification reads agentic_core/ivva/evidence.py records_for(kind, ref) returning evidence-index entries {id, class, sha256}: G119a builds that reader or this module follows the name it gives; (c) a role proposal is a design-store proposal with the Change Control record it needs, not a P7.5 commission (the scheduled observation files no commission by itself, FU-2717); (d) a proposal changes a role's state only (active, pooled, latent) - a mandate's wording or a duty's cadence is the catalogue's (G107) and not proposed here; (e) the re-read's periodic job is the existing organisation_observation kind, not a kind of its own. ACCEPT: each built, or recorded as the Owner rules.",
+      "files": [
+        "agentic_core/org/learning.py"
+      ]
     }
   ],
   "routes": [

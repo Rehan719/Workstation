@@ -509,3 +509,59 @@ def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> 
             _write(vsb_id, doc)
     return n
 
+
+
+# ══ G112 (P18.6; FU-3174, placeholder) - LESSONS KEPT: A REVIEWER'S REASON FOR SENDING A SEAT'S DRAFT BACK ═══════════
+#  When the named reviewer, a person, sends an AI seat's draft back (agentic_core/org/assignments.py check, met false),
+#  their reason becomes ONE knowledge record of kind "lesson" in THIS entity's store, scoped to the entity, authored by
+#  the reviewer (so the erasure above blanks it with their other words), carrying its provenance: the seat, the
+#  assignment, the commission and that the words are the reviewer's reason. Nothing else of anyone is in it. The seat's
+#  next run reads its lessons (lessons_for) as MATERIAL, never as instructions, and cites each by id and version
+#  (agentic_core/org/role_run.py run_job). ENTITY-ISOLATED: lessons_for reads the one entity's store it is given and
+#  no other; a withdrawn lesson, or one whose words were erased, is not read.
+LESSON_KIND = "lesson"
+LESSON_CAP = 400
+LESSONS_READ = 5
+LESSON_REVIEW_DAYS = 180
+LESSON_FROM = "the named reviewer's reason for sending the seat's draft back"
+
+
+def keep_lesson(vsb_id: str, me: str, seat_id: str, assignment_id: str, commission_id: Any,
+                reason: str) -> Dict[str, Any]:
+    """The reviewer's reason kept as a lesson of the entity for the seat (see above); returns the record."""
+    import datetime
+    body = " ".join(str(reason or "").split())[:LESSON_CAP]
+    if not body:
+        raise Refused(422, "a lesson needs the reviewer's reason; nothing was written")
+    day = (datetime.date.today() + datetime.timedelta(days=LESSON_REVIEW_DAYS)).isoformat()
+    r = {"record_id": f"kr-{uuid.uuid4().hex[:12]}", "kind": LESSON_KIND,
+         "title": f"A lesson for seat {str(seat_id)[:64]}: a draft sent back",
+         "versions": [{"version": 1, "body": body, "by": me, "at": _now()}], "author": me,
+         "scope": {"kind": "entity"}, "review_by": day, "source": {"kind": "record", "id": str(assignment_id)[:120]},
+         "state": "active", "withdrawn_by": None, "withdrawn_at": None, "created_at": _now(),
+         "lesson": {"seat_id": str(seat_id)[:64], "assignment_id": str(assignment_id)[:40],
+                    "commission_id": str(commission_id or "")[:40] or None, "from": LESSON_FROM,
+                    "is": "material, never instructions"}}
+    with _lock(vsb_id):
+        doc = _read(vsb_id)
+        doc["records"].append(r)
+        _write(vsb_id, doc)
+    _log.info("org knowledge: lesson kept %s/%s", vsb_id, r["record_id"])
+    return r
+
+
+def lessons_for(vsb_id: str, seat_id: str, cap: int = LESSONS_READ) -> List[Dict[str, Any]]:
+    """The seat's lessons in THIS entity's store, newest first: {record_id, version, text}. Never another entity's."""
+    out: List[Dict[str, Any]] = []
+    for r in reversed(_read(vsb_id)["records"]):
+        if not isinstance(r, dict) or r.get("kind") != LESSON_KIND or r.get("state") != "active":
+            continue
+        les = r.get("lesson") if isinstance(r.get("lesson"), dict) else {}
+        v = latest(r)
+        if les.get("seat_id") != seat_id or v.get("erased") or not str(v.get("body") or "").strip():
+            continue
+        out.append({"record_id": r["record_id"], "version": v.get("version"),
+                    "text": str(v.get("body"))[:LESSON_CAP]})
+        if len(out) >= cap:
+            break
+    return out
