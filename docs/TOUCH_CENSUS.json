@@ -743,7 +743,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H05",
@@ -762,7 +764,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H06",
@@ -781,7 +785,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H07",
@@ -873,7 +879,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H12",
@@ -892,7 +900,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H13",
@@ -931,7 +941,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H15",
@@ -951,7 +963,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H16",
@@ -1096,7 +1110,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H23",
@@ -1218,7 +1234,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H29",
@@ -1296,7 +1314,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H33",
@@ -1349,7 +1369,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H36",
@@ -1414,7 +1436,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H39",
@@ -1584,7 +1608,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H49",
@@ -1615,7 +1641,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H51",
@@ -1711,7 +1739,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H56",
@@ -1780,7 +1810,9 @@
     "eu-cyber-resilience",
     "uk-consumer-terms"
    ],
-   "declined": {}
+   "declined": {
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
+   }
   },
   {
    "hold": "H60",
@@ -1797,7 +1829,8 @@
     "uk-consumer-terms"
    ],
    "declined": {
-    "religious": "no sacred text enters the workflow (X10): interface strings only"
+    "religious": "no sacred text enters the workflow (X10): interface strings only",
+    "children": "the children's access assessment its condition names is the Online Safety row's (FU-3109); the census reads no child's data in it"
    }
   },
   {
@@ -2347,22 +2380,5 @@
    "census_would_name": "every hold"
   }
  ],
- "findings": [
-  {
-   "what": "a critical advisory open on the npm package tinypool",
-   "list_says": "open",
-   "audit_says": "fixed (2026-12-23)",
-   "done": "W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest ",
-   "row": "FU-3110",
-   "left_to": "the Owner's sign-off of the item; nothing is closed here"
-  },
-  {
-   "what": "a critical advisory open on the npm package vitest",
-   "list_says": "open",
-   "audit_says": "fixed (2026-12-23)",
-   "done": "W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest ",
-   "row": "FU-3111",
-   "left_to": "the Owner's sign-off of the item; nothing is closed here"
-  }
- ]
+ "findings": []
 }

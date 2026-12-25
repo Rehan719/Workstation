@@ -52239,7 +52239,7 @@
       "slot": "P18.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G136a (2026-12-25) looked and left it open: each of the four fields is a statement of the product's intended use that only the Owner's word or a dated record may give; no round writes one.",
       "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
       "tier": 2
     },
@@ -52274,11 +52274,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3477",
       "note": "",
       "slot_source": "P18.14 (G121, W3450: the touch census, clauses 1-2); rode P13.16's register until G106 chartered P18.14, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136a: each of the 26 holds the touch census puts on uk-osa-user-to-user names the row in its own condition (24 changed), the lists' conditions and the navigation registry's quotes (H44, H45) moved with them, renders made again; test_g136a_fu3109 reads the census and is red for a hold that does not. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3110",
@@ -52293,11 +52298,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3477",
       "note": "",
       "slot_source": "the item's sign-off is the Owner's dated record",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136a: the item's words are now the dependency audit's (scripts/touch_census.py audit_words over dependency_audit.release_item, written by write; one source); --check names a finding only while they disagree. The item stays OPEN: only the Owner's dated sign-off moves it. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3111",
@@ -52312,11 +52322,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3477",
       "note": "",
       "slot_source": "the item's sign-off is the Owner's dated record",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136a: the item's words are now the dependency audit's (advisories, scope, fix, audit_status; scripts/touch_census.py audit_words, one source); --check names a finding only while they disagree. The item stays OPEN: only the Owner's dated sign-off moves it. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3112",
@@ -52793,11 +52808,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3477",
       "note": "",
       "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136a: holds.jurisdiction_exits - a non-UK row (eu-ai-act, eu-cyber-resilience) is answered in hold_release_refusals, matrix_refusals and core_release_refusals only while the Owner's current signed manifest for this build names only UK jurisdictions (an exact list); never a uk- row or the children's code; guards drive EU, France, worldwide and empty, and identity for all 69 holds otherwise. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3133",
@@ -52812,11 +52832,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3477",
       "note": "",
       "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136a: holds.activation_exit - the two activation items stop gating only while the running image's own configuration has external AI off and the manifest names exactly one configuration, the running fingerprint; external AI on, or a second configuration, is refused. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3134",
@@ -52833,7 +52858,7 @@
       "slot": "P18.14",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G136a (2026-12-25) looked and left it open: no single chokepoint for 'the core's tools' (entities, Genesis, Business Development, the generated application, the Law pages) exists to refuse an unmarked account at, and the gated routes do not yet write a provenance mark, so every account made before such a mark would read as hand-written. FU-3135's record of the Owner's own accounts (owner_own_accounts.json, by account id) is now there for it to read.",
       "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
       "tier": 2
     },
@@ -52850,11 +52875,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.14",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3477",
       "note": "",
       "slot_source": "P18.14 is G123's item (the gate that reads the matrix); placeholder row of G123, renumbered and reslotted P13.16 -> P18.14 at its landing (W3455), as G121's were",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136a: kind owner-own-accounts (owner_records) names the Owner's own accounts; agentic_core/auth/owner_accounts.py reads it for the core's gate (core.is_owners_own_name): an existing account by its account id only, one about to be made by its exact name; another name is refused 403 (test_g136a_fu3135). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3136",
@@ -52997,7 +53027,7 @@
       "slot": "P18.20",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G136a (narrowed, 2026-12-25): the asset's what and a record's note now also pass the platform's shared name screen (agentic_core/api/v200/contribute.py person_name_shapes, also used by outside_review's summary): a name after a title (Mr, Mrs, Dr ...) or two capitalised words after a person-cue (serviced by, spoke to, named, owned by, ...), never a firm's style, refused 422 with the shape named and nothing written; makes and models pass (test_g136a_fu3160). STILL OPEN: a capitalised name standing bare, with no title or cue, is indistinguishable from a make or model's name without a census of people's names, which no tracked file may hold; and a lower-case name (the assets route has no register vocabulary to read it against).",
       "slot_source": "P18.20 is G132's item (people and things, optional); review 1's residual, added at its landing (W3457)",
       "tier": 2
     },
@@ -54940,10 +54970,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3477",
       "note": "",
-      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136a: holds.preview_view rows carry ready_for_owner, who_acts and readiness from docs/HOLD_READINESS.json, read-only; released(), release_gate() and is_open() never read it. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3225",
@@ -55428,10 +55463,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3477",
       "note": "",
-      "slot_source": "P18.15 holds the readiness packs (G122); placeholder id, renumbered at the landing"
+      "slot_source": "P18.15 holds the readiness packs (G122); placeholder id, renumbered at the landing",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136a: readiness.request_ids derives each hold's question ids with outside_review.questions over the same in-memory inputs (never REVIEW_REQUESTS.json nor a previous render: no cycle); each pack's Requests section lists them. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3247",
@@ -55462,11 +55502,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.16",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3477",
       "note": "",
       "slot_source": "P18.16's own: the Owner's recorded summary is part of the item's recorded state",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G136a: contribute.person_name_shapes (shared) with the registers' words as known: a lower-case name before a word of speaking, after a person-cue, as a possessive, or standing alone as two unknown words is refused; ordinary prose passes. It cannot catch a lower-case name inside a longer clause with no cue, a name that is also a register word, or an initial (said in the code). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3249",

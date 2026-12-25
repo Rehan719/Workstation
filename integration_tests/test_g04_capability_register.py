@@ -177,6 +177,11 @@ def test_w2807_a_critical_advisory_without_the_owners_acceptance_adds_a_release_
     #  release item stays open until the Owner signs it off)
     if not da.criticals_unaccepted(record):
         next(e for e in record["entries"] if e["package"] == "tinypool")["status"] = "open"
+        #  CHANGED ON PURPOSE (G136a, FU-3110): the item carries the audit's words (scripts/touch_census.py
+        #  audit_words), so the drive renders tinypool's item from the entry it opened, as `write` would
+        from scripts import touch_census as _tc136
+        _ent = next(e for e in record["entries"] if e["package"] == "tinypool")
+        next(i for i in bpr["items"] if i["what"].endswith("npm package tinypool")).update(_tc136.audit_words(_ent))
     crit = da.criticals_unaccepted(record)
     assert crit, "the record holds no open critical advisory to drive"
     assert da.release_problems(record, bpr) == []

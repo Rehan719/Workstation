@@ -4,7 +4,7 @@
   {
    "what": "the educator's attestation",
    "where": "not built yet: nothing shows",
-   "review": "a scholar reviews its wording",
+   "review": "a scholar reviews its wording; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "built": false,
    "status": "awaiting scholar",
    "hold_ids": [
@@ -15,7 +15,7 @@
   {
    "what": "the judged event",
    "where": "not built yet: nothing shows",
-   "review": "a real marking scheme",
+   "review": "a real marking scheme; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "built": false,
    "status": "awaiting scholar",
    "hold_ids": [
@@ -56,7 +56,7 @@
   {
    "what": "Ask a Scholar by people",
    "where": "/api/v1/qep/community/scholar (agentic_core/api/qep_community.py; components/qep/AskAScholar.tsx): answers a rostered scholar wrote, each released by that scholar through the gate",
-   "review": "a roster scholar",
+   "review": "a roster scholar; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "built": true,
    "status": "awaiting scholar",
    "hold_ids": [
@@ -76,7 +76,7 @@
   {
    "what": "recitation scores",
    "where": "apps/workstation-superapp/src/lib/recitationScoring.ts (GET /api/v1/qep/recitation-scoring/scope), read by components/QEPStudio.tsx and components/qep/RecitationScoring.tsx; and POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}",
-   "review": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release",
+   "review": "teachers' calibration set, agreement met, a scholar on scope wording, the solicitor and the Owner's release; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "built": true,
    "status": "awaiting scholar",
    "hold_ids": [
@@ -86,7 +86,7 @@
   {
    "what": "AI Ask-a-Scholar drafts and answers",
    "where": "agentic_core/religious_domain/ask_scholar/api.py (GET and POST /api/v1/qep/ask-scholar-ai, and the asker's GET of its answers), read by components/qep/AskAScholarAI.tsx, mounted once in components/QEPStudio.tsx",
-   "review": "a named scholar rostered, the source corpus approved, the solicitor has read it and the Owner's dated release",
+   "review": "a named scholar rostered, the source corpus approved, the solicitor has read it, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "awaiting scholar",
    "hold_ids": [
@@ -136,7 +136,7 @@
   {
    "what": "the Quran platform's circle extras: the educator's note pinned to a word, the educator's attestation held for a scholar's review of its wording, the personal challenge, the circle's shared total and the judged event held for a real marking scheme",
    "where": "agentic_core/religious_domain/circle_extras/__init__.py (every route of /api/v1/qep/circle/teaching, /circle/word-notes, /circle/attestations, /challenge, /circle/total and /circle/events), read by components/qep/CircleTeaching.tsx and components/qep/Competitions.tsx",
-   "review": "the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read",
+   "review": "the Owner's dated release, once the teaching circle (H28) is released; the attestation is shown to a learner only once a scholar on the roster has approved its wording; a judged event opens to learners only once the Owner records that a real marking scheme was read; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "built": true,
    "status": "awaiting scholar",
    "hold_ids": [
@@ -156,7 +156,7 @@
   {
    "what": "human-authored Quran lessons and their explanations: a lesson's version a scholar approved, shown to a learner, and a learner's request for an explanation of a passage, answered only by a scholar's approved text",
    "where": "agentic_core/religious_domain/authored_lessons/api.py (GET /api/v1/qep/authored-lessons and /authored-lessons/{qep_lesson_id}, POST and GET /api/v1/qep/explanation-requests and /explanation-requests/{explanation_request_id}), read by components/qep/LessonAuthoring.tsx and components/qep/ExplainRequest.tsx",
-   "review": "the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved",
+   "review": "the Owner's dated release, once a scholar on the roster is rostered for a track and the Owner has named a lesson author; each lesson and explanation is shown only in a version a scholar approved; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "built": true,
    "status": "awaiting scholar",
    "hold_ids": [

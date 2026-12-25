@@ -116625,6 +116625,11 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         "agentic_core/vbs/entity_repo.py::_platform_paths": [],
         #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): an entity's own IVVA reads two tracked registers under
         #  docs/, which the image copies whole (entity_ivva.DOCS); a register not read is an empty list, said as such
+        #  CHANGED ON PURPOSE (2026-12-25, round G136a, FU-3248): the Owner's outside-review summary is screened for a
+        #  name against the registers' own words: outside_review.INPUTS, tracked files under docs/ (the image copies
+        #  docs/ whole); one not read whole is NotRead, and the summary is refused (fail closed)
+        "agentic_core/ivva/outside_review.py::register_vocabulary": [t for t in __import__(
+            "agentic_core.ivva.outside_review", fromlist=["INPUTS"]).INPUTS.values() if not held(t)],
         "agentic_core/ivva/entity_ivva.py::_doc": [t for t in __import__("agentic_core.ivva.entity_ivva",
                                                                          fromlist=["DOCS"]).DOCS if not held(t)],
         #  CHANGED ON PURPOSE (G04, W3001, 2026-12-11): the model tag's key and sidecar refuse a place git would track:

@@ -49,7 +49,7 @@
   {
    "what": "the shared recording and its 30-day rule",
    "where": "not built yet: nothing shows",
-   "condition": "the listening policy and the Owner's dated release",
+   "condition": "the listening policy, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": false,
    "status": "open",
    "hold_ids": [
@@ -91,7 +91,7 @@
   {
    "what": "a second educator, more circles",
    "where": "agentic_core/religious_domain/circle.py more_circles (make_circle's cap; the educator's view at GET /api/v1/qep/circle) and teachers.py second_educator",
-   "condition": "the first stage's review",
+   "condition": "the first stage's review; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -101,7 +101,7 @@
   {
    "what": "the adult circle effort board",
    "where": "GET and POST /api/v1/qep/circle/board (agentic_core/religious_domain/circle_extras/board.py), read by components/qep/CircleCoursework.tsx",
-   "condition": "the first stage's review",
+   "condition": "the first stage's review; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -111,7 +111,7 @@
   {
    "what": "live sessions; their recording and transcription store",
    "where": "agentic_core/api/org.py (an organisation meeting's live and records routes) and agentic_core/api/qep_teaching.py (live teaching sessions, through agentic_core/religious_domain/teaching_sessions.py)",
-   "condition": "P5.17 clause 4's review, a policy and the Owner's media relay",
+   "condition": "P5.17 clause 4's review, a policy and the Owner's media relay; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -121,7 +121,7 @@
   {
    "what": "the guardian link and parental insights",
    "where": "agentic_core/api/child_mode.py (the guardian's view, limits, theme, digest, one-time code and hand-over under /api/v1/child-mode/guardian, through agentic_core/auth/child_accounts.py) and POST /api/v1/auth/child-code, read by components/GuardianPanel.tsx and the sign-in page's code form",
-   "condition": "as H01",
+   "condition": "as H01; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -203,7 +203,7 @@
   {
    "what": "the Quran platform's teaching circle: one educator the Owner names, one circle, assignments kept as dated facts, the share record, the private pinned note and the shared recording with its 30 days",
    "where": "agentic_core/religious_domain/api.py (every route of /api/v1/qep/circle and /api/v1/qep/notes, through circle.caller), read by components/qep/CirclePanel.tsx",
-   "condition": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it",
+   "condition": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it; and the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment)",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -248,7 +248,7 @@
   {
    "what": "a sale of a listing made from an entity's deliverable, at the price read from its declared cost, in virtual WST: the seller's revenue event and the cost posted once (P5.2's sale piece)",
    "where": "POST /api/v1/marketplace/listings/{listing_id}/purchase for a listing made from an entity's deliverable, before anything is read or debited; a hand listing is not held",
-   "condition": "sign-in on for the public, both reviews of M38 passed and the Owner's dated release",
+   "condition": "sign-in on for the public, both reviews of M38 passed, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -289,7 +289,7 @@
   {
    "what": "organisation channels and messages",
    "where": "agentic_core/api/comms.py (every route under /api/v1/org/{vsb_id}/channels and /api/v1/org/{vsb_id}/messages/export, after sign-in, child mode and the entity's membership are checked); and, from W2205 (merged round R04), every route under /api/v1/org/{vsb_id}/meetings (agentic_core/api/org.py, through the same gate), read by pages/Messages.tsx and components/org/Meetings.tsx",
-   "condition": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, and the Owner's dated release",
+   "condition": "the solicitor has given a view on it (HQ9), a post no longer costs more as its channel grows, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -299,7 +299,7 @@
   {
    "what": "the notification centre",
    "where": "agentic_core/api/notifications.py (every route under /api/v1/notifications, after sign-in and child mode are checked), read by pages/Notifications.tsx, the header's bell and the Settings section",
-   "condition": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison) and the Owner's dated release",
+   "condition": "every registered kind's wording has been read aloud and reviewed (no nudge, guilt, urgency or comparison), the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -329,7 +329,7 @@
   {
    "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and dossiers",
    "where": "agentic_core/api/science.py (every route under /api/v1/science/reviews and /api/v1/science/dossier: the list, a review made, read and acted on, a deliverable read, a dossier made, read and made again; through _g15_hold and _g25_hold), read by pages/domains/ScienceHub.tsx's Review tab (components/science/ScienceReview.tsx, components/science/ScienceDossier.tsx)",
-   "condition": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, and the Owner's dated release",
+   "condition": "the appraisal tools' terms rows read whole and current (RoB 2, ROBINS-I, AMSTAR 2), the reviews' workflow read by a qualified person, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -349,7 +349,7 @@
   {
    "what": "the Science research library and the evidence atlas",
    "where": "agentic_core/science/library.py, agentic_core/science/atlas.py and agentic_core/api/science.py /api/v1/science/library and /api/v1/science/atlas (hold H50); a PDF is read only through the one ingestion path (agentic_core/ingestion/api.py read_document)",
-   "condition": "the document reader's limits read by a qualified person, the library's erasure drill run on made-up accounts, and the Owner's dated release",
+   "condition": "the document reader's limits read by a qualified person, the library's erasure drill run on made-up accounts, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -359,7 +359,7 @@
   {
    "what": "an institution's own space: its administrator, members and circles, adults only and free",
    "where": "GET and POST /api/v1/qep/institutions (agentic_core/api/qep_identity.py; no page)",
-   "condition": "the privacy notice says what an institution's space keeps, a safeguarding review of adults-only spaces, and the Owner's dated release",
+   "condition": "the privacy notice says what an institution's space keeps, a safeguarding review of adults-only spaces, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -389,7 +389,7 @@
   {
    "what": "human moderation: the report control, a queue of named moderators, decisions under the moderator's name, an appeal to a different moderator and a takedown that keeps the thing (P6.2 clause 2)",
    "where": "/api/v1/qep/moderation, child mode's tell-someone and the admin console's moderation queue (agentic_core/api/qep_moderation.py; AdminConsole.tsx)",
-   "condition": "the Owner's answer to question 50 (who moderates at public release; deferred to release by the Owner's ruling of 28 Nov 2026, the Owner moderating during review: FU-2890, closed), a roster of at least two people other than the Owner's own accounts with the appeal check reading a person, not an account, the privacy notice saying what a report keeps, and the Owner's dated release",
+   "condition": "the Owner's answer to question 50 (who moderates at public release; deferred to release by the Owner's ruling of 28 Nov 2026, the Owner moderating during review: FU-2890, closed), a roster of at least two people other than the Owner's own accounts with the appeal check reading a person, not an account, the privacy notice saying what a report keeps, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -399,7 +399,7 @@
   {
    "what": "the flag-only AI assist on the moderation path: the platform's own local model adds a case to a named moderator's queue and never hides, removes or decides (X11)",
    "where": "agentic_core/religious_domain/moderation_assist.py (no route; a kind's own writer calls it)",
-   "condition": "H58's release, the privacy notice saying a local model reads posted words to flag them for a person, a calibration of the assist's flags read by the Owner, and the Owner's dated release",
+   "condition": "H58's release, the privacy notice saying a local model reads posted words to flag them for a person, a calibration of the assist's flags read by the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -409,7 +409,7 @@
   {
    "what": "the volunteer translator workflow: named translators propose interface strings and a named reviewer approves them, for the Bahasa dictionary (P6.2 clause 5)",
    "where": "/api/v1/qep/translations (agentic_core/api/qep_moderation.py; no page)",
-   "condition": "the volunteers' terms (what a volunteer gives and keeps), named translators and a named reviewer other than the Owner, and the Owner's dated release",
+   "condition": "the volunteers' terms (what a volunteer gives and keeps), named translators and a named reviewer other than the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -439,7 +439,7 @@
   {
    "what": "a teacher's link to a child's account, made only on a vetting record the Owner entered",
    "where": "the Owner's command python -m agentic_core.auth.teacher_vetting (record, link, unlink); no route and no page reads a link",
-   "condition": "child accounts released (H24), a safeguarding review of the vetting the Owner records, and the Owner's dated release",
+   "condition": "child accounts released (H24), a safeguarding review of the vetting the Owner records, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -484,7 +484,7 @@
   {
    "what": "two entities' own channel: messages between the members of two entities of this instance, only while an agreement both owners made names it",
    "where": "agentic_core/api/comms.py between_gate, between_post and between_read (hold H67) before agentic_core/org/comms.py's A2A carrier; served by GET and POST /api/v1/org/{vsb_id}/between/{other} and drawn by components/org/BetweenChannel.tsx on the Messages page (G82, FU-2987)",
-   "condition": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, and the Owner's dated release",
+   "condition": "the solicitor's view on organisation channels (HQ9, as for H44), a post no longer costs more as its channel grows (FU-2816), the entity lane's switch set by the Owner, the applicability row uk-osa-user-to-user resolved by a professional's answer (an illegal-content risk assessment and a children's access assessment), and the Owner's dated release",
    "built": true,
    "status": "open",
    "hold_ids": [
@@ -522,7 +522,7 @@
     "GHSA-85c8-ppgw-ccpr"
    ],
    "scope": "not in the shipped product (the lock marks it a development package; the image that runs carries no Node): development only: vitest's worker pool, run by `vitest run` on the developer's machine and in CI; the advisories need a prototype pollution already inside the test process, and the pool's options come from vitest's own config",
-   "fix": "only through vitest@5.1.2 (a major version: breaking); no non-breaking patched version: tinypool's fixes are 2.1.2 (a major line from 1.1.1, the last 1.x), and vitest 2.x (2.1.9 is the last 2.x) and 3.x require tinypool ^1; checked against the npm registry on 2026-12-12 (G04 review 1)",
+   "fix": "fixed in the lock (2026-12-23): W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest 3.2.7 to 4.1.12 (with @vitest/* at 4.1.12; vitest 4 drops tinypool and vite-node), vite kept at 6.4.6; the lock written by npm (npm 11.21 made the vitest change, since npm 10.9 stops on vite 8's optional peers; npm 10.9's own install then left it unchanged); tsc reads node's types by name and one stand-in in HearYourself.test.tsx is typed as a plain function; tsc, the build and the full vitest suite pass",
    "built": true,
    "status": "open",
    "hold_ids": [],
@@ -532,7 +532,8 @@
     "evidence": "docs/DEPENDENCY_AUDIT.json (npm entries: tinypool, status fixed on 2026-12-23): W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest 3.2.7 to 4.1.12 (with @vitest/* at 4.1.12; vitest 4 drops tinypool and vite-node), vite kept at 6.4.6; the lock written by npm (npm 11.21 made the vitest change, since npm 10.9 stops on vite 8's optional peers; npm 10.9's own install then left it unchanged); tsc reads node's type",
     "commit": "56b97620 (G91, W3423: the lock round, vitest 3.2.7 to 4.1.12)",
     "marked_by": "G126 (P18.17, FU-3098): marked only; the item stays open until the Owner's dated sign-off"
-   }
+   },
+   "audit_status": "fixed"
   },
   {
    "what": "a critical advisory open on the npm package vitest",
@@ -541,10 +542,10 @@
    "condition": "the advisory fixed in the lock, or accepted by the Owner's dated record (scripts/dependency_audit.py --accept); and then the Owner's sign-off of this item",
    "holds": "every hold: a dependency ships with the whole platform, so a feature released on its own (OD-V11) waits on this item too",
    "advisories": [
-    "GHSA-5xrq-8626-4rwp"
+    "GHSA-82fw-gwwq-j7x9"
    ],
    "scope": "not in the shipped product (the lock marks it a development package; the image that runs carries no Node): development only: the critical one needs the Vitest UI server (`vitest --ui`), which nothing here starts (the scripts run `vitest run`); the mocker ones need a test file written to attack the runner",
-   "fix": "only through vitest@5.1.2 (a major version: breaking); no non-breaking patched version: GHSA-5xrq-8626-4rwp is fixed from 3.2.6 (a major line from 2.1.9, the last 2.x); 3.2.6 still installs tinypool ^1.1.1, so tinypool's two stay open until vitest 5; checked against the npm registry on 2026-12-12 (G04 review 1)",
+   "fix": "fixed in the lock (2026-12-23): W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest 3.2.7 to 4.1.12 (with @vitest/* at 4.1.12; vitest 4 drops tinypool and vite-node), vite kept at 6.4.6; the lock written by npm (npm 11.21 made the vitest change, since npm 10.9 stops on vite 8's optional peers; npm 10.9's own install then left it unchanged); tsc reads node's types by name and one stand-in in HearYourself.test.tsx is typed as a plain function; tsc, the build and the full vitest suite pass",
    "built": true,
    "status": "open",
    "hold_ids": [],
@@ -554,7 +555,8 @@
     "evidence": "docs/DEPENDENCY_AUDIT.json (npm entries: vitest, status fixed on 2026-12-23): W3423 (merged round G91, FU-2289), on the Owner's word of 23 Dec 2026 to change the lockfile for that one round: vitest 3.2.7 to 4.1.12 (with @vitest/* at 4.1.12; vitest 4 drops tinypool and vite-node), vite kept at 6.4.6; the lock written by npm (npm 11.21 made the vitest change, since npm 10.9 stops on vite 8's optional peers; npm 10.9's own install then left it unchanged); tsc reads node's type",
     "commit": "56b97620 (G91, W3423: the lock round, vitest 3.2.7 to 4.1.12)",
     "marked_by": "G126 (P18.17, FU-3098): marked only; the item stays open until the Owner's dated sign-off"
-   }
+   },
+   "audit_status": "fixed"
   },
   {
    "what": "the licence of every package in the shipped product read and classed",

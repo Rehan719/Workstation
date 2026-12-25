@@ -4554,21 +4554,21 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 9
+   "open_rows": 5
   },
   {
    "id": "P18.15",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 3
+   "open_rows": 1
   },
   {
    "id": "P18.16",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P18.17",
@@ -5204,7 +5204,7 @@
    "route": 1336,
    "route_group": 150,
    "step": 29,
-   "store": 287,
+   "store": 288,
    "volume": 1
   }
  },
@@ -5231,7 +5231,7 @@
   }
  },
  "retention": {
-  "rows": 287,
+  "rows": 288,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",

@@ -4420,6 +4420,26 @@
    "holds": "per record: the state (sent, answered or recorded), the pack's id and its digest, or the answer's sha256 (the file stays on the Owner's machine), or the question's id, its outcome and the Owner's own summary; the record's fingerprint, the Owner's attestation, release or withdrawal, when, and \"the Owner's command\"; no account, no name"
   },
   {
+   "store": "owner_own_accounts.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/auth/owner_accounts.py:store_path"
+   ],
+   "lives": [
+    "owner_own_accounts.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule: the Owner's dated record naming the Owner's own accounts (G136a, FU-3135), written only by the Owner's command on the machine (agentic_core/owner_records.py, kind owner-own-accounts), appended and never edited, a withdrawal a later record naming the fingerprint, and read by agentic_core/auth/owner_accounts.py for the core's gate (holds.core_refusal is not asked for the Owner's own accounts); no route, page, tester, reviewer, AI account or job writes it; it names the Owner's own accounts only, never another person's, so no erasure of another person's account reaches it",
+   "holds": "per record: each of the Owner's own accounts by its name and, once it exists, its account id; the record's fingerprint, the Owner's attestation, release or withdrawal, when, and \"the Owner's command\"; no other person"
+  },
+  {
    "store": "request_log.jsonl",
    "kind": "beside_a_store",
    "writer": [

@@ -220,6 +220,103 @@ def personal_shapes(text: Any) -> List[str]:
     return found
 
 
+#  G136a (FU-3248, FU-3160) - THE NAME SCREEN, shared beside the privacy screen above: the shapes of a person's name a
+#  short text holds, each NAMED, never echoed. The platform keeps no census of people's names (no tracked file may hold
+#  one), so the rule reads the SHAPES around a name, carefully, so that an ordinary description passes:
+#    (1) a title before a word: Mr, Mrs, Ms, Mx, Dr, Prof, Professor, Sir, Dame, Lord, Lady (any case but "ms", "miss"
+#        and "lord"/"lady" in lower case, which are ordinary words or units), the word after it not a small word;
+#    (2) a word that says a person did something to a thing or answered ("serviced by", "fitted by", "owned by",
+#        "spoke to", "ask for", "named", "called", "contact", ...) before two capitalised words that are not a firm's
+#        style (Ltd, Limited, plc, LLP, Inc, Co, Group, Services, ...): "serviced by Jo Bloggs", never "by Bosch";
+#  and, given `known` (the words the registers and the prepared questions use, lower case: outside_review's summary),
+#  a person's name typed wholly in lower case:
+#    (3) one or two words `known` never uses, before a word of speaking (says, advised, confirmed, ...) or after a cue
+#        ("spoke to", "per", "from", "according to", "asked", ...), or as the possessive of such a word;
+#    (4) exactly two words `known` never uses, neither inflected as English words are (-ed, -ing, -ly, -tion, ...),
+#        standing as a clause of their own (between the text's ends or punctuation): "jane smith." or "- jane smith,".
+#        A two-word fragment of ordinary words the registers never use ("minor tweak.") is refused by it too: the
+#        Owner writes it as a sentence ("a minor tweak is asked for"), which passes.
+#  WHAT IT CANNOT CATCH (said, not hidden): a capitalised name standing bare with no title or cue (it reads as a make or
+#  model's name); a lower-case name inside a longer clause with no cue or word of speaking around it; a name that is
+#  also a word the registers use ("will", "grace", "rose"); a single initial. The Owner's private-marker list (above)
+#  still catches the names it lists.
+_SMALL = frozenset(("the", "a", "an", "to", "of", "it", "this", "that", "these", "those", "any", "all", "each", "our",
+                    "your", "their", "its", "out", "on", "in", "for", "with", "and", "or", "but", "not",
+                    "no", "is", "was", "be", "as", "at", "so", "if", "we", "you", "they", "i", "me", "us",
+                    "them", "one", "who", "what", "which", "there", "here", "then", "than", "more", "most", "some",
+                    "none", "every", "both", "either", "neither", "own", "same", "such", "very", "too", "also", "only",
+                    "just", "now", "yet", "still", "again", "further", "by", "from", "per", "via"))
+_TITLE = re.compile(r"(?:(?<=[^A-Za-z])|^)(?:(?i:mr|mrs|mx|dr|prof|professor|sir|dame)|Ms|Miss|Lord|Lady)\.?\s+"
+                    r"([A-Za-z][A-Za-z'\-]+)")
+_FIRM = frozenset(("ltd", "limited", "plc", "llp", "inc", "co", "group", "services", "service", "solicitors",
+                   "chambers", "partners", "company", "corporation", "corp", "gmbh", "uk", "store", "stores", "shop"))
+_DID = (r"(?:serviced|repaired|fitted|installed|maintained|inspected|cleaned|checked|tested|signed|owned|lent|"
+        r"borrowed|given|looked\s+after|cared\s+for|answered|advised|reviewed|written)\s+(?:by|to)|belongs\s+to|"
+        r"spoke\s+(?:to|with)|speaking\s+(?:to|with)|ask\s+for|named|according\s+to|emailed|phoned|met\s+with")
+_CUE_CAPS = re.compile(r"(?i:\b(?:" + _DID + r"|called|contact))\s+([A-Z][a-z'\-]+)\s+([A-Z][A-Za-z'\-]+)")
+#  present-tense and plain past words of speaking only: a passive participle ("caution advised") is ordinary prose
+_SPEAK = ("says", "said", "thinks", "thought", "wrote", "writes", "replied", "replies", "agrees", "recommends",
+          "suggests", "explains", "believes", "feels", "considers", "warns", "doubts", "tells", "told", "confirms",
+          "advises", "answers", "notes", "states")
+_WORD = re.compile(r"[A-Za-z][A-Za-z'\-]*|[.,;:!?()\[\]\-\u2013\u2014\n]")
+_CUE_LOWER = re.compile(r"(?i)\b(?:" + _DID + r")\s+([a-z][a-z'\-]+)(?:\s+([a-z][a-z'\-]+))?")
+_INFLECTED = re.compile(r"(?:ed|ing|ly|tion|sion|ment|ness|ity|ous|ive|able|ible|ful|less|ise|ize|ance|ence)$")
+_POSSESSIVE = re.compile(r"(?i)\b([a-z][a-z\-]+)'s\b")
+
+
+def person_name_shapes(text: Any, known: Optional[set] = None) -> List[str]:
+    """THE NAME SCREEN (G136a; FU-3248, FU-3160): the shapes of a person's name `text` holds, named, never echoed. See
+    the rules above and what they cannot catch. `known`, when given, is the set of lower-case words the text's own
+    context uses (outside_review: the registers and the prepared questions), which turns on rules (3) and (4)."""
+    text = str(text or "")
+    found: List[str] = []
+
+    def add(what: str) -> None:
+        if what not in found:
+            found.append(what)
+    for m in _TITLE.finditer(text):
+        if m.group(1).lower() not in _SMALL:
+            add("a person's name after a title (Mr, Mrs, Dr, ...)")
+            break
+    for m in _CUE_CAPS.finditer(text):
+        if m.group(2).lower() not in _FIRM and m.group(1).lower() not in _SMALL:
+            add("a person's name after a word that says a person acted (serviced by, spoke to, named, ...)")
+            break
+    if known is None:
+        return found
+    kn = {w.lower() for w in known} | _SMALL
+
+    def unknown(w) -> bool:
+        return bool(w) and w.lower() not in kn and w.lower() not in _SPEAK and w.isalpha()
+    toks = _WORD.findall(text)
+    words = [t for t in toks]
+    for n, t in enumerate(words):
+        if t.lower() in _SPEAK and t[:1].islower() and n >= 1:
+            prev = [w for w in words[max(0, n - 2):n]]
+            if prev and unknown(prev[-1]) and prev[-1][:1].islower() and (
+                    len(prev) == 1 or not prev[0][:1].isalpha() or unknown(prev[0]) or prev[0].lower() in _SMALL):
+                add("a person's name in lower case before a word of speaking (says, advised, ...)")
+                break
+    for m in _CUE_LOWER.finditer(text):
+        a, b = m.group(1), m.group(2)
+        if a[:1].islower() and unknown(a) and (b is None or unknown(b) or b.lower() in kn):
+            add("a person's name in lower case after a word that says a person acted (spoke to, per, from, ...)")
+            break
+    for m in _POSSESSIVE.finditer(text):
+        if m.group(1)[:1].islower() and unknown(m.group(1)):
+            add("a person's name in lower case as a possessive (someone's view)")
+            break
+    clause: List[str] = []
+    for t in words + ["."]:
+        if t[:1].isalpha():
+            clause.append(t)
+            continue
+        if len(clause) == 2 and all(w[:1].islower() and unknown(w) and not _INFLECTED.search(w) for w in clause):
+            add("two words the registers never use, standing alone in lower case: a name's shape")
+        clause = []
+    return found
+
+
 def provenance_of(rec: dict) -> str:
     """The sentence a drafted row's why opens with, built from the record, never from a body."""
     label = _label_of(rec.get("form_role")) or "general"

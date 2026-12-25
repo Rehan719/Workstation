@@ -68572,6 +68572,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:owner_own_accounts.json",
+   "kind": "store",
+   "owner": "agentic_core/auth/owner_accounts.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#owner_own_accounts.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/auth/owner_accounts.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:owner_release_manifests.json",
    "kind": "store",
    "owner": "agentic_core/holds.py",
@@ -76434,6 +76465,7 @@
      "module:agentic_core/auth/entity_service.py",
      "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/names.py",
+     "module:agentic_core/auth/owner_accounts.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/review_accounts.py",
      "module:agentic_core/auth/sign_in_days.py",
@@ -82631,6 +82663,7 @@
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/names.py",
+     "agentic_core/auth/owner_accounts.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
      "agentic_core/auth/second_factor.py",
@@ -82731,6 +82764,17 @@
     ],
     "stores": [
      "store:outside_signin.json"
+    ]
+   },
+   {
+    "file": "agentic_core/auth/owner_accounts.py",
+    "is": null,
+    "imports": [
+     "agentic_core/config.py",
+     "agentic_core/holds.py"
+    ],
+    "stores": [
+     "store:owner_own_accounts.json"
     ]
    },
    {
@@ -85701,7 +85745,8 @@
     "is": null,
     "imports": [
      "agentic_core/holds.py",
-     "agentic_core/ivva/evidence.py"
+     "agentic_core/ivva/evidence.py",
+     "agentic_core/ivva/outside_review.py"
     ],
     "stores": []
    },
@@ -88220,6 +88265,7 @@
      "agentic_core/ai/transcript_client.py",
      "agentic_core/api/_review_calibration.py",
      "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/owner_accounts.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
      "agentic_core/ivva/outside_review.py",

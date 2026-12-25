@@ -238,6 +238,26 @@ def hold_readiness(hid: str, r: dict, items: List[tuple], matrix: dict, index: I
             "acts": "IVVA prepares this pack; only the Owner releases a hold"}
 
 
+def request_ids(packs: List[dict], matrix: dict) -> Dict[str, List[str]]:
+    """G136a (FU-3246) - each hold's outside-review question ids (G124, agentic_core/ivva/outside_review.py), the
+    questions whose `unblocks` names it (or every hold). They are derived from the SAME inputs this render reads (the
+    matrix's rows and these packs, in memory): neither the rendered docs/assurance/REVIEW_REQUESTS.json nor a previous
+    render of this file is read, so there is no cycle between the two renders (outside_review reads this render, never
+    its requests). The touch census, the sources and the IP pack only add evidence and the IP questions, which unblock
+    no hold, so they are not read here."""
+    from agentic_core.ivva import outside_review as OR     # imported here: outside_review imports this module
+    t = {"register": {"rows": list(matrix.values())}, "touch": {}, "sources": {}, "ip": {},
+         "readiness": {"holds": packs}}
+    qs, _in_house = OR.questions(t)
+    every = [p["id"] for p in packs]
+    out: Dict[str, List[str]] = {}
+    for q in qs:
+        hs = (q.get("unblocks") or {}).get("holds")
+        for h in (every if hs == "every" else hs or []):
+            out.setdefault(h, []).append(q["id"])
+    return {h: sorted(set(v)) for h, v in out.items()}
+
+
 # ── the scholar items as review packs bound to a digest ────────────────────────────────────────────────────────
 SCHOLAR_KEYS = ("what", "where", "review", "hold_ids", "built", "stays_held")
 
@@ -275,6 +295,9 @@ def build(index: Iterable[dict] = (), root: pathlib.Path = ROOT, commit: Optiona
     said = {hid: H.hold_release_refusals([hid]) for hid in table}
     common = sorted(set.intersection(*[set(v) for v in said.values()])) if said else []
     packs = [hold_readiness(hid, r, items, matrix, index, root, commit, said[hid], common) for hid, r in table.items()]
+    asks = request_ids(packs, matrix)            # G136a (FU-3246) - the outside-review questions that unblock each
+    for p in packs:
+        p["requests"] = asks.get(p["id"], [])
     every = [_item_view(i, g, "", matrix, sch_) for i, g, sch_ in items if g is None]
     sch = [scholar_pack(n, i) for n, i in enumerate(scholar, 1)]
     doc = {"about": ("G122 (P18.15): IVVA's hold-release preparation, rendered by scripts/hold_readiness.py from the "
