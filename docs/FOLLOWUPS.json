@@ -53299,11 +53299,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3460",
       "note": "",
       "slot_source": "P18.9 is G115a's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G115a (W3460, landed 2026-12-25): built, review 2 PASS; its ACCEPT held by test_g115a_fu3155_archetypes_differ_and_name_only_their_modules (S/plan/G115a.blinds.md) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3156",
@@ -53317,11 +53322,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3460",
       "note": "",
       "slot_source": "P18.9 is G115a's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G115a (W3460, landed 2026-12-25): built, review 2 PASS; its ACCEPT held by test_g115a_fu3156_the_appointments_kit_is_the_business_own_installable_app and test_g115a_fu3156_approved_is_the_owners_record_and_drafts_are_marked Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3157",
@@ -53335,11 +53345,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3460",
       "note": "",
       "slot_source": "P18.9 is G115a's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G115a (W3460, landed 2026-12-25): built, review 2 PASS; its ACCEPT held by test_g115a_fu3157_the_catalogue_and_orders_kit_takes_no_payment Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3158",
@@ -53353,11 +53368,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3460",
       "note": "",
       "slot_source": "P18.9 is G115a's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G115a (W3460, landed 2026-12-25): built, review 2 PASS; its ACCEPT held by test_g115a_fu3158_a_planted_fetch_is_refused_and_nothing_is_written Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3159",
@@ -53371,10 +53391,33 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.9",
+      "status": "done",
+      "closed_by": "W3460",
+      "note": "",
+      "slot_source": "P18.9 is G115a's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G115a (W3460, landed 2026-12-25): built, review 2 PASS (its two fixes: coverage read from the page's own data; a \"<!--\" record keeps the data JSON); its ACCEPT held by test_g115a_fu3159_coverage_is_measured_from_the_bytes_written and test_g115a_review2_ Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3161",
+      "title": "The IP and licence pack refuses on the real repository because two commits changed LICENSE (6c3080b0 and 30b00b38); it must report both, dated, rather than refuse",
+      "why": "Found on PR 500's CI (wave 4 batches A and B, 25 Dec 2026): G128's generator of the IP and licence pack handles only one LICENSE boundary, so on the real repository, where two commits changed LICENSE (6c3080b0 and 30b00b38), it refuses instead of reporting. ACCEPT: on a history with two LICENSE changes the pack reports both, each with its commit and date, and refuses nothing; a guard drives a made-up repository with two LICENSE changes, red with the single-boundary reading.",
+      "source": "PR 500 CI (wave 4 batch C landing, 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "scripts/ip_licence_pack.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.16",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P18.9 is G115a's item (chartered by G106); placeholder id, renumbered at the landing",
+      "slot_source": "P18.16 is G128's item (the IP and licence pack); the coordinator's row, added at wave 4 batch C's landing",
       "tier": 2
     }
   ],

@@ -64,7 +64,7 @@ def _gen(client, vid, surface):
 
 
 # ══ FU-3155: archetypes, each naming only the modules it needs ═══════════════════════════════════════════════════
-def test_g115a_fu5400_archetypes_differ_and_name_only_their_modules():
+def test_g115a_fu3155_archetypes_differ_and_name_only_their_modules():
     from agentic_core.vbs import kits
     got = {k: kits.archetype(_rec(c)) for k, c in
            (("studio", STUDIO), ("bakery", BAKERY), ("tools", TOOLS), ("courses", COURSES))}
@@ -93,7 +93,7 @@ def test_g115a_fu5400_archetypes_differ_and_name_only_their_modules():
 
 
 # ══ FU-3156 / FU-3158: the appointments kit, generated client-side, installable, no network call ══════════════════
-def test_g115a_fu5401_the_appointments_kit_is_the_business_own_installable_app(client):
+def test_g115a_fu3156_the_appointments_kit_is_the_business_own_installable_app(client):
     from agentic_core.vbs import kits
     vid = _establish(client, STUDIO, "Calm Hands Studio")
     m = _gen(client, vid, "mobile")
@@ -129,7 +129,7 @@ def test_g115a_fu5401_the_appointments_kit_is_the_business_own_installable_app(c
 
 
 # ══ FU-3157: the catalogue-and-orders kit; payment not available ═════════════════════════════════════════════════
-def test_g115a_fu5402_the_catalogue_and_orders_kit_takes_no_payment(client):
+def test_g115a_fu3157_the_catalogue_and_orders_kit_takes_no_payment(client):
     from agentic_core.vbs import kits
     vid = _establish(client, BAKERY, "Sourdough Corner")
     m = _gen(client, vid, "mobile")
@@ -144,7 +144,7 @@ def test_g115a_fu5402_the_catalogue_and_orders_kit_takes_no_payment(client):
 
 
 # ══ FU-3156: the entity's real approved information; a draft is marked as a draft; the floor is never shown ══════
-def test_g115a_fu5401_approved_is_the_owners_record_and_drafts_are_marked(client):
+def test_g115a_fu3156_approved_is_the_owners_record_and_drafts_are_marked(client):
     from agentic_core.api import vsb
     from agentic_core.vbs import kits
     vid = _establish(client, STUDIO, "Marked Drafts Studio")
@@ -176,7 +176,7 @@ def test_g115a_fu5401_approved_is_the_owners_record_and_drafts_are_marked(client
 
 
 # ══ FU-3159: coverage measured from the written output ═══════════════════════════════════════════════════════════
-def test_g115a_fu5404_coverage_is_measured_from_the_bytes_written(client, monkeypatch):
+def test_g115a_fu3159_coverage_is_measured_from_the_bytes_written(client, monkeypatch):
     from agentic_core.api import vsb
     from agentic_core.vbs import kits
     a = _establish(client, STUDIO)
@@ -201,7 +201,7 @@ def test_g115a_fu5404_coverage_is_measured_from_the_bytes_written(client, monkey
 
 
 # ══ FU-3158: a kit carrying a network call is refused, nothing written ═══════════════════════════════════════════
-def test_g115a_fu5403_a_planted_fetch_is_refused_and_nothing_is_written(client, monkeypatch):
+def test_g115a_fu3158_a_planted_fetch_is_refused_and_nothing_is_written(client, monkeypatch):
     from agentic_core.vbs import kits
     vid = _establish(client, BAKERY)
     monkeypatch.setattr(kits, "KIT_JS", kits.KIT_JS.replace("'use strict';", "'use strict'; fetch('/x');"))
