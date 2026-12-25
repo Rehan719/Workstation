@@ -16626,8 +16626,8 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       test_g108a_fu3166_nothing_contacts_anyone_and_a_real_party_is_refused and review 1's contact detail however
       written (test_g108ar1_); (6) test_g108b_fu3185_every_measure_is_labelled_and_none_is_invented,
       test_g108b_fu3187_a_benchmark_carries_its_source_and_date_and_nothing_is_fetched and review 1's benchmark that
-      names one of the fifteen measures only (test_g108br1_). The rows FU-3162..3166 (W3461), FU-3184..3188 (W3465), FU-3189, FU-3212 and the charter row
-      FU-3077 closed under W3470. The 22 Nov ruling (no investor material) holds in the bdp engine too, closed at
+      names one of the fifteen measures only (test_g108br1_). The rows FU-3162..3166 (W3461), FU-3184..3188
+      (W3465), FU-3189, FU-3212 and the charter row FU-3077 closed under W3470. The 22 Nov ruling (no investor material) holds in the bdp engine too, closed at
       the landing: test_g108c_landing_no_generated_bd_or_bdp_text_says_investor. The registers it joined: its
       routes with a second path parameter are named with their tests by test_w1207_. Marked done W3470.
  P18.3 ✅ DONE W3458 EACH ENTITY'S ORGANISATION IS DESIGNED FOR IT AT BIRTH, AND RE-READ AS IT GROWS.
