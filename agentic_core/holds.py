@@ -252,12 +252,14 @@ def confirmed_fields(row) -> dict:
 
 def field_confirmation_refusal(user) -> "str | None":
     """None only for the Owner as a person at their own session; else the fixed sentence. Machine names, service and
-    agent identities and an issued key are refused whether sign-in is on or off."""
-    from agentic_core.auth import owner_ids
+    agent identities, a loop principal (or a request acting as one) and an issued key are refused, sign-in on or off."""
+    from agentic_core.auth import loop_principals, owner_ids
     if not isinstance(user, dict):
         return FIELD_NOT_PERSON
     if (owner_ids.person_refusal(user) or str(user.get("username") or "").lower() in owner_ids.MACHINE_NAMES
-            or user.get("account_kind") in owner_ids.NOT_PERSON_KINDS or owner_ids.request_via_key()):
+            or user.get("account_kind") in owner_ids.NOT_PERSON_KINDS or owner_ids.request_via_key()
+            #  G137b review: a loop principal (its role, or a request acting as one) is refused with sign-in off too
+            or user.get("role") == loop_principals.LOOP_ROLE or loop_principals.acting() is not None):
         return FIELD_NOT_PERSON
     if not owner_ids._signed_in():                      # sign-in off: the one person is the Owner
         return None

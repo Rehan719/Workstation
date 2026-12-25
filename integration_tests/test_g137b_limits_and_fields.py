@@ -186,6 +186,16 @@ def test_g137b_fu3107_only_the_owner_at_their_own_session_confirms(monkeypatch, 
     with pytest.raises(PermissionError):
         H.confirm_field(owner, row, "customer_group", REC)
     monkeypatch.setattr(owner_ids, "request_via_key", lambda: False)
+    #  review: a loop principal's role, or a request acting as one, is refused with sign-in off as well
+    from agentic_core.auth import loop_principals
+    with pytest.raises(PermissionError):
+        H.confirm_field({**owner, "role": loop_principals.LOOP_ROLE}, row, "customer_group", REC)
+    tok = loop_principals._ACTING.set({"role": "builder"})
+    try:
+        with pytest.raises(PermissionError):
+            H.confirm_field(owner, row, "customer_group", REC)
+    finally:
+        loop_principals._ACTING.reset(tok)
     if signed_in:
         with pytest.raises(PermissionError, match="only the Owner"):
             H.confirm_field({**owner, "account_id": "u-other", "user_id": "u-other"}, row, "customer_group", REC)
