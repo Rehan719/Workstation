@@ -381,6 +381,7 @@ async def business_development_plan(vsb_id: str, body: BdPlanIn, user: dict | No
     scope, _vsb, u = _bd_scope108(vsb_id, user)
     return {"figure": _bd108(bm.add_plan_figure, scope, body.model_dump(), u), "said": bm.YOURS}
 
+
 #  ══ G117 (P18.11; FU-3190..FU-3192) - AN ENTITY'S VITAL SIGNS FROM ITS OWN RECORDS (agentic_core/organism/vitals.py) ═
 #  Read by whoever may reach the entity (G109's entity_for_caller: its owner, or an administrator who reaches it); every
 #  other caller is answered exactly as for an id that names nothing (404). A setpoint is stated only by the entity's
