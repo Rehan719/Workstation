@@ -373,6 +373,8 @@ def erase_hook(name, acct) -> int:
         with store_lock(_store()):
             d = read_all()
             for c in d["commissions"].values():
+                if isinstance(c, dict) and _erase_bd(c, keys):
+                    n += 1                               # review 1 (G108a): an opportunity's path, erased with them
                 if not isinstance(c, dict) or c.get("opened_by") not in keys:
                     continue
                 c["need"] = dict(c.get("need") or {}, what="[erased]", evidence="[erased]")
@@ -391,6 +393,35 @@ def erase_hook(name, acct) -> int:
         from agentic_core.retention import Refused as _R
         raise _R(f"the commission store could not be read whole ({str(exc.detail)[:120]})") from None
     return n
+
+
+def _erase_bd(c: Dict[str, Any], keys: set) -> bool:
+    """Review 1 (G108a; FU-3163) - a business development opportunity's path holds each mover's account id, their
+    evidence (their own words) and the made-up parties they named. Erased with them: on every move they made (on an
+    entity's, its founder makes every move), the evidence and the parties' names become "[erased]" and the account id
+    "an erased account"; the proposer's id too, and, on Workstation's own, the need they opened it with. Nothing is
+    deleted. Returns whether anything changed."""
+    bd = c.get("bd")
+    if not isinstance(bd, dict):
+        return False
+    pr = c.get("principals") if isinstance(c.get("principals"), dict) else {}
+    founder = c.get("opened_by") in keys
+    changed = False
+    for role, pid in list(pr.items()):
+        if pid in keys:
+            if role == "proposer" and c.get("scope") == "platform":
+                c["need"] = dict(c.get("need") or {}, what="[erased]", evidence="[erased]")
+            pr[role] = ERASED
+            changed = True
+    for h in bd.get("history") or []:
+        if isinstance(h, dict) and (founder or h.get("principal_id") in keys):
+            h["evidence"] = "[erased]"
+            h["parties"] = [dict(p, name="[erased]") if isinstance(p, dict) and "name" in p else p
+                            for p in h.get("parties") or []]
+            if h.get("principal_id") in keys:
+                h["principal_id"] = ERASED
+            changed = True
+    return changed and not founder                       # a founder's commission is counted once, below
 
 
 def _not_found(cid: str) -> HTTPException:

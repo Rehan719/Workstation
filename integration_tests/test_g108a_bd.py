@@ -331,3 +331,31 @@ def test_g108a_isolation_another_person_meets_an_unknown_ids_answer(client, monk
         assert r.status_code == 404
     finally:
         _done(W)
+
+
+# ══ review 1 (G108a): erased with the person; a contact detail however it is written ════════════════════════════════
+def test_g108ar1_an_opportunitys_path_is_erased_with_the_person_who_moved_it(client, stores):
+    from agentic_core.api import commissions as cm
+    from agentic_core.org import bd
+    vid = _establish(client, BAKERY)
+    v = _load(vid)
+    who = {"user_id": "u-g108ar1-made-up", "username": "g108ar1-made-up"}
+    c = bd.open_opportunity(vid, v, "a made-up opportunity", "made-up words of the person", who,
+                            inline=[{"name": "a made-up household", "made_up": True}])
+    bd.move(vid, v, c["id"], "signals", "opportunity", "cascade_cbdo", "more made-up words", who)
+    pc = bd.open_opportunity(bd.PLATFORM, None, "a made-up signal for Workstation", "made-up words", who)
+    assert cm.erase_hook(who["username"], who) >= 2
+    d = cm.read_all()["commissions"]
+    blob = json.dumps([d[c["id"]], d[pc["id"]]])
+    for kept in ("u-g108ar1-made-up", "made-up words", "a made-up household"):
+        assert kept not in blob, kept
+    assert d[c["id"]]["bd"]["step"] == "opportunity" and len(d[c["id"]]["bd"]["history"]) == 2   # nothing deleted
+
+
+def test_g108ar1_a_contact_detail_is_refused_however_it_is_written(client, stores):
+    vid = _establish(client, BAKERY)
+    for ev in ("ring 07700/900123", "write to someone\uff20example.org", "see example.org/page",
+               "ring \uff10\uff17\uff17\uff10\uff10 \uff19\uff10\uff10\uff11\uff12\uff13"):
+        r = _open(client, vid, what=f"made-up {uuid.uuid4().hex[:4]}", evidence=ev)
+        assert r.status_code == 422 and r.json()["detail"]["refused"] == "CONTACT_DETAIL", (ev, r.text[:200])
+    assert _open(client, vid).status_code == 200

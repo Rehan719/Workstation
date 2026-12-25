@@ -44,6 +44,7 @@ import hashlib
 import json
 import re
 import time
+import unicodedata
 from typing import Any, Dict, List, Optional
 
 PLATFORM = "platform"
@@ -102,7 +103,10 @@ NOT_AUTHORISED = ("No person's authorisation stands on this opportunity's path a
                   "owner's authorisation moves. Nothing was written.")
 SERVED_BY = "deterministic rules over the entity's own record; no model is called"
 TEXT_MOST = 500
-_CONTACT = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+|https?://|www\.|\+?\d[\d\s().-]{7,}\d", re.I)
+#  review 1 (G108a) - read after NFKC folding (a full-width at sign or digit is the same contact detail), a number
+#  split by slashes is a telephone number, and a bare domain (with or without a path) is a link
+_CONTACT = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+|https?://|www\.|\+?\d[\d\s()./-]{7,}\d"
+                      r"|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|co|uk|info|biz|app|dev|ai|me)\b", re.I)
 
 
 class Refused(Exception):
@@ -193,7 +197,7 @@ def _text(v: Any, need: bool = True) -> Optional[str]:
     t = " ".join(str(v or "").split())
     if (need and not t) or len(t) > TEXT_MOST:
         raise Refused(422, "EVIDENCE", f"Evidence of 1 to {TEXT_MOST} characters is needed. Nothing was written.")
-    if _CONTACT.search(t):
+    if _CONTACT.search(unicodedata.normalize("NFKC", t)):
         raise Refused(422, "CONTACT_DETAIL", NO_CONTACT)
     return t or None
 
