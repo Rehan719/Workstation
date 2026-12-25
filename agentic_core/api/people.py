@@ -331,6 +331,7 @@ def platform_roster_seats() -> List[Dict[str, Any]]:
 
 def _ratified_record(cca_id: str, seat_id: str, op: str) -> Dict[str, Any]:
     from agentic_core.api import change_control as _cca
+    from agentic_core.auth.testers import DECISION_COUNTED as _DC136
     c = _cca._load_change(str(cca_id)) if _cca._valid_cca_id(str(cca_id or "")) else None
     why = None
     if not isinstance(c, dict):
@@ -347,6 +348,11 @@ def _ratified_record(cca_id: str, seat_id: str, op: str) -> Dict[str, Any]:
         why = f"Record {cca_id} is not ratified by the Board on the Owner's direction."
     elif f"platform_roster:{seat_id}:{op}" not in [str(a) for a in (c.get("affected_systems") or [])]:
         why = f"Record {cca_id} does not name this change (platform_roster:{seat_id}:{op})."
+    elif any(isinstance(d, dict) and d.get(_DC136) is not None and d.get(_DC136) is not True
+             for d in (c, c.get("board_ratification"))):
+        #  G136c review 1 - an approval or a ratification an AI tester's account made is no decision (G103): the
+        #  implement step refuses it, and so does the roster
+        why = f"Record {cca_id} was decided by an AI tester's account, which is no one's decision."
     if why:
         raise RosterRefused(ROSTER_RECORD_NEEDED.format(why=why))
     return c

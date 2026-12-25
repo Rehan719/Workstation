@@ -304,3 +304,41 @@ def test_g136c_fu3217b_the_trees_ivva_node_reads_ivvas_runs_read_only_and_the_id
     view = _src(VIEW)
     assert "<li key={i}>{p.said}{p.revoked ? ' (revoked)' : ''}</li>" in view and "p.role" not in view
     _contrast([TREE, VIEW, ACTS])
+
+
+# ══ G136c review 1: an AI tester's account, or a decision one made, applies no roster change (G103) ════════════════
+def test_g136c_review1_an_ai_testers_account_or_its_ratification_applies_no_roster_change(client, monkeypatch, tmp_path):
+    from agentic_core.api import change_control as cca
+    from agentic_core.api import people
+    from agentic_core.auth import core, testers
+    W = _world(client, monkeypatch, tmp_path, "g136cr")
+    H = W["H"]
+    path = tmp_path / "platform_roster.json"
+    monkeypatch.setattr(people, "_platform_roster_path", lambda: path)
+    seat = "coe_design"
+    url = f"/api/v1/org/platform/roster/{seat}"
+    mark = testers.decision_mark({testers.TESTER_ROLE_FIELD: testers.OWNER_ROLE})
+    try:
+        #  a ratification (or an approval) an AI tester's account made is no decision: refused, nothing written
+        for where in ("record", "board_ratification"):
+            tid = _roster_record([f"platform_roster:{seat}:retire"])
+            c = cca._load_change(tid)
+            (c if where == "record" else c["board_ratification"]).update(mark)
+            cca._save_change(c)
+            r = client.post(url, headers=H["adm"], json={"op": "retire", "typed": seat, "cca_id": tid})
+            assert r.status_code == 409 and "AI tester" in r.text, (where, r.text[:200])
+        assert not path.exists()
+        #  an AI tester's made-up account with the administrator's role, even with a good record: refused 403
+        ok = _roster_record([f"platform_roster:{seat}:retire"])
+        users = core._load_users()
+        users["admin"][testers.SYNTHETIC] = True
+        core._save_users(users)
+        r = client.post(url, headers=H["adm"], json={"op": "retire", "typed": seat, "cca_id": ok})
+        assert r.status_code in (401, 403), r.text[:200]
+        users = core._load_users()
+        users["admin"].pop(testers.SYNTHETIC)
+        core._save_users(users)
+        assert not path.exists()
+        assert _got(client.post(url, headers=H["adm"], json={"op": "retire", "typed": seat, "cca_id": ok}))["applied"]
+    finally:
+        _done(W)

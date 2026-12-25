@@ -1544,6 +1544,9 @@ async def apply_platform_roster(seat_id: str, body: RosterApplyIn, user: dict | 
     why = owner_ids.person_refusal(u)
     if why:
         raise HTTPException(status_code=403, detail=why)
+    from agentic_core.auth import testers
+    if not testers.counts_as_decision(u):              # G136c review 1 - an AI tester's account is no person (G103)
+        raise HTTPException(status_code=403, detail=owner_ids.PERSON_ONLY)
     sid = str(seat_id)[:64]
     if body.typed != sid:
         raise HTTPException(status_code=422, detail=ROSTER_TYPED_REFUSED)
