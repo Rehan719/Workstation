@@ -5386,6 +5386,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/org/{vsb_id}/bd",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/bd",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/bd",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/org/{vsb_id}/between/{other}",
    "kind": "route",
    "owner": "agentic_core.api.comms",
@@ -5615,6 +5637,28 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/org/{vsb_id}/design",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/org/{vsb_id}/duties",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#GET /api/v1/org/{vsb_id}/duties",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/org/{vsb_id}/duties",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -11244,6 +11288,28 @@
    ],
    "exists": true,
    "reached": "GET /api/v1/vsb/{vsb_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/vsb/{vsb_id}/app-kit",
+   "kind": "route",
+   "owner": "agentic_core.api.vsb",
+   "sources": [
+    "agentic_core/api/vsb.py#GET /api/v1/vsb/{vsb_id}/app-kit",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/vsb/{vsb_id}/app-kit",
    "executes": "not run here",
    "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
    "verified": [
@@ -18515,6 +18581,46 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/org/{vsb_id}/bd",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/bd",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/bd",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/bd/{commission_id}/move",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/bd/{commission_id}/move",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/bd/{commission_id}/move",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/org/{vsb_id}/between/{other}",
    "kind": "route",
    "owner": "agentic_core.api.comms",
@@ -18885,6 +18991,46 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/org/{vsb_id}/design/roles/{seat_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/duties/file",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/duties/file",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/duties/file",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/org/{vsb_id}/hub-handoffs/assign",
+   "kind": "route",
+   "owner": "agentic_core.api.org",
+   "sources": [
+    "agentic_core/api/org.py#POST /api/v1/org/{vsb_id}/hub-handoffs/assign",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/org/{vsb_id}/hub-handoffs/assign",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -24094,6 +24240,26 @@
    "nature_basis": "the endpoint of resource:vsb_spawn: the fabric has no handler branch for it: composing it adds a prompt stage to the swarm and does not run its engine (instrument_cell.availability, prompt_stage_only)"
   },
   {
+   "id": "route:POST /api/v1/vsb/{vsb_id}/app-archetype",
+   "kind": "route",
+   "owner": "agentic_core.api.vsb",
+   "sources": [
+    "agentic_core/api/vsb.py#POST /api/v1/vsb/{vsb_id}/app-archetype",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/vsb/{vsb_id}/app-archetype",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/vsb/{vsb_id}/board-pack",
    "kind": "route",
    "owner": "agentic_core.api.vsb",
@@ -24364,6 +24530,26 @@
    ],
    "exists": true,
    "reached": "POST /api/v1/vsb/{vsb_id}/name",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/vsb/{vsb_id}/offer",
+   "kind": "route",
+   "owner": "agentic_core.api.vsb",
+   "sources": [
+    "agentic_core/api/vsb.py#POST /api/v1/vsb/{vsb_id}/offer",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/vsb/{vsb_id}/offer",
    "executes": "not run here",
    "verified": [
     "test_w1075_"
@@ -41859,7 +42045,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 416 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 417 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42063,6 +42249,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.w2704.test.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/kits/EntityKits.test.ts",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/pageSignIn.test.tsx",
@@ -54408,7 +54595,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 434 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 435 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54617,6 +54804,7 @@
     "apps/workstation-superapp/src/hooks/useResilientWebSocket.w2704.test.ts",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2704.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
+    "apps/workstation-superapp/src/kits/EntityKits.test.ts",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.test.tsx",
     "apps/workstation-superapp/src/lib/agui.test.ts",
@@ -72538,6 +72726,7 @@
      "module:agentic_core/migration/mandate.py",
      "module:agentic_core/migration/spec.py",
      "module:agentic_core/molecular/work_budget.py",
+     "module:agentic_core/org/bd.py",
      "module:agentic_core/org/design.py",
      "module:agentic_core/org/genesis_hook.py",
      "module:agentic_core/organism/biobus.py",
@@ -73403,7 +73592,7 @@
    "id": "route_group:agentic_core/api/org.py",
    "kind": "route_group",
    "owner": "agentic_core.api.org",
-   "what": "59 route path(s) whose handlers are written in agentic_core/api/org.py",
+   "what": "64 route path(s) whose handlers are written in agentic_core/api/org.py",
    "sources": [
     "agentic_core/api/org.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73422,6 +73611,7 @@
      "module:agentic_core/live/rooms.py",
      "module:agentic_core/org/ai_participant.py",
      "module:agentic_core/org/assignments.py",
+     "module:agentic_core/org/bd.py",
      "module:agentic_core/org/challenges.py",
      "module:agentic_core/org/comms.py",
      "module:agentic_core/org/design.py",
@@ -73435,8 +73625,11 @@
      "module:agentic_core/org/mentoring.py",
      "module:agentic_core/org/observations.py",
      "module:agentic_core/org/pathways.py",
+     "module:agentic_core/org/role_duties.py",
      "module:agentic_core/org/role_run.py",
      "module:agentic_core/org/view.py",
+     "route_group:agentic_core/api/agent_hub.py",
+     "route_group:agentic_core/api/commissions.py",
      "route_group:agentic_core/api/comms.py",
      "route_group:agentic_core/api/people.py",
      "route_group:agentic_core/api/swarm.py",
@@ -75329,7 +75522,7 @@
    "id": "route_group:agentic_core/api/vsb.py",
    "kind": "route_group",
    "owner": "agentic_core.api.vsb",
-   "what": "34 route path(s) whose handlers are written in agentic_core/api/vsb.py",
+   "what": "37 route path(s) whose handlers are written in agentic_core/api/vsb.py",
    "sources": [
     "agentic_core/api/vsb.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -75384,6 +75577,7 @@
      "route_group:agentic_core/api/deliverables.py",
      "route_group:agentic_core/api/genesis.py",
      "route_group:agentic_core/api/law.py",
+     "route_group:agentic_core/api/people.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "route_group:agentic_core/api/review_options.py",
      "route_group:agentic_core/api/swarm.py",
@@ -80132,6 +80326,7 @@
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
      "agentic_core/molecular/work_budget.py",
+     "agentic_core/org/bd.py",
      "agentic_core/org/design.py",
      "agentic_core/org/genesis_hook.py",
      "agentic_core/organism/biobus.py",
@@ -80561,6 +80756,8 @@
     "file": "agentic_core/api/org.py",
     "is": "route_group:agentic_core/api/org.py",
     "imports": [
+     "agentic_core/api/agent_hub.py",
+     "agentic_core/api/commissions.py",
      "agentic_core/api/comms.py",
      "agentic_core/api/people.py",
      "agentic_core/api/swarm.py",
@@ -80574,6 +80771,7 @@
      "agentic_core/live/share_routes.py",
      "agentic_core/org/ai_participant.py",
      "agentic_core/org/assignments.py",
+     "agentic_core/org/bd.py",
      "agentic_core/org/challenges.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/design.py",
@@ -80587,6 +80785,7 @@
      "agentic_core/org/mentoring.py",
      "agentic_core/org/observations.py",
      "agentic_core/org/pathways.py",
+     "agentic_core/org/role_duties.py",
      "agentic_core/org/role_run.py",
      "agentic_core/org/view.py"
     ],
@@ -81522,6 +81721,7 @@
      "agentic_core/api/deliverables.py",
      "agentic_core/api/genesis.py",
      "agentic_core/api/law.py",
+     "agentic_core/api/people.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/review_options.py",
      "agentic_core/api/swarm.py",
@@ -86774,12 +86974,30 @@
      "agentic_core/org/comms.py",
      "agentic_core/org/design.py",
      "agentic_core/org/envelope.py",
+     "agentic_core/org/learning.py",
      "agentic_core/org/meetings.py",
+     "agentic_core/org/role_duties.py",
      "agentic_core/org/role_run.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/assignments.py:_path"
     ]
+   },
+   {
+    "file": "agentic_core/org/bd.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/people.py",
+     "agentic_core/api/swarm.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/customers/records.py",
+     "agentic_core/economy/price_catalogue.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/role_run.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/org/challenges.py",
@@ -86825,6 +87043,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/org/learning.py",
      "agentic_core/org/meetings.py",
      "agentic_core/org/role_run.py",
      "agentic_core/taxonomy.py"
@@ -86884,6 +87103,17 @@
     "stores": [
      "store:computed:agentic_core/org/knowledge.py:_path"
     ]
+   },
+   {
+    "file": "agentic_core/org/learning.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/commissions.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/knowledge.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/org/live_meetings.py",
@@ -86969,7 +87199,9 @@
      "agentic_core/ops/alerts.py",
      "agentic_core/org/assignments.py",
      "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
      "agentic_core/org/knowledge.py",
+     "agentic_core/org/learning.py",
      "agentic_core/org/meetings.py",
      "agentic_core/organism/jobs.py",
      "agentic_core/organism/loop_stop.py"
@@ -86991,6 +87223,23 @@
     ]
    },
    {
+    "file": "agentic_core/org/role_duties.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/swarm.py",
+     "agentic_core/api/vsb.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/org/assignments.py",
+     "agentic_core/org/comms.py",
+     "agentic_core/org/design.py",
+     "agentic_core/org/observations.py",
+     "agentic_core/org/role_run.py",
+     "agentic_core/organism/heartbeat.py",
+     "agentic_core/organism/jobs.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/org/role_run.py",
     "is": null,
     "imports": [
@@ -87006,6 +87255,8 @@
      "agentic_core/org/assignments.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/design.py",
+     "agentic_core/org/knowledge.py",
+     "agentic_core/org/learning.py",
      "agentic_core/organism/jobs.py"
     ],
     "stores": []
@@ -87146,6 +87397,7 @@
      "agentic_core/ops/run.py",
      "agentic_core/ops/snapshots.py",
      "agentic_core/org/observations.py",
+     "agentic_core/org/role_duties.py",
      "agentic_core/org/role_run.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/organism/loop_stop.py",
@@ -89695,7 +89947,9 @@
     "file": "agentic_core/vbs/kits.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/data_class.py",
      "agentic_core/api/vsb.py",
+     "agentic_core/economy/not_for_sale.py",
      "agentic_core/org/design.py"
     ],
     "stores": []

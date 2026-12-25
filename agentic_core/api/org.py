@@ -9,6 +9,9 @@
     GET  /api/v1/org/{vsb_id}/design                   G109: the entity's organisation design now (org/design.py)
     POST /api/v1/org/{vsb_id}/design/roles/{seat_id}   G109: the owner activates, pools or makes a role latent
     POST /api/v1/org/{vsb_id}/design/reread            G109: the owner asks for a re-read; proposals only
+    GET  /api/v1/org/{vsb_id}/bd                       G108a: business development's seventeen steps and opportunities
+    POST /api/v1/org/{vsb_id}/bd                       G108a: a person opens an opportunity (a commission)
+    POST /api/v1/org/{vsb_id}/bd/{commission_id}/move  G108a: one move of its path ("platform": the administrator's)
 
 MEMBERS ONLY (agentic_core/org/membership.py, W2202): the entity's owner and the holders of its appointed fills. Every
 other caller - another entity's owner, a person whose fill ended, and an administrator who holds no seat in it - is
@@ -148,6 +151,8 @@ class DesignActIn(_BM109):
     to: str = _F109(..., max_length=12)
     reason: str = _F109(..., min_length=1, max_length=300)
     cca_id: str | None = _F109(None, max_length=40)
+    #  G112 (FU-3173) - the filed proposal the owner applies: it needs its approved Change Control record, any state
+    proposal_id: str | None = _F109(None, max_length=20)
 
 
 class RereadIn(_BM109):
@@ -201,12 +206,13 @@ async def organisation_design(vsb_id: str, user: dict | None = Depends(get_curre
 async def organisation_design_act(vsb_id: str, seat_id: str, body: DesignActIn,
                                   user: dict | None = Depends(get_current_user)):
     """G109 (FU-3147) - the entity's owner moves one role to active (with its approved Change Control record), pooled
-    or latent, with a reason; kept in the design's history, never deleted."""
+    or latent, with a reason; kept in the design's history, never deleted. G112 (FU-3173): naming a filed proposal,
+    the move is that proposal's and needs its approved Change Control record whatever the state."""
     from agentic_core.config import StoreUnavailable
     from agentic_core.org import design
     vsb, u = _design_owner109(vsb_id, user)
     try:
-        rec = design.act(vsb, str(seat_id)[:64], body.to, body.reason, u, body.cca_id)
+        rec = design.act(vsb, str(seat_id)[:64], body.to, body.reason, u, body.cca_id, body.proposal_id)
     except design.Refused as e:
         raise HTTPException(status_code=e.status, detail=e.detail)
     except StoreUnavailable as e:
@@ -227,6 +233,88 @@ async def organisation_design_reread(vsb_id: str, body: RereadIn, user: dict | N
         raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
     return {"proposed": filed, **_design_answer109(vsb)}
 
+
+
+#  ══ G108a (P18.2 part 1; FU-3162..FU-3166) - BUSINESS DEVELOPMENT ON THE EXISTING COMMISSIONS (agentic_core/org/bd.py) ═
+#  An opportunity is a commission carrying its seventeen steps. An entity's is seen and moved by its founder only (the
+#  commission's own rule, commissions.founder_of); Workstation's ("platform") by an administrator only (with sign-in off,
+#  the one person). Every other caller is answered exactly as for an id that names no entity (404). The owner's
+#  authorisation is a person's typed-back act; a machine is refused 403. Nothing here contacts anyone outside.
+class BdOpenIn(_BM109):
+    model_config = _CD109(extra="forbid")
+    what: str = _F109(..., min_length=1, max_length=500)
+    evidence: str = _F109(..., min_length=1, max_length=500)
+    customer_ids: list[str] = _F109(default_factory=list, max_length=20)
+    parties: list[dict] = _F109(default_factory=list, max_length=20)
+
+
+class BdMoveIn(_BM109):
+    model_config = _CD109(extra="forbid")
+    from_step: str = _F109(..., max_length=40)
+    to: str = _F109(..., max_length=40)
+    seat_id: str | None = _F109(None, max_length=64)
+    evidence: str = _F109(..., min_length=1, max_length=500)
+    typed: str | None = _F109(None, max_length=40)
+    customer_ids: list[str] = _F109(default_factory=list, max_length=20)
+    parties: list[dict] = _F109(default_factory=list, max_length=20)
+
+
+def _bd_scope108(vsb_id: str, user):
+    """(scope, entity or None, caller): Workstation's to an administrator; an entity's to its founder; else 404."""
+    from agentic_core.api import commissions as cm
+    from agentic_core.api import people
+    from agentic_core.org import bd
+    u = user if isinstance(user, dict) else None
+    vid = str(vsb_id)[:120]
+    if vid == bd.PLATFORM:
+        if cm._admin(u):
+            return bd.PLATFORM, None, u
+        raise HTTPException(status_code=404, detail=people.NOT_YOURS.format(vsb_id=vid[:80]))
+    from agentic_core.api.vsb import entity_for_caller
+    vsb = entity_for_caller(vid, u)
+    if not isinstance(vsb, dict) or not cm.founder_of(vid, u):
+        raise HTTPException(status_code=404, detail=people.NOT_YOURS.format(vsb_id=vid[:80]))
+    return vid, vsb, u
+
+
+def _bd108(fn, *a, **k):
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import bd
+    try:
+        return fn(*a, **k)
+    except bd.Refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+
+
+@router.get("/{vsb_id}/bd")
+async def business_development(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """G108a - the seventeen steps with their lead seats, the CBDO's state here, the Board's oversight, the scope's
+    opportunities and (for an entity) the path Genesis drafted. Reads; writes nothing."""
+    from agentic_core.org import bd
+    scope, vsb, _ = _bd_scope108(vsb_id, user)
+    return _bd108(bd.listing, scope, vsb)
+
+
+@router.post("/{vsb_id}/bd")
+async def business_development_open(vsb_id: str, body: BdOpenIn, user: dict | None = Depends(get_current_user)):
+    """G108a (FU-3163) - a person opens an opportunity: a commission at the first step, with its evidence."""
+    from agentic_core.org import bd
+    scope, vsb, u = _bd_scope108(vsb_id, user)
+    c = _bd108(bd.open_opportunity, scope, vsb, body.what, body.evidence, u, body.customer_ids, body.parties)
+    return {"opportunity": bd.shown(c), "said": bd.DRAFT_SAID}
+
+
+@router.post("/{vsb_id}/bd/{commission_id}/move")
+async def business_development_move(vsb_id: str, commission_id: str, body: BdMoveIn,
+                                    user: dict | None = Depends(get_current_user)):
+    """G108a (FU-3163..FU-3166) - one move of the path, by the step's lead seat or its officer, with its evidence; the
+    owner's authorisation by a person typing the id back; nothing after it without it; drafts only."""
+    from agentic_core.org import bd
+    scope, vsb, u = _bd_scope108(vsb_id, user)
+    return _bd108(bd.move, scope, vsb, str(commission_id)[:40], body.from_step, body.to, body.seat_id,
+                  body.evidence, u, body.typed, body.customer_ids, body.parties)
 
 
 #  ══ W2207 (merged round R04; P9.7) - AN ENTITY'S MEETINGS (agentic_core/org/meetings.py) ══════════════════════════════
@@ -614,6 +702,82 @@ def assignment_open_work(vsb_id: str, assignment_id: str, body: OpenWorkIn,
         raise HTTPException(status_code=404, detail=comms_api.NOT_FOUND)
     a = _g17(assignments.find, vid, str(assignment_id)[:20], me, here)
     return {"assignment": _a_shown(a, vid, me, here), "status": got["status"], "bounds": got["bounds"]}
+
+
+#  ══ G110b (P18.4 part 2; FU-3167..) - STANDING DUTIES AND THE AGENT HUB, FED INTO THE ONE PATH ═══════════════════════
+#  agentic_core/org/role_duties.py: each active role's recurring duties (the catalogue's records) read for the entity
+#  now - due, filed, waiting (with why) or not active - and the Owner's switch auto_role_duties (OFF by default). The
+#  entity's owner (a person) files a due duty by hand as an assignment, whatever the switch says; it runs only when a
+#  person opens it (the route above). An Agent Hub work-order the owner can read becomes an assignment of the entity the
+#  same way: the hub runs nothing, and a filed work-order's status is its assignment's.
+def _owner_here(vsb_id: str, user):
+    from agentic_core.auth import entity_service as es
+    from agentic_core.org import design as _design
+    vid, u, me, here = _meeting_gate(vsb_id, user)
+    if _design.is_machine(u) or es.looks_like(u) or es.acting() is not None:
+        raise HTTPException(status_code=403, detail=("A machine, a loop principal or a service identity never files "
+                                                     "work: a person does. Nothing was written."))
+    if me != here.owner_id:
+        raise HTTPException(status_code=403, detail="Only the entity's owner, a person, does this. Nothing was written.")
+    return vid, u, me, here
+
+
+@router.get("/{vsb_id}/duties")
+def duties_read(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """G110b - the entity's owner reads each active role's recurring duties now (due, filed, waiting or not active)
+    and the Owner's switch. Reads only."""
+    from agentic_core.org import role_duties
+    vid, u, me, here = _owner_here(vsb_id, user)
+    return {"vsb_id": vid, "duties": _g17(role_duties.due, here.vsb or {}, here), "switch": role_duties.switch_said()}
+
+
+class DutyFileIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    duty_key: str = _F2207(..., min_length=3, max_length=80)
+
+
+@router.post("/{vsb_id}/duties/file")
+def duty_file(vsb_id: str, body: DutyFileIn, user: dict | None = Depends(get_current_user)):
+    """G110b - the entity's owner files one due duty by hand as an assignment (its commission proposed). Opens
+    nothing: the work runs when a person opens it."""
+    from agentic_core.org import role_duties
+    vid, u, me, here = _owner_here(vsb_id, user)
+    a = _g17(role_duties.file, here.vsb or {}, body.duty_key, me, here, u)
+    return {"assignment": _a_shown(a, vid, me, here), "opened": False,
+            "said": "Filed: a person opens its work; the review seat the catalogue names accepts or returns it."}
+
+
+class HubAssignIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    handoff_id: str = _F2207(..., min_length=1, max_length=64)
+    responsible_seat: str = _F2207(..., min_length=1, max_length=48)
+    review_seat: str = _F2207(..., min_length=1, max_length=48)
+    expected_output: str = _F2207(..., min_length=1, max_length=400)
+    acceptance_criterion: str = _F2207(..., min_length=1, max_length=400)
+    owner_word: str = _F2207(..., min_length=1, max_length=400)
+
+
+@router.post("/{vsb_id}/hub-handoffs/assign")
+def hub_handoff_assign(vsb_id: str, body: HubAssignIn, user: dict | None = Depends(get_current_user)):
+    """G110b (draft row 4165) - the entity's owner files an Agent Hub work-order they can read as an assignment of the entity:
+    the work-order's title is its objective (its description is never composed from), and the work-order links it.
+    The hub executes nothing; the work runs only when a person opens the assignment."""
+    from agentic_core.api import agent_hub
+    from agentic_core.org import assignments
+    vid, u, me, here = _owner_here(vsb_id, user)
+    rec = agent_hub.handoff_for(body.handoff_id, u)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="No work-order was found by that id.")
+    if rec.get("assignment"):
+        raise HTTPException(status_code=409, detail="This work-order was filed as an assignment already. Nothing was "
+                                                    "written.")
+    a = _g17(assignments.create, vid, me, here, objective=str(rec.get("task_title") or "")[:400],
+             responsible_seat=body.responsible_seat, expected_output=body.expected_output,
+             acceptance_criterion=body.acceptance_criterion, review_seat=body.review_seat, owner_word=body.owner_word,
+             from_hub={"handoff_id": str(rec.get("handoff_id"))})
+    agent_hub.link_assignment(str(rec.get("handoff_id")), u, vid, a["assignment_id"])
+    return {"assignment": _a_shown(a, vid, me, here), "opened": False,
+            "said": "Filed: the work-order's work is this assignment's; the hub runs nothing."}
 
 
 @router.post("/{vsb_id}/meetings/{meeting_id}/agenda/{item_id}/actions")

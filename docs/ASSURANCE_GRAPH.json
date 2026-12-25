@@ -4491,7 +4491,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P18.7",
@@ -4510,16 +4510,18 @@
   {
    "id": "P18.9",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 1
+   "done_by": "W3464",
+   "guards": [
+    "test_w1075_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.10",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P18.11",
@@ -5077,7 +5079,7 @@
   },
   {
    "id": "entities",
-   "routes": 105,
+   "routes": 108,
    "pages": 7
   },
   {
@@ -5122,7 +5124,7 @@
   },
   {
    "id": "organisation-and-generated-enterprise",
-   "routes": 77,
+   "routes": 83,
    "pages": 0
   },
   {
@@ -5172,7 +5174,7 @@
   }
  ],
  "census": {
-  "routes": 1311,
+  "routes": 1320,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5194,7 +5196,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1311,
+   "route": 1320,
    "route_group": 149,
    "step": 29,
    "store": 283,
@@ -5212,7 +5214,7 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 45,
+   "boundaries": 47,
    "census": "a value",
    "crosswalk_basis": "a value",
    "partitions_planned": 15

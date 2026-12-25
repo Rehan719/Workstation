@@ -1649,6 +1649,14 @@ def _attach_delivery_swarm(entity: dict, vsb_id: str, name: str, problem: str,
             entity["organisation_design_error"] = (f"{type(_e109).__name__}: the organisation designer could not "
                                                    "read this record, so the platform's fixed four stages were "
                                                    "given")[:200]
+        #  G108a (P18.2; FU-3162) - the business development path for this concept, as drafts read from its own
+        #  record (agentic_core/org/bd.py): each step's lead seat and its state in the design; no commission is
+        #  opened and nothing is sent. Said on the entity if it cannot be read, never silent.
+        try:
+            from agentic_core.org import bd as _bd108
+            entity["business_development"] = _bd108.genesis_path(entity)
+        except Exception as _e108:                       # noqa: BLE001 - said on the entity, never silent
+            entity["business_development"] = {"error": f"{type(_e108).__name__}: the path was not drafted"[:200]}
         # W492 (FU-188) - this tier list named the Chief as a trained twin model, which does not
         # exist; the Board's own wording is used everywhere now.
         org_tiers = ["Chief (the Owner's standing charter; no twin model is trained)", "AI CEO", "C-Suite", "Centre of Excellence",

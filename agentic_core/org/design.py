@@ -55,6 +55,11 @@ SCALE_LEVEL = "L1"
 SCALE_BASIS = "L1, Owner-only, at birth: no person fills a seat until the owner puts one there"
 ARCHETYPE_BASIS = "derived by the stated rules of ARCHETYPE_RULES until G115's archetypes land; the founder confirms"
 ACTIVATE_CHANGE_TYPE = "vsb_evolution"          # the entity's existing Change Control tier (MEDIUM: a person approves)
+PROPOSAL_RECORD_NEEDED = ("A proposal is applied only with the owner's approved Change Control record: a "
+                          "vsb_evolution change of this entity, decided by a person, naming "
+                          "organisation_design:{seat_id}:{to}. {why} Nothing was written.")
+PROPOSAL_NOT_OPEN = "No open proposal of this entity's design has that id. Nothing was written."
+PROPOSAL_MISMATCH = "That proposal is for {seat_id} to become {to}, not this move. Nothing was written."
 MACHINE_REFUSED = ("A machine, a loop principal or an entity's service identity never changes an organisation's "
                    "design: the entity's owner does. Nothing was written.")
 ACTIVATION_RECORD_NEEDED = ("A role is made active only with the owner's approved Change Control record: a "
@@ -551,7 +556,9 @@ def is_machine(user: Any) -> bool:
     return owner_ids.person_refusal(user) is not None
 
 
-def _activation_record(vsb_id: str, seat_id: str, cca_id: Optional[str]) -> None:
+def _activation_record(vsb_id: str, seat_id: str, cca_id: Optional[str], to: str = ACTIVE) -> None:
+    """The approved Change Control record of the entity's tier (vsb_evolution) naming organisation_design:{seat}:{to},
+    decided by a person; G112 reads the same for a proposal applied to any state (FU-3173)."""
     from agentic_core.api import change_control as _cca
     c = _cca._load_change(str(cca_id)) if cca_id and _cca._valid_cca_id(str(cca_id)) else None
     why = None
@@ -569,16 +576,21 @@ def _activation_record(vsb_id: str, seat_id: str, cca_id: Optional[str]) -> None
         #  unrecorded decision) waits for a person, as Change Control holds it, and activates nothing
         why = (f"Record {cca_id} was approved by {_cca.approval_source(c)}, not by a person; it waits for a "
                "person's decision.")
-    elif f"organisation_design:{seat_id}:active" not in [str(a) for a in (c.get("affected_systems") or [])]:
-        why = f"Record {cca_id} does not name this change (organisation_design:{seat_id}:active)."
+    elif f"organisation_design:{seat_id}:{to}" not in [str(a) for a in (c.get("affected_systems") or [])]:
+        why = f"Record {cca_id} does not name this change (organisation_design:{seat_id}:{to})."
     if why:
-        raise Refused(409, ACTIVATION_RECORD_NEEDED.format(seat_id=seat_id, why=why))
+        raise Refused(409, ACTIVATION_RECORD_NEEDED.format(seat_id=seat_id, why=why) if to == ACTIVE
+                      else PROPOSAL_RECORD_NEEDED.format(seat_id=seat_id, to=to, why=why))
 
 
 def act(vsb: Dict[str, Any], seat_id: str, to: str, reason: str, user: Any = None,
-        cca_id: Optional[str] = None) -> Dict[str, Any]:
+        cca_id: Optional[str] = None, proposal_id: Optional[str] = None) -> Dict[str, Any]:
     """The owner's act on one role: active (with its approved record), pooled or latent, with a reason; kept in the
-    design's history. The caller has already found the entity and its owner."""
+    design's history. The caller has already found the entity and its owner.
+    G112 (FU-3173) - GOVERNED ROLE EVOLUTION: with `proposal_id` the owner applies a filed proposal (a re-read's or the
+    AI CEO's role observation's); it must be open, name this seat and this state, and - whatever the state - carry the
+    entity's approved Change Control record of its tier (vsb_evolution) naming organisation_design:{seat}:{to},
+    decided by a person. Nothing applies a proposal but this act of the owner's."""
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     if is_machine(user):
         raise Refused(403, MACHINE_REFUSED)
@@ -610,18 +622,30 @@ def act(vsb: Dict[str, Any], seat_id: str, to: str, reason: str, user: Any = Non
             raise Refused(409, "This role has nothing executable in the capability census (it plays no capability "
                                "that runs), so it is not made active: it stays latent or pooled. Nothing was written.")
         _activation_record(vid, seat_id, cca_id)
+    elif proposal_id is not None:
+        _activation_record(vid, seat_id, cca_id, to)    # G112 (FU-3173) - a proposal applied: its record, any state
     path = _path()
     with store_lock(path):
         doc = read_json_strict(path, dict, expect=dict)
         mine = doc.setdefault(vid, {"history": [], "proposals": []})
-        if to == ACTIVE and any(h.get("cca_id") == cca_id for h in mine.get("history") or []):
+        if (to == ACTIVE or proposal_id is not None) and any(h.get("cca_id") == cca_id
+                                                             for h in mine.get("history") or []):
             raise Refused(409, f"Record {cca_id} was already applied. Nothing was written.")
+        prop = None
+        if proposal_id is not None:
+            prop = next((p for p in mine.get("proposals") or [] if p.get("proposal_id") == proposal_id), None)
+            if prop is None or prop.get("state") != "proposed":
+                raise Refused(409, PROPOSAL_NOT_OPEN)
+            if prop.get("seat_id") != seat_id or prop.get("propose") != to:
+                raise Refused(409, PROPOSAL_MISMATCH.format(seat_id=prop.get("seat_id"), to=prop.get("propose")))
         rec = {"seat_id": seat_id, "from": role["state"], "to": to, "reason": why[:300], "by": "the entity's owner",
-               "at": _now(), "cca_id": cca_id if to == ACTIVE else None}
+               "at": _now(), "cca_id": cca_id if (to == ACTIVE or prop is not None) else None,
+               **({"proposal_id": proposal_id} if prop is not None else {})}
         mine.setdefault("history", []).append(rec)
         for p in mine.get("proposals") or []:
             if p.get("seat_id") == seat_id and p.get("state") == "proposed":
-                p["state"] = "acted on by the owner"
+                p["state"] = ("applied by the owner's act, with its Change Control record" if p is prop
+                              else "acted on by the owner")
         atomic_write_json(path, doc)
     return rec
 
@@ -651,12 +675,8 @@ def _signals(vsb: Dict[str, Any]) -> Dict[str, str]:
     return out
 
 
-def reread(vsb: Dict[str, Any], change: str) -> List[Dict[str, Any]]:
-    """Re-read the record on a recorded change and file proposals for the owner (never applied): a latent role whose
-    condition the records now meet, and a role the record as it stands now designs differently."""
-    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
-    if not designed(vsb):
-        return []
+def _found(vsb: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """What a re-read would propose now (nothing filed): see reread."""
     now = current(vsb)
     fresh = {r["seat_id"]: r for r in design(vsb)["roles"]}
     sig = _signals(vsb)
@@ -673,6 +693,33 @@ def reread(vsb: Dict[str, Any], change: str) -> List[Dict[str, Any]]:
         if f and f["state"] != r["state"] and not any(x["seat_id"] == r["seat_id"] for x in found) \
                 and not any(h.get("seat_id") == r["seat_id"] for h in now["history"]):
             found.append({"seat_id": r["seat_id"], "propose": f["state"], "why": f"the record now reads: {f['reason']}"})
+    return found
+
+
+def pending(vsb: Dict[str, Any]) -> List[str]:
+    """G112 (FU-3171) - the latent roles whose condition (or the record) a re-read would propose now: seat ids only,
+    nothing filed. The AI CEO's role observation counts them."""
+    if not designed(vsb):
+        return []
+    return sorted({p["seat_id"] for p in _found(vsb) if p["propose"] == ACTIVE})
+
+
+def reread(vsb: Dict[str, Any], change: str) -> List[Dict[str, Any]]:
+    """Re-read the record on a recorded change and file proposals for the owner (never applied): a latent role whose
+    condition the records now meet, and a role the record as it stands now designs differently.
+    G112 (FU-3171, FU-3172) - and a role change the AI CEO's role observation reads from the seats' outcomes
+    (agentic_core/org/learning.py role_findings); each proposal carries an id and the Change Control record a person
+    must approve before the owner applies it (act, proposal_id). Proposals only: nothing here changes a state."""
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    if not designed(vsb):
+        return []
+    found = _found(vsb)
+    try:
+        from agentic_core.org import learning as _l112
+        found += [f for f in _l112.role_findings(vsb) if not any(x["seat_id"] == f["seat_id"] for x in found)]
+    except Exception as e:                              # noqa: BLE001 - outcomes not read: said in the log, re-read kept
+        import logging
+        logging.getLogger("agentic_core.org.design").warning("G112 role findings not read (%s)", type(e).__name__)
     if not found:
         return []
     vid = str(vsb.get("vsb_id") or "")
@@ -687,7 +734,13 @@ def reread(vsb: Dict[str, Any], change: str) -> List[Dict[str, Any]]:
             if (p["seat_id"], p["propose"]) in open_:
                 continue
             filed.append({**p, "state": "proposed", "on": " ".join(str(change or "").split())[:160], "at": _now(),
-                          "applies": "nothing: the entity's owner decides"})
+                          "applies": "nothing: the entity's owner decides",
+                          "proposal_id": "pr-" + hashlib.sha256(f"{vid}|{p['seat_id']}|{p['propose']}|{_now()}|"
+                                                                f"{len(mine.get('proposals') or [])}".encode()
+                                                                ).hexdigest()[:12],
+                          "needs": {"change_type": ACTIVATE_CHANGE_TYPE,
+                                    "names": f"organisation_design:{p['seat_id']}:{p['propose']}",
+                                    "decided_by": "a person (Change Control), then the entity's owner applies it"}})
         if filed:
             mine.setdefault("proposals", []).extend(filed)
             atomic_write_json(path, doc)

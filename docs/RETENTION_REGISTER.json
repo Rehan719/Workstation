@@ -441,7 +441,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "kept": "the loop's record of what it was asked to do, on what authority and with what outcome (W2004): platform state, the loop's role names and, on each move, the account id of the account that made it (an administrator written as \"administrator\", never by name), kept as the record of who moved it; no person's name. An entity's commission (W2013, merged round G07) also holds the words its founder wrote (the need's what and evidence) and the founder's account id (opened_by, and on each move they made): erased with them by the erasure's hook table (row \"commissions.json\"), never deleted, as the entity is never deleted",
+   "kept": "the loop's record of what it was asked to do, on what authority and with what outcome (W2004): platform state, the loop's role names and, on each move, the account id of the account that made it (an administrator written as \"administrator\", never by name), kept as the record of who moved it; no person's name. An entity's commission (W2013, merged round G07) also holds the words its founder wrote (the need's what and evidence) and the founder's account id (opened_by, and on each move they made): erased with them by the erasure's hook table (row \"commissions.json\"), never deleted, as the entity is never deleted G112 (P18.6, FU-3170): an entity's commission also keeps its AI seat's run outcomes (run_outcomes: the kind, the seat id, the assignment, job and lesson ids, the evidence level and class, a failed run's error in the platform's words, when; never an account id or a person's words)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -3602,6 +3602,7 @@
     "$.board.chief.title",
     "$.board.owner",
     "$.board.vision_summary",
+    "$.business_development.path[*].draft.text",
     "$.challenge",
     "$.genome_spec.problem",
     "$.name",
@@ -5543,7 +5544,7 @@
     "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): every version the person wrote blanked (the count kept), their account id taken out of every record, the answers they asked for blanked, and every answer resting on an erased version revoked (W2209)",
     "key": "the account's id (author; versions' by; derived answers' asked_by)"
    },
-   "holds": "per entity: each knowledge record (kind, title, every version's body with who wrote it and when, author, scope - the entity or a channel - review-by date, source, and whether withdrawn by whom and when) and each answer the organisation's AI composed for a person (the question, the account id of who asked, its labelled sentences, the record ids and versions it rests on, the call envelope, whether revoked); no vector index"
+   "holds": "per entity: each knowledge record (kind, title, every version's body with who wrote it and when, author, scope - the entity or a channel - review-by date, source, and whether withdrawn by whom and when) and each answer the organisation's AI composed for a person (the question, the account id of who asked, its labelled sentences, the record ids and versions it rests on, the call envelope, whether revoked); no vector index G112 (P18.6, FU-3174): a lesson is a record of kind lesson authored by the reviewer who sent a seat's draft back - its one version is their reason as typed, and its lesson field the seat id and the assignment's and commission's ids; the erasure blanks it with their other versions"
   },
   {
    "store": "computed:agentic_core/org/meeting_store.py:_path",
@@ -6224,7 +6225,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows acts on an entity's organisation design or files a re-read (its writer is named above); G109's guards drive it on their own roots",
-   "holds": "each entity's organisation design acts and proposals (G109, FU-3146/FU-3147): a seat id of the catalogue, the state it moved from and to, the owner's reason as typed, 'the entity's owner', when, and the Change Control record's id; a proposal's seat id, state, why and the change it was filed on; no account id, label or other detail of a person",
+   "holds": "each entity's organisation design acts and proposals (G109, FU-3146/FU-3147): a seat id of the catalogue, the state it moved from and to, the owner's reason as typed, 'the entity's owner', when, and the Change Control record's id; a proposal's seat id, state, why and the change it was filed on; no account id, label or other detail of a person G112 (P18.6, FU-3171..FU-3173): a proposal also carries its id, its source (a re-read or the AI CEO's role observation, with that observation's counts of work by seat), the Change Control record it needs, and - once the owner applies it - the record's id",
    "kept": "an act is the entity's record of its own organisation, beside the Change Control record that approved an activation: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
     "decided": false,

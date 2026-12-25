@@ -1331,7 +1331,13 @@ never in the environment. Each is off by default, and no round turns one on.
   is composed on the native floor over the entity's own records and delivered as a draft; never an outside model,
   never code.
 - `auto_organisation_observation` (job kind `organisation_observation`, FU-2717): the AI CEO's observations, counted
-  for each entity once a UK day; it files nothing and stops with the loop's suspension record.
+  for each entity once a UK day; it files no commission and stops with the loop's suspension record. From G112
+  (FU-3172) the same run re-reads each designed entity and files the designer's proposals (a role change read from its
+  seats' outcomes, or a latent role whose condition is met): proposals only, each applied by nobody but the entity's
+  owner with a person's approved Change Control record.
+- `auto_role_duties` (job kind `org.role_duties`, G110b, FU-3167): each active role's recurring duties that are due,
+  filed as assignments of their entity; it opens, authorises and accepts nothing (a person opens each, and the
+  review seat the catalogue names accepts or returns it). Off, a person files and opens each due duty by hand.
 - `auto_ops_diagnose` (job kind `ops.diagnose`, FU-2540): with it on, the beat enqueues one native diagnosis for each
   open incident whose diagnosis reads "cause not established".
 - `auto_ops_recover` (job kind `ops.recover`, W2110): a typed recovery action a job names, run only under a person's
