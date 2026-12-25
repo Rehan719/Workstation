@@ -14,12 +14,20 @@ understanding, progress, and vision-alignment programmatically.
 """
 from __future__ import annotations
 
+import asyncio
+import concurrent.futures
+import hashlib
+import inspect
 import json
+import threading
 import time
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 from fastapi import APIRouter, Depends
+from fastapi.concurrency import run_in_threadpool
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse, Response
 from agentic_core.auth.core import get_current_user   # W1077
 
 router = APIRouter(prefix="/api/v1/plan", tags=["living-plan"])
@@ -113,7 +121,7 @@ async def get_plan():
             "score": round(strong / len(_PILLARS), 2),
         },
         "phases": _PHASES,
-        "followups": _followup_summary(),
+        "followups": await _followup_summary(),
         "governance_hierarchy": ["Owner", "Chief (the Owner's charter; twin model planned)", "Board of Directors",
                                  "AI CEO", "C-Suite", "CoE", "BTO", "Operational Delivery"],
         "note": "Source of truth is the markdown doc; GET /plan/state for live current-state.",
@@ -197,51 +205,165 @@ def _files_not_checked_here(fu, reg) -> Dict[str, Any]:
 #    leaves does not leave copies of the work behind; the work it started finishes once and serves whoever asks next;
 #  - every answer says whether it was served from the kept copy and when that copy was computed (`read`).
 #  An answer that says the register is not available is never kept.
+#
+#  Round fu2994 (FU-2994) - what G83 left:
+#  - THE KEY holds every file the answer is computed from: the priority weights (docs/PRIORITY.json) are the fourth;
+#  - A COPY IS KEPT ONLY FOR THE BYTES IT WAS COMPUTED FROM: the files are looked at again after the computation, and an
+#    answer they changed under is served to those who asked for it and never kept (kept under the digest taken before,
+#    it would be served again if the old bytes came back);
+#  - the files the open rows name are looked for again before a copy is served, so one leaving the tree is seen at once;
+#  - A FAILURE REACHES EVERY CALLER THAT WAITED FOR IT, at once: before, each waiter ran the failing work again in turn;
+#    the next caller after it computes afresh;
+#  - a waiter holds no thread and never the event loop (GET /api/v1/plan computed on the loop, so nothing else, /health
+#    included, was answered meanwhile), and a caller that leaves cancels nobody's computation;
+#  - THE BOUND: what is kept is the response's own bytes, one body per route (_READ_NAMES, two) of at most
+#    READ_KEPT_MAX_BYTES each, shared by every caller and never copied per caller; a larger answer is served, not kept.
 READ_CACHE_SECONDS = 600
-_READ_CACHE: Dict[str, Any] = {}
-_READ_LOCKS: Dict[str, Any] = {}
-_READ_GUARD = __import__("threading").Lock()
+READ_KEPT_MAX_BYTES = 32 * 1024 * 1024
+_READ_NAMES = ("followups", "summary")
+_READ_CACHE: Dict[str, Any] = {}              # name -> {digest, at, tree, body}: at most one per name
+_READ_LOCKS: Dict[str, Any] = {}              # name:digest -> the Future of the computation running for it now
+_READ_GUARD = threading.Lock()
+
+
+def _plan_files(fu) -> Tuple[Path, ...]:
+    """Every file the register's read is computed from."""
+    from agentic_core import plan_priority as pp
+    return (Path(fu.REGISTER), Path(fu.PROMPT), Path(fu.LIVING), Path(pp.config_path(fu.ROOT)))
 
 
 def _plan_digest(fu) -> str:
-    """The three files' digest, read as bytes; raises as the read would (OSError, FileNotFoundError)."""
-    import hashlib
+    """The files' digest, read as bytes; raises as the read would (OSError, FileNotFoundError). The weights file may be
+    absent (the built-in defaults serve), which is a state of its own."""
     h = hashlib.sha256()
-    for path in (fu.REGISTER, fu.PROMPT, fu.LIVING):
-        h.update(hashlib.sha256(Path(path).read_bytes()).digest())
+    *docs, weights = _plan_files(fu)
+    for path in docs:
+        h.update(hashlib.sha256(path.read_bytes()).digest())
+    try:
+        h.update(hashlib.sha256(weights.read_bytes()).digest())
+    except FileNotFoundError:
+        h.update(b"no weights file")
     return h.hexdigest()
 
 
-def _served(name: str, compute, fu) -> Dict[str, Any]:
-    """COMPUTE's answer for the files as they are now, from the kept copy when their digest is the one it was
-    computed on (and it is younger than READ_CACHE_SECONDS); one computation per name and digest at a time."""
+def _plan_stamp(fu) -> Tuple[Any, ...]:
+    """What the files are on disk (inode, size, times). Never the key: only compared before and after one computation,
+    so a file written and put back while it ran is seen although its digest is the same."""
+    out: List[Any] = []
+    for path in _plan_files(fu):
+        try:
+            st = path.stat()
+            out.append((st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns))
+        except OSError:
+            out.append(None)
+    return tuple(out)
+
+
+def _tree_seen(files: Tuple[str, ...], fu) -> Tuple[bool, ...]:
+    return tuple((Path(fu.ROOT) / f).is_file() for f in files)
+
+
+def _named_files(answer: Dict[str, Any]) -> Tuple[str, ...]:
+    """The files the answer's open rows name (its check looked for each in the tree); none for the counts alone."""
+    if not isinstance(answer.get("schedule"), list):
+        return ()
+    rows = [r for s in answer["schedule"] for r in s["items"]]
+    rows += (answer.get("unscheduled") or []) + (answer.get("awaiting_owner") or [])
+    return tuple(sorted({f for r in rows for f in r.get("files") or []}))
+
+
+def _body(answer: Dict[str, Any], **read: Any) -> bytes:
+    """The response's bytes, as FastAPI writes a plain dict."""
+    return JSONResponse(jsonable_encoder({**answer, "read": {**read, "basis": READ_BASIS}} if read else answer)).body
+
+
+def _look(name: str, fu) -> Tuple[Optional[bytes], Optional[str], Any, bool]:
+    """(the kept body, the digest, the computation to wait for, whether this caller runs it) for the files as they are
+    now. No digest: a file could not be read, and the read itself says why."""
     try:
         digest = _plan_digest(fu)
     except (OSError, ValueError):
-        return compute()                      # the read says why, as it always has; nothing is kept
+        return None, None, None, True
     #  what the read runs is part of the key too: a module attribute replaced (a test's stand-in, a reload) is another
     #  computation, never the copy the earlier one kept
-    import hashlib
     digest = hashlib.sha256((digest + repr(sorted((k, id(v)) for k, v in vars(fu).items()))).encode()).hexdigest()
+    held = _READ_CACHE.get(name)
+    if held and held["digest"] == digest and time.monotonic() - held["at"] < READ_CACHE_SECONDS \
+            and _tree_seen(held["tree"][0], fu) == held["tree"][1]:
+        return held["body"], digest, None, False
     key = f"{name}:{digest}"
     with _READ_GUARD:
-        lock = _READ_LOCKS.setdefault(key, __import__("threading").Lock())
-    with lock:
-        now = time.monotonic()
-        held = _READ_CACHE.get(name)
-        if held and held["digest"] == digest and now - held["at"] < READ_CACHE_SECONDS:
-            return {**held["answer"], "read": {"served_from": "the kept copy", "computed_at": held["computed_at"],
-                                               "digest": digest[:16], "basis": READ_BASIS}}
+        flight = _READ_LOCKS.get(key)
+        if flight is not None:
+            return None, digest, flight, False
+        again = _READ_CACHE.get(name) is not held     # one ended between the look above and here: look again
+        if not again:
+            flight = _READ_LOCKS[key] = concurrent.futures.Future()
+            #  running, so a waiter that is cancelled cannot cancel it for the others (asyncio.wrap_future passes a
+            #  cancel on, and only a computation not yet running takes it)
+            flight.set_running_or_notify_cancel()
+    return _look(name, fu) if again else (None, digest, flight, True)
+
+
+def _compute(name: str, compute, fu, digest: Optional[str], flight) -> bytes:
+    """Run the one computation, keep its answer where it may be kept, and hand it, or its failure, to every waiter."""
+    if digest is None:
+        return _body(compute())
+    try:
+        stamp, plain = _plan_stamp(fu), _plan_digest(fu)
         answer = compute()
-        computed_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        said = {"computed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "digest": digest[:16]}
+        body = waiters = _body(answer, served_from="computed now", **said)
         if answer.get("available", True) is not False:
-            with _READ_GUARD:
-                _READ_CACHE[name] = {"digest": digest, "at": time.monotonic(), "computed_at": computed_at,
-                                     "answer": answer}
-                for k in [k for k in _READ_LOCKS if k.startswith(name + ":") and k != key]:
-                    _READ_LOCKS.pop(k, None)
-    return {**answer, "read": {"served_from": "computed now", "computed_at": computed_at, "digest": digest[:16],
-                               "basis": READ_BASIS}}
+            waiters = _body(answer, served_from="the kept copy", **said)
+            files = _named_files(answer)
+            entry = {"digest": digest, "at": time.monotonic(), "tree": (files, _tree_seen(files, fu)), "body": waiters}
+            if name in _READ_NAMES and len(waiters) <= READ_KEPT_MAX_BYTES and _unchanged(fu, stamp, plain):
+                with _READ_GUARD:
+                    _READ_CACHE[name] = entry
+    except BaseException as exc:
+        _end(name, digest, flight)
+        #  the waiters get the failure itself; a stop of this thread alone (not an Exception) is said as one
+        flight.set_exception(exc if isinstance(exc, Exception) else RuntimeError(f"the read was stopped ({type(exc).__name__})"))
+        raise
+    _end(name, digest, flight)
+    flight.set_result(waiters)
+    return body
+
+
+def _unchanged(fu, stamp: Tuple[Any, ...], plain: str) -> bool:
+    try:
+        return _plan_stamp(fu) == stamp and _plan_digest(fu) == plain
+    except (OSError, ValueError):
+        return False
+
+
+def _end(name: str, digest: str, flight) -> None:
+    with _READ_GUARD:
+        if _READ_LOCKS.get(f"{name}:{digest}") is flight:
+            _READ_LOCKS.pop(f"{name}:{digest}", None)
+
+
+def _answer(name: str, compute, fu) -> Tuple[Optional[bytes], Any]:
+    """(the body, None), or (None, the computation to wait for). Looking and computing are one call on one thread: a
+    caller cancelled between the two would leave a computation announced and never run, and its waiters hanging."""
+    kept, digest, flight, mine = _look(name, fu)
+    if kept is not None:
+        return kept, None
+    return (_compute(name, compute, fu, digest, flight), None) if mine else (None, flight)
+
+
+def _served(name: str, compute, fu) -> bytes:
+    """COMPUTE's answer as the response's bytes, for the files as they are now: the kept copy when it is theirs, else
+    the one computation running for them, else that computation run here. For a caller on a thread."""
+    body, flight = _answer(name, compute, fu)
+    return body if flight is None else flight.result()
+
+
+async def _served_to(name: str, compute, fu) -> bytes:
+    """_served for a route: the work on a worker thread, the waiting on none."""
+    body, flight = await run_in_threadpool(_answer, name, compute, fu)
+    return body if flight is None else await asyncio.wrap_future(flight)
 
 
 READ_BASIS = ("computed from the register, the delivery prompt and the living plan as their bytes are now (their "
@@ -249,7 +371,6 @@ READ_BASIS = ("computed from the register, the delivery prompt and the living pl
               f"{READ_CACHE_SECONDS} s: a changed byte in any of the three is read afresh")
 
 
-@router.get("/followups")
 def get_followups():
     """W462 — the follow-up register: every task a round found and did not do, slotted into the delivery
     plan and scheduled in the plan's own item order (docs/FOLLOWUPS.json; rules in
@@ -262,7 +383,14 @@ def get_followups():
     G83 (FU-2994): served from the copy kept for the three files' digest (_served); _followups_read below is the read
     itself, unchanged."""
     from agentic_core import plan_followups as fu
-    return _served("followups", _followups_read, fu)
+    return json.loads(_served("followups", _followups_read, fu))
+
+
+@router.get("/followups", name="get_followups", description=inspect.getdoc(get_followups))
+async def _followups_route():
+    #  round fu2994 - the route sends the kept bytes themselves: encoding several MB again for each caller is work too
+    from agentic_core import plan_followups as fu
+    return Response(await _served_to("followups", _followups_read, fu), media_type="application/json")
 
 
 def _followups_read():
@@ -333,12 +461,12 @@ def _followups_read():
                 "reason": f"the follow-up register could not be checked ({type(exc).__name__}: {str(exc)[:120]})"}
 
 
-def _followup_summary() -> Dict[str, Any]:
+async def _followup_summary() -> Dict[str, Any]:
     # GET /api/v1/plan must never fail because of the register — it only carries the counts
     #  G83 (FU-2994) - served from the copy kept for the three files' digest, as the register's read is
     try:
         from agentic_core import plan_followups as fu
-        return _served("summary", _followup_summary_read, fu)
+        return json.loads(await _served_to("summary", _followup_summary_read, fu))
     except Exception as exc:
         return {"available": False, "reason": type(exc).__name__, "api": "/api/v1/plan/followups"}
 
