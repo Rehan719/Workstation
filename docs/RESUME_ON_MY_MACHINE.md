@@ -688,9 +688,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3110 and FU-3111 (G121, 24 Dec 2026): the release list keeps tinypool's and vitest's critical advisories open
     while the dependency audit records both fixed (23 Dec, vitest 4). Read the audit's entries and sign the two items
     off, or have a round bring their words to the audit's. Default if you say nothing: both stay open.
-  - FU-3114 (G133, 24 Dec 2026): decision 9, whether the archive's unused files move to the sibling folder
-    "Workstation archived"; docs/ARCHIVE_CLASSIFICATION.md lists what the move would hold. A class is a reading of
-    names, not a proof that a file is dead. Default if you say nothing: nothing moves.
   - FU-3115 (G133, 24 Dec 2026): 31 archived files flagged as personal or confidential, by path only, in
     docs/ARCHIVE_CLASSIFICATION.md; say of each whether it stays or goes to your private store
     (`scripts/move_to_private_store.py`). Default if you say nothing: each stays where it is.
@@ -700,9 +697,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3012 and FU-3015 (G76, the reads of 22 Dec 2026): prayer-time differences for a scholar, never changed by AI:
     Canada 13 and 13 (the Fiqh Council of North America; the platform has 15 and 15), and Umm al-Qura's Isha in
     Ramadan 120 minutes (secondary sites; the platform has 90). Default if you say nothing: no parameter changes.
-  - FU-3097 (G106, decision 9 of 24 Dec 2026): once G133 has listed every archived file with its class, decide
-    whether the obsolete ones move to your sibling folder; the move is yours, at your terminal, with its SHA-256
-    manifest, and history is not rewritten. Default if you say nothing: nothing moves, and the audit is not held.
+  - FU-3097 (G106, decision 9 of 24 Dec 2026): G133 has listed every archived file with its class in
+    docs/ARCHIVE_CLASSIFICATION.md (a class is a reading of names, not a proof that a file is dead); decide whether
+    the unused ones move to your sibling folder "Workstation archived". The move is yours, at your terminal, with
+    its SHA-256 manifest (`scripts/archive_classify.py --manifest`), and history is not rewritten. Default if you
+    say nothing: nothing moves, and the audit is not held.
   - FU-3039 (W3418, 23 Dec 2026): send the King Fahd Complex the reply you drafted to its conditional yes, and hold
     its answers to the open questions (recitations, its usage policy, paid services elsewhere, a font on our server).
     Default if you say nothing: its source row permits nothing, and nothing from the Complex is used.

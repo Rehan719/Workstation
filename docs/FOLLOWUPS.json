@@ -51985,7 +51985,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": ""
+      "note": "Wave 4 batch A landing, 25 Dec 2026: G133 (W3451) landed the list, docs/ARCHIVE_CLASSIFICATION.md; it had registered the same decision again as FU-3114 (G133 was built without G106 on its base), dropped as this row's duplicate. Its words kept here: the move would hold the files classed superseded and unused, duplicate, or broken or misleading, each with its SHA-256 and original commit (python scripts/archive_classify.py --manifest); no script moves them; if the Owner moves them, each arrives with the SHA-256 the manifest gives, the classification is written again, and the suite is run on the tree without them."
     },
     {
       "id": "FU-3098",
@@ -52305,12 +52305,17 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "slot": "P18.21",
+      "status": "done",
+      "closed_by": "W3451",
       "note": "BUILT (G133, 2026-12-24) to close at G133's landing under its round id: scripts/archive_classify.py (--write, --check, --manifest) and its two outputs, docs/ARCHIVE_CLASSIFICATION.json and .md; one full run took 11.8 seconds. Guards: integration_tests/test_g133_archive_classified.py (blinds red).",
-      "slot_source": "P18.21 is chartered by G106, which lands before this round and is not on its base; P5.10 holds the instruments' own rules until then. Reslot to P18.21 at the landing",
-      "tier": 2
+      "slot_source": "P18.21 (G133, W3451: the archive classified); slotted on P5.10 until G106 chartered P18.21, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G133 (W3451, landed 2026-12-25): scripts/archive_classify.py (--write, --check, --manifest) and its two outputs, docs/ARCHIVE_CLASSIFICATION.json and .md; one full run took 11.8 seconds. Guards: integration_tests/test_g133_archive_classified.py (blinds red). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3113",
@@ -52324,12 +52329,17 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "slot": "P18.21",
+      "status": "done",
+      "closed_by": "W3451",
       "note": "BUILT (G133, 2026-12-24) to close at G133's landing under its round id: scripts/recovery_audit.py _named answers from the set of the live text's words; the part now takes about 3.5 seconds and gives 1,011, the re-plan's own figure. Guard: test_g133_the_recovery_audits_archived_part_ (blind red).",
-      "slot_source": "P18.21 is chartered by G106, which lands before this round and is not on its base; P5.10 holds the instruments' own rules until then. Reslot to P18.21 at the landing",
-      "tier": 3
+      "slot_source": "P18.21 (G133, W3451: the archive classified); slotted on P5.10 until G106 chartered P18.21, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G133 (W3451, landed 2026-12-25): scripts/recovery_audit.py _named answers from the set of the live text's words; the part now takes about 3.5 seconds and gives 1,011, the re-plan's own figure. Guard: test_g133_the_recovery_audits_archived_part_ (blind red). Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3114",
@@ -52344,9 +52354,9 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
+      "status": "dropped",
       "closed_by": null,
-      "note": "",
+      "note": "Duplicate of FU-3097 (G106's row for the same decision 9 of the wave-4 re-plan): G133 was built without G106 on its base and registered the decision again. As a second copy of one decision it is on no reached surface of its own. Its words are kept on FU-3097's note and in FU-3097's entry on the Owner's lists. Dropped at the landing of wave 4 batch A, 25 Dec 2026 (W3451).",
       "tier": 3
     },
     {
