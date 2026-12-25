@@ -52142,12 +52142,17 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P13.16",
-      "status": "open",
-      "closed_by": null,
+      "slot": "P18.16",
+      "status": "done",
+      "closed_by": "W3449",
       "note": "BUILT (G128, 2026-12-24), to close at G128's landing under its round id: scripts/ip_licence_pack.py and its two outputs, as the ACCEPT says. The history is read by one git command with a limit on its count and time; a full run takes under a second and is recorded in the register. Guards: integration_tests/test_g128_ip_licence_pack.py (blinds red). The pack is read at one commit: a later commit is said, and is red only with --at-head.",
-      "slot_source": "P18.16 is an item of the lane's re-plan and is not in this plan file, so the row rides P13.16, the open item whose questions go to the same one solicitor's review",
-      "tier": 2
+      "slot_source": "P18.16 (G128, W3449: the IP and licence-history inventory and the solicitor's pack); rode P13.16 until G106 chartered P18.16, reslotted at the landing of wave 4 batch A (25 Dec 2026)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G128 (W3449, landed 2026-12-25): scripts/ip_licence_pack.py and its two outputs, as the ACCEPT says. The history is read by one git command with a limit on its count and time; a full run takes under a second and is recorded in the register. Guards: integration_tests/test_g128_ip_licence_pack.py (blinds red). The pack is read at one commit: a later commit is said, and is red only with --at-head. Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3105",
@@ -52186,7 +52191,13 @@
       "closed_by": null,
       "note": null,
       "slot_source": "a disclosed limit of the licence census outside the product: the tier-3 queue (P3.30), so it holds no gate of the final audit",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "F06",
+        "file": "scripts/capability_census.py",
+        "by": "W3449",
+        "on": "2026-12-25"
+      }
     }
   ],
   "routes": [
