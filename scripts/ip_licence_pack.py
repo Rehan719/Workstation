@@ -380,7 +380,9 @@ def vendored(root: pathlib.Path) -> Dict[str, Any]:
     for ns, r in sorted(rows.items()):
         for f in r["schema_files"]:
             if f["source_repo"] == "this repository":
-                own.append({"protocol": ns, "path": f["path"]})
+                #  named by the register's row, never by the file's path: a legacy sketch's old path is spoken only by
+                #  the register itself (W3300), so the pack points at the row that holds it
+                own.append({"protocol": ns, "recorded_in": f"{V.REGISTER_REL}, row {ns}"})
             elif f["sha256"] is None:
                 pending.append({"protocol": ns, "path": f["path"], "licence": r["licence"]})
             else:

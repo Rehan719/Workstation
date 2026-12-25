@@ -4720,11 +4720,11 @@
   "written_here": [
    {
     "protocol": "WORKSTATION_LEGACY_A2A_V3",
-    "path": "packages/shared/schemas/a2a_v3.json"
+    "recorded_in": "docs/PROTOCOL_REGISTER.json, row WORKSTATION_LEGACY_A2A_V3"
    },
    {
     "protocol": "WORKSTATION_LEGACY_ACP_V3",
-    "path": "packages/shared/schemas/acp_v3.json"
+    "recorded_in": "docs/PROTOCOL_REGISTER.json, row WORKSTATION_LEGACY_ACP_V3"
    }
   ]
  },
@@ -4840,8 +4840,8 @@
   }
  ],
  "timing": {
-  "full_run_seconds": 0.4,
-  "history_read_seconds": 0.1,
+  "full_run_seconds": 0.9,
+  "history_read_seconds": 0.3,
   "basis": "one run on the machine that wrote this file; not compared by --check"
  }
 }
