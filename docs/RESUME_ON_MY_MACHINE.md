@@ -688,6 +688,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3110 and FU-3111 (G121, 24 Dec 2026): the release list keeps tinypool's and vitest's critical advisories open
     while the dependency audit records both fixed (23 Dec, vitest 4). Read the audit's entries and sign the two items
     off, or have a round bring their words to the audit's. Default if you say nothing: both stay open.
+  - FU-3114 (G133, 24 Dec 2026): decision 9, whether the archive's unused files move to the sibling folder
+    "Workstation archived"; docs/ARCHIVE_CLASSIFICATION.md lists what the move would hold. A class is a reading of
+    names, not a proof that a file is dead. Default if you say nothing: nothing moves.
+  - FU-3115 (G133, 24 Dec 2026): 31 archived files flagged as personal or confidential, by path only, in
+    docs/ARCHIVE_CLASSIFICATION.md; say of each whether it stays or goes to your private store
+    (`scripts/move_to_private_store.py`). Default if you say nothing: each stays where it is.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

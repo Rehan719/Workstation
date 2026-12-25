@@ -652,6 +652,14 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     environment's own library may load native code through ctypes under the block (for example inside a pinned worker
     environment only), or whether these two tools stay out. Default if you say nothing: the block is unchanged, and
     the CI run's DuckDB and Docling jobs say "native code through ctypes" and stay red.
+    FU-3114 (G133, 24 Dec 2026): decision 9, the move. docs/ARCHIVE_CLASSIFICATION.md lists what the move of the
+    archive's unused files to the sibling folder "Workstation archived" would hold (the classes superseded and unused,
+    duplicate, and broken or misleading; `python scripts/archive_classify.py --manifest` gives each file's SHA-256 and
+    original commit). A class is a reading of names, not a proof that a file is dead. Default if you say nothing:
+    nothing moves.
+    FU-3115 (G133, 24 Dec 2026): 31 archived files are flagged as personal or confidential, by path only, in
+    docs/ARCHIVE_CLASSIFICATION.md. Say of each whether it stays or goes to your private store
+    (scripts/move_to_private_store.py). Default if you say nothing: each stays where it is.
     FU-3110 and FU-3111 (G121, 24 Dec 2026): the release list keeps tinypool's and vitest's critical advisories open
     while the dependency audit records both fixed on 23 Dec (W3423, vitest 4). Read the audit's entries and sign the
     two items off, or have a round bring their words to the audit's. Default if you say nothing: both items stay open,
