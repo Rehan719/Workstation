@@ -6187,6 +6187,26 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "entity_assets.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/assets.py:_entity_store"
+   ],
+   "lives": [
+    "entity_assets.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows lists an entity's physical assets (its writer is named above); test_g132_ writes it through the platform's routes for made-up entities",
+   "holds": "an entity's own physical assets (G132, P18.20), keyed by the entity's id: what each is as a person typed it (no contact detail, web address or long number), its kind, how it is held, and its dated records (kind, date, a short note, a figure in virtual WST or none); entered by 'owner', a role: no account id, label or other detail of a person",
+   "kept": "an entity's records, kept and erased with the entity's own (decision 19): no person's data is held, so a person's erasure removes nothing here; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
  ],
  "pending": [

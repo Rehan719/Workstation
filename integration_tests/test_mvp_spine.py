@@ -90813,8 +90813,12 @@ def test_w1082_p519_an_asset_is_a_record_held_under_an_agreement_and_its_six_fac
             mods.add(node.module or "")
     #  W1084 - json and pathlib read the register of sources (docs/SOURCES.json) from this tree; nothing opens a
     #  connection
+    #  CHANGED ON PURPOSE (round G132, P18.20): an entity's own assets read the entity through the seats' reach
+    #  (agentic_core.api.people), refuse a machine (agentic_core.auth.loop_principals) and keep their store by the
+    #  one strict reader and whole-file writer (agentic_core.config): each in this process, none opens a connection
     assert mods <= {"uuid", "re", "datetime", "typing", "fastapi", "agentic_core.api.agreements",
-                    "agentic_core.auth.core", "json", "pathlib"}, mods
+                    "agentic_core.auth.core", "json", "pathlib", "agentic_core.api", "agentic_core.config",
+                    "agentic_core.auth.loop_principals"}, mods
     assert "digital_twin" not in src and "integration_surface" not in src and "socket" not in src
 
 
@@ -105061,8 +105065,11 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     HELD_G82 = {("GET", "/api/v1/org/{vsb_id}/between/{other}"): ("test_fu2987",),
                 ("POST", "/api/v1/org/{vsb_id}/between/{other}"): ("test_fu2987",),
                 ("POST", C + "/repair"): ("test_fu3025", "test_w2204")}
+    #  CHANGED ON PURPOSE (2026-12-25, round G132, P18.20): a record of an entity's own asset, whose second id is an
+    #  asset of that entity only (test_g132_ drives another entity's asset id and another person's entity to 404)
+    HELD_G132 = {("POST", "/api/v1/assets/entities/{vsb_id}/{asset_id}/records"): ("test_g132",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
-                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82))
+                | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -105073,11 +105080,12 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g30_books.py"),
                                                            here.with_name("test_g56_trust_customers.py"),
                                                            here.with_name("test_g71_org_voice.py"),
-                                                           here.with_name("test_g82_organisation3.py")))
+                                                           here.with_name("test_g82_organisation3.py"),
+                                                           here.with_name("test_g132_people_assets.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
-                                                  *HELD_G82.values())
+                                                  *HELD_G82.values(), *HELD_G132.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -145071,8 +145079,10 @@ def test_w1800_an_entitys_seats_come_from_its_own_rosters_and_a_vacant_seat_is_s
         assert fill["entered_at"], fill
         kept = json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"]
         #  moved on purpose 2026-12-05: W2202 (merged round R02, P9.3): a fill keeps its state, its dated facts and the seat's past
+        #  CHANGED ON PURPOSE (round G132, P18.20; the Owner's decision 8 of 24 Dec 2026): a fill gains exactly one
+        #  field, engagement (one word of people.ENGAGEMENTS, or none), and nothing else about the person
         assert set(kept) <= {"kind", "label", "account_id", "entered_by", "entered_at", "owner_id", "verified",
-                             "review_account", "state", "history", "past"}, kept
+                             "review_account", "state", "history", "past", "engagement"}, kept
         assert kept.get("review_account") == "owner-review", "a review account's record is not marked as one"
         nobody = client.get("/api/v1/people/vsb-m11-names-none/seats", headers=H["bo"])
         #  moved on purpose 2026-12-05: W2202 (merged round R02, P9.3): bo holds the fill just made (its account id),
@@ -169294,8 +169304,9 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
             "appointed", ["appointed"], []), seat
         assert set(seat["fill"]["history"][0]) == set(_pp.FACT_KEYS) and seat["fill"]["history"][0]["by"] == "owner"
         kept = json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"]
+        #  CHANGED ON PURPOSE (round G132, P18.20; decision 8): the one field a fill gains, engagement
         assert set(kept) <= {"kind", "label", "account_id", "entered_by", "entered_at", "owner_id", "verified",
-                             "review_account", "state", "history", "past"}, sorted(kept)
+                             "review_account", "state", "history", "past", "engagement"}, sorted(kept)
         for body, field in (({"kind": "person", "label": "Made-up", "phone": "07700900123"}, "'phone'"),
                             ({"kind": "person", "label": "Made-up", "rating": 5}, "'rating'"),
                             ({"kind": "person", "label": "Made-up", "engagement_kind": "employee"}, "'engagement_kind'"),

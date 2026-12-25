@@ -1051,6 +1051,28 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/assets/entities/{vsb_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.assets",
+   "sources": [
+    "agentic_core/api/assets.py#GET /api/v1/assets/entities/{vsb_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/assets/entities/{vsb_id}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/assets/{aid}",
    "kind": "route",
    "owner": "agentic_core.api.assets",
@@ -13143,6 +13165,46 @@
    "executes": "not run here",
    "verified": [
     "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/assets/entities/{vsb_id}",
+   "kind": "route",
+   "owner": "agentic_core.api.assets",
+   "sources": [
+    "agentic_core/api/assets.py#POST /api/v1/assets/entities/{vsb_id}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/assets/entities/{vsb_id}",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/assets/entities/{vsb_id}/{asset_id}/records",
+   "kind": "route",
+   "owner": "agentic_core.api.assets",
+   "sources": [
+    "agentic_core/api/assets.py#POST /api/v1/assets/entities/{vsb_id}/{asset_id}/records",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census vsb_id: ENTITY"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/assets/entities/{vsb_id}/{asset_id}/records",
+   "executes": "not run here",
+   "verified": [
+    "test_w1075_"
    ],
    "effective": "not measured",
    "native": "not classified",
@@ -65301,6 +65363,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:entity_assets.json",
+   "kind": "store",
+   "owner": "agentic_core/api/assets.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#entity_assets.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/api/assets.py:_entity_store"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:entity_signatures.json",
    "kind": "store",
    "owner": "agentic_core/api/entity_specialists.py",
@@ -71235,7 +71328,7 @@
    "id": "route_group:agentic_core/api/assets.py",
    "kind": "route_group",
    "owner": "agentic_core.api.assets",
-   "what": "4 route path(s) whose handlers are written in agentic_core/api/assets.py",
+   "what": "6 route path(s) whose handlers are written in agentic_core/api/assets.py",
    "sources": [
     "agentic_core/api/assets.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -71247,10 +71340,15 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/auth/loop_principals.py",
+     "module:agentic_core/config.py",
      "route_group:agentic_core/api/agreements.py",
-     "route_group:agentic_core/auth/core.py"
+     "route_group:agentic_core/api/people.py",
+     "route_group:agentic_core/auth/core.py",
+     "store:entity_assets.json"
     ],
     "guards": [
+     "test_w1075_",
      "test_w1719_"
     ]
    },
@@ -73343,6 +73441,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/auth/entity_service.py",
+     "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/governance.py",
@@ -79353,9 +79452,14 @@
     "is": "route_group:agentic_core/api/assets.py",
     "imports": [
      "agentic_core/api/agreements.py",
-     "agentic_core/auth/core.py"
+     "agentic_core/api/people.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/loop_principals.py",
+     "agentic_core/config.py"
     ],
-    "stores": []
+    "stores": [
+     "store:entity_assets.json"
+    ]
    },
    {
     "file": "agentic_core/api/attestation.py",
@@ -80412,6 +80516,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/governance.py",

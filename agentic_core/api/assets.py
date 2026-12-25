@@ -26,9 +26,9 @@ agreement records are: an asset record names who owns and possesses it, real per
 """
 import uuid
 from datetime import date
-from typing import List, Optional
+from typing import Any, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 
 from agentic_core.api.agreements import (AGREEMENTS, NOT_AN_ENTITY, PARTIES, _Asked, _entity_named, _mutate, _now,
                                          _only, _reaches, _read, _today, arrangements_naming,
@@ -456,3 +456,206 @@ def import_asset(user, vsb_id: str, ws_id: str, what, kind, agreement_ws_id, own
         return old
     return _mutate(ASSETS, change)
 
+
+
+# ══ G132 (P18.20) - AN ENTITY'S OWN PHYSICAL ASSETS, OPTIONAL ══════════════════════════════════════════════════════
+#  Beside a person's asset records above (each held under an agreement, with its six facts), an entity may list the
+#  physical things it uses - and need none: no entity, route or step waits on one (an entity with none reads "none
+#  listed", and that is complete). Each is what it is as a person typed it, one kind, and how it is held (owned,
+#  leased, supplied); then its life as dated records a person enters: acquisition, lease, maintenance, utilisation,
+#  depreciation, safety, insurance and disposal. A cost line (an acquisition, a lease, maintenance, depreciation or a
+#  disposal) carries a figure only as a person entered it, in virtual WST, or "not stated": nothing is computed from
+#  it, summed, posted to any ledger or paid, and no tax, capital allowance or other statutory figure is produced.
+#  Depreciation is a virtual record only. A machine never enters a record: a service identity is refused (403).
+#  Insurance and safety are noted, never judged. A disposed asset is kept, said disposed; nothing is deleted.
+#  ENTITY-ISOLATED: the store is keyed by the entity's id and read only through it, after its owner check and the
+#  hold H26 of the entity's people and things (agentic_core/api/people.py _entity): one entity reads none of another's,
+#  and another person's entity is answered as an id naming none (404). The records hold no person's name, contact or
+#  account id (entered by "owner", a role), so they are the entity's records: kept and erased with the entity's own.
+ENTITY_ASSETS = "entity_assets.json"
+ENTITY_KINDS = ("equipment", "machinery", "computers", "inventory", "property", "offices", "laboratories", "vehicles",
+                "production_facilities", "external_suppliers")
+HELD_AS = ("owned", "leased", "supplied")
+RECORD_KINDS = ("acquisition", "lease", "maintenance", "utilisation", "depreciation", "safety", "insurance",
+                "disposal")
+COST_KINDS = ("acquisition", "lease", "maintenance", "depreciation", "disposal")
+ENTITY_ASSET_FIELDS = ("what", "kind", "held")
+RECORD_FIELDS = ("kind", "on", "note", "amount_wst")
+ENTITY_ASSET_KEYS = ("asset_id", "what", "kind", "held", "state", "entered_by", "entered_at", "records")
+RECORD_KEYS = ("record_id", "kind", "on", "note", "amount_wst", "currency", "virtual", "entered_by", "entered_at")
+ENTITY_ANSWER_KEYS = ("vsb_id", "assets", "listed", "needed", "said", "real_money")
+NOT_STATED = "not stated"
+NONE_NEEDED = ("An entity needs no physical asset: none is a prerequisite for anything here, and an entity with none "
+               "listed is complete.")
+VIRTUAL_ONLY = ("Any figure is virtual WST as a person entered it, or not stated: nothing is computed, summed, posted "
+                "or paid from it, no real money moves, and no tax, capital allowance or other statutory figure is "
+                "produced. Depreciation is a virtual record only.")
+MACHINE_REFUSED = ("A record of an entity's assets is entered by a person: this account is a service identity, which "
+                   "no person signs in to. Nothing was written.")
+ASSET_NOTED = "Safety and insurance are noted as a person entered them; this platform judges neither."
+_MAX_WST = 1_000_000_000.0
+_LIMITS = {"what": 120, "note": 300}
+
+
+def _entity_owner(vsb_id: str, user, write: bool) -> dict:
+    """The entity, through the seats' own reach: 404 for an id naming none or another person's, then H26; a write
+    is the owner's only (404 otherwise), and never a machine's (403)."""
+    from agentic_core.api import people as _people
+    u = user if isinstance(user, dict) else None
+    if write and u is not None and _machine(u):
+        raise HTTPException(status_code=403, detail=MACHINE_REFUSED)
+    vsb = _people._entity(vsb_id, u)
+    if write:
+        _people._owner_only(vsb, u)
+    return vsb
+
+
+def _machine(u: dict) -> bool:
+    from agentic_core.auth.loop_principals import is_loop_principal
+    return bool(u.get("service_identity")) or is_loop_principal(u)
+
+
+def _plain(value, field: str) -> str:
+    """A short text a person typed: no contact detail (an @, a web address, a run of six digits) rides in it."""
+    import re
+    s = value.strip() if isinstance(value, str) else ""
+    if not s or len(s) > _LIMITS[field]:
+        raise HTTPException(status_code=422, detail=(
+            f"Field '{field}' is a short text of at most {_LIMITS[field]} characters, and is needed. Nothing was "
+            f"written."))
+    if "@" in s or re.search(r"https?:|www\.|\d[\d\s().+-]{5,}\d", s, re.I):
+        raise HTTPException(status_code=422, detail=(
+            f"Field '{field}' says what the thing is; no contact detail, web address or long number is kept. Nothing "
+            f"was written."))
+    return " ".join(s.split())
+
+
+def _allowed(body, fields: tuple, what: str) -> dict:
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=422, detail=f"The body must be an object of {', '.join(fields)}.")
+    for k in body:
+        if k not in fields:
+            raise HTTPException(status_code=422, detail=(
+                f"Field '{str(k)[:40]}' is not kept: {what} holds {', '.join(fields)} only. Nothing was written."))
+    return body
+
+
+def _one_of(body: dict, field: str, words: tuple) -> str:
+    w = body.get(field)
+    if not isinstance(w, str) or w not in words:
+        raise HTTPException(status_code=422, detail=(
+            f"Field '{field}' must be one of: {', '.join(words)}; '{str(w)[:40]}' is not one. Nothing was written."))
+    return w
+
+
+def _entity_store():
+    from agentic_core.config import data_path
+    return data_path(ENTITY_ASSETS)
+
+
+def _entity_rows(vsb_id: str) -> list:
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        doc = read_json_strict(_entity_store(), dict, expect=dict)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+    return [r for r in (doc.get(vsb_id) or []) if isinstance(r, dict)]
+
+
+def _entity_change(vsb_id: str, fn):
+    """One change to this entity's list only, under the store's lock, by the whole-file replace writer."""
+    from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict, store_lock
+    path = _entity_store()
+    with store_lock(path):
+        try:
+            doc = read_json_strict(path, dict, expect=dict)
+        except StoreUnavailable as e:
+            raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+        rows = [r for r in (doc.get(vsb_id) or []) if isinstance(r, dict)]
+        out = fn(rows)
+        doc[vsb_id] = rows
+        atomic_write_json(path, doc)
+    return out
+
+
+def _record_public(r: dict) -> dict:
+    amt = r.get("amount_wst")
+    return {"record_id": r.get("record_id"), "kind": r.get("kind"), "on": r.get("on"), "note": r.get("note"),
+            "amount_wst": amt if isinstance(amt, (int, float)) else NOT_STATED,
+            "currency": "WST (virtual)" if isinstance(amt, (int, float)) else None, "virtual": True,
+            "entered_by": "owner", "entered_at": r.get("entered_at")}
+
+
+def _entity_public(a: dict) -> dict:
+    return {"asset_id": a.get("asset_id"), "what": a.get("what"), "kind": a.get("kind"), "held": a.get("held"),
+            "state": "disposed" if any(r.get("kind") == "disposal" for r in a.get("records") or []) else "in use",
+            "entered_by": "owner", "entered_at": a.get("entered_at"),
+            "records": [_record_public(r) for r in a.get("records") or [] if isinstance(r, dict)]}
+
+
+def _entity_answer(vsb_id: str, rows: list) -> dict:
+    return {"vsb_id": vsb_id, "assets": [_entity_public(a) for a in rows], "listed": len(rows), "needed": False,
+            "said": [NONE_NEEDED, VIRTUAL_ONLY, ASSET_NOTED], "real_money": False}
+
+
+@router.get("/entities/{vsb_id}")
+async def entity_assets(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """G132 - this entity's own physical assets (none by default) and each one's dated records."""
+    _entity_owner(vsb_id, user, write=False)
+    return _entity_answer(vsb_id, _entity_rows(vsb_id))
+
+
+@router.post("/entities/{vsb_id}")
+async def add_entity_asset(vsb_id: str, body: Any = Body(None), user: dict | None = Depends(get_current_user)):
+    """G132 - the entity's owner lists one physical thing: what it is, its kind and how it is held."""
+    _entity_owner(vsb_id, user, write=True)
+    b = _allowed(body, ENTITY_ASSET_FIELDS, "an entity's asset")
+    a = {"asset_id": f"eas-{uuid.uuid4().hex[:10]}", "what": _plain(b.get("what"), "what"),
+         "kind": _one_of(b, "kind", ENTITY_KINDS), "held": _one_of(b, "held", HELD_AS), "entered_at": _now(),
+         "records": []}
+    _entity_change(vsb_id, lambda rows: rows.append(a))
+    return _entity_public(a)
+
+
+@router.post("/entities/{vsb_id}/{asset_id}/records")
+async def add_entity_asset_record(vsb_id: str, asset_id: str, body: Any = Body(None),
+                                  user: dict | None = Depends(get_current_user)):
+    """G132 - one dated record of an asset's life, as the entity's owner entered it; a cost line's figure is virtual
+    WST or not stated, and a disposed asset takes no further record."""
+    import re
+    _entity_owner(vsb_id, user, write=True)
+    b = _allowed(body, RECORD_FIELDS, "an asset's record")
+    kind = _one_of(b, "kind", RECORD_KINDS)
+    on = str(b.get("on") or "")
+    try:
+        ok = bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", on)) and bool(date.fromisoformat(on))
+    except ValueError:
+        ok = False
+    if not ok:
+        raise HTTPException(status_code=422, detail="Field 'on' must be a date written YYYY-MM-DD. Nothing was written.")
+    note = _plain(b["note"], "note") if b.get("note") not in (None, "") else None
+    amt = b.get("amount_wst")
+    if amt is not None:
+        if kind not in COST_KINDS:
+            raise HTTPException(status_code=422, detail=(
+                f"A {kind} record is noted, and carries no figure: a figure rides only on a cost line "
+                f"({', '.join(COST_KINDS)}). Nothing was written."))
+        if isinstance(amt, bool) or not isinstance(amt, (int, float)) or not (
+                0 <= amt <= _MAX_WST):
+            raise HTTPException(status_code=422, detail=(
+                "Field 'amount_wst' is a figure in virtual WST, from 0, as a person entered it, or left out (not "
+                "stated). Nothing was written."))
+        amt = round(float(amt), 2)
+    rec = {"record_id": f"ear-{uuid.uuid4().hex[:10]}", "kind": kind, "on": on, "note": note, "amount_wst": amt,
+           "entered_at": _now()}
+
+    def change(rows):
+        a = next((r for r in rows if r.get("asset_id") == asset_id), None)
+        if a is None:
+            raise HTTPException(status_code=404, detail=f"Entity '{vsb_id}' lists no asset '{str(asset_id)[:40]}'.")
+        if any(r.get("kind") == "disposal" for r in a.get("records") or []):
+            raise HTTPException(status_code=409, detail=(
+                "This asset is disposed: it is kept as it was, and takes no further record. Nothing was written."))
+        a.setdefault("records", []).append(rec)
+        return a
+    return _entity_public(_entity_change(vsb_id, change))

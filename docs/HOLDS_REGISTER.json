@@ -757,7 +757,7 @@
    "opens_to_the_public_when": "sign-in on for the public, the readiness work for keeping a real person's record, and the Owner's dated release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "virtual WST only; a seat holds a display label and an account id only; every pay run still held for a person's explicit decision at Change Control",
+   "review_note": "virtual WST only; a seat holds a display label, an account id and one word for the kind of engagement only (decision 8, G132); every pay run still held for a person's explicit decision at Change Control; an entity's optional physical assets (GET and POST /api/v1/assets/entities/{vsb_id}..., G132) are reached through this gate too",
    "held_text": "built, held from the public, ON for review-access accounts",
    "census": {
     "shares_between_people": false,
