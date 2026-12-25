@@ -3411,7 +3411,7 @@
   "packages": 552,
   "components": 592,
   "locks": {
-   "poetry.lock": "84ad2ab41c614c0e7720fa2758602fe92776987f64f5b9ddc79e12318f593f44",
+   "poetry.lock": "50a841a130e75c117956de2a021c3430c61b2dac8c174089df64f7e25d89c19e",
    "package-lock.json": "87c5db50e0fa051d7745aee9e45d3105b3808fc56bf7fc2962119c11450e50e4"
   },
   "class_counts": {
@@ -4840,8 +4840,8 @@
   }
  ],
  "timing": {
-  "full_run_seconds": 0.9,
-  "history_read_seconds": 0.3,
+  "full_run_seconds": 0.4,
+  "history_read_seconds": 0.2,
   "basis": "one run on the machine that wrote this file; not compared by --check"
  }
 }
