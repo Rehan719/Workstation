@@ -313,6 +313,29 @@ def test_g130_fu3238_no_schedule_unless_its_owner_sets_its_switch(client, monkey
         _done(W)
 
 
+# ══ FU-3232 (review 2): the seat-set is proportionate - measured on two records of different surface ═════════════
+def test_g130_review2_two_entities_of_different_surface_get_different_seat_sets(client, monkeypatch, tmp_path):
+    from agentic_core.ivva import entity_ivva as E
+    W, _jobs = _ent_world(client, monkeypatch, tmp_path, "g130r2")
+    try:
+        offer = {"by_person": True, "text": "made-up"}
+        plain = {"vsb_id": "vsb-" + uuid.uuid4().hex[:10], "domain": "food", "offer": offer,
+                 "challenge": "We bake bread for the street."}
+        wide = {"vsb_id": "vsb-" + uuid.uuid4().hex[:10], "domain": "care", "offer": offer,
+                "challenge": "We are regulated and keep GDPR consent records. We sell an app as our products."}
+        a, b = E.seat_set(plain), E.seat_set(wide)
+        assert a["records"] and b["records"]
+        assert set(a["seat_ids"]) < set(b["seat_ids"]), (a["seat_ids"], b["seat_ids"])
+        assert set(b["seat_ids"]) - set(a["seat_ids"]) == set(a["not_in_set"]) & set(b["seat_ids"])
+        #  what each may run follows its own set: the wider record's regulatory check is startable, the plain one's not
+        assert E._startable(wide, "entity_may_apply")["seat"] in b["seat_ids"]
+        with pytest.raises(E.Refused) as ex:
+            E._startable(plain, "entity_may_apply")
+        assert ex.value.status == 409 and "proportionate" in ex.value.detail
+    finally:
+        _done(W)
+
+
 # ══ FU-3239: the registers ════════════════════════════════════════════════════════════════════════════════════════
 def test_g130_fu3239_the_registers_name_it():
     from agentic_core.ivva import agency as A
