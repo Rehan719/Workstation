@@ -1,0 +1,5 @@
+{
+ "schema": "workstation.unit_prices/1",
+ "about": "G127 (G129 merged; FU-3229): the dated source prices beside which a unit of an entity's cost may be shown in pounds (agentic_core/economy/units.py priced). A row is recorded by a person, never a machine, a model or IVVA, and names its unit (one of units.UNITS), whole pence per million of it, its source and the date the source was read (YYYY-MM-DD). A row without its source or its date gives no pound. The Owner's ruling: no outside-model pound figure; costs only from dated source prices or real measurements. No price is recorded: every cost is in units alone.",
+ "prices": []
+}

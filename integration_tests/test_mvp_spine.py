@@ -71069,6 +71069,12 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (G121, P18.14 clauses 1-2): the touch census refuses a holds register or a
                     #  regulatory register with no row ("examined nothing", exit 2)
                     "scripts/touch_census.py",
+                    #  CHANGED ON PURPOSE (G122, P18.15): IVVA's hold-release preparation refuses a holds register or a
+                    #  list before public release it cannot read whole, or that holds no row ("examined nothing", exit 2)
+                    "scripts/hold_readiness.py",
+                    #  CHANGED ON PURPOSE (G124, P18.16 and P13.18): the dossier generator refuses a register or a
+                    #  render it cannot read whole, or that holds no row ("examined nothing", exit 2)
+                    "scripts/dossier.py",
                     #  CHANGED ON PURPOSE (2026-12-18, merged round G35, W3325): the reviewer's money census refuses a
                     #  walk that found no commerce or AP2 route ("examined nothing", exit 2)
                     "scripts/reviewer_money_census.py",
@@ -105117,9 +105123,18 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  CHANGED ON PURPOSE (2026-12-25, round G108b, P18.2): a person's record on a business development opportunity,
     #  behind the same founder check (test_g108b_fu3184_ drives another entity's 404 for the commission id)
     HELD_G108B = {("POST", "/api/v1/org/{vsb_id}/bd/{commission_id}/records"): ("test_g108b_fu3184",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G113, P18.7): one role's page of an organisation's tree, behind the
+    #  entity's owner check ("platform": an administrator); test_g113_fu3214_ drives another person's, an
+    #  administrator's and a member's 404 and a seat not in the tree
+    HELD_G113 = {("GET", "/api/v1/org/{vsb_id}/roles/{seat_id}"): ("test_g113_fu3214",)}
+    #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): the entity owner's act on one of its own IVVA's prepared
+    #  review requests, behind the owner check (test_g130_fu3236_ drives another person's, another entity's owner's and
+    #  an administrator's 404, and an AI seat's refusal)
+    HELD_G130 = {("POST", "/api/v1/org/{vsb_id}/ivva/requests/{request_id}"): ("test_g130_fu3236",)}
     HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109)
-                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B))
+                | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113)
+                | set(HELD_G130))
     assert mixed == HELD_ALL, (
         "an entity route with a second path parameter is not named with the test that holds it, or a named one is "
         "gone", sorted(mixed ^ HELD_ALL))
@@ -105135,12 +105150,15 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g109_designer.py"),
                                                            here.with_name("test_g110a_roles_run.py"),
                                                            here.with_name("test_g108a_bd.py"),
-                                                           here.with_name("test_g108b_bd_measures.py")))
+                                                           here.with_name("test_g108b_bd_measures.py"),
+                                                           here.with_name("test_g113_org_pages.py"),
+                                                           here.with_name("test_g130_entity_ivva.py")))
     assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
                                                   *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values(),
-                                                  *HELD_G110A.values(), *HELD_G108A.values(), *HELD_G108B.values())
+                                                  *HELD_G110A.values(), *HELD_G108A.values(), *HELD_G108B.values(),
+                                                  *HELD_G113.values(), *HELD_G130.values())
                for t in ts), (
         "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
@@ -116601,6 +116619,10 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  data root as strings to look for in the files it will write (agentic_core/vbs/entity_repo.py foreign); it
         #  opens nothing there, so nothing it names need be held
         "agentic_core/vbs/entity_repo.py::_platform_paths": [],
+        #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): an entity's own IVVA reads two tracked registers under
+        #  docs/, which the image copies whole (entity_ivva.DOCS); a register not read is an empty list, said as such
+        "agentic_core/ivva/entity_ivva.py::_doc": [t for t in __import__("agentic_core.ivva.entity_ivva",
+                                                                         fromlist=["DOCS"]).DOCS if not held(t)],
         #  CHANGED ON PURPOSE (G04, W3001, 2026-12-11): the model tag's key and sidecar refuse a place git would track:
         #  git check-ignore runs in the tree's root on a path under the data root; it opens no file of the tree, and
         #  no route reaches it (only the Owner's search on the Owner's machine)
@@ -119561,6 +119583,11 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
             "the entity's owner withdraws an entry of its own calendar of what is owed by a second record naming it "
             "(W1805); it moves no money, setting or account, and anyone but the owner is answered as for an unknown "
             "entity"),
+        #  CHANGED ON PURPOSE (2026-12-25, round G130, P18.18): the entity owner's own IVVA schedule, for that entity only
+        ("POST", "/api/v1/org/{vsb_id}/ivva/switch"): (
+            "the entity's owner turns its own IVVA's schedule on or off, typing its id back (G130); it moves no money, "
+            "no platform setting and no account, its jobs still wait on the Owner's auto_ivva, and anyone but the "
+            "owner is answered as for an unknown entity"),
     }
     unclassified = []
     for (method, path), r in sorted(ops.items()):
@@ -170429,7 +170456,9 @@ def test_w1975_a_read_of_the_evolution_proposals_mirrors_a_decided_change_in_its
     tag = uuid.uuid4().hex[:6]
     ids = {k: f"ep-w1975{k}{tag}" for k in ("ok", "no", "held")}
     ccas = {k: f"cca-w1975{k}{tag}" for k in ids}
-    for k, (status, tier, src) in {"ok": ("approved", "LOW", "owner_decision"), "no": ("rejected", "LOW", "owner_decision"),
+    #  G113 review (FU-3218): a person's decision is a source a person's path writes (admin_override); a made-up word
+    #  ("owner_decision", which nothing writes) reads as no person's now and waits, as it must
+    for k, (status, tier, src) in {"ok": ("approved", "LOW", "admin_override"), "no": ("rejected", "LOW", "admin_override"),
                                    "held": ("approved", "HIGH", "model_decision_marker")}.items():
         atomic_write_json(CC._cca_path(ccas[k]), {
             "cca_id": ccas[k], "title": f"W1975 made-up change {k}", "change_type": "capability_add",
@@ -176599,7 +176628,15 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   and not __import__("re").search(r"/(duties|hub-handoffs)(/|$)", x["path"])
                   #  CHANGED ON PURPOSE (2026-12-25, G117): an entity's vital signs and its owner's setpoints are held
                   #  by integration_tests/test_g117_vital_signs.py (another entity's owner and a person with no seat 404)
-                  and not __import__("re").search(r"/vitals(/|$)", x["path"])}
+                  and not __import__("re").search(r"/vitals(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G113, P18.7): the organisation tree's and a role's page's reads
+                  #  are the entity owner's ("platform": an administrator's), held by
+                  #  integration_tests/test_g113_org_pages.py (another person's, an administrator's and a member's 404)
+                  and not __import__("re").search(r"/(tree|roles)(/|$)", x["path"])
+                  #  CHANGED ON PURPOSE (2026-12-25, G130, P18.18): the entity's own IVVA's routes are its owner's,
+                  #  held by integration_tests/test_g130_entity_ivva.py (another person's, another entity's owner's and
+                  #  an administrator's 404; a machine's 403)
+                  and not __import__("re").search(r"/ivva(/|$)", x["path"])}
         assert len(census) == len(ROUTES) + 2, sorted(census)
         assert {k for k, x in census.items() if x["class"] == ri.DRIVEN} == {
             ("PUT", "/api/v1/org/{vsb_id}/channels/{channel_id}/messages/{message_id}"),
@@ -177952,9 +177989,11 @@ def test_w2702_built_holds_are_delivered_for_review_and_the_lists_before_public_
     gate = H.release_gate()
     assert gate == {"scholar_review": sch["items"], "before_public_release": oth["items"] + supply,
                     "open": len(reg) + len(held_sch) + len(supply),
-                    "not_listed": [], "refused": True,
+                    "not_listed": [], "no_census": [], "refused": True,
                     "said": H.GATE_REFUSED.format(n=len(reg) + len(held_sch) + len(supply), m=0),
                     "basis": H.GATE_BASIS, "core": H.core_gate()}, json.dumps(gate)[:300]  # G123: and the core's gate
+    #  CHANGED ON PURPOSE (wave 4 batch E landing, bfe55296): the gate also names each hold with no census facts
+    #  (no_census, refused while any); every hold of the register has census facts, so the list is empty
     prot = [p["glob"] for p in json.loads((root / "docs/PROTECTED_PATHS.json").read_text(encoding="utf-8"))["paths"]]
     assert {"docs/SCHOLAR_REVIEW_LIST.json", "docs/BEFORE_PUBLIC_RELEASE.json", "docs/HOLDS_REGISTER.json"} <= set(prot)
     #  released(): the Owner's dated release AND nothing open; a list not read whole releases nothing
@@ -178224,9 +178263,10 @@ def test_w2702_review2_religious_items_listed_whole_said_on_the_page_and_safety_
     monkeypatch.setattr(H, "RELEASE_LIST", tmp_path / "o.json")
     g = H.release_gate()
     assert g == {"scholar_review": s2["items"], "before_public_release": o2["items"], "open": 0,
-                 "not_listed": ["the search of the sourced text"], "refused": True,
+                 "not_listed": ["the search of the sourced text"], "no_census": [], "refused": True,
                  "said": H.GATE_REFUSED.format(n=0, m=1), "basis": H.GATE_BASIS,
                  "core": H.core_gate()}, json.dumps(g)[:200]                  # G123: and the core's gate
+    #  CHANGED ON PURPOSE (wave 4 batch E landing, bfe55296): the gate also names each hold with no census facts
     hid = [k for k, r in H.rows().items() if r["what"] == "the search of the sourced text"][0]
     assert H.released(hid) is False
     monkeypatch.setattr(H, "REGISTER", root / "docs/HOLDS_REGISTER.json")

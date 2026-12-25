@@ -1,12 +1,14 @@
 import React from 'react';
 import { useSearchParams, Navigate, Link } from 'react-router-dom';
-import { MessageSquare, Crown, Network, Radio, Cpu } from 'lucide-react';
+import { MessageSquare, Crown, Network, Radio, Cpu, Building2 } from 'lucide-react';
 import { CEOChat } from './CEOChat';
 //  W2407 first-impression pass (2026-12-05; the page audit's B4): the Board tab draws the Board for an administrator
 //  only (enterprise/BoardForAccount.tsx)
 import { BoardForAccount } from './enterprise/BoardForAccount';
 import SwarmIntelligence from '../components/organism/SwarmIntelligence';
 import AgentHubPanel from '../components/organism/AgentHubPanel';
+//  G113 (P18.7) - the organisation tree, each role's page, the coverage view and the owner's acts
+import { OrganisationHierarchy } from '../components/org/OrganisationHierarchy';
 
 // Consolidated Living Organisation hub (§5 Chief→Board→AI CEO→… + §6 native swarm) — folds the former
 // standalone AI CEO · Board of Directors · Swarm Intelligence surfaces into one tabbed surface
@@ -21,6 +23,7 @@ const TABS = [
   { id: 'swarm',    name: 'Swarm',    icon: Network,       El: SwarmIntelligence },
   // W443 — the Agent Collaboration Hub's 7 live ops (bus/registry/letterbox) had zero consumers
   { id: 'hub',      name: 'Agent Hub', icon: Radio,        El: AgentHubPanel },
+  { id: 'organisation', name: 'Organisation', icon: Building2, El: OrganisationHierarchy },
 ] as const;
 
 export const LivingOrganisationHub: React.FC = () => {

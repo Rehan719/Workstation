@@ -15,6 +15,13 @@
     GET  /api/v1/org/{vsb_id}/vitals                   G117: the entity's vital signs from its own records, each with
                                                        its source and setpoint (agentic_core/organism/vitals.py)
     POST /api/v1/org/{vsb_id}/vitals/setpoints         G117: the owner states one sign's target range, with a reason
+    GET  /api/v1/org/coverage                          G113: the measured coverage matrix, as generated
+    GET  /api/v1/org/{vsb_id}/tree                     G113: the organisation tree ("platform": the administrator's)
+    GET  /api/v1/org/{vsb_id}/roles/{seat_id}          G113: one role's page (read only)
+    GET  /api/v1/org/{vsb_id}/ivva                     G130: the entity's own IVVA, for its owner (read-only)
+    POST /api/v1/org/{vsb_id}/ivva/start               G130: the entity's owner starts one of its checks
+    POST /api/v1/org/{vsb_id}/ivva/switch              G130: the entity's owner sets its schedule, typing its id back
+    POST /api/v1/org/{vsb_id}/ivva/requests/{request_id}   G130: the owner records a request sent, answered, recorded
 
 MEMBERS ONLY (agentic_core/org/membership.py, W2202): the entity's owner and the holders of its appointed fills. Every
 other caller - another entity's owner, a person whose fill ended, and an administrator who holds no seat in it - is
@@ -1411,3 +1418,125 @@ def inheritance(vsb_id: str, user: dict | None = Depends(get_current_user)):
     from agentic_core.org import genesis_hook
     vid, u, me, here = _owner_gate(vsb_id, user)
     return genesis_hook.census(vid)
+
+
+#  ══ G113 (P18.7; FU-3213..FU-3216) - THE HIERARCHY SEEN: THE TREE, EACH ROLE'S PAGE, THE COVERAGE VIEW (READ ONLY) ═══
+#  agentic_core/org/hierarchy.py composes what G107-G112 and G132 keep; nothing here writes. Workstation's own tree
+#  ("platform") answers an administrator only (with sign-in off, the one person, the Owner); an entity's answers its
+#  owner only (by account id). Every other caller - another entity's owner, an administrator who does not own it, a
+#  member who is not the owner - is answered exactly as for an id that names no entity (404). Then, with sign-in on,
+#  the hold of the entity's people and things (H26), since a role's page says who holds the seat. A child's account is
+#  refused before any of this (core.child_may_call). The owner's acts are the existing Change Control path's: the page
+#  files a request (POST /api/v1/cca/submit) and applies an approved record through the design route above; no route
+#  here starts, approves or applies anything.
+def _hierarchy_scope113(vsb_id: str, user):
+    """(scope, entity or None): Workstation's to an administrator; an entity's to its owner; else 404."""
+    from agentic_core.api import commissions as cm
+    from agentic_core.api import people
+    from agentic_core.org import hierarchy
+    u = user if isinstance(user, dict) else None
+    vid = str(vsb_id)[:120]
+    if vid == hierarchy.PLATFORM:
+        if cm._admin(u):
+            return hierarchy.PLATFORM, None
+        raise HTTPException(status_code=404, detail=people.NOT_YOURS.format(vsb_id=vid[:80]))
+    from agentic_core.api.vsb import entity_for_caller
+    vsb = entity_for_caller(vid, u)
+    if not isinstance(vsb, dict):
+        raise HTTPException(status_code=404, detail=people.NOT_YOURS.format(vsb_id=vid[:80]))
+    people._owner_only(vsb, u)
+    people.gate_h26(u)
+    return vid, vsb
+
+
+def _hierarchy113(fn, *a):
+    from agentic_core.config import StoreUnavailable
+    try:
+        return fn(*a)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+
+
+# ══ G130 (P18.18; FU-3232..FU-3239) - EACH ENTITY'S OWN IVVA (agentic_core/ivva/entity_ivva.py) ══════════════════════
+#  Its owner only, a person at their own session: anyone else is answered as for an id that names no entity (404), a
+#  machine, a loop principal or a service identity that reached it 403. Nothing here is sent, decided or released.
+from typing import Any as _Any130, Dict as _Dict130   # noqa: E402
+
+from fastapi import Body as _Body130   # noqa: E402
+
+
+def _g130(fn, *args):
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.ivva import entity_ivva as E
+    try:
+        return fn(*args)
+    except E.Refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
+
+
+@router.get("/coverage")
+async def organisation_coverage_view(user: dict | None = Depends(get_current_user)):
+    """G113 (FU-3215) - G107's measured coverage matrix as generated (docs/ORGANISATION_COVERAGE.json), with the
+    filters the page offers. Reads; it recomputes nothing and writes nothing; with sign-in on it asks who is calling."""
+    from agentic_core.org import hierarchy
+    try:
+        return hierarchy.coverage()
+    except (OSError, ValueError) as e:
+        raise HTTPException(status_code=503, detail=(f"The coverage matrix could not be read ({type(e).__name__}); "
+                                                     "scripts/organisation_coverage.py renders it. Nothing was written."))
+
+
+@router.get("/{vsb_id}/tree")
+async def organisation_tree(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """G113 (FU-3213) - the organisation tree, Owner to the BTO, each seat's state said honestly, and the IVVA agency
+    beside the Board on its own line, read only. "platform" is Workstation's own (an administrator's)."""
+    from agentic_core.org import hierarchy
+    scope, vsb = _hierarchy_scope113(vsb_id, user)
+    return _hierarchy113(hierarchy.tree, scope, vsb)
+
+
+@router.get("/{vsb_id}/roles/{seat_id}")
+async def organisation_role(vsb_id: str, seat_id: str, user: dict | None = Depends(get_current_user)):
+    """G113 (FU-3214) - one role's page: its record, state, holder (an AI seat, or a person by their one engagement
+    word only), duties, runs and drafts, outcomes and lessons, and the owner's acts with the record each needs."""
+    from agentic_core.org import hierarchy
+    scope, vsb = _hierarchy_scope113(vsb_id, user)
+    try:
+        return _hierarchy113(hierarchy.role, scope, vsb, str(seat_id)[:64])
+    except hierarchy.NotFound:
+        raise HTTPException(status_code=404, detail=f"No role '{str(seat_id)[:64]}' is in this organisation's tree.")
+
+
+@router.get("/{vsb_id}/ivva")
+def entity_ivva_card(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """The entity's own IVVA for its owner: its seat-set, records, switch, runs, its evidence (E0-E3, labelled), its
+    holds by construction, what may apply and its prepared review requests. Read-only; it changes nothing."""
+    from agentic_core.ivva import entity_ivva as E
+    return _g130(E.card, str(vsb_id)[:120], user)
+
+
+@router.post("/{vsb_id}/ivva/start")
+def entity_ivva_start(vsb_id: str, body: _Dict130[str, _Any130] = _Body130(...),
+                      user: dict | None = Depends(get_current_user)):
+    """The entity's owner starts one of its checks ({"check": ...}); queued, run as its own ivva identity."""
+    from agentic_core.ivva import entity_ivva as E
+    return _g130(E.start, str(vsb_id)[:120], user, body)
+
+
+@router.post("/{vsb_id}/ivva/switch")
+def entity_ivva_switch(vsb_id: str, body: _Dict130[str, _Any130] = _Body130(...),
+                       user: dict | None = Depends(get_current_user)):
+    """The entity's owner, in person, turns its schedule on or off ({"on": bool, "typed": its id}); OFF by default."""
+    from agentic_core.ivva import entity_ivva as E
+    return _g130(E.set_switch, str(vsb_id)[:120], user, body)
+
+
+@router.post("/{vsb_id}/ivva/requests/{request_id}")
+def entity_ivva_request_act(vsb_id: str, request_id: str, body: _Dict130[str, _Any130] = _Body130(...),
+                            user: dict | None = Depends(get_current_user)):
+    """The entity's owner records that they sent a prepared request themselves, that it was answered (the answer's
+    sha256), or that the answer is recorded ({"state": ...}). Workstation sends nothing."""
+    from agentic_core.ivva import entity_ivva as E
+    return _g130(E.request_act, str(vsb_id)[:120], str(request_id)[:40], user, body)

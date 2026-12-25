@@ -16,9 +16,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import uuid
@@ -91,6 +93,16 @@ def _box(monkeypatch, repo, work):
         pytest.skip(f"the namespace box is not evaluable here: {a['why']}")
     work.mkdir(parents=True, exist_ok=True)
     return entity_repo.run_tests_in_box(repo, work)
+
+
+def _writable_then_again(fn, path, exc):
+    """shutil.rmtree's onexc: git writes its object files read-only and Windows refuses to delete a read-only file
+    (WinError 5), so the file's read-only flag is cleared (never through a link) and the delete tried once more; a
+    second refusal is raised, so nothing is left behind silently."""
+    if os.path.islink(path):
+        raise exc
+    os.chmod(path, stat.S_IWRITE | stat.S_IREAD)
+    fn(path)
 
 
 def _edit_record(vid, change):
@@ -241,7 +253,7 @@ def test_g116_fu3197_two_builds_of_one_entity_give_the_same_digest(client):
     m2 = _build(client, vid)
     assert m2["build"]["digest"] == m1["build"]["digest"], "a second build of the same entity gave another digest"
 
-    shutil.rmtree(root)
+    shutil.rmtree(root, onexc=_writable_then_again)
     for kind in ("manifest", "website", "webapp", "mobile"):
         (vsb._REPO_STORE / f"{vid}.{kind}.json").unlink(missing_ok=True)
     m3 = _build(client, vid)

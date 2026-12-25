@@ -1,0 +1,413 @@
+"""IVVA'S CAPACITY CHECK: THE CAPPED RUN, RE-MEASURED AS AN IVVA CHECK (G127, P18.17 clause 4; FU-2994, FU-3131).
+
+    python -m agentic_core.ivva.capacity --out docs/capacity_<date>.json     # the Owner's (or a round's) direct run
+    (or as the IVVA check "capacity": POST /api/v1/ivva/start {"kind": "check", "check": "capacity"}, then the worker)
+
+It REUSES THE CAPPED-RUN INSTRUMENT (scripts/release_caps_measure.py, the one that wrote docs/release_caps_2026-12-22.json):
+its route list (the light reads, GET /api/v1/plan and GET /api/v1/plan/followups), its five asks of each, its ramp of
+callers at once (1, 2, 4, 8, 16) on the heaviest read, its memory and caps read from the control groups, and its
+pacing read. What this module adds is the drill around it, which the 22 December run did by hand:
+- THE CAPS HELD: a memory group of 1 GiB with no swap beyond it and a CPU group of 0.25 of one CPU (25,000 of every
+  100,000 microseconds), the release machine's limits as docs/DEPLOYMENT.md states them (THE CAPPED RUN: the e2-micro's
+  sustained share). Made by this run and removed after it. Where no control group can be made (not Linux, not root, no
+  cgroup mount), NOTHING IS MEASURED and the check says so: a figure taken without the caps is never offered as one
+  taken under them;
+- A SERVER OF ITS OWN: the tree's own uvicorn on the loopback literal 127.0.0.1 at a free port, in a fresh temporary
+  data root (the floor only: AI_DISABLE_LOCAL=1, sign-in off and every one of the Owner's switches off, whatever this
+  process or a .env holds; nothing outward), started inside the
+  groups and stopped at the end; the repository is read, never written; the data root is removed;
+- THE FIRST READ, TOGETHER (FU-3131): before anything else asks it, four callers at once on the register's read and
+  then on the plan's read of a server just started, each caller's seconds and /health's answers meanwhile: the slow
+  first read reported as measured, never hidden behind the kept copy's figure;
+- THE BOUNDS STATED, AND READ AGAINST THE FIGURES (FU-2994's ACCEPT: "the register's read on the release machine's share
+  answers within a stated bound ... measured again by the capped run"): BOUNDS below. The verdict says which hold. It
+  decides nothing: a row is closed by its landing, on a person's word.
+
+THE FIGURES ARE THIS MACHINE'S, NEVER THE RELEASE MACHINE'S. Every record says `machine: THIS_MACHINE` and the release
+machine's own run stays the Owner's (the production brief's part 7); label_problems() refuses a record that claims
+otherwise, and the guard reads every record this module writes and every capacity record kept in docs/.
+
+Run only by the Owner's command on a development machine (agentic_core/ivva/worker.py imports it; no module the server
+reaches does): it starts a process and makes control groups, which a route never does.
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import json
+import os
+import pathlib
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from agentic_core.ivva import checks as C
+
+ROOT = C.ROOT
+INSTRUMENT = "scripts/release_caps_measure.py"
+
+#  the release machine's limits, as docs/DEPLOYMENT.md states them (THE CAPPED RUN, 2026-12-22)
+CAP_MEMORY_BYTES = 1 << 30
+CAP_CPU_QUOTA_US, CAP_CPU_PERIOD_US = 25000, 100000
+CAPS_SAID = ("held to the release machine's limits as docs/DEPLOYMENT.md states them (THE CAPPED RUN): 1 GiB of memory "
+             "with no swap beyond it, and 0.25 of one CPU (the e2-micro's sustained share), by the kernel's control "
+             "groups; the caps in this record are read back from the groups, never typed")
+THIS_MACHINE = ("this machine: the machine this run was on, never the release machine. The release machine may burst "
+                "above its sustained share and this one may be shared with other work, so a time here is this "
+                "machine's under the caps, not the release machine's measure; the release machine's own run stays "
+                "the Owner's")
+RELEASE_MACHINE = "not measured here: the release machine's own run is the Owner's (the production brief's part 7)"
+
+REGISTER, PLAN = "/api/v1/plan/followups", "/api/v1/plan"
+FIRST_READ_ROUTES = (REGISTER, PLAN)
+FIRST_READ_CALLERS = 4
+REQUEST_TIMEOUT_S = 120.0
+BOOT_SECONDS = 240                       # the server answers /health within this, under the caps, or nothing is measured
+DEADLINE_S = 780                         # the whole run, inside ivva.check's 900 s (jobs.py)
+
+#  THE STATED BOUNDS (FU-2994's ACCEPT asks "a stated bound" and names none; the release machine's caps imply none, Caddy
+#  holding no response timeout). These are G127's own, read against this machine's figures: they do not judge the row,
+#  whose bound is a person's to state (ACCEPT_UNJUDGED)
+BOUNDS: Dict[str, Dict[str, Any]] = {
+    "kept_copy": {"seconds": 2.0, "says": "the register's read once computed (the kept copy) answers in a median of "
+                                          "at most 2 s under the caps"},
+    "together": {"callers": 16, "seconds": 10.0, "says": "up to 16 callers at once on the register's read: none refused "
+                                                         "or failed, the slowest within 10 s"},
+    "one_computation": {"factor": 2.0, "says": "four callers at once on a server just started share one computation: "
+                                               "the slowest of the four within twice the fastest"},
+    "four_within_twice_one": {"factor": 2.0, "says": "P18.17 clause 4: four callers at once on the first read of a "
+                                                     "server just started answer within twice the time of one caller "
+                                                     "alone on the first read of a server started again"},
+    "first_read": {"seconds": REQUEST_TIMEOUT_S, "says": "the first read of a server just started answers every one of "
+                                                         "four callers before the instrument's request timeout (120 s): "
+                                                         "no caller gives up and leaves the worker busy (the 22 December "
+                                                         "defect). Its tighter bound is FU-3131's"},
+}
+
+
+ACCEPT_UNJUDGED = ("every bound G127 stated held on this machine under the caps (the kept copy, 16 callers at once, the "
+                   "first read's one computation, four callers within twice the time of one, and its answer before "
+                   "the instrument's 120 s timeout). FU-2994's ACCEPT asks for \"a stated bound\" and names none, and "
+                   "the release machine's caps imply none, so these bounds are G127's own and do not judge the row: "
+                   "its ACCEPT is not judged met here. FU-2994 stays open with FU-3131 until a person states the "
+                   "register read's bound (the first read's own time read against it), or the Owner rules as its ACCEPT names")
+
+
+def _instrument():
+    """The capped-run instrument itself, through the one loader of a script by path (api/registers._script, W1251)."""
+    from agentic_core.api import registers as _reg
+    try:
+        return _reg._script("release_caps_measure")
+    except _reg.NotHeld as e:
+        raise C.NotRun(f"{e}, so the check did not run")
+
+
+# ── the caps ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def _write(path: pathlib.Path, value: str) -> None:
+    path.write_text(value, encoding="ascii")
+
+
+def hold_groups(base: str = "/sys/fs/cgroup") -> Tuple[str, str, Callable[[], None]]:
+    """Make the memory group and the CPU group holding the release machine's caps: (memory dir, cpu dir, remove). Raises
+    NotRun, saying why, where none can be made."""
+    b = pathlib.Path(base)
+    name = "ivva-capacity-" + uuid.uuid4().hex[:8]
+    made: List[pathlib.Path] = []
+
+    def remove() -> None:
+        for d in reversed(made):
+            try:
+                d.rmdir()
+            except OSError:
+                pass
+    try:
+        if not sys.platform.startswith("linux"):
+            raise OSError("not Linux")
+        if (b / "cgroup.controllers").is_file():                      # v2: one group holds both
+            g = b / name
+            g.mkdir()
+            made.append(g)
+            _write(g / "memory.max", str(CAP_MEMORY_BYTES))
+            if (g / "memory.swap.max").exists():
+                _write(g / "memory.swap.max", "0")
+            _write(g / "cpu.max", f"{CAP_CPU_QUOTA_US} {CAP_CPU_PERIOD_US}")
+            return str(g), str(g), remove
+        mem, cpu = b / "memory" / name, b / "cpu" / name                # v1: one group each
+        mem.mkdir()
+        made.append(mem)
+        cpu.mkdir()
+        made.append(cpu)
+        _write(mem / "memory.limit_in_bytes", str(CAP_MEMORY_BYTES))
+        if (mem / "memory.memsw.limit_in_bytes").exists():
+            _write(mem / "memory.memsw.limit_in_bytes", str(CAP_MEMORY_BYTES))
+        _write(cpu / "cpu.cfs_period_us", str(CAP_CPU_PERIOD_US))
+        _write(cpu / "cpu.cfs_quota_us", str(CAP_CPU_QUOTA_US))
+        return str(mem), str(cpu), remove
+    except OSError as e:
+        remove()
+        raise C.NotRun(f"no control group could be made on this machine ({type(e).__name__}: {str(e)[:80]}), so the "
+                       f"release machine's caps could not be held and nothing was measured: a figure taken without "
+                       f"them is never offered as one taken under them")
+
+
+def caps_held(caps: Dict[str, Any]) -> bool:
+    """The caps read back from the groups are the release machine's: 1 GiB, a quarter of one CPU."""
+    mem = caps.get("memory_limit_mib")
+    cpu = caps.get("cpu_share")
+    return isinstance(mem, (int, float)) and abs(mem - CAP_MEMORY_BYTES / 1048576) < 1 and \
+        isinstance(cpu, (int, float)) and abs(cpu - CAP_CPU_QUOTA_US / CAP_CPU_PERIOD_US) < 1e-6
+
+
+# ── the server of its own ────────────────────────────────────────────────────────────────────────────────────────
+def _free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def server_env(data: pathlib.Path) -> Dict[str, str]:
+    """The server's environment: this one's, with a fresh data root, the floor only, and nothing of an IVVA run's or a
+    token's carried in. Every one of the Owner's switches (sandbox/contain.SWITCHES: the outside-model switch, real
+    money, sign-in, every outward lane) is set off here, so neither the Owner's shell nor a .env (load_dotenv never
+    overrides a value already set) turns the measured server outward."""
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("WORKSTATION_IVVA_RUN", "RELEASE_CAPS_TOKEN") and not k.startswith("PYTEST")}
+    for k in ("DATA_DIR", "WORKSTATION_DATA_DIR"):
+        env[k] = str(data)
+    env.update(WORKSTATION_UEG_PATH=str(data / "ueg.json"), LISTINGS_DIR=str(data / "l"),
+               PROJECTS_DIR=str(data / "pj"), AI_DISABLE_LOCAL="1", PYTHONDONTWRITEBYTECODE="1")
+    from agentic_core.sandbox import contain as _contain
+    for k in _contain.SWITCHES:
+        env[k] = "false"
+    return env
+
+
+def start_server(data: pathlib.Path, mem_dir: str, cpu_dir: str, port: int) -> subprocess.Popen:
+    procs = [pathlib.Path(mem_dir) / "cgroup.procs"] + ([pathlib.Path(cpu_dir) / "cgroup.procs"]
+                                                        if cpu_dir != mem_dir else [])
+
+    def into_groups() -> None:                                         # in the child, before uvicorn starts
+        for p in procs:
+            p.write_text(str(os.getpid()), encoding="ascii")
+    return subprocess.Popen([sys.executable, "-m", "uvicorn", "agentic_core.app_mvp:app", "--host", "127.0.0.1",
+                             "--port", str(port), "--log-level", "warning"], cwd=str(ROOT), env=server_env(data),
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=into_groups)
+
+
+def _stop(proc: subprocess.Popen) -> None:
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=30)
+
+
+def _answering(proc: subprocess.Popen, get) -> float:
+    """Seconds until the server just started answers /health, under the caps; NotRun past BOOT_SECONDS."""
+    boot = time.monotonic()
+    while True:
+        status, _s = get("/health")
+        if isinstance(status, int) and 200 <= status < 300:
+            return round(time.monotonic() - boot, 3)
+        if proc.poll() is not None or time.monotonic() - boot > BOOT_SECONDS:
+            raise C.NotRun(f"the server did not answer /health within {BOOT_SECONDS} s under the caps "
+                           f"({'it exited ' + str(proc.returncode) if proc.poll() is not None else 'still starting'})"
+                           f", so nothing was measured")
+        time.sleep(1.0)
+
+
+def first_read_together(get, route: str, callers: int = FIRST_READ_CALLERS) -> Dict[str, Any]:
+    """FU-3131: `callers` at once on a read no one has asked yet, and /health asked meanwhile."""
+    done = threading.Event()
+    health: List[Tuple[Optional[int], float]] = []
+
+    def meanwhile() -> None:
+        while not done.is_set():
+            health.append(get("/health"))
+            done.wait(0.5)
+    t = threading.Thread(target=meanwhile, daemon=True)
+    t.start()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=callers) as pool:
+        got = list(pool.map(lambda _i: get(route), range(callers)))
+    done.set()
+    t.join(timeout=REQUEST_TIMEOUT_S)
+    ok = [s for s, _t in health if isinstance(s, int) and 200 <= s < 300]
+    hs = sorted(round(s, 4) for _st, s in health) or [None]
+    return {"route": route, "callers": callers, "statuses": [s for s, _t in got],
+            "seconds": [round(s, 4) for _s, s in got],
+            "health_meanwhile": {"asked": len(health), "answered": len(ok), "seconds_max": hs[-1],
+                                 "seconds_median": hs[len(hs) // 2]}}
+
+
+# ── the verdict ──────────────────────────────────────────────────────────────────────────────────────────────────
+def verdict(rec: Dict[str, Any]) -> Dict[str, Any]:
+    """Each stated bound read against the record's figures: held, not held (with the figure), or not measured."""
+    out: Dict[str, Any] = {}
+    reg = next((r for r in rec.get("routes") or [] if r.get("route") == REGISTER), None)
+    if reg and reg.get("answered") == len(reg.get("statuses") or []) and reg.get("answered"):
+        out["kept_copy"] = {"held": reg["seconds_median"] <= BOUNDS["kept_copy"]["seconds"],
+                            "figure": reg["seconds_median"]}
+    else:
+        out["kept_copy"] = {"held": None, "figure": None, "said": "the register's read did not answer every ask"}
+    ref = rec.get("refusal") or {}
+    steps = [s for s in ref.get("callers_tried") or [] if s.get("callers", 0) <= BOUNDS["together"]["callers"]]
+    if ref.get("route") == REGISTER and steps and steps[-1].get("callers") == BOUNDS["together"]["callers"]:
+        worst = max(s["seconds_max"] for s in steps)
+        out["together"] = {"held": ref.get("refused_at") is None and worst <= BOUNDS["together"]["seconds"],
+                           "figure": worst, "refused_at": ref.get("refused_at")}
+    else:
+        out["together"] = {"held": False if ref.get("refused_at") else None, "figure": None,
+                           "refused_at": ref.get("refused_at"),
+                           "said": "the ramp did not reach 16 callers on the register's read"}
+    first = next((f for f in rec.get("first_read_together") or [] if f.get("route") == REGISTER), None)
+    if first and first.get("seconds"):
+        ok = all(isinstance(s, int) and 200 <= s < 300 for s in first["statuses"])
+        lo, hi = min(first["seconds"]), max(first["seconds"])
+        out["one_computation"] = {"held": ok and hi <= BOUNDS["one_computation"]["factor"] * max(lo, 0.001),
+                                  "figure": [lo, hi]}
+        out["first_read"] = {"held": ok and hi < BOUNDS["first_read"]["seconds"], "figure": hi,
+                             "fu3131": "open: its tighter bound is FU-3131's; this figure is reported, not hidden"}
+        one = next((f for f in rec.get("first_read_alone") or [] if f.get("route") == REGISTER), None)
+        if one and one.get("seconds") and all(isinstance(s, int) and 200 <= s < 300 for s in one["statuses"]):
+            out["four_within_twice_one"] = {"held": ok and hi <= BOUNDS["four_within_twice_one"]["factor"] *
+                                            one["seconds"][0], "figure": {"four": hi, "one": one["seconds"][0]}}
+        else:
+            out["four_within_twice_one"] = {"held": None, "figure": None, "said": "one caller alone not measured"}
+    else:
+        out["one_computation"] = out["first_read"] = out["four_within_twice_one"] = {
+            "held": None, "figure": None, "said": "not measured"}
+    held = all(v.get("held") is True for v in out.values())
+    out["fu2994_accept"] = {
+        #  never True: the bounds are G127's own, not the row's (ACCEPT_UNJUDGED); False where one of them did not hold
+        "met": None if held else False, "bounds_held": held,
+        "says": (ACCEPT_UNJUDGED if held else
+                 "FU-2994's ACCEPT is not met by this run: " + ", ".join(k for k, v in out.items() if v.get("held")
+                                                                        is not True) + " did not hold or was not "
+                 "measured; the row stays open"),
+        "decides": "nothing: IVVA records the figures; a person closes a row at its landing"}
+    return out
+
+
+def label_problems(rec: Dict[str, Any]) -> List[str]:
+    """A capacity record claims no figure as the release machine's: its machine is THIS machine, said as never the
+    release machine, and the release machine is said not measured."""
+    out = []
+    m = str(rec.get("machine") or "")
+    if not m.startswith("this machine") or "never the release machine" not in m:
+        out.append("a capacity record names its machine as this machine, never the release machine")
+    if rec.get("release_machine") != RELEASE_MACHINE:
+        out.append("a capacity record says the release machine was not measured: its run is the Owner's")
+    for k in ("measured_on_release_machine", "release_machine_figures"):
+        if k in rec:
+            out.append(f"a capacity record carries {k}: no figure here is the release machine's")
+    return out
+
+
+def findings_of(v: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """A stated bound measured and not held is one finding. FU-3131's first read inside the timeout is reported in the
+    record, not filed again (its row is open)."""
+    out = []
+    for k in ("kept_copy", "together", "one_computation", "four_within_twice_one", "first_read"):
+        if v.get(k, {}).get("held") is False:
+            out.append({"title": f"capacity under the release machine's caps, on this machine: the bound "
+                                 f"'{k}' did not hold", "detail": f"{BOUNDS[k]['says']}; measured {v[k].get('figure')} "
+                                                                 f"(this machine, never the release machine)"})
+    return out
+
+
+# ── one run ──────────────────────────────────────────────────────────────────────────────────────────────────────
+def measure(today: Optional[str] = None, commit: Optional[str] = None) -> Dict[str, Any]:
+    """One capped run: the caps held, a server of its own, the first reads together, the instrument's run, the verdict.
+    Raises NotRun, saying why, when the caps cannot be held or the server does not answer."""
+    rcm = _instrument()
+    rcm.REQUEST_TIMEOUT[0] = REQUEST_TIMEOUT_S
+    started = time.monotonic()
+    mem_dir, cpu_dir, remove = hold_groups()
+    data = pathlib.Path(tempfile.mkdtemp(prefix="ivva-capacity-"))
+    proc = None
+    try:
+        caps = rcm.cgroup_caps(mem_dir, cpu_dir)
+        if not caps_held(caps):
+            raise C.NotRun(f"the groups did not hold the release machine's caps (read back: memory "
+                           f"{caps.get('memory_limit_mib')} MiB, CPU {caps.get('cpu_share')}), so nothing was measured")
+        port = _free_port()
+        base = f"http://127.0.0.1:{port}"
+        get = rcm._http_get(base)
+        proc = start_server(data, mem_dir, cpu_dir, port)
+        boot_s = _answering(proc, get)
+        first = [first_read_together(get, r) for r in FIRST_READ_ROUTES]
+        pacing = rcm.pacing_between(rcm._http_pacing(base))
+        rec = rcm.measure(get, rcm._cgroup_stats(mem_dir), pacing, today=today)
+        #  P18.17 clause 4 ("four callers within twice the time of one"): the server started again in the same groups,
+        #  and ONE caller alone on each first read, so the four together are read against one alone, both cold
+        _stop(proc)
+        proc = start_server(data, mem_dir, cpu_dir, port)
+        _answering(proc, get)
+        alone = [first_read_together(get, r, callers=1) for r in FIRST_READ_ROUTES]
+        caps = rcm.cgroup_caps(mem_dir, cpu_dir)
+    finally:
+        if proc is not None:
+            _stop(proc)
+        remove()
+        shutil.rmtree(data, ignore_errors=True)
+    rec.update({"what": "the platform's read routes under the release machine's caps, re-measured as IVVA's capacity "
+                        "check (G127, the capped-run instrument reused); nothing was changed",
+                "machine": THIS_MACHINE, "release_machine": RELEASE_MACHINE, "held_said": CAPS_SAID, "caps": caps,
+                "commit": commit, "boot_seconds": boot_s, "first_read_together": first,
+                "first_read_alone": alone,
+                "request_timeout_s": REQUEST_TIMEOUT_S, "bounds": {k: v["says"] for k, v in BOUNDS.items()},
+                "whole_run_seconds": round(time.monotonic() - started, 3), "signed_in": False})
+    if rec["whole_run_seconds"] > DEADLINE_S:
+        rec["deadline_said"] = f"the run took past {DEADLINE_S} s, the IVVA job's own bound less its margin"
+    rec["verdict"] = verdict(rec)
+    bad = label_problems(rec)
+    if bad:                                          # never written or returned as a measure
+        raise C.NotRun("; ".join(bad))
+    return rec
+
+
+def capacity_check(root: pathlib.Path, at: Optional[str] = None) -> Dict[str, Any]:
+    """The IVVA check "capacity" (worker.READS, which passes the commit the run measures): the run, its findings (a
+    stated bound not held), and the figures kept on the run's record (no other file is written)."""
+    rec = measure(commit=at)
+    keep = {k: rec[k] for k in ("measured_on", "machine", "release_machine", "commit", "boot_seconds", "caps",
+                                "memory_peak_mib", "first_read_together", "first_read_alone", "refusal",
+                                "verdict")}
+    keep["routes"] = [{k: r[k] for k in ("route", "answered", "seconds_median", "seconds_max")} for r in rec["routes"]]
+    return {"findings": findings_of(rec["verdict"]), "measured": keep}
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description="IVVA's capacity check, run directly: the capped run re-measured")
+    ap.add_argument("--out", required=True, help="the dated record to write (a .json path)")
+    a = ap.parse_args(argv)
+    head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=20)
+    at = head.stdout.strip() if head.returncode == 0 else None
+    dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"],
+                           capture_output=True, text=True, timeout=60).stdout.strip()
+    how = "tracked files changed since the commit: the measure is of the working tree on it" if dirty else "as committed"
+    try:
+        rec = measure(commit=at)
+    except C.NotRun as e:
+        print(f"not measured: {e}")
+        return 1
+    rec["worktree"] = how
+    out = pathlib.Path(a.out)
+    if out.suffix != ".json":
+        print("the record is written as .json")
+        return 2
+    out.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps(rec["verdict"]["fu2994_accept"], ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

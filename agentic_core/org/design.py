@@ -570,7 +570,7 @@ def _activation_record(vsb_id: str, seat_id: str, cca_id: Optional[str], to: str
         why = f"Record {cca_id} is not this entity's."
     elif c.get("status") not in ("approved", "implemented"):
         why = f"Record {cca_id} is {c.get('status')}, not approved by a person."
-    elif _cca.awaiting_board_ratification(c) or (_cca.approval_source(c) in _cca.MACHINE_APPROVAL_SOURCES
+    elif _cca.awaiting_board_ratification(c) or (_cca.machine_approval(c)       # G113 review (FU-3218): fail closed
                                                  and _cca._ratification_decision(c) != "ratified"):
         #  G109 review 1 - an approval no person made (a model's marker, the health rule, the LOW-tier rule, an
         #  unrecorded decision) waits for a person, as Change Control holds it, and activates nothing

@@ -132,10 +132,65 @@ def slice_inspection(root: pathlib.Path, slice_id: Optional[str] = None) -> List
     return out
 
 
-READS = {"acceptance_owned": acceptance_owned, "slice_inspection": slice_inspection}
+ENTITIES_READ = 50                         # at most this many entities' units are kept on one run's record
+
+
+def entity_units(root: pathlib.Path) -> Dict[str, Any]:
+    """G127 (G129 merged; FU-3228..FU-3230): each entity in this month's tally, its cost in units and its fair use. A
+    finding is a unit price that would give a pound without its dated source or its person, a fair-use answer that bills
+    or blocks, or one past the allowance that does not fall back to the native floor."""
+    from agentic_core.economy import units as UN
+    from agentic_core.economy import usage as U
+    month = U.month_of()
+    try:
+        doc = U._read()
+    except U.TallyUnread as e:
+        raise C.NotRun(f"the model-work tally could not be read whole ({str(e)[:120]}), so no entity was measured")
+    ids = sorted({v for o in doc["owners"].values() for v, ms in o.items() if month in ms})
+    pr = UN.read_prices(root / "docs" / "UNIT_PRICES.json")
+    found = [{"title": f"a unit price in docs/UNIT_PRICES.json (row {r['row']}) gives no pound: {r['why'][0][:120]}",
+              "detail": "; ".join(r["why"])[:600]} for r in pr["refused"]]
+    kept = []
+    for vid in ids[:ENTITIES_READ]:
+        cost, fair = UN.cost_of(vid, month), UN.fair_use(vid, month)
+        if fair.get("billed") != UN.BILLED or fair.get("blocked") is not False:
+            found.append({"title": f"fair use bills or blocks an entity's own work ({vid[:40]})",
+                          "detail": f"billed {fair.get('billed')!r}, blocked {fair.get('blocked')!r}"})
+        if fair.get("over") and fair.get("falls_back_to") != UN.FLOOR:
+            found.append({"title": f"an entity past its allowance does not fall back to the native floor ({vid[:40]})",
+                          "detail": str(fair.get("says"))[:600]})
+        kept.append({"vsb_id": vid, "model_work": cost["model_work"], "jobs": cost["jobs"],
+                     "storage_bytes": cost["storage_bytes"], "pounds": cost["money"]["pounds_total"],
+                     "fair_use": {k: fair.get(k) for k in ("used", "over", "falls_back_to", "billed", "blocked")}})
+    return {"findings": found, "measured": {"month": month, "entities": len(ids), "kept": kept,
+                                            "beyond": max(0, len(ids) - ENTITIES_READ), "in": "units",
+                                            "money": pr["said"] or "pounds beside units with a dated source price"}}
+
+
+def _capacity(root: pathlib.Path) -> Dict[str, Any]:
+    from agentic_core.ivva import capacity
+    return capacity.capacity_check(root, commit()[0])
+
+
+READS = {"acceptance_owned": acceptance_owned, "slice_inspection": slice_inspection, "capacity": _capacity,
+         "entity_units": entity_units}
 
 
 def run_check(spec: Dict[str, Any], root: pathlib.Path, run: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    return run_check_measured(spec, root, run)[0]
+
+
+def run_check_measured(spec: Dict[str, Any], root: pathlib.Path,
+                       run: Optional[Dict[str, Any]] = None) -> Tuple[List[Dict[str, Any]], Any]:
+    """The check's findings, and what it measured: a reader may return {findings, measured} (G127), whose figures are
+    kept on the run's record; any other returns its findings alone."""
+    got = _run_check(spec, root, run)
+    if isinstance(got, dict):
+        return list(got.get("findings") or []), got.get("measured")
+    return got, None
+
+
+def _run_check(spec: Dict[str, Any], root: pathlib.Path, run: Optional[Dict[str, Any]] = None):
     one = (run or {}).get("slice") if spec.get("slice") else None
     if callable(spec.get("run")):                       # a guard's made-up check
         return spec["run"](root, one) if spec.get("slice") else spec["run"](root)
@@ -311,7 +366,7 @@ def _check_run(run: Dict[str, Any], tick) -> Dict[str, Any]:
     if at is None:
         return {"state": "not measured", "commit": None, "said": how}
     try:
-        found = run_check(spec, C.ROOT, run)
+        found, measured = run_check_measured(spec, C.ROOT, run)
     except C.NotRun as e:
         return {"state": "not run", "commit": at, "said": str(e)}
     tick()
@@ -324,6 +379,7 @@ def _check_run(run: Dict[str, Any], tick) -> Dict[str, Any]:
         tick()
     beyond = len(found) - F.FILE_CAP
     return {"state": "ran", "commit": at, "worktree": how, "class": spec["class"], "seat": spec["seat"],
+            **({"measured": measured} if measured is not None else {}),
             "findings": filed, "found": len(found), "not_filed": refused,
             "said": (f"{len(found)} found, {len(filed)} filed"
                      + (f", {beyond} beyond this run's cap of {F.FILE_CAP}" if beyond > 0 else "")
@@ -348,7 +404,15 @@ async def run_job(job: Dict[str, Any], check) -> str:
     piece of work; it writes only its own run record, rows through the one writer and QMS records."""
     from agentic_core.auth import entity_service as es
     a = es.acting()
-    if not a or a.get("kind") != es.IVVA_KIND:
+    if job.get("kind") == "ivva.entity_check":            # G130 - an entity's own check, as that entity's ivva identity
+        from agentic_core.ivva import entity_ivva as E
+        run = A.run_of((job.get("payload") or {}).get("run"))
+        if run is None or run.get("kind") != E.RUN_KIND:
+            raise RuntimeError("its run record is gone")
+        out = await asyncio.to_thread(E.run, run)
+        A._update(run["id"], finished_at=A._now(), **out)
+        return f"{run['id']}: {out.get('state')}"
+    if not a or a.get("kind") != es.IVVA_KIND or a.get("scope") != es.PLATFORM:
         raise RuntimeError("an IVVA job runs only as the platform's ivva identity")
     if job.get("kind") == T.CADENCE_KIND:                 # G119b - the cadence only files checks
         out = T.cadence()
