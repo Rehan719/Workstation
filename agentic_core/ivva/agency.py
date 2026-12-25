@@ -243,7 +243,8 @@ def start(user: Any, body: Dict[str, Any]) -> Dict[str, Any]:
         #  G119b - a check of one slice names it; a person may ask for a finding's re-verification against its fix
         from agentic_core.ivva import triggers as T
         scope = {k: body[k] for k in ("slice", "reverify") if k in body}
-        why = T.scope_problem(body["check"], scope)
+        why = T.scope_problem(body["check"], scope) or (T.reverify_problem(body["check"], scope["reverify"])
+                                                         if "reverify" in scope else None)
         if why:
             raise Refused(422, f"{why}. Nothing was started.")
         if scope:

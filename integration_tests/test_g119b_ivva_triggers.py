@@ -346,3 +346,66 @@ def test_g119b_fu3209_the_registers():
     reg = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
     mine = [r for r in reg["items"] if str(r.get("source", "")).startswith("G119b")]
     assert len(mine) == 6 and {r["slot"] for r in mine} <= {"P18.12", "P18.13"}, [r["id"] for r in mine]
+
+
+# ══ G119b review 1: a failed re-verification cannot be closed past; a builder's id is not renamed; stale is not re-added ═
+def test_g119b_review1_a_failed_re_verifications_row_is_re_verified_against_the_original_finding(
+        client, iv, sw, monkeypatch):
+    """Closing the row a failed re-verification filed is re-verified against the ORIGINAL finding: its own title is
+    reported by no check, so read as its own it would always pass and the still-found finding would be closed past."""
+    from agentic_core.ivva import triggers as T, worker
+    agency, jobs = iv["agency"], iv["jobs"]
+    found = [{"title": "a made-up gap kept after its fix", "detail": "made up"}]
+    _made_up(monkeypatch, found)
+    sw.add("auto_ivva")
+    first = client.post("/api/v1/ivva/start", json={"kind": "check", "check": "g119b_made_up"}).json()
+    _run_all(jobs)
+    f = agency.run_of(first["run"]["id"])["findings"][0]
+
+    @contextlib.contextmanager
+    def pinned(c):
+        yield ROOT
+    monkeypatch.setattr(worker, "pinned", pinned)
+    fixed = "c" * 40
+    #  a person's re-verification names a row IVVA found with that finding's key: another key or row records nothing
+    other = next(x["id"] for x in json.loads(iv["rows"].read_text(encoding="utf-8"))["items"] if x["id"] != f["row"])
+    for rv in ({"row": f["row"], "key": "0" * 16}, {"row": other, "key": f["key"]},
+               {"row": "FU-999999", "key": f["key"]}):
+        bad = client.post("/api/v1/ivva/start", json={"kind": "check", "check": "g119b_made_up",
+                                                      "reverify": {**rv, "fixed_at": fixed}})
+        assert bad.status_code == 422, (rv, bad.status_code, bad.text[:200])
+    r = client.post("/api/v1/ivva/start", json={"kind": "check", "check": "g119b_made_up",
+                                                "reverify": {"row": f["row"], "key": f["key"], "fixed_at": fixed}})
+    assert r.status_code == 200, r.text[:300]
+    _run_all(jobs)
+    new = agency.run_of(r.json()["run"]["id"])["reverified"]["new_row"]
+    stands = T.finding_of(_row(iv, new))
+    assert stands == {"key": f["key"], "check": "g119b_made_up"}, stands
+    #  the owning role closes the new row with the finding still there: its re-verification says still found
+    got = worker.on_landing("a" * 40, HEAD, changed=lambda a, b: [],
+                            closed=lambda a, b: [{"row": new, **stands, "fixed_at": "e" * 40}])
+    _run_all(jobs)
+    assert agency.run_of(got["filed"][0])["reverified"]["result"] == "still found at the fixing commit"
+
+
+def test_g119b_review1_a_session_named_in_another_case_or_beside_another_is_not_a_separate_session():
+    from agentic_core.ivva import requests as R
+    b = "session_madeUpBuilder0001"
+    assert R.session_digest(" " + b.lower() + "\n") == R.session_digest(b) == R.session_digest(b.upper()[:8].lower()
+                                                                                              + b[8:].upper())
+    assert R.session_digest(f"{b} session_madeUpVerifier01") is None
+    assert R.session_digest(f"session_madeUpVerifier01/{b}") is None
+    assert R.session_digest("SESSION_madeUpVerifier01") is None
+
+
+def test_g119b_review1_an_invalidated_audit_record_is_not_added_again(tmp_path):
+    from agentic_core.ivva import audit_intake as AI
+    _audit_records(tmp_path)
+    idx = tmp_path / "docs" / "assurance" / "EVIDENCE_INDEX.json"
+    AI.intake(root=tmp_path, index=idx, write=True, changed_since=lambda c, r: [])
+    later = AI.intake(root=tmp_path, index=idx, write=True, changed_since=lambda c, r: ["agentic_core/api/ivva.py"])
+    assert later["invalidated"]
+    n = len(json.loads(idx.read_text())["entries"])
+    again = AI.intake(root=tmp_path, index=idx, write=True, changed_since=lambda c, r: ["agentic_core/api/ivva.py"])
+    assert again["added"] == [] and again["invalidated"] == [], again
+    assert len(json.loads(idx.read_text())["entries"]) == n, "stale evidence appended again at every intake"

@@ -116,9 +116,11 @@ BUILDER = ("refused: the verification session named is the session that built th
 
 
 def session_digest(text: Any) -> Optional[str]:
-    """sha256 of the session id a text names (a bare id, or a trailer's value ending in one); None when it names none."""
-    m = SESSION.findall(str(text or ""))
-    return hashlib.sha256(m[-1].encode("ascii")).hexdigest() if m else None
+    """sha256 of the ONE session id a text names (a bare id, or a trailer's value ending in one), case folded; None
+    when it names none, or more than one (G119b review 1: a text naming the builder's session beside another, or the
+    builder's id in another case, is not a separate session)."""
+    m = {x.lower() for x in SESSION.findall(str(text or ""))}
+    return hashlib.sha256(m.pop().encode("ascii")).hexdigest() if len(m) == 1 else None
 
 
 def record_session_start(run_id: Any, session: Any, who: str = "the Owner, at the machine") -> Dict[str, Any]:

@@ -141,6 +141,47 @@ def scope_problem(check: str, scope: Dict[str, Any]) -> Optional[str]:
     return None
 
 
+def finding_of(r: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The finding a row of IVVA's stands for: {key, check[, slice]}, or None. A row a failed re-verification filed
+    stands for the ORIGINAL finding (its key and slice, carried in the row), so closing it is re-verified against what
+    was still found, never against the re-verification's own title, which no check reports (G119b review 1)."""
+    from agentic_core.ivva import checks as C
+    why = str(r.get("why") or "")
+    m = re.search(r"ivva-key:([0-9a-f]{16})", why)
+    c = re.match(r"^IVVA check (\S+)", str(r.get("source") or ""))
+    if not (m and c and C.registered(c.group(1))):
+        return None
+    orig = re.search(r"ivva-reverifies:([0-9a-f]{16})", why)
+    out = {"key": (orig or m).group(1), "check": c.group(1)}
+    if (C.CHECKS[c.group(1)] or {}).get("slice"):
+        one = (re.search(r"ivva-reverifies-slice:([a-z0-9_-]{1,60})", why) if orig else None) or \
+            re.search(r": slice ([a-z0-9_-]{1,60}):", str(r.get("title") or ""))
+        if not one:
+            return None
+        out["slice"] = one.group(1)
+    return out
+
+
+def reverify_problem(check: str, rv: Dict[str, Any]) -> Optional[str]:
+    """G119b review 1 - a person's re-verification names a row of IVVA's register that stands for exactly this check's
+    finding (its key): one naming any other row, or a key no row carries, would record a pass that verifies nothing,
+    which an owning role could cite to close a row."""
+    import json
+    import pathlib
+    from agentic_core.ivva import checks as C
+    p = pathlib.Path(os.environ.get("WORKSTATION_FOLLOWUPS_ROOT") or C.ROOT) / "docs" / "FOLLOWUPS.json"
+    try:
+        items = json.loads(p.read_text(encoding="utf-8")).get("items") or []
+    except (OSError, ValueError, AttributeError):
+        return "the register could not be read whole, so the row a re-verification names is not checked"
+    row = next((r for r in items if isinstance(r, dict) and r.get("id") == rv.get("row")), None)
+    got = finding_of(row) if row else None
+    if not got or got["key"] != rv.get("key") or got["check"] != check:
+        return (f"{str(rv.get('row'))[:12]} is not a row IVVA found by {str(check)[:60]} with that finding's key, so "
+                f"there is nothing of it to re-verify")
+    return None
+
+
 def refusal(run: Dict[str, Any], job: Dict[str, Any]) -> Optional[str]:
     """Why a triggered run may not run now (at its claim and before it runs), or None."""
     sb = run.get("started_by") or {}

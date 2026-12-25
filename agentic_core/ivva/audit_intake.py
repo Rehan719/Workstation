@@ -211,7 +211,11 @@ def intake(root: pathlib.Path = C.ROOT, index: Optional[pathlib.Path] = None, wr
     doc = ei.load(index)
     found = discover(root)
     added, refused = [], list(found["refused"])
-    have = {(e["pointer"], e["sha256"]) for e in ei.live(doc)}
+    #  G119b review 1 - a record once invalidated is not added again unchanged: an entry stale since its slice changed
+    #  would otherwise be appended afresh (and invalidated again) at every intake, the index growing with stale evidence
+    gone = ei.invalidated(doc)
+    have = {(e["pointer"], e["sha256"]) for e in doc["entries"]
+            if "invalidates" not in e and (e.get("by") == BY or e["id"] not in gone)}
     for r in found["records"]:
         if (r["pointer"], ei.digest_of(r["pointer"], root)) in have:
             continue

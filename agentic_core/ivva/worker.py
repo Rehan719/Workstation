@@ -196,8 +196,10 @@ def _reverify(run: Dict[str, Any], spec: Dict[str, Any], tick) -> Dict[str, Any]
         try:
             got = F.file_finding(run["id"], run["check"], {
                 "title": f"re-verification of {rv['row']} failed at {rv['fixed_at'][:12]}: the finding is still found",
-                "detail": f"the finding of {rv['row']} (ivva-key {rv['key']}) is still found by {run['check']} at the "
-                          f"commit that fixed it, {rv['fixed_at']}"}, rv["fixed_at"], spec["class"])
+                "detail": f"ivva-reverifies:{rv['key']} "
+                          + (f"ivva-reverifies-slice:{run['slice']} " if run.get("slice") else "")
+                          + f"the finding of {rv['row']} (ivva-key {rv['key']}) is still found by {run['check']} at "
+                            f"the commit that fixed it, {rv['fixed_at']}"}, rv["fixed_at"], spec["class"])
             result.update(new_row=got["row"], qms=got["qms"])
         except F.FindingRefused as e:
             result["not_filed"] = str(e)[:300]
@@ -254,9 +256,7 @@ def builder_sessions(at: str, packet: List[str]) -> Tuple[set, bool]:
     for m in msgs:
         for line in m.splitlines():
             if re.match(r"^\s*[A-Za-z-]*Session:\s*\S", line):
-                d = R.session_digest(line)
-                if d:
-                    out.add(d)
+                out |= {R.session_digest(x) for x in R.SESSION.findall(line)}     # each one a line names
     return out, True
 
 
@@ -407,16 +407,9 @@ def closed_findings(since: str, head: str) -> List[Dict[str, Any]]:
     before = _register_at(since)
     found = {}
     for rid, r in before.items():
-        m = re.search(r"ivva-key:([0-9a-f]{16})", str(r.get("why") or ""))
-        c = re.match(r"^IVVA check (\S+)", str(r.get("source") or ""))
-        if r.get("status") == "open" and m and c and C.registered(c.group(1)):
-            found[rid] = {"row": rid, "key": m.group(1), "check": c.group(1)}
-            one = re.search(r": slice ([a-z0-9_-]{1,60}):", str(r.get("title") or ""))
-            if (C.CHECKS[c.group(1)] or {}).get("slice"):
-                if not one:
-                    del found[rid]
-                    continue
-                found[rid]["slice"] = one.group(1)
+        got = T.finding_of(r) if r.get("status") == "open" else None
+        if got:
+            found[rid] = {"row": rid, **got}
     if not found:
         return []
     out = []
