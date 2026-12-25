@@ -327,3 +327,15 @@ def test_g136a_fu3135_the_owners_record_names_the_owners_accounts_and_another_na
     assert OA.is_owners_own("g136a-x") is False
     with pytest.raises(W.Refused):
         W.record("owner-own-accounts", "release", att, fields={"accounts": [{"username": "a b", "user_id": ""}]})
+
+
+@pytest.mark.parametrize("words", ["UK and EU", "EU, UK", "EU/UK", "EU + United Kingdom", "the EU and Great Britain",
+                                   "EU; England and Wales", "uk & eu", ["EU", "UK"], "EU and Northern Ireland"])
+def test_g136a_landing_a_row_whose_jurisdiction_mixes_the_uk_with_another_place_never_exits(H, words):
+    """Batch H landing (security review): the jurisdiction exit FAILS CLOSED for a row whose jurisdiction names the UK
+    as well as another place - a mixed UK+EU row is never answered by a manifest naming no EU audience. A plain EU row
+    still is."""
+    m = {"eu-mixed": {"jurisdiction": words, "release_item": "m"},
+         "eu-ai-act": {"jurisdiction": "EU", "release_item": "z"}}
+    assert H.jurisdiction_exits(m, {"jurisdictions": ["UK"]}) == {"eu-ai-act"}
+    assert "m" not in H.exited_items(m, {"jurisdictions": ["UK"]})

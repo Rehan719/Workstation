@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import pathlib
 import time
 
@@ -266,6 +267,7 @@ def item_gates(item: dict, table: dict, matrix: dict = None):
 #        one is answered while every jurisdiction the manifest names is a UK one (UK_JURISDICTIONS, exact words, case
 #        folded): a manifest naming anything else - the EU, a member state, "worldwide", a word not on the list - opens
 #        nothing. Never a UK row; never the children's code (NEVER_EXIT_ROWS), whatever its words say.
+#        Nor a row whose jurisdiction names the UK beside another place ("UK and EU"): it fails closed (_names_uk).
 #    (2) configuration: the two activation items (ACTIVATION_ITEMS, exactly) are answered while the running image's
 #        own configuration has external AI off (its value read from this process's environment, one of EXTERNAL_OFF)
 #        and the manifest names exactly one configuration, the running one's fingerprint: never the manifest's words.
@@ -281,6 +283,18 @@ EXTERNAL_OFF = ("", "false", "0", "no", "off")
 
 def _uk(word) -> bool:
     return isinstance(word, str) and word.strip().lower() in UK_JURISDICTIONS
+
+
+#  Batch H landing (security review): a row's jurisdiction that NAMES THE UK ANYWHERE - alone or beside another place
+#  ("UK and EU", "EU, UK", ["EU", "UK"], "EU; England and Wales") - is never answered by the exit: the exit is for
+#  rows wholly outside the UK, so a mixed row fails closed (a word of the UK list, or britain/u.k., read as a word).
+_UK_WORD = re.compile(r"(?<![a-z])(?:" + "|".join(sorted((re.escape(w) for w in UK_JURISDICTIONS + ("britain", "u.k.")),
+                                                         key=len, reverse=True)) + r")(?![a-z])")
+
+
+def _names_uk(jurisdiction) -> bool:
+    """True when the row's jurisdiction (a string, a list, anything) names the UK or a part of it anywhere."""
+    return bool(_UK_WORD.search(str(jurisdiction).lower())) if jurisdiction is not None else False
 
 
 def exit_manifest():
@@ -306,7 +320,7 @@ def jurisdiction_exits(matrix: dict, cur) -> set:
         return set()
     return {rid for rid, r in matrix.items() if isinstance(rid, str) and not rid.startswith("uk-")
             and rid not in NEVER_EXIT_ROWS and isinstance(r, dict) and str(r.get("jurisdiction") or "").strip()
-            and not _uk(r.get("jurisdiction"))}
+            and not _uk(r.get("jurisdiction")) and not _names_uk(r.get("jurisdiction"))}
 
 
 def external_ai_off() -> bool:
