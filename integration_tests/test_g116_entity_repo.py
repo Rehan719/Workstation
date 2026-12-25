@@ -299,6 +299,31 @@ def test_g116_fu3198_the_repository_carries_nothing_of_another_entity_or_of_the_
     assert client.post(f"/api/v1/vsb/{a}/repo").status_code == 200
 
 
+
+def test_g116_fu3198_a_failure_another_entity_had_in_the_window_is_not_carried_into_this_ones_repository(client):
+    """PR 500 (Windows CI): the quality record each generation writes into its manifest read the platform's immune
+    status whole, and that status names the hottest failing endpoint of the last five minutes - on a busy worker
+    another entity's (compliance:vsb:<its id>), so the repository would carry that entity's id and was refused 409.
+    The record now keeps the counts and names an endpoint only when it is this delivery's own; the scan still
+    refuses another entity's id planted in the record (FU-3198 above)."""
+    from agentic_core.organism.immune import immune
+    from agentic_core.vbs import entity_repo
+    a = _establish(client, "appointments")
+    b = _establish(client, "intake_proposals")
+    for _ in range(3):
+        immune.record(f"compliance:vsb:{b}", "compliance_regression")
+    assert immune.status()["hot_endpoint"] == f"compliance:vsb:{b}", "the condition was not set up"
+    m = _build(client, a, surfaces=())
+    texts = entity_repo.tree_texts(_root(a))
+    assert entity_repo.foreign(texts, a, [b]) == [] and not any(b in t for t in texts.values())
+    imm = m["quality_assurance"]["biomimetic"]["immune"]
+    assert imm["hot_endpoint"] is None and imm["hot_endpoint_errors"] >= 3 and imm["errors_in_window"] >= 3, imm
+    assert imm["endpoint_names_withheld"] >= 1, imm
+    #  the scan itself is not weakened: the same id, put into the record, is still refused
+    _edit_record(a, lambda r: r.update(challenge=f"see {b}"))
+    r = client.post(f"/api/v1/vsb/{a}/repo")
+    assert r.status_code == 409 and any(f["kind"] == "another entity's id" for f in r.json()["detail"]["findings"])
+
 # ── G116 review 2 ─────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g116_review2_an_adults_only_courses_apps_folder_carries_no_childrens_sentence_and_asks_no_age(client):
     """G116 review 2. G115b's reviews left a sentence offering a course to children out of an adults-only courses
