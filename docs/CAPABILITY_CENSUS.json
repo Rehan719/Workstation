@@ -87757,7 +87757,8 @@
      "agentic_core/org/learning.py",
      "agentic_core/org/meetings.py",
      "agentic_core/org/role_run.py",
-     "agentic_core/taxonomy.py"
+     "agentic_core/taxonomy.py",
+     "agentic_core/vbs/kits.py"
     ],
     "stores": [
      "store:org/organisation_designs.json"

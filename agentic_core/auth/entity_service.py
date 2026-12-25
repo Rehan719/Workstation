@@ -201,11 +201,13 @@ def access_revoked(acct: Any) -> bool:
 
 # ── the store ──────────────────────────────────────────────────────────────────────────────────────────────────
 def find(users: Dict[str, Any], scope: str, kind: str = ENTITY_KIND) -> Tuple[Optional[str], Optional[dict]]:
-    """The account of this kind for this scope (live or revoked), by its stored fields; or (None, None)."""
-    for name, acct in users.items():
-        if kind_of(acct) == kind and acct.get("vsb_id") == scope:
-            return name, acct
-    return None, None
+    """The account of this kind for this scope, by its stored fields: the live one when one is held, else the last
+    one made (revoked); or (None, None). G114 (FU-3130): a scope may keep several revoked ones, never two live."""
+    held = [(name, acct) for name, acct in users.items() if kind_of(acct) == kind and acct.get("vsb_id") == scope]
+    live_ = [x for x in held if not access_revoked(x[1])]
+    if live_:
+        return live_[0]
+    return held[-1] if held else (None, None)
 
 
 def _read_strict() -> Dict[str, Any]:
@@ -221,8 +223,10 @@ def live(scope: str, kind: str = ENTITY_KIND, users: Optional[Dict[str, Any]] = 
 
 def make(scope: str, kind: str = ENTITY_KIND, by: str = OWNER_BY) -> Tuple[Optional[dict], Optional[str]]:
     """The scope's identity of this kind, made in one write under the store's lock: (account, None) or (None, why).
-    Refused when the scope is not an id, one is held already (a revoked one is kept and never made again), or a name
-    it would take is any other account's."""
+    Refused when the scope is not an id, a live one is held already (one per scope), or a name it would take is any
+    other account's. G114 (FU-3130): where the scope's identity was revoked, a NEW one is made under a new name and
+    account id, naming the one it replaces; the revoked account is kept as it is and never re-activated, so what it
+    did stays attributed to it."""
     from agentic_core.auth import core
     if kind not in KINDS:
         return None, f"the kind is one of {', '.join(KINDS)}"
@@ -232,16 +236,20 @@ def make(scope: str, kind: str = ENTITY_KIND, by: str = OWNER_BY) -> Tuple[Optio
     with core._users_mutation():
         users = core._load_users_strict()
         held_name, held = find(users, scope, kind)
-        if held is not None:
-            return None, (f"this scope's {SAID_AS[kind]} is held already"
-                          + (" (its access revoked: it is kept, so what it did stays attributed to it, and it is "
-                             "never made again)" if access_revoked(held) else ": there is one per scope"))
+        if held is not None and not access_revoked(held):
+            return None, (f"this scope's {SAID_AS[kind]} is held already: there is one per scope (one live; a "
+                          "revoked one is kept beside it)")
+        before = [a for a in users.values() if kind_of(a) == kind and a.get("vsb_id") == scope]
+        if before:                                      # FU-3130: a new account; the revoked ones are kept untouched
+            name = f"{name}-{len(before) + 1}"
         if any(str(k).casefold() == name.casefold() for k in users):
             return None, "an account that is not this scope's service identity already holds its name"
         acct = {"username": name, "user_id": str(uuid.uuid4()), "role": ROLE_OF[kind], "account_kind": kind,
                 "vsb_id": scope, "made_by": COMMAND, "made_by_account": str(by or "-")[:80],
                 "made_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "service_identity": True,
                 "counted_as_person": False}
+        if before:
+            acct["replaces"] = str(before[-1].get("user_id") or "")
         if kind == IVVA_KIND:
             acct["grants"] = list(IVVA_GRANTS)
             acct["grants_are"] = "read only"

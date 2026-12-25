@@ -169,7 +169,13 @@ def test_g111_fu3125_fu3126_a_job_runs_as_its_entitys_identity_and_is_refused_ot
         assert "revoked" in jobs.fold(jobs.read_rows())[late["id"]]["reason"]
         kept = _acct(ea)
         assert kept["user_id"] == mine["user_id"] and kept.get("access_revoked")
-        assert _make(client, H["ann"], ea).status_code == 409          # never made again: what it did stays its own
+        #  CHANGED ON PURPOSE (G114, FU-3130): the owner's typed-back make gives a NEW identity once one is revoked;
+        #  the revoked account is kept as it is (what it did stays its own) and never re-activated
+        again = _got(_make(client, H["ann"], ea))
+        assert again["service_identity"]["scope"] == ea and _acct(ea)["user_id"] != mine["user_id"]
+        assert next(a for a in __import__("agentic_core.auth.core", fromlist=["x"])._load_users_strict().values()
+                    if a.get("user_id") == mine["user_id"]).get("access_revoked")
+        assert _make(client, H["ann"], ea).status_code == 409          # still one live per scope
     finally:
         _done(W)
 

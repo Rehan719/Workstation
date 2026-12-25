@@ -893,6 +893,7 @@ async def decide_ratification(cca_id: str, req: RatificationDecision,
     from agentic_core.api import change_control as cca
     u = cca._principal(user)
     cca.refuse_loop_principal(u)       # W2005 (P7.6) - a loop principal never ratifies: the rule's own 403, first
+    cca.refuse_issued_key()            # G114 review 1 - nor an issued key: a ratification is a person's act
     if auth_enabled() and (not u or u.get("role") != "admin"):
         raise HTTPException(status_code=403, detail="Only an admin may record a Board ratification decision.")
     if not req.on_owner_direction:

@@ -1517,9 +1517,29 @@ def _build_website_files(vsb: dict, copy: dict) -> dict:
         f"<h1>The Solution</h1>"
         f"<section><h2>Overview</h2><p>{_esc(cut_whole(solution, 900))}</p></section>"
         + (f"<section><h2>Design &amp; delivery</h2><p>{_esc(cut_whole(design, 900))}</p></section>" if design.strip() else "")
+        + _website_offer(vsb)
         + f"<a class=\"cta\" href=\"index.html\">← Back home</a>",
         note=_note670)
     return f
+
+
+def _website_offer(vsb: dict) -> str:
+    """G114 (FU-3181) - the website states the business's own offer as its apps do: read ONLY through kits.offer_for
+    (the owner's own record read again under today's rules: a price only where the owner approved it, no testimonial
+    or claimed figure, no payment), never from the offer record directly. Nothing is shown before the owner records
+    an offer."""
+    from agentic_core.vbs import kits as _k
+    o = _k.offer_for(vsb)
+    if not o.get("recorded") or not (o.get("items") or o.get("terms")):
+        return ""
+    rows = "".join(
+        f"<li><strong>{_esc(i['name'])}</strong>"
+        + (f" - {_esc(i['description'])}" if i.get("description") else "")
+        + (f" <span class=\"meta\">{_esc(i['terms'])}</span>" if i.get("terms") else "")
+        + f"<br><span class=\"meta\">{_esc(i['price'] or i['price_note'])}</span></li>" for i in o.get("items") or [])
+    return ("<section><h2>What we offer</h2>" + (f"<ul>{rows}</ul>" if rows else "")
+            + (f"<p>{_esc(cut_whole(o['terms'], 600))}</p>" if o.get("terms") else "")
+            + f"<p class=\"meta\">{_esc(o.get('payment') or _k.PAYMENT_NONE)}</p></section>")
 
 
 def _prose_clean(text: str, one_line: bool = False) -> str:

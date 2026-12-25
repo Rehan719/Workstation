@@ -870,6 +870,15 @@ def refuse_loop_principal(user) -> None:
     _es111.refuse(user)
 
 
+def refuse_issued_key() -> None:
+    """G114 review 1 - an override (a decision) or a Board ratification is a person's act at their own session: a request
+    made with an issued key (a job or a script holding an administrator's key) is refused 403 with the person-only
+    sentence, before anything is written. A review that only holds, and every read, stay open to a key."""
+    from agentic_core.auth import owner_ids as _oi
+    if _oi.request_via_key():
+        raise HTTPException(status_code=403, detail=_oi.PERSON_ONLY)
+
+
 async def loop_principal_refused(user: dict | None = Depends(get_current_user)) -> None:
     """W2005 - the same refusal as a router's dependency, listed BEFORE require_admin where a whole router is the
     administrator's (the Board's): a loop principal is refused by the rule's name, not as a non-administrator."""
@@ -2580,6 +2589,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
             f"Nothing was changed."))
     if req.override_decision:
         u = _principal(user)
+        refuse_issued_key()                              # G114 review 1 - a decision is a person's act, never a key's
         if auth_enabled() and (not u or u.get("role") != "admin"):
             raise HTTPException(status_code=403,
                                 detail="Only an admin may override a Change Control decision.")

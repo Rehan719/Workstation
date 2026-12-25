@@ -4479,21 +4479,21 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P18.5",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P18.6",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P18.7",
@@ -4507,7 +4507,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P18.9",
@@ -4523,7 +4523,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P18.11",
