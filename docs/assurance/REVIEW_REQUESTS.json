@@ -1,0 +1,4507 @@
+{
+ "about": "G124 (P18.16, P13.18): the outside-review minimiser, rendered by scripts/dossier.py from the regulatory register, the touch census, the sources register, the hold readiness and G128's IP and licence pack. IVVA's preparation for an outside review, information only: the narrowest questions, what IVVA has established in-house by evidence class, and the packs. No AI answers a question, nothing is sent by the platform, and before the product is complete nothing leaves. Only the Owner sends, outside the platform, and only the Owner records a state.",
+ "seat": "ivva_outside_review_preparer",
+ "heading": "DRAFT - not advice, not a professional's view",
+ "states": [
+  "prepared",
+  "sent",
+  "answered",
+  "recorded"
+ ],
+ "states_said": "prepared is IVVA's; sent, answered and recorded are the Owner's acts only, by the Owner's own command; the platform sends nothing, and before the product is complete nothing leaves",
+ "measure": {
+  "questions": 82,
+  "kept_in_house": 1,
+  "rows_asked": 17,
+  "per_professional": [
+   {
+    "role": "a solicitor",
+    "questions": 36,
+    "rows_unblocked": 14,
+    "holds_unblocked": 69
+   },
+   {
+    "role": "a roster scholar",
+    "questions": 20,
+    "rows_unblocked": 0,
+    "holds_unblocked": 20
+   },
+   {
+    "role": "the safeguarding lead",
+    "questions": 5,
+    "rows_unblocked": 1,
+    "holds_unblocked": 69
+   },
+   {
+    "role": "a QA signatory",
+    "questions": 1,
+    "rows_unblocked": 0,
+    "holds_unblocked": 1
+   },
+   {
+    "role": "a medical device regulatory professional",
+    "questions": 1,
+    "rows_unblocked": 1,
+    "holds_unblocked": 1
+   },
+   {
+    "role": "an EU regulatory professional",
+    "questions": 2,
+    "rows_unblocked": 2,
+    "holds_unblocked": 69
+   },
+   {
+    "role": "a qualified person",
+    "questions": 2,
+    "rows_unblocked": 0,
+    "holds_unblocked": 2
+   },
+   {
+    "role": "a named reviewer",
+    "questions": 11,
+    "rows_unblocked": 0,
+    "holds_unblocked": 11
+   },
+   {
+    "role": "teachers",
+    "questions": 2,
+    "rows_unblocked": 0,
+    "holds_unblocked": 2
+   },
+   {
+    "role": "moderators",
+    "questions": 1,
+    "rows_unblocked": 0,
+    "holds_unblocked": 1
+   },
+   {
+    "role": "named translators",
+    "questions": 1,
+    "rows_unblocked": 0,
+    "holds_unblocked": 1
+   }
+  ],
+  "flagged": 0
+ },
+ "in_house": [
+  {
+   "row": "uk-dp-fee",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-dp-fee",
+   "who": "the Owner",
+   "why": "the row names no professional: the Owner's own reading"
+  }
+ ],
+ "questions": [
+  {
+   "id": "Q-uk-osa-user-to-user",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-osa-user-to-user",
+   "activity": "features where people share content with each other (circles, organisation channels, Ask a Scholar by people, forums)",
+   "obligation": "online safety: an illegal-content risk assessment and a children's access assessment before such a feature opens",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 26 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-osa-user-to-user",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#ofcom-ai-chatbots",
+     "says": "a primary source read in-house on 2026-10-12"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-osa-user-to-user",
+     "says": "in-house first: the regulator's free guidance worked through in-house first"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-osa-user-to-user",
+     "says": "it touches 26 hold(s), by the holds' census facts (shares_between_people) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 3 at E0, 23 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-osa-user-to-user"
+    ],
+    "holds": [
+     "H04",
+     "H05",
+     "H06",
+     "H11",
+     "H12",
+     "H14",
+     "H15",
+     "H17",
+     "H21",
+     "H22",
+     "H28",
+     "H32",
+     "H35",
+     "H38",
+     "H44",
+     "H45",
+     "H48",
+     "H50",
+     "H55",
+     "H58",
+     "H59",
+     "H60",
+     "H63",
+     "H64",
+     "H65",
+     "H67"
+    ],
+    "release_item": "the applicability row uk-osa-user-to-user resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-childrens-code",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-childrens-code",
+   "activity": "any part of the service a child is likely to use, and the children's tools",
+   "obligation": "data protection: the age appropriate design code's standards, or an age check with a certainty fit for the risk",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the platform opens to the public (the row touches every hold)?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-childrens-code",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#ico-childrens-code-3",
+     "says": "a primary source read in-house on 2026-10-12"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-childrens-code",
+     "says": "it touches every hold, by the holds' census facts (children) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 8 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-childrens-code"
+    ],
+    "holds": "every",
+    "release_item": "the applicability row uk-childrens-code resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-childrens-code-safeguarding-lead",
+   "kind": "regulatory row",
+   "role": "the safeguarding lead",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-childrens-code",
+   "activity": "any part of the service a child is likely to use, and the children's tools",
+   "obligation": "data protection: the age appropriate design code's standards, or an age check with a certainty fit for the risk",
+   "asks": "Given what is established here, what must a safeguarding review see before the children's features this row touches open (UK), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-childrens-code",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#ico-childrens-code-3",
+     "says": "a primary source read in-house on 2026-10-12"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-childrens-code",
+     "says": "it touches every hold, by the holds' census facts (children) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 8 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-childrens-code"
+    ],
+    "holds": "every",
+    "release_item": "the applicability row uk-childrens-code resolved by a professional's answer"
+   },
+   "when": "later: the children's features stay held until then",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-dp-dpia",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-dp-dpia",
+   "activity": "high-risk processing: religious belief, health, and children's data",
+   "obligation": "data protection: a data protection impact assessment completed before the processing",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 44 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-dp-dpia",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uk-gdpr-article-35",
+     "says": "a primary source read in-house on 2026-11-28"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#ico-dpia-when",
+     "says": "a primary source read in-house on 2026-11-28"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#ico-dpia-how",
+     "says": "a primary source read in-house on 2026-11-28"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-dp-dpia",
+     "says": "it touches 44 hold(s), by the holds' census facts (children, health, religious) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 3 at E0, 41 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-dp-dpia"
+    ],
+    "holds": [
+     "H01",
+     "H02",
+     "H03",
+     "H04",
+     "H05",
+     "H06",
+     "H07",
+     "H08",
+     "H09",
+     "H11",
+     "H12",
+     "H13",
+     "H14",
+     "H15",
+     "H16",
+     "H17",
+     "H18",
+     "H19",
+     "H20",
+     "H21",
+     "H22",
+     "H23",
+     "H24",
+     "H27",
+     "H28",
+     "H29",
+     "H30",
+     "H32",
+     "H34",
+     "H35",
+     "H37",
+     "H42",
+     "H43",
+     "H51",
+     "H52",
+     "H53",
+     "H54",
+     "H55",
+     "H58",
+     "H61",
+     "H62",
+     "H63",
+     "H64",
+     "H65"
+    ],
+    "release_item": "the applicability row uk-dp-dpia resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-dp-complaints",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-dp-complaints",
+   "activity": "handling a person's data protection complaint",
+   "obligation": "data protection: a complaints process stated in the privacy notice",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the platform opens to the public (the row touches every hold)?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-dp-complaints",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#ico-duaa-2025",
+     "says": "a primary source read in-house on 2026-11-20"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-dp-complaints",
+     "says": "it touches every hold (scripts/touch_census.py, checked)"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-dp-complaints"
+    ],
+    "holds": "every",
+    "release_item": "the applicability row uk-dp-complaints resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-care-intended-purpose",
+   "kind": "regulatory row",
+   "role": "a medical device regulatory professional",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-care-intended-purpose",
+   "activity": "Care's tools and any clinical score",
+   "obligation": "medical devices: whether software has a medical purpose (software as a medical device)",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 1 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-care-intended-purpose",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-care-intended-purpose",
+     "says": "it touches 1 hold(s), by the holds' census facts (care) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 1 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-care-intended-purpose"
+    ],
+    "holds": [
+     "H07"
+    ],
+    "release_item": "the applicability row uk-care-intended-purpose resolved by a professional's answer"
+   },
+   "when": "later: only when a Care tool with a possible medical purpose is to go public",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-law-reserved",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-law-reserved",
+   "activity": "Law's tools: legal information, guided steps and documents",
+   "obligation": "legal services: the six reserved legal activities",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (England and Wales); and if it does, what must be in place before the 1 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-law-reserved",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#lsa-2007-s12",
+     "says": "a primary source read in-house on 2026-10-12"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#lsa-2007-sch2",
+     "says": "a primary source read in-house on 2026-11-20"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-law-reserved",
+     "says": "it touches 1 hold(s), by the holds' census facts (law) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 1 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-law-reserved"
+    ],
+    "holds": [
+     "H54"
+    ],
+    "release_item": "the applicability row uk-law-reserved resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-money-simulated-wst",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-money-simulated-wst",
+   "activity": "virtual WST: the platform's simulated currency, with no real value",
+   "obligation": "payment services: whether a virtual unit with no real value is a payment or e-money service",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 5 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-simulated-wst",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-money-simulated-wst",
+     "says": "it touches 5 hold(s), by the holds' census facts (money:virtual-wst) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 5 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-money-simulated-wst"
+    ],
+    "holds": [
+     "H18",
+     "H26",
+     "H31",
+     "H36",
+     "H38"
+    ],
+    "release_item": "the applicability row uk-money-simulated-wst resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-money-subscription",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-money-subscription",
+   "activity": "a subscription taken through an established payment provider",
+   "obligation": "payment services: what the provider's terms and the platform's role require before any real charge",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 3 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-subscription",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-money-subscription",
+     "says": "it touches 3 hold(s), by the holds' census facts (money:charging, money:real) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 3 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-money-subscription"
+    ],
+    "holds": [
+     "H25",
+     "H31",
+     "H36"
+    ],
+    "release_item": "the applicability row uk-money-subscription resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-money-marketplace",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-money-marketplace",
+   "activity": "the marketplace: one person's listing bought by another",
+   "obligation": "payment services: whether taking money for another seller is a payment service",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 2 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-marketplace",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-money-marketplace",
+     "says": "it touches 2 hold(s), by the holds' census facts (money:real, money:sale) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 2 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-money-marketplace"
+    ],
+    "holds": [
+     "H25",
+     "H38"
+    ],
+    "release_item": "the applicability row uk-money-marketplace resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-money-custody",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-money-custody",
+   "activity": "holding money for another person or entity",
+   "obligation": "payment services and client money: safeguarding another's funds",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 2 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-custody",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-new-cryptoasset-regime",
+     "says": "a primary source read in-house on 2026-12-23"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2026-102-cryptoassets",
+     "says": "a primary source read in-house on 2026-12-23"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-money-custody",
+     "says": "it touches 2 hold(s), by the holds' census facts (money:held-for-another, money:real) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 2 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-money-custody"
+    ],
+    "holds": [
+     "H18",
+     "H25"
+    ],
+    "release_item": "the applicability row uk-money-custody resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-money-investment",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-money-investment",
+   "activity": "an entity's capital, funds and returns described as investment",
+   "obligation": "financial services: whether any feature is a regulated investment activity or a financial promotion",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 2 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-investment",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-handbook-perg-2-credit-broking",
+     "says": "a primary source read in-house on 2026-11-20"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-money-investment",
+     "says": "it touches 2 hold(s), by the holds' census facts (money:investment, money:real) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 2 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-money-investment"
+    ],
+    "holds": [
+     "H20",
+     "H25"
+    ],
+    "release_item": "the applicability row uk-money-investment resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-money-tokenisation",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-money-tokenisation",
+   "activity": "units or shares of an entity recorded as tokens",
+   "obligation": "financial services: whether a token is a security, e-money or a cryptoasset",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 1 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-tokenisation",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-new-cryptoasset-regime",
+     "says": "a primary source read in-house on 2026-12-23"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2026-102-cryptoassets",
+     "says": "a primary source read in-house on 2026-12-23"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-money-tokenisation",
+     "says": "it touches 1 hold(s), by the holds' census facts (money:real) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 1 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-money-tokenisation"
+    ],
+    "holds": [
+     "H25"
+    ],
+    "release_item": "the applicability row uk-money-tokenisation resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-money-swf",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-money-swf",
+   "activity": "a sovereign wealth fund for the platform's entities (proposed in the plans; not built)",
+   "obligation": "financial services: whether a pooled fund is a collective investment scheme",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 1 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-swf",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-money-swf",
+     "says": "it touches 1 hold(s), by the holds' census facts (money:real) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 1 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-money-swf"
+    ],
+    "holds": [
+     "H25"
+    ],
+    "release_item": "the applicability row uk-money-swf resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-incorporation-trigger-1",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-incorporation-trigger-1",
+   "activity": "trading as a sole trader until the first trigger, then a company",
+   "obligation": "company law: incorporation and its filings at trigger 1 (an entity's operating milestone, decision D1)",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the 4 held feature(s) it touches open to the public?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-incorporation-trigger-1",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#companies-act-2006-business-names",
+     "says": "a primary source read in-house on 2026-11-28"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-incorporation-trigger-1",
+     "says": "it touches 4 hold(s), by the holds' census facts (money:charging, money:real, money:sale) (scripts/touch_census.py, checked)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json",
+     "says": "the touched holds' highest evidence held: 4 at E1"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-incorporation-trigger-1"
+    ],
+    "holds": [
+     "H25",
+     "H31",
+     "H36",
+     "H38"
+    ],
+    "release_item": "the applicability row uk-incorporation-trigger-1 resolved by a professional's answer"
+   },
+   "when": "later: when the trigger is reached",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-eu-ai-act",
+   "kind": "regulatory row",
+   "role": "an EU regulatory professional",
+   "register": "docs/REGULATORY_APPLICABILITY.json#eu-ai-act",
+   "activity": "any EU audience for the platform's AI features",
+   "obligation": "AI regulation: the EU AI Act's obligations for the platform's AI uses",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (EU); and if it does, what must be in place before the platform opens to the public (the row touches every hold)?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#eu-ai-act",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#ec-ai-omnibus-2026",
+     "says": "a primary source read in-house on 2026-11-20"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#eu-ai-act",
+     "says": "it touches every hold (scripts/touch_census.py, checked)"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "eu-ai-act"
+    ],
+    "holds": "every",
+    "release_item": "the applicability row eu-ai-act resolved by a professional's answer"
+   },
+   "when": "later: before any EU audience",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-eu-cyber-resilience",
+   "kind": "regulatory row",
+   "role": "an EU regulatory professional",
+   "register": "docs/REGULATORY_APPLICABILITY.json#eu-cyber-resilience",
+   "activity": "any EU audience for the platform as a product with digital elements",
+   "obligation": "product security: the EU Cyber Resilience Act's obligations",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (EU); and if it does, what must be in place before the platform opens to the public (the row touches every hold)?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#eu-cyber-resilience",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#eu-cyber-resilience-act-2024-2847",
+     "says": "a primary source read in-house on 2026-12-22"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#eu-cyber-resilience",
+     "says": "it touches every hold (scripts/touch_census.py, checked)"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "eu-cyber-resilience"
+    ],
+    "holds": "every",
+    "release_item": "the applicability row eu-cyber-resilience resolved by a professional's answer"
+   },
+   "when": "later: before any EU audience",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-uk-consumer-terms",
+   "kind": "regulatory row",
+   "role": "a solicitor",
+   "register": "docs/REGULATORY_APPLICABILITY.json#uk-consumer-terms",
+   "activity": "the terms a person accepts to hold an account and use the platform's core (entities, Genesis, Business Development, the generated application, the Law pages' tools) as a consumer",
+   "obligation": "consumer law: the fairness and transparency of the terms of a consumer contract, and what a trader tells a consumer before one is made",
+   "asks": "Given what is established here, does the obligation quoted with this question apply to the activity quoted with it (UK); and if it does, what must be in place before the platform opens to the public (the row touches every hold)?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-consumer-terms",
+     "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#cra-2015-part-2",
+     "says": "a primary source read in-house on 2026-11-20"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/TOUCH_CENSUS.json#uk-consumer-terms",
+     "says": "it touches every hold (scripts/touch_census.py, checked)"
+    }
+   ],
+   "not_asked": "what is established here: the activity, the features it touches and the sources read",
+   "unblocks": {
+    "rows": [
+     "uk-consumer-terms"
+    ],
+    "holds": "every",
+    "release_item": "the applicability row uk-consumer-terms resolved by a professional's answer"
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H01-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H01",
+   "what": "the children's tools, their screens and the approval pack",
+   "clause": "the current pack approved by a roster scholar",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H01's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H01",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/approval_pack.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H01",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H01"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H01-safeguarding-lead",
+   "kind": "hold condition",
+   "role": "the safeguarding lead",
+   "register": "docs/HOLDS_REGISTER.json#H01",
+   "what": "the children's tools, their screens and the approval pack",
+   "clause": "a safeguarding review",
+   "asks": "Given what is established here, what must the safeguarding lead see to give the part of H01's release condition quoted with this question (a safeguarding review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H01",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/approval_pack.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H01",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H01"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the children's features stay held until then",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H01-named-reviewer",
+   "kind": "hold condition",
+   "role": "a named reviewer",
+   "register": "docs/HOLDS_REGISTER.json#H01",
+   "what": "the children's tools, their screens and the approval pack",
+   "clause": "a named lead",
+   "asks": "Given what is established here, what must a named reviewer see to give the part of H01's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H01",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/approval_pack.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H01",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H01"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H02-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H02",
+   "what": "the tajwid companion",
+   "clause": "a roster scholar's approval of each rule text",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H02's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H02",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/api/qep_children.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H02",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H02"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H05-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H05",
+   "what": "the educator's attestation",
+   "clause": "a scholar reviews its wording",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H05's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H05",
+     "says": "the holds register says it is not built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H05",
+     "says": "the hold is not built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H05"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H07-solicitor",
+   "kind": "hold condition",
+   "role": "a solicitor",
+   "register": "docs/HOLDS_REGISTER.json#H07",
+   "what": "my week, the wellbeing record",
+   "clause": "the solicitor has read the DPIA",
+   "asks": "Given what is established here, what must a solicitor see to give the part of H07's release condition quoted with this question (a professional's answer), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H07",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/api/wellbeing.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H07",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H07"
+    ]
+   },
+   "phase": "held",
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H09-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H09",
+   "what": "learner-facing lessons, explanations, prompts, duas, method tips and the letters' articulation texts while no scholar is rostered",
+   "clause": "a roster scholar approves each",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H09's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H09",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/lessons.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H09",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H09"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H10-solicitor",
+   "kind": "hold condition",
+   "role": "a solicitor",
+   "register": "docs/HOLDS_REGISTER.json#H10",
+   "what": "sign-in with an outside identity provider",
+   "clause": "the solicitor's reading",
+   "asks": "Given what is established here, what must a solicitor see to give the part of H10's release condition quoted with this question (a professional's answer), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H10",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/auth/outside_signin.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H10",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H10"
+    ]
+   },
+   "phase": "held",
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H11-named-reviewer",
+   "kind": "hold condition",
+   "role": "a named reviewer",
+   "register": "docs/HOLDS_REGISTER.json#H11",
+   "what": "a second educator, more circles",
+   "clause": "the first stage's review",
+   "asks": "Given what is established here, what must a named reviewer see to give the part of H11's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H11",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/teachers.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H11",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H11"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H12-named-reviewer",
+   "kind": "hold condition",
+   "role": "a named reviewer",
+   "register": "docs/HOLDS_REGISTER.json#H12",
+   "what": "the adult circle effort board",
+   "clause": "the first stage's review",
+   "asks": "Given what is established here, what must a named reviewer see to give the part of H12's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H12",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/circle_extras/board.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H12",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H12"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H13-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H13",
+   "what": "the Fitrah reflection aid",
+   "clause": "a scholar supplies and approves the aspect list",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H13's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H13",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/reflection/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H13",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H13"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H14-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H14",
+   "what": "Ask a Scholar by people",
+   "clause": "a roster scholar",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H14's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H14",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/community/scholar_questions.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H14",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H14"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H21-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H21",
+   "what": "recitation scores",
+   "clause": "a scholar on scope wording",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H21's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H21",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/recitation_scoring/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H21",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H21"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H21-solicitor",
+   "kind": "hold condition",
+   "role": "a solicitor",
+   "register": "docs/HOLDS_REGISTER.json#H21",
+   "what": "recitation scores",
+   "clause": "the solicitor",
+   "asks": "Given what is established here, what must a solicitor see to give the part of H21's release condition quoted with this question (a professional's answer), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H21",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/recitation_scoring/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H21",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H21"
+    ]
+   },
+   "phase": "held",
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H21-teachers",
+   "kind": "hold condition",
+   "role": "teachers",
+   "register": "docs/HOLDS_REGISTER.json#H21",
+   "what": "recitation scores",
+   "clause": "teachers' calibration set",
+   "asks": "Given what is established here, what must teachers see to give the part of H21's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H21",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/recitation_scoring/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H21",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H21"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages them",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H22-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H22",
+   "what": "AI Ask-a-Scholar drafts and answers",
+   "clause": "a named scholar rostered",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H22's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H22",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/ask_scholar/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H22",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H22"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H22-solicitor",
+   "kind": "hold condition",
+   "role": "a solicitor",
+   "register": "docs/HOLDS_REGISTER.json#H22",
+   "what": "AI Ask-a-Scholar drafts and answers",
+   "clause": "the solicitor has read it",
+   "asks": "Given what is established here, what must a solicitor see to give the part of H22's release condition quoted with this question (a professional's answer), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H22",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/ask_scholar/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H22",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H22"
+    ]
+   },
+   "phase": "held",
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H23-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H23",
+   "what": "the AI study companion over the Qur'an's text",
+   "clause": "a scholar approves the explanation sources",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H23's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H23",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/study_companion/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H23",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H23"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H24-safeguarding-lead",
+   "kind": "hold condition",
+   "role": "the safeguarding lead",
+   "register": "docs/HOLDS_REGISTER.json#H24",
+   "what": "child accounts (under 13)",
+   "clause": "a safeguarding lead",
+   "asks": "Given what is established here, what must the safeguarding lead see to give the part of H24's release condition quoted with this question (a safeguarding review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H24",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/auth/review_accounts.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H24",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H24"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the children's features stay held until then",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H24-solicitor",
+   "kind": "hold condition",
+   "role": "a solicitor",
+   "register": "docs/HOLDS_REGISTER.json#H24",
+   "what": "child accounts (under 13)",
+   "clause": "the solicitor; the DPIA",
+   "asks": "Given what is established here, what must a solicitor see to give the part of H24's release condition quoted with this question (a professional's answer), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H24",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/auth/review_accounts.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H24",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H24"
+    ]
+   },
+   "phase": "held",
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H24-teachers",
+   "kind": "hold condition",
+   "role": "teachers",
+   "register": "docs/HOLDS_REGISTER.json#H24",
+   "what": "child accounts (under 13)",
+   "clause": "vetted teachers",
+   "asks": "Given what is established here, what must teachers see to give the part of H24's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H24",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/auth/review_accounts.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H24",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H24"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages them",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H28-solicitor",
+   "kind": "hold condition",
+   "role": "a solicitor",
+   "register": "docs/HOLDS_REGISTER.json#H28",
+   "what": "the Quran platform's teaching circle: one educator the Owner names, one circle, assignments kept as dated facts, the share record, the private pinned note and the shared recording with its 30 days",
+   "clause": "which the Owner turns on after the solicitor has read the notice's section for it",
+   "asks": "Given what is established here, what must a solicitor see to give the part of H28's release condition quoted with this question (a professional's answer), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H28",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/circle.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H28",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H28"
+    ]
+   },
+   "phase": "held",
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H28-named-reviewer",
+   "kind": "hold condition",
+   "role": "a named reviewer",
+   "register": "docs/HOLDS_REGISTER.json#H28",
+   "what": "the Quran platform's teaching circle: one educator the Owner names, one circle, assignments kept as dated facts, the share record, the private pinned note and the shared recording with its 30 days",
+   "clause": "once the first stage has been reviewed",
+   "asks": "Given what is established here, what must a named reviewer see to give the part of H28's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H28",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/circle.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H28",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H28"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H30-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H30",
+   "what": "the screening of the scholar review queue: the sources attached to each withheld religious item, the automated flags from stated rules and the queue's stated order, shown to a scholar labelled automated",
+   "clause": "once a scholar is named and has met the screen on engagement (P5.20's sequence: clause 8 when a scholar is named)",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H30's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H30",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/screening.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H30",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H30"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H32-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H32",
+   "what": "the Quran platform's circle extras: the educator's note pinned to a word, the educator's attestation held for a scholar's review of its wording, the personal challenge, the circle's shared total and the judged event held for a real marking scheme",
+   "clause": "the attestation is shown to a learner only once a scholar on the roster has approved its wording",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H32's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H32",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/circle_extras/gate.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H32",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H32"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H34-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H34",
+   "what": "the AI quoting the Qur'an by reference: the reference form, the renderer that inserts the licensed dataset's bytes, and the gate that blocks and logs any Arabic a model writes that is not those bytes",
+   "clause": "a scholar has confirmed its edition",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H34's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H34",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/ai/quran_arabic_gate.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H34",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H34"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H35-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H35",
+   "what": "human-authored Quran lessons and their explanations: a lesson's version a scholar approved, shown to a learner, and a learner's request for an explanation of a passage, answered only by a scholar's approved text",
+   "clause": "once a scholar on the roster is rostered for a track; each lesson and explanation is shown only in a version a scholar approved",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H35's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H35",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/authored_lessons/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H35",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H35"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H37-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H37",
+   "what": "the Quran platform's four tracks, the lesson player, the next-lesson suggestion and the record of completion",
+   "clause": "a scholar is rostered for it; each lesson is played only in a version a scholar approved",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H37's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H37",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/authored_lessons/tracks.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H37",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H37"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H42-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H42",
+   "what": "the search of the sourced text",
+   "clause": "a named scholar confirms the fetched edition",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H42's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H42",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/sourced_search.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H42",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H42"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H43-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H43",
+   "what": "the companion on the Quran pages and spoken navigation",
+   "clause": "a named scholar reviews the companion's fixed words",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H43's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H43",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/sourced_search.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H43",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H43"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H44-solicitor",
+   "kind": "hold condition",
+   "role": "a solicitor",
+   "register": "docs/HOLDS_REGISTER.json#H44",
+   "what": "organisation channels and messages",
+   "clause": "the solicitor has given a view on it (HQ9)",
+   "asks": "Given what is established here, what must a solicitor see to give the part of H44's release condition quoted with this question (a professional's answer), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H44",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/api/comms.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H44",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H44"
+    ]
+   },
+   "phase": "held",
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H45-named-reviewer",
+   "kind": "hold condition",
+   "role": "a named reviewer",
+   "register": "docs/HOLDS_REGISTER.json#H45",
+   "what": "the notification centre",
+   "clause": "every registered kind's wording has been read aloud and reviewed (no nudge",
+   "asks": "Given what is established here, what must a named reviewer see to give the part of H45's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H45",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/api/notifications.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H45",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H45"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H48-qualified-person",
+   "kind": "hold condition",
+   "role": "a qualified person",
+   "register": "docs/HOLDS_REGISTER.json#H48",
+   "what": "Science review runs (narrative, scoping, rapid and systematic reviews) and dossiers",
+   "clause": "the reviews' workflow read by a qualified person",
+   "asks": "Given what is established here, what must a qualified person see to give the part of H48's release condition quoted with this question (a professional's answer), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H48",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/api/science.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H48",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H48"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H50-qualified-person",
+   "kind": "hold condition",
+   "role": "a qualified person",
+   "register": "docs/HOLDS_REGISTER.json#H50",
+   "what": "the Science research library and the evidence atlas",
+   "clause": "the document reader's limits read by a qualified person",
+   "asks": "Given what is established here, what must a qualified person see to give the part of H50's release condition quoted with this question (a professional's answer), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H50",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/api/science.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H50",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H50"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H51-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H51",
+   "what": "reflection prompts and an adult's private writing",
+   "clause": "a scholar on the roster approving each",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H51's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H51",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/reflection/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H51",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H51"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H52-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H52",
+   "what": "prayer times calculated on the device and the private deeds log",
+   "clause": "a scholar confirms the named calculation methods and Asr rules",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H52's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H52",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/reflection/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H52",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H52"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H53-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H53",
+   "what": "duas and ayat by a topic the learner chooses, from a licensed source",
+   "clause": "a named scholar supplies each topic's ayat; a scholar on the roster approves it; each entry's exact text approved by a scholar on the roster at its digest-bound key (H09); the selection (chosen by the Owner's criteria and adopted by the Owner's ruling of 2026-12-18) confirmed by that scholar",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H53's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H53",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/reflection/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H53",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H53"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H54-scholar",
+   "kind": "hold condition",
+   "role": "a roster scholar",
+   "register": "docs/HOLDS_REGISTER.json#H54",
+   "what": "rights and relationships guidance as scholar-approved texts",
+   "clause": "a scholar on the roster approving each",
+   "asks": "Given what is established here, what must a roster scholar see to give the part of H54's release condition quoted with this question (a scholar's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H54",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/reflection/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H54",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H54"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H55-safeguarding-lead",
+   "kind": "hold condition",
+   "role": "the safeguarding lead",
+   "register": "docs/HOLDS_REGISTER.json#H55",
+   "what": "an institution's own space: its administrator, members and circles, adults only and free",
+   "clause": "a safeguarding review of adults-only spaces",
+   "asks": "Given what is established here, what must the safeguarding lead see to give the part of H55's release condition quoted with this question (a safeguarding review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H55",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/institutions.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H55",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H55"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the children's features stay held until then",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H56-named-reviewer",
+   "kind": "hold condition",
+   "role": "a named reviewer",
+   "register": "docs/HOLDS_REGISTER.json#H56",
+   "what": "the MCP governance panel: the rows, the grants and the agreements as ids, counts and words",
+   "clause": "the panel's page built and reviewed",
+   "asks": "Given what is established here, what must a named reviewer see to give the part of H56's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H56",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/mcp/projections.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H56",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H56"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H57-named-reviewer",
+   "kind": "hold condition",
+   "role": "a named reviewer",
+   "register": "docs/HOLDS_REGISTER.json#H57",
+   "what": "settings from what an adult states: themes, density, pacing, layout and navigation by a stated adult age band, role, skill and learning preference",
+   "clause": "an accessibility review of the five settings",
+   "asks": "Given what is established here, what must a named reviewer see to give the part of H57's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H57",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/api/stated_settings.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H57",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H57"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H60-translators",
+   "kind": "hold condition",
+   "role": "named translators",
+   "register": "docs/HOLDS_REGISTER.json#H60",
+   "what": "the volunteer translator workflow: named translators propose interface strings and a named reviewer approves them, for the Bahasa dictionary (P6.2 clause 5)",
+   "clause": "named translators",
+   "asks": "Given what is established here, what must named translators see to give the part of H60's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H60",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/translations.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H60",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H60"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages them",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H60-named-reviewer",
+   "kind": "hold condition",
+   "role": "a named reviewer",
+   "register": "docs/HOLDS_REGISTER.json#H60",
+   "what": "the volunteer translator workflow: named translators propose interface strings and a named reviewer approves them, for the Bahasa dictionary (P6.2 clause 5)",
+   "clause": "a named reviewer other than the Owner",
+   "asks": "Given what is established here, what must a named reviewer see to give the part of H60's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H60",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/translations.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H60",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H60"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H61-named-reviewer",
+   "kind": "hold condition",
+   "role": "a named reviewer",
+   "register": "docs/HOLDS_REGISTER.json#H61",
+   "what": "badges for recorded facts: a learner's own badges for lessons, quizzes and courses they finished",
+   "clause": "the first stage's review of the lessons",
+   "asks": "Given what is established here, what must a named reviewer see to give the part of H61's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H61",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/authored_lessons/api.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H61",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H61"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H62-named-reviewer",
+   "kind": "hold condition",
+   "role": "a named reviewer",
+   "register": "docs/HOLDS_REGISTER.json#H62",
+   "what": "an adult's own streak: days in a row with a recorded review, opt-in, shown only to its adult",
+   "clause": "the first stage's review",
+   "asks": "Given what is established here, what must a named reviewer see to give the part of H62's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H62",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/memorisation_extras/__init__.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H62",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H62"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H63-safeguarding-lead",
+   "kind": "hold condition",
+   "role": "the safeguarding lead",
+   "register": "docs/HOLDS_REGISTER.json#H63",
+   "what": "a teacher's link to a child's account, made only on a vetting record the Owner entered",
+   "clause": "a safeguarding review of the vetting the Owner records",
+   "asks": "Given what is established here, what must the safeguarding lead see to give the part of H63's release condition quoted with this question (a safeguarding review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H63",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/auth/teacher_vetting.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H63",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H63"
+    ]
+   },
+   "phase": "held",
+   "when": "later: the children's features stay held until then",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H64-moderators",
+   "kind": "hold condition",
+   "role": "moderators",
+   "register": "docs/HOLDS_REGISTER.json#H64",
+   "what": "community boards: posts, replies, peer questions, reactions and sharing on the platform, each board scoped to a circle, an institution or a platform topic (P6.7 clause 1)",
+   "clause": "moderators other than the Owner's own accounts on hold H58's roster with H58 released",
+   "asks": "Given what is established here, what must moderators see to give the part of H64's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H64",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/religious_domain/community/boards.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H64",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H64"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages them",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H66-named-reviewer",
+   "kind": "hold condition",
+   "role": "a named reviewer",
+   "register": "docs/HOLDS_REGISTER.json#H66",
+   "what": "the one Centre page: the Command Centre's migration states, the Collaboration Centre's protocol states and the coverage matrix, as ids, counts and three-valued words",
+   "clause": "the page reviewed in both themes",
+   "asks": "Given what is established here, what must a named reviewer see to give the part of H66's release condition quoted with this question (a named reviewer's review), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H66",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/api/migrations.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H66",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H66"
+    ]
+   },
+   "phase": "held",
+   "when": "later: when the Owner engages one",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H67-solicitor",
+   "kind": "hold condition",
+   "role": "a solicitor",
+   "register": "docs/HOLDS_REGISTER.json#H67",
+   "what": "two entities' own channel: messages between the members of two entities of this instance, only while an agreement both owners made names it",
+   "clause": "the solicitor's view on organisation channels (HQ9",
+   "asks": "Given what is established here, what must a solicitor see to give the part of H67's release condition quoted with this question (a professional's answer), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H67",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/api/comms.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H67",
+     "says": "the hold is built and held from the public; its phase: held"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H67"
+    ]
+   },
+   "phase": "held",
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-H69-qa-signatory",
+   "kind": "hold condition",
+   "role": "a QA signatory",
+   "register": "docs/HOLDS_REGISTER.json#H69",
+   "what": "The GMP panel (HS-7): the QA roster, the GMP records and their signing, on the Science hub, for the administrator and the signatories bound on the roster",
+   "clause": "the accounts bound on the QA roster read it; it opens for them on the Owner's engagement of a QA signatory",
+   "asks": "Given what is established here, what must a QA signatory see to give the part of H69's release condition quoted with this question (a professional's answer), and what remains to be done for it?",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/HOLDS_REGISTER.json#H69",
+     "says": "the holds register says it is built and held from the public"
+    },
+    {
+     "class": "E1",
+     "pointer": "agentic_core/api/science.py",
+     "says": "the hold's check is read in its site (inspection at the commit)"
+    },
+    {
+     "class": "E1",
+     "pointer": "docs/HOLD_READINESS.json#H69",
+     "says": "the hold is built and held from the public; its phase: restricted"
+    }
+   ],
+   "not_asked": "what is established here: the hold's evidence by class and its state",
+   "unblocks": {
+    "rows": [],
+    "holds": [
+     "H69"
+    ]
+   },
+   "phase": "restricted",
+   "when": "later: on the Owner's engagement of a QA signatory (H69 stays restricted)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S1",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S1",
+   "question_as_written": "2441 of 3198 commits record an AI assistant as author or co-author. For code and documents made that way at the Owner's direction, does copyright subsist, and if so who is the author and first owner?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#authorship",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S2",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S2",
+   "question_as_written": "What record of the arrangements for making that work, beyond the commit record listed here, should the Owner keep?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#authorship",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S3",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S3",
+   "question_as_written": "172 commits carry a local build identity that identifies no person. Is a further record of who made them needed, and in what form?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#authorship",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S4",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S4",
+   "question_as_written": "LICENSE changed at commit 30b00b38f19f, dated 2026-11-28. Is the change to all rights reserved effective for versions published from that day, as LICENSE words it?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S5",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S5",
+   "question_as_written": "What may a person who obtained an earlier version under the Apache License 2.0 still do with it, and with the same files where a later version contains them unchanged (3702 files)?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S6",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S6",
+   "question_as_written": "384 commits before the change are not later than any LICENSE file. On what terms, if any, does a person hold a version published from one of them?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S7",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S7",
+   "question_as_written": "What evidence of which versions were published, and when, should be kept, given that git dates commits and not publications?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S8",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S8",
+   "question_as_written": "LICENSE names its holder as the owner of the project, and the earlier text named a business name. What should the notice name as the holder?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#licence_boundary",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S9",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S9",
+   "question_as_written": "The licence of 119 packages (106 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#third_party",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S10",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S10",
+   "question_as_written": "For the packages recorded as permissive, what notices must accompany the product, and does serving it over a network rather than distributing it change that?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#third_party",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S11",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S11",
+   "question_as_written": "Some separate programs are recorded under the GPL or the AGPL, each run as its own process. Does the way the platform talks to them place any duty on the platform's own code?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#third_party",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S12",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S12",
+   "question_as_written": "15 published schema files are kept in the repository, and 0 licence or notice files are kept beside them. What notice, if any, must accompany each?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#vendored",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S13",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S13",
+   "question_as_written": "Each entity repository's README carries the terms statement quoted in part 5. On what terms should a founder receive the files the platform writes, and the parts of them that are the platform's own templates?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#templates",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-IP-S14",
+   "kind": "IP and licence",
+   "role": "a solicitor",
+   "register": "docs/IP_LICENCE_PACK.json#S14",
+   "question_as_written": "Until terms are chosen, what may a founder who has already received such a repository do with it?",
+   "asks": "The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.",
+   "established": [
+    {
+     "class": "E1",
+     "pointer": "docs/IP_LICENCE_PACK.json#templates",
+     "says": "read from git's own record and the registers by scripts/ip_licence_pack.py at 657b1b55f751"
+    }
+   ],
+   "not_asked": "the commit record, the licence boundary and the package census, stated in the pack",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  }
+ ],
+ "packs": [
+  {
+   "id": "pack-solicitor",
+   "role": "a solicitor",
+   "heading": "DRAFT - not advice, not a professional's view",
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "before_launch": true,
+   "state": "prepared",
+   "scope": "36 question(s): 14 regulatory row(s) and 69 hold(s) their answers unblock; and G128's IP and licence questions",
+   "questions": [
+    "Q-uk-childrens-code",
+    "Q-uk-consumer-terms",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-dpia",
+    "Q-uk-osa-user-to-user",
+    "Q-uk-money-simulated-wst",
+    "Q-uk-incorporation-trigger-1",
+    "Q-uk-money-subscription",
+    "Q-uk-money-custody",
+    "Q-uk-money-investment",
+    "Q-uk-money-marketplace",
+    "Q-uk-law-reserved",
+    "Q-uk-money-swf",
+    "Q-uk-money-tokenisation",
+    "Q-H07-solicitor",
+    "Q-H10-solicitor",
+    "Q-H21-solicitor",
+    "Q-H22-solicitor",
+    "Q-H24-solicitor",
+    "Q-H28-solicitor",
+    "Q-H44-solicitor",
+    "Q-H67-solicitor",
+    "Q-IP-S1",
+    "Q-IP-S10",
+    "Q-IP-S11",
+    "Q-IP-S12",
+    "Q-IP-S13",
+    "Q-IP-S14",
+    "Q-IP-S2",
+    "Q-IP-S3",
+    "Q-IP-S4",
+    "Q-IP-S5",
+    "Q-IP-S6",
+    "Q-IP-S7",
+    "Q-IP-S8",
+    "Q-IP-S9"
+   ],
+   "measure": {
+    "questions": 36,
+    "rows_unblocked": 14,
+    "holds_unblocked": 69,
+    "per_question": [
+     {
+      "question": "Q-uk-childrens-code",
+      "rows": 1,
+      "holds": 69
+     },
+     {
+      "question": "Q-uk-consumer-terms",
+      "rows": 1,
+      "holds": 69
+     },
+     {
+      "question": "Q-uk-dp-complaints",
+      "rows": 1,
+      "holds": 69
+     },
+     {
+      "question": "Q-uk-dp-dpia",
+      "rows": 1,
+      "holds": 44
+     },
+     {
+      "question": "Q-uk-osa-user-to-user",
+      "rows": 1,
+      "holds": 26
+     },
+     {
+      "question": "Q-uk-money-simulated-wst",
+      "rows": 1,
+      "holds": 5
+     },
+     {
+      "question": "Q-uk-incorporation-trigger-1",
+      "rows": 1,
+      "holds": 4
+     },
+     {
+      "question": "Q-uk-money-subscription",
+      "rows": 1,
+      "holds": 3
+     },
+     {
+      "question": "Q-uk-money-custody",
+      "rows": 1,
+      "holds": 2
+     },
+     {
+      "question": "Q-uk-money-investment",
+      "rows": 1,
+      "holds": 2
+     },
+     {
+      "question": "Q-uk-money-marketplace",
+      "rows": 1,
+      "holds": 2
+     },
+     {
+      "question": "Q-uk-law-reserved",
+      "rows": 1,
+      "holds": 1
+     },
+     {
+      "question": "Q-uk-money-swf",
+      "rows": 1,
+      "holds": 1
+     },
+     {
+      "question": "Q-uk-money-tokenisation",
+      "rows": 1,
+      "holds": 1
+     },
+     {
+      "question": "Q-H07-solicitor",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H10-solicitor",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H21-solicitor",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H22-solicitor",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H24-solicitor",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H28-solicitor",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H44-solicitor",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H67-solicitor",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-IP-S1",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S10",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S11",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S12",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S13",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S14",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S2",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S3",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S4",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S5",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S6",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S7",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S8",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-IP-S9",
+      "rows": 0,
+      "holds": 0
+     }
+    ]
+   },
+   "cites": [
+    "agentic_core/api/comms.py",
+    "agentic_core/api/wellbeing.py",
+    "agentic_core/auth/outside_signin.py",
+    "agentic_core/auth/review_accounts.py",
+    "agentic_core/religious_domain/ask_scholar/__init__.py",
+    "agentic_core/religious_domain/circle.py",
+    "agentic_core/religious_domain/recitation_scoring/__init__.py",
+    "docs/HOLDS_REGISTER.json",
+    "docs/HOLD_READINESS.json",
+    "docs/IP_LICENCE_PACK.json",
+    "docs/REGULATORY_APPLICABILITY.json",
+    "docs/SOURCES.json",
+    "docs/TOUCH_CENSUS.json",
+    "docs/IP_LICENCE_PACK.md"
+   ],
+   "includes": [
+    "docs/IP_LICENCE_PACK.json",
+    "docs/IP_LICENCE_PACK.md"
+   ],
+   "holds_named": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H10",
+    "H11",
+    "H12",
+    "H13",
+    "H14",
+    "H15",
+    "H16",
+    "H17",
+    "H18",
+    "H19",
+    "H20",
+    "H21",
+    "H22",
+    "H23",
+    "H24",
+    "H25",
+    "H26",
+    "H27",
+    "H28",
+    "H29",
+    "H30",
+    "H31",
+    "H32",
+    "H34",
+    "H35",
+    "H36",
+    "H37",
+    "H38",
+    "H42",
+    "H43",
+    "H44",
+    "H45",
+    "H48",
+    "H50",
+    "H51",
+    "H52",
+    "H53",
+    "H54",
+    "H55",
+    "H58",
+    "H59",
+    "H60",
+    "H61",
+    "H62",
+    "H63",
+    "H64",
+    "H65",
+    "H67"
+   ],
+   "deficiencies": [
+    {
+     "question": "Q-uk-childrens-code",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-consumer-terms",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-dp-complaints",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-dp-dpia",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-osa-user-to-user",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-money-simulated-wst",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-incorporation-trigger-1",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-money-subscription",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-money-custody",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-money-investment",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-money-marketplace",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-law-reserved",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-money-swf",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-uk-money-tokenisation",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-H07-solicitor",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H10-solicitor",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H21-solicitor",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H22-solicitor",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H24-solicitor",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H28-solicitor",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H44-solicitor",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H67-solicitor",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-IP-S1",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S10",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S11",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S12",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S13",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S14",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S2",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S3",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S4",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S5",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S6",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S7",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S8",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-IP-S9",
+     "missing": "a professional's answer"
+    }
+   ],
+   "requested_work": "a written answer to each question, on what is established here; nothing more",
+   "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
+   "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
+   "fee": "to be quoted",
+   "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
+   "order": 1,
+   "digest": "d43e145658c81910d018ed7ba0503c74a90ab7b362232c8cd36b1ba93dc6583e"
+  },
+  {
+   "id": "pack-scholar",
+   "role": "a roster scholar",
+   "heading": "DRAFT - not advice, not a professional's view",
+   "when": "later: the religious deliveries stay held until a roster scholar signs off",
+   "before_launch": false,
+   "state": "prepared",
+   "scope": "20 question(s): 0 regulatory row(s) and 20 hold(s) their answers unblock",
+   "questions": [
+    "Q-H01-scholar",
+    "Q-H02-scholar",
+    "Q-H05-scholar",
+    "Q-H09-scholar",
+    "Q-H13-scholar",
+    "Q-H14-scholar",
+    "Q-H21-scholar",
+    "Q-H22-scholar",
+    "Q-H23-scholar",
+    "Q-H30-scholar",
+    "Q-H32-scholar",
+    "Q-H34-scholar",
+    "Q-H35-scholar",
+    "Q-H37-scholar",
+    "Q-H42-scholar",
+    "Q-H43-scholar",
+    "Q-H51-scholar",
+    "Q-H52-scholar",
+    "Q-H53-scholar",
+    "Q-H54-scholar"
+   ],
+   "measure": {
+    "questions": 20,
+    "rows_unblocked": 0,
+    "holds_unblocked": 20,
+    "per_question": [
+     {
+      "question": "Q-H01-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H02-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H05-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H09-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H13-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H14-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H21-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H22-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H23-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H30-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H32-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H34-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H35-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H37-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H42-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H43-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H51-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H52-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H53-scholar",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H54-scholar",
+      "rows": 0,
+      "holds": 1
+     }
+    ]
+   },
+   "cites": [
+    "agentic_core/ai/quran_arabic_gate.py",
+    "agentic_core/api/qep_children.py",
+    "agentic_core/religious_domain/approval_pack.py",
+    "agentic_core/religious_domain/ask_scholar/__init__.py",
+    "agentic_core/religious_domain/authored_lessons/__init__.py",
+    "agentic_core/religious_domain/authored_lessons/tracks.py",
+    "agentic_core/religious_domain/circle_extras/gate.py",
+    "agentic_core/religious_domain/community/scholar_questions.py",
+    "agentic_core/religious_domain/lessons.py",
+    "agentic_core/religious_domain/recitation_scoring/__init__.py",
+    "agentic_core/religious_domain/reflection/__init__.py",
+    "agentic_core/religious_domain/screening.py",
+    "agentic_core/religious_domain/sourced_search.py",
+    "agentic_core/religious_domain/study_companion/__init__.py",
+    "docs/HOLDS_REGISTER.json",
+    "docs/HOLD_READINESS.json",
+    "docs/assurance/packs/scholar/SR01.md",
+    "docs/assurance/packs/scholar/SR02.md",
+    "docs/assurance/packs/scholar/SR03.md",
+    "docs/assurance/packs/scholar/SR04.md",
+    "docs/assurance/packs/scholar/SR05.md",
+    "docs/assurance/packs/scholar/SR06.md",
+    "docs/assurance/packs/scholar/SR07.md",
+    "docs/assurance/packs/scholar/SR08.md",
+    "docs/assurance/packs/scholar/SR09.md",
+    "docs/assurance/packs/scholar/SR10.md",
+    "docs/assurance/packs/scholar/SR11.md",
+    "docs/assurance/packs/scholar/SR12.md",
+    "docs/assurance/packs/scholar/SR13.md",
+    "docs/assurance/packs/scholar/SR14.md",
+    "docs/assurance/packs/scholar/SR15.md",
+    "docs/assurance/packs/scholar/SR16.md",
+    "docs/assurance/packs/scholar/SR17.md",
+    "docs/assurance/packs/scholar/SR18.md",
+    "docs/assurance/packs/scholar/SR19.md",
+    "docs/assurance/packs/scholar/SR20.md",
+    "docs/assurance/packs/scholar/SR21.md",
+    "docs/assurance/packs/scholar/SR22.md",
+    "docs/assurance/packs/scholar/SR23.md",
+    "docs/assurance/packs/scholar/SR24.md"
+   ],
+   "includes": [
+    "docs/assurance/packs/scholar/SR01.md",
+    "docs/assurance/packs/scholar/SR02.md",
+    "docs/assurance/packs/scholar/SR03.md",
+    "docs/assurance/packs/scholar/SR04.md",
+    "docs/assurance/packs/scholar/SR05.md",
+    "docs/assurance/packs/scholar/SR06.md",
+    "docs/assurance/packs/scholar/SR07.md",
+    "docs/assurance/packs/scholar/SR08.md",
+    "docs/assurance/packs/scholar/SR09.md",
+    "docs/assurance/packs/scholar/SR10.md",
+    "docs/assurance/packs/scholar/SR11.md",
+    "docs/assurance/packs/scholar/SR12.md",
+    "docs/assurance/packs/scholar/SR13.md",
+    "docs/assurance/packs/scholar/SR14.md",
+    "docs/assurance/packs/scholar/SR15.md",
+    "docs/assurance/packs/scholar/SR16.md",
+    "docs/assurance/packs/scholar/SR17.md",
+    "docs/assurance/packs/scholar/SR18.md",
+    "docs/assurance/packs/scholar/SR19.md",
+    "docs/assurance/packs/scholar/SR20.md",
+    "docs/assurance/packs/scholar/SR21.md",
+    "docs/assurance/packs/scholar/SR22.md",
+    "docs/assurance/packs/scholar/SR23.md",
+    "docs/assurance/packs/scholar/SR24.md"
+   ],
+   "holds_named": [
+    "H01",
+    "H02",
+    "H05",
+    "H09",
+    "H13",
+    "H14",
+    "H21",
+    "H22",
+    "H23",
+    "H30",
+    "H32",
+    "H34",
+    "H35",
+    "H37",
+    "H42",
+    "H43",
+    "H51",
+    "H52",
+    "H53",
+    "H54"
+   ],
+   "deficiencies": [
+    {
+     "question": "Q-H01-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H02-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H05-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H09-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H13-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H14-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H21-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H22-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H23-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H30-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H32-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H34-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H35-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H37-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H42-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H43-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H51-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H52-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H53-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H54-scholar",
+     "missing": "the part of the release condition quoted with the question"
+    }
+   ],
+   "requested_work": "a written answer to each question, on what is established here; nothing more",
+   "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
+   "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
+   "fee": "to be quoted",
+   "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
+   "order": 2,
+   "digest": "0fdafa6d19df4fcda02b93e85a575f3b880723839448c5566c9a0bcdb6f32460"
+  },
+  {
+   "id": "pack-safeguarding-lead",
+   "role": "the safeguarding lead",
+   "heading": "DRAFT - not advice, not a professional's view",
+   "when": "later: the children's features stay held until then",
+   "before_launch": false,
+   "state": "prepared",
+   "scope": "5 question(s): 1 regulatory row(s) and 69 hold(s) their answers unblock",
+   "questions": [
+    "Q-uk-childrens-code-safeguarding-lead",
+    "Q-H01-safeguarding-lead",
+    "Q-H24-safeguarding-lead",
+    "Q-H55-safeguarding-lead",
+    "Q-H63-safeguarding-lead"
+   ],
+   "measure": {
+    "questions": 5,
+    "rows_unblocked": 1,
+    "holds_unblocked": 69,
+    "per_question": [
+     {
+      "question": "Q-uk-childrens-code-safeguarding-lead",
+      "rows": 1,
+      "holds": 69
+     },
+     {
+      "question": "Q-H01-safeguarding-lead",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H24-safeguarding-lead",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H55-safeguarding-lead",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H63-safeguarding-lead",
+      "rows": 0,
+      "holds": 1
+     }
+    ]
+   },
+   "cites": [
+    "agentic_core/auth/review_accounts.py",
+    "agentic_core/auth/teacher_vetting.py",
+    "agentic_core/religious_domain/approval_pack.py",
+    "agentic_core/religious_domain/institutions.py",
+    "docs/HOLDS_REGISTER.json",
+    "docs/HOLD_READINESS.json",
+    "docs/REGULATORY_APPLICABILITY.json",
+    "docs/SOURCES.json",
+    "docs/TOUCH_CENSUS.json"
+   ],
+   "includes": [],
+   "holds_named": [
+    "H01",
+    "H24",
+    "H55",
+    "H63"
+   ],
+   "deficiencies": [
+    {
+     "question": "Q-uk-childrens-code-safeguarding-lead",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-H01-safeguarding-lead",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H24-safeguarding-lead",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H55-safeguarding-lead",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H63-safeguarding-lead",
+     "missing": "the part of the release condition quoted with the question"
+    }
+   ],
+   "requested_work": "a written answer to each question, on what is established here; nothing more",
+   "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
+   "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
+   "fee": "to be quoted",
+   "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
+   "order": 3,
+   "digest": "8eab9b69b905db4d894827a8f4e2877d3988a305f6f0690e09b8bd14af1978d0"
+  },
+  {
+   "id": "pack-qa-signatory",
+   "role": "a QA signatory",
+   "heading": "DRAFT - not advice, not a professional's view",
+   "when": "later: on the Owner's engagement of a QA signatory (H69 stays restricted)",
+   "before_launch": false,
+   "state": "prepared",
+   "scope": "1 question(s): 0 regulatory row(s) and 1 hold(s) their answers unblock",
+   "questions": [
+    "Q-H69-qa-signatory"
+   ],
+   "measure": {
+    "questions": 1,
+    "rows_unblocked": 0,
+    "holds_unblocked": 1,
+    "per_question": [
+     {
+      "question": "Q-H69-qa-signatory",
+      "rows": 0,
+      "holds": 1
+     }
+    ]
+   },
+   "cites": [
+    "agentic_core/api/science.py",
+    "docs/HOLDS_REGISTER.json",
+    "docs/HOLD_READINESS.json"
+   ],
+   "includes": [],
+   "holds_named": [
+    "H69"
+   ],
+   "deficiencies": [
+    {
+     "question": "Q-H69-qa-signatory",
+     "missing": "the part of the release condition quoted with the question"
+    }
+   ],
+   "requested_work": "a written answer to each question, on what is established here; nothing more",
+   "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
+   "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
+   "fee": "to be quoted",
+   "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
+   "order": 4,
+   "digest": "15df2822568c385c9b88a210e85dd2855a37ecea325c4324c09301a5bd1c2277"
+  },
+  {
+   "id": "pack-medical-device",
+   "role": "a medical device regulatory professional",
+   "heading": "DRAFT - not advice, not a professional's view",
+   "when": "later: only when a Care tool with a possible medical purpose is to go public",
+   "before_launch": false,
+   "state": "prepared",
+   "scope": "1 question(s): 1 regulatory row(s) and 1 hold(s) their answers unblock",
+   "questions": [
+    "Q-uk-care-intended-purpose"
+   ],
+   "measure": {
+    "questions": 1,
+    "rows_unblocked": 1,
+    "holds_unblocked": 1,
+    "per_question": [
+     {
+      "question": "Q-uk-care-intended-purpose",
+      "rows": 1,
+      "holds": 1
+     }
+    ]
+   },
+   "cites": [
+    "docs/HOLD_READINESS.json",
+    "docs/REGULATORY_APPLICABILITY.json",
+    "docs/TOUCH_CENSUS.json"
+   ],
+   "includes": [],
+   "holds_named": [
+    "H07"
+   ],
+   "deficiencies": [
+    {
+     "question": "Q-uk-care-intended-purpose",
+     "missing": "a professional's answer"
+    }
+   ],
+   "requested_work": "a written answer to each question, on what is established here; nothing more",
+   "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
+   "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
+   "fee": "to be quoted",
+   "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
+   "order": 5,
+   "digest": "9179bb62e18ea1f743f53a050d1a2117787b2f513ae7f93343e2dca1e4670afc"
+  },
+  {
+   "id": "pack-eu-regulatory",
+   "role": "an EU regulatory professional",
+   "heading": "DRAFT - not advice, not a professional's view",
+   "when": "later: before any EU audience",
+   "before_launch": false,
+   "state": "prepared",
+   "scope": "2 question(s): 2 regulatory row(s) and 69 hold(s) their answers unblock",
+   "questions": [
+    "Q-eu-ai-act",
+    "Q-eu-cyber-resilience"
+   ],
+   "measure": {
+    "questions": 2,
+    "rows_unblocked": 2,
+    "holds_unblocked": 69,
+    "per_question": [
+     {
+      "question": "Q-eu-ai-act",
+      "rows": 1,
+      "holds": 69
+     },
+     {
+      "question": "Q-eu-cyber-resilience",
+      "rows": 1,
+      "holds": 69
+     }
+    ]
+   },
+   "cites": [
+    "docs/REGULATORY_APPLICABILITY.json",
+    "docs/SOURCES.json",
+    "docs/TOUCH_CENSUS.json"
+   ],
+   "includes": [],
+   "holds_named": [],
+   "deficiencies": [
+    {
+     "question": "Q-eu-ai-act",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-eu-cyber-resilience",
+     "missing": "a professional's answer"
+    }
+   ],
+   "requested_work": "a written answer to each question, on what is established here; nothing more",
+   "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
+   "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
+   "fee": "to be quoted",
+   "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
+   "order": 6,
+   "digest": "2f53701ab6c747013a3d705cb51e9ed19b6a84ffdd9dd9ce9727e14ffe05bcbd"
+  },
+  {
+   "id": "pack-qualified-person",
+   "role": "a qualified person",
+   "heading": "DRAFT - not advice, not a professional's view",
+   "when": "later: when the Owner engages one",
+   "before_launch": false,
+   "state": "prepared",
+   "scope": "2 question(s): 0 regulatory row(s) and 2 hold(s) their answers unblock",
+   "questions": [
+    "Q-H48-qualified-person",
+    "Q-H50-qualified-person"
+   ],
+   "measure": {
+    "questions": 2,
+    "rows_unblocked": 0,
+    "holds_unblocked": 2,
+    "per_question": [
+     {
+      "question": "Q-H48-qualified-person",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H50-qualified-person",
+      "rows": 0,
+      "holds": 1
+     }
+    ]
+   },
+   "cites": [
+    "agentic_core/api/science.py",
+    "docs/HOLDS_REGISTER.json",
+    "docs/HOLD_READINESS.json"
+   ],
+   "includes": [],
+   "holds_named": [
+    "H48",
+    "H50"
+   ],
+   "deficiencies": [
+    {
+     "question": "Q-H48-qualified-person",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H50-qualified-person",
+     "missing": "the part of the release condition quoted with the question"
+    }
+   ],
+   "requested_work": "a written answer to each question, on what is established here; nothing more",
+   "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
+   "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
+   "fee": "to be quoted",
+   "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
+   "order": 7,
+   "digest": "8bfd21cb2a348bd54cf6fb901b13bbd554a35c8584c4fef6df0fb417dc6ed387"
+  },
+  {
+   "id": "pack-named-reviewer",
+   "role": "a named reviewer",
+   "heading": "DRAFT - not advice, not a professional's view",
+   "when": "later: when the Owner engages one",
+   "before_launch": false,
+   "state": "prepared",
+   "scope": "11 question(s): 0 regulatory row(s) and 11 hold(s) their answers unblock",
+   "questions": [
+    "Q-H01-named-reviewer",
+    "Q-H11-named-reviewer",
+    "Q-H12-named-reviewer",
+    "Q-H28-named-reviewer",
+    "Q-H45-named-reviewer",
+    "Q-H56-named-reviewer",
+    "Q-H57-named-reviewer",
+    "Q-H60-named-reviewer",
+    "Q-H61-named-reviewer",
+    "Q-H62-named-reviewer",
+    "Q-H66-named-reviewer"
+   ],
+   "measure": {
+    "questions": 11,
+    "rows_unblocked": 0,
+    "holds_unblocked": 11,
+    "per_question": [
+     {
+      "question": "Q-H01-named-reviewer",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H11-named-reviewer",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H12-named-reviewer",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H28-named-reviewer",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H45-named-reviewer",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H56-named-reviewer",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H57-named-reviewer",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H60-named-reviewer",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H61-named-reviewer",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H62-named-reviewer",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H66-named-reviewer",
+      "rows": 0,
+      "holds": 1
+     }
+    ]
+   },
+   "cites": [
+    "agentic_core/api/migrations.py",
+    "agentic_core/api/notifications.py",
+    "agentic_core/api/stated_settings.py",
+    "agentic_core/mcp/projections.py",
+    "agentic_core/religious_domain/approval_pack.py",
+    "agentic_core/religious_domain/authored_lessons/api.py",
+    "agentic_core/religious_domain/circle.py",
+    "agentic_core/religious_domain/circle_extras/board.py",
+    "agentic_core/religious_domain/memorisation_extras/__init__.py",
+    "agentic_core/religious_domain/teachers.py",
+    "agentic_core/religious_domain/translations.py",
+    "docs/HOLDS_REGISTER.json",
+    "docs/HOLD_READINESS.json"
+   ],
+   "includes": [],
+   "holds_named": [
+    "H01",
+    "H11",
+    "H12",
+    "H28",
+    "H45",
+    "H56",
+    "H57",
+    "H60",
+    "H61",
+    "H62",
+    "H66"
+   ],
+   "deficiencies": [
+    {
+     "question": "Q-H01-named-reviewer",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H11-named-reviewer",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H12-named-reviewer",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H28-named-reviewer",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H45-named-reviewer",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H56-named-reviewer",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H57-named-reviewer",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H60-named-reviewer",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H61-named-reviewer",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H62-named-reviewer",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H66-named-reviewer",
+     "missing": "the part of the release condition quoted with the question"
+    }
+   ],
+   "requested_work": "a written answer to each question, on what is established here; nothing more",
+   "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
+   "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
+   "fee": "to be quoted",
+   "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
+   "order": 8,
+   "digest": "3317e35847940890a7b44873e513b30ad2846674420e95f7aa483259f47171d7"
+  },
+  {
+   "id": "pack-teachers",
+   "role": "teachers",
+   "heading": "DRAFT - not advice, not a professional's view",
+   "when": "later: when the Owner engages them",
+   "before_launch": false,
+   "state": "prepared",
+   "scope": "2 question(s): 0 regulatory row(s) and 2 hold(s) their answers unblock",
+   "questions": [
+    "Q-H21-teachers",
+    "Q-H24-teachers"
+   ],
+   "measure": {
+    "questions": 2,
+    "rows_unblocked": 0,
+    "holds_unblocked": 2,
+    "per_question": [
+     {
+      "question": "Q-H21-teachers",
+      "rows": 0,
+      "holds": 1
+     },
+     {
+      "question": "Q-H24-teachers",
+      "rows": 0,
+      "holds": 1
+     }
+    ]
+   },
+   "cites": [
+    "agentic_core/auth/review_accounts.py",
+    "agentic_core/religious_domain/recitation_scoring/__init__.py",
+    "docs/HOLDS_REGISTER.json",
+    "docs/HOLD_READINESS.json"
+   ],
+   "includes": [],
+   "holds_named": [
+    "H21",
+    "H24"
+   ],
+   "deficiencies": [
+    {
+     "question": "Q-H21-teachers",
+     "missing": "the part of the release condition quoted with the question"
+    },
+    {
+     "question": "Q-H24-teachers",
+     "missing": "the part of the release condition quoted with the question"
+    }
+   ],
+   "requested_work": "a written answer to each question, on what is established here; nothing more",
+   "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
+   "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
+   "fee": "to be quoted",
+   "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
+   "order": 9,
+   "digest": "a24a18c63b5fcbcc192a1295e1d3f87c33df435e682201a48b615ecccc147a94"
+  },
+  {
+   "id": "pack-moderators",
+   "role": "moderators",
+   "heading": "DRAFT - not advice, not a professional's view",
+   "when": "later: when the Owner engages them",
+   "before_launch": false,
+   "state": "prepared",
+   "scope": "1 question(s): 0 regulatory row(s) and 1 hold(s) their answers unblock",
+   "questions": [
+    "Q-H64-moderators"
+   ],
+   "measure": {
+    "questions": 1,
+    "rows_unblocked": 0,
+    "holds_unblocked": 1,
+    "per_question": [
+     {
+      "question": "Q-H64-moderators",
+      "rows": 0,
+      "holds": 1
+     }
+    ]
+   },
+   "cites": [
+    "agentic_core/religious_domain/community/boards.py",
+    "docs/HOLDS_REGISTER.json",
+    "docs/HOLD_READINESS.json"
+   ],
+   "includes": [],
+   "holds_named": [
+    "H64"
+   ],
+   "deficiencies": [
+    {
+     "question": "Q-H64-moderators",
+     "missing": "the part of the release condition quoted with the question"
+    }
+   ],
+   "requested_work": "a written answer to each question, on what is established here; nothing more",
+   "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
+   "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
+   "fee": "to be quoted",
+   "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
+   "order": 10,
+   "digest": "599f6f5e5ed569c27bac92cfb7f2aa331d4d620cbf4888982d4cb1cdc4597cd0"
+  },
+  {
+   "id": "pack-translators",
+   "role": "named translators",
+   "heading": "DRAFT - not advice, not a professional's view",
+   "when": "later: when the Owner engages them",
+   "before_launch": false,
+   "state": "prepared",
+   "scope": "1 question(s): 0 regulatory row(s) and 1 hold(s) their answers unblock",
+   "questions": [
+    "Q-H60-translators"
+   ],
+   "measure": {
+    "questions": 1,
+    "rows_unblocked": 0,
+    "holds_unblocked": 1,
+    "per_question": [
+     {
+      "question": "Q-H60-translators",
+      "rows": 0,
+      "holds": 1
+     }
+    ]
+   },
+   "cites": [
+    "agentic_core/religious_domain/translations.py",
+    "docs/HOLDS_REGISTER.json",
+    "docs/HOLD_READINESS.json"
+   ],
+   "includes": [],
+   "holds_named": [
+    "H60"
+   ],
+   "deficiencies": [
+    {
+     "question": "Q-H60-translators",
+     "missing": "the part of the release condition quoted with the question"
+    }
+   ],
+   "requested_work": "a written answer to each question, on what is established here; nothing more",
+   "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
+   "independence_asked": "a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question",
+   "fee": "to be quoted",
+   "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
+   "order": 11,
+   "digest": "f58f7829250d2e78f35694fb783832a16915e3448a0c6039c683074fe05b3014"
+  }
+ ]
+}

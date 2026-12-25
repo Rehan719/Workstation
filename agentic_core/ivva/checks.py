@@ -47,6 +47,11 @@ CHECKS: Dict[str, Dict[str, Any]] = {
     "holds_below_e1": {"what": "every hold with no evidence above E1, in one finding (scripts/hold_readiness.py "
                                "below-e1)", "seat": "ivva_release_readiness", "class": "E1",
                        "script": ("scripts/hold_readiness.py", ("below-e1",))},
+    #  G124 (P18.16, P13.18) - the Outside Review Preparer seat: the questions and the packs are what the registers and
+    #  the renders give, and carry no answer, no send, no claim, no name, no host and no pound figure; it sends nothing
+    "outside_review": {"what": "the outside-review questions and packs are what the registers and the renders give, "
+                               "prepared only (scripts/dossier.py check)", "seat": "ivva_outside_review_preparer",
+                       "class": "E1", "script": ("scripts/dossier.py", ("check",))},
     "ivva_acceptance": {"what": "each of IVVA_ACCEPTANCE's 25 tests is owned, its guards existing "
                                 "(scripts/assurance_graph.py's own rule)",
                         "seat": "ivva_chief_verification_officer", "class": "E1", "reads": "acceptance_owned"},

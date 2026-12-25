@@ -79,7 +79,9 @@ def hold_md(p: dict) -> str:
              "The lists refuse nothing for this hold; the Owner's dated release and manifest still decide."), ""]
     for w in p["gate_says"] or ["(none of its own)"]:
         out.append(_q(w))
-    out += ["", "## Requests", "", "None prepared yet (the outside-review requests are G124's).", ""]
+    out += ["", "## Requests", "", "Where this hold's condition names a professional, the outside-review question for "
+            "it is prepared in docs/assurance/REVIEW_REQUESTS.json (G124; scripts/dossier.py), sent by nobody but the "
+            "Owner.", ""]
     return "\n".join(out)
 
 

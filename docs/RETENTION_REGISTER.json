@@ -4400,6 +4400,26 @@
    "holds": "per record: the commit, the configuration fingerprints, the hold ids, the audience, the jurisdictions, the integrations, the data classes, the outside documents by digest with the holds relying on each, the manifest's fingerprint, the Owner's attestation, release or withdrawal, when, and \"the Owner's command\"; no account"
   },
   {
+   "store": "owner_outside_review_states.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ivva/outside_review.py:store_path"
+   ],
+   "lives": [
+    "owner_outside_review_states.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule: the Owner's records of an outside review's state (sent, answered, recorded), written only by the Owner's command on the machine (agentic_core/owner_records.py, kind outside-review), appended and never edited, a withdrawal a later record naming the fingerprint, and read by agentic_core/ivva/outside_review.py (G124, P18.16); no route, page, tester, reviewer, AI account or IVVA job writes it; a record holds a pack's or a question's id, digests and the Owner's own summary, never an account, a person's name or the professional's text, so no erasure of an account reaches it",
+   "holds": "per record: the state (sent, answered or recorded), the pack's id and its digest, or the answer's sha256 (the file stays on the Owner's machine), or the question's id, its outcome and the Owner's own summary; the record's fingerprint, the Owner's attestation, release or withdrawal, when, and \"the Owner's command\"; no account, no name"
+  },
+  {
    "store": "request_log.jsonl",
    "kind": "beside_a_store",
    "writer": [

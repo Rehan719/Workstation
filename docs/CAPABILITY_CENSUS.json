@@ -68541,6 +68541,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:owner_outside_review_states.json",
+   "kind": "store",
+   "owner": "agentic_core/ivva/outside_review.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#owner_outside_review_states.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ivva/outside_review.py:store_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:owner_release_manifests.json",
    "kind": "store",
    "owner": "agentic_core/holds.py",
@@ -85652,6 +85683,20 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ivva/outside_review.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/v200/contribute.py",
+     "agentic_core/config.py",
+     "agentic_core/holds.py",
+     "agentic_core/ivva/readiness.py",
+     "agentic_core/plan_followups.py"
+    ],
+    "stores": [
+     "store:owner_outside_review_states.json"
+    ]
+   },
+   {
     "file": "agentic_core/ivva/readiness.py",
     "is": null,
     "imports": [
@@ -88176,6 +88221,7 @@
      "agentic_core/auth/entity_service.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
+     "agentic_core/ivva/outside_review.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/owner_signing.py",
      "agentic_core/owners_terminal.py",
