@@ -55496,7 +55496,7 @@
       "slot": "P18.16",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "BUILT (G137c, 2026-12-25, on the Owner's ruling of that day: the six drafts written as clearly marked drafts) - to close at G137c's landing under its round id. docs/compliance/DPIA_CORE_DRAFT.md, ONLINE_SAFETY_NOTES_DRAFT.md, PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md, CONSUMER_INFORMATION_QUESTIONS_DRAFT.md, CARE_INTENDED_PURPOSE_DRAFT.md and LAW_BOUNDARY_DRAFT.md: each headed DRAFT - not advice, not a professional's view and the page line (not legal advice, not in force); each fact cites a file of the tree and each law a dated row of docs/SOURCES.json; each carries the 28 Nov rule, FU-1817's and FU-2752's notes and its source reads still needed (FU-2754). Screened by outside_review.draft_problems (the packs' screen and claim words) and included in the solicitor's pack, whose render refuses whole on a draft's problem. The ACCEPT is the drafts existing, not their approval: none is reviewed or in force. Guard: test_g137c_fu3245_ (blinds red). A bare person's name is not screened: FU-3264.",
       "slot_source": "P18.16 is G124's and G128's item (chartered by G106); placeholder id, renumbered at the landing"
     },
     {
@@ -55886,6 +55886,24 @@
       "close_note": "Built by G135's review 2 fix (landed in W3479, batch H; G135.fix.patch): the duties job reads each scope once and files in one pass - the duty run 605.8 s -> 15.1 s with 45 entities, due() calls 1039 -> 50, a scope at a time with a fair resume; test_g114_fu3249_ green 3 of 3 (G131's reviewer) and again twice on the landed batch H tree. P18.8 stays open on its other items (P18.4, 6, 7, 11, 20). Learned: nothing new was learned",
       "closed_on": "2026-12-25",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3264",
+      "title": "A compliance draft's name screen catches a titled name and a firm's style, not a bare person's name",
+      "why": "G137c (FU-3245): outside_review.draft_problems screens the six compliance drafts with the packs' screen (outside_review.screen: a title before a capitalised word, a firm's style, an e-mail, a host, an IP address, a pound figure), so a bare person's name written into a hand-written draft ('Jane Smith' with no title) passes, as FU-3248 found for the Owner's summary. The six drafts as written name no person (read whole in the round). ACCEPT: a draft naming a person with no title is refused by draft_problems, the registers' own capitalised words and the drafts as written still pass, and a guard drives it red.",
+      "source": "G137c (FU-3245, the six compliance drafts; 2026-12-25)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/outside_review.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.16",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.16 is G124's item; the drafts are the solicitor's pack's bodies; placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

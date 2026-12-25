@@ -53,6 +53,23 @@ INPUTS = {"register": "docs/REGULATORY_APPLICABILITY.json", "touch": "docs/TOUCH
           "sources": "docs/SOURCES.json", "readiness": "docs/HOLD_READINESS.json", "ip": "docs/IP_LICENCE_PACK.json"}
 IP_MD = "docs/IP_LICENCE_PACK.md"
 
+#  G137c (FU-3245): the six compliance drafts wave 4 named as the solicitor's pack's bodies, written by hand as DRAFTS
+#  for a qualified professional's review (the Owner's ruling of 2026-12-25). Each is headed HEADING, then DRAFT_PAGE
+#  as a quoted line; each fact cites a file of the tree as [file: PATH] and each law a dated row of SOURCES as
+#  [row: ID]. They are included in the solicitor's pack and screened by draft_problems before anything is rendered.
+DRAFTS: Tuple[Tuple[str, str], ...] = (
+    ("docs/compliance/DPIA_CORE_DRAFT.md", "the data protection impact assessment's core"),
+    ("docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md", "online safety notes"),
+    ("docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md", "processors and the data protection officer: questions"),
+    ("docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md", "consumer information: questions"),
+    ("docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md", "Care's intended purpose"),
+    ("docs/compliance/LAW_BOUNDARY_DRAFT.md", "the Law boundary"),
+)
+DRAFT_PAGE = ("DRAFT \u2014 prepared by the platform's AI for a qualified professional's review; not legal advice; "
+              "not approved; not in force")
+_CITE_FILE = re.compile(r"\[file: ([^\]\s]+)\]")
+_CITE_ROW = re.compile(r"\[row: ([a-z0-9][a-z0-9-]*)\]")
+
 STATES = ("prepared", "sent", "answered", "recorded")
 OWNER_STATES = ("sent", "answered", "recorded")
 RECORD_KIND = "outside-review-state"
@@ -339,7 +356,7 @@ def packs(qs: List[dict], t: Dict[str, Any]) -> List[dict]:
                        | {q["register"].split("#")[0] for q in mine} - {""})
         includes = []
         if role == "a solicitor":
-            includes = [INPUTS["ip"], IP_MD]
+            includes = [INPUTS["ip"], IP_MD] + [d[0] for d in DRAFTS]
         if role == "a roster scholar":
             includes = [f"docs/assurance/packs/scholar/{s['id']}.md" for s in t["readiness"].get("scholar_packs") or []]
         hold_ids = sorted({h for q in mine for h in (q["unblocks"]["holds"] if q["unblocks"]["holds"] != "every"
@@ -358,6 +375,7 @@ def packs(qs: List[dict], t: Dict[str, Any]) -> List[dict]:
                                           else len(q["unblocks"]["holds"])} for q in mine]},
             "cites": cites + [i for i in includes if i not in cites], "includes": includes,
             "holds_named": hold_ids, "deficiencies": deficiencies,
+            "drafts": [{"file": d[0], "what": d[1]} for d in DRAFTS] if role == "a solicitor" else [],
             "known_gaps": ip_gaps(t["ip"]) if role == "a solicitor" else [],
             "requested_work": "a written answer to each question, on what is established here; nothing more",
             "retest": ("after the answer, IVVA prepares again at the exact commit, and the Owner records each "
@@ -454,6 +472,47 @@ def screen(text: str) -> List[str]:
     return out
 
 
+def draft_problems(rel: str, root: pathlib.Path = ROOT, text: Optional[str] = None) -> List[str]:
+    """G137c (FU-3245): what one of the six drafts may never carry or lack. It is headed HEADING and DRAFT_PAGE; every
+    [file: PATH] it cites is a file of the tree; every [row: ID] is a row of docs/SOURCES.json read with a date; it
+    cites at least one of each; and, as every pack, it carries no claim in its own words (a quoted '>' line or a
+    table row of the register's words aside), no person's or firm's name, e-mail, host, IP address or pound figure."""
+    if text is None:
+        try:
+            text = (root / rel).read_text(encoding="utf-8")
+        except OSError:
+            return ["the draft is not in the tree"]
+    out: List[str] = []
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != f"# {HEADING}":
+        out.append(f"not headed {HEADING!r}")
+    if f"> {DRAFT_PAGE}" not in lines[:4]:
+        out.append(f"the page does not say {DRAFT_PAGE!r} under its heading")
+    files = _CITE_FILE.findall(text)
+    rows = _CITE_ROW.findall(text)
+    if text.count("[file:") != len(files) or text.count("[row:") != len(rows):
+        out.append("a citation is not in the form [file: PATH] or [row: ID] on one line")
+    if not files:
+        out.append("cites no file of the tree")
+    if not rows:
+        out.append("cites no dated source")
+    for f in sorted(set(files)):
+        if not (root / f).is_file():
+            out.append(f"cites {f}, which is not a file of the tree")
+    try:
+        dated = {r["id"]: r.get("read_on") for r in json.loads((root / INPUTS["sources"]).read_text(
+            encoding="utf-8"))["rows"]}
+    except Exception:                       # noqa: BLE001 - the register not read whole: no row is dated
+        dated = {}
+    for r in sorted(set(rows)):
+        if not dated.get(r):
+            out.append(f"cites the source {r}, which docs/SOURCES.json does not hold read with a date")
+    out += screen(text)
+    out += [f"its own words claim {CLAIMS.search(ln).group(1)!r}: {ln[:60]}" for ln in lines
+            if not ln.startswith((">", "|")) and CLAIMS.search(ln)]
+    return out
+
+
 def pack_md(p: dict, by_id: Dict[str, dict]) -> str:
     def q_(text) -> str:
         return "\n".join("> " + ln for ln in str(text or "").splitlines() or [""])
@@ -487,6 +546,12 @@ def pack_md(p: dict, by_id: Dict[str, dict]) -> str:
             out.append(f"| {e['class']} | {e['pointer']} | {str(e['says'] or '').replace('|', '/')} |")
         out.append("")
     out += ["## Deficiencies", ""] + [f"- {d['question']}: {d['missing']}" for d in p["deficiencies"]] + [""]
+    if p.get("drafts"):
+        out += ["## The drafts (the pack's bodies)", "",
+                "Each is headed as this pack is and written by the platform's AI for the professional's review: "
+                "not advice, not in force, every fact citing the file of the tree it is read from and every law a "
+                "dated row of docs/SOURCES.json. The professional reviews and corrects them; no AI has answered any "
+                "question in them.", ""] + [f"- {d['file']}: {d['what']}" for d in p["drafts"]] + [""]
     if p.get("known_gaps"):
         out += ["## Known gaps in what is included", ""] + [f"- {g}" for g in p["known_gaps"]] + [""]
     out += ["## What it cites (each bound by its sha256 at an exact commit by `python scripts/dossier.py pack "
@@ -522,6 +587,9 @@ def outputs(doc: dict, root: pathlib.Path = ROOT) -> Dict[pathlib.Path, str]:
     files[root / SUMMARY] = summary_md(doc)
     files[root / RENDER] = json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
     bad = problems(doc)
+    for p in doc["packs"]:
+        for d in p.get("drafts") or []:
+            bad += [f"{d['file']}: {s}" for s in draft_problems(d["file"], root)]
     for path, text in files.items():
         if path.suffix == ".md":
             bad += [f"{path.name}: {s}" for s in screen(text)]

@@ -920,6 +920,17 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 - Q-IP-S8: a professional's answer
 - Q-IP-S9: a professional's answer
 
+## The drafts (the pack's bodies)
+
+Each is headed as this pack is and written by the platform's AI for the professional's review: not advice, not in force, every fact citing the file of the tree it is read from and every law a dated row of docs/SOURCES.json. The professional reviews and corrects them; no AI has answered any question in them.
+
+- docs/compliance/DPIA_CORE_DRAFT.md: the data protection impact assessment's core
+- docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md: online safety notes
+- docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md: processors and the data protection officer: questions
+- docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md: consumer information: questions
+- docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md: Care's intended purpose
+- docs/compliance/LAW_BOUNDARY_DRAFT.md: the Law boundary
+
 ## Known gaps in what is included
 
 - FU-3161 (open): the IP and licence pack included here reads one LICENSE boundary (30b00b38, 2026-11-28) from the history it was generated on. On the main branch two commits changed LICENSE (6c3080b0 and 30b00b38, both 2026-11-28), and the generator does not yet report both: the licence questions are asked with that gap known, and the pack is to be generated again when FU-3161 is done.
@@ -940,3 +951,9 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 - docs/SOURCES.json
 - docs/TOUCH_CENSUS.json
 - docs/IP_LICENCE_PACK.md
+- docs/compliance/DPIA_CORE_DRAFT.md
+- docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md
+- docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md
+- docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md
+- docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md
+- docs/compliance/LAW_BOUNDARY_DRAFT.md

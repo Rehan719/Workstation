@@ -3353,11 +3353,23 @@
     "docs/REGULATORY_APPLICABILITY.json",
     "docs/SOURCES.json",
     "docs/TOUCH_CENSUS.json",
-    "docs/IP_LICENCE_PACK.md"
+    "docs/IP_LICENCE_PACK.md",
+    "docs/compliance/DPIA_CORE_DRAFT.md",
+    "docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md",
+    "docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md",
+    "docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md",
+    "docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md",
+    "docs/compliance/LAW_BOUNDARY_DRAFT.md"
    ],
    "includes": [
     "docs/IP_LICENCE_PACK.json",
-    "docs/IP_LICENCE_PACK.md"
+    "docs/IP_LICENCE_PACK.md",
+    "docs/compliance/DPIA_CORE_DRAFT.md",
+    "docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md",
+    "docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md",
+    "docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md",
+    "docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md",
+    "docs/compliance/LAW_BOUNDARY_DRAFT.md"
    ],
    "holds_named": [
     "H01",
@@ -3564,6 +3576,32 @@
      "missing": "a professional's answer"
     }
    ],
+   "drafts": [
+    {
+     "file": "docs/compliance/DPIA_CORE_DRAFT.md",
+     "what": "the data protection impact assessment's core"
+    },
+    {
+     "file": "docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md",
+     "what": "online safety notes"
+    },
+    {
+     "file": "docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md",
+     "what": "processors and the data protection officer: questions"
+    },
+    {
+     "file": "docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md",
+     "what": "consumer information: questions"
+    },
+    {
+     "file": "docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md",
+     "what": "Care's intended purpose"
+    },
+    {
+     "file": "docs/compliance/LAW_BOUNDARY_DRAFT.md",
+     "what": "the Law boundary"
+    }
+   ],
    "known_gaps": [
     "FU-3161 (open): the IP and licence pack included here reads one LICENSE boundary (30b00b38, 2026-11-28) from the history it was generated on. On the main branch two commits changed LICENSE (6c3080b0 and 30b00b38, both 2026-11-28), and the generator does not yet report both: the licence questions are asked with that gap known, and the pack is to be generated again when FU-3161 is done."
    ],
@@ -3573,7 +3611,7 @@
    "fee": "to be quoted",
    "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
    "order": 1,
-   "digest": "b8d118a864afc4660a424e9bcbc23cbfe20874db2fdb4cd26983d0c7b2d3927d"
+   "digest": "1d8cef4f5ffd6bd2233b0c313fc6ea5c77ce7909565e9abd4bdfa09e29c7fd26"
   },
   {
    "id": "pack-scholar",
@@ -3884,6 +3922,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -3980,6 +4019,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4027,6 +4067,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4074,6 +4115,7 @@
      "missing": "a professional's answer"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4129,6 +4171,7 @@
      "missing": "a professional's answer"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4187,6 +4230,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4354,6 +4398,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4413,6 +4458,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4460,6 +4506,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
@@ -4507,6 +4554,7 @@
      "missing": "the part of the release condition quoted with the question"
     }
    ],
+   "drafts": [],
    "known_gaps": [],
    "requested_work": "a written answer to each question, on what is established here; nothing more",
    "retest": "after the answer, IVVA prepares again at the exact commit, and the Owner records each question's outcome; the row or the hold moves only by the Owner's existing paths",
