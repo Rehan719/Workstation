@@ -53286,6 +53286,96 @@
       "note": "",
       "slot_source": "P18.4 is G110a's and G110b's item (chartered by G106); placeholder id, renumbered at the landing",
       "tier": 2
+    },
+    {
+      "id": "FU-3155",
+      "title": "Archetypes: each entity's application archetype derived by stated rules from its own record, each naming only the modules it needs",
+      "why": "G115a (P18.9; the outside mandate's point that the generated application is a generic client-side app): agentic_core/vbs/kits.py ARCHETYPES names six archetypes (appointments, catalogue_orders, courses, intake_proposals, requests_reports, general), each with the application modules it requires out of eleven (customer portal, products and services, orders, projects and workflows, support, reporting, documents, scheduling, records, resources, organisation), never all; ARCHETYPE_RULES derive it from the sentences G109's designer reads (design.SOURCES), the domain and the organisation design's archetype; the first rule that holds names it, quoting the sentence. No model. The founder's confirmation (FU-3087's second half) is G115b's. ACCEPT: four made-up concepts give four archetypes with four different module sets; the same record gives the same archetype; G109's design archetype is read.",
+      "source": "G115a (P18.9 part 1)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/kits.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is G115a's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3156",
+      "title": "The appointments kit: the business's own booking app, generated client-side from its own record; drafts marked as drafts",
+      "why": "G115a (P18.9; wave4.md G115 FU-3088): an entity of the appointments archetype gets, from the same web-app and phone-app generators in agentic_core/api/vsb.py (no second generator), a kit of its six modules (customer portal, products and services, scheduling, records, reporting, organisation) rendered by KIT_JS; the content is the entity's own record: the founder's stated problem and any section the record says the founder wrote stand as approved; a sentence another writer composed is shown only labelled as a draft awaiting the owner; the floor's narration is never shown; services are added by the owner on the device, nothing invented. ACCEPT: the kit's page loads kit.js with exactly its archetype's modules; a model-written section is labelled draft and the founder's concept approved; the floor's sentence is absent.",
+      "source": "G115a (P18.9 part 1)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/kits.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is G115a's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3157",
+      "title": "The catalogue-and-orders kit: products, orders and stock kept by the business; payment not available",
+      "why": "G115a (P18.9; wave4.md G115 FU-3089): an entity of the catalogue_orders archetype gets its six modules (customer portal, products and services, orders, resources, reporting, organisation); an order is a request the business confirms; the orders module says payment is not available and no money is taken; no card, checkout or payment field exists. ACCEPT: the kit carries the orders and resources renderers and no scheduling module; the payment sentence is the module's.",
+      "source": "G115a (P18.9 part 1)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/kits.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is G115a's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3158",
+      "title": "The kits' common part: kept on the device with export and import, no network call, an installable web app and never a store app",
+      "why": "G115a (P18.9; wave4.md G115 FU-3093, its device-persistence, connect-src, tokens and PWA parts): the kit's data is inline in its page under a Content-Security-Policy with connect-src 'none' (the phone surface's worker registration allowed by its hash); what a visitor enters is kept in localStorage under a key named by the entity's id, exported to a file and imported only when the file names the same entity; the platform's tokens in light and dark; the phone surface is the existing PWA with its manifest scoped to its own folder and prefer_related_applications false; no surface names a store. A generated kit carrying fetch, XMLHttpRequest, WebSocket, sendBeacon, EventSource or a web address is refused (409) before anything is written. ACCEPT: a planted fetch and a planted WebSocket are each refused with nothing written; manifest scope './'; no store claim.",
+      "source": "G115a (P18.9 part 1)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/kits.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is G115a's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-3159",
+      "title": "Coverage measured: for each entity, which required modules exist in its generated app, read from the written bytes",
+      "why": "G115a (P18.9; wave4.md G115 FU-3095's coverage, the QMS gate's part left to G115b): after each web-app or phone-app generation kits.measure reads back the written index.html, kit.js and data.json and records, for each module the archetype requires, whether the data carries it, the script renders it and the page loads the script; kept as <surface>/coverage.json in the entity's repository, in the platform's per-entity app_coverage record and in the manifest, with each file's sha256. ACCEPT: a built kit measures 6 of 6; a general entity 0 of 3; a script that lost one renderer measures that module missing.",
+      "source": "G115a (P18.9 part 1)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/kits.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is G115a's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2
     }
   ],
   "routes": [

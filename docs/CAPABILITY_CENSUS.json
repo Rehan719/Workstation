@@ -75373,6 +75373,7 @@
      "module:agentic_core/science/gmp_signoff.py",
      "module:agentic_core/taxonomy.py",
      "module:agentic_core/vbs/dcms.py",
+     "module:agentic_core/vbs/kits.py",
      "module:agentic_core/vbs/quality.py",
      "module:agentic_core/vbs/registry.py",
      "route_group:agentic_core/api/agreements.py",
@@ -81552,6 +81553,7 @@
      "agentic_core/science/gmp_signoff.py",
      "agentic_core/taxonomy.py",
      "agentic_core/vbs/dcms.py",
+     "agentic_core/vbs/kits.py",
      "agentic_core/vbs/quality.py",
      "agentic_core/vbs/registry.py"
     ],
@@ -89687,6 +89689,15 @@
     "file": "agentic_core/vbs/ems.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/vbs/kits.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/vsb.py",
+     "agentic_core/org/design.py"
+    ],
     "stores": []
    },
    {

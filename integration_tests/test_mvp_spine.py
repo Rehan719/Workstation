@@ -3269,7 +3269,11 @@ def test_vsb_webapp_generation(client):
     m = client.post(f"/api/v1/vsb/{vid}/webapp").json()
     assert m["kind"] == "client_web_app" and m["interactive"] is True
     paths = {f["path"] for f in m["files"]}
-    assert {"webapp/index.html", "webapp/app.js", "webapp/data.json", "webapp/styles.css"} <= paths
+    #  G115a (FU-3155): a care entity's archetype is appointments, so its web app is that kit (kit.js, data inline);
+    #  the template's app.js is what an entity of an archetype with no kit built gets
+    _js_name = "kit.js" if m["kit"] else "app.js"
+    assert m["kit"] == "appointments" and m["archetype"] == "appointments", (m.get("kit"), m.get("archetype"))
+    assert {"webapp/index.html", f"webapp/{_js_name}", "webapp/data.json", "webapp/styles.css"} <= paths
     q = m["quality_assurance"]["quality"]
     # W475 (ledger v4 R2.1) — this entity was established with no concept / design / commercialisation, so the document
     # is the generator's scaffold: the gate records 'not assessable' (it used to pass the generator's own headings)
@@ -3277,10 +3281,10 @@ def test_vsb_webapp_generation(client):
     assert q["compliance"]["overall"] in ("pass", "review", "fail")
     # served as real, runnable client-side files; data-driven; known files only (no traversal)
     idx = client.get(f"/api/v1/vsb/{vid}/webapp/page/index")
-    assert idx.status_code == 200 and 'src="app.js"' in idx.text
-    js = client.get(f"/api/v1/vsb/{vid}/webapp/page/app.js")
+    assert idx.status_code == 200 and f'src="{_js_name}"' in idx.text and 'id="appdata"' in idx.text
+    js = client.get(f"/api/v1/vsb/{vid}/webapp/page/{_js_name}")
     assert js.status_code == 200 and js.headers["content-type"].startswith("text/javascript")
-    assert "function render" in js.text and "data.json" in js.text
+    assert "function render" in js.text and "appdata" in js.text
     dj = client.get(f"/api/v1/vsb/{vid}/webapp/page/data.json").json()
     assert dj["name"] and "business_plan" in dj and isinstance(dj["resources"], list)
     assert client.get(f"/api/v1/vsb/{vid}/webapp/page/evil").status_code == 404
@@ -3299,7 +3303,8 @@ def test_vsb_mobile_pwa_generation(client):
     m = client.post(f"/api/v1/vsb/{vid}/mobile").json()
     assert m["kind"] == "installable_pwa" and m["installable"] is True and m["offline_capable"] is True
     paths = {f["path"] for f in m["files"]}
-    assert {"mobile/index.html", "mobile/app.js", "mobile/manifest.webmanifest", "mobile/sw.js",
+    assert m["kit"] == "appointments"          # G115a (FU-3155): the care entity's kit replaces the template's app.js
+    assert {"mobile/index.html", "mobile/kit.js", "mobile/manifest.webmanifest", "mobile/sw.js",
             "mobile/icon.svg", "mobile/styles.css", "mobile/data.json"} <= paths
     q = m["quality_assurance"]["quality"]
     # W475 (ledger v4 R2.1) — this entity was established with no concept / design / commercialisation, so the document
@@ -120197,7 +120202,9 @@ def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by
                     ("generate_vsb_board_pack", "root / f{ts.replace(:, -)}-{uuid.uuid4().hex[:6]}.json"),
                     ("generate_vsb_board_pack", "root / latest.json"),
                     ("ship_vsb_repo", "_REPO_STORE / f{vsb_id}.ship.json"), ("mark_repo_stale", "p"),
-                    ("run_repo_cascade", "runs_dir / f{summary[run_id]}.json"), ("evolve_vsb", "_ship_p")},
+                    ("run_repo_cascade", "runs_dir / f{summary[run_id]}.json"), ("evolve_vsb", "_ship_p"),
+                    #  G115a (FU-3159) - the generated app's coverage record, beside the app and per entity
+                    ("_kit_written", "root / surface / coverage.json"), ("_kit_written", "_p")},
         "FU-1917": {("_save_run", "_RUNS / f{run[transformation_id]}.json")},
         "FU-1918": {("_save_registry", "self.registry_path")},
         "FU-1919": {("_save", "_path(project.id)"), ("_save_proposal", "_PROPOSALS_DIR / f{p.id}.json")},
