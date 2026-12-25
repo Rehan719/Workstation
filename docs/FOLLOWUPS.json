@@ -54616,6 +54616,24 @@
       "note": "",
       "slot_source": "P18.13's statement names it; P18.13 (G120, reshaped into G119b) is the item that holds the IVVA evidence riders",
       "tier": 2
+    },
+    {
+      "id": "FU-3212",
+      "title": "The bdp engine still names its eighth stage an investor-ready executive summary and asks for investor-grade analysis, against the 22 Nov ruling",
+      "why": "G108c review: G108c keeps BDP's eight stages on a new entity with the eighth titled 'Executive summary' (the 22 Nov ruling; wave 4's draft row 4143) but left the bdp engine's own stage table and prompts unchanged (agentic_core/api/intelligence.py: _BDP_STAGES' executive_summary description 'Synthesise into investor-ready executive summary', the market analysis prompt's 'investor-grade', the summary prompt's 'investor-ready'), and its notes cite draft row 4143 as if it were registered; no row held it. POST /api/v1/intelligence/bdp still composes with those words. ACCEPT: the engine's stage table and prompts carry no investor-ready or investor-grade wording; red when it is put back.",
+      "source": "G108c review",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/api/intelligence.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the queue FU-3037 rides (an AI door's wording against the Owner's rulings); not P18.2, which closes at G108c's landing",
+      "tier": 2
     }
   ],
   "routes": [

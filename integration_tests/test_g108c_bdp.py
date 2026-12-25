@@ -184,3 +184,17 @@ def test_g108c_a_cbdo_duty_moves_a_bd_step_it_leads_and_never_past_the_owners_au
         assert bd.authorisation(c) is None                              # nothing authorised by the duty
     finally:
         _done(W)
+
+
+# ══ review: the departure left in the bdp engine (its eighth stage's investor wording) is held on an open row ═══════
+def test_g108c_review_the_engines_investor_wording_left_unchanged_is_held_on_an_open_row():
+    """G108c titles the eighth stage "Executive summary" (the 22 Nov ruling) on the entity but leaves the bdp engine's
+    own stage table and prompts as they are; while they still carry an investor's wording, an open row must name the
+    engine's file and that wording (its notes cited wave 4's draft row 4143, never registered)."""
+    src = (ROOT / "agentic_core" / "api" / "intelligence.py").read_text(encoding="utf-8")
+    if "investor-ready" not in src and "investor-grade" not in src:
+        return
+    rows = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    held = [r for r in rows if r.get("status") == "open" and "agentic_core/api/intelligence.py" in (r.get("files") or [])
+            and "investor-ready" in r.get("title", "") + r.get("why", "") and r.get("slot") != "P18.2"]
+    assert held, "the bdp engine's investor wording is left unchanged with no open row holding it"
