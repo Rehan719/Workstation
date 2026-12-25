@@ -54797,6 +54797,131 @@
       "close_note": "G113 (W3471, landed 2026-12-25): FIXED by G113's review, fail closed: change_control.machine_approval(c) is True unless the source is one of the five a person's decision path writes; awaiting_board_ratification holds every other source at every tier and design._activation_record reads it; guard test_g113_review_fu3218_ (seen red without the fix on the landed base, green with it); spine w1975 plants admin_override (changed on purpose) Learned: nothing new was learned",
       "closed_on": "2026-12-25",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3219",
+      "title": "Each hold's readiness: what its release asks, its evidence by class, its gaps and who acts, ready_for_owner",
+      "why": "G122 (P18.15 clause 1; wave4's draft row 4341): agentic_core/ivva/readiness.py (the Release Readiness seat, ivva_release_readiness) reads the one holds register, the two lists before public release, the release matrix and the evidence index's current entries (no second register) and gives each of the 69 holds its list items (this hold's, and those that gate every hold), its evidence by class E0-E7 (E0 the register's words, E1 the hold's check read in its site, and any index entry naming it; each with the exact commit when shown at one), its gaps by kind with who acts on each (roles only, from a fixed list: the Owner, a roster scholar, the safeguarding lead, a solicitor, a QA signatory, a build round, IVVA and the rest; never a person's name), the gate's own refusals, its request ids (none until G124) and ready_for_owner, true only when no item is open on it and every blocking gap left is the Owner's own record. H25 is never in this phase, H39 and H40 never to the public and H69 restricted, in every pack. ACCEPT: an open item means never ready_for_owner (P18.15 ACCEPT 1).",
+      "source": "G122 (P18.15, IVVA's hold-release preparation; G125 merged in)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/readiness.py",
+        "docs/HOLD_READINESS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3220",
+      "title": "The per-hold packs, generated with no conclusion: no approval, compliance, sign-off or release asserted",
+      "why": "G122 (P18.15 clause 2; wave4's draft row 4342): scripts/hold_readiness.py render writes docs/HOLD_READINESS.json and .md and docs/assurance/packs/<hold>.md (what it is, what its release asks, the evidence held, the gaps and who acts, its items, what the gate says); register text is quoted, and a pack whose own words assert 'approved', 'compliant', 'safe to release', 'signed off' or a release is refused before anything is written; check exits 1 when a file is not what render writes. The packs' guards, blinds, run and reproduction records, privacy and retention sections fill after G45's counted run. ACCEPT: an assertion in a pack is red (P18.15 ACCEPT 2).",
+      "source": "G122 (P18.15, IVVA's hold-release preparation; G125 merged in)",
+      "found": "2026-12-25",
+      "files": [
+        "scripts/hold_readiness.py",
+        "docs/assurance/packs/H01.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3221",
+      "title": "The 24 scholar items as review packs, each bound to its exact text's sha256, never approved by an AI",
+      "why": "G122 (P18.15; the wave 4 replan's finding 36): docs/assurance/packs/scholar/SR01-SR24.md, one per item of docs/SCHOLAR_REVIEW_LIST.json: the item's exact text (its words as canonical JSON) and its sha256, its holds, its status (awaiting scholar) and who acts (a roster scholar); the status changes only on a roster scholar's own recorded sign-off, never by an AI or a review account. The source texts each item names are bound to a commit by the outside-review request (G124), not here. ACCEPT: each pack's digest is its text's.",
+      "source": "G122 (P18.15, IVVA's hold-release preparation; G125 merged in)",
+      "found": "2026-12-25",
+      "files": [
+        "docs/assurance/packs/scholar/SR01.md",
+        "agentic_core/ivva/readiness.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3222",
+      "title": "The Board's and the Chief's readiness report: information only, no act offered",
+      "why": "G122 (P18.15 clause 3; wave4's draft row 4344): GET /api/v1/ivva/readiness (the administrator's mount), a read-only digest of docs/HOLD_READINESS.json addressed to the Owner, the Board and the Chief Verification Officer: counts and each hold's phase, built, open items, top class, who acts and ready_for_owner; acts is empty and released is empty. ACCEPT: no act is offered from the report (P18.15 ACCEPT 3).",
+      "source": "G122 (P18.15, IVVA's hold-release preparation; G125 merged in)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/api/ivva.py",
+        "agentic_core/ivva/readiness.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3223",
+      "title": "The release manifest draft for an exact clean commit: which holds are nameable and which refuse, signing nothing",
+      "why": "G122 (P18.15 clause 4, G125 merged in; wave4's draft row 4372; decision 14 withdraws scopes A and B): python scripts/hold_readiness.py draft --commit SHA, refused unless the tree is clean at that commit; readiness.manifest_draft lists each hold the gate would let the Owner name (built, not restricted, nothing open on it, the gate refusing nothing) and each it refuses with the gate's reasons and the phase; when any is nameable, the fields (commit, the configuration fingerprint with every protected switch off, holds, audience public, UK, data classes from the census, no documents) are checked by holds.manifest_fields, the check the Owner's writer asks. It signs nothing, records nothing, writes no store, imports no writer (owner_records, owner_signing, the row writer) and prints the Owner's own command. released is always empty; H25, H39, H40 and H69 are never nameable. ACCEPT: the draft validates under owner_records and imports no writer (P18.15 ACCEPT 4).",
+      "source": "G122 (P18.15, IVVA's hold-release preparation; G125 merged in)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/readiness.py",
+        "scripts/hold_readiness.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3224",
+      "title": "The preview shows each hold's readiness (not built in G122)",
+      "why": "G122 (wave4's draft row 4343): the Owner's local preview (holds.preview_view, W3400) does not yet show each hold's readiness line; the report (FU-3222) and the packs carry it. A later round reads docs/HOLD_READINESS.json into the preview's rows, read-only. ACCEPT: each preview row names its hold's ready_for_owner and who acts, and the preview changes no answer of released() or is_open().",
+      "source": "G122 (P18.15, IVVA's hold-release preparation; G125 merged in)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/holds.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
+    },
+    {
+      "id": "FU-3225",
+      "title": "IVVA's two Release Readiness checks: the render current, and the holds with no evidence above E1 as one finding",
+      "why": "G122 (wave4's draft row 4345, draft row 4346): agentic_core/ivva/checks.py registers hold_readiness (scripts/hold_readiness.py check) and holds_below_e1 (scripts/hold_readiness.py below-e1: one line naming every hold with no evidence above E1, so a person's run of the check files one row, not 69), each of the Release Readiness seat at E1; PROTECTED_PATHS gains the script and its renders; holds.configuration_fingerprint takes a configuration for the draft (the running one unchanged). ACCEPT: the guard reads each register.",
+      "source": "G122 (P18.15, IVVA's hold-release preparation; G125 merged in)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/ivva/checks.py",
+        "docs/PROTECTED_PATHS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.15 is G122's item (chartered by G106; G125 merged in by the wave 4 replan); placeholder id, renumbered at the landing"
     }
   ],
   "routes": [

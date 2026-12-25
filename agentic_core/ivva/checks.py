@@ -36,6 +36,15 @@ CHECKS: Dict[str, Dict[str, Any]] = {
     "organisation_coverage": {"what": "every function of the coverage matrix is owned and the matrix is current "
                                       "(scripts/organisation_coverage.py --check)", "seat": "ivva_slice_assessor",
                               "class": "E1", "script": ("scripts/organisation_coverage.py", ("--check",))},
+    #  G122 (P18.15) - the Release Readiness seat: the readiness render current, and every hold with no evidence above
+    #  E1 said in one finding (wave4's draft row 4345: such a hold files a row); IVVA prepares, never releases
+    "hold_readiness": {"what": "each hold's readiness pack and the scholar review packs are what the one holds register, "
+                               "the two lists and the evidence index give (scripts/hold_readiness.py check)",
+                       "seat": "ivva_release_readiness", "class": "E1",
+                       "script": ("scripts/hold_readiness.py", ("check",))},
+    "holds_below_e1": {"what": "every hold with no evidence above E1, in one finding (scripts/hold_readiness.py "
+                               "below-e1)", "seat": "ivva_release_readiness", "class": "E1",
+                       "script": ("scripts/hold_readiness.py", ("below-e1",))},
     "ivva_acceptance": {"what": "each of IVVA_ACCEPTANCE's 25 tests is owned, its guards existing "
                                 "(scripts/assurance_graph.py's own rule)",
                         "seat": "ivva_chief_verification_officer", "class": "E1", "reads": "acceptance_owned"},

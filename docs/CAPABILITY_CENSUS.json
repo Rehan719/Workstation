@@ -3825,6 +3825,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/ivva/readiness",
+   "kind": "route",
+   "owner": "agentic_core.api.ivva",
+   "sources": [
+    "agentic_core/api/ivva.py#GET /api/v1/ivva/readiness",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/ivva/readiness",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/ivva/status",
    "kind": "route",
    "owner": "agentic_core.api.ivva",
@@ -73315,7 +73334,7 @@
    "id": "route_group:agentic_core/api/ivva.py",
    "kind": "route_group",
    "owner": "agentic_core.api.ivva",
-   "what": "3 route path(s) whose handlers are written in agentic_core/api/ivva.py",
+   "what": "4 route path(s) whose handlers are written in agentic_core/api/ivva.py",
    "sources": [
     "agentic_core/api/ivva.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -73328,6 +73347,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/ivva/agency.py",
+     "module:agentic_core/ivva/readiness.py",
      "route_group:agentic_core/auth/core.py"
     ],
     "guards": "none"
@@ -80828,7 +80848,8 @@
     "is": "route_group:agentic_core/api/ivva.py",
     "imports": [
      "agentic_core/auth/core.py",
-     "agentic_core/ivva/agency.py"
+     "agentic_core/ivva/agency.py",
+     "agentic_core/ivva/readiness.py"
     ],
     "stores": []
    },
@@ -85503,6 +85524,14 @@
      "agentic_core/ivva/checks.py",
      "agentic_core/ivva/evidence.py",
      "agentic_core/vbs/registry.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ivva/readiness.py",
+    "is": null,
+    "imports": [
+     "agentic_core/holds.py"
     ],
     "stores": []
    },

@@ -972,6 +972,22 @@
   {
    "glob": "agentic_core/organism/vitals.py",
    "why": "an entity's vital signs from its own records only, 'not measured' where none measures them, and setpoints only as its owner states them (G117, P18.11): a loop that could edit it could read another entity's records into a sign, show a figure nothing measured, or infer a setpoint"
+  },
+  {
+   "glob": "scripts/hold_readiness.py",
+   "why": "IVVA's hold-release preparation (G122, P18.15): renders each hold's readiness pack and the scholar review packs and drafts the release manifest for an exact commit; a loop that could edit it could show a hold as ready, or a draft as a release"
+  },
+  {
+   "glob": "docs/HOLD_READINESS.json",
+   "why": "the hold readiness record (G122), rendered by scripts/hold_readiness.py from the holds register, the two lists, the release matrix and the evidence index"
+  },
+  {
+   "glob": "docs/HOLD_READINESS.md",
+   "why": "the hold readiness summary (G122), rendered by scripts/hold_readiness.py"
+  },
+  {
+   "glob": "docs/assurance/packs/**",
+   "why": "each hold's readiness pack and the scholar review packs bound to their digests (G122), rendered by scripts/hold_readiness.py"
   }
  ],
  "settings": [
