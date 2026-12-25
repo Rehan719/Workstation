@@ -319,6 +319,11 @@ def test_g135_fu3253_workstation_runs_duties_lessons_and_a_loop_on_its_own_recor
         "override_decision": "approved", "reviewer_notes": "made-up", "board_ratification_requested": True}))
     _got(client.post(f"/api/v1/board/ratifications/{cid}", headers=adm,
                      json={"decision": "ratify", "notes": "made-up", "on_owner_direction": True}))
+    #  (G135 review 2) a machine is refused even with the ratified record in hand; nothing is applied
+    with pytest.raises(PO.Refused):
+        PO.apply(prop["proposal_id"], cid, {"user_id": me, "role": "entity_service",
+                                            "account_kind": "entity_service_identity"})
+    assert next(s for s in people.platform_roster_seats() if s["seat_id"] == "cascade_cfo")["state"] == "A"
     PO.apply(prop["proposal_id"], cid, adm_user)
     assert next(s for s in people.platform_roster_seats() if s["seat_id"] == "cascade_cfo")["state"] == "retired"
     assert next(p for p in PO.proposals() if p["proposal_id"] == prop["proposal_id"])["state"] == "applied"
