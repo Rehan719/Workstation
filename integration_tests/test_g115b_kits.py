@@ -89,7 +89,7 @@ def _person(client, monkeypatch, tag):
 
 
 # ══ FU-3177 / FU-3180: three more kits, each with only its archetype's modules, measured from the page ═══════════
-def test_g115b_fu5701_three_kits_each_with_only_its_modules_and_measured_whole(client):
+def test_g115b_fu3177_three_kits_each_with_only_its_modules_and_measured_whole(client):
     from agentic_core.vbs import kits
     assert set(kits.KITS_BUILT) == set(kits.ARCHETYPES) - {"general"}
     sets = {}
@@ -128,7 +128,7 @@ def test_g115b_fu5701_three_kits_each_with_only_its_modules_and_measured_whole(c
 
 
 # ══ FU-3177: courses are for adults only; no AI-composed Qur'an Arabic ═══════════════════════════════════════════
-def test_g115b_fu5701_courses_are_for_adults_and_carry_no_ai_composed_arabic(client):
+def test_g115b_fu3177_courses_are_for_adults_and_carry_no_ai_composed_arabic(client):
     from agentic_core.api import vsb
     from agentic_core.vbs import kits
     vid = _establish(client, COURSES, "Evening Ledger School")
@@ -208,7 +208,7 @@ def test_g115b_r2_an_offer_recorded_before_courses_were_confirmed_shows_no_child
     assert shown["terms"] == "" and shown["left_out"] >= 1, shown
 
 # ══ FU-3177: a care-type kit carries no clinical content and asks for no health field ════════════════════════════
-def test_g115b_fu5701_care_kits_carry_no_clinical_content_and_no_health_field(client):
+def test_g115b_fu3177_care_kits_carry_no_clinical_content_and_no_health_field(client):
     from agentic_core.api import vsb
     from agentic_core.vbs import kits
     vid = _establish(client, STUDIO, "Quiet Room Studio")
@@ -237,7 +237,7 @@ def test_g115b_fu5701_care_kits_carry_no_clinical_content_and_no_health_field(cl
 
 
 # ══ FU-3176: the rules propose; only the owner, in person, confirms ══════════════════════════════════════════════
-def test_g115b_fu5700_the_owner_confirms_the_archetype_and_the_rules_only_propose(client, monkeypatch):
+def test_g115b_fu3176_the_owner_confirms_the_archetype_and_the_rules_only_propose(client, monkeypatch):
     from agentic_core.api import vsb
     from agentic_core.auth import core
     from agentic_core.vbs import kits
@@ -291,7 +291,7 @@ def test_g115b_fu5700_the_owner_confirms_the_archetype_and_the_rules_only_propos
 
 
 # ══ FU-3178: the real offer, the owner's own; a price only where approved; no payment, no platform pricing ════════
-def test_g115b_fu5702_the_real_offer_is_the_owners_and_takes_no_payment(client, monkeypatch):
+def test_g115b_fu3178_the_real_offer_is_the_owners_and_takes_no_payment(client, monkeypatch):
     from agentic_core.api import vsb
     from agentic_core.vbs import kits
     vid = _establish(client, REPAIRS, "Block Repairs Desk")
@@ -345,7 +345,7 @@ def test_g115b_fu5702_the_real_offer_is_the_owners_and_takes_no_payment(client, 
 
 
 # ══ FU-3179: the rendered test reads pages the generator wrote, and drives each kit ══════════════════════════════
-def test_g115b_fu5703_the_rendered_test_reads_each_kits_page_as_generated():
+def test_g115b_fu3179_the_rendered_test_reads_each_kits_page_as_generated():
     from agentic_core.vbs import kits
     fx = json.loads(FIXTURE.read_text(encoding="utf-8"))
     assert fx["kit_js"] == kits.KIT_JS, "the captured kit script is not the generator's: run g115b_capture.py"

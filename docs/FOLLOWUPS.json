@@ -51772,10 +51772,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3464",
       "note": "",
-      "slot_source": "G106 charters P18.9 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.9 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G115a (W3460) and G115b (W3464) landed P18.9: every ACCEPT clause driven red by its guard with a blind seen red (the item's COMPLETION RECORD names each); the statement's three parts not built are FU-3181 (the website's offer), FU-3182 (the designer reading the confirmation), FU-3183 (coverage as a gate) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3085",
@@ -53290,7 +53295,7 @@
     {
       "id": "FU-3155",
       "title": "Archetypes: each entity's application archetype derived by stated rules from its own record, each naming only the modules it needs",
-      "why": "G115a (P18.9; the outside mandate's point that the generated application is a generic client-side app): agentic_core/vbs/kits.py ARCHETYPES names six archetypes (appointments, catalogue_orders, courses, intake_proposals, requests_reports, general), each with the application modules it requires out of eleven (customer portal, products and services, orders, projects and workflows, support, reporting, documents, scheduling, records, resources, organisation), never all; ARCHETYPE_RULES derive it from the sentences G109's designer reads (design.SOURCES), the domain and the organisation design's archetype; the first rule that holds names it, quoting the sentence. No model. The founder's confirmation (FU-3087's second half) is G115b's. ACCEPT: four made-up concepts give four archetypes with four different module sets; the same record gives the same archetype; G109's design archetype is read.",
+      "why": "G115a (P18.9; the outside mandate's point that the generated application is a generic client-side app): agentic_core/vbs/kits.py ARCHETYPES names six archetypes (appointments, catalogue_orders, courses, intake_proposals, requests_reports, general), each with the application modules it requires out of eleven (customer portal, products and services, orders, projects and workflows, support, reporting, documents, scheduling, records, resources, organisation), never all; ARCHETYPE_RULES derive it from the sentences G109's designer reads (design.SOURCES), the domain and the organisation design's archetype; the first rule that holds names it, quoting the sentence. No model. The founder's confirmation (draft row 4211's second half) is G115b's. ACCEPT: four made-up concepts give four archetypes with four different module sets; the same record gives the same archetype; G109's design archetype is read.",
       "source": "G115a (P18.9 part 1)",
       "found": "2026-12-25",
       "files": [
@@ -53313,7 +53318,7 @@
     {
       "id": "FU-3156",
       "title": "The appointments kit: the business's own booking app, generated client-side from its own record; drafts marked as drafts",
-      "why": "G115a (P18.9; wave4.md G115 FU-3088): an entity of the appointments archetype gets, from the same web-app and phone-app generators in agentic_core/api/vsb.py (no second generator), a kit of its six modules (customer portal, products and services, scheduling, records, reporting, organisation) rendered by KIT_JS; the content is the entity's own record: the founder's stated problem and any section the record says the founder wrote stand as approved; a sentence another writer composed is shown only labelled as a draft awaiting the owner; the floor's narration is never shown; services are added by the owner on the device, nothing invented. ACCEPT: the kit's page loads kit.js with exactly its archetype's modules; a model-written section is labelled draft and the founder's concept approved; the floor's sentence is absent.",
+      "why": "G115a (P18.9; wave4.md G115 draft row 4212): an entity of the appointments archetype gets, from the same web-app and phone-app generators in agentic_core/api/vsb.py (no second generator), a kit of its six modules (customer portal, products and services, scheduling, records, reporting, organisation) rendered by KIT_JS; the content is the entity's own record: the founder's stated problem and any section the record says the founder wrote stand as approved; a sentence another writer composed is shown only labelled as a draft awaiting the owner; the floor's narration is never shown; services are added by the owner on the device, nothing invented. ACCEPT: the kit's page loads kit.js with exactly its archetype's modules; a model-written section is labelled draft and the founder's concept approved; the floor's sentence is absent.",
       "source": "G115a (P18.9 part 1)",
       "found": "2026-12-25",
       "files": [
@@ -53336,7 +53341,7 @@
     {
       "id": "FU-3157",
       "title": "The catalogue-and-orders kit: products, orders and stock kept by the business; payment not available",
-      "why": "G115a (P18.9; wave4.md G115 FU-3089): an entity of the catalogue_orders archetype gets its six modules (customer portal, products and services, orders, resources, reporting, organisation); an order is a request the business confirms; the orders module says payment is not available and no money is taken; no card, checkout or payment field exists. ACCEPT: the kit carries the orders and resources renderers and no scheduling module; the payment sentence is the module's.",
+      "why": "G115a (P18.9; wave4.md G115 draft row 4213): an entity of the catalogue_orders archetype gets its six modules (customer portal, products and services, orders, resources, reporting, organisation); an order is a request the business confirms; the orders module says payment is not available and no money is taken; no card, checkout or payment field exists. ACCEPT: the kit carries the orders and resources renderers and no scheduling module; the payment sentence is the module's.",
       "source": "G115a (P18.9 part 1)",
       "found": "2026-12-25",
       "files": [
@@ -53359,7 +53364,7 @@
     {
       "id": "FU-3158",
       "title": "The kits' common part: kept on the device with export and import, no network call, an installable web app and never a store app",
-      "why": "G115a (P18.9; wave4.md G115 FU-3093, its device-persistence, connect-src, tokens and PWA parts): the kit's data is inline in its page under a Content-Security-Policy with connect-src 'none' (the phone surface's worker registration allowed by its hash); what a visitor enters is kept in localStorage under a key named by the entity's id, exported to a file and imported only when the file names the same entity; the platform's tokens in light and dark; the phone surface is the existing PWA with its manifest scoped to its own folder and prefer_related_applications false; no surface names a store. A generated kit carrying fetch, XMLHttpRequest, WebSocket, sendBeacon, EventSource or a web address is refused (409) before anything is written. ACCEPT: a planted fetch and a planted WebSocket are each refused with nothing written; manifest scope './'; no store claim.",
+      "why": "G115a (P18.9; wave4.md G115 draft row 4217, its device-persistence, connect-src, tokens and PWA parts): the kit's data is inline in its page under a Content-Security-Policy with connect-src 'none' (the phone surface's worker registration allowed by its hash); what a visitor enters is kept in localStorage under a key named by the entity's id, exported to a file and imported only when the file names the same entity; the platform's tokens in light and dark; the phone surface is the existing PWA with its manifest scoped to its own folder and prefer_related_applications false; no surface names a store. A generated kit carrying fetch, XMLHttpRequest, WebSocket, sendBeacon, EventSource or a web address is refused (409) before anything is written. ACCEPT: a planted fetch and a planted WebSocket are each refused with nothing written; manifest scope './'; no store claim.",
       "source": "G115a (P18.9 part 1)",
       "found": "2026-12-25",
       "files": [
@@ -53382,7 +53387,7 @@
     {
       "id": "FU-3159",
       "title": "Coverage measured: for each entity, which required modules exist in its generated app, read from the written bytes",
-      "why": "G115a (P18.9; wave4.md G115 FU-3095's coverage, the QMS gate's part left to G115b): after each web-app or phone-app generation kits.measure reads back the written index.html, kit.js and data.json and records, for each module the archetype requires, whether the data carries it, the script renders it and the page loads the script; kept as <surface>/coverage.json in the entity's repository, in the platform's per-entity app_coverage record and in the manifest, with each file's sha256. ACCEPT: a built kit measures 6 of 6; a general entity 0 of 3; a script that lost one renderer measures that module missing.",
+      "why": "G115a (P18.9; wave4.md G115 draft row 4219's coverage, the QMS gate's part left to G115b): after each web-app or phone-app generation kits.measure reads back the written index.html, kit.js and data.json and records, for each module the archetype requires, whether the data carries it, the script renders it and the page loads the script; kept as <surface>/coverage.json in the entity's repository, in the platform's per-entity app_coverage record and in the manifest, with each file's sha256. ACCEPT: a built kit measures 6 of 6; a general entity 0 of 3; a script that lost one renderer measures that module missing.",
       "source": "G115a (P18.9 part 1)",
       "found": "2026-12-25",
       "files": [
@@ -53762,7 +53767,7 @@
     {
       "id": "FU-3176",
       "title": "The founder confirms the application's archetype: the stated rules propose, the entity's owner confirms or chooses another",
-      "why": "G115b (P18.9; wave4.md G115 FU-3087's second half): agentic_core/vbs/kits.py proposed() is the rules' proposal and archetype() reads the owner's confirmation in its place; POST /api/v1/vsb/{vsb_id}/app-archetype {archetype} is the owner's act, kept on the entity with who, when, the proposal it answered and the history; GET /api/v1/vsb/{vsb_id}/app-kit reads it. A machine (an issued key, a loop, a service identity, an AI tester) is refused 403 once the entity is reached; another person 404 as for no entity; an unknown archetype 422; nothing written. Generating an app never writes a confirmation. DEPARTURE: G109's designer (agentic_core/org/design.py) keeps its own organisation archetype, a different vocabulary; the app's kit reads the confirmed one. ACCEPT: proposed and unconfirmed after generation; 403 for an issued key, 404 for another person; the owner's choice is the kit next generated, the proposal kept beside it.",
+      "why": "G115b (P18.9; wave4.md G115 draft row 4211's second half): agentic_core/vbs/kits.py proposed() is the rules' proposal and archetype() reads the owner's confirmation in its place; POST /api/v1/vsb/{vsb_id}/app-archetype {archetype} is the owner's act, kept on the entity with who, when, the proposal it answered and the history; GET /api/v1/vsb/{vsb_id}/app-kit reads it. A machine (an issued key, a loop, a service identity, an AI tester) is refused 403 once the entity is reached; another person 404 as for no entity; an unknown archetype 422; nothing written. Generating an app never writes a confirmation. DEPARTURE: G109's designer (agentic_core/org/design.py) keeps its own organisation archetype, a different vocabulary; the app's kit reads the confirmed one. ACCEPT: proposed and unconfirmed after generation; 403 for an issued key, 404 for another person; the owner's choice is the kit next generated, the proposal kept beside it.",
       "source": "G115b (P18.9 part 2)",
       "found": "2026-12-25",
       "files": [
@@ -53772,16 +53777,21 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3464",
       "note": "",
       "slot_source": "P18.9 is G115b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G115b (W3464, landed 2026-12-25): built, reviews 1 and 2 passed; ACCEPT held by test_g115b_fu3176_the_owner_confirms_the_archetype_and_the_rules_only_propose (blinds 3-7 red); the designer (org/design.py) not reading the confirmation is FU-3182 Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3177",
       "title": "The three remaining kits: courses (adults only), intake-and-proposals and requests-and-reports, each with only its archetype's modules",
-      "why": "G115b (P18.9; wave4.md G115 FU-3090, FU-3091, FU-3092): KITS_BUILT now holds every archetype but general, which names no business shape. New renderers in KIT_JS: documents, projects_workflows (briefs received -> proposal drafted -> accepted/declined; requests open -> in progress -> done -> closed) and support; scheduling enrols in the courses kit. Courses are for adults only: the device refuses an enrolment under 18 and keeps no age, and an offer naming a child's age or children is refused 422. A draft no person approved is never shown in Arabic script (no AI-composed Qur'an Arabic), nor with a testimonial or a claimed figure. A care-type entity's app (domain care or health, or design care_service) shows no clinical sentence, the founder's included, and no kit asks for a health field. A kit's page now carries inline only what its script renders (kits.page_data). ACCEPT: three concepts give three kits, each with exactly its archetype's modules, measured whole on both surfaces; a child's age and a clinical offer are refused; the page carries no Arabic draft and no clinical sentence.",
+      "why": "G115b (P18.9; wave4.md G115 draft row 4214, draft row 4215, draft row 4216): KITS_BUILT now holds every archetype but general, which names no business shape. New renderers in KIT_JS: documents, projects_workflows (briefs received -> proposal drafted -> accepted/declined; requests open -> in progress -> done -> closed) and support; scheduling enrols in the courses kit. Courses are for adults only: the device refuses an enrolment under 18 and keeps no age, and an offer naming a child's age or children is refused 422. A draft no person approved is never shown in Arabic script (no AI-composed Qur'an Arabic), nor with a testimonial or a claimed figure. A care-type entity's app (domain care or health, or design care_service) shows no clinical sentence, the founder's included, and no kit asks for a health field. A kit's page now carries inline only what its script renders (kits.page_data). ACCEPT: three concepts give three kits, each with exactly its archetype's modules, measured whole on both surfaces; a child's age and a clinical offer are refused; the page carries no Arabic draft and no clinical sentence.",
       "source": "G115b (P18.9 part 2)",
       "found": "2026-12-25",
       "files": [
@@ -53791,16 +53801,21 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3464",
       "note": "",
       "slot_source": "P18.9 is G115b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G115b (W3464, landed 2026-12-25): built, reviews 1 and 2 passed (review 1: a courses app asks no age and reads children as the platform does; review 2: an offer's terms naming children are not shown once courses is confirmed); ACCEPT held by test_g115b_fu3177_three_kits_each_with_only_its_modules_and_measured_whole, test_g115b_fu3177_courses_are_for_adults_and_carry_no_ai_composed_arabic, test_g115b_fu3177_care_kits_carry_no_clinical_content_and_no_health_field, test_g115b_review1_ and test_g115b_r2_ (blinds 1, 2, 11-16 red) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3178",
       "title": "The real offer: the business's own products, services and terms in its app, a price only where its owner approved it, no payment",
-      "why": "G115b (P18.9; wave4.md G115 FU-3094): POST /api/v1/vsb/{vsb_id}/offer {items: [{name, kind, description, price, price_approved, terms}], terms} is the owner's act (as FU-3176's route: 403 a machine, 404 another person), replacing the offer whole with the earlier one counted in its history. kits.offer_record refuses (422, nothing written) a testimonial or a claimed figure, clinical content in a care-type entity's offer, a course for children, and a price on anything not_for_sale.py's register names (faith content, a real-money rail); a price not approved is not kept. kits.offer_for shows it in every kit's customer portal and products module, read again under today's rules. Nothing reads the platform's pricing; no payment and no checkout; REAL_MONEY_ENABLED is not read. DEPARTURE: the website (FU-3094 names it) does not yet show the offer; the apps do. ACCEPT: an approved price is on the page and an unapproved one is not; five planted claims refused with nothing written; one entity's offer is in no other entity's app.",
+      "why": "G115b (P18.9; wave4.md G115 draft row 4218): POST /api/v1/vsb/{vsb_id}/offer {items: [{name, kind, description, price, price_approved, terms}], terms} is the owner's act (as FU-3176's route: 403 a machine, 404 another person), replacing the offer whole with the earlier one counted in its history. kits.offer_record refuses (422, nothing written) a testimonial or a claimed figure, clinical content in a care-type entity's offer, a course for children, and a price on anything not_for_sale.py's register names (faith content, a real-money rail); a price not approved is not kept. kits.offer_for shows it in every kit's customer portal and products module, read again under today's rules. Nothing reads the platform's pricing; no payment and no checkout; REAL_MONEY_ENABLED is not read. DEPARTURE: the website (draft row 4218 names it) does not yet show the offer; the apps do. ACCEPT: an approved price is on the page and an unapproved one is not; five planted claims refused with nothing written; one entity's offer is in no other entity's app.",
       "source": "G115b (P18.9 part 2)",
       "found": "2026-12-25",
       "files": [
@@ -53810,16 +53825,21 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3464",
       "note": "",
       "slot_source": "P18.9 is G115b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G115b (W3464, landed 2026-12-25): built, reviews 1 and 2 passed; ACCEPT held by test_g115b_fu3178_the_real_offer_is_the_owners_and_takes_no_payment (blinds 8-10 red); the website not showing the offer yet is FU-3181 Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3179",
       "title": "The rendered test: each kit's page, as the generator wrote it, completes one workflow in jsdom and survives a reload",
-      "why": "G115b (P18.9; wave4.md G115 FU-3095's rendered half; G115a left it): apps/workstation-superapp/src/kits/EntityKits.test.ts runs each of the five kits' captured pages (EntityKits.fixture.json, captured by scripts/round_tools/captures/g115b_capture.py from made-up entities with made-up offers) with the kit's own script: a booking, an order with no payment, an adult's enrolment (a 15-year-old's refused, no age kept), a brief moved to a proposal with a document, and a report moved on, each surviving a reload; fetch and XMLHttpRequest are stood in and never called; each kit's records stay under its own key. integration_tests/test_g115b_kits.py holds that the captured script is the generator's. ACCEPT: seven rendered cases green; a capture that is not the generator's fails.",
+      "why": "G115b (P18.9; wave4.md G115 draft row 4219's rendered half; G115a left it): apps/workstation-superapp/src/kits/EntityKits.test.ts runs each of the five kits' captured pages (EntityKits.fixture.json, captured by scripts/round_tools/captures/g115b_capture.py from made-up entities with made-up offers) with the kit's own script: a booking, an order with no payment, an adult's enrolment (a 15-year-old's refused, no age kept), a brief moved to a proposal with a document, and a report moved on, each surviving a reload; fetch and XMLHttpRequest are stood in and never called; each kit's records stay under its own key. integration_tests/test_g115b_kits.py holds that the captured script is the generator's. ACCEPT: seven rendered cases green; a capture that is not the generator's fails.",
       "source": "G115b (P18.9 part 2)",
       "found": "2026-12-25",
       "files": [
@@ -53829,16 +53849,21 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3464",
       "note": "",
       "slot_source": "P18.9 is G115b's item (chartered by G106); placeholder id, renumbered at the landing",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G115b (W3464, landed 2026-12-25): built, reviews 1 and 2 passed; ACCEPT held by apps/workstation-superapp/src/kits/EntityKits.test.ts (7 cases, vitest/jsdom, run at the build; blinds 18-20 red) and test_g115b_fu3179_the_rendered_test_reads_each_kits_page_as_generated (blind 17 red) Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3180",
       "title": "Workflow coverage in the app's quality record: passed only when every module its archetype requires exists in the written page",
-      "why": "G115b (P18.9; wave4.md G115 FU-3095's gate half): after each web-app and phone-app generation the manifest's quality_assurance carries workflow_coverage {covered, missing, passed} from kits.measure (read from the written page's own data, G115a review 2). DEPARTURE: it is recorded in the quality record and does not change the content gate's score (agentic_core/vbs/quality.py untouched). ACCEPT: every kit passes n of n on both surfaces; a general entity records 0 of 3, not passed.",
+      "why": "G115b (P18.9; wave4.md G115 draft row 4219's gate half): after each web-app and phone-app generation the manifest's quality_assurance carries workflow_coverage {covered, missing, passed} from kits.measure (read from the written page's own data, G115a review 2). DEPARTURE: it is recorded in the quality record and does not change the content gate's score (agentic_core/vbs/quality.py untouched). ACCEPT: every kit passes n of n on both surfaces; a general entity records 0 of 3, not passed.",
       "source": "G115b (P18.9 part 2)",
       "found": "2026-12-25",
       "files": [
@@ -53848,10 +53873,69 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.9",
+      "status": "done",
+      "closed_by": "W3464",
+      "note": "",
+      "slot_source": "P18.9 is G115b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G115b (W3464, landed 2026-12-25): built, reviews 1 and 2 passed; ACCEPT held by test_g115b_fu3177_three_kits_each_with_only_its_modules_and_measured_whole (blind 2 red: general 0 of 3 not passed); coverage recorded, not a gate of the content score: FU-3183 Learned: nothing new was learned",
+      "closed_on": "2026-12-25",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3181",
+      "title": "The entity's website states the business's own offer, as its apps now do",
+      "why": "G115b departure 4 (P18.9, W3464; opened at the landing on the coordinator's word): the owner's offer (POST /api/v1/vsb/{vsb_id}/offer, kits.offer_for: a price only where the owner approved it, no testimonial or figure, no payment) is shown in the generated web app and phone app only; the entity's website does not show it yet, though P18.9's statement says the website states the real offer. ACCEPT: the generated website shows the offer read through kits.offer_for, an unapproved price and a planted testimonial absent; red when the website reads the offer record directly.",
+      "source": "G115b (P18.9 landing, W3464)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/kits.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.10",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P18.9 is G115b's item (chartered by G106); placeholder id, renumbered at the landing",
+      "slot_source": "P18.9 is marked done at G115b's landing (W3464; the coordinator's word: open one row per departure); this row rides P18.10, the item that next reads the generated entity's bytes",
+      "tier": 2
+    },
+    {
+      "id": "FU-3182",
+      "title": "The organisation designer reads the owner's confirmed application archetype",
+      "why": "G115b departure 1 (P18.9, W3464; opened at the landing on the coordinator's word): P18.9's statement says the designer (P18.3) reads the confirmed archetype. The app's kit reads the owner's confirmation (kits.archetype / confirmation, by_person only), but G109's designer (agentic_core/org/design.py) keeps its own organisation archetype in a different vocabulary and does not read app_archetype. ACCEPT: an entity whose owner confirmed courses is re-read by the designer with that archetype (a mapping between the two vocabularies stated, no model); an unconfirmed proposal is not read as confirmed; red when the designer ignores the confirmation.",
+      "source": "G115b (P18.9 landing, W3464)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/org/design.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.6",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is marked done at G115b's landing (W3464; the coordinator's word: open one row per departure); this row rides P18.6, whose growth re-read is the designer's next reading of an entity",
+      "tier": 2
+    },
+    {
+      "id": "FU-3183",
+      "title": "Workflow coverage gates the content score, not only the quality record",
+      "why": "G115b departure 5 (P18.9, W3464; opened at the landing on the coordinator's word): P18.9's statement says the QMS gate measures workflow coverage. Coverage (kits.measure, read from the written page's own data) is recorded in the manifest's quality_assurance.workflow_coverage {covered, missing, passed}; it does not change the content gate's score (agentic_core/vbs/quality.py untouched). ACCEPT: an app missing a required module is held by the gate (not passed, said with the module named); a whole kit passes; red when the gate ignores coverage.",
+      "source": "G115b (P18.9 landing, W3464)",
+      "found": "2026-12-25",
+      "files": [
+        "agentic_core/vbs/quality.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P18.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P18.9 is marked done at G115b's landing (W3464; the coordinator's word: open one row per departure); this row rides P18.10, the item that next holds the generated entity's quality",
       "tier": 2
     }
   ],

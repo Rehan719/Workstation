@@ -24,7 +24,7 @@ G115b (P18.9 part 2; rows FU-3176..FU-3180):
   stays the Owner's switch); no testimonial and no invented figure.
 
 TWO SOLUTION KITS, BUILT (FU-3156, FU-3157): the appointments kit and the catalogue-and-orders kit, the first two the
-plan names (wave4.md G115, FU-3088 and FU-3089). Each kit's modules are generated client-side (KIT_JS, vanilla JS,
+plan names (wave4.md G115, its draft rows 4212 and 4213). Each kit's modules are generated client-side (KIT_JS, vanilla JS,
 no build) and filled with the entity's OWN information: a sentence the record says the founder wrote (the stated
 problem; a concept or body section whose source is "founder") stands as the business's own; a sentence another
 writer composed is shown only marked as a draft awaiting the owner; the floor's narration is never shown. Payment is

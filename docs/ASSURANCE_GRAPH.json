@@ -4491,7 +4491,7 @@
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P18.7",
@@ -4510,16 +4510,18 @@
   {
    "id": "P18.9",
    "phase": "P18",
-   "done_by": null,
-   "guards": [],
-   "open_rows": 6
+   "done_by": "W3464",
+   "guards": [
+    "test_w1075_"
+   ],
+   "open_rows": 0
   },
   {
    "id": "P18.10",
    "phase": "P18",
    "done_by": null,
    "guards": [],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P18.11",
